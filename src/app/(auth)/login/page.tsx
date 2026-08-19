@@ -123,11 +123,7 @@ export default function LoginPage() {
         </button>
       </form>
 
-      {/* SSL Note */}
-      <div className="flex items-center justify-center gap-1.5 text-[10px] text-zinc-550 font-semibold uppercase tracking-wider py-2">
-        <ShieldCheck className="w-4 h-4 text-zinc-550" />
-        <span>Mã hóa SSL 256-bit - Bảo mật chuẩn ngân hàng</span>
-      </div>
+
 
       {/* Promotion banner at bottom */}
       <div className="p-4 bg-emerald-500/5 border border-emerald-500/10 rounded-xl flex items-center justify-between gap-4">

@@ -239,11 +239,7 @@ export default function RegisterPage() {
         </button>
       </form>
 
-      {/* SSL Note */}
-      <div className="flex items-center justify-center gap-1.5 text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">
-        <ShieldCheck className="w-4 h-4 text-zinc-550" />
-        <span>Mã hóa SSL 256-bit - Bảo mật chuẩn ngân hàng</span>
-      </div>
+
     </div>
   );
 }
