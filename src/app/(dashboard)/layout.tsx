@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -12,50 +13,50 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="px-3 py-2 text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
             Học viên (Client)
           </div>
-          <a href="/client/dashboard" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
+          <Link href="/client/dashboard" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
             Trang chủ
-          </a>
-          <a href="/client/workouts" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
+          </Link>
+          <Link href="/client/workouts" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
             Giáo án & Tập luyện
-          </a>
-          <a href="/client/body-tracker" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
+          </Link>
+          <Link href="/client/body-tracker" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
             Body Tracker
-          </a>
-          <a href="/client/membership" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
+          </Link>
+          <Link href="/client/membership" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
             Gói tập & Check-in
-          </a>
-          <a href="/client/ai-chat" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
+          </Link>
+          <Link href="/client/ai-chat" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
             AI Assistant
-          </a>
+          </Link>
 
           <div className="pt-4 px-3 py-2 text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
             Huấn luyện viên (PT)
           </div>
-          <a href="/trainer/dashboard" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
+          <Link href="/trainer/dashboard" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
             Trang chủ PT
-          </a>
-          <a href="/trainer/schedule" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
+          </Link>
+          <Link href="/trainer/schedule" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
             Lịch dạy
-          </a>
-          <a href="/trainer/clients" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
+          </Link>
+          <Link href="/trainer/clients" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
             Quản lý Học viên
-          </a>
-          <a href="/trainer/workout-builder" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
+          </Link>
+          <Link href="/trainer/workout-builder" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
             Thiết kế Giáo án
-          </a>
+          </Link>
 
           <div className="pt-4 px-3 py-2 text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
             Quản trị viên (Admin)
           </div>
-          <a href="/admin/dashboard" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
+          <Link href="/admin/dashboard" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
             Trang quản trị
-          </a>
-          <a href="/admin/users" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
+          </Link>
+          <Link href="/admin/users" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
             Duyệt PT & User
-          </a>
-          <a href="/admin/billing" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
+          </Link>
+          <Link href="/admin/billing" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
             Doanh thu & Hoa hồng
-          </a>
+          </Link>
         </nav>
       </aside>
 
