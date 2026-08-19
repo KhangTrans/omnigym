@@ -3,6 +3,22 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { 
+  Home, 
+  Dumbbell, 
+  BarChart2, 
+  CreditCard, 
+  Bot, 
+  GraduationCap, 
+  Calendar, 
+  Users, 
+  FileText, 
+  ShieldAlert, 
+  User, 
+  CircleDollarSign, 
+  Search, 
+  Menu 
+} from "lucide-react";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -12,28 +28,28 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     {
       title: "Học viên (Client)",
       items: [
-        { name: "Trang chủ", href: "/client/dashboard", icon: "🏠" },
-        { name: "Giáo án & Tập luyện", href: "/client/workouts", icon: "🏋️‍♂️" },
-        { name: "Body Tracker", href: "/client/body-tracker", icon: "📊" },
-        { name: "Gói tập & Check-in", href: "/client/membership", icon: "💳" },
-        { name: "AI Assistant", href: "/client/ai-chat", icon: "🤖" },
+        { name: "Trang chủ", href: "/client/dashboard", icon: <Home className="w-4 h-4" /> },
+        { name: "Giáo án & Tập luyện", href: "/client/workouts", icon: <Dumbbell className="w-4 h-4" /> },
+        { name: "Body Tracker", href: "/client/body-tracker", icon: <BarChart2 className="w-4 h-4" /> },
+        { name: "Gói tập & Check-in", href: "/client/membership", icon: <CreditCard className="w-4 h-4" /> },
+        { name: "AI Assistant", href: "/client/ai-chat", icon: <Bot className="w-4 h-4" /> },
       ],
     },
     {
       title: "Huấn luyện viên (PT)",
       items: [
-        { name: "Trang chủ PT", href: "/trainer/dashboard", icon: "🧑‍🏫" },
-        { name: "Lịch dạy", href: "/trainer/schedule", icon: "📅" },
-        { name: "Quản lý Học viên", href: "/trainer/clients", icon: "👥" },
-        { name: "Thiết kế Giáo án", href: "/trainer/workout-builder", icon: "📝" },
+        { name: "Trang chủ PT", href: "/trainer/dashboard", icon: <GraduationCap className="w-4 h-4" /> },
+        { name: "Lịch dạy", href: "/trainer/schedule", icon: <Calendar className="w-4 h-4" /> },
+        { name: "Quản lý Học viên", href: "/trainer/clients", icon: <Users className="w-4 h-4" /> },
+        { name: "Thiết kế Giáo án", href: "/trainer/workout-builder", icon: <FileText className="w-4 h-4" /> },
       ],
     },
     {
       title: "Quản trị viên (Admin)",
       items: [
-        { name: "Trang quản trị", href: "/admin/dashboard", icon: "🛡️" },
-        { name: "Duyệt PT & User", href: "/admin/users", icon: "👤" },
-        { name: "Doanh thu & Hoa hồng", href: "/admin/billing", icon: "💰" },
+        { name: "Trang quản trị", href: "/admin/dashboard", icon: <ShieldAlert className="w-4 h-4" /> },
+        { name: "Duyệt PT & User", href: "/admin/users", icon: <User className="w-4 h-4" /> },
+        { name: "Doanh thu & Hoa hồng", href: "/admin/billing", icon: <CircleDollarSign className="w-4 h-4" /> },
       ],
     },
   ];
@@ -43,8 +59,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {/* Sidebar - Desktop */}
       <aside className="w-64 border-r border-zinc-200/80 dark:border-zinc-800/60 bg-white/80 dark:bg-[#0b0f19]/90 backdrop-blur-md hidden lg:flex flex-col z-20 sticky top-0 h-screen">
         <div className="h-20 flex items-center px-6 border-b border-zinc-200/80 dark:border-zinc-800/60 gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white text-lg font-bold shadow-md shadow-emerald-500/20">
-            Ω
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+            <Dumbbell className="w-5 h-5" />
           </div>
           <div>
             <h1 className="font-extrabold text-lg bg-gradient-to-r from-zinc-900 to-zinc-700 dark:from-zinc-100 dark:to-zinc-300 bg-clip-text text-transparent">
@@ -75,7 +91,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     {isActive && (
                       <span className="absolute left-0 w-1 h-5 rounded-r bg-emerald-500" />
                     )}
-                    <span className={`text-base ${isActive ? "opacity-100" : "opacity-75 group-hover:opacity-100"}`}>
+                    <span className={`${isActive ? "text-emerald-500" : "text-zinc-550 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-200"}`}>
                       {item.icon}
                     </span>
                     {item.name}
@@ -100,8 +116,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       }`}>
         <div className="h-16 flex items-center px-6 justify-between border-b border-zinc-200 dark:border-zinc-800">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white text-base font-bold">
-              Ω
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-md">
+              <Dumbbell className="w-4 h-4" />
             </div>
             <span className="font-extrabold text-base text-zinc-900 dark:text-zinc-50">OmniGym</span>
           </div>
@@ -144,9 +160,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="flex items-center gap-4">
             <button 
               onClick={() => setIsSidebarOpen(true)}
-              className="p-2 -ml-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 lg:hidden"
+              className="p-2 -ml-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 lg:hidden flex items-center justify-center"
             >
-              ☰
+              <Menu className="w-5 h-5" />
             </button>
             <div>
               <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Workspace</h2>
@@ -157,7 +173,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="flex items-center gap-4">
             {/* Search Box */}
             <div className="hidden md:flex items-center gap-2 px-3 py-1.5 border border-zinc-200/80 dark:border-zinc-800/60 rounded-lg bg-zinc-55/30 dark:bg-zinc-900/50 text-xs text-zinc-400 w-48">
-              <span>🔍</span>
+              <Search className="w-3.5 h-3.5" />
               <span>Tìm kiếm nhanh...</span>
             </div>
             

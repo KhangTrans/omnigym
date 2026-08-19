@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import { Dumbbell, Smartphone, Camera, Users, Star } from "lucide-react";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -21,8 +22,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
         {/* Brand Header */}
         <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white text-lg font-bold shadow-md shadow-emerald-500/20">
-            Ω
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+            <Dumbbell className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -54,8 +55,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           {/* Features bullet list */}
           <div className="space-y-6">
             <div className="flex gap-4 items-start">
-              <span className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0 text-xs">
-                📲
+              <span className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+                <Smartphone className="w-4 h-4" />
               </span>
               <div>
                 <h4 className="font-bold text-sm text-zinc-200">QR Check-in 1 chạm</h4>
@@ -64,8 +65,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </div>
 
             <div className="flex gap-4 items-start">
-              <span className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 shrink-0 text-xs">
-                📷
+              <span className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 shrink-0">
+                <Camera className="w-4 h-4" />
               </span>
               <div>
                 <h4 className="font-bold text-sm text-zinc-200">AI Sửa tư thế & Calo 24/7</h4>
@@ -74,8 +75,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </div>
 
             <div className="flex gap-4 items-start">
-              <span className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shrink-0 text-xs">
-                👥
+              <span className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shrink-0">
+                <Users className="w-4 h-4" />
               </span>
               <div>
                 <h4 className="font-bold text-sm text-zinc-200">Kết nối PT 1:1</h4>
@@ -96,7 +97,13 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                   <p className="text-[10px] text-zinc-400">Hội viên VIP • 2 năm</p>
                 </div>
               </div>
-              <div className="text-amber-400 text-xs">★★★★★</div>
+              <div className="flex gap-0.5 text-amber-400">
+                <Star className="w-3.5 h-3.5 fill-amber-400 stroke-amber-400" />
+                <Star className="w-3.5 h-3.5 fill-amber-400 stroke-amber-400" />
+                <Star className="w-3.5 h-3.5 fill-amber-400 stroke-amber-400" />
+                <Star className="w-3.5 h-3.5 fill-amber-400 stroke-amber-400" />
+                <Star className="w-3.5 h-3.5 fill-amber-400 stroke-amber-400" />
+              </div>
             </div>
             <p className="text-xs text-zinc-300 italic leading-relaxed">
               "Check-in bằng QR siêu nhanh, PT online theo dõi tiến độ từng ngày. Chưa bao giờ tập gym lại có công nghệ xịn đến thế!"

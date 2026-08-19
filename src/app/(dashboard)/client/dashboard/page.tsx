@@ -1,4 +1,6 @@
 import React from "react";
+import Link from "next/link";
+import { Zap, Calendar, CreditCard, Activity, CheckCircle2, Smartphone } from "lucide-react";
 
 export default function ClientDashboardPage() {
   return (
@@ -9,8 +11,8 @@ export default function ClientDashboardPage() {
           GYM
         </div>
         <div className="relative z-10 space-y-2 max-w-xl">
-          <span className="px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-semibold tracking-wider uppercase">
-            ⚡ Lộ trình hôm nay
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-semibold tracking-wider uppercase">
+            <Zap className="w-3 h-3 text-white fill-white" /> Lộ trình hôm nay
           </span>
           <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight">
             Chào Khang, hôm nay là Leg Day!
@@ -31,8 +33,8 @@ export default function ClientDashboardPage() {
               <p className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Lịch tập tiếp theo</p>
               <h3 className="text-xl font-bold text-zinc-900 dark:text-zinc-50 mt-1">Thứ Năm, 18:00</h3>
             </div>
-            <span className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 text-lg">
-              📅
+            <span className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 shadow-sm">
+              <Calendar className="w-5 h-5" />
             </span>
           </div>
           <div className="border-t border-zinc-200/50 dark:border-zinc-800/40 pt-4 flex items-center gap-3">
@@ -53,8 +55,8 @@ export default function ClientDashboardPage() {
               <p className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Gói tập cá nhân</p>
               <h3 className="text-xl font-bold text-zinc-900 dark:text-zinc-50 mt-1">PT 1-1 (24 buổi)</h3>
             </div>
-            <span className="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-500 text-lg">
-              💳
+            <span className="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-500 shadow-sm">
+              <CreditCard className="w-5 h-5" />
             </span>
           </div>
           <div>
@@ -75,8 +77,8 @@ export default function ClientDashboardPage() {
               <p className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Cân nặng gần nhất</p>
               <h3 className="text-2xl font-black text-zinc-900 dark:text-zinc-50 mt-1">72.5 kg</h3>
             </div>
-            <span className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-500 text-lg">
-              ⚖️
+            <span className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-500 shadow-sm">
+              <Activity className="w-5 h-5" />
             </span>
           </div>
           <div>
@@ -108,7 +110,9 @@ export default function ClientDashboardPage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between py-3 border-b border-zinc-200/50 dark:border-zinc-800/40">
               <div className="flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-500">✓</span>
+                <span className="w-8 h-8 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-500">
+                  <CheckCircle2 className="w-4 h-4" />
+                </span>
                 <div>
                   <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Hoàn thành buổi tập: Leg Day</p>
                   <p className="text-[10px] text-zinc-500">Thứ Hai, 17/08/2026 - PT Nguyễn Văn A</p>
@@ -119,7 +123,9 @@ export default function ClientDashboardPage() {
 
             <div className="flex items-center justify-between py-3 border-b border-zinc-200/50 dark:border-zinc-800/40">
               <div className="flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full bg-cyan-500/15 flex items-center justify-center text-cyan-500">⚡</span>
+                <span className="w-8 h-8 rounded-full bg-cyan-500/15 flex items-center justify-center text-cyan-500">
+                  <Zap className="w-4 h-4" />
+                </span>
                 <div>
                   <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Tự động check-in tại quầy</p>
                   <p className="text-[10px] text-zinc-500">Thứ Hai, 17/08/2026 - Quét mã QR Pass</p>
@@ -130,7 +136,9 @@ export default function ClientDashboardPage() {
 
             <div className="flex items-center justify-between py-3">
               <div className="flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-500">✓</span>
+                <span className="w-8 h-8 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-500">
+                  <CheckCircle2 className="w-4 h-4" />
+                </span>
                 <div>
                   <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Hoàn thành buổi tập: Upper Body Focus</p>
                   <p className="text-[10px] text-zinc-500">Thứ Bảy, 15/08/2026 - PT Nguyễn Văn A</p>
@@ -143,16 +151,16 @@ export default function ClientDashboardPage() {
 
         {/* Small checkin card */}
         <div className="glass-panel p-6 rounded-2xl flex flex-col items-center justify-center text-center space-y-4 bg-gradient-to-b from-zinc-50/50 to-white dark:from-zinc-900/20 dark:to-[#0b0f19]/30">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-400 to-cyan-400 flex items-center justify-center text-white text-3xl shadow-md shadow-emerald-500/10">
-            📱
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-400 to-cyan-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/10">
+            <Smartphone className="w-6 h-6" />
           </div>
           <div>
             <h4 className="font-bold text-zinc-900 dark:text-zinc-50 text-base">Check-in Nhanh</h4>
             <p className="text-xs text-zinc-400 mt-1 max-w-[200px]">Sử dụng mã QR Pass cá nhân của bạn để mở cổng phòng tập tự động.</p>
           </div>
-          <a href="/client/membership" className="w-full py-2 bg-zinc-900 hover:bg-zinc-850 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold rounded-lg transition-colors">
+          <Link href="/client/membership" className="w-full py-2 bg-zinc-900 hover:bg-zinc-850 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold rounded-lg transition-colors text-center">
             Mở thẻ QR Pass
-          </a>
+          </Link>
         </div>
 
       </div>

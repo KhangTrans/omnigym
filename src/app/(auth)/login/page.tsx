@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { Eye, EyeOff, ShieldCheck } from "lucide-react";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -92,9 +93,9 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-350 p-1"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-350 p-1 flex items-center justify-center"
             >
-              {showPassword ? "👁️" : "👁️‍🗨️"}
+              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
         </div>
@@ -123,8 +124,8 @@ export default function LoginPage() {
       </form>
 
       {/* SSL Note */}
-      <div className="flex items-center justify-center gap-1.5 text-[10px] text-zinc-500 font-semibold uppercase tracking-wider py-2">
-        <span>🛡️</span>
+      <div className="flex items-center justify-center gap-1.5 text-[10px] text-zinc-550 font-semibold uppercase tracking-wider py-2">
+        <ShieldCheck className="w-4 h-4 text-zinc-550" />
         <span>Mã hóa SSL 256-bit - Bảo mật chuẩn ngân hàng</span>
       </div>
 
