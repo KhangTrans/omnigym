@@ -70,11 +70,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   });
 
   const bottomNavItems = [
-    { name: "Trang chủ", href: "/client/dashboard", icon: <Home className="w-5 h-5" /> },
-    { name: "Luyện tập", href: "/client/workouts", icon: <Dumbbell className="w-5 h-5" /> },
-    { name: "Góc AI", href: "/client/ai-chat", icon: <Bot className="w-6 h-6 text-zinc-950" />, isSpecial: true },
-    { name: "Kiến thức", href: "/client/knowledge", icon: <BookOpen className="w-5 h-5" /> },
-    { name: "Cá nhân", href: "/client/body-tracker", icon: <User className="w-5 h-5" /> },
+    { name: "Trang chủ", href: "/client/dashboard", icon: <Home className="w-4.5 h-4.5" /> },
+    { name: "Luyện tập", href: "/client/workouts", icon: <Dumbbell className="w-4.5 h-4.5" /> },
+    { name: "Chi nhánh", href: "/client/branches", icon: <MapPin className="w-4.5 h-4.5" /> },
+    { name: "Góc AI", href: "/client/ai-chat", icon: <Bot className="w-5.5 h-5.5 text-zinc-950" />, isSpecial: true },
+    { name: "HLV", href: "/client/coaches", icon: <Users className="w-4.5 h-4.5" /> },
+    { name: "Kiến thức", href: "/client/knowledge", icon: <BookOpen className="w-4.5 h-4.5" /> },
+    { name: "Cá nhân", href: "/client/body-tracker", icon: <User className="w-4.5 h-4.5" /> },
   ];
 
   return (
