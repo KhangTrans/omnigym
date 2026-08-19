@@ -85,14 +85,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </div>
 
           {/* Frosted Testimonial Card */}
-          <div className="glass-panel p-5 rounded-2xl bg-white/5 border-white/5 backdrop-blur-md space-y-3">
+          <div className="p-5 rounded-2xl bg-[#0d1424]/65 border border-zinc-850 backdrop-blur-md space-y-3">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold text-xs">
                   TL
                 </div>
                 <div>
-                  <h5 className="font-bold text-xs text-zinc-200">Trần Thị Linh</h5>
+                  <h5 className="font-bold text-xs text-zinc-100">Trần Thị Linh</h5>
                   <p className="text-[10px] text-zinc-400">Hội viên VIP • 2 năm</p>
                 </div>
               </div>

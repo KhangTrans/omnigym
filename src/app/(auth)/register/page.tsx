@@ -2,9 +2,103 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [isOtpSent, setIsOtpSent] = useState(false);
+  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const [registrationData, setRegistrationData] = useState({
+    name: "",
+    emailOrPhone: "",
+    password: "",
+  });
+
+  const handleRegisterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Simulate sending OTP to email/phone
+    setIsOtpSent(true);
+  };
+
+  const handleOtpChange = (element: HTMLInputElement, index: number) => {
+    if (isNaN(Number(element.value))) return false;
+
+    setOtp([...otp.map((d, idx) => (idx === index ? element.value : d))]);
+
+    // Focus next input
+    if (element.value !== "" && element.nextSibling) {
+      (element.nextSibling as HTMLInputElement).focus();
+    }
+  };
+
+  const handleOtpSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const enteredOtp = otp.join("");
+    if (enteredOtp.length === 6) {
+      alert("Đăng ký tài khoản thành công!");
+      router.push("/login");
+    } else {
+      alert("Vui lòng điền đầy đủ 6 chữ số mã OTP!");
+    }
+  };
+
+  if (isOtpSent) {
+    return (
+      <div className="space-y-6 text-zinc-300 animate-fade-in">
+        {/* Title */}
+        <div className="text-center lg:text-left space-y-2">
+          <h2 className="text-3xl font-extrabold tracking-tight text-white">
+            Xác thực OTP
+          </h2>
+          <p className="text-sm text-zinc-400">
+            Chúng tôi đã gửi mã xác thực gồm 6 chữ số đến <span className="text-emerald-400 font-semibold">{registrationData.emailOrPhone || "email của bạn"}</span>
+          </p>
+        </div>
+
+        {/* OTP Input Fields */}
+        <form onSubmit={handleOtpSubmit} className="space-y-6">
+          <div className="flex justify-between gap-2 py-4">
+            {otp.map((data, index) => (
+              <input
+                key={index}
+                type="text"
+                maxLength={1}
+                value={data}
+                onChange={(e) => handleOtpChange(e.target, index)}
+                onFocus={(e) => e.target.select()}
+                className="w-12 h-14 text-center bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xl font-bold text-white focus:outline-none transition-colors"
+              />
+            ))}
+          </div>
+
+          {/* Submit */}
+          <button
+            type="submit"
+            className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-xl transition-all duration-200"
+          >
+            Xác nhận & Hoàn tất
+          </button>
+        </form>
+
+        {/* Resend and go back */}
+        <div className="space-y-4 text-center text-xs">
+          <p className="text-zinc-500">
+            Không nhận được mã?{" "}
+            <button className="text-emerald-500 hover:text-emerald-450 font-bold transition-colors">
+              Gửi lại mã (59s)
+            </button>
+          </p>
+          <button
+            onClick={() => setIsOtpSent(false)}
+            className="text-zinc-450 hover:text-zinc-200 font-medium transition-colors cursor-pointer"
+          >
+            ← Quay lại chỉnh sửa thông tin
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 text-zinc-300">
@@ -63,7 +157,7 @@ export default function RegisterPage() {
       </div>
 
       {/* Form */}
-      <form className="space-y-4">
+      <form onSubmit={handleRegisterSubmit} className="space-y-4">
         <div>
           <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
             Họ và tên
@@ -71,6 +165,8 @@ export default function RegisterPage() {
           <input
             type="text"
             required
+            value={registrationData.name}
+            onChange={(e) => setRegistrationData({ ...registrationData, name: e.target.value })}
             className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white focus:outline-none transition-colors"
             placeholder="Nguyễn Văn A"
           />
@@ -83,6 +179,8 @@ export default function RegisterPage() {
           <input
             type="text"
             required
+            value={registrationData.emailOrPhone}
+            onChange={(e) => setRegistrationData({ ...registrationData, emailOrPhone: e.target.value })}
             className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white focus:outline-none transition-colors"
             placeholder="0901 234 567 hoặc email@gmail.com"
           />
@@ -96,6 +194,8 @@ export default function RegisterPage() {
             <input
               type={showPassword ? "text" : "password"}
               required
+              value={registrationData.password}
+              onChange={(e) => setRegistrationData({ ...registrationData, password: e.target.value })}
               className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white focus:outline-none pr-10 transition-colors"
               placeholder="••••••••"
             />
