@@ -19,7 +19,8 @@ import {
   Calendar,
   FileText,
   ShieldAlert,
-  CircleDollarSign
+  CircleDollarSign,
+  ShoppingBag
 } from "lucide-react";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -38,6 +39,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         { name: "Luyện tập", href: "/client/workouts", icon: <Dumbbell className="w-4 h-4" /> },
         { name: "Chi nhánh", href: "/client/branches", icon: <MapPin className="w-4 h-4" /> },
         { name: "Huấn luyện viên", href: "/client/coaches", icon: <Users className="w-4 h-4" /> },
+        { name: "Cửa hàng", href: "/client/store", icon: <ShoppingBag className="w-4 h-4" /> },
         { name: "Kiến thức", href: "/client/knowledge", icon: <BookOpen className="w-4 h-4" /> },
         { name: "Omni AI Assistant", href: "/client/ai-chat", icon: <Bot className="w-4 h-4" /> },
       ],
@@ -75,7 +77,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { name: "Chi nhánh", href: "/client/branches", icon: <MapPin className="w-4.5 h-4.5" /> },
     { name: "Góc AI", href: "/client/ai-chat", icon: <Bot className="w-5.5 h-5.5 text-zinc-950" />, isSpecial: true },
     { name: "HLV", href: "/client/coaches", icon: <Users className="w-4.5 h-4.5" /> },
-    { name: "Kiến thức", href: "/client/knowledge", icon: <BookOpen className="w-4.5 h-4.5" /> },
+    { name: "Cửa hàng", href: "/client/store", icon: <ShoppingBag className="w-4.5 h-4.5" /> },
     { name: "Cá nhân", href: "/client/body-tracker", icon: <User className="w-4.5 h-4.5" /> },
   ];
 
