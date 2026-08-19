@@ -111,7 +111,7 @@ export default function KnowledgePage() {
         <h3 className="text-xs font-extrabold text-emerald-500 tracking-widest uppercase">Nổi bật hôm nay</h3>
         
         {/* Large Featured Card with simulated image container */}
-        <div className="group relative rounded-2xl overflow-hidden border border-zinc-850 bg-gradient-to-br from-[#0c1220] via-[#0d1627] to-[#060a12] p-6 lg:p-8 flex flex-col justify-between h-[340px] shadow-lg hover:border-emerald-500/20 transition-all duration-300">
+        <div className="group relative rounded-2xl overflow-hidden border border-[#1a2438] bg-[#0d1527] p-6 lg:p-8 flex flex-col justify-between h-[340px] shadow-lg hover:border-emerald-500/20 transition-all duration-300">
           {/* Subtle gym background mock illustration */}
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.08),transparent_50%)] pointer-events-none" />
           <div className="absolute right-6 bottom-6 opacity-5 pointer-events-none select-none">
@@ -157,7 +157,7 @@ export default function KnowledgePage() {
           {filteredArticles.map((article, index) => (
             <div 
               key={index}
-              className="group flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 rounded-xl border border-zinc-850 bg-zinc-950/20 hover:border-emerald-500/20 hover:bg-zinc-950/40 transition-all gap-4 cursor-pointer"
+              className="group flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 rounded-xl border border-[#1a2438] bg-[#0d1527] hover:border-emerald-500/20 transition-all gap-4 cursor-pointer"
             >
               <div className="flex gap-4 items-start">
                 {/* Simulated Thumbnail */}
@@ -179,12 +179,12 @@ export default function KnowledgePage() {
                     <div className={`w-5 h-5 rounded-full bg-gradient-to-tr ${article.avatarBg} flex items-center justify-center text-white text-[9px] font-black`}>
                       {article.authorAvatar}
                     </div>
-                    <span className="text-[10px] text-zinc-500 font-semibold">{article.author}</span>
+                    <span className="text-[10px] text-zinc-550 font-semibold">{article.author}</span>
                   </div>
                 </div>
               </div>
 
-              <span className="text-zinc-500 hover:text-zinc-300 p-2 shrink-0 sm:self-center">
+              <span className="text-zinc-500 hover:text-zinc-350 p-2 shrink-0 sm:self-center">
                 <ArrowUpRight className="w-4 h-4 group-hover:text-emerald-400 transition-colors" />
               </span>
             </div>
@@ -193,7 +193,7 @@ export default function KnowledgePage() {
       </div>
 
       {/* Newsletter Block - ĐĂNG KÝ BẢN TIN */}
-      <div className="glass-panel p-6 rounded-2xl bg-gradient-to-b from-[#0e1726]/40 to-[#070b13]/60 border-zinc-800/40 space-y-4 max-w-xl mx-auto text-center shadow-lg relative overflow-hidden">
+      <div className="glass-panel p-6 rounded-2xl bg-[#0d1527] border border-[#1a2438] space-y-4 max-w-xl mx-auto text-center shadow-lg relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(16,185,129,0.03),transparent_50%)] pointer-events-none" />
         
         <div>

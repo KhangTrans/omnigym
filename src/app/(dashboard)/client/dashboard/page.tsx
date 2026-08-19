@@ -145,7 +145,7 @@ export default function ClientDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Left Column: CHECK-IN ID CARD */}
-        <div className="glass-panel p-6 rounded-2xl flex flex-col justify-between items-center text-center space-y-4 bg-gradient-to-b from-[#0e1726]/40 to-[#080d16]/60 border-zinc-800/40 relative overflow-hidden">
+        <div className="glass-panel p-6 rounded-2xl flex flex-col justify-between items-center text-center space-y-4 bg-[#0d1527] border border-[#1a2438] relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none select-none">
             <Zap className="w-32 h-32 fill-emerald-500 stroke-none" />
           </div>
@@ -166,10 +166,10 @@ export default function ClientDashboardPage() {
         </div>
 
         {/* Right Columns: BRANCH SYSTEM LIST */}
-        <div className="glass-panel p-6 rounded-2xl lg:col-span-2 flex flex-col justify-between space-y-4 bg-[#080c14]/40 border-zinc-800/40">
+        <div className="glass-panel p-6 rounded-2xl lg:col-span-2 flex flex-col justify-between space-y-4 bg-[#0d1527] border border-[#1a2438]">
           <div className="flex justify-between items-center border-b border-zinc-800/40 pb-4">
             <h3 className="font-extrabold text-base text-white tracking-wide uppercase">Hệ thống phòng tập</h3>
-            <div className="flex gap-1.5 p-1 bg-zinc-950/60 border border-zinc-800/40 rounded-lg text-[10px] font-bold">
+            <div className="flex gap-1.5 p-1 bg-zinc-950/60 border border-zinc-850 rounded-lg text-[10px] font-bold">
               <button className="px-2.5 py-1 text-zinc-400 hover:text-zinc-200 rounded-md transition-colors">Xem bản đồ</button>
               <button className="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-md">Danh sách</button>
             </div>
@@ -208,7 +208,7 @@ export default function ClientDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Left Column: MEET THE PTS (2/3 width) */}
-        <div className="glass-panel p-6 rounded-2xl lg:col-span-2 space-y-6 bg-[#080c14]/40 border-zinc-800/40">
+        <div className="glass-panel p-6 rounded-2xl lg:col-span-2 space-y-6 bg-[#0d1527] border border-[#1a2438]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-zinc-800/40 pb-4 gap-3">
             <h3 className="font-extrabold text-base text-white tracking-wide uppercase">Gặp gỡ Huấn luyện viên</h3>
             <div className="flex items-center gap-4 text-[10px] font-extrabold">
@@ -219,7 +219,7 @@ export default function ClientDashboardPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {coaches.map((coach, index) => (
-              <div key={index} className="group relative rounded-2xl overflow-hidden border border-zinc-850 bg-gradient-to-b from-[#0b0f1a] to-[#060a11] hover:border-emerald-500/30 dark:hover:border-emerald-500/20 transition-all duration-300 p-4 space-y-4">
+              <div key={index} className="group relative rounded-2xl overflow-hidden border border-[#1a2438] bg-[#070b13] hover:border-emerald-500/30 transition-all duration-300 p-4 space-y-4">
                 
                 {/* Image Placeholder with Rating */}
                 <div className="relative h-36 rounded-xl overflow-hidden bg-gradient-to-tr from-[#0e1628] to-[#172545] flex items-center justify-center border border-zinc-800/30">
@@ -234,7 +234,7 @@ export default function ClientDashboardPage() {
                 <div className="space-y-1">
                   <h4 className="font-bold text-sm text-zinc-100 group-hover:text-emerald-400 transition-colors">{coach.name}</h4>
                   <p className="text-[10px] text-emerald-500 font-extrabold uppercase tracking-wider">{coach.role}</p>
-                  <p className="text-xs text-zinc-500 mt-1">{coach.exp}</p>
+                  <p className="text-xs text-zinc-550 mt-1">{coach.exp}</p>
                 </div>
 
                 {/* Calendar Button */}
@@ -250,7 +250,7 @@ export default function ClientDashboardPage() {
         <div className="space-y-6">
           
           {/* KIẾN THỨC MỚI CARD */}
-          <div className="glass-panel p-6 rounded-2xl space-y-4 bg-[#080c14]/40 border-zinc-800/40">
+          <div className="glass-panel p-6 rounded-2xl space-y-4 bg-[#0d1527] border border-[#1a2438]">
             <div className="flex justify-between items-center border-b border-zinc-800/40 pb-3">
               <h3 className="font-extrabold text-xs text-white tracking-widest uppercase">Kiến thức mới</h3>
               <Link href="/client/knowledge" className="text-[10px] font-bold text-zinc-400 hover:text-white transition-colors flex items-center uppercase tracking-widest gap-0.5">
@@ -260,10 +260,9 @@ export default function ClientDashboardPage() {
 
             <div className="space-y-3">
               {news.map((item, index) => (
-                <div key={index} className="group p-3 rounded-xl border border-zinc-850 bg-zinc-950/20 hover:border-zinc-800 hover:bg-zinc-950/40 transition-all cursor-pointer">
+                <div key={index} className="group p-3 rounded-xl border border-zinc-800 bg-[#070b13] hover:border-zinc-700 hover:bg-zinc-950/40 transition-all cursor-pointer">
                   <div className="flex items-center gap-2 text-[9px] font-extrabold">
                     <span className="text-emerald-400 tracking-wider uppercase">{item.category}</span>
-                    <span className="text-zinc-500">•</span>
                     <span className="text-zinc-550 dark:text-zinc-500">{item.readTime}</span>
                   </div>
                   <h4 className="font-bold text-xs text-zinc-200 mt-1.5 group-hover:text-emerald-400 transition-colors line-clamp-2 leading-relaxed">
@@ -275,7 +274,7 @@ export default function ClientDashboardPage() {
           </div>
 
           {/* NEWSLETTER SUBSCRIBE CARD */}
-          <div className="glass-panel p-6 rounded-2xl bg-gradient-to-b from-[#0d1624]/40 to-[#070b13]/60 border-zinc-850 space-y-3 shadow-md relative overflow-hidden">
+          <div className="glass-panel p-6 rounded-2xl bg-[#0d1527] border border-[#1a2438] space-y-3 shadow-md relative overflow-hidden">
             <div>
               <h3 className="font-black text-sm text-white tracking-wide">OmniGym Newsletter</h3>
               <p className="text-[11px] text-zinc-450 mt-1 leading-relaxed">Nhận thực đơn dinh dưỡng và bí quyết luyện tập từ chuyên gia hàng tuần.</p>
@@ -304,4 +303,3 @@ export default function ClientDashboardPage() {
     </div>
   );
 }
-
