@@ -1,74 +1,179 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const menuGroups = [
+    {
+      title: "Học viên (Client)",
+      items: [
+        { name: "Trang chủ", href: "/client/dashboard", icon: "🏠" },
+        { name: "Giáo án & Tập luyện", href: "/client/workouts", icon: "🏋️‍♂️" },
+        { name: "Body Tracker", href: "/client/body-tracker", icon: "📊" },
+        { name: "Gói tập & Check-in", href: "/client/membership", icon: "💳" },
+        { name: "AI Assistant", href: "/client/ai-chat", icon: "🤖" },
+      ],
+    },
+    {
+      title: "Huấn luyện viên (PT)",
+      items: [
+        { name: "Trang chủ PT", href: "/trainer/dashboard", icon: "🧑‍🏫" },
+        { name: "Lịch dạy", href: "/trainer/schedule", icon: "📅" },
+        { name: "Quản lý Học viên", href: "/trainer/clients", icon: "👥" },
+        { name: "Thiết kế Giáo án", href: "/trainer/workout-builder", icon: "📝" },
+      ],
+    },
+    {
+      title: "Quản trị viên (Admin)",
+      items: [
+        { name: "Trang quản trị", href: "/admin/dashboard", icon: "🛡️" },
+        { name: "Duyệt PT & User", href: "/admin/users", icon: "👤" },
+        { name: "Doanh thu & Hoa hồng", href: "/admin/billing", icon: "💰" },
+      ],
+    },
+  ];
+
   return (
-    <div className="flex min-h-screen bg-zinc-50 dark:bg-zinc-950 font-sans">
-      {/* Temporary Sidebar Navigation */}
-      <aside className="w-64 border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hidden md:flex flex-col">
-        <div className="h-16 flex items-center px-6 border-b border-zinc-200 dark:border-zinc-800 font-bold text-lg text-zinc-900 dark:text-zinc-50">
-          🏋️‍♂️ OmniGym
+    <div className="flex min-h-screen bg-zinc-50 dark:bg-[#070b13] font-sans transition-colors duration-200">
+      {/* Sidebar - Desktop */}
+      <aside className="w-64 border-r border-zinc-200/80 dark:border-zinc-800/60 bg-white/80 dark:bg-[#0b0f19]/90 backdrop-blur-md hidden lg:flex flex-col z-20 sticky top-0 h-screen">
+        <div className="h-20 flex items-center px-6 border-b border-zinc-200/80 dark:border-zinc-800/60 gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white text-lg font-bold shadow-md shadow-emerald-500/20">
+            Ω
+          </div>
+          <div>
+            <h1 className="font-extrabold text-lg bg-gradient-to-r from-zinc-900 to-zinc-700 dark:from-zinc-100 dark:to-zinc-300 bg-clip-text text-transparent">
+              OmniGym
+            </h1>
+            <p className="text-[10px] text-zinc-400 font-semibold tracking-widest uppercase">Smart Fitness</p>
+          </div>
         </div>
-        <nav className="flex-1 p-4 space-y-1">
-          <div className="px-3 py-2 text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
-            Học viên (Client)
-          </div>
-          <Link href="/client/dashboard" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
-            Trang chủ
-          </Link>
-          <Link href="/client/workouts" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
-            Giáo án & Tập luyện
-          </Link>
-          <Link href="/client/body-tracker" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
-            Body Tracker
-          </Link>
-          <Link href="/client/membership" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
-            Gói tập & Check-in
-          </Link>
-          <Link href="/client/ai-chat" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
-            AI Assistant
-          </Link>
-
-          <div className="pt-4 px-3 py-2 text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
-            Huấn luyện viên (PT)
-          </div>
-          <Link href="/trainer/dashboard" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
-            Trang chủ PT
-          </Link>
-          <Link href="/trainer/schedule" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
-            Lịch dạy
-          </Link>
-          <Link href="/trainer/clients" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
-            Quản lý Học viên
-          </Link>
-          <Link href="/trainer/workout-builder" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
-            Thiết kế Giáo án
-          </Link>
-
-          <div className="pt-4 px-3 py-2 text-xs font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
-            Quản trị viên (Admin)
-          </div>
-          <Link href="/admin/dashboard" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
-            Trang quản trị
-          </Link>
-          <Link href="/admin/users" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
-            Duyệt PT & User
-          </Link>
-          <Link href="/admin/billing" className="block px-3 py-2 text-sm font-medium rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-100 dark:hover:bg-zinc-800">
-            Doanh thu & Hoa hồng
-          </Link>
+        
+        <nav className="flex-1 p-4 space-y-6 overflow-y-auto">
+          {menuGroups.map((group, idx) => (
+            <div key={idx} className="space-y-1.5">
+              <span className="px-3 text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest block">
+                {group.title}
+              </span>
+              {group.items.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 group relative ${
+                      isActive
+                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold"
+                        : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/40 hover:text-zinc-900 dark:hover:text-zinc-200"
+                    }`}
+                  >
+                    {isActive && (
+                      <span className="absolute left-0 w-1 h-5 rounded-r bg-emerald-500" />
+                    )}
+                    <span className={`text-base ${isActive ? "opacity-100" : "opacity-75 group-hover:opacity-100"}`}>
+                      {item.icon}
+                    </span>
+                    {item.name}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col">
-        <header className="h-16 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex items-center justify-between px-6">
-          <div className="text-zinc-600 dark:text-zinc-400 text-sm">Chào mừng quay trở lại!</div>
+      {/* Sidebar - Mobile Toggle drawer */}
+      {isSidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-30 lg:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+      
+      <aside className={`fixed top-0 bottom-0 left-0 w-64 border-r border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0b0f19] z-40 transform transition-transform duration-300 ease-in-out lg:hidden flex flex-col ${
+        isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+      }`}>
+        <div className="h-16 flex items-center px-6 justify-between border-b border-zinc-200 dark:border-zinc-800">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white text-base font-bold">
+              Ω
+            </div>
+            <span className="font-extrabold text-base text-zinc-900 dark:text-zinc-50">OmniGym</span>
+          </div>
+          <button onClick={() => setIsSidebarOpen(false)} className="text-zinc-500 hover:text-zinc-700 text-xl p-1">
+            ✕
+          </button>
+        </div>
+        <nav className="flex-1 p-4 space-y-6 overflow-y-auto">
+          {menuGroups.map((group, idx) => (
+            <div key={idx} className="space-y-1.5">
+              <span className="px-3 text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest block">
+                {group.title}
+              </span>
+              {group.items.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsSidebarOpen(false)}
+                    className={`flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-all ${
+                      isActive
+                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold"
+                        : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-200"
+                    }`}
+                  >
+                    <span>{item.icon}</span>
+                    {item.name}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+      </aside>
+
+      {/* Main Content Container */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="h-20 border-b border-zinc-200/80 dark:border-zinc-800/60 bg-white/80 dark:bg-[#0b0f19]/80 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-10">
           <div className="flex items-center gap-4">
-            <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">User Profile</span>
+            <button 
+              onClick={() => setIsSidebarOpen(true)}
+              className="p-2 -ml-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 lg:hidden"
+            >
+              ☰
+            </button>
+            <div>
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Workspace</h2>
+              <p className="text-xs text-zinc-400 dark:text-zinc-500">Hệ thống quản lý phòng tập thông minh</p>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            {/* Search Box */}
+            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 border border-zinc-200/80 dark:border-zinc-800/60 rounded-lg bg-zinc-55/30 dark:bg-zinc-900/50 text-xs text-zinc-400 w-48">
+              <span>🔍</span>
+              <span>Tìm kiếm nhanh...</span>
+            </div>
+            
+            {/* User Profile */}
+            <div className="flex items-center gap-3 pl-3 border-l border-zinc-200 dark:border-zinc-800">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-450 to-emerald-450 flex items-center justify-center font-bold text-sm text-white shadow-sm">
+                KT
+              </div>
+              <div className="hidden md:block text-left">
+                <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Khang Trần</p>
+                <p className="text-[10px] text-emerald-500 dark:text-emerald-400 uppercase font-bold tracking-wider">Học viên VIP</p>
+              </div>
+            </div>
           </div>
         </header>
-        <main className="flex-1 p-6 overflow-y-auto">
+        <main className="flex-1 p-6 lg:p-8 overflow-y-auto">
           {children}
         </main>
       </div>
