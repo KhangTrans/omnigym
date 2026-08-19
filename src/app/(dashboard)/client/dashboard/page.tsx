@@ -1,169 +1,306 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
-import { Zap, Calendar, CreditCard, Activity, CheckCircle2, Smartphone } from "lucide-react";
+import { 
+  Zap, 
+  Calendar, 
+  MapPin, 
+  Star, 
+  BookOpen, 
+  Smartphone, 
+  Clock, 
+  Wifi, 
+  Bell, 
+  Send,
+  ChevronRight
+} from "lucide-react";
+
+// Custom Mock QR Code SVG Component with centered OMNIGYM lightning brand logo
+const MockQRCode = () => (
+  <div className="relative p-3 bg-white rounded-2xl shadow-inner inline-block">
+    <svg className="w-36 h-36" viewBox="0 0 100 100">
+      {/* Outer corner finders */}
+      <rect x="2" y="2" width="22" height="22" fill="none" stroke="black" strokeWidth="3" />
+      <rect x="6" y="6" width="14" height="14" fill="black" />
+      
+      <rect x="76" y="2" width="22" height="22" fill="none" stroke="black" strokeWidth="3" />
+      <rect x="80" y="6" width="14" height="14" fill="black" />
+      
+      <rect x="2" y="76" width="22" height="22" fill="none" stroke="black" strokeWidth="3" />
+      <rect x="6" y="80" width="14" height="14" fill="black" />
+      
+      {/* QR code mock pixel layout pattern */}
+      <rect x="30" y="2" width="4" height="4" fill="black" />
+      <rect x="38" y="2" width="8" height="4" fill="black" />
+      <rect x="50" y="6" width="4" height="4" fill="black" />
+      <rect x="58" y="2" width="12" height="4" fill="black" />
+      <rect x="30" y="10" width="12" height="4" fill="black" />
+      <rect x="46" y="14" width="8" height="4" fill="black" />
+      <rect x="58" y="10" width="4" height="12" fill="black" />
+      
+      <rect x="2" y="30" width="4" height="8" fill="black" />
+      <rect x="10" y="38" width="8" height="4" fill="black" />
+      <rect x="30" y="30" width="16" height="12" fill="black" />
+      <rect x="50" y="30" width="4" height="4" fill="black" />
+      <rect x="58" y="30" width="12" height="4" fill="black" />
+      <rect x="74" y="30" width="4" height="12" fill="black" />
+      
+      <rect x="30" y="50" width="8" height="4" fill="black" />
+      <rect x="42" y="58" width="12" height="12" fill="black" />
+      <rect x="58" y="50" width="4" height="8" fill="black" />
+      <rect x="74" y="50" width="4" height="4" fill="black" />
+      
+      <rect x="30" y="76" width="8" height="8" fill="black" />
+      <rect x="42" y="76" width="4" height="12" fill="black" />
+      <rect x="50" y="84" width="20" height="4" fill="black" />
+      <rect x="76" y="76" width="4" height="4" fill="black" />
+      <rect x="84" y="80" width="12" height="8" fill="black" />
+      <rect x="80" y="92" width="8" height="4" fill="black" />
+      
+      {/* Central Brand Badge */}
+      <rect x="38" y="38" width="24" height="24" rx="5" fill="white" stroke="#10B981" strokeWidth="2" />
+      <path d="M50 42 L43 51 L48 51 L47 58 L57 49 L52 49 Z" fill="#10B981" />
+    </svg>
+  </div>
+);
 
 export default function ClientDashboardPage() {
+  const branches = [
+    {
+      name: "OmniGym - Quận 1 (Flagship)",
+      address: "85 Lê Lợi, Phường Bến Thành, Quận 1, TP. HCM",
+      status: "Đang mở cửa",
+      distance: "1.2 km",
+      isOpen: true,
+    },
+    {
+      name: "OmniGym - Quận 7 (Elite)",
+      address: "Tầng 4, Crescent Mall, Quận 7, TP. HCM",
+      status: "Đang mở cửa",
+      distance: "5.8 km",
+      isOpen: true,
+    },
+    {
+      name: "OmniGym - Thảo Điền (Wellness)",
+      address: "24 Xuân Thủy, Thảo Điền, TP. Thủ Đức",
+      status: "Sắp đóng (22:00)",
+      distance: "8.4 km",
+      isOpen: false,
+    },
+  ];
+
+  const coaches = [
+    {
+      name: "Coach Minh Tú",
+      role: "MASTER PT • TĂNG CƠ",
+      rating: "4.9",
+      reviews: "120",
+      exp: "8 năm kinh nghiệm",
+      avatarBg: "from-amber-500/20 to-orange-600/30",
+      avatarInitials: "MT",
+    },
+    {
+      name: "Coach Lan Anh",
+      role: "WELLNESS • YOGA",
+      rating: "5.0",
+      reviews: "88",
+      exp: "6 năm kinh nghiệm",
+      avatarBg: "from-pink-500/20 to-rose-600/30",
+      avatarInitials: "LA",
+    },
+    {
+      name: "Coach Quốc Bảo",
+      role: "SENIOR • GIẢM MỠ",
+      rating: "4.8",
+      reviews: "156",
+      exp: "10 năm kinh nghiệm",
+      avatarBg: "from-blue-500/20 to-cyan-600/30",
+      avatarInitials: "QB",
+    },
+  ];
+
+  const news = [
+    {
+      category: "DINH DƯỠNG",
+      readTime: "8 phút đọc",
+      title: "Top 5 thực phẩm giúp phục hồi cơ bắp thần tốc",
+    },
+    {
+      category: "TẬP LUYỆN",
+      readTime: "12 phút đọc",
+      title: "Lịch tập Push-Pull-Leg cho người bận rộn",
+    },
+    {
+      category: "DINH DƯỠNG",
+      readTime: "5 phút đọc",
+      title: "Sự thật về Whey Protein và Creatine",
+    },
+  ];
+
   return (
-    <div className="space-y-8 animate-fade-in">
-      {/* Welcome Banner Card */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-600 to-cyan-600 p-8 text-white shadow-lg shadow-emerald-500/10">
-        <div className="absolute right-0 bottom-0 opacity-10 translate-y-6 translate-x-6 text-[150px] font-extrabold select-none">
-          GYM
-        </div>
-        <div className="relative z-10 space-y-2 max-w-xl">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/20 backdrop-blur-md rounded-full text-xs font-semibold tracking-wider uppercase">
-            <Zap className="w-3 h-3 text-white fill-white" /> Lộ trình hôm nay
-          </span>
-          <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight">
-            Chào Khang, hôm nay là Leg Day!
-          </h1>
-          <p className="text-emerald-100/90 text-sm lg:text-base">
-            Huấn luyện viên của bạn đã xếp lịch buổi tập đùi trước và cơ mông lúc 18:00 tối nay. Hãy nạp năng lượng đầy đủ nhé!
-          </p>
-        </div>
-      </div>
-
-      {/* Grid widgets */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        
-        {/* Next Session widget */}
-        <div className="glass-panel p-6 rounded-2xl transition-all duration-300 hover:translate-y-[-4px] hover:shadow-md flex flex-col justify-between h-48">
-          <div className="flex justify-between items-start">
-            <div>
-              <p className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Lịch tập tiếp theo</p>
-              <h3 className="text-xl font-bold text-zinc-900 dark:text-zinc-50 mt-1">Thứ Năm, 18:00</h3>
-            </div>
-            <span className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-500 shadow-sm">
-              <Calendar className="w-5 h-5" />
-            </span>
-          </div>
-          <div className="border-t border-zinc-200/50 dark:border-zinc-800/40 pt-4 flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center font-bold text-xs">
-              VA
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">PT Nguyễn Văn A</p>
-              <p className="text-[10px] text-zinc-450 dark:text-zinc-500">Giáo án: Lower Body Focus</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Membership Progress Widget */}
-        <div className="glass-panel p-6 rounded-2xl transition-all duration-300 hover:translate-y-[-4px] hover:shadow-md flex flex-col justify-between h-48">
-          <div className="flex justify-between items-start">
-            <div>
-              <p className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Gói tập cá nhân</p>
-              <h3 className="text-xl font-bold text-zinc-900 dark:text-zinc-50 mt-1">PT 1-1 (24 buổi)</h3>
-            </div>
-            <span className="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-500 shadow-sm">
-              <CreditCard className="w-5 h-5" />
-            </span>
-          </div>
-          <div>
-            <div className="flex justify-between text-xs font-semibold text-zinc-600 dark:text-zinc-400 mb-1.5">
-              <span>Tiến độ gói tập</span>
-              <span>18 / 24 buổi còn lại</span>
-            </div>
-            <div className="w-full h-2 bg-zinc-200 dark:bg-zinc-800 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-full" style={{ width: "75%" }} />
-            </div>
-          </div>
-        </div>
-
-        {/* Weight tracker widget */}
-        <div className="glass-panel p-6 rounded-2xl transition-all duration-300 hover:translate-y-[-4px] hover:shadow-md flex flex-col justify-between h-48">
-          <div className="flex justify-between items-start">
-            <div>
-              <p className="text-xs font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">Cân nặng gần nhất</p>
-              <h3 className="text-2xl font-black text-zinc-900 dark:text-zinc-50 mt-1">72.5 kg</h3>
-            </div>
-            <span className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-500 shadow-sm">
-              <Activity className="w-5 h-5" />
-            </span>
-          </div>
-          <div>
-            <div className="flex justify-between items-center text-xs">
-              <span className="text-zinc-500">Mục tiêu: 70.0 kg</span>
-              <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold rounded">
-                -1.2 kg tuần này
-              </span>
-            </div>
-            {/* Mock weight trend bar line */}
-            <div className="flex items-end gap-1.5 h-8 mt-2 justify-between">
-              <div className="bg-zinc-200 dark:bg-zinc-800 h-6 w-full rounded" />
-              <div className="bg-zinc-200 dark:bg-zinc-800 h-8 w-full rounded" />
-              <div className="bg-zinc-200 dark:bg-zinc-800 h-7 w-full rounded" />
-              <div className="bg-zinc-200 dark:bg-zinc-800 h-5 w-full rounded" />
-              <div className="bg-gradient-to-t from-emerald-500 to-cyan-500 h-4 w-full rounded" />
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      {/* Grid bottom section */}
+    <div className="space-y-8 animate-fade-in text-zinc-300">
+      
+      {/* Top section: Check-in QR & Branch list */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        {/* Recent activity list */}
-        <div className="glass-panel p-6 rounded-2xl lg:col-span-2 space-y-4">
-          <h3 className="font-bold text-lg text-zinc-900 dark:text-zinc-50">Lịch sử check-in & Hoạt động</h3>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between py-3 border-b border-zinc-200/50 dark:border-zinc-800/40">
-              <div className="flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-500">
-                  <CheckCircle2 className="w-4 h-4" />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Hoàn thành buổi tập: Leg Day</p>
-                  <p className="text-[10px] text-zinc-500">Thứ Hai, 17/08/2026 - PT Nguyễn Văn A</p>
-                </div>
-              </div>
-              <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">90 phút</span>
-            </div>
+        {/* Left Column: CHECK-IN ID CARD */}
+        <div className="glass-panel p-6 rounded-2xl flex flex-col justify-between items-center text-center space-y-4 bg-gradient-to-b from-[#0e1726]/40 to-[#080d16]/60 border-zinc-800/40 relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none select-none">
+            <Zap className="w-32 h-32 fill-emerald-500 stroke-none" />
+          </div>
+          
+          <div className="w-full flex justify-between items-center text-zinc-550 text-[10px] font-extrabold uppercase tracking-widest px-2">
+            <span className="flex items-center gap-1"><Smartphone className="w-3 h-3 text-zinc-500" /> Check-in ID</span>
+            <Wifi className="w-3.5 h-3.5 text-zinc-500" />
+          </div>
 
-            <div className="flex items-center justify-between py-3 border-b border-zinc-200/50 dark:border-zinc-800/40">
-              <div className="flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full bg-cyan-500/15 flex items-center justify-center text-cyan-500">
-                  <Zap className="w-4 h-4" />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Tự động check-in tại quầy</p>
-                  <p className="text-[10px] text-zinc-500">Thứ Hai, 17/08/2026 - Quét mã QR Pass</p>
-                </div>
-              </div>
-              <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">17:45</span>
-            </div>
+          <div className="my-auto py-2">
+            <MockQRCode />
+          </div>
 
-            <div className="flex items-center justify-between py-3">
-              <div className="flex items-center gap-3">
-                <span className="w-8 h-8 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-500">
-                  <CheckCircle2 className="w-4 h-4" />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Hoàn thành buổi tập: Upper Body Focus</p>
-                  <p className="text-[10px] text-zinc-500">Thứ Bảy, 15/08/2026 - PT Nguyễn Văn A</p>
-                </div>
-              </div>
-              <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400">75 phút</span>
-            </div>
+          <div className="space-y-1">
+            <h3 className="text-xl font-black text-white tracking-widest font-mono">D0492-9182</h3>
+            <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">Quét mã tại quầy lễ tân để bắt đầu</p>
           </div>
         </div>
 
-        {/* Small checkin card */}
-        <div className="glass-panel p-6 rounded-2xl flex flex-col items-center justify-center text-center space-y-4 bg-gradient-to-b from-zinc-50/50 to-white dark:from-zinc-900/20 dark:to-[#0b0f19]/30">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-400 to-cyan-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/10">
-            <Smartphone className="w-6 h-6" />
+        {/* Right Columns: BRANCH SYSTEM LIST */}
+        <div className="glass-panel p-6 rounded-2xl lg:col-span-2 flex flex-col justify-between space-y-4 bg-[#080c14]/40 border-zinc-800/40">
+          <div className="flex justify-between items-center border-b border-zinc-800/40 pb-4">
+            <h3 className="font-extrabold text-base text-white tracking-wide uppercase">Hệ thống phòng tập</h3>
+            <div className="flex gap-1.5 p-1 bg-zinc-950/60 border border-zinc-800/40 rounded-lg text-[10px] font-bold">
+              <button className="px-2.5 py-1 text-zinc-400 hover:text-zinc-200 rounded-md transition-colors">Xem bản đồ</button>
+              <button className="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-md">Danh sách</button>
+            </div>
           </div>
-          <div>
-            <h4 className="font-bold text-zinc-900 dark:text-zinc-50 text-base">Check-in Nhanh</h4>
-            <p className="text-xs text-zinc-400 mt-1 max-w-[200px]">Sử dụng mã QR Pass cá nhân của bạn để mở cổng phòng tập tự động.</p>
+
+          <div className="space-y-4 divide-y divide-zinc-850/50">
+            {branches.map((branch, index) => (
+              <div key={index} className={`flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 ${index !== 0 ? "pt-4" : ""}`}>
+                <div className="flex gap-3 items-start">
+                  <div className="p-2 rounded-xl bg-zinc-900/60 border border-zinc-800/40 text-emerald-500 shrink-0">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-sm text-zinc-200">{branch.name}</h4>
+                    <p className="text-xs text-zinc-450 dark:text-zinc-550 mt-0.5">{branch.address}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4 shrink-0 sm:self-center">
+                  <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${
+                    branch.isOpen 
+                      ? "bg-emerald-500/5 text-emerald-400 border-emerald-500/20" 
+                      : "bg-amber-500/5 text-amber-400 border-amber-500/20"
+                  }`}>
+                    <Zap className="w-2.5 h-2.5 fill-current" /> {branch.status}
+                  </span>
+                  <span className="text-xs font-black text-zinc-400 font-mono tracking-tight">{branch.distance}</span>
+                </div>
+              </div>
+            ))}
           </div>
-          <Link href="/client/membership" className="w-full py-2 bg-zinc-900 hover:bg-zinc-850 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold rounded-lg transition-colors text-center">
-            Mở thẻ QR Pass
-          </Link>
         </div>
 
       </div>
+
+      {/* Bottom section: PT grid list & Knowledge widgets */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        {/* Left Column: MEET THE PTS (2/3 width) */}
+        <div className="glass-panel p-6 rounded-2xl lg:col-span-2 space-y-6 bg-[#080c14]/40 border-zinc-800/40">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-zinc-800/40 pb-4 gap-3">
+            <h3 className="font-extrabold text-base text-white tracking-wide uppercase">Gặp gỡ Huấn luyện viên</h3>
+            <div className="flex items-center gap-4 text-[10px] font-extrabold">
+              <span className="text-zinc-500 uppercase tracking-widest">Chuyên môn: All</span>
+              <button className="text-emerald-400 border-b-2 border-emerald-500 pb-1 uppercase tracking-widest">Tất cả</button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {coaches.map((coach, index) => (
+              <div key={index} className="group relative rounded-2xl overflow-hidden border border-zinc-850 bg-gradient-to-b from-[#0b0f1a] to-[#060a11] hover:border-emerald-500/30 dark:hover:border-emerald-500/20 transition-all duration-300 p-4 space-y-4">
+                
+                {/* Image Placeholder with Rating */}
+                <div className="relative h-36 rounded-xl overflow-hidden bg-gradient-to-tr from-[#0e1628] to-[#172545] flex items-center justify-center border border-zinc-800/30">
+                  <div className={`w-16 h-16 rounded-full bg-gradient-to-tr ${coach.avatarBg} flex items-center justify-center text-white text-xl font-black shadow-md`}>
+                    {coach.avatarInitials}
+                  </div>
+                  <div className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-black/60 backdrop-blur-md rounded-full text-[10px] font-black text-amber-400 flex items-center gap-1 border border-zinc-800/50">
+                    <Star className="w-2.5 h-2.5 fill-amber-400 stroke-amber-400" /> {coach.rating} ({coach.reviews})
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <h4 className="font-bold text-sm text-zinc-100 group-hover:text-emerald-400 transition-colors">{coach.name}</h4>
+                  <p className="text-[10px] text-emerald-500 font-extrabold uppercase tracking-wider">{coach.role}</p>
+                  <p className="text-xs text-zinc-500 mt-1">{coach.exp}</p>
+                </div>
+
+                {/* Calendar Button */}
+                <button className="absolute bottom-4 right-4 p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all shadow-md">
+                  <Calendar className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right Column: KNOWLEDGE & NEWSLETTER (1/3 width) */}
+        <div className="space-y-6">
+          
+          {/* KIẾN THỨC MỚI CARD */}
+          <div className="glass-panel p-6 rounded-2xl space-y-4 bg-[#080c14]/40 border-zinc-800/40">
+            <div className="flex justify-between items-center border-b border-zinc-800/40 pb-3">
+              <h3 className="font-extrabold text-xs text-white tracking-widest uppercase">Kiến thức mới</h3>
+              <Link href="/client/knowledge" className="text-[10px] font-bold text-zinc-400 hover:text-white transition-colors flex items-center uppercase tracking-widest gap-0.5">
+                Xem thêm <ChevronRight className="w-3 h-3" />
+              </Link>
+            </div>
+
+            <div className="space-y-3">
+              {news.map((item, index) => (
+                <div key={index} className="group p-3 rounded-xl border border-zinc-850 bg-zinc-950/20 hover:border-zinc-800 hover:bg-zinc-950/40 transition-all cursor-pointer">
+                  <div className="flex items-center gap-2 text-[9px] font-extrabold">
+                    <span className="text-emerald-400 tracking-wider uppercase">{item.category}</span>
+                    <span className="text-zinc-500">•</span>
+                    <span className="text-zinc-550 dark:text-zinc-500">{item.readTime}</span>
+                  </div>
+                  <h4 className="font-bold text-xs text-zinc-200 mt-1.5 group-hover:text-emerald-400 transition-colors line-clamp-2 leading-relaxed">
+                    {item.title}
+                  </h4>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* NEWSLETTER SUBSCRIBE CARD */}
+          <div className="glass-panel p-6 rounded-2xl bg-gradient-to-b from-[#0d1624]/40 to-[#070b13]/60 border-zinc-850 space-y-3 shadow-md relative overflow-hidden">
+            <div>
+              <h3 className="font-black text-sm text-white tracking-wide">OmniGym Newsletter</h3>
+              <p className="text-[11px] text-zinc-450 mt-1 leading-relaxed">Nhận thực đơn dinh dưỡng và bí quyết luyện tập từ chuyên gia hàng tuần.</p>
+            </div>
+            
+            <form onSubmit={(e) => e.preventDefault()} className="relative flex items-center mt-2">
+              <input
+                type="email"
+                required
+                placeholder="Email của bạn..."
+                className="w-full pl-4 pr-12 py-2 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
+              />
+              <button 
+                type="submit" 
+                className="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg flex items-center justify-center shadow-md shadow-emerald-500/20 transition-all"
+              >
+                <Send className="w-3 h-3" />
+              </button>
+            </form>
+          </div>
+
+        </div>
+
+      </div>
+
     </div>
   );
 }

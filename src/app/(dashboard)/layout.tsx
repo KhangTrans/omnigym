@@ -6,19 +6,20 @@ import { usePathname } from "next/navigation";
 import { 
   Home, 
   Dumbbell, 
-  BarChart2, 
-  CreditCard, 
-  Bot, 
-  GraduationCap, 
-  Calendar, 
+  MapPin, 
   Users, 
-  FileText, 
-  ShieldAlert, 
+  BookOpen, 
+  Bot, 
+  Zap, 
   User, 
-  CircleDollarSign, 
   Search, 
   Menu,
-  Bell
+  Bell,
+  GraduationCap,
+  Calendar,
+  FileText,
+  ShieldAlert,
+  CircleDollarSign
 } from "lucide-react";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -34,10 +35,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       title: "Học viên (Client)",
       items: [
         { name: "Trang chủ", href: "/client/dashboard", icon: <Home className="w-4 h-4" /> },
-        { name: "Giáo án & Tập luyện", href: "/client/workouts", icon: <Dumbbell className="w-4 h-4" /> },
-        { name: "Body Tracker", href: "/client/body-tracker", icon: <BarChart2 className="w-4 h-4" /> },
-        { name: "Gói tập & Check-in", href: "/client/membership", icon: <CreditCard className="w-4 h-4" /> },
-        { name: "AI Assistant", href: "/client/ai-chat", icon: <Bot className="w-4 h-4" /> },
+        { name: "Luyện tập", href: "/client/workouts", icon: <Dumbbell className="w-4 h-4" /> },
+        { name: "Chi nhánh", href: "/client/branches", icon: <MapPin className="w-4 h-4" /> },
+        { name: "Huấn luyện viên", href: "/client/coaches", icon: <Users className="w-4 h-4" /> },
+        { name: "Kiến thức", href: "/client/knowledge", icon: <BookOpen className="w-4 h-4" /> },
+        { name: "Omni AI Assistant", href: "/client/ai-chat", icon: <Bot className="w-4 h-4" /> },
       ],
     },
     {
@@ -71,7 +73,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { name: "Trang chủ", href: "/client/dashboard", icon: <Home className="w-5 h-5" /> },
     { name: "Luyện tập", href: "/client/workouts", icon: <Dumbbell className="w-5 h-5" /> },
     { name: "Góc AI", href: "/client/ai-chat", icon: <Bot className="w-6 h-6 text-zinc-950" />, isSpecial: true },
-    { name: "Lịch & PT", href: "/client/membership", icon: <Calendar className="w-5 h-5" /> },
+    { name: "Kiến thức", href: "/client/knowledge", icon: <BookOpen className="w-5 h-5" /> },
     { name: "Cá nhân", href: "/client/body-tracker", icon: <User className="w-5 h-5" /> },
   ];
 
@@ -80,39 +82,35 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {/* Sidebar - Desktop */}
       <aside className="w-64 border-r border-zinc-200/80 dark:border-zinc-800/60 bg-white/80 dark:bg-[#0b0f19]/90 backdrop-blur-md hidden lg:flex flex-col z-20 sticky top-0 h-screen">
         <div className="h-20 flex items-center px-6 border-b border-zinc-200/80 dark:border-zinc-800/60 gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
-            <Dumbbell className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center text-zinc-950 shadow-md shadow-emerald-500/25">
+            <Zap className="w-5 h-5 fill-zinc-950 stroke-zinc-950" />
           </div>
           <div>
-            <h1 className="font-extrabold text-lg bg-gradient-to-r from-zinc-900 to-zinc-700 dark:from-zinc-100 dark:to-zinc-300 bg-clip-text text-transparent">
-              OmniGym
+            <h1 className="font-black text-base text-zinc-900 dark:text-zinc-50 tracking-wider">
+              OMNIGYM
             </h1>
-            <p className="text-[10px] text-zinc-400 font-semibold tracking-widest uppercase">Smart Fitness</p>
           </div>
         </div>
         
         <nav className="flex-1 p-4 space-y-6 overflow-y-auto">
           {activeMenuGroups.map((group, idx) => (
             <div key={idx} className="space-y-1.5">
-              <span className="px-3 text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-widest block">
-                {group.title}
-              </span>
               {group.items.map((item) => {
                 const isActive = pathname === item.href;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 group relative ${
+                    className={`flex items-center gap-3 px-3 py-2 text-sm font-semibold rounded-lg transition-all duration-200 group relative ${
                       isActive
-                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold"
-                        : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/40 hover:text-zinc-900 dark:hover:text-zinc-200"
+                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        : "text-zinc-650 dark:text-zinc-450 hover:bg-zinc-100/80 dark:hover:bg-zinc-850/40 hover:text-zinc-900 dark:hover:text-zinc-200"
                     }`}
                   >
                     {isActive && (
                       <span className="absolute left-0 w-1 h-5 rounded-r bg-emerald-500" />
                     )}
-                    <span className={`${isActive ? "text-emerald-500" : "text-zinc-550 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-200"}`}>
+                    <span className={`${isActive ? "text-emerald-500" : "text-zinc-550 dark:text-zinc-450 group-hover:text-zinc-900 dark:group-hover:text-zinc-200"}`}>
                       {item.icon}
                     </span>
                     {item.name}
@@ -122,6 +120,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </div>
           ))}
         </nav>
+
+        {/* Sidebar Footer User Card */}
+        {isClient && (
+          <div className="p-4 border-t border-zinc-200/80 dark:border-zinc-800/60 flex items-center gap-3 bg-[#0d1424]/20">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center font-bold text-sm text-white shadow-sm ring-2 ring-emerald-500/20">
+              MQ
+            </div>
+            <div className="text-left overflow-hidden">
+              <p className="text-xs font-bold text-zinc-800 dark:text-zinc-200 truncate">Lê Minh Quân</p>
+              <p className="text-[9px] text-emerald-500 dark:text-emerald-400 font-extrabold tracking-wider uppercase truncate animate-pulse-slow">
+                Hội viên Platinum
+              </p>
+            </div>
+          </div>
+        )}
       </aside>
 
       {/* Sidebar - Mobile Toggle drawer (Only for non-clients) */}
@@ -138,10 +151,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         }`}>
           <div className="h-16 flex items-center px-6 justify-between border-b border-zinc-200 dark:border-zinc-800">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-md">
-                <Dumbbell className="w-4 h-4" />
+              <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-zinc-950 shadow-md">
+                <Zap className="w-4 h-4 fill-zinc-950 stroke-zinc-950" />
               </div>
-              <span className="font-extrabold text-base text-zinc-900 dark:text-zinc-50">OmniGym</span>
+              <span className="font-extrabold text-base text-zinc-900 dark:text-zinc-55">OmniGym</span>
             </div>
             <button onClick={() => setIsSidebarOpen(false)} className="text-zinc-500 hover:text-zinc-700 text-xl p-1">
               ✕
@@ -192,8 +205,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div>
               {isClient ? (
                 <div>
-                  <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Chào mừng trở lại,</p>
-                  <h2 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1">Khang Trần <span className="text-amber-500">👋</span></h2>
+                  <h2 className="text-sm font-extrabold text-zinc-900 dark:text-zinc-100 flex items-center gap-1">Chào buổi sáng, Quân! <span className="text-amber-500">👋</span></h2>
+                  <p className="text-[10px] text-zinc-500 dark:text-zinc-450 font-bold uppercase tracking-wider mt-0.5">Hôm nay là ngày tập Chân & Mông. Sẵn sàng chưa?</p>
                 </div>
               ) : (
                 <div>
@@ -213,20 +226,27 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             
             {/* Notification Bell on mobile/desktop for Client */}
             {isClient && (
-              <button className="relative p-2 text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200 bg-zinc-100 dark:bg-[#0e1422] border border-zinc-200 dark:border-zinc-800/40 rounded-xl flex items-center justify-center">
+              <button className="relative p-2 text-zinc-500 hover:text-zinc-700 dark:text-zinc-450 dark:hover:text-zinc-250 bg-zinc-100 dark:bg-[#0e1422] border border-zinc-200 dark:border-zinc-800/40 rounded-xl flex items-center justify-center transition-colors">
                 <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-red-500" />
                 <Bell className="w-4 h-4" />
               </button>
             )}
 
+            {/* Set schedule green button for client */}
+            {isClient && (
+              <Link href="/client/workouts" className="hidden sm:flex items-center gap-1.5 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-500/20 transition-all">
+                <span>+</span> ĐẶT LỊCH TẬP
+              </Link>
+            )}
+
             {/* User Profile */}
             <div className="flex items-center gap-3 pl-3 border-l border-zinc-200 dark:border-zinc-800">
               <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-450 to-emerald-450 flex items-center justify-center font-bold text-sm text-white shadow-sm">
-                KT
+                MQ
               </div>
               <div className="hidden md:block text-left">
-                <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Khang Trần</p>
-                <p className="text-[10px] text-emerald-500 dark:text-emerald-400 uppercase font-bold tracking-wider">Học viên VIP</p>
+                <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Lê Minh Quân</p>
+                <p className="text-[10px] text-emerald-500 dark:text-emerald-400 uppercase font-bold tracking-wider">Hội viên Platinum</p>
               </div>
             </div>
           </div>
@@ -269,7 +289,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
                 }`}
               >
-                <span className={`${isActive ? "text-emerald-500 scale-110" : "text-zinc-500 dark:text-zinc-400"} transition-transform`}>
+                <span className={`${isActive ? "text-emerald-500 scale-110" : "text-zinc-550 dark:text-zinc-450"} transition-transform`}>
                   {item.icon}
                 </span>
                 <span className="text-[10px] mt-1 font-medium tracking-tight">
