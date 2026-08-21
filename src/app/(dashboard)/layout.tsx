@@ -205,8 +205,8 @@ export default function DashboardLayout({
       {/* Sidebar - Desktop */}
       <aside className="w-64 border-r border-[#17223b]/85 bg-[#060913] hidden lg:flex flex-col z-20 sticky top-0 h-screen">
         <div className="h-20 flex items-center px-6 border-b border-[#17223b]/85 gap-3">
-          <div className="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center text-zinc-950 shadow-md shadow-emerald-500/25">
-            <Zap className="w-5 h-5 fill-zinc-950 stroke-zinc-950" />
+          <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center text-zinc-950 shadow-md shadow-emerald-500/25 bg-black">
+            <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
           </div>
           <div>
             <h1 className="font-black text-base text-white tracking-wider">
@@ -280,8 +280,8 @@ export default function DashboardLayout({
         >
           <div className="h-16 flex items-center px-6 justify-between border-b border-zinc-850">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-zinc-950 shadow-md">
-                <Zap className="w-4 h-4 fill-zinc-950 stroke-zinc-950" />
+              <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center text-zinc-950 shadow-md bg-black">
+                <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
               </div>
               <span className="font-extrabold text-base text-white tracking-wider">
                 OMNIGYM
