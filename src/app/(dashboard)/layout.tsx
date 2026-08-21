@@ -20,7 +20,9 @@ import {
   FileText,
   ShieldAlert,
   CircleDollarSign,
-  ShoppingBag
+  ShoppingBag,
+  MessageSquare,
+  Settings
 } from "lucide-react";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -51,6 +53,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         { name: "Lịch dạy", href: "/trainer/schedule", icon: <Calendar className="w-4 h-4" /> },
         { name: "Quản lý Học viên", href: "/trainer/clients", icon: <Users className="w-4 h-4" /> },
         { name: "Thiết kế Giáo án", href: "/trainer/workout-builder", icon: <FileText className="w-4 h-4" /> },
+        { name: "Tin nhắn HLV", href: "/trainer/messages", icon: <MessageSquare className="w-4 h-4" /> },
+        { name: "Cá nhân HLV", href: "/trainer/profile", icon: <User className="w-4 h-4" /> },
       ],
     },
     {
@@ -79,6 +83,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { name: "HLV", href: "/client/coaches", icon: <Users className="w-4.5 h-4.5" /> },
     { name: "Cửa hàng", href: "/client/store", icon: <ShoppingBag className="w-4.5 h-4.5" /> },
     { name: "Cá nhân", href: "/client/body-tracker", icon: <User className="w-4.5 h-4.5" /> },
+  ];
+
+  const trainerBottomNavItems = [
+    { name: "Lịch dạy", href: "/trainer/schedule", icon: <Calendar className="w-4.5 h-4.5" /> },
+    { name: "Học viên", href: "/trainer/clients", icon: <Users className="w-4.5 h-4.5" /> },
+    { name: "Giáo án", href: "/trainer/workout-builder", icon: <Dumbbell className="w-4.5 h-4.5" /> },
+    { name: "Tin nhắn", href: "/trainer/messages", icon: <MessageSquare className="w-4.5 h-4.5" /> },
+    { name: "Cá nhân", href: "/trainer/profile", icon: <Settings className="w-4.5 h-4.5" /> },
   ];
 
   return (
@@ -196,7 +208,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       {/* Main Content Container */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-20 border-b border-[#17223b]/85 bg-[#060913]/95 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-10">
+        <header className={`h-20 border-b border-[#17223b]/85 bg-[#060913]/95 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-10 ${isTrainer ? "hidden lg:flex" : "flex"}`}>
           <div className="flex items-center gap-4">
             {!isClient && (
               <button 
@@ -256,7 +268,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
         </header>
 
-        <main className={`flex-1 p-6 lg:p-8 overflow-y-auto ${isClient ? "pb-24 lg:pb-8" : "pb-6 lg:p-8"}`}>
+        <main className={`flex-1 p-6 lg:p-8 overflow-y-auto ${(isClient || isTrainer) ? "pb-24 lg:pb-8" : "pb-6 lg:p-8"}`}>
           {children}
         </main>
       </div>
@@ -294,6 +306,33 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 }`}
               >
                 <span className={`${isActive ? "text-emerald-500 scale-110" : "text-zinc-500"} transition-transform`}>
+                  {item.icon}
+                </span>
+                <span className="text-[10px] mt-1 font-medium tracking-tight">
+                  {item.name}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Sticky Bottom Tab Bar - Mobile only for trainer */}
+      {isTrainer && (
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#070b13] border-t border-zinc-800/40 z-30 flex justify-around items-center px-2 pb-safe shadow-lg">
+          {trainerBottomNavItems.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex flex-col items-center justify-center flex-1 h-full py-1 text-center transition-all ${
+                  isActive
+                    ? "text-orange-500 font-bold"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                <span className={`${isActive ? "text-orange-500 scale-110" : "text-zinc-550"} transition-transform`}>
                   {item.icon}
                 </span>
                 <span className="text-[10px] mt-1 font-medium tracking-tight">
