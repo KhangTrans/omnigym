@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { 
   Zap, 
@@ -13,7 +13,11 @@ import {
   Wifi, 
   Bell, 
   Send,
-  ChevronRight
+  ChevronRight,
+  X,
+  CheckCircle2,
+  ThumbsUp,
+  Share2
 } from "lucide-react";
 
 // Custom Mock QR Code SVG Component with centered OMNIGYM lightning brand logo
@@ -122,20 +126,61 @@ export default function ClientDashboardPage() {
 
   const news = [
     {
+      id: "featured-1",
       category: "DINH DƯỠNG",
       readTime: "8 phút đọc",
       title: "Top 5 thực phẩm giúp phục hồi cơ bắp thần tốc",
+      author: "Coach Minh Tú",
+      authorAvatar: "MT",
+      avatarBg: "from-emerald-500 to-teal-500",
+      categoryColor: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5",
+      date: "Hôm nay",
+      content: [
+        "Dinh dưỡng sau tập đóng vai trò quyết định đến 70% kết quả tăng cơ giảm mỡ của bạn. Khi tập luyện nặng, các sợi cơ sẽ bị rách siêu vi (micro-tears) và lượng glycogen tích trữ cạn kiệt.",
+        "Dưới đây là 5 thực phẩm vàng giúp bù đắp năng lượng và tái tạo tế bào cơ bắp nhanh nhất:",
+        "1. Whey Protein: Cung cấp nguồn amino acid tinh khiết hấp thu siêu nhanh, kích hoạt quá trình tổng hợp protein (muscle protein synthesis) tức thì.",
+        "2. Chuối tiêu chín: Chứa carbohydrate hấp thu nhanh giúp nạp lại lượng Glycogen thiếu hụt, đồng thời bổ sung Kali phòng ngừa co thắt và chuột rút cơ.",
+        "3. Trứng gà toàn phần: Lòng đỏ trứng giàu cholesterol tốt, Vitamin D và chất béo bão hòa giúp thúc đẩy tổng hợp hormone testosterone tự nhiên cực kỳ có lợi cho cơ bắp.",
+        "4. Ức gà kết hợp Khoai lang: Sự kết hợp kinh điển của giới thể hình giữa carbohydrate phức hợp hấp thu chậm và nguồn protein nạc dồi dào.",
+        "5. Quả việt quất: Chứa hàm lượng chất chống oxy hóa anthocyanin cực cao giúp giảm mức độ viêm nhiễm, giảm các cơn đau nhức cơ sau tập (DOMS) hiệu quả."
+      ]
     },
     {
+      id: "art-1",
       category: "TẬP LUYỆN",
       readTime: "12 phút đọc",
       title: "Lịch tập Push-Pull-Leg cho người bận rộn",
+      author: "PT. Hoàng Nam",
+      authorAvatar: "HN",
+      avatarBg: "from-blue-500 to-indigo-500",
+      categoryColor: "text-cyan-400 border-cyan-500/20 bg-cyan-500/5",
+      date: "12 Th05",
+      content: [
+        "Lịch tập PPL (Đẩy - Kéo - Chân) là phương án phân chia nhóm cơ tối ưu nhất để cân bằng khả năng phục hồi giữa các nhóm cơ đối kháng.",
+        "Lịch tập dưới đây được rút gọn chỉ còn 3 buổi/tuần, mỗi buổi kéo dài từ 45-60 phút lý tưởng cho người đi làm bận rộn:",
+        "• Buổi 1 (Push - Đẩy): Tập trung các nhóm cơ Ngực, Vai và Tay sau. Bài tập chủ đạo: Bench Press, Overhead Press, Dumbbell Tricep Extension.",
+        "• Buổi 2 (Pull - Kéo): Tập trung các nhóm cơ Lưng, Xô và Tay trước. Bài tập chủ đạo: Lat Pulldown, Barbell Row, Bicep Hammer Curl.",
+        "• Buổi 3 (Legs - Chân/Mông): Tập trung Đùi trước, Đùi sau và Bắp chân. Bài tập chủ đạo: Barbell Back Squat, Romanian Deadlift, Standing Calf Raise.",
+        "Lưu ý: Hãy ưu tiên chất lượng bài tập (Intensity) thay vì thể tích bài tập (Volume) để đạt hiệu quả kích thích cơ bắp tối ưu trong thời gian ngắn."
+      ]
     },
     {
+      id: "art-3",
       category: "DINH DƯỠNG",
       readTime: "5 phút đọc",
       title: "Sự thật về Whey Protein và Creatine",
-    },
+      author: "PT. Quốc Bảo",
+      authorAvatar: "QB",
+      avatarBg: "from-emerald-500 to-teal-500",
+      categoryColor: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5",
+      date: "08 Th05",
+      content: [
+        "Rất nhiều bạn mới gia nhập bộ môn thể hình thường thần thánh hóa whey protein hoặc ngược lại, lo sợ các tác dụng phụ của creatine. Dưới đây là góc nhìn khoa học thực tế:",
+        "1. Whey Protein không phải là thuốc tăng cơ thần kỳ: Whey bản chất chỉ là đạm sữa tách béo, giúp bạn bổ sung đạm nhanh và tiện lợi. Nó không có khả năng thay thế đạm tự nhiên từ thịt, cá, trứng.",
+        "2. Creatine giúp tăng sức mạnh bộc phát: Creatine tăng tích trữ phân tử năng lượng ATP giúp cơ bắp có thêm lực bộc phát trong các hiệp tập nặng. Nó vô hại nếu bạn uống đủ nước mỗi ngày (khoảng 3 lít).",
+        "3. Sử dụng đúng liều lượng không gây hại thận: Ở những người có chức năng gan thận bình thường, việc nạp 2-3 scoop whey và 5g creatine hàng ngày hoàn toàn không ảnh hưởng tiêu cực đến sức khỏe."
+      ]
+    }
   ];
 
   return (
@@ -253,14 +298,18 @@ export default function ClientDashboardPage() {
           <div className="glass-panel p-6 rounded-2xl space-y-4 bg-[#0d1527] border border-[#1a2438]">
             <div className="flex justify-between items-center border-b border-zinc-800/40 pb-3">
               <h3 className="font-extrabold text-xs text-white tracking-widest uppercase">Kiến thức mới</h3>
-              <Link href="/client/knowledge" className="text-[10px] font-bold text-zinc-400 hover:text-white transition-colors flex items-center uppercase tracking-widest gap-0.5">
+              <Link href="/kien-thuc" className="text-[10px] font-bold text-zinc-400 hover:text-white transition-colors flex items-center uppercase tracking-widest gap-0.5">
                 Xem thêm <ChevronRight className="w-3 h-3" />
               </Link>
             </div>
 
             <div className="space-y-3">
               {news.map((item, index) => (
-                <div key={index} className="group p-3 rounded-xl border border-zinc-800 bg-[#070b13] hover:border-zinc-700 hover:bg-zinc-950/40 transition-all cursor-pointer">
+                <Link 
+                  key={index} 
+                  href={`/kien-thuc/${item.slug}`}
+                  className="block group p-3 rounded-xl border border-zinc-800 bg-[#070b13] hover:border-zinc-700 hover:bg-zinc-950/40 transition-all cursor-pointer"
+                >
                   <div className="flex items-center gap-2 text-[9px] font-extrabold">
                     <span className="text-emerald-400 tracking-wider uppercase">{item.category}</span>
                     <span className="text-zinc-550 dark:text-zinc-500">{item.readTime}</span>
@@ -268,7 +317,7 @@ export default function ClientDashboardPage() {
                   <h4 className="font-bold text-xs text-zinc-200 mt-1.5 group-hover:text-emerald-400 transition-colors line-clamp-2 leading-relaxed">
                     {item.title}
                   </h4>
-                </div>
+                </Link>
               ))}
             </div>
           </div>

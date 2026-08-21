@@ -3,16 +3,16 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { 
-  Home, 
-  Dumbbell, 
-  MapPin, 
-  Users, 
-  BookOpen, 
-  Bot, 
-  Zap, 
-  User, 
-  Search, 
+import {
+  Home,
+  Dumbbell,
+  MapPin,
+  Users,
+  BookOpen,
+  Bot,
+  Zap,
+  User,
+  Search,
   Menu,
   Bell,
   GraduationCap,
@@ -22,14 +22,20 @@ import {
   CircleDollarSign,
   ShoppingBag,
   MessageSquare,
-  Settings
+  Settings,
 } from "lucide-react";
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  const isClient = pathname.startsWith("/client") || (!pathname.startsWith("/trainer") && !pathname.startsWith("/admin"));
+  const isClient =
+    pathname.startsWith("/client") ||
+    (!pathname.startsWith("/trainer") && !pathname.startsWith("/admin"));
   const isTrainer = pathname.startsWith("/trainer");
   const isAdmin = pathname.startsWith("/admin");
 
@@ -37,32 +43,92 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     {
       title: "Học viên (Client)",
       items: [
-        { name: "Trang chủ", href: "/client/dashboard", icon: <Home className="w-4 h-4" /> },
-        { name: "Luyện tập", href: "/client/workouts", icon: <Dumbbell className="w-4 h-4" /> },
-        { name: "Chi nhánh", href: "/client/branches", icon: <MapPin className="w-4 h-4" /> },
-        { name: "Huấn luyện viên", href: "/client/coaches", icon: <Users className="w-4 h-4" /> },
-        { name: "Cửa hàng", href: "/client/store", icon: <ShoppingBag className="w-4 h-4" /> },
-        { name: "Kiến thức", href: "/client/knowledge", icon: <BookOpen className="w-4 h-4" /> },
-        { name: "Omni AI Assistant", href: "/client/ai-chat", icon: <Bot className="w-4 h-4" /> },
+        { name: "Trang chủ", href: "/", icon: <Home className="w-4 h-4" /> },
+        {
+          name: "Luyện tập",
+          href: "/luyen-tap",
+          icon: <Dumbbell className="w-4 h-4" />,
+        },
+        {
+          name: "Chi nhánh",
+          href: "/chi-nhanh",
+          icon: <MapPin className="w-4 h-4" />,
+        },
+        {
+          name: "Huấn luyện viên",
+          href: "/huan-luyen-vien",
+          icon: <Users className="w-4 h-4" />,
+        },
+        {
+          name: "Cửa hàng",
+          href: "/cua-hang",
+          icon: <ShoppingBag className="w-4 h-4" />,
+        },
+        {
+          name: "Kiến thức",
+          href: "/kien-thuc",
+          icon: <BookOpen className="w-4 h-4" />,
+        },
+        {
+          name: "Omni AI Assistant",
+          href: "/tro-ly-ai",
+          icon: <Bot className="w-4 h-4" />,
+        },
       ],
     },
     {
       title: "Huấn luyện viên (PT)",
       items: [
-        { name: "Trang chủ PT", href: "/trainer/dashboard", icon: <GraduationCap className="w-4 h-4" /> },
-        { name: "Lịch dạy", href: "/trainer/schedule", icon: <Calendar className="w-4 h-4" /> },
-        { name: "Quản lý Học viên", href: "/trainer/clients", icon: <Users className="w-4 h-4" /> },
-        { name: "Thiết kế Giáo án", href: "/trainer/workout-builder", icon: <FileText className="w-4 h-4" /> },
-        { name: "Tin nhắn HLV", href: "/trainer/messages", icon: <MessageSquare className="w-4 h-4" /> },
-        { name: "Cá nhân HLV", href: "/trainer/profile", icon: <User className="w-4 h-4" /> },
+        {
+          name: "Trang chủ PT",
+          href: "/trainer/dashboard",
+          icon: <GraduationCap className="w-4 h-4" />,
+        },
+        {
+          name: "Lịch dạy",
+          href: "/trainer/schedule",
+          icon: <Calendar className="w-4 h-4" />,
+        },
+        {
+          name: "Quản lý Học viên",
+          href: "/trainer/clients",
+          icon: <Users className="w-4 h-4" />,
+        },
+        {
+          name: "Thiết kế Giáo án",
+          href: "/trainer/workout-builder",
+          icon: <FileText className="w-4 h-4" />,
+        },
+        {
+          name: "Tin nhắn HLV",
+          href: "/trainer/messages",
+          icon: <MessageSquare className="w-4 h-4" />,
+        },
+        {
+          name: "Cá nhân HLV",
+          href: "/trainer/profile",
+          icon: <User className="w-4 h-4" />,
+        },
       ],
     },
     {
       title: "Quản trị viên (Admin)",
       items: [
-        { name: "Trang quản trị", href: "/admin/dashboard", icon: <ShieldAlert className="w-4 h-4" /> },
-        { name: "Duyệt PT & User", href: "/admin/users", icon: <User className="w-4 h-4" /> },
-        { name: "Doanh thu & Hoa hồng", href: "/admin/billing", icon: <CircleDollarSign className="w-4 h-4" /> },
+        {
+          name: "Trang quản trị",
+          href: "/admin/dashboard",
+          icon: <ShieldAlert className="w-4 h-4" />,
+        },
+        {
+          name: "Duyệt PT & User",
+          href: "/admin/users",
+          icon: <User className="w-4 h-4" />,
+        },
+        {
+          name: "Doanh thu & Hoa hồng",
+          href: "/admin/billing",
+          icon: <CircleDollarSign className="w-4 h-4" />,
+        },
       ],
     },
   ];
@@ -76,21 +142,62 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   });
 
   const bottomNavItems = [
-    { name: "Trang chủ", href: "/client/dashboard", icon: <Home className="w-4.5 h-4.5" /> },
-    { name: "Luyện tập", href: "/client/workouts", icon: <Dumbbell className="w-4.5 h-4.5" /> },
-    { name: "Chi nhánh", href: "/client/branches", icon: <MapPin className="w-4.5 h-4.5" /> },
-    { name: "Góc AI", href: "/client/ai-chat", icon: <Bot className="w-5.5 h-5.5 text-zinc-950" />, isSpecial: true },
-    { name: "HLV", href: "/client/coaches", icon: <Users className="w-4.5 h-4.5" /> },
-    { name: "Cửa hàng", href: "/client/store", icon: <ShoppingBag className="w-4.5 h-4.5" /> },
-    { name: "Cá nhân", href: "/client/body-tracker", icon: <User className="w-4.5 h-4.5" /> },
+    { name: "Trang chủ", href: "/", icon: <Home className="w-4.5 h-4.5" /> },
+    {
+      name: "Luyện tập",
+      href: "/luyen-tap",
+      icon: <Dumbbell className="w-4.5 h-4.5" />,
+    },
+    {
+      name: "Chi nhánh",
+      href: "/chi-nhanh",
+      icon: <MapPin className="w-4.5 h-4.5" />,
+    },
+    {
+      name: "Góc AI",
+      href: "/tro-ly-ai",
+      icon: <Bot className="w-5.5 h-5.5 text-zinc-950" />,
+      isSpecial: true,
+    },
+    { name: "HLV", href: "/huan-luyen-vien", icon: <Users className="w-4.5 h-4.5" /> },
+    {
+      name: "Cửa hàng",
+      href: "/cua-hang",
+      icon: <ShoppingBag className="w-4.5 h-4.5" />,
+    },
+    {
+      name: "Cá nhân",
+      href: "/theo-doi-co-the",
+      icon: <User className="w-4.5 h-4.5" />,
+    },
   ];
 
   const trainerBottomNavItems = [
-    { name: "Lịch dạy", href: "/trainer/schedule", icon: <Calendar className="w-4.5 h-4.5" /> },
-    { name: "Học viên", href: "/trainer/clients", icon: <Users className="w-4.5 h-4.5" /> },
-    { name: "Giáo án", href: "/trainer/workout-builder", icon: <Dumbbell className="w-4.5 h-4.5" /> },
-    { name: "Tin nhắn", href: "/trainer/messages", icon: <MessageSquare className="w-4.5 h-4.5" /> },
-    { name: "Cá nhân", href: "/trainer/profile", icon: <Settings className="w-4.5 h-4.5" /> },
+    {
+      name: "Lịch dạy",
+      href: "/trainer/schedule",
+      icon: <Calendar className="w-4.5 h-4.5" />,
+    },
+    {
+      name: "Học viên",
+      href: "/trainer/clients",
+      icon: <Users className="w-4.5 h-4.5" />,
+    },
+    {
+      name: "Giáo án",
+      href: "/trainer/workout-builder",
+      icon: <Dumbbell className="w-4.5 h-4.5" />,
+    },
+    {
+      name: "Tin nhắn",
+      href: "/trainer/messages",
+      icon: <MessageSquare className="w-4.5 h-4.5" />,
+    },
+    {
+      name: "Cá nhân",
+      href: "/trainer/profile",
+      icon: <Settings className="w-4.5 h-4.5" />,
+    },
   ];
 
   return (
@@ -107,7 +214,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </h1>
           </div>
         </div>
-        
+
         <nav className="flex-1 p-4 space-y-6 overflow-y-auto">
           {activeMenuGroups.map((group, idx) => (
             <div key={idx} className="space-y-1.5">
@@ -126,7 +233,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     {isActive && (
                       <span className="absolute left-0 w-1 h-5 rounded-r bg-emerald-500" />
                     )}
-                    <span className={`${isActive ? "text-emerald-500" : "text-zinc-550 dark:text-zinc-450 group-hover:text-zinc-300 dark:group-hover:text-zinc-150"}`}>
+                    <span
+                      className={`${isActive ? "text-emerald-500" : "text-zinc-550 dark:text-zinc-450 group-hover:text-zinc-300 dark:group-hover:text-zinc-150"}`}
+                    >
                       {item.icon}
                     </span>
                     {item.name}
@@ -144,7 +253,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               MQ
             </div>
             <div className="text-left overflow-hidden">
-              <p className="text-xs font-bold text-zinc-200 truncate">Lê Minh Quân</p>
+              <p className="text-xs font-bold text-zinc-200 truncate">
+                Lê Minh Quân
+              </p>
               <p className="text-[9px] text-emerald-500 dark:text-emerald-400 font-extrabold tracking-wider uppercase truncate animate-pulse-slow">
                 Hội viên Platinum
               </p>
@@ -155,24 +266,31 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       {/* Sidebar - Mobile Toggle drawer (Only for non-clients) */}
       {!isClient && isSidebarOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-black/40 backdrop-blur-sm z-30 lg:hidden"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
-      
+
       {!isClient && (
-        <aside className={`fixed top-0 bottom-0 left-0 w-64 border-r border-[#17223b]/85 bg-[#060913] z-40 transform transition-transform duration-300 ease-in-out lg:hidden flex flex-col ${
-          isSidebarOpen ? "translate-x-0" : "-translate-x-full"
-        }`}>
+        <aside
+          className={`fixed top-0 bottom-0 left-0 w-64 border-r border-[#17223b]/85 bg-[#060913] z-40 transform transition-transform duration-300 ease-in-out lg:hidden flex flex-col ${
+            isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
           <div className="h-16 flex items-center px-6 justify-between border-b border-zinc-850">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-zinc-950 shadow-md">
                 <Zap className="w-4 h-4 fill-zinc-950 stroke-zinc-950" />
               </div>
-              <span className="font-extrabold text-base text-white tracking-wider">OMNIGYM</span>
+              <span className="font-extrabold text-base text-white tracking-wider">
+                OMNIGYM
+              </span>
             </div>
-            <button onClick={() => setIsSidebarOpen(false)} className="text-zinc-500 hover:text-zinc-700 text-xl p-1">
+            <button
+              onClick={() => setIsSidebarOpen(false)}
+              className="text-zinc-500 hover:text-zinc-700 text-xl p-1"
+            >
               ✕
             </button>
           </div>
@@ -208,10 +326,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       {/* Main Content Container */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className={`h-20 border-b border-[#17223b]/85 bg-[#060913]/95 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-10 ${isTrainer ? "hidden lg:flex" : "flex"}`}>
+        <header
+          className={`h-20 border-b border-[#17223b]/85 bg-[#060913]/95 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-10 ${isTrainer ? "hidden lg:flex" : "flex"}`}
+        >
           <div className="flex items-center gap-4">
             {!isClient && (
-              <button 
+              <button
                 onClick={() => setIsSidebarOpen(true)}
                 className="p-2 -ml-2 rounded-lg text-zinc-500 hover:bg-zinc-850 lg:hidden flex items-center justify-center"
               >
@@ -221,25 +341,34 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <div>
               {isClient ? (
                 <div>
-                  <h2 className="text-sm font-extrabold text-white flex items-center gap-1">Chào buổi sáng, Quân! <span className="text-amber-500">👋</span></h2>
-                  <p className="text-[10px] text-zinc-450 font-bold uppercase tracking-wider mt-0.5">Hôm nay là ngày tập Chân & Mông. Sẵn sàng chưa?</p>
+                  <h2 className="text-sm font-extrabold text-white flex items-center gap-1">
+                    Chào buổi sáng, Quân!{" "}
+                    <span className="text-amber-500">👋</span>
+                  </h2>
+                  <p className="text-[10px] text-zinc-450 font-bold uppercase tracking-wider mt-0.5">
+                    Hôm nay là ngày tập Chân & Mông. Sẵn sàng chưa?
+                  </p>
                 </div>
               ) : (
                 <div>
-                  <h2 className="text-sm font-semibold text-white">Workspace</h2>
-                  <p className="text-xs text-zinc-500">Hệ thống quản lý phòng tập thông minh</p>
+                  <h2 className="text-sm font-semibold text-white">
+                    Workspace
+                  </h2>
+                  <p className="text-xs text-zinc-500">
+                    Hệ thống quản lý phòng tập thông minh
+                  </p>
                 </div>
               )}
             </div>
           </div>
-          
+
           <div className="flex items-center gap-4">
             {/* Search Box */}
             <div className="hidden md:flex items-center gap-2 px-3 py-1.5 border border-[#17223b]/85 rounded-lg bg-zinc-900/50 text-xs text-zinc-400 w-48">
               <Search className="w-3.5 h-3.5" />
               <span>Tìm kiếm nhanh...</span>
             </div>
-            
+
             {/* Notification Bell on mobile/desktop for Client */}
             {isClient && (
               <button className="relative p-2 text-zinc-400 hover:text-zinc-200 bg-[#0e1422] border border-[#17223b]/85 rounded-xl flex items-center justify-center transition-colors">
@@ -250,7 +379,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
             {/* Set schedule green button for client */}
             {isClient && (
-              <Link href="/client/workouts" className="hidden sm:flex items-center gap-1.5 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-500/20 transition-all">
+              <Link
+                href="/luyen-tap"
+                className="hidden sm:flex items-center gap-1.5 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-500/20 transition-all"
+              >
                 <span>+</span> ĐẶT LỊCH TẬP
               </Link>
             )}
@@ -261,14 +393,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 MQ
               </div>
               <div className="hidden md:block text-left">
-                <p className="text-xs font-semibold text-zinc-200">Lê Minh Quân</p>
-                <p className="text-[10px] text-emerald-400 uppercase font-bold tracking-wider">Hội viên Platinum</p>
+                <p className="text-xs font-semibold text-zinc-200">
+                  Lê Minh Quân
+                </p>
+                <p className="text-[10px] text-emerald-400 uppercase font-bold tracking-wider">
+                  Hội viên Platinum
+                </p>
               </div>
             </div>
           </div>
         </header>
 
-        <main className={`flex-1 p-6 lg:p-8 overflow-y-auto ${(isClient || isTrainer) ? "pb-24 lg:pb-8" : "pb-6 lg:p-8"}`}>
+        <main
+          className={`flex-1 p-6 lg:p-8 overflow-y-auto ${isClient || isTrainer ? "pb-24 lg:pb-8" : "pb-6 lg:p-8"}`}
+        >
           {children}
         </main>
       </div>
@@ -305,7 +443,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
-                <span className={`${isActive ? "text-emerald-500 scale-110" : "text-zinc-500"} transition-transform`}>
+                <span
+                  className={`${isActive ? "text-emerald-500 scale-110" : "text-zinc-500"} transition-transform`}
+                >
                   {item.icon}
                 </span>
                 <span className="text-[10px] mt-1 font-medium tracking-tight">
@@ -332,7 +472,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
-                <span className={`${isActive ? "text-orange-500 scale-110" : "text-zinc-550"} transition-transform`}>
+                <span
+                  className={`${isActive ? "text-orange-500 scale-110" : "text-zinc-550"} transition-transform`}
+                >
                   {item.icon}
                 </span>
                 <span className="text-[10px] mt-1 font-medium tracking-tight">

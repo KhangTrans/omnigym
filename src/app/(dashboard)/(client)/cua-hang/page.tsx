@@ -176,7 +176,7 @@ export default function GymStorePage() {
             <p className="text-[11px] text-zinc-500">Đồng hành cùng học viên đạt mục tiêu hình thể hoàn mỹ</p>
           </div>
           <Link 
-            href="/client/coaches" 
+            href="/huan-luyen-vien" 
             className="text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-0.5"
           >
             <span>Xem tất cả</span>
@@ -217,7 +217,7 @@ export default function GymStorePage() {
               </div>
 
               <Link 
-                href="/client/coaches" 
+                href="/huan-luyen-vien" 
                 className="w-full py-1.5 bg-[#070b13] border border-[#1a2438] hover:border-emerald-500/20 text-[10px] font-bold text-zinc-300 hover:text-white rounded-lg text-center transition-all"
               >
                 Xem Profile
