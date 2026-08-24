@@ -233,7 +233,7 @@ export default function TrainerWorkoutBuilderPage() {
             ).map((item, idx) => (
               <div 
                 key={idx}
-                onClick={() => handleAddExerciseFromLibrary(item)}
+                onClick={() => handleAddExerciseFromLibrary(item, Date.now().toString())}
                 className="bg-[#121c32] hover:bg-[#1a2b4b] border border-[#1a2b4b]/60 rounded-xl p-2.5 flex items-center justify-between cursor-pointer transition-all hover:translate-x-1 group"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
