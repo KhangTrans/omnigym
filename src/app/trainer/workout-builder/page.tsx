@@ -141,15 +141,15 @@ export default function TrainerWorkoutBuilderPage() {
   };
 
   // Handlers
-  const handleUpdateExercise = (id: string, field: keyof Exercise, value: any) => {
+  const handleUpdateExercise = (id: string, field: keyof Exercise, value: string | number) => {
     setExercises(prev =>
       prev.map(ex => (ex.id === id ? { ...ex, [field]: value } : ex))
     );
   };
 
-  const handleAddExerciseFromLibrary = (libItem: typeof EXERCISE_LIBRARY[0]) => {
+  const handleAddExerciseFromLibrary = (libItem: typeof EXERCISE_LIBRARY[0], id: string) => {
     const newEx: Exercise = {
-      id: Date.now().toString(),
+      id,
       number: exercises.length + 1,
       category: libItem.category,
       name: libItem.name,
@@ -678,7 +678,7 @@ export default function TrainerWorkoutBuilderPage() {
               ).map((item, idx) => (
                 <div 
                   key={idx}
-                  onClick={() => handleAddExerciseFromLibrary(item)}
+                  onClick={() => handleAddExerciseFromLibrary(item, Date.now().toString())}
                   className="bg-[#121c32] hover:bg-[#1a2b4b] border border-[#1a2b4b]/60 rounded-2xl p-3 flex items-center justify-between cursor-pointer transition-all hover:translate-x-1"
                 >
                   <div className="flex items-center gap-3">
