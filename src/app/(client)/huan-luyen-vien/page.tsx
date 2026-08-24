@@ -9,7 +9,8 @@ import {
   Users, 
   Zap, 
   CheckCircle2, 
-  ChevronRight 
+  ChevronRight,
+  MessageSquare 
 } from "lucide-react";
 
 export default function CoachesPage() {
@@ -182,9 +183,16 @@ export default function CoachesPage() {
                   onClick={() => setSelectedCoach(coach)}
                   className="flex-1 py-2 bg-zinc-900 border border-zinc-800 hover:border-zinc-750 text-xs font-bold text-zinc-200 hover:text-white rounded-xl transition-all"
                 >
-                  Chi tiết & Nhận xét
+                  Chi tiết
                 </button>
-                <button className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 rounded-xl flex items-center justify-center shadow-md shadow-emerald-500/20 transition-all">
+                <a
+                  href={`/tin-nhan?coach=${coach.id}`}
+                  className="px-3.5 py-2 bg-zinc-900 border border-zinc-800 hover:border-zinc-750 text-zinc-300 hover:text-white rounded-xl flex items-center justify-center transition-all"
+                  title="Nhắn tin trò chuyện"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                </a>
+                <button className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 rounded-xl flex items-center justify-center shadow-md shadow-emerald-500/20 transition-all">
                   <Calendar className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -317,9 +325,15 @@ export default function CoachesPage() {
             </div>
 
             {/* Book schedule action footer */}
-            <div className="p-4 bg-[#0d1527] border-t border-zinc-850">
-              <button className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black rounded-xl text-xs uppercase tracking-widest transition-all">
-                Đăng ký tập với {selectedCoach.name}
+            <div className="p-4 bg-[#0d1527] border-t border-zinc-850 flex gap-3">
+              <a
+                href={`/tin-nhan?coach=${selectedCoach.id}`}
+                className="flex-1 py-3 bg-zinc-900 border border-zinc-800 hover:border-zinc-700/60 text-zinc-200 hover:text-white font-bold rounded-xl text-xs uppercase tracking-widest text-center transition-all flex items-center justify-center gap-1.5"
+              >
+                Trò chuyện
+              </a>
+              <button className="flex-[2] py-3 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black rounded-xl text-xs uppercase tracking-widest transition-all">
+                Đăng ký tập với HLV
               </button>
             </div>
 

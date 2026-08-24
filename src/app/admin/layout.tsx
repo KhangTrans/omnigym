@@ -1,0 +1,439 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  LayoutDashboard,
+  Users2,
+  Building2,
+  CreditCard,
+  CalendarRange,
+  CircleDollarSign,
+  BookOpen,
+  Settings,
+  Menu,
+  Search,
+  Bell,
+  Plus,
+  X,
+  ChevronDown,
+  CheckCircle2,
+  AlertTriangle,
+  QrCode,
+  LogOut
+} from "lucide-react";
+
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isBranchDropdownOpen, setIsBranchDropdownOpen] = useState(false);
+  const [selectedBranch, setSelectedBranch] = useState("🏢 Tất cả chi nhánh");
+
+  // Quick Check-in Modal state
+  const [isCheckinOpen, setIsCheckinOpen] = useState(false);
+  const [checkinInput, setCheckinInput] = useState("");
+  const [checkinResult, setCheckinResult] = useState<{
+    status: "success" | "error";
+    message: string;
+    memberName?: string;
+    membershipTier?: string;
+  } | null>(null);
+
+  const menuItems = [
+    {
+      name: "Trang Quản Trị",
+      href: "/admin/dashboard",
+      icon: <LayoutDashboard className="w-4 h-4" />,
+    },
+    {
+      name: "Quản Lý User & Phê Duyệt PT",
+      href: "/admin/users",
+      icon: <Users2 className="w-4 h-4" />,
+    },
+    {
+      name: "Quản Lý Chi Nhánh",
+      href: "/admin/branches",
+      icon: <Building2 className="w-4 h-4" />,
+    },
+    {
+      name: "Gói Tập & Dịch Vụ",
+      href: "/admin/memberships",
+      icon: <CreditCard className="w-4 h-4" />,
+    },
+    {
+      name: "Lịch Tập & Điểm Danh",
+      href: "/admin/schedule",
+      icon: <CalendarRange className="w-4 h-4" />,
+    },
+    {
+      name: "Doanh Thu & Hoa Hồng",
+      href: "/admin/billing",
+      icon: <CircleDollarSign className="w-4 h-4" />,
+    },
+    {
+      name: "Kiểm Duyệt Blog & Đánh Giá",
+      href: "/admin/blog-reviews",
+      icon: <BookOpen className="w-4 h-4" />,
+    },
+    {
+      name: "Cài Đặt Hệ Thống",
+      href: "/admin/settings",
+      icon: <Settings className="w-4 h-4" />,
+    },
+  ];
+
+  const handleQuickCheckinSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!checkinInput.trim()) return;
+
+    // Simulated check-in logic
+    const input = checkinInput.trim().toUpperCase();
+    if (input === "OG-2026-8812" || input === "0344539514" || input === "0344 539 514" || input.includes("KHANG")) {
+      setCheckinResult({
+        status: "success",
+        message: "Điểm danh vào cổng thành công!",
+        memberName: "Trần Duy Khang",
+        membershipTier: "Hội Viên VIP (Hạn dùng: 45 ngày)",
+      });
+    } else {
+      setCheckinResult({
+        status: "error",
+        message: "Không tìm thấy mã số thẻ hoặc SĐT này trên hệ thống!",
+      });
+    }
+  };
+
+  const resetCheckin = () => {
+    setCheckinInput("");
+    setCheckinResult(null);
+  };
+
+  return (
+    <div className="flex min-h-screen bg-[#0f172a] text-zinc-100 font-sans selection:bg-emerald-500/20 selection:text-emerald-400">
+      
+      {/* SIDEBAR CONTAINER (Width 260px) */}
+      <aside className="w-64 border-r border-zinc-800/40 bg-[#0b1120] hidden lg:flex flex-col z-20 sticky top-0 h-screen">
+        {/* Brand Header */}
+        <div className="h-[72px] flex items-center px-6 border-b border-zinc-800/40 gap-3">
+          <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center text-emerald-400 bg-emerald-950/30 border border-emerald-500/20 shadow-md shadow-emerald-500/5">
+            <span className="font-black text-xl italic tracking-tighter">OG</span>
+          </div>
+          <div>
+            <h1 className="font-black text-base text-white tracking-widest flex items-center gap-1">
+              OMNIGYM
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            </h1>
+          </div>
+        </div>
+
+        {/* Sidebar Nav Items */}
+        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
+          <span className="px-3 text-[9px] font-bold text-zinc-500 uppercase tracking-widest block mb-2">QUẢN TRỊ HỆ THỐNG</span>
+          {menuItems.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center gap-3.5 px-3.5 py-3 text-xs font-bold rounded-xl transition-all duration-200 group relative ${
+                  isActive
+                    ? "bg-emerald-500/10 text-emerald-400 border-l-4 border-emerald-500"
+                    : "text-zinc-400 hover:bg-zinc-800/25 hover:text-white"
+                }`}
+              >
+                <span className={`${isActive ? "text-emerald-400" : "text-zinc-500 group-hover:text-zinc-300"}`}>
+                  {item.icon}
+                </span>
+                {item.name}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Sidebar Footer Account Details */}
+        <div className="p-4 border-t border-zinc-850 bg-[#070b14]/50 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 overflow-hidden">
+            <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-xs font-extrabold text-emerald-400 shrink-0">
+              MQ
+            </div>
+            <div className="text-left overflow-hidden">
+              <p className="text-xs font-black text-white truncate">Lê Minh Quân</p>
+              <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider">Admin</p>
+            </div>
+          </div>
+          <Link href="/login" className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all shrink-0">
+            <LogOut className="w-4 h-4" />
+          </Link>
+        </div>
+      </aside>
+
+      {/* MOBILE DRAWER SIDEBAR */}
+      {isSidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 lg:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+
+      <aside
+        className={`fixed top-0 bottom-0 left-0 w-64 border-r border-zinc-800 bg-[#0b1120] z-40 transform transition-transform duration-300 ease-in-out lg:hidden flex flex-col ${
+          isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div className="h-[72px] flex items-center px-6 justify-between border-b border-zinc-850">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center text-emerald-400 bg-emerald-950/30 border border-emerald-500/20 font-black">
+              OG
+            </div>
+            <span className="font-extrabold text-sm text-white tracking-widest">OMNIGYM</span>
+          </div>
+          <button
+            onClick={() => setIsSidebarOpen(false)}
+            className="text-zinc-500 hover:text-zinc-300 text-lg p-1.5 hover:bg-zinc-800/30 rounded-lg"
+          >
+            ✕
+          </button>
+        </div>
+        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
+          {menuItems.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setIsSidebarOpen(false)}
+                className={`flex items-center gap-3 px-3.5 py-3 text-xs font-bold rounded-xl transition-all ${
+                  isActive
+                    ? "bg-emerald-500/10 text-emerald-400 border-l-4 border-emerald-500"
+                    : "text-zinc-400 hover:bg-zinc-850 hover:text-white"
+                }`}
+              >
+                <span>{item.icon}</span>
+                {item.name}
+              </Link>
+            );
+          })}
+        </nav>
+      </aside>
+
+      {/* MAIN CONTAINER */}
+      <div className="flex-1 flex flex-col min-w-0">
+        
+        {/* TOP HEADER (Height 72px) */}
+        <header className="h-[72px] border-b border-zinc-800/40 bg-[#0b1120]/95 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-10">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setIsSidebarOpen(true)}
+              className="p-2 -ml-2 rounded-lg text-zinc-550 hover:bg-zinc-800/30 lg:hidden flex items-center justify-center"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            
+            {/* Title & Branch Dropdown */}
+            <div className="flex items-center gap-3">
+              <div className="hidden md:block">
+                <h2 className="text-xs font-black tracking-wider text-white uppercase">OmniGym Management</h2>
+              </div>
+              <div className="h-4 w-px bg-zinc-800 hidden md:block" />
+              
+              {/* Branch dropdown */}
+              <div className="relative">
+                <button
+                  onClick={() => setIsBranchDropdownOpen(!isBranchDropdownOpen)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0f172a] border border-zinc-800 rounded-xl text-[10px] font-bold text-zinc-350 hover:text-white hover:border-zinc-700/60 transition-colors"
+                >
+                  <span>{selectedBranch}</span>
+                  <ChevronDown className="w-3 h-3 text-emerald-400" />
+                </button>
+                {isBranchDropdownOpen && (
+                  <>
+                    <div className="fixed inset-0 z-20" onClick={() => setIsBranchDropdownOpen(false)} />
+                    <div className="absolute left-0 mt-1.5 w-40 bg-[#1e293b] border border-zinc-800/80 rounded-xl shadow-2xl py-1 z-35 animate-scale-up text-left">
+                      <button
+                        onClick={() => { setSelectedBranch("🏢 Tất cả chi nhánh"); setIsBranchDropdownOpen(false); }}
+                        className="w-full px-3 py-2 text-[10px] font-bold text-zinc-300 hover:bg-zinc-800/50 hover:text-white flex items-center gap-2"
+                      >
+                        🏢 Tất cả chi nhánh
+                      </button>
+                      <button
+                        onClick={() => { setSelectedBranch("📍 Chi nhánh Quận 1"); setIsBranchDropdownOpen(false); }}
+                        className="w-full px-3 py-2 text-[10px] font-bold text-zinc-300 hover:bg-zinc-800/50 hover:text-white flex items-center gap-2"
+                      >
+                        📍 Chi nhánh Quận 1
+                      </button>
+                      <button
+                        onClick={() => { setSelectedBranch("📍 Chi nhánh Cần Thơ"); setIsBranchDropdownOpen(false); }}
+                        className="w-full px-3 py-2 text-[10px] font-bold text-zinc-300 hover:bg-zinc-800/50 hover:text-white flex items-center gap-2"
+                      >
+                        📍 Chi nhánh Cần Thơ
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4">
+            {/* Search Box */}
+            <div className="hidden md:flex items-center gap-2 px-3.5 py-2 border border-zinc-800 rounded-xl bg-[#0f172a] text-xs text-zinc-500 w-56 group focus-within:border-zinc-700/80 transition-colors">
+              <Search className="w-3.5 h-3.5 text-zinc-500 group-focus-within:text-emerald-500" />
+              <input
+                type="text"
+                placeholder="Tìm nhanh (Ctrl+K)..."
+                className="bg-transparent border-none text-[10px] text-white focus:outline-none placeholder-zinc-500 w-full font-bold"
+              />
+            </div>
+
+            {/* Quick Check-in Button */}
+            <button
+              onClick={() => setIsCheckinOpen(true)}
+              className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-[10px] rounded-xl flex items-center gap-1 shadow-md shadow-emerald-500/10 cursor-pointer uppercase tracking-wider"
+            >
+              <Plus className="w-3.5 h-3.5 shrink-0" /> Điểm Danh Nhanh
+            </button>
+
+            {/* Notifications Trigger */}
+            <button className="p-2 text-zinc-500 hover:text-zinc-300 rounded-xl hover:bg-zinc-800/30 transition-colors relative">
+              <Bell className="w-4 h-4" />
+              <span className="absolute top-1 right-1.5 w-1.5 h-1.5 rounded-full bg-orange-500" />
+            </button>
+
+            {/* User Profile Avatar Details */}
+            <div className="flex items-center gap-2.5 pl-3 border-l border-zinc-800/40">
+              <div className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center font-extrabold text-[10px] text-emerald-400 shadow-sm">
+                MQ
+              </div>
+              <div className="hidden lg:block text-left leading-none">
+                <p className="text-[10px] font-black text-white">Lê Minh Quân</p>
+                <p className="text-[8px] text-emerald-400 font-bold uppercase tracking-wider mt-0.5">Admin</p>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* PAGE CONTENT ROUTER */}
+        <main className="flex-1 p-6 lg:p-8 overflow-y-auto bg-[#0f172a]">
+          {children}
+        </main>
+      </div>
+
+      {/* CHECKIN_MODAL */}
+      {isCheckinOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fade-in">
+          <div className="bg-[#1e293b] border border-zinc-800 rounded-2xl w-full max-w-[460px] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
+            <div className="p-5 border-b border-zinc-850 flex items-center justify-between">
+              <h3 className="text-sm font-extrabold uppercase text-white tracking-widest flex items-center gap-2">
+                <QrCode className="w-5 h-5 text-emerald-400" />
+                Điểm Danh Quét Thẻ / Vào Cổng
+              </h3>
+              <button
+                type="button"
+                onClick={() => { setIsCheckinOpen(false); resetCheckin(); }}
+                className="p-1 hover:bg-zinc-800 rounded-lg text-zinc-400 hover:text-white transition-colors"
+              >
+                <X className="w-4.5 h-4.5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-5">
+              {!checkinResult ? (
+                <form onSubmit={handleQuickCheckinSubmit} className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+                      Quét mã vạch thẻ từ / Nhập số điện thoại
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      autoFocus
+                      placeholder="VD: OG-2026-8812 hoặc 0344539514"
+                      value={checkinInput}
+                      onChange={(e) => setCheckinInput(e.target.value)}
+                      className="w-full px-4 py-3 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none focus:ring-0 transition-colors"
+                    />
+                  </div>
+                  
+                  <div className="p-4 bg-[#0c101d] rounded-xl border border-zinc-800/80 text-[10px] text-zinc-450 leading-relaxed text-center space-y-1">
+                    <p className="font-bold text-zinc-400">💡 Gợi ý thử nghiệm nhanh:</p>
+                    <p>Nhập mã <code className="text-emerald-400 font-extrabold select-all">OG-2026-8812</code> hoặc SĐT <code className="text-emerald-400 font-extrabold select-all">0344539514</code> để xem trạng thái điểm danh thành công.</p>
+                  </div>
+
+                  <div className="flex justify-end gap-3 pt-3 border-t border-zinc-850">
+                    <button
+                      type="button"
+                      onClick={() => setIsCheckinOpen(false)}
+                      className="px-4 py-2.5 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 font-bold text-xs rounded-xl transition-colors"
+                    >
+                      Đóng
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/10 transition-colors"
+                    >
+                      Điểm Danh
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div className="space-y-5 text-center">
+                  <div className="flex justify-center">
+                    {checkinResult.status === "success" ? (
+                      <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-md">
+                        <CheckCircle2 className="w-10 h-10 animate-bounce" />
+                      </div>
+                    ) : (
+                      <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 shadow-md">
+                        <AlertTriangle className="w-10 h-10 animate-pulse" />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className={`text-sm font-black ${checkinResult.status === "success" ? "text-emerald-400" : "text-red-400"}`}>
+                      {checkinResult.message}
+                    </p>
+                    {checkinResult.status === "success" && (
+                      <div className="bg-[#0c101d] p-4 border border-zinc-800/80 rounded-xl space-y-1 mt-3 text-left">
+                        <p className="text-xs text-zinc-400">
+                          Tên thành viên: <span className="font-extrabold text-white text-sm">{checkinResult.memberName}</span>
+                        </p>
+                        <p className="text-xs text-zinc-400 mt-1">
+                          Hạng dịch vụ: <span className="font-bold text-emerald-400">{checkinResult.membershipTier}</span>
+                        </p>
+                        <p className="text-[10px] text-zinc-500 mt-2 text-center">⏱️ Nhật ký điểm danh đã được ghi nhận thành công.</p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex justify-center gap-3 pt-3 border-t border-zinc-850">
+                    <button
+                      type="button"
+                      onClick={resetCheckin}
+                      className="px-4 py-2.5 bg-zinc-900 border border-zinc-850 hover:bg-zinc-800 text-zinc-350 font-bold text-xs rounded-xl transition-colors"
+                    >
+                      Điểm danh tiếp
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setIsCheckinOpen(false); resetCheckin(); }}
+                      className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl transition-colors"
+                    >
+                      Hoàn thành
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}
