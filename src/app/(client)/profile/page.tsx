@@ -21,9 +21,10 @@ import {
   LogOut,
   Menu,
 } from "lucide-react";
-import { SignOutButton } from "@clerk/nextjs";
+import { useAuth } from "../../AuthProvider";
 
 export default function ProfilePage() {
+  const { logout } = useAuth();
   // Role switcher for demonstration and dynamic data loading: 'member' | 'pt' | 'admin'
   const [userRole, setUserRole] = useState<"member" | "pt" | "admin">("member");
 
@@ -415,12 +416,13 @@ export default function ProfilePage() {
 
           <div className="border-t border-zinc-800/60 my-2 pt-2" />
 
-          <SignOutButton redirectUrl="/login">
-            <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-red-400 hover:text-red-355 hover:bg-red-500/10 transition-all cursor-pointer">
+            <button 
+              onClick={logout}
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-red-400 hover:text-red-355 hover:bg-red-500/10 transition-all cursor-pointer"
+            >
               <LogOut className="w-4 h-4 shrink-0" />
               Đăng Xuất
             </button>
-          </SignOutButton>
         </div>
 
         {/* Mobile Navigation Trigger Button */}
@@ -556,12 +558,13 @@ export default function ProfilePage() {
 
                 <div className="border-t border-zinc-800/60 my-2 pt-2" />
 
-                <SignOutButton redirectUrl="/login">
-                  <button className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-xs font-bold text-red-400 hover:bg-red-500/10 transition-all cursor-pointer">
+                  <button 
+                    onClick={logout}
+                    className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-xs font-bold text-red-400 hover:bg-red-500/10 transition-all cursor-pointer"
+                  >
                     <LogOut className="w-4 h-4 shrink-0" />
                     Đăng Xuất
                   </button>
-                </SignOutButton>
               </div>
             </div>
           </>

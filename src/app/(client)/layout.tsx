@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SignInButton, SignUpButton, Show, useUser, SignOutButton } from "@clerk/nextjs";
+import { useAuth } from "../AuthProvider";
 import {
   Home,
   Dumbbell,
@@ -25,7 +25,7 @@ export default function ClientLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { user } = useUser();
+  const { user, isSignedIn, logout } = useAuth();
 
   const menuGroups = [
     {
@@ -141,7 +141,7 @@ export default function ClientLayout({
                       <span className="absolute left-0 w-1 h-5 rounded-r bg-emerald-500" />
                     )}
                     <span
-                      className={`${isActive ? "text-emerald-500" : "text-zinc-550 dark:text-zinc-450 group-hover:text-zinc-300 dark:group-hover:text-zinc-150"}`}
+                      className={`${isActive ? "text-emerald-500" : "text-zinc-550 group-hover:text-zinc-300"}`}
                     >
                       {item.icon}
                     </span>
@@ -154,12 +154,12 @@ export default function ClientLayout({
         </nav>
 
         {/* Sidebar Footer User Card */}
-        <Show when="signed-in">
+        {isSignedIn ? (
           <div className="p-4 border-t border-[#17223b]/85 flex items-center justify-between bg-[#0d1424]/40 hover:bg-[#0d1424]/50 transition-colors w-full group">
             <Link href="/profile" className="flex items-center gap-3 overflow-hidden flex-1">
               <div className="shrink-0">
                 <img
-                  src={user?.imageUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop"}
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop"
                   alt="User avatar"
                   className="w-9 h-9 rounded-full object-cover border border-[#1a2438]"
                 />
@@ -174,22 +174,21 @@ export default function ClientLayout({
               </div>
             </Link>
             
-            <SignOutButton redirectUrl="/login">
-              <button className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all shrink-0 cursor-pointer" title="Đăng xuất">
-                <LogOut className="w-4 h-4" />
-              </button>
-            </SignOutButton>
+            <button 
+              onClick={logout}
+              className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all shrink-0 cursor-pointer" 
+              title="Đăng xuất"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
-        </Show>
-        <Show when="signed-out">
+        ) : (
           <div className="p-4 border-t border-[#17223b]/85 flex flex-col gap-2 bg-[#0d1424]/40">
-            <SignInButton mode="modal">
-              <button className="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl transition-all">
-                Đăng Nhập
-              </button>
-            </SignInButton>
+            <Link href="/login" className="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl transition-all text-center">
+              Đăng Nhập
+            </Link>
           </div>
-        </Show>
+        )}
       </aside>
 
       {/* Main Content Container */}
@@ -198,7 +197,7 @@ export default function ClientLayout({
           <div className="flex items-center gap-4">
             <div>
               <h2 className="text-sm font-extrabold text-white flex items-center gap-1">
-                Chào buổi sáng, Quân!{" "}
+                Chào buổi sáng, {user?.fullName || "Bạn"}!{" "}
                 <span className="text-amber-500">👋</span>
               </h2>
               <p className="text-[10px] text-zinc-450 font-bold uppercase tracking-wider mt-0.5">
@@ -230,39 +229,34 @@ export default function ClientLayout({
 
             {/* User Profile */}
             <div className="flex items-center gap-3 pl-3 border-l border-[#17223b]/85">
-              <Show when="signed-out">
+              {!isSignedIn ? (
                 <div className="flex items-center gap-2">
-                  <SignInButton mode="modal">
-                    <button className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl transition-all">
-                      Đăng nhập
-                    </button>
-                  </SignInButton>
-                  <SignUpButton mode="modal">
-                    <button className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">
-                      Đăng ký
-                    </button>
-                  </SignUpButton>
+                  <Link href="/login" className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl transition-all">
+                    Đăng nhập
+                  </Link>
+                  <Link href="/register" className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">
+                    Đăng ký
+                  </Link>
                 </div>
-              </Show>
-              <Show when="signed-in">
+              ) : (
                 <div className="flex items-center gap-3">
                   <Link href="/profile" className="shrink-0 block">
                     <img
-                      src={user?.imageUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop"}
+                      src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop"
                       alt="User avatar"
                       className="w-9 h-9 rounded-full object-cover border border-[#1a2438] hover:border-emerald-500 transition-colors"
                     />
                   </Link>
                   <Link href="/profile" className="hidden md:block text-left hover:opacity-80 transition-opacity">
                     <p className="text-xs font-semibold text-zinc-200">
-                      {user?.fullName || "Lê Minh Quân"}
+                      {user?.fullName || "Khách"}
                     </p>
                     <p className="text-[10px] text-emerald-400 uppercase font-bold tracking-wider">
                       Hội viên Platinum
                     </p>
                   </Link>
                 </div>
-              </Show>
+              )}
             </div>
           </div>
         </header>
@@ -304,7 +298,7 @@ export default function ClientLayout({
               }`}
             >
               <span
-                className={`${isActive ? "text-emerald-500 scale-110" : "text-zinc-555"} transition-transform`}
+                className={`${isActive ? "text-emerald-500 scale-110" : "text-zinc-500"} transition-transform`}
               >
                 {item.icon}
               </span>
