@@ -2,7 +2,7 @@ name: Deploy to Vercel
 
 on:
   push:
-    branches: [ main ] # Tự động chạy khi push lên main
+    branches: [ main, auth, deploy ] # Tự động chạy khi push lên main
 
 jobs:
   deploy:
