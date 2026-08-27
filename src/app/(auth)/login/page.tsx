@@ -46,7 +46,7 @@ export default function LoginPage() {
       }
 
       // Lưu thông tin đăng nhập và token JWT RSA
-      login(data.user, data.token);
+      login(data.user, data.accessToken, data.refreshToken);
 
       // Chuyển hướng về trang chủ
       router.push("/");
@@ -219,3 +219,4 @@ export default function LoginPage() {
     </div>
   );
 }
+

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 
 interface User {
@@ -14,8 +14,9 @@ interface AuthContextType {
   user: User | null;
   isSignedIn: boolean;
   loading: boolean;
-  login: (userData: User, token: string) => void;
+  login: (userData: User, accessToken: string, refreshToken: string) => void;
   logout: () => void;
+  getAccessToken: () => string | null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -27,7 +28,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    // Đọc trạng thái từ localStorage khi khởi động
+    // Doc trang thai tu localStorage khi khoi dong
     const storedUser = localStorage.getItem("omnigym_user");
     const storedToken = localStorage.getItem("omnigym_token");
 
@@ -36,32 +37,72 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(JSON.parse(storedUser));
         setIsSignedIn(true);
       } catch (e) {
-        console.error("Lỗi parse thông tin user từ localStorage", e);
-        // Clear rác nếu bị lỗi
+        console.error("Loi parse thong tin user tu localStorage", e);
         localStorage.removeItem("omnigym_user");
         localStorage.removeItem("omnigym_token");
+        localStorage.removeItem("omnigym_refresh_token");
       }
     }
     setLoading(false);
   }, []);
 
-  const login = (userData: User, token: string) => {
+  const login = (userData: User, accessToken: string, refreshToken: string) => {
     localStorage.setItem("omnigym_user", JSON.stringify(userData));
-    localStorage.setItem("omnigym_token", token);
+    localStorage.setItem("omnigym_token", accessToken);
+    localStorage.setItem("omnigym_refresh_token", refreshToken);
     setUser(userData);
     setIsSignedIn(true);
   };
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem("omnigym_user");
     localStorage.removeItem("omnigym_token");
+    localStorage.removeItem("omnigym_refresh_token");
     setUser(null);
     setIsSignedIn(false);
     router.push("/login");
-  };
+  }, [router]);
+
+  // Lay access token hien tai
+  const getAccessToken = () => localStorage.getItem("omnigym_token");
+
+  // Auto-refresh: Thu lam moi token truoc khi het han (sau 9 phut)
+  useEffect(() => {
+    if (!isSignedIn) return;
+
+    const interval = setInterval(async () => {
+      const refreshToken = localStorage.getItem("omnigym_refresh_token");
+      if (!refreshToken) {
+        logout();
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/auth/refresh", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ refreshToken }),
+        });
+
+        if (!res.ok) {
+          // Refresh token het han -> dang xuat
+          logout();
+          return;
+        }
+
+        const data = await res.json();
+        localStorage.setItem("omnigym_token", data.accessToken);
+        localStorage.setItem("omnigym_refresh_token", data.refreshToken);
+      } catch {
+        console.error("Loi khi lam moi token");
+      }
+    }, 9 * 60 * 1000); // 9 phut (truoc khi access token het han sau 10 phut)
+
+    return () => clearInterval(interval);
+  }, [isSignedIn, logout]);
 
   return (
-    <AuthContext.Provider value={{ user, isSignedIn, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, isSignedIn, loading, login, logout, getAccessToken }}>
       {children}
     </AuthContext.Provider>
   );
