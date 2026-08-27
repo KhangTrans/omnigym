@@ -60,9 +60,7 @@ export default function LoginPage() {
 
   // Khoi tao Google Identity Services (GIS) & OAuth2 Token Client
   useEffect(() => {
-    const clientId =
-      process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
-      "851538185632-mo8n0b5r47obotl665dgfq91c0pkneji.apps.googleusercontent.com";
+    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
 
     const initGoogleGIS = () => {
       if (typeof window !== "undefined" && (window as any).google?.accounts) {
