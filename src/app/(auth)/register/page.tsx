@@ -1,14 +1,15 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 import { useAuth } from "../../AuthProvider";
 
 export default function RegisterPage() {
-  const { isSignedIn } = useAuth();
+  const { login, isSignedIn } = useAuth();
   const router = useRouter();
+  const tokenClientRef = useRef<any>(null);
 
   useEffect(() => {
     if (isSignedIn) {
@@ -26,11 +27,12 @@ export default function RegisterPage() {
   });
 
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [resendCooldown, setResendCooldown] = useState(60);
 
-  // Bộ đếm ngược thời gian gửi lại OTP
+  // Bo dem nguoc thoi gian gui lai OTP
   useEffect(() => {
     let timer: NodeJS.Timeout;
     if (isOtpSent && resendCooldown > 0) {
@@ -40,6 +42,108 @@ export default function RegisterPage() {
     }
     return () => clearInterval(timer);
   }, [isOtpSent, resendCooldown]);
+
+  // Xu ly xac thuc Token Google
+  const handleGoogleAuthToken = async (idOrAccessToken: string) => {
+    if (!idOrAccessToken) return;
+
+    setGoogleLoading(true);
+    setErrorMsg("");
+
+    try {
+      const res = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ idToken: idOrAccessToken }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Đăng ký/Đăng nhập bằng Google thất bại.");
+      }
+
+      // Luu thong tin dang nhap va token JWT RSA
+      login(data.user, data.accessToken, data.refreshToken);
+
+      // Chuyen huong ve trang chu
+      router.push("/");
+    } catch (err: any) {
+      setErrorMsg(err.message || "Đã xảy ra lỗi khi đăng ký bằng tài khoản Google.");
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
+  // Khoi tao Google Identity Services (GIS) & OAuth2 Token Client
+  useEffect(() => {
+    const clientId =
+      process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+      "851538185632-mo8n0b5r47obotl665dgfq91c0pkneji.apps.googleusercontent.com";
+
+    const initGoogleGIS = () => {
+      if (typeof window !== "undefined" && (window as any).google?.accounts) {
+        try {
+          (window as any).google.accounts.id.initialize({
+            client_id: clientId,
+            callback: (res: any) => {
+              if (res?.credential) {
+                handleGoogleAuthToken(res.credential);
+              }
+            },
+            auto_select: false,
+            cancel_on_tap_outside: true,
+            use_fedcm_for_prompt: false,
+          });
+        } catch (e) {
+          console.warn("GSI init warning", e);
+        }
+
+        try {
+          tokenClientRef.current = (window as any).google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: "email profile openid",
+            callback: (response: any) => {
+              if (response?.access_token) {
+                handleGoogleAuthToken(response.access_token);
+              }
+            },
+          });
+        } catch (e) {
+          console.warn("OAuth2 init warning", e);
+        }
+      }
+    };
+
+    if (typeof window !== "undefined") {
+      if ((window as any).google?.accounts) {
+        initGoogleGIS();
+      } else {
+        const existingScript = document.getElementById("google-gsi-script");
+        if (!existingScript) {
+          const script = document.createElement("script");
+          script.id = "google-gsi-script";
+          script.src = "https://accounts.google.com/gsi/client";
+          script.async = true;
+          script.defer = true;
+          script.onload = initGoogleGIS;
+          document.body.appendChild(script);
+        }
+      }
+    }
+  }, []);
+
+  const handleGoogleClick = () => {
+    if (tokenClientRef.current) {
+      tokenClientRef.current.requestAccessToken({ prompt: "select_account" });
+    } else if (typeof window !== "undefined" && (window as any).google?.accounts?.id) {
+      (window as any).google.accounts.id.prompt();
+    } else {
+      setErrorMsg("Dịch vụ Google đang được tải, vui lòng thử lại sau vài giây.");
+    }
+  };
 
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,12 +167,75 @@ export default function RegisterPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Đăng ký không thành công. Vui lòng kiểm tra lại thông tin.");
+        throw new Error(data.message || "Đăng ký thất bại. Vui lòng kiểm tra lại thông tin.");
       }
 
-      setSuccessMsg(data.message || "Mã xác thực OTP đã được gửi đến email của bạn.");
       setIsOtpSent(true);
-      setResendCooldown(60); // Đặt lại bộ đếm giây
+      setResendCooldown(60);
+      setSuccessMsg(data.message || "Mã OTP đã được gửi đến email của bạn.");
+    } catch (err: any) {
+      setErrorMsg(err.message || "Đã xảy ra lỗi kết nối tới máy chủ.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOtpChange = (index: number, value: string) => {
+    if (value.length > 1) {
+      value = value.slice(-1);
+    }
+    const newOtp = [...otp];
+    newOtp[index] = value;
+    setOtp(newOtp);
+
+    // Tu dong nhay sang o tiep theo
+    if (value && index < 5) {
+      const nextInput = document.getElementById(`otp-input-${index + 1}`);
+      nextInput?.focus();
+    }
+  };
+
+  const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace" && !otp[index] && index > 0) {
+      const prevInput = document.getElementById(`otp-input-${index - 1}`);
+      prevInput?.focus();
+    }
+  };
+
+  const handleVerifyOtpSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const otpCode = otp.join("");
+    if (otpCode.length !== 6) {
+      setErrorMsg("Vui lòng nhập đầy đủ mã OTP 6 chữ số.");
+      return;
+    }
+
+    setLoading(true);
+    setErrorMsg("");
+    setSuccessMsg("");
+
+    try {
+      const response = await fetch("/api/auth/verify-otp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: registrationData.email,
+          otp: otpCode,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Xác thực OTP thất bại.");
+      }
+
+      setSuccessMsg("Kích hoạt tài khoản thành công! Đang chuyển đến trang đăng nhập...");
+      setTimeout(() => {
+        router.push("/login");
+      }, 1500);
     } catch (err: any) {
       setErrorMsg(err.message || "Đã xảy ra lỗi kết nối tới máy chủ.");
     } finally {
@@ -78,10 +245,8 @@ export default function RegisterPage() {
 
   const handleResendOtp = async () => {
     if (resendCooldown > 0 || loading) return;
-
     setLoading(true);
     setErrorMsg("");
-    setSuccessMsg("");
 
     try {
       const response = await fetch("/api/auth/register", {
@@ -102,66 +267,10 @@ export default function RegisterPage() {
         throw new Error(data.message || "Không thể gửi lại mã OTP.");
       }
 
-      setSuccessMsg("Mã OTP mới đã được gửi lại vào email của bạn.");
-      setResendCooldown(60); // Đặt lại bộ đếm giây
+      setResendCooldown(60);
+      setSuccessMsg("Mã OTP mới đã được gửi tới email của bạn.");
     } catch (err: any) {
-      setErrorMsg(err.message || "Đã xảy ra lỗi gửi lại mã OTP.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleOtpChange = (element: HTMLInputElement, index: number) => {
-    if (isNaN(Number(element.value))) return false;
-
-    const newOtp = [...otp];
-    newOtp[index] = element.value;
-    setOtp(newOtp);
-
-    // Di chuyển tiêu điểm sang ô tiếp theo
-    if (element.value !== "" && element.nextSibling) {
-      (element.nextSibling as HTMLInputElement).focus();
-    }
-  };
-
-  const handleOtpSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const enteredOtp = otp.join("");
-    if (enteredOtp.length !== 6) {
-      setErrorMsg("Vui lòng điền đầy đủ 6 chữ số mã OTP!");
-      return;
-    }
-
-    setLoading(true);
-    setErrorMsg("");
-    setSuccessMsg("");
-
-    try {
-      const response = await fetch("/api/auth/verify-otp", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: registrationData.email,
-          otp: enteredOtp,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Mã OTP không chính xác hoặc đã hết hạn.");
-      }
-
-      setSuccessMsg(data.message || "Đăng ký tài khoản thành công!");
-      
-      // Chuyển hướng tới trang Đăng nhập sau 1.5 giây
-      setTimeout(() => {
-        router.push("/login");
-      }, 1500);
-    } catch (err: any) {
-      setErrorMsg(err.message || "Đã xảy ra lỗi xác thực OTP.");
+      setErrorMsg(err.message || "Đã xảy ra lỗi kết nối.");
     } finally {
       setLoading(false);
     }
@@ -169,24 +278,24 @@ export default function RegisterPage() {
 
   if (isOtpSent) {
     return (
-      <div className="space-y-6 text-zinc-300 animate-fade-in">
-        {/* Title */}
+      <div className="space-y-6 text-zinc-300">
         <div className="text-center lg:text-left space-y-2">
           <h2 className="text-3xl font-extrabold tracking-tight text-white">
             Xác thực OTP
           </h2>
           <p className="text-sm text-zinc-400">
-            Chúng tôi đã gửi mã xác thực gồm 6 chữ số đến <span className="text-emerald-400 font-semibold">{registrationData.email || "email của bạn"}</span>
+            Chúng tôi đã gửi mã xác thực 6 chữ số tới địa chỉ email{" "}
+            <span className="text-emerald-400 font-medium">{registrationData.email}</span>
           </p>
         </div>
 
-        {/* Alerts */}
         {errorMsg && (
           <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold rounded-xl flex items-center gap-2 animate-fade-in">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
         )}
+
         {successMsg && (
           <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold rounded-xl flex items-center gap-2 animate-fade-in">
             <CheckCircle className="w-4 h-4 shrink-0" />
@@ -194,63 +303,54 @@ export default function RegisterPage() {
           </div>
         )}
 
-        {/* OTP Input Fields */}
-        <form onSubmit={handleOtpSubmit} className="space-y-6">
-          <div className="flex justify-between gap-2 py-4">
-            {otp.map((data, index) => (
+        <form onSubmit={handleVerifyOtpSubmit} className="space-y-6">
+          <div className="flex justify-between gap-2 sm:gap-3">
+            {otp.map((digit, idx) => (
               <input
-                key={index}
+                key={idx}
+                id={`otp-input-${idx}`}
                 type="text"
                 maxLength={1}
-                value={data}
-                onChange={(e) => handleOtpChange(e.target, index)}
-                onFocus={(e) => e.target.select()}
-                className="w-12 h-14 text-center bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xl font-bold text-white focus:outline-none transition-colors"
+                value={digit}
+                onChange={(e) => handleOtpChange(idx, e.target.value)}
+                onKeyDown={(e) => handleKeyDown(idx, e)}
+                className="w-11 h-13 sm:w-12 sm:h-14 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500 rounded-xl text-center text-xl font-bold text-white focus:outline-none transition-all"
                 disabled={loading}
               />
             ))}
           </div>
 
-          {/* Submit */}
           <button
             type="submit"
-            className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
             disabled={loading}
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            Xác nhận & Hoàn tất
+            Xác Thực & Hoàn Tất
           </button>
         </form>
 
-        {/* Resend and go back */}
-        <div className="space-y-4 text-center text-xs">
-          <p className="text-zinc-500">
-            Không nhận được mã?{" "}
+        <div className="flex flex-col items-center gap-3 text-xs">
+          <div className="text-zinc-500">
+            Chưa nhận được mã?{" "}
             {resendCooldown > 0 ? (
-              <span className="text-emerald-500 font-bold">
-                Gửi lại mã ({resendCooldown}s)
-              </span>
+              <span className="text-zinc-400">Gửi lại sau {resendCooldown}s</span>
             ) : (
               <button
                 onClick={handleResendOtp}
-                type="button"
-                className="text-emerald-500 hover:text-emerald-400 font-bold transition-colors underline decoration-dotted"
+                className="text-emerald-400 hover:underline font-bold cursor-pointer"
                 disabled={loading}
               >
-                Gửi lại mã ngay
+                Gửi lại ngay
               </button>
             )}
-          </p>
+          </div>
           <button
-            onClick={() => {
-              setIsOtpSent(false);
-              setErrorMsg("");
-              setSuccessMsg("");
-            }}
-            className="text-zinc-450 hover:text-zinc-200 font-medium transition-colors cursor-pointer"
+            onClick={() => setIsOtpSent(false)}
+            className="text-zinc-400 hover:text-zinc-200 font-medium transition-colors cursor-pointer"
             disabled={loading}
           >
-            ← Quay lại chỉnh sửa thông tin
+            Quay lại chỉnh sửa thông tin
           </button>
         </div>
       </div>
@@ -265,7 +365,7 @@ export default function RegisterPage() {
           Tạo tài khoản mới
         </h2>
         <p className="text-sm text-zinc-400">
-          Đăng ký thành viên để bắt đầu hành trình của bạn
+          Đăng ký thành viên để bắt đầu hành trình tập luyện của bạn
         </p>
       </div>
 
@@ -282,33 +382,39 @@ export default function RegisterPage() {
       {/* Social Sign Up Placeholders */}
       <div className="grid grid-cols-2 gap-3">
         <button
-          onClick={() => alert("Đăng nhập bằng Google đang bảo trì.")}
-          className="py-2.5 px-4 border border-zinc-800 bg-[#0c101d] opacity-50 cursor-not-allowed text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2"
+          type="button"
+          onClick={handleGoogleClick}
+          disabled={loading || googleLoading}
+          className="py-2.5 px-4 border border-zinc-800 hover:border-zinc-700 bg-[#0c101d] hover:bg-zinc-900/60 text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
         >
-          <svg className="w-4 h-4" viewBox="0 0 24 24">
-            <path
-              fill="#EA4335"
-              d="M5.266 9.765A7.077 7.077 0 0 1 12 4.909c1.69 0 3.218.6 4.418 1.582l3.51-3.51C17.745 1.058 14.974 0 12 0 7.354 0 3.307 2.69 1.266 6.609l4 3.156z"
-            />
-            <path
-              fill="#FBBC05"
-              d="M16.04 15.343c1.15-.99 1.87-2.483 1.87-4.434 0-.485-.05-1.002-.146-1.465H12v3.381h3.354a2.9 2.9 0 0 1-1.258 1.963l3.944 3.093c2.302-2.123 3.633-5.253 3.633-8.868 0-.825-.075-1.634-.208-2.424H12v2.424h5.683a4.896 4.896 0 0 1-2.122 3.204l3.944 3.093a7.896 7.896 0 0 0 2.535-5.322l-4-3.156z"
-              transform="scale(-1, 1) translate(-24, 0)"
-            />
-            <path
-              fill="#4285F4"
-              d="M23.792 12.273c0-.825-.075-1.634-.208-2.424H12v4.624h6.617a5.674 5.674 0 0 1-2.454 3.738v3.093h3.944c2.302-2.123 3.685-5.253 3.685-9.031z"
-            />
-            <path
-              fill="#34A853"
-              d="M12 24c3.24 0 5.958-1.077 7.944-2.923l-3.944-3.093c-1.096.734-2.502 1.182-4 1.182-3.085 0-5.702-2.086-6.633-4.909l-4 3.156A11.968 11.968 0 0 0 12 24z"
-            />
-          </svg>
-          Google
+          {googleLoading ? (
+            <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
+          ) : (
+            <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path
+                fill="#EA4335"
+                d="M5.266 9.765A7.077 7.077 0 0 1 12 4.909c1.69 0 3.218.6 4.418 1.582l3.51-3.51C17.745 1.058 14.974 0 12 0 7.354 0 3.307 2.69 1.266 6.609l4 3.156z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.958-1.077 7.944-2.923l-3.944-3.093c-1.096.734-2.502 1.182-4 1.182-3.085 0-5.702-2.086-6.633-4.909l-4 3.156A11.968 11.968 0 0 0 12 24z"
+              />
+              <path
+                fill="#4285F4"
+                d="M23.792 12.273c0-.825-.075-1.634-.208-2.424H12v4.624h6.617a5.674 5.674 0 0 1-2.454 3.738v3.093h3.944c2.302-2.123 3.685-5.253 3.685-9.031z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.266 14.235a7.077 7.077 0 0 1 0-4.47l-4-3.156A11.968 11.968 0 0 0 0 12c0 1.92.458 3.734 1.266 5.391l4-3.156z"
+              />
+            </svg>
+          )}
+          <span>{googleLoading ? "Đang xử lý..." : "Google"}</span>
         </button>
 
         <button
-          onClick={() => alert("Đăng nhập bằng Facebook đang bảo trì.")}
+          type="button"
+          onClick={() => alert("Đăng ký bằng Facebook đang được hoàn thiện.")}
           className="py-2.5 px-4 border border-zinc-800 bg-[#0c101d] opacity-50 cursor-not-allowed text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2"
         >
           <svg className="w-4 h-4 fill-current text-[#1877F2]" viewBox="0 0 24 24">
@@ -349,7 +455,7 @@ export default function RegisterPage() {
             onChange={(e) => setRegistrationData({ ...registrationData, fullName: e.target.value })}
             className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white focus:outline-none transition-colors"
             placeholder="Nguyễn Văn A"
-            disabled={loading}
+            disabled={loading || googleLoading}
           />
         </div>
 
@@ -364,7 +470,7 @@ export default function RegisterPage() {
             onChange={(e) => setRegistrationData({ ...registrationData, email: e.target.value })}
             className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white focus:outline-none transition-colors"
             placeholder="email@gmail.com"
-            disabled={loading}
+            disabled={loading || googleLoading}
           />
         </div>
 
@@ -380,13 +486,13 @@ export default function RegisterPage() {
               onChange={(e) => setRegistrationData({ ...registrationData, password: e.target.value })}
               className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white focus:outline-none pr-10 transition-colors"
               placeholder="••••••••"
-              disabled={loading}
+              disabled={loading || googleLoading}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-355 p-1 flex items-center justify-center"
-              disabled={loading}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-350 p-1 flex items-center justify-center cursor-pointer"
+              disabled={loading || googleLoading}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -399,15 +505,15 @@ export default function RegisterPage() {
             type="checkbox"
             required
             className="mt-0.5 w-4 h-4 border border-zinc-800 bg-[#0c101d] rounded text-emerald-500 focus:ring-0 focus:ring-offset-0"
-            disabled={loading}
+            disabled={loading || googleLoading}
           />
           <span>
             Tôi đồng ý với{" "}
-            <a href="#" className="text-emerald-450 font-bold hover:underline">
+            <a href="#" className="text-emerald-400 font-bold hover:underline">
               Điều khoản dịch vụ
             </a>{" "}
             và{" "}
-            <a href="#" className="text-emerald-450 font-bold hover:underline">
+            <a href="#" className="text-emerald-400 font-bold hover:underline">
               Chính sách bảo mật
             </a>{" "}
             của OmniGym.
@@ -417,8 +523,8 @@ export default function RegisterPage() {
         {/* Submit */}
         <button
           type="submit"
-          className="w-full py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50"
-          disabled={loading}
+          className="w-full py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+          disabled={loading || googleLoading}
         >
           {loading && <Loader2 className="w-4 h-4 animate-spin" />}
           Đăng Ký Ngay

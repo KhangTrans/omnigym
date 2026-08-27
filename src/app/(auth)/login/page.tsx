@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, AlertCircle, Loader2 } from "lucide-react";
@@ -10,6 +10,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const { login, isSignedIn } = useAuth();
   const router = useRouter();
+  const tokenClientRef = useRef<any>(null);
 
   useEffect(() => {
     if (isSignedIn) {
@@ -20,7 +21,115 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  // Xu ly xac thuc Token Google
+  const handleGoogleAuthToken = async (idOrAccessToken: string) => {
+    if (!idOrAccessToken) return;
+
+    setGoogleLoading(true);
+    setErrorMsg("");
+
+    try {
+      const res = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ idToken: idOrAccessToken }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Đăng nhập bằng Google thất bại.");
+      }
+
+      // Luu thong tin dang nhap va token JWT RSA
+      login(data.user, data.accessToken, data.refreshToken);
+
+      // Chuyen huong ve trang chu
+      router.push("/");
+    } catch (err: any) {
+      setErrorMsg(err.message || "Đã xảy ra lỗi khi đăng nhập bằng tài khoản Google.");
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
+  // Khoi tao Google Identity Services (GIS) & OAuth2 Token Client
+  useEffect(() => {
+    const clientId =
+      process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+      "851538185632-mo8n0b5r47obotl665dgfq91c0pkneji.apps.googleusercontent.com";
+
+    const initGoogleGIS = () => {
+      if (typeof window !== "undefined" && (window as any).google?.accounts) {
+        // 1. Khoi tao GIS One-Tap voi use_fedcm_for_prompt: false de tranh loi FedCM
+        try {
+          (window as any).google.accounts.id.initialize({
+            client_id: clientId,
+            callback: (res: any) => {
+              if (res?.credential) {
+                handleGoogleAuthToken(res.credential);
+              }
+            },
+            auto_select: false,
+            cancel_on_tap_outside: true,
+            use_fedcm_for_prompt: false,
+          });
+        } catch (e) {
+          console.warn("GSI init warning", e);
+        }
+
+        // 2. Khoi tao OAuth2 Token Client cho Popup Login
+        try {
+          tokenClientRef.current = (window as any).google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: "email profile openid",
+            callback: (response: any) => {
+              if (response?.access_token) {
+                handleGoogleAuthToken(response.access_token);
+              } else if (response?.error) {
+                console.error("Google OAuth error", response);
+              }
+            },
+          });
+        } catch (e) {
+          console.warn("OAuth2 init warning", e);
+        }
+      }
+    };
+
+    if (typeof window !== "undefined") {
+      if ((window as any).google?.accounts) {
+        initGoogleGIS();
+      } else {
+        const existingScript = document.getElementById("google-gsi-script");
+        if (!existingScript) {
+          const script = document.createElement("script");
+          script.id = "google-gsi-script";
+          script.src = "https://accounts.google.com/gsi/client";
+          script.async = true;
+          script.defer = true;
+          script.onload = initGoogleGIS;
+          document.body.appendChild(script);
+        }
+      }
+    }
+  }, []);
+
+  const handleGoogleClick = () => {
+    if (tokenClientRef.current) {
+      // Mo popup dang nhap Google OAuth chuan
+      tokenClientRef.current.requestAccessToken({ prompt: "select_account" });
+    } else if (typeof window !== "undefined" && (window as any).google?.accounts?.id) {
+      (window as any).google.accounts.id.prompt();
+    } else {
+      setErrorMsg("Dịch vụ Google đang được tải, vui lòng thử lại sau vài giây.");
+    }
+  };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,10 +154,10 @@ export default function LoginPage() {
         throw new Error(data.message || "Đăng nhập thất bại. Vui lòng kiểm tra lại email và mật khẩu.");
       }
 
-      // Lưu thông tin đăng nhập và token JWT RSA
+      // Luu thong tin dang nhap va token JWT RSA
       login(data.user, data.accessToken, data.refreshToken);
 
-      // Chuyển hướng về trang chủ
+      // Chuyen huong ve trang chu
       router.push("/");
     } catch (err: any) {
       setErrorMsg(err.message || "Đã xảy ra lỗi kết nối tới máy chủ.");
@@ -65,7 +174,7 @@ export default function LoginPage() {
           Chào mừng trở lại
         </h2>
         <p className="text-sm text-zinc-400">
-          Đăng nhập để tiếp tục hành trình của bạn
+          Đăng nhập để tiếp tục hành trình tập luyện của bạn
         </p>
       </div>
 
@@ -79,36 +188,42 @@ export default function LoginPage() {
         </Link>
       </div>
 
-      {/* Social Login Placeholders */}
+      {/* Social Login Buttons */}
       <div className="grid grid-cols-2 gap-3">
         <button
-          onClick={() => alert("Đăng nhập bằng Google đang bảo trì.")}
-          className="py-2.5 px-4 border border-zinc-800 bg-[#0c101d] opacity-50 cursor-not-allowed text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2"
+          type="button"
+          onClick={handleGoogleClick}
+          disabled={loading || googleLoading}
+          className="py-2.5 px-4 border border-zinc-800 hover:border-zinc-700 bg-[#0c101d] hover:bg-zinc-900/60 text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
         >
-          <svg className="w-4 h-4" viewBox="0 0 24 24">
-            <path
-              fill="#EA4335"
-              d="M5.266 9.765A7.077 7.077 0 0 1 12 4.909c1.69 0 3.218.6 4.418 1.582l3.51-3.51C17.745 1.058 14.974 0 12 0 7.354 0 3.307 2.69 1.266 6.609l4 3.156z"
-            />
-            <path
-              fill="#FBBC05"
-              d="M16.04 15.343c1.15-.99 1.87-2.483 1.87-4.434 0-.485-.05-1.002-.146-1.465H12v3.381h3.354a2.9 2.9 0 0 1-1.258 1.963l3.944 3.093c2.302-2.123 3.633-5.253 3.633-8.868 0-.825-.075-1.634-.208-2.424H12v2.424h5.683a4.896 4.896 0 0 1-2.122 3.204l3.944 3.093a7.896 7.896 0 0 0 2.535-5.322l-4-3.156z"
-              transform="scale(-1, 1) translate(-24, 0)"
-            />
-            <path
-              fill="#4285F4"
-              d="M23.792 12.273c0-.825-.075-1.634-.208-2.424H12v4.624h6.617a5.674 5.674 0 0 1-2.454 3.738v3.093h3.944c2.302-2.123 3.685-5.253 3.685-9.031z"
-            />
-            <path
-              fill="#34A853"
-              d="M12 24c3.24 0 5.958-1.077 7.944-2.923l-3.944-3.093c-1.096.734-2.502 1.182-4 1.182-3.085 0-5.702-2.086-6.633-4.909l-4 3.156A11.968 11.968 0 0 0 12 24z"
-            />
-          </svg>
-          Google
+          {googleLoading ? (
+            <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
+          ) : (
+            <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path
+                fill="#EA4335"
+                d="M5.266 9.765A7.077 7.077 0 0 1 12 4.909c1.69 0 3.218.6 4.418 1.582l3.51-3.51C17.745 1.058 14.974 0 12 0 7.354 0 3.307 2.69 1.266 6.609l4 3.156z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.958-1.077 7.944-2.923l-3.944-3.093c-1.096.734-2.502 1.182-4 1.182-3.085 0-5.702-2.086-6.633-4.909l-4 3.156A11.968 11.968 0 0 0 12 24z"
+              />
+              <path
+                fill="#4285F4"
+                d="M23.792 12.273c0-.825-.075-1.634-.208-2.424H12v4.624h6.617a5.674 5.674 0 0 1-2.454 3.738v3.093h3.944c2.302-2.123 3.685-5.253 3.685-9.031z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.266 14.235a7.077 7.077 0 0 1 0-4.47l-4-3.156A11.968 11.968 0 0 0 0 12c0 1.92.458 3.734 1.266 5.391l4-3.156z"
+              />
+            </svg>
+          )}
+          <span>{googleLoading ? "Đang xử lý..." : "Google"}</span>
         </button>
 
         <button
-          onClick={() => alert("Đăng nhập bằng Facebook đang bảo trì.")}
+          type="button"
+          onClick={() => alert("Đăng nhập bằng Facebook đang được hoàn thiện.")}
           className="py-2.5 px-4 border border-zinc-800 bg-[#0c101d] opacity-50 cursor-not-allowed text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2"
         >
           <svg className="w-4 h-4 fill-current text-[#1877F2]" viewBox="0 0 24 24">
@@ -149,7 +264,7 @@ export default function LoginPage() {
             onChange={(e) => setEmail(e.target.value)}
             className="w-full px-4 py-3 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white focus:outline-none transition-colors"
             placeholder="email@gmail.com"
-            disabled={loading}
+            disabled={loading || googleLoading}
           />
         </div>
 
@@ -167,13 +282,13 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               className="w-full px-4 py-3 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white focus:outline-none pr-10 transition-colors"
               placeholder="••••••••"
-              disabled={loading}
+              disabled={loading || googleLoading}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-350 p-1 flex items-center justify-center"
-              disabled={loading}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-350 p-1 flex items-center justify-center cursor-pointer"
+              disabled={loading || googleLoading}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -186,7 +301,7 @@ export default function LoginPage() {
             <input
               type="checkbox"
               className="w-4 h-4 border border-zinc-800 bg-[#0c101d] rounded text-emerald-500 focus:ring-0 focus:ring-offset-0"
-              disabled={loading}
+              disabled={loading || googleLoading}
             />
             <span className="text-zinc-400 font-medium">Ghi nhớ đăng nhập</span>
           </label>
@@ -198,8 +313,8 @@ export default function LoginPage() {
         {/* Submit */}
         <button
           type="submit"
-          className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50"
-          disabled={loading}
+          className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+          disabled={loading || googleLoading}
         >
           {loading && <Loader2 className="w-4 h-4 animate-spin" />}
           Đăng Nhập
@@ -213,10 +328,9 @@ export default function LoginPage() {
           <p className="text-[10px] text-zinc-400 mt-0.5">Không cần thẻ tín dụng - Hủy bất cứ lúc nào</p>
         </div>
         <Link href="/register" className="px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500 hover:text-white text-emerald-400 text-xs font-bold rounded-lg transition-all shrink-0">
-          Đăng ký ngay →
+          Đăng ký ngay
         </Link>
       </div>
     </div>
   );
 }
-
