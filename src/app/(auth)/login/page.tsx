@@ -3,14 +3,12 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, ShieldCheck } from "lucide-react";
-import { useSignIn } from "@clerk/nextjs/legacy";
-import { useAuth } from "@clerk/nextjs";
+import { Eye, EyeOff, AlertCircle, Loader2 } from "lucide-react";
+import { useAuth } from "../../AuthProvider";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
-  const { signIn, isLoaded } = useSignIn();
-  const { isSignedIn } = useAuth();
+  const { login, isSignedIn } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -19,26 +17,48 @@ export default function LoginPage() {
     }
   }, [isSignedIn, router]);
 
-  const handleSocialLogin = async (strategy: "oauth_google" | "oauth_facebook") => {
-    if (!isLoaded) return;
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const handleLoginSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setErrorMsg("");
+
     try {
-      await signIn.authenticateWithRedirect({
-        strategy,
-        redirectUrl: "/sign-in/sso-callback",
-        redirectUrlComplete: "/",
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+        }),
       });
-    } catch (err: any) {
-      if (err.errors?.[0]?.code === "already_signed_in" || err.message?.includes("already signed in")) {
-        router.push("/");
-      } else {
-        console.error("Social login error:", err);
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Đăng nhập thất bại. Vui lòng kiểm tra lại email và mật khẩu.");
       }
+
+      // Lưu thông tin đăng nhập và token JWT RSA
+      login(data.user, data.accessToken, data.refreshToken);
+
+      // Chuyển hướng về trang chủ
+      router.push("/");
+    } catch (err: any) {
+      setErrorMsg(err.message || "Đã xảy ra lỗi kết nối tới máy chủ.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="space-y-6 text-zinc-300">
-      <div id="clerk-captcha" />
       {/* Title */}
       <div className="text-center lg:text-left space-y-2">
         <h2 className="text-3xl font-extrabold tracking-tight text-white">
@@ -59,11 +79,11 @@ export default function LoginPage() {
         </Link>
       </div>
 
-      {/* Social Login Buttons */}
+      {/* Social Login Placeholders */}
       <div className="grid grid-cols-2 gap-3">
         <button
-          onClick={() => handleSocialLogin("oauth_google")}
-          className="py-2.5 px-4 border border-zinc-800 bg-[#0c101d] hover:bg-zinc-800/30 text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors"
+          onClick={() => alert("Đăng nhập bằng Google đang bảo trì.")}
+          className="py-2.5 px-4 border border-zinc-800 bg-[#0c101d] opacity-50 cursor-not-allowed text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24">
             <path
@@ -88,8 +108,8 @@ export default function LoginPage() {
         </button>
 
         <button
-          onClick={() => handleSocialLogin("oauth_facebook")}
-          className="py-2.5 px-4 border border-zinc-800 bg-[#0c101d] hover:bg-zinc-800/30 text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors"
+          onClick={() => alert("Đăng nhập bằng Facebook đang bảo trì.")}
+          className="py-2.5 px-4 border border-zinc-800 bg-[#0c101d] opacity-50 cursor-not-allowed text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2"
         >
           <svg className="w-4 h-4 fill-current text-[#1877F2]" viewBox="0 0 24 24">
             <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -104,21 +124,32 @@ export default function LoginPage() {
           <div className="w-full border-t border-zinc-800/80"></div>
         </div>
         <span className="relative px-3 text-[11px] font-bold text-zinc-500 bg-[#080c14] uppercase tracking-wider">
-          Hoặc đăng nhập bằng SĐT / Email
+          Hoặc đăng nhập bằng Email
         </span>
       </div>
 
+      {/* Alerts */}
+      {errorMsg && (
+        <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold rounded-xl flex items-center gap-2 animate-fade-in">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
       {/* Form */}
-      <form className="space-y-5">
+      <form onSubmit={handleLoginSubmit} className="space-y-5">
         <div>
           <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-2">
-            Số điện thoại / Email
+            Địa chỉ Email
           </label>
           <input
-            type="text"
+            type="email"
             required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             className="w-full px-4 py-3 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white focus:outline-none transition-colors"
-            placeholder="0901 234 567 hoặc email@gmail.com"
+            placeholder="email@gmail.com"
+            disabled={loading}
           />
         </div>
 
@@ -132,13 +163,17 @@ export default function LoginPage() {
             <input
               type={showPassword ? "text" : "password"}
               required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="w-full px-4 py-3 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white focus:outline-none pr-10 transition-colors"
               placeholder="••••••••"
+              disabled={loading}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-350 p-1 flex items-center justify-center"
+              disabled={loading}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -151,6 +186,7 @@ export default function LoginPage() {
             <input
               type="checkbox"
               className="w-4 h-4 border border-zinc-800 bg-[#0c101d] rounded text-emerald-500 focus:ring-0 focus:ring-offset-0"
+              disabled={loading}
             />
             <span className="text-zinc-400 font-medium">Ghi nhớ đăng nhập</span>
           </label>
@@ -162,13 +198,13 @@ export default function LoginPage() {
         {/* Submit */}
         <button
           type="submit"
-          className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-xl transition-all duration-200"
+          className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50"
+          disabled={loading}
         >
+          {loading && <Loader2 className="w-4 h-4 animate-spin" />}
           Đăng Nhập
         </button>
       </form>
-
-
 
       {/* Promotion banner at bottom */}
       <div className="p-4 bg-emerald-500/5 border border-emerald-500/10 rounded-xl flex items-center justify-between gap-4">
