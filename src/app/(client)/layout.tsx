@@ -26,6 +26,23 @@ export default function ClientLayout({
 }) {
   const pathname = usePathname();
   const { user, isSignedIn, logout } = useAuth();
+  const role = (user?.role || "").toUpperCase();
+  const roles = (user?.roles || []).map((r) => r.toUpperCase());
+  const isAdminOrStaff =
+    role === "ADMIN" ||
+    role === "STAFF" ||
+    roles.includes("ADMIN") ||
+    roles.includes("STAFF");
+  const isTrainer = role === "TRAINER" || roles.includes("TRAINER");
+
+  const roleLabel =
+    role === "ADMIN"
+      ? "Quản trị viên"
+      : role === "STAFF"
+      ? "Nhân viên Lễ tân"
+      : isTrainer
+      ? "Huấn luyện viên PT"
+      : "Hội viên OmniGym";
 
   const menuGroups = [
     {
@@ -155,37 +172,54 @@ export default function ClientLayout({
 
         {/* Sidebar Footer User Card */}
         {isSignedIn ? (
-          <div className="p-4 border-t border-[#17223b]/85 flex items-center justify-between bg-[#0d1424]/40 hover:bg-[#0d1424]/50 transition-colors w-full group">
-            <Link href="/profile" className="flex items-center gap-3 overflow-hidden flex-1">
-              <div className="shrink-0">
-                <img
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop"
-                  alt="User avatar"
-                  className="w-9 h-9 rounded-full object-cover border border-[#1a2438]"
-                />
-              </div>
-              <div className="text-left overflow-hidden">
-                <p className="text-xs font-bold text-zinc-200 truncate group-hover:text-emerald-400 transition-colors">
-                  {user?.fullName || "Lê Minh Quân"}
-                </p>
-                <p className="text-[9px] text-emerald-500 dark:text-emerald-400 font-extrabold tracking-wider uppercase truncate animate-pulse-slow">
-                  Hội viên Platinum
-                </p>
-              </div>
-            </Link>
-            
-            <button 
-              onClick={logout}
-              className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all shrink-0 cursor-pointer" 
-              title="Đăng xuất"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
+          <div className="p-4 border-t border-[#17223b]/85 flex flex-col gap-2.5 bg-[#0d1424]/40">
+            {isAdminOrStaff && (
+              <Link
+                href="/admin/dashboard"
+                className="w-full py-1.5 px-3 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold rounded-lg flex items-center justify-center gap-1.5 hover:bg-emerald-500/25 transition-all shadow-sm"
+              >
+                🛡️ Vào trang Quản trị Admin
+              </Link>
+            )}
+            {isTrainer && (
+              <Link
+                href="/trainer/dashboard"
+                className="w-full py-1.5 px-3 bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[11px] font-bold rounded-lg flex items-center justify-center gap-1.5 hover:bg-amber-500/25 transition-all shadow-sm"
+              >
+                🏋️ Vào không gian HLV (PT)
+              </Link>
+            )}
+            <div className="flex items-center justify-between w-full group">
+              <Link href="/profile" className="flex items-center gap-3 overflow-hidden flex-1">
+                <div className="shrink-0 w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xs font-black text-emerald-400">
+                  {user?.fullName?.slice(0, 2).toUpperCase() || "OG"}
+                </div>
+                <div className="text-left overflow-hidden">
+                  <p className="text-xs font-bold text-zinc-200 truncate group-hover:text-emerald-400 transition-colors">
+                    {user?.fullName || "Học viên"}
+                  </p>
+                  <p className="text-[9px] text-emerald-500 dark:text-emerald-400 font-extrabold tracking-wider uppercase truncate">
+                    {roleLabel}
+                  </p>
+                </div>
+              </Link>
+              
+              <button 
+                onClick={logout}
+                className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all shrink-0 cursor-pointer" 
+                title="Đăng xuất"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         ) : (
           <div className="p-4 border-t border-[#17223b]/85 flex flex-col gap-2 bg-[#0d1424]/40">
-            <Link href="/login" className="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl transition-all text-center">
+            <Link href="/login" className="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl transition-all text-center shadow-sm shadow-emerald-500/20">
               Đăng Nhập
+            </Link>
+            <Link href="/register" className="w-full py-1.5 border border-[#1e2d4a] hover:border-emerald-500/40 bg-[#0c1220] hover:bg-[#111a2e] text-zinc-300 hover:text-white font-semibold text-xs rounded-xl transition-all text-center">
+              Đăng Ký Hội Viên
             </Link>
           </div>
         )}
@@ -227,6 +261,24 @@ export default function ClientLayout({
               <span>+</span> ĐẶT LỊCH TẬP
             </Link>
 
+            {/* Quick Workspace Switcher for Admin/Staff/Trainer */}
+            {isAdminOrStaff && (
+              <Link
+                href="/admin/dashboard"
+                className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-extrabold text-xs rounded-xl hover:bg-emerald-500/25 transition-all shadow-sm"
+              >
+                🛡️ Trang Admin
+              </Link>
+            )}
+            {isTrainer && (
+              <Link
+                href="/trainer/dashboard"
+                className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 bg-amber-500/15 border border-amber-500/30 text-amber-400 font-extrabold text-xs rounded-xl hover:bg-amber-500/25 transition-all shadow-sm"
+              >
+                🏋️ Kênh HLV
+              </Link>
+            )}
+
             {/* User Profile */}
             <div className="flex items-center gap-3 pl-3 border-l border-[#17223b]/85">
               {!isSignedIn ? (
@@ -241,18 +293,16 @@ export default function ClientLayout({
               ) : (
                 <div className="flex items-center gap-3">
                   <Link href="/profile" className="shrink-0 block">
-                    <img
-                      src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop"
-                      alt="User avatar"
-                      className="w-9 h-9 rounded-full object-cover border border-[#1a2438] hover:border-emerald-500 transition-colors"
-                    />
+                    <div className="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xs font-black text-emerald-400">
+                      {user?.fullName?.slice(0, 2).toUpperCase() || "OG"}
+                    </div>
                   </Link>
                   <Link href="/profile" className="hidden md:block text-left hover:opacity-80 transition-opacity">
                     <p className="text-xs font-semibold text-zinc-200">
                       {user?.fullName || "Khách"}
                     </p>
                     <p className="text-[10px] text-emerald-400 uppercase font-bold tracking-wider">
-                      Hội viên Platinum
+                      {roleLabel}
                     </p>
                   </Link>
                 </div>

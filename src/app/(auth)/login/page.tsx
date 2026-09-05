@@ -4,19 +4,19 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, AlertCircle, Loader2 } from "lucide-react";
-import { useAuth } from "../../AuthProvider";
+import { useAuth, getRedirectPathByRole } from "../../AuthProvider";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
-  const { login, isSignedIn } = useAuth();
+  const { login, isSignedIn, user } = useAuth();
   const router = useRouter();
   const tokenClientRef = useRef<any>(null);
 
   useEffect(() => {
-    if (isSignedIn) {
-      router.push("/");
+    if (isSignedIn && user) {
+      router.push(getRedirectPathByRole(user));
     }
-  }, [isSignedIn, router]);
+  }, [isSignedIn, user, router]);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -49,8 +49,9 @@ export default function LoginPage() {
       // Luu thong tin dang nhap va token JWT RSA
       login(data.user, data.accessToken, data.refreshToken);
 
-      // Chuyen huong ve trang chu
-      router.push("/");
+      // Chuyen huong theo vai tro (Admin/Staff -> /admin/dashboard, Trainer -> /trainer/dashboard, Khach -> /)
+      const targetPath = getRedirectPathByRole(data.user);
+      router.push(targetPath);
     } catch (err: any) {
       setErrorMsg(err.message || "Đã xảy ra lỗi khi đăng nhập bằng tài khoản Google.");
     } finally {
@@ -155,8 +156,9 @@ export default function LoginPage() {
       // Luu thong tin dang nhap va token JWT RSA
       login(data.user, data.accessToken, data.refreshToken);
 
-      // Chuyen huong ve trang chu
-      router.push("/");
+      // Chuyen huong theo vai tro (Admin/Staff -> /admin/dashboard, Trainer -> /trainer/dashboard, Khach -> /)
+      const targetPath = getRedirectPathByRole(data.user);
+      router.push(targetPath);
     } catch (err: any) {
       setErrorMsg(err.message || "Đã xảy ra lỗi kết nối tới máy chủ.");
     } finally {

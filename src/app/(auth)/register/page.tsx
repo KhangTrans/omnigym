@@ -4,18 +4,18 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
-import { useAuth } from "../../AuthProvider";
+import { useAuth, getRedirectPathByRole } from "../../AuthProvider";
 
 export default function RegisterPage() {
-  const { login, isSignedIn } = useAuth();
+  const { login, isSignedIn, user } = useAuth();
   const router = useRouter();
   const tokenClientRef = useRef<any>(null);
 
   useEffect(() => {
-    if (isSignedIn) {
-      router.push("/");
+    if (isSignedIn && user) {
+      router.push(getRedirectPathByRole(user));
     }
-  }, [isSignedIn, router]);
+  }, [isSignedIn, user, router]);
 
   const [showPassword, setShowPassword] = useState(false);
   const [isOtpSent, setIsOtpSent] = useState(false);
@@ -68,8 +68,8 @@ export default function RegisterPage() {
       // Luu thong tin dang nhap va token JWT RSA
       login(data.user, data.accessToken, data.refreshToken);
 
-      // Chuyen huong ve trang chu
-      router.push("/");
+      // Chuyen huong theo vai tro (Customer -> /, Admin/Staff -> /admin/dashboard, Trainer -> /trainer/dashboard)
+      router.push(getRedirectPathByRole(data.user));
     } catch (err: any) {
       setErrorMsg(err.message || "Đã xảy ra lỗi khi đăng ký bằng tài khoản Google.");
     } finally {
@@ -359,11 +359,15 @@ export default function RegisterPage() {
     <div className="space-y-6 text-zinc-300">
       {/* Title */}
       <div className="text-center lg:text-left space-y-2">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Tài khoản Hội viên / Khách hàng (Customer)
+        </div>
         <h2 className="text-3xl font-extrabold tracking-tight text-white">
           Tạo tài khoản mới
         </h2>
         <p className="text-sm text-zinc-400">
-          Đăng ký thành viên để bắt đầu hành trình tập luyện của bạn
+          Đăng ký tài khoản hội viên để bắt đầu hành trình tập luyện của bạn tại OmniGym
         </p>
       </div>
 

@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuth } from "../AuthProvider";
 import {
   LayoutDashboard,
   Users2,
@@ -21,7 +22,8 @@ import {
   CheckCircle2,
   AlertTriangle,
   QrCode,
-  LogOut
+  LogOut,
+  Loader2,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -30,9 +32,36 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, isSignedIn, loading, logout } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isBranchDropdownOpen, setIsBranchDropdownOpen] = useState(false);
   const [selectedBranch, setSelectedBranch] = useState("🏢 Tất cả chi nhánh");
+
+  // Kiểm tra phân quyền truy cập Admin & Staff
+  useEffect(() => {
+    if (!loading) {
+      if (!isSignedIn) {
+        router.push("/login");
+      } else {
+        const role = (user?.role || "").toUpperCase();
+        const roles = (user?.roles || []).map((r) => r.toUpperCase());
+        const isAllowed =
+          role === "ADMIN" ||
+          role === "STAFF" ||
+          roles.includes("ADMIN") ||
+          roles.includes("STAFF");
+
+        if (!isAllowed) {
+          if (role === "TRAINER" || roles.includes("TRAINER")) {
+            router.push("/trainer/dashboard");
+          } else {
+            router.push("/");
+          }
+        }
+      }
+    }
+  }, [loading, isSignedIn, user, router]);
 
   // Quick Check-in Modal state
   const [isCheckinOpen, setIsCheckinOpen] = useState(false);
@@ -113,6 +142,28 @@ export default function AdminLayout({
     setCheckinResult(null);
   };
 
+  if (loading || !isSignedIn) {
+    return (
+      <div className="min-h-screen bg-[#0f172a] flex items-center justify-center text-zinc-400">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+          <p className="text-xs font-semibold tracking-wider uppercase">Đang kiểm tra quyền truy cập Admin...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const displayName = user?.fullName || "Quản trị viên";
+  const isStaff = user?.role === "STAFF" || user?.roles?.includes("STAFF");
+  const displayRole = isStaff ? "Staff Lễ tân" : "Admin";
+  const initials = displayName
+    .split(" ")
+    .filter(Boolean)
+    .slice(-2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase() || "AD";
+
   return (
     <div className="flex min-h-screen bg-[#0f172a] text-zinc-100 font-sans selection:bg-emerald-500/20 selection:text-emerald-400">
       
@@ -159,16 +210,20 @@ export default function AdminLayout({
         <div className="p-4 border-t border-zinc-850 bg-[#070b14]/50 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 overflow-hidden">
             <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-xs font-extrabold text-emerald-400 shrink-0">
-              MQ
+              {initials}
             </div>
             <div className="text-left overflow-hidden">
-              <p className="text-xs font-black text-white truncate">Lê Minh Quân</p>
-              <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider">Admin</p>
+              <p className="text-xs font-black text-white truncate">{displayName}</p>
+              <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider">{displayRole}</p>
             </div>
           </div>
-          <Link href="/login" className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all shrink-0">
+          <button
+            onClick={logout}
+            title="Đăng xuất"
+            className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all shrink-0 cursor-pointer"
+          >
             <LogOut className="w-4 h-4" />
-          </Link>
+          </button>
         </div>
       </aside>
 
@@ -307,11 +362,11 @@ export default function AdminLayout({
             {/* User Profile Avatar Details */}
             <div className="flex items-center gap-2.5 pl-3 border-l border-zinc-800/40">
               <div className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center font-extrabold text-[10px] text-emerald-400 shadow-sm">
-                MQ
+                {initials}
               </div>
               <div className="hidden lg:block text-left leading-none">
-                <p className="text-[10px] font-black text-white">Lê Minh Quân</p>
-                <p className="text-[8px] text-emerald-400 font-bold uppercase tracking-wider mt-0.5">Admin</p>
+                <p className="text-[10px] font-black text-white">{displayName}</p>
+                <p className="text-[8px] text-emerald-400 font-bold uppercase tracking-wider mt-0.5">{displayRole}</p>
               </div>
             </div>
           </div>
