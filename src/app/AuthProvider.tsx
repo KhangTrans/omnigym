@@ -3,11 +3,43 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 
-interface User {
-  id: number;
+export interface User {
+  id: string | number;
   email: string;
   fullName: string;
-  phoneNumber?: string;
+  phone?: string | null;
+  phoneNumber?: string | null;
+  avatarUrl?: string | null;
+  role?: string;
+  roles?: string[];
+  customerCode?: string | null;
+  trainerCode?: string | null;
+  staffCode?: string | null;
+  adminCode?: string | null;
+  managerCode?: string | null;
+}
+
+export function getRedirectPathByRole(user: User | null | undefined): string {
+  if (!user) return "/login";
+  const role = (user.role || "").toUpperCase();
+  const roles = (user.roles || []).map((r) => r.toUpperCase());
+
+  if (
+    role === "ADMIN" ||
+    role === "SYSTEM_ADMIN" ||
+    role === "MANAGER" ||
+    role === "STAFF" ||
+    roles.includes("ADMIN") ||
+    roles.includes("SYSTEM_ADMIN") ||
+    roles.includes("MANAGER") ||
+    roles.includes("STAFF")
+  ) {
+    return "/admin/dashboard";
+  }
+  if (role === "TRAINER" || roles.includes("TRAINER")) {
+    return "/trainer/dashboard";
+  }
+  return "/";
 }
 
 interface AuthContextType {
