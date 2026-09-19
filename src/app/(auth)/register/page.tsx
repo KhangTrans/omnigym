@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -23,6 +23,7 @@ export default function RegisterPage() {
   const [registrationData, setRegistrationData] = useState({
     fullName: "",
     email: "",
+    phoneNumber: "",
     password: "",
   });
 
@@ -156,9 +157,10 @@ export default function RegisterPage() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: registrationData.email,
+          email: registrationData.email.trim(),
           password: registrationData.password,
-          fullName: registrationData.fullName,
+          fullName: registrationData.fullName.trim(),
+          phoneNumber: registrationData.phoneNumber.trim(),
         }),
       });
 
@@ -253,9 +255,10 @@ export default function RegisterPage() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: registrationData.email,
+          email: registrationData.email.trim(),
           password: registrationData.password,
-          fullName: registrationData.fullName,
+          fullName: registrationData.fullName.trim(),
+          phoneNumber: registrationData.phoneNumber.trim(),
         }),
       });
 
@@ -475,6 +478,20 @@ export default function RegisterPage() {
             disabled={loading || googleLoading}
           />
         </div>
+          <div>
+            <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
+              Số điện thoại
+            </label>
+            <input
+              type="tel"
+              required
+              value={registrationData.phoneNumber}
+              onChange={(e) => setRegistrationData({ ...registrationData, phoneNumber: e.target.value })}
+              className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white focus:outline-none transition-colors"
+              placeholder="0912345678"
+              disabled={loading || googleLoading}
+            />
+          </div>
 
         <div>
           <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
