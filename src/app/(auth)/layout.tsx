@@ -13,6 +13,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             src="/gym_auth_bg.png"
             alt="Gym Background"
             fill
+            sizes="(max-width: 1024px) 100vw, 50vw"
             className="object-cover opacity-35 filter brightness-75 select-none"
             priority
           />
