@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuth } from "../AuthProvider";
 import {
   GraduationCap,
   Calendar,
@@ -14,6 +15,8 @@ import {
   Search,
   Dumbbell,
   Settings,
+  LogOut,
+  Loader2,
 } from "lucide-react";
 
 export default function TrainerLayout({
@@ -22,7 +25,27 @@ export default function TrainerLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, isSignedIn, loading, logout } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  // Phân quyền bảo vệ trang Trainer: Chỉ cho phép HLV (hoặc Admin kiểm tra)
+  useEffect(() => {
+    if (!loading) {
+      if (!isSignedIn) {
+        router.push("/login");
+      } else {
+        const role = (user?.role || "").toUpperCase();
+        const roles = (user?.roles || []).map((r) => r.toUpperCase());
+        const isTrainer = role === "TRAINER" || roles.includes("TRAINER");
+        const isAdmin = role === "ADMIN" || roles.includes("ADMIN");
+
+        if (!isTrainer && !isAdmin) {
+          router.push("/");
+        }
+      }
+    }
+  }, [loading, isSignedIn, user, router]);
 
   const menuGroups = [
     {
@@ -90,6 +113,27 @@ export default function TrainerLayout({
     },
   ];
 
+  if (loading || !isSignedIn) {
+    return (
+      <div className="min-h-screen bg-[#070b13] flex items-center justify-center text-zinc-400">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+          <p className="text-xs font-semibold tracking-wider uppercase">Đang kiểm tra quyền truy cập Huấn luyện viên...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const displayName = user?.fullName || "Huấn luyện viên";
+  const displayCode = user?.trainerCode || "HLV PT";
+  const initials = displayName
+    .split(" ")
+    .filter(Boolean)
+    .slice(-2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase() || "PT";
+
   return (
     <div className="flex min-h-screen bg-[#070b13] text-zinc-100 font-sans transition-colors duration-200">
       {/* Sidebar - Desktop */}
@@ -135,6 +179,26 @@ export default function TrainerLayout({
             </div>
           ))}
         </nav>
+
+        {/* Sidebar Footer Account Details */}
+        <div className="p-4 border-t border-[#17223b]/85 bg-[#050811] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 overflow-hidden">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-cyan-450 to-emerald-450 flex items-center justify-center text-xs font-extrabold text-white shrink-0">
+              {initials}
+            </div>
+            <div className="text-left overflow-hidden">
+              <p className="text-xs font-bold text-white truncate">{displayName}</p>
+              <p className="text-[9px] text-emerald-400 font-bold uppercase tracking-wider">{displayCode}</p>
+            </div>
+          </div>
+          <button
+            onClick={logout}
+            title="Đăng xuất"
+            className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all shrink-0 cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+        </div>
       </aside>
 
       {/* Sidebar - Mobile Toggle drawer */}
@@ -223,14 +287,14 @@ export default function TrainerLayout({
             {/* User Profile */}
             <div className="flex items-center gap-3 pl-3 border-l border-[#17223b]/85">
               <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-450 to-emerald-450 flex items-center justify-center font-bold text-sm text-white shadow-sm">
-                MQ
+                {initials}
               </div>
               <div className="hidden md:block text-left">
                 <p className="text-xs font-semibold text-zinc-200">
-                  Lê Minh Quân
+                  {displayName}
                 </p>
                 <p className="text-[10px] text-emerald-400 uppercase font-bold tracking-wider">
-                  Master PT
+                  {displayCode}
                 </p>
               </div>
             </div>
@@ -248,13 +312,20 @@ export default function TrainerLayout({
             </button>
             <div>
               <h2 className="text-sm font-semibold text-white">Workspace</h2>
-              <p className="text-xs text-zinc-500">HLV PT Dashboard</p>
+              <p className="text-xs text-zinc-500">{displayCode} - {displayName}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-450 to-emerald-450 flex items-center justify-center font-bold text-sm text-white shadow-sm">
-              MQ
+              {initials}
             </div>
+            <button
+              onClick={logout}
+              title="Đăng xuất"
+              className="p-2 text-zinc-400 hover:text-red-400 rounded-lg"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           </div>
         </header>
 
