@@ -234,7 +234,7 @@ export default function TrainerProfilePage() {
                   <Briefcase className="w-3.5 h-3.5 text-zinc-550" /> Chuyên môn: {trainerSpecialties}
                 </p>
                 <p className="text-xs text-zinc-400 font-semibold flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-zinc-550" /> Chi nhánh: OmniGym Quận 1, Tp. HCM
+                  <MapPin className="w-3.5 h-3.5 text-zinc-550" /> OmniGym Fitness & Yoga Center
                 </p>
               </div>
             </div>

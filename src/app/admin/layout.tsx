@@ -35,8 +35,6 @@ export default function AdminLayout({
   const router = useRouter();
   const { user, isSignedIn, loading, logout } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isBranchDropdownOpen, setIsBranchDropdownOpen] = useState(false);
-  const [selectedBranch, setSelectedBranch] = useState("🏢 Tất cả chi nhánh");
 
   // Kiểm tra phân quyền truy cập Admin & Staff
   useEffect(() => {
@@ -83,11 +81,6 @@ export default function AdminLayout({
       name: "Quản Lý User & Phê Duyệt PT",
       href: "/admin/users",
       icon: <Users2 className="w-4 h-4" />,
-    },
-    {
-      name: "Quản Lý Chi Nhánh",
-      href: "/admin/branches",
-      icon: <Building2 className="w-4 h-4" />,
     },
     {
       name: "Gói Tập & Dịch Vụ",
@@ -296,40 +289,10 @@ export default function AdminLayout({
               </div>
               <div className="h-4 w-px bg-zinc-800 hidden md:block" />
               
-              {/* Branch dropdown */}
-              <div className="relative">
-                <button
-                  onClick={() => setIsBranchDropdownOpen(!isBranchDropdownOpen)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0f172a] border border-zinc-800 rounded-xl text-[10px] font-bold text-zinc-350 hover:text-white hover:border-zinc-700/60 transition-colors"
-                >
-                  <span>{selectedBranch}</span>
-                  <ChevronDown className="w-3 h-3 text-emerald-400" />
-                </button>
-                {isBranchDropdownOpen && (
-                  <>
-                    <div className="fixed inset-0 z-20" onClick={() => setIsBranchDropdownOpen(false)} />
-                    <div className="absolute left-0 mt-1.5 w-40 bg-[#1e293b] border border-zinc-800/80 rounded-xl shadow-2xl py-1 z-35 animate-scale-up text-left">
-                      <button
-                        onClick={() => { setSelectedBranch("🏢 Tất cả chi nhánh"); setIsBranchDropdownOpen(false); }}
-                        className="w-full px-3 py-2 text-[10px] font-bold text-zinc-300 hover:bg-zinc-800/50 hover:text-white flex items-center gap-2"
-                      >
-                        🏢 Tất cả chi nhánh
-                      </button>
-                      <button
-                        onClick={() => { setSelectedBranch("📍 Chi nhánh Quận 1"); setIsBranchDropdownOpen(false); }}
-                        className="w-full px-3 py-2 text-[10px] font-bold text-zinc-300 hover:bg-zinc-800/50 hover:text-white flex items-center gap-2"
-                      >
-                        📍 Chi nhánh Quận 1
-                      </button>
-                      <button
-                        onClick={() => { setSelectedBranch("📍 Chi nhánh Cần Thơ"); setIsBranchDropdownOpen(false); }}
-                        className="w-full px-3 py-2 text-[10px] font-bold text-zinc-300 hover:bg-zinc-800/50 hover:text-white flex items-center gap-2"
-                      >
-                        📍 Chi nhánh Cần Thơ
-                      </button>
-                    </div>
-                  </>
-                )}
+              {/* Gym center badge */}
+              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0f172a] border border-zinc-800 rounded-xl text-[10px] font-bold text-emerald-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span>📍 OmniGym Fitness Center</span>
               </div>
             </div>
           </div>

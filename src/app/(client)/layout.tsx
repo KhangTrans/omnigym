@@ -55,8 +55,8 @@ export default function ClientLayout({
           icon: <Dumbbell className="w-4 h-4" />,
         },
         {
-          name: "Chi nhánh",
-          href: "/chi-nhanh",
+          name: "Thông tin phòng tập",
+          href: "/phong-gym",
           icon: <MapPin className="w-4 h-4" />,
         },
         {
@@ -101,8 +101,8 @@ export default function ClientLayout({
       icon: <Dumbbell className="w-4.5 h-4.5" />,
     },
     {
-      name: "Chi nhánh",
-      href: "/chi-nhanh",
+      name: "Phòng tập",
+      href: "/phong-gym",
       icon: <MapPin className="w-4.5 h-4.5" />,
     },
     {

@@ -7,6 +7,7 @@ export interface User {
   id: string | number;
   email: string;
   fullName: string;
+  phone?: string | null;
   phoneNumber?: string | null;
   avatarUrl?: string | null;
   role?: string;
@@ -15,6 +16,7 @@ export interface User {
   trainerCode?: string | null;
   staffCode?: string | null;
   adminCode?: string | null;
+  managerCode?: string | null;
 }
 
 export function getRedirectPathByRole(user: User | null | undefined): string {
@@ -22,7 +24,16 @@ export function getRedirectPathByRole(user: User | null | undefined): string {
   const role = (user.role || "").toUpperCase();
   const roles = (user.roles || []).map((r) => r.toUpperCase());
 
-  if (role === "ADMIN" || role === "STAFF" || roles.includes("ADMIN") || roles.includes("STAFF")) {
+  if (
+    role === "ADMIN" ||
+    role === "SYSTEM_ADMIN" ||
+    role === "MANAGER" ||
+    role === "STAFF" ||
+    roles.includes("ADMIN") ||
+    roles.includes("SYSTEM_ADMIN") ||
+    roles.includes("MANAGER") ||
+    roles.includes("STAFF")
+  ) {
     return "/admin/dashboard";
   }
   if (role === "TRAINER" || roles.includes("TRAINER")) {

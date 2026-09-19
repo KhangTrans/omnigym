@@ -18,7 +18,8 @@ import {
   X,
   CheckCircle2,
   ThumbsUp,
-  Share2
+  Share2,
+  Sparkles
 } from "lucide-react";
 
 // Custom Mock QR Code SVG Component with centered OMNIGYM lightning brand logo
@@ -71,29 +72,16 @@ const MockQRCode = () => (
 );
 
 export default function ClientDashboardPage() {
-  const branches = [
-    {
-      name: "OmniGym - Quận 1 (Flagship)",
-      address: "85 Lê Lợi, Phường Bến Thành, Quận 1, TP. HCM",
-      status: "Đang mở cửa",
-      distance: "1.2 km",
-      isOpen: true,
-    },
-    {
-      name: "OmniGym - Quận 7 (Elite)",
-      address: "Tầng 4, Crescent Mall, Quận 7, TP. HCM",
-      status: "Đang mở cửa",
-      distance: "5.8 km",
-      isOpen: true,
-    },
-    {
-      name: "OmniGym - Thảo Điền (Wellness)",
-      address: "24 Xuân Thủy, Thảo Điền, TP. Thủ Đức",
-      status: "Sắp đóng (22:00)",
-      distance: "8.4 km",
-      isOpen: false,
-    },
-  ];
+  const gymInfo = {
+    name: "OmniGym Fitness & Yoga Center",
+    address: "Số 123 Đường 3/2, Phường Xuân Khánh, Quận Ninh Kiều, TP. Cần Thơ",
+    status: "Đang mở cửa",
+    hours: "05:30 - 22:00",
+    rating: "4.9",
+    occupancy: 86,
+    maxCapacity: 350,
+    isOpen: true,
+  };
 
   const coaches = [
     {
@@ -130,7 +118,7 @@ export default function ClientDashboardPage() {
   return (
     <div className="space-y-8 animate-fade-in text-zinc-300">
       
-      {/* Top section: Check-in QR & Branch list */}
+      {/* Top section: Check-in QR & Gym Center Info */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Left Column: CHECK-IN ID CARD */}
@@ -154,39 +142,76 @@ export default function ClientDashboardPage() {
           </div>
         </div>
 
-        {/* Right Columns: BRANCH SYSTEM LIST */}
-        <div className="glass-panel p-6 rounded-2xl lg:col-span-2 flex flex-col justify-between space-y-4 bg-[#0d1527] border border-[#1a2438]">
+        {/* Right Columns: GYM CENTER INFO OVERVIEW */}
+        <div className="glass-panel p-6 rounded-2xl lg:col-span-2 flex flex-col justify-between space-y-5 bg-[#0d1527] border border-[#1a2438]">
           <div className="flex justify-between items-center border-b border-zinc-800/40 pb-4">
-            <h3 className="font-extrabold text-base text-white tracking-wide uppercase">Hệ thống phòng tập</h3>
-            <div className="flex gap-1.5 p-1 bg-zinc-950/60 border border-zinc-850 rounded-lg text-[10px] font-bold">
-              <button className="px-2.5 py-1 text-zinc-400 hover:text-zinc-200 rounded-md transition-colors">Xem bản đồ</button>
-              <button className="px-2.5 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-md">Danh sách</button>
+            <div className="flex items-center gap-2">
+              <h3 className="font-extrabold text-base text-white tracking-wide uppercase">Thông tin phòng tập OmniGym</h3>
+              <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                Trực tiếp
+              </span>
+            </div>
+            <Link
+              href="/phong-gym"
+              className="px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500 hover:text-zinc-950 text-emerald-400 border border-emerald-500/20 rounded-xl text-xs font-bold transition-all flex items-center gap-1"
+            >
+              <span>Xem chi tiết</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+              <div className="flex gap-3 items-start">
+                <div className="p-2.5 rounded-2xl bg-zinc-900/80 border border-zinc-800 text-emerald-400 shrink-0">
+                  <MapPin className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="font-extrabold text-base text-white hover:text-emerald-400 transition-colors">
+                    {gymInfo.name}
+                  </h4>
+                  <p className="text-xs text-zinc-400 mt-0.5">{gymInfo.address}</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase border bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
+                  <Zap className="w-3 h-3 fill-current" /> {gymInfo.status}
+                </span>
+                <span className="text-xs font-black text-amber-400 flex items-center gap-1 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">
+                  <Star className="w-3 h-3 fill-amber-400 stroke-none" /> {gymInfo.rating}
+                </span>
+              </div>
+            </div>
+
+            {/* Live stats */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              <div className="p-3 bg-[#070b13] border border-zinc-800/80 rounded-xl space-y-1">
+                <span className="text-[10px] text-zinc-500 font-bold uppercase">Giờ mở cửa:</span>
+                <p className="font-mono font-bold text-xs text-white flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5 text-emerald-400" /> {gymInfo.hours}
+                </p>
+              </div>
+
+              <div className="p-3 bg-[#070b13] border border-zinc-800/80 rounded-xl space-y-1">
+                <span className="text-[10px] text-zinc-500 font-bold uppercase">Mật độ hiện tại:</span>
+                <p className="font-mono font-bold text-xs text-emerald-400">
+                  {gymInfo.occupancy} / {gymInfo.maxCapacity} người (24%)
+                </p>
+              </div>
+
+              <div className="p-3 bg-[#070b13] border border-zinc-800/80 rounded-xl space-y-1">
+                <span className="text-[10px] text-zinc-500 font-bold uppercase">Diện tích sàn:</span>
+                <p className="font-bold text-xs text-white">2,500 m² Olympic Hub</p>
+              </div>
             </div>
           </div>
 
-          <div className="space-y-4 divide-y divide-zinc-850/50">
-            {branches.map((branch, index) => (
-              <div key={index} className={`flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 ${index !== 0 ? "pt-4" : ""}`}>
-                <div className="flex gap-3 items-start">
-                  <div className="p-2 rounded-xl bg-zinc-900/60 border border-zinc-800/40 text-emerald-500 shrink-0">
-                    <MapPin className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-sm text-zinc-200">{branch.name}</h4>
-                    <p className="text-xs text-zinc-450 dark:text-zinc-550 mt-0.5">{branch.address}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4 shrink-0 sm:self-center">
-                  <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${
-                    branch.isOpen 
-                      ? "bg-emerald-500/5 text-emerald-400 border-emerald-500/20" 
-                      : "bg-amber-500/5 text-amber-400 border-amber-500/20"
-                  }`}>
-                    <Zap className="w-2.5 h-2.5 fill-current" /> {branch.status}
-                  </span>
-                  <span className="text-xs font-black text-zinc-400 font-mono tracking-tight">{branch.distance}</span>
-                </div>
-              </div>
+          <div className="flex flex-wrap gap-2 pt-2 border-t border-zinc-800/40">
+            {["Xông hơi đá muối", "Khăn tập miễn phí", "Protein Bar", "InBody 770 Test", "Bãi đỗ ô tô"].map((item, idx) => (
+              <span key={idx} className="px-2.5 py-1 bg-[#070b13] border border-zinc-800 rounded-lg text-[10px] text-zinc-400 flex items-center gap-1">
+                <Sparkles className="w-2.5 h-2.5 text-emerald-400" /> {item}
+              </span>
             ))}
           </div>
         </div>
