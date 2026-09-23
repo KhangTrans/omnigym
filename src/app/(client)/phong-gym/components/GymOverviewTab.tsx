@@ -13,6 +13,11 @@ import {
   MapPin,
   Navigation,
   Car,
+  Flame,
+  Lock,
+  Coffee,
+  Wifi,
+  CheckCircle2,
 } from "lucide-react";
 
 import GymImageCarousel from "./GymImageCarousel";
@@ -30,6 +35,7 @@ interface GymOverviewTabProps {
   };
   workoutZones: any[];
   gallery: any[];
+  amenities?: any[];
   onSelectZone: (zone: any) => void;
   onOpenBooking: () => void;
 }
@@ -38,6 +44,7 @@ export default function GymOverviewTab({
   gymInfo,
   workoutZones,
   gallery,
+  amenities = [],
   onSelectZone,
   onOpenBooking,
 }: GymOverviewTabProps) {
@@ -62,6 +69,41 @@ export default function GymOverviewTab({
   const displayedZones = workoutZones.filter(
     (z) => galleryFilter === "all" || z.tag === galleryFilter
   );
+
+  const renderAmenityIcon = (iconName: string) => {
+    switch (iconName) {
+      case "dumbbell":
+        return <Dumbbell className="w-4 h-4 text-emerald-400" />;
+      case "flame":
+        return <Flame className="w-4 h-4 text-orange-400" />;
+      case "heartPulse":
+        return <HeartPulse className="w-4 h-4 text-rose-400" />;
+      case "lock":
+        return <Lock className="w-4 h-4 text-amber-400" />;
+      case "car":
+        return <Car className="w-4 h-4 text-blue-400" />;
+      case "coffee":
+        return <Coffee className="w-4 h-4 text-amber-400" />;
+      case "wifi":
+        return <Wifi className="w-4 h-4 text-cyan-400" />;
+      default:
+        return <Sparkles className="w-4 h-4 text-emerald-400" />;
+    }
+  };
+
+  const defaultAmenitiesList = [
+    { id: "1", name: "Bãi đỗ xe ô tô & xe máy miễn phí", description: "Bảo vệ túc trực 24/7, có mái che và camera giám sát an ninh", icon: "car" },
+    { id: "2", name: "Tủ Locker FaceID & PIN thông minh", description: "Bảo mật tuyệt đối, trang bị ổ khóa từ điện tử riêng", icon: "lock" },
+    { id: "3", name: "Xông hơi Đá muối Himalaya & Khô/Ướt", description: "Hỗ trợ phục hồi cơ bắp, thư giãn và thải độc sau buổi tập", icon: "flame" },
+    { id: "4", name: "Máy đo InBody 770 y khoa cao cấp", description: "Đo mỡ, cơ, nước miễn phí định kỳ hàng tháng cho hội viên", icon: "heartPulse" },
+    { id: "5", name: "Khăn tập & Nước ion kiềm miễn phí", description: "Khăn mềm vô trùng phát tại quầy lễ tân mỗi buổi tập", icon: "coffee" },
+    { id: "6", name: "Wifi tốc độ cao 500Mbps toàn sàn", description: "Kết nối mạng ổn định, nghe nhạc và cập nhật bài tập mượt mà", icon: "wifi" },
+  ];
+
+  const displayAmenities =
+    amenities && amenities.length > 0
+      ? amenities.filter((a: any) => a.enabled !== false).slice(0, 6)
+      : defaultAmenitiesList;
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -188,28 +230,52 @@ export default function GymOverviewTab({
         </div>
       </div>
 
-      {/* Quick Schedule & Direct CTA */}
+      {/* Services & Amenities Showcase (Replaces former promo banner) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-gradient-to-r from-emerald-950/40 via-[#0d1527] to-[#070b13] border border-emerald-500/20 rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-2 bg-[#0d1527] border border-[#1a2438] rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-5 shadow-xl">
           <div className="space-y-2">
-            <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400">
-              Ưu đãi chào đón thành viên mới
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-black text-white leading-snug">
-              Trải nghiệm 01 buổi tập miễn phí & Đo chỉ số InBody 770
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                ✦ Tiêu chuẩn dịch vụ 5 sao
+              </span>
+            </div>
+            <h3 className="text-xl sm:text-2xl font-black text-white leading-snug flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-emerald-400" /> Hệ Thống Dịch Vụ & Tiện Ích Phòng Tập
             </h3>
-            <p className="text-xs sm:text-sm text-zinc-300 max-w-xl leading-relaxed">
-              Đăng ký ngay hôm nay để nhận quyền sử dụng toàn bộ khu vực sàn tập, xông hơi đá muối và được Huấn
-              luyện viên trưởng tư vấn lộ trình cá nhân hóa hoàn toàn miễn phí.
+            <p className="text-xs text-zinc-400 max-w-xl leading-relaxed">
+              Tất cả các dịch vụ và tiện ích dưới đây được phục vụ miễn phí và không giới hạn trong suốt quá trình tập luyện của bạn tại {gymInfo.name}.
             </p>
           </div>
 
-          <div className="pt-2">
+          {/* Grid of Amenities */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {displayAmenities.map((item: any, idx: number) => (
+              <div
+                key={item.id || idx}
+                className="flex items-start gap-3 p-3.5 bg-[#070b13] rounded-2xl border border-zinc-800/80 hover:border-emerald-500/30 transition-all"
+              >
+                <div className="p-2.5 bg-[#0d1527] rounded-xl border border-zinc-750 shrink-0">
+                  {renderAmenityIcon(item.icon)}
+                </div>
+                <div className="space-y-0.5">
+                  <h4 className="text-xs font-black text-white">{item.name}</h4>
+                  <p className="text-[11px] text-zinc-400 leading-relaxed line-clamp-2">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800/60 text-xs">
+            <span className="text-[11px] text-zinc-500 font-medium">
+              ✦ Tiện ích được trang bị đồng bộ và bảo trì kiểm tra định kỳ mỗi ngày.
+            </span>
             <button
               onClick={onOpenBooking}
-              className="px-6 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 uppercase tracking-widest cursor-pointer transition-all inline-flex items-center gap-2"
+              className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 uppercase tracking-wider cursor-pointer transition-all inline-flex items-center gap-1.5"
             >
-              <Sparkles className="w-4 h-4" /> Nhận Vé Tập Thử Ngay <ArrowRight className="w-4 h-4" />
+              <Sparkles className="w-4 h-4" /> Đăng Ký Trải Nghiệm Ngay
             </button>
           </div>
         </div>

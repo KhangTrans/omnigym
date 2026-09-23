@@ -127,6 +127,7 @@ export default function GymInformationPage() {
           gymInfo={gymInfo}
           workoutZones={workoutZones}
           gallery={gallery}
+          amenities={amenities}
           onSelectZone={(z) => setSelectedZone(z)}
           onOpenBooking={() => setIsBookingTrialOpen(true)}
         />
