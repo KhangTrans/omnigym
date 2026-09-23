@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   MapPin,
@@ -69,7 +69,7 @@ export default function GymInformationPage() {
   const [reviewSuccess, setReviewSuccess] = useState(false);
 
   // Gym Center Data
-  const gymInfo = {
+  const [gymInfo, setGymInfo] = useState({
     name: "OmniGym Fitness & Yoga Center",
     slogan: "Nâng tầm thể lực - Bứt phá mọi giới hạn",
     established: "2024",
@@ -86,7 +86,40 @@ export default function GymInformationPage() {
     maxCapacity: 350,
     temp: "22°C",
     airQuality: "PM2.5: 12 µg/m³ (Rất trong lành)",
-  };
+  });
+
+  useEffect(() => {
+    const fetchGym = async () => {
+      try {
+        const res = await fetch("/api/gym-info");
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.data) {
+            const d = json.data;
+            setGymInfo(prev => ({
+              ...prev,
+              name: d.name || prev.name,
+              slogan: d.slogan || prev.slogan,
+              established: d.establishedYear ? String(d.establishedYear) : prev.established,
+              totalArea: d.totalArea || prev.totalArea,
+              address: d.address || prev.address,
+              hotline: d.hotline || prev.hotline,
+              phone: d.phone || prev.phone,
+              email: d.email || prev.email,
+              maxCapacity: d.capacity || prev.maxCapacity,
+              hoursText:
+                d.operatingHours?.weekdayOpen && d.operatingHours?.weekdayClose
+                  ? `${d.operatingHours.weekdayOpen} - ${d.operatingHours.weekdayClose} (Hàng ngày)`
+                  : prev.hoursText,
+            }));
+          }
+        }
+      } catch (err) {
+        console.warn("Sử dụng thông tin mặc định cho phòng gym:", err);
+      }
+    };
+    fetchGym();
+  }, []);
 
   // Zones data
   const workoutZones = [
@@ -1112,26 +1145,33 @@ export default function GymInformationPage() {
                 </p>
               </div>
 
-              {/* Mock Map Preview Frame */}
-              <div className="relative h-80 rounded-2xl overflow-hidden border border-zinc-800 bg-[#070b13] flex items-center justify-center text-center p-6">
-                <div className="absolute inset-0 bg-gradient-to-tr from-[#0b101d] to-[#121c32] opacity-80" />
-                <div className="relative z-10 space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto shadow-lg animate-bounce">
-                    <MapPin className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-black text-base text-white">{gymInfo.name}</h3>
-                    <p className="text-xs text-zinc-300 mt-0.5">{gymInfo.address}</p>
-                  </div>
-                  <a
-                    href="https://maps.google.com"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 transition-all uppercase tracking-wider"
-                  >
-                    <Navigation className="w-4 h-4" /> Mở Trên Ứng Dụng Google Maps
-                  </a>
+              {/* Interactive Google Map Frame */}
+              <div className="relative h-80 rounded-2xl overflow-hidden border border-zinc-800 bg-[#070b13]">
+                <iframe
+                  title="Google Maps Location"
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0 }}
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                  src={`https://www.google.com/maps/embed/v1/place?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ''}&q=${encodeURIComponent(gymInfo.address || 'OmniGym Cần Thơ')}`}
+                />
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#070b13] border border-zinc-800">
+                <div className="space-y-0.5">
+                  <span className="text-[10px] font-black uppercase text-emerald-400 tracking-wider">Điểm đến</span>
+                  <p className="text-xs text-white font-bold">{gymInfo.name} - {gymInfo.address}</p>
                 </div>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(gymInfo.address || 'OmniGym Cần Thơ')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 transition-all uppercase tracking-wider shrink-0"
+                >
+                  <Navigation className="w-4 h-4" /> Mở Trên Google Maps
+                </a>
               </div>
 
               {/* Parking details */}
