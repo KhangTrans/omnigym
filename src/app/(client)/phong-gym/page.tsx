@@ -476,13 +476,16 @@ export default function GymInformationPage() {
                 <Sparkles className="w-4 h-4" /> Đặt Lịch Tập Thử Miễn Phí
               </button>
 
-              <button
-                type="button"
-                onClick={() => setIsMapModalOpen(true)}
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                  gymInfo.address || "OmniGym Cần Thơ"
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="px-5 py-3 bg-[#131b2e] hover:bg-[#1a253d] border border-[#223150] text-zinc-200 hover:text-white font-bold text-xs rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-md shadow-emerald-500/5 hover:-translate-y-0.5"
               >
                 <Navigation className="w-4 h-4 text-emerald-400" /> Chỉ Đường Google Maps
-              </button>
+              </a>
 
               <button
                 onClick={() => setIsReviewModalOpen(true)}
@@ -491,52 +494,61 @@ export default function GymInformationPage() {
                 <Star className="w-4 h-4 text-amber-400" /> Viết Đánh Giá
               </button>
             </div>
+
+            {/* Live Center Status Indicators */}
+            <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-zinc-800/60 text-xs text-zinc-400">
+              <div className="flex items-center gap-2">
+                <Activity className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Mật độ: <strong className="text-white font-mono">{gymInfo.currentOccupancy}/{gymInfo.maxCapacity}</strong></span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Thermometer className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Nhiệt độ sàn: <strong className="text-white font-mono">{gymInfo.temp}</strong></span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <Wind className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Không khí: <strong className="text-emerald-400 font-mono">PM2.5 Rất tốt</strong></span>
+              </div>
+            </div>
           </div>
 
-          {/* Right Live Center Status Widget */}
-          <div className="w-full lg:w-80 bg-[#070b13]/80 backdrop-blur-md border border-[#1a2438] rounded-2xl p-5 space-y-4 shadow-xl shrink-0">
-            <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
-              <span className="text-[10px] font-black uppercase tracking-widest text-zinc-400 flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-emerald-400" /> Tình trạng sàn tập trực tiếp
+          {/* Right Live Google Map Embed directly visible */}
+          <div className="w-full lg:w-[440px] bg-[#070b13]/90 backdrop-blur-md border border-[#1a2438] rounded-2xl p-4 space-y-3 shadow-2xl shrink-0">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5" /> Bản Đồ Vị Trí Phòng Tập
               </span>
-              <span className="text-[9px] font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                LIVE
-              </span>
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                  gymInfo.address || "OmniGym Cần Thơ"
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[10px] font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 hover:underline"
+              >
+                <Navigation className="w-3 h-3" /> Chỉ đường đi
+              </a>
             </div>
 
-            {/* Occupancy gauge */}
-            <div className="space-y-2">
-              <div className="flex justify-between items-baseline text-xs">
-                <span className="text-zinc-400">Mật độ học viên:</span>
-                <span className="font-mono font-black text-white">
-                  {gymInfo.currentOccupancy} <span className="text-zinc-500">/ {gymInfo.maxCapacity}</span>
-                </span>
-              </div>
-              <div className="w-full h-2.5 bg-zinc-900 rounded-full overflow-hidden p-0.5 border border-zinc-800">
-                <div
-                  className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500"
-                  style={{ width: `${(gymInfo.currentOccupancy / gymInfo.maxCapacity) * 100}%` }}
-                />
-              </div>
-              <p className="text-[10px] text-emerald-400 font-semibold flex items-center gap-1">
-                <Check className="w-3 h-3" /> Không gian rộng rãi, thoáng mát, không chờ tạ
-              </p>
+            {/* Live Map Iframe */}
+            <div className="relative w-full h-[220px] sm:h-[240px] rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950">
+              <iframe
+                title="OmniGym Live Map Hero"
+                src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                  gymInfo.address || "OmniGym Cần Thơ"
+                )}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                className="w-full h-full border-0"
+                loading="lazy"
+                allowFullScreen
+              />
             </div>
 
-            {/* Micro Sensors Info */}
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-zinc-800/60 text-xs">
-              <div className="bg-[#0b1120] p-2.5 rounded-xl border border-zinc-850 space-y-0.5">
-                <span className="text-[9px] text-zinc-500 font-bold uppercase flex items-center gap-1">
-                  <Thermometer className="w-3 h-3 text-cyan-400" /> Nhiệt độ sàn
-                </span>
-                <p className="font-black text-white font-mono">{gymInfo.temp}</p>
+            <div className="flex items-center justify-between text-[11px] text-zinc-400">
+              <div className="flex items-center gap-1.5 truncate max-w-[270px]">
+                <MapPin className="w-3 h-3 text-emerald-400 shrink-0" />
+                <span className="truncate">{gymInfo.address}</span>
               </div>
-              <div className="bg-[#0b1120] p-2.5 rounded-xl border border-zinc-850 space-y-0.5">
-                <span className="text-[9px] text-zinc-500 font-bold uppercase flex items-center gap-1">
-                  <Wind className="w-3 h-3 text-emerald-400" /> Khí sạch PM2.5
-                </span>
-                <p className="font-black text-emerald-400 font-mono text-[11px]">Rất tốt (12µg)</p>
-              </div>
+              <span className="font-mono text-white text-[11px] shrink-0 font-bold">{gymInfo.hotline}</span>
             </div>
           </div>
         </div>
@@ -751,6 +763,75 @@ export default function GymInformationPage() {
               >
                 📞 Gọi Hotline Ngay
               </a>
+            </div>
+          </div>
+
+          {/* Inline Interactive Google Maps Section in Tab 1 Overview */}
+          <div id="gym-map" className="bg-[#0d1527] border border-[#1a2438] rounded-3xl p-6 lg:p-8 space-y-6">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+              <div>
+                <h2 className="text-xl font-black text-white tracking-tight flex items-center gap-2">
+                  <MapPin className="w-5 h-5 text-emerald-400" /> Bản Đồ Vị Trí Phòng Tập
+                </h2>
+                <p className="text-xs text-zinc-400 mt-1">
+                  Bản đồ Google Maps vệ tinh và chỉ đường trực tiếp tới trung tâm {gymInfo.name}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                    gymInfo.address || "OmniGym Cần Thơ"
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 transition-all uppercase tracking-wider shrink-0"
+                >
+                  <Navigation className="w-4 h-4" /> Chỉ Đường Google Maps
+                </a>
+              </div>
+            </div>
+
+            {/* Embedded Live Map */}
+            <div className="relative h-80 sm:h-96 rounded-2xl overflow-hidden border border-zinc-800 bg-[#070b13]">
+              <iframe
+                title="Google Maps Location Overview"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                loading="lazy"
+                allowFullScreen
+                referrerPolicy="no-referrer-when-downgrade"
+                src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                  gymInfo.address || "OmniGym Cần Thơ"
+                )}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+              />
+            </div>
+
+            {/* Quick Location Points */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <div className="p-4 rounded-2xl bg-[#070b13] border border-zinc-800 space-y-1">
+                <span className="text-[10px] font-bold uppercase text-zinc-500 flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-emerald-400" /> Địa chỉ chính thức
+                </span>
+                <p className="font-bold text-white leading-relaxed">{gymInfo.address}</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#070b13] border border-zinc-800 space-y-1">
+                <span className="text-[10px] font-bold uppercase text-zinc-500 flex items-center gap-1.5">
+                  <Phone className="w-3.5 h-3.5 text-emerald-400" /> Hotline tiếp đón
+                </span>
+                <p className="font-mono font-bold text-emerald-400 text-sm">{gymInfo.hotline}</p>
+                <p className="text-[10px] text-zinc-500">Hỗ trợ chỉ đường & đặt chỗ gửi xe</p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-[#070b13] border border-zinc-800 space-y-1">
+                <span className="text-[10px] font-bold uppercase text-zinc-500 flex items-center gap-1.5">
+                  <Car className="w-3.5 h-3.5 text-emerald-400" /> Tiện ích bãi đỗ xe
+                </span>
+                <p className="font-bold text-white">Miễn phí ô tô & xe máy</p>
+                <p className="text-[10px] text-zinc-500">Camera AI & bảo vệ trực 24/24</p>
+              </div>
             </div>
           </div>
         </div>
