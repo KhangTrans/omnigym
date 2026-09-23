@@ -32,7 +32,12 @@ import {
   KeyRound,
   Shield,
   Sliders,
-  Check
+  Check,
+  Upload,
+  X,
+  Layers,
+  Edit3,
+  Image as ImageIcon
 } from "lucide-react";
 
 interface Amenity {
@@ -47,10 +52,29 @@ export default function AdminSettingsPage() {
   const { getAccessToken, user } = useAuth();
   const { toast } = useToast();
   const [mainTab, setMainTab] = useState<"gym-info" | "operations" | "ai-notifications" | "security">("gym-info");
-  const [gymSubTab, setGymSubTab] = useState<"general" | "hours" | "amenities" | "gallery" | "rules">("general");
+  const [gymSubTab, setGymSubTab] = useState<"general" | "hours" | "zones" | "amenities" | "gallery" | "rules">("general");
 
   const [isSaved, setIsSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+
+  // Gallery Modal state
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [imageForm, setImageForm] = useState({ title: "", url: "" });
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+  // Workout Zone Modal state
+  const [isZoneModalOpen, setIsZoneModalOpen] = useState(false);
+  const [editingZoneId, setEditingZoneId] = useState<string | null>(null);
+  const [zoneForm, setZoneForm] = useState({
+    name: "",
+    area: "",
+    tag: "weights",
+    image: "",
+    description: "",
+    highlights: "",
+    equipments: "",
+  });
+  const [zoneImagePreview, setZoneImagePreview] = useState<string | null>(null);
 
   // 1. Gym Information Data
   const [gymData, setGymData] = useState({
@@ -102,6 +126,196 @@ export default function AdminSettingsPage() {
     { id: "3", title: "Khu tạ tự do & Kháng lực", url: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=800&auto=format&fit=crop&q=60" },
     { id: "4", title: "Studio Yoga & Khởi động", url: "https://images.unsplash.com/photo-1518611012118-696072aa579a?w=800&auto=format&fit=crop&q=60" },
   ]);
+
+  // Workout Zones list
+  const [workoutZones, setWorkoutZones] = useState<any[]>([
+    {
+      id: "free-weights",
+      name: "Khu Tạ Tự Do (Olympic Free Weights Zone)",
+      area: "800 m²",
+      tag: "weights",
+      image: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=800&auto=format&fit=crop&q=80",
+      description: "Trang bị đầy đủ hệ thống giàn Squat Racks chuẩn thi đấu IPF, ghế đẩy ngực Olympic Flat/Incline/Decline, dàn tạ tay cao su nguyên khối từ 1kg đến 60kg và sàn nâng tạ Deadlift giảm chấn chuyên dụng.",
+      highlights: [
+        "10+ Giàn Squat & Power Racks cao cấp",
+        "Dàn Dumbbell thép bọc cao su 1kg - 60kg",
+        "Sàn Deadlift gỗ tự nhiên bọc cao su chống rung",
+        "Đòn tạ chuẩn Olympic Eleiko & Rogue",
+      ],
+      equipments: ["Eleiko Olympic Barbell", "Rogue Squat Rack", "Ziva Rubber Dumbbells", "Flat Bench Technogym"],
+    },
+    {
+      id: "cardio-panoramic",
+      name: "Khu Cardio Toàn Cảnh (Panoramic Cardio Zone)",
+      area: "500 m²",
+      tag: "cardio",
+      image: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=800&auto=format&fit=crop&q=80",
+      description: "Tọa lạc với tầm nhìn toàn cảnh thoáng đãng. Hệ thống hơn 40 máy chạy bộ Technogym Skillrun, máy leo cầu thang StairMaster và xe đạp trượt tuyết Synchro tích hợp màn hình cảm ứng.",
+      highlights: [
+        "40+ Máy Cardio Technogym tích hợp màn hình HD",
+        "Cảm biến đo nhịp tim & Calo tiêu hao tự động",
+        "Quạt làm mát cá nhân từng máy chạy",
+        "Không gian thoáng khí tươi đối lưu 100%",
+      ],
+      equipments: ["Technogym Skillrun", "StairMaster 8Gx", "Technogym Synchro", "Concept2 Rower"],
+    },
+    {
+      id: "yoga-groupx",
+      name: "Studio Yoga & GroupX Cao Cấp",
+      area: "400 m²",
+      tag: "studio",
+      image: "https://images.unsplash.com/photo-1518611012118-696072aa579a?w=800&auto=format&fit=crop&q=80",
+      description: "Không gian sàn gỗ chống trượt cao cấp cách âm tuyệt đối với hệ thống đèn LED đổi màu theo giai điệu bài tập. Cung cấp các lớp Yoga Ấn Độ, Zumba, BodyPump, RPM, Pilates hàng ngày cùng Master HLV.",
+      highlights: [
+        "Sàn gỗ chống trượt đạt tiêu chuẩn vũ đạo quốc tế",
+        "Hệ thống âm thanh vòm ánh sáng cảm xúc đỉnh cao",
+        "Trang bị sẵn thảm Liforme, bóng tập và tạ GroupX",
+        "Hơn 30+ lớp học miễn phí mỗi tuần cho hội viên",
+      ],
+      equipments: ["Thảm tập Liforme", "Bóng Pilates Thụy Sĩ", "Bộ tạ Les Mills SmartBar", "Võng Yoga không trung"],
+    },
+    {
+      id: "sauna-recovery",
+      name: "Khu Phục Hồi & Xông Hơi Đá Muối Himalaya",
+      area: "350 m²",
+      tag: "recovery",
+      image: "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?w=800&auto=format&fit=crop&q=80",
+      description: "Khu vực trị liệu phục hồi cơ bắp tiêu chuẩn spa 5 sao gồm phòng xông hơi khô đá muối Himalaya, xông hơi ướt tinh dầu sả chanh, bồn ngâm đá lạnh Ice Bath hỗ trợ giảm viêm cơ và tăng tốc độ tái tạo thể lực.",
+      highlights: [
+        "Xông hơi khô Đá muối khoáng Himalaya ion âm",
+        "Phòng xông hơi ướt thảo dược tự nhiên",
+        "Bồn ngâm lạnh Ice Bath 10-12°C phục hồi thần kinh",
+        "Phòng tắm nóng lạnh riêng tư, khăn bông miễn phí",
+      ],
+      equipments: ["Phòng sauna gỗ thông Phần Lan", "Bồn ngâm Ice Bath lạnh", "Máy sấy Dyson & Amenities"],
+    },
+  ]);
+
+  // Gallery file upload handler
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("File quá lớn", "Vui lòng chọn hình ảnh dưới 5MB.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const dataUrl = event.target?.result as string;
+        setImagePreview(dataUrl);
+        setImageForm(prev => ({ ...prev, url: dataUrl }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSaveGalleryImage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!imageForm.url.trim()) {
+      toast.error("Thiếu hình ảnh", "Vui lòng tải lên ảnh từ máy tính hoặc dán URL ảnh.");
+      return;
+    }
+    const newImg = {
+      id: Date.now().toString(),
+      title: imageForm.title.trim() || "Không gian OmniGym",
+      url: imageForm.url,
+    };
+    setGallery(prev => [...prev, newImg]);
+    setIsImageModalOpen(false);
+    setImageForm({ title: "", url: "" });
+    setImagePreview(null);
+    toast.success("Thành công", "Đã thêm hình ảnh mới vào bộ sưu tập.");
+  };
+
+  // Workout Zone handlers
+  const handleZoneFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("File quá lớn", "Vui lòng chọn hình ảnh dưới 5MB.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const dataUrl = event.target?.result as string;
+        setZoneImagePreview(dataUrl);
+        setZoneForm(prev => ({ ...prev, image: dataUrl }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleOpenCreateZone = () => {
+    setEditingZoneId(null);
+    setZoneForm({
+      name: "",
+      area: "",
+      tag: "weights",
+      image: "",
+      description: "",
+      highlights: "",
+      equipments: "",
+    });
+    setZoneImagePreview(null);
+    setIsZoneModalOpen(true);
+  };
+
+  const handleOpenEditZone = (zone: any) => {
+    setEditingZoneId(zone.id);
+    setZoneForm({
+      name: zone.name,
+      area: zone.area,
+      tag: zone.tag || "weights",
+      image: zone.image,
+      description: zone.description,
+      highlights: Array.isArray(zone.highlights) ? zone.highlights.join("\n") : (zone.highlights || ""),
+      equipments: Array.isArray(zone.equipments) ? zone.equipments.join(", ") : (zone.equipments || ""),
+    });
+    setZoneImagePreview(zone.image);
+    setIsZoneModalOpen(true);
+  };
+
+  const handleSaveZone = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!zoneForm.name.trim()) {
+      toast.error("Thiếu thông tin", "Vui lòng nhập tên khu vực tập luyện.");
+      return;
+    }
+    const highlightsList = zoneForm.highlights
+      .split("\n")
+      .map(s => s.trim())
+      .filter(Boolean);
+    const equipmentsList = zoneForm.equipments
+      .split(",")
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    const zoneData = {
+      id: editingZoneId || `zone-${Date.now()}`,
+      name: zoneForm.name.trim(),
+      area: zoneForm.area.trim() || "100 m²",
+      tag: zoneForm.tag,
+      image: zoneForm.image.trim() || "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800",
+      description: zoneForm.description.trim(),
+      highlights: highlightsList.length > 0 ? highlightsList : ["Không gian hiện đại", "Chuẩn quốc tế"],
+      equipments: equipmentsList.length > 0 ? equipmentsList : ["Thiết bị chuẩn Olympic"],
+    };
+
+    if (editingZoneId) {
+      setWorkoutZones(prev => prev.map(z => (z.id === editingZoneId ? zoneData : z)));
+      toast.success("Cập nhật thành công", `Đã lưu thay đổi khu vực ${zoneData.name}`);
+    } else {
+      setWorkoutZones(prev => [...prev, zoneData]);
+      toast.success("Thêm mới thành công", `Đã tạo khu vực ${zoneData.name}`);
+    }
+
+    setIsZoneModalOpen(false);
+  };
+
+  const handleDeleteZone = (id: string, name: string) => {
+    setWorkoutZones(prev => prev.filter(z => z.id !== id));
+    toast.success("Đã xóa khu vực", `Đã xóa khu vực ${name}`);
+  };
 
   // Rules list
   const [rules, setRules] = useState([
@@ -185,6 +399,7 @@ export default function AdminSettingsPage() {
             if (d.operatingHours) setHours(d.operatingHours);
             if (d.amenities && Array.isArray(d.amenities)) setAmenities(d.amenities);
             if (d.gallery && Array.isArray(d.gallery)) setGallery(d.gallery);
+            if (d.workoutZones && Array.isArray(d.workoutZones) && d.workoutZones.length > 0) setWorkoutZones(d.workoutZones);
             if (d.rules && Array.isArray(d.rules)) setRules(d.rules);
             if (d.settings) {
               if (d.settings.autoCancelMinutes !== undefined) setOpsSettings(prev => ({ ...prev, ...d.settings }));
@@ -210,6 +425,7 @@ export default function AdminSettingsPage() {
         operatingHours: hours,
         amenities,
         gallery,
+        workoutZones,
         rules,
         settings: {
           ...opsSettings,
@@ -356,6 +572,7 @@ export default function AdminSettingsPage() {
             {[
               { id: "general", label: "Hồ sơ & Liên hệ", icon: <Info className="w-3.5 h-3.5" /> },
               { id: "hours", label: "Giờ hoạt động", icon: <Clock className="w-3.5 h-3.5" /> },
+              { id: "zones", label: "Không gian tập luyện", icon: <Layers className="w-3.5 h-3.5" /> },
               { id: "amenities", label: "Tiện ích & Dịch vụ", icon: <Dumbbell className="w-3.5 h-3.5" /> },
               { id: "gallery", label: "Ảnh phòng tập", icon: <Camera className="w-3.5 h-3.5" /> },
               { id: "rules", label: "Nội quy sàn tập", icon: <ShieldCheck className="w-3.5 h-3.5" /> },
@@ -753,6 +970,104 @@ export default function AdminSettingsPage() {
             </div>
           )}
 
+          {/* Sub-tab: Workout Zones (Không gian tập luyện) */}
+          {gymSubTab === "zones" && (
+            <div className="space-y-6 animate-fade-in">
+              <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-6 shadow-md space-y-5">
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
+                  <div>
+                    <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+                      <Layers className="w-4 h-4 text-emerald-400" />
+                      Không Gian Tập Luyện & Phân Khu Chuyên Sâu ({workoutZones.length} khu vực)
+                    </h3>
+                    <p className="text-xs text-zinc-400">
+                      Quản lý các khu vực sàn tập (tạ tự do, cardio, yoga studio, xông hơi...) hiển thị tới học viên
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleOpenCreateZone}
+                    className="flex items-center gap-1.5 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 text-xs font-black rounded-xl shadow-md transition-all cursor-pointer uppercase tracking-wider self-start sm:self-auto"
+                  >
+                    <Plus className="w-4 h-4" /> Thêm Không Gian Mới
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-2">
+                  {workoutZones.map(zone => (
+                    <div
+                      key={zone.id}
+                      className="rounded-2xl border border-zinc-800 bg-[#0f172a] overflow-hidden flex flex-col justify-between shadow-lg group hover:border-emerald-500/40 transition-all"
+                    >
+                      <div>
+                        <div className="relative h-44 w-full bg-zinc-900 overflow-hidden">
+                          <img
+                            src={zone.image || "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800"}
+                            alt={zone.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                          <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-black uppercase text-emerald-400 border border-emerald-500/30">
+                            {zone.area}
+                          </span>
+                          <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-zinc-900/80 text-[10px] font-bold uppercase text-zinc-300 border border-zinc-700">
+                            #{zone.tag}
+                          </span>
+                        </div>
+
+                        <div className="p-4 space-y-2">
+                          <h4 className="font-black text-sm text-white group-hover:text-emerald-400 transition-colors line-clamp-1">
+                            {zone.name}
+                          </h4>
+                          <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
+                            {zone.description}
+                          </p>
+
+                          {Array.isArray(zone.highlights) && zone.highlights.length > 0 && (
+                            <div className="pt-2 border-t border-zinc-800/80">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block mb-1">
+                                Đặc điểm nổi bật:
+                              </span>
+                              <ul className="text-[11px] text-zinc-300 space-y-0.5">
+                                {zone.highlights.slice(0, 2).map((h: string, i: number) => (
+                                  <li key={i} className="flex items-center gap-1.5 truncate">
+                                    <Check className="w-3 h-3 text-emerald-400 shrink-0" />
+                                    <span className="truncate">{h}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="p-3 border-t border-zinc-800 bg-[#162032] flex items-center justify-between">
+                        <span className="text-[10px] text-zinc-400 font-mono">
+                          {Array.isArray(zone.equipments) ? `${zone.equipments.length} máy tập` : ""}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditZone(zone)}
+                            className="px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold rounded-lg flex items-center gap-1 transition-colors cursor-pointer"
+                          >
+                            <Edit3 className="w-3 h-3 text-emerald-400" /> Sửa
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteZone(zone.id, zone.name)}
+                            className="px-2 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Sub-tab: Gallery */}
           {gymSubTab === "gallery" && (
             <div className="space-y-6 animate-fade-in">
@@ -766,15 +1081,15 @@ export default function AdminSettingsPage() {
                     <p className="text-xs text-zinc-400">Hình ảnh quảng bá không gian tập luyện OmniGym</p>
                   </div>
                   <button
+                    type="button"
                     onClick={() => {
-                      const newImg = prompt("Nhập URL ảnh phòng tập mới:");
-                      if (newImg) {
-                        setGallery([...gallery, { id: Date.now().toString(), title: "Không gian OmniGym", url: newImg }]);
-                      }
+                      setImageForm({ title: "", url: "" });
+                      setImagePreview(null);
+                      setIsImageModalOpen(true);
                     }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold rounded-xl hover:bg-emerald-500/25 transition-colors"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 text-xs font-black rounded-xl shadow-md transition-all cursor-pointer uppercase tracking-wider"
                   >
-                    <Plus className="w-3.5 h-3.5" /> Thêm Ảnh
+                    <Plus className="w-4 h-4" /> Thêm Ảnh Mới
                   </button>
                 </div>
 
@@ -1050,6 +1365,285 @@ export default function AdminSettingsPage() {
                 />
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* MODAL 1: THÊM HÌNH ẢNH PHÒNG TẬP (FILE UPLOAD + URL) */}
+      {/* ========================================================================= */}
+      {isImageModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/80 backdrop-blur-md"
+            onClick={() => setIsImageModalOpen(false)}
+          />
+          <div className="relative w-full max-w-lg bg-[#0e1628] border border-zinc-800 rounded-3xl shadow-2xl overflow-hidden z-10 animate-scale-up">
+            <div className="p-6 border-b border-zinc-800 flex justify-between items-center bg-[#070b13]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+                  <Camera className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-black text-sm text-white">Thêm Hình Ảnh Phòng Tập</h3>
+                  <p className="text-[10px] text-zinc-400">Tải ảnh từ máy tính hoặc dán đường dẫn ảnh</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsImageModalOpen(false)}
+                className="w-8 h-8 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveGalleryImage} className="p-6 space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-zinc-300">Tiêu đề hình ảnh</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Ví dụ: Khu máy chạy Technogym, Sảnh tiếp đón..."
+                  value={imageForm.title}
+                  onChange={e => setImageForm({ ...imageForm, title: e.target.value })}
+                  className="w-full bg-[#070b13] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              {/* File upload from device */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-zinc-300">Chọn ảnh từ máy tính (Tối đa 5MB)</label>
+                <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-zinc-800 hover:border-emerald-500/60 rounded-2xl cursor-pointer bg-[#070b13] hover:bg-[#0c1424] transition-all group">
+                  <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                    <Upload className="w-7 h-7 text-zinc-500 group-hover:text-emerald-400 mb-2 transition-colors" />
+                    <p className="text-xs text-zinc-400 font-bold group-hover:text-zinc-200">
+                      Bấm để chọn file hoặc kéo thả ảnh vào đây
+                    </p>
+                    <p className="text-[10px] text-zinc-500 mt-1">Hỗ trợ PNG, JPG, JPEG, WEBP</p>
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileSelect}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+
+              {/* Or URL input */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-zinc-400">Hoặc nhập liên kết URL ảnh</label>
+                <input
+                  type="url"
+                  placeholder="https://images.unsplash.com/..."
+                  value={imageForm.url.startsWith("data:") ? "" : imageForm.url}
+                  onChange={e => {
+                    setImageForm({ ...imageForm, url: e.target.value });
+                    setImagePreview(e.target.value);
+                  }}
+                  className="w-full bg-[#070b13] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"
+                />
+              </div>
+
+              {/* Live Preview */}
+              {(imagePreview || imageForm.url) && (
+                <div className="space-y-1.5 pt-1">
+                  <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Xem trước ảnh:</span>
+                  <div className="w-full h-36 rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950 relative">
+                    <img
+                      src={imagePreview || imageForm.url}
+                      alt="Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-end gap-3 pt-3 border-t border-zinc-800">
+                <button
+                  type="button"
+                  onClick={() => setIsImageModalOpen(false)}
+                  className="px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
+                >
+                  Hủy bỏ
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 uppercase tracking-wider transition-all cursor-pointer"
+                >
+                  Lưu Hình Ảnh
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* MODAL 2: THÊM / CHỈNH SỬA KHÔNG GIAN TẬP LUYỆN (WORKOUT ZONES) */}
+      {/* ========================================================================= */}
+      {isZoneModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/80 backdrop-blur-md"
+            onClick={() => setIsZoneModalOpen(false)}
+          />
+          <div className="relative w-full max-w-2xl max-h-[90vh] bg-[#0e1628] border border-zinc-800 rounded-3xl shadow-2xl overflow-hidden z-10 animate-scale-up flex flex-col">
+            <div className="p-6 border-b border-zinc-800 flex justify-between items-center bg-[#070b13] shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+                  <Layers className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-black text-sm text-white">
+                    {editingZoneId ? "Chỉnh Sửa Không Gian Tập Luyện" : "Thêm Không Gian Tập Luyện Mới"}
+                  </h3>
+                  <p className="text-[10px] text-zinc-400">
+                    Cập nhật chi tiết sàn tập, trang thiết bị và ảnh quảng bá
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsZoneModalOpen(false)}
+                className="w-8 h-8 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveZone} className="p-6 space-y-4 overflow-y-auto flex-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-zinc-300">Tên khu vực tập luyện *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Ví dụ: Khu Tạ Tự Do (Free Weights)"
+                    value={zoneForm.name}
+                    onChange={e => setZoneForm({ ...zoneForm, name: e.target.value })}
+                    className="w-full bg-[#070b13] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-zinc-300">Diện tích sàn</label>
+                  <input
+                    type="text"
+                    placeholder="Ví dụ: 800 m², 500 m²..."
+                    value={zoneForm.area}
+                    onChange={e => setZoneForm({ ...zoneForm, area: e.target.value })}
+                    className="w-full bg-[#070b13] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-zinc-300">Phân loại khu vực</label>
+                <select
+                  value={zoneForm.tag}
+                  onChange={e => setZoneForm({ ...zoneForm, tag: e.target.value })}
+                  className="w-full bg-[#070b13] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+                >
+                  <option value="weights">Khu tạ & Kháng lực (weights)</option>
+                  <option value="cardio">Khu máy Cardio (cardio)</option>
+                  <option value="studio">Studio Yoga & GroupX (studio)</option>
+                  <option value="recovery">Xông hơi & Phục hồi (recovery)</option>
+                  <option value="ai-lab">Phòng đo chỉ số AI (ai-lab)</option>
+                  <option value="combat">Võ thuật & Boxing (combat)</option>
+                  <option value="lounge">Khu thư giãn & Bar (lounge)</option>
+                </select>
+              </div>
+
+              {/* Image Upload for Zone */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-zinc-300">Hình ảnh đại diện khu vực</label>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <label className="flex-1 flex flex-col items-center justify-center p-4 border border-dashed border-zinc-800 hover:border-emerald-500/60 rounded-xl cursor-pointer bg-[#070b13] hover:bg-[#0c1424] transition-all group">
+                    <Upload className="w-5 h-5 text-zinc-500 group-hover:text-emerald-400 mb-1 transition-colors" />
+                    <span className="text-xs font-bold text-zinc-400 group-hover:text-zinc-200">
+                      Tải ảnh lên từ máy tính
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleZoneFileSelect}
+                      className="hidden"
+                    />
+                  </label>
+                  <input
+                    type="url"
+                    placeholder="Hoặc dán URL ảnh tại đây..."
+                    value={zoneForm.image.startsWith("data:") ? "" : zoneForm.image}
+                    onChange={e => {
+                      setZoneForm({ ...zoneForm, image: e.target.value });
+                      setZoneImagePreview(e.target.value);
+                    }}
+                    className="flex-1 bg-[#070b13] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"
+                  />
+                </div>
+
+                {zoneImagePreview && (
+                  <div className="relative w-full h-32 rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950 mt-2">
+                    <img src={zoneImagePreview} alt="Zone Preview" className="w-full h-full object-cover" />
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-zinc-300">Mô tả chi tiết khu vực</label>
+                <textarea
+                  rows={3}
+                  placeholder="Giới thiệu không gian, hệ thống đối lưu khí, công năng tập luyện..."
+                  value={zoneForm.description}
+                  onChange={e => setZoneForm({ ...zoneForm, description: e.target.value })}
+                  className="w-full bg-[#070b13] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-zinc-300 leading-relaxed focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-zinc-300">
+                  Đặc điểm nổi bật (Mỗi dòng là một đặc điểm)
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder="10+ Giàn Squat & Power Racks cao cấp&#10;Dàn Dumbbell thép 1kg - 60kg&#10;Sàn Deadlift gỗ tự nhiên chống rung"
+                  value={zoneForm.highlights}
+                  onChange={e => setZoneForm({ ...zoneForm, highlights: e.target.value })}
+                  className="w-full bg-[#070b13] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-zinc-300 font-mono focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-zinc-300">
+                  Danh sách trang thiết bị (Phân cách bởi dấu phẩy)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Eleiko Olympic Barbell, Rogue Squat Rack, Flat Bench Technogym"
+                  value={zoneForm.equipments}
+                  onChange={e => setZoneForm({ ...zoneForm, equipments: e.target.value })}
+                  className="w-full bg-[#070b13] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-3 border-t border-zinc-800 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsZoneModalOpen(false)}
+                  className="px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
+                >
+                  Hủy bỏ
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 uppercase tracking-wider transition-all cursor-pointer"
+                >
+                  Lưu Không Gian
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

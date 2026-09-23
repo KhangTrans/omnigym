@@ -113,6 +113,10 @@ export default function GymInformationPage() {
                   ? `${d.operatingHours.weekdayOpen} - ${d.operatingHours.weekdayClose} (Hàng ngày)`
                   : prev.hoursText,
             }));
+
+            if (d.workoutZones && Array.isArray(d.workoutZones) && d.workoutZones.length > 0) {
+              setWorkoutZones(d.workoutZones);
+            }
           }
         }
       } catch (err) {
@@ -123,7 +127,7 @@ export default function GymInformationPage() {
   }, []);
 
   // Zones data
-  const workoutZones = [
+  const [workoutZones, setWorkoutZones] = useState<any[]>([
     {
       id: "free-weights",
       name: "Khu Tạ Tự Do (Olympic Free Weights Zone)",
@@ -220,7 +224,7 @@ export default function GymInformationPage() {
       ],
       equipments: ["Máy pha cà phê Ý Nuova Simonelli", "Máy xay sinh tố công nghiệp Blendtec", "Ghế massage công thái học"],
     },
-  ];
+  ]);
 
   // Coaches data
   const coaches = [
