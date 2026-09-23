@@ -476,7 +476,7 @@ export default function AdminSettingsPage() {
                         height="100%"
                         style={{ border: 0 }}
                         loading="lazy"
-                        src={`https://www.google.com/maps/embed/v1/place?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ''}&q=${encodeURIComponent(gymData.address || 'OmniGym Cần Thơ')}`}
+                        src={`https://maps.google.com/maps?q=${encodeURIComponent(gymData.address || 'OmniGym Cần Thơ')}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
                       />
                     </div>
                   </div>
