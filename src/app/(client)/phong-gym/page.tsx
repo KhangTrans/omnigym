@@ -47,6 +47,7 @@ export default function GymInformationPage() {
   const [selectedCoach, setSelectedCoach] = useState<any | null>(null);
   const [isBookingTrialOpen, setIsBookingTrialOpen] = useState(false);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [isMapModalOpen, setIsMapModalOpen] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [galleryFilter, setGalleryFilter] = useState("all");
 
@@ -451,10 +452,15 @@ export default function GymInformationPage() {
 
             {/* Address & Hotline quick info */}
             <div className="flex flex-wrap gap-y-2 gap-x-6 text-xs text-zinc-400 pt-1">
-              <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>{gymInfo.address}</span>
-              </div>
+              <button
+                type="button"
+                onClick={() => setIsMapModalOpen(true)}
+                className="flex items-center gap-2 hover:text-emerald-400 transition-colors cursor-pointer text-left group"
+                title="Bấm để mở bản đồ vị trí"
+              >
+                <MapPin className="w-4 h-4 text-emerald-400 shrink-0 group-hover:scale-110 transition-transform" />
+                <span className="hover:underline">{gymInfo.address}</span>
+              </button>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>Hotline: <strong className="text-white font-mono">{gymInfo.hotline}</strong></span>
@@ -470,14 +476,13 @@ export default function GymInformationPage() {
                 <Sparkles className="w-4 h-4" /> Đặt Lịch Tập Thử Miễn Phí
               </button>
 
-              <a
-                href="https://maps.google.com"
-                target="_blank"
-                rel="noreferrer"
-                className="px-5 py-3 bg-[#131b2e] hover:bg-[#1a253d] border border-[#223150] text-zinc-200 hover:text-white font-bold text-xs rounded-xl transition-all flex items-center gap-2"
+              <button
+                type="button"
+                onClick={() => setIsMapModalOpen(true)}
+                className="px-5 py-3 bg-[#131b2e] hover:bg-[#1a253d] border border-[#223150] text-zinc-200 hover:text-white font-bold text-xs rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-md shadow-emerald-500/5 hover:-translate-y-0.5"
               >
                 <Navigation className="w-4 h-4 text-emerald-400" /> Chỉ Đường Google Maps
-              </a>
+              </button>
 
               <button
                 onClick={() => setIsReviewModalOpen(true)}
@@ -1545,6 +1550,104 @@ export default function GymInformationPage() {
       )}
 
       {/* ========================================================================= */}
+      {/* MODAL 3: GOOGLE MAPS POPUP */}
+      {/* ========================================================================= */}
+      {isMapModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity"
+            onClick={() => setIsMapModalOpen(false)}
+          />
+          <div className="relative w-full max-w-4xl bg-[#0c1322] border border-[#1e2c4a] rounded-3xl shadow-2xl overflow-hidden z-10 animate-scale-up">
+            {/* Modal Header */}
+            <div className="p-5 sm:p-6 border-b border-[#1e2c4a] flex items-center justify-between bg-[#0e172a]">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                  <Navigation className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black text-white flex items-center gap-2">
+                    Vị Trí & Bản Đồ OmniGym
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase tracking-widest">
+                      Live Map
+                    </span>
+                  </h3>
+                  <p className="text-xs text-zinc-400 mt-0.5 flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span>{gymInfo.address}</span>
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsMapModalOpen(false)}
+                className="w-9 h-9 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Body: Google Map Iframe */}
+            <div className="p-4 sm:p-6 space-y-4">
+              <div className="relative w-full h-[360px] sm:h-[420px] rounded-2xl overflow-hidden border border-[#1e2c4a] bg-zinc-950">
+                <iframe
+                  title="OmniGym Map Location"
+                  src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                    gymInfo.address || "OmniGym Fitness & Yoga"
+                  )}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                  allowFullScreen
+                />
+              </div>
+
+              {/* Bottom Actions and Info */}
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                <div className="flex items-center gap-4 text-xs text-zinc-400 w-full sm:w-auto">
+                  <div className="flex items-center gap-1.5">
+                    <Phone className="w-4 h-4 text-emerald-400" />
+                    <span>Hotline: <strong className="text-white font-mono">{gymInfo.hotline}</strong></span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Clock className="w-4 h-4 text-emerald-400" />
+                    <span>Giờ mở cửa: <strong className="text-white">05:30 - 22:00</strong></span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+                  <a
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                      gymInfo.address || "OmniGym Fitness"
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 transition-all uppercase tracking-wider"
+                  >
+                    <Navigation className="w-4 h-4" /> Chỉ Đường Đi
+                  </a>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                      gymInfo.address || "OmniGym Fitness"
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#131b2e] hover:bg-[#1b2640] border border-[#223150] text-zinc-300 hover:text-white font-bold text-xs rounded-xl transition-all"
+                  >
+                    <ExternalLink className="w-4 h-4" /> Mở Trong Maps
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setIsMapModalOpen(false)}
+                    className="px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white font-bold text-xs rounded-xl transition-all cursor-pointer"
+                  >
+                    Đóng
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       {/* DRAWER 1: ZONE DETAIL */}
       {/* ========================================================================= */}
       {selectedZone && (
