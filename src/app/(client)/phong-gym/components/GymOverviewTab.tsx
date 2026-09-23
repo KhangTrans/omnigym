@@ -15,6 +15,8 @@ import {
   Car,
 } from "lucide-react";
 
+import GymImageCarousel from "./GymImageCarousel";
+
 interface GymOverviewTabProps {
   gymInfo: {
     name: string;
@@ -113,7 +115,10 @@ export default function GymOverviewTab({
         ))}
       </div>
 
-      {/* Photo Gallery & Real Spaces from Database */}
+      {/* 2. Top Image Carousel */}
+      <GymImageCarousel gallery={gallery} workoutZones={workoutZones} />
+
+      {/* 3. Photo Gallery & Real Spaces from Database */}
       <div className="bg-[#0d1527] border border-[#1a2438] rounded-3xl p-6 lg:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
           <div>
