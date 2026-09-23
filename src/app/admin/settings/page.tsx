@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/app/AuthProvider";
+import { useToast } from "@/components/ToastProvider";
 import {
   Settings,
   Building2,
@@ -44,6 +45,7 @@ interface Amenity {
 
 export default function AdminSettingsPage() {
   const { getAccessToken, user } = useAuth();
+  const { toast } = useToast();
   const [mainTab, setMainTab] = useState<"gym-info" | "operations" | "ai-notifications" | "security">("gym-info");
   const [gymSubTab, setGymSubTab] = useState<"general" | "hours" | "amenities" | "gallery" | "rules">("general");
 
@@ -225,7 +227,7 @@ export default function AdminSettingsPage() {
           : null);
 
       if (!token) {
-        alert("Bạn chưa đăng nhập hoặc phiên làm việc đã hết hạn. Vui lòng đăng nhập lại tài khoản Admin.");
+        toast.error("Chưa xác thực", "Bạn chưa đăng nhập hoặc phiên làm việc đã hết hạn. Vui lòng đăng nhập lại tài khoản Admin.");
         return;
       }
 
@@ -246,9 +248,10 @@ export default function AdminSettingsPage() {
       }
 
       setIsSaved(true);
+      toast.success("Cập nhật thành công!", "Thông tin phòng gym đã được lưu vào hệ thống.");
       setTimeout(() => setIsSaved(false), 3500);
     } catch (err: any) {
-      alert(err.message || "Đã xảy ra lỗi khi lưu thông tin.");
+      toast.error("Không thể lưu cấu hình", err.message || "Đã xảy ra lỗi khi lưu thông tin.");
     } finally {
       setIsSaving(false);
     }
