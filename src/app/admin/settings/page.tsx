@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useAuth } from "@/app/AuthProvider";
 import {
   Settings,
   Building2,
@@ -42,6 +43,7 @@ interface Amenity {
 }
 
 export default function AdminSettingsPage() {
+  const { getAccessToken, user } = useAuth();
   const [mainTab, setMainTab] = useState<"gym-info" | "operations" | "ai-notifications" | "security">("gym-info");
   const [gymSubTab, setGymSubTab] = useState<"general" | "hours" | "amenities" | "gallery" | "rules">("general");
 
@@ -214,13 +216,23 @@ export default function AdminSettingsPage() {
         },
       };
 
-      const token = typeof window !== "undefined" ? (localStorage.getItem("accessToken") || localStorage.getItem("token")) : null;
+      const token =
+        getAccessToken() ||
+        (typeof window !== "undefined"
+          ? localStorage.getItem("omnigym_token") ||
+            localStorage.getItem("accessToken") ||
+            localStorage.getItem("token")
+          : null);
+
+      if (!token) {
+        alert("Bạn chưa đăng nhập hoặc phiên làm việc đã hết hạn. Vui lòng đăng nhập lại tài khoản Admin.");
+        return;
+      }
+
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       };
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
 
       const res = await fetch("/api/gym-info", {
         method: "PUT",
