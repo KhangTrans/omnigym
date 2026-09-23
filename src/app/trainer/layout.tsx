@@ -38,7 +38,13 @@ export default function TrainerLayout({
         const role = (user?.role || "").toUpperCase();
         const roles = (user?.roles || []).map((r) => r.toUpperCase());
         const isTrainer = role === "TRAINER" || roles.includes("TRAINER");
-        const isAdmin = role === "ADMIN" || roles.includes("ADMIN");
+        const isAdmin =
+          role === "ADMIN" ||
+          role === "SYSTEM_ADMIN" ||
+          role === "MANAGER" ||
+          roles.includes("ADMIN") ||
+          roles.includes("SYSTEM_ADMIN") ||
+          roles.includes("MANAGER");
 
         if (!isTrainer && !isAdmin) {
           router.push("/");

@@ -46,8 +46,12 @@ export default function AdminLayout({
         const roles = (user?.roles || []).map((r) => r.toUpperCase());
         const isAllowed =
           role === "ADMIN" ||
+          role === "SYSTEM_ADMIN" ||
+          role === "MANAGER" ||
           role === "STAFF" ||
           roles.includes("ADMIN") ||
+          roles.includes("SYSTEM_ADMIN") ||
+          roles.includes("MANAGER") ||
           roles.includes("STAFF");
 
         if (!isAllowed) {
@@ -148,7 +152,8 @@ export default function AdminLayout({
 
   const displayName = user?.fullName || "Quản trị viên";
   const isStaff = user?.role === "STAFF" || user?.roles?.includes("STAFF");
-  const displayRole = isStaff ? "Staff Lễ tân" : "Admin";
+  const isManager = user?.role === "MANAGER" || user?.roles?.includes("MANAGER");
+  const displayRole = isStaff ? "Staff Lễ tân" : isManager ? "Quản lý Cơ sở" : "Admin";
   const initials = displayName
     .split(" ")
     .filter(Boolean)
