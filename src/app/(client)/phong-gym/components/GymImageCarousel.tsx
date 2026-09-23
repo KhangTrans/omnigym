@@ -174,12 +174,12 @@ export default function GymImageCarousel({
 
       {/* Main Carousel Container */}
       <div
-        className="relative rounded-3xl overflow-hidden border border-[#1a2438] bg-[#070b13] shadow-2xl group select-none"
+        className="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-[#1a2438] bg-[#070b13] shadow-2xl group select-none"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
         {/* Slides Track */}
-        <div className="relative w-full h-[320px] sm:h-[420px] lg:h-[480px] overflow-hidden">
+        <div className="relative w-full h-[250px] sm:h-[380px] lg:h-[480px] overflow-hidden">
           {images.map((img, idx) => (
             <div
               key={img.id}
@@ -199,49 +199,49 @@ export default function GymImageCarousel({
           ))}
 
           {/* Top Info Bar (Tag & Fullscreen) */}
-          <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
+          <div className="absolute top-3 sm:top-4 left-3 sm:left-4 right-3 sm:right-4 z-20 flex items-center justify-between pointer-events-none">
             {currentImage.tag && (
-              <span className="px-3 py-1.5 rounded-xl bg-black/70 backdrop-blur-md border border-emerald-500/30 text-emerald-400 text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-lg">
-                <Sparkles className="w-3.5 h-3.5" />
+              <span className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-black/70 backdrop-blur-md border border-emerald-500/30 text-emerald-400 text-[10px] sm:text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-lg">
+                <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 {currentImage.tag}
               </span>
             )}
 
             <button
               onClick={() => setIsFullscreen(true)}
-              className="pointer-events-auto p-2 rounded-xl bg-black/60 backdrop-blur-md border border-zinc-700 text-zinc-300 hover:text-white hover:bg-black/90 transition-all cursor-pointer shadow-lg"
+              className="pointer-events-auto p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-black/60 backdrop-blur-md border border-zinc-700 text-zinc-300 hover:text-white hover:bg-black/90 transition-all cursor-pointer shadow-lg"
               title="Phóng to ảnh"
             >
-              <Maximize2 className="w-4 h-4" />
+              <Maximize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
           </div>
 
           {/* Arrow Left Button */}
           <button
             onClick={handlePrev}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-2xl bg-black/60 hover:bg-emerald-500 hover:text-zinc-950 text-white backdrop-blur-md border border-white/10 hover:border-emerald-400 flex items-center justify-center transition-all cursor-pointer shadow-xl opacity-80 hover:opacity-100 group-hover:scale-105"
+            className="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-black/60 hover:bg-emerald-500 hover:text-zinc-950 text-white backdrop-blur-md border border-white/10 hover:border-emerald-400 flex items-center justify-center transition-all cursor-pointer shadow-xl opacity-90 sm:opacity-80 hover:opacity-100"
             title="Ảnh trước"
           >
-            <ChevronLeft className="w-6 h-6" />
+            <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
 
           {/* Arrow Right Button */}
           <button
             onClick={handleNext}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-2xl bg-black/60 hover:bg-emerald-500 hover:text-zinc-950 text-white backdrop-blur-md border border-white/10 hover:border-emerald-400 flex items-center justify-center transition-all cursor-pointer shadow-xl opacity-80 hover:opacity-100 group-hover:scale-105"
+            className="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-black/60 hover:bg-emerald-500 hover:text-zinc-950 text-white backdrop-blur-md border border-white/10 hover:border-emerald-400 flex items-center justify-center transition-all cursor-pointer shadow-xl opacity-90 sm:opacity-80 hover:opacity-100"
             title="Ảnh tiếp theo"
           >
-            <ChevronRight className="w-6 h-6" />
+            <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
 
           {/* Bottom Caption Overlay */}
-          <div className="absolute bottom-0 left-0 right-0 z-20 p-6 sm:p-8 space-y-2">
-            <div className="max-w-2xl space-y-1.5 animate-fade-in">
-              <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-white leading-tight drop-shadow-md">
+          <div className="absolute bottom-0 left-0 right-0 z-20 p-3.5 sm:p-8 space-y-1.5 sm:space-y-2">
+            <div className="max-w-2xl space-y-1 animate-fade-in">
+              <h3 className="text-sm sm:text-2xl lg:text-3xl font-black text-white leading-tight drop-shadow-md">
                 {currentImage.title}
               </h3>
               {currentImage.subtitle && (
-                <p className="text-xs sm:text-sm text-zinc-300 line-clamp-2 leading-relaxed drop-shadow">
+                <p className="text-[11px] sm:text-sm text-zinc-300 line-clamp-1 sm:line-clamp-2 leading-relaxed drop-shadow">
                   {currentImage.subtitle}
                 </p>
               )}
