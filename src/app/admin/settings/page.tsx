@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Settings,
   Building2,
@@ -154,13 +154,92 @@ export default function AdminSettingsPage() {
     setRules(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleSave = () => {
+  useEffect(() => {
+    const fetchGymInfo = async () => {
+      try {
+        const res = await fetch("/api/gym-info");
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.data) {
+            const d = json.data;
+            setGymData({
+              name: d.name || "",
+              slogan: d.slogan || "",
+              description: d.description || "",
+              address: d.address || "",
+              mapEmbedUrl: d.mapEmbedUrl || "https://maps.google.com",
+              hotline: d.hotline || "",
+              phone: d.phone || "",
+              email: d.email || "",
+              website: d.website || "",
+              facebook: d.facebook || "",
+              instagram: d.instagram || "",
+              totalArea: d.totalArea || "",
+              establishedYear: d.establishedYear ? String(d.establishedYear) : "2024",
+              capacity: d.capacity ? String(d.capacity) : "350",
+            });
+            if (d.operatingHours) setHours(d.operatingHours);
+            if (d.amenities && Array.isArray(d.amenities)) setAmenities(d.amenities);
+            if (d.gallery && Array.isArray(d.gallery)) setGallery(d.gallery);
+            if (d.rules && Array.isArray(d.rules)) setRules(d.rules);
+            if (d.settings) {
+              if (d.settings.autoCancelMinutes !== undefined) setOpsSettings(prev => ({ ...prev, ...d.settings }));
+              if (d.settings.enableAiCoach !== undefined) setAiSettings(prev => ({ ...prev, ...d.settings }));
+              if (d.settings.sessionTimeoutHours !== undefined) setSecuritySettings(prev => ({ ...prev, ...d.settings }));
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Lỗi khi tải thông tin phòng gym:", err);
+      }
+    };
+    fetchGymInfo();
+  }, []);
+
+  const handleSave = async () => {
     setIsSaving(true);
-    setTimeout(() => {
-      setIsSaving(false);
+    try {
+      const payload = {
+        ...gymData,
+        establishedYear: parseInt(gymData.establishedYear) || 2024,
+        capacity: parseInt(gymData.capacity) || 350,
+        operatingHours: hours,
+        amenities,
+        gallery,
+        rules,
+        settings: {
+          ...opsSettings,
+          ...aiSettings,
+          ...securitySettings,
+        },
+      };
+
+      const token = typeof window !== "undefined" ? (localStorage.getItem("accessToken") || localStorage.getItem("token")) : null;
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+      }
+
+      const res = await fetch("/api/gym-info", {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || "Lỗi cập nhật thông tin phòng gym.");
+      }
+
       setIsSaved(true);
       setTimeout(() => setIsSaved(false), 3500);
-    }, 800);
+    } catch (err: any) {
+      alert(err.message || "Đã xảy ra lỗi khi lưu thông tin.");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const renderAmenityIcon = (iconName: string) => {
@@ -380,13 +459,25 @@ export default function AdminSettingsPage() {
                         className="flex-1 bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500"
                       />
                       <a
-                        href={gymData.mapEmbedUrl}
+                        href={gymData.mapEmbedUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(gymData.address)}`}
                         target="_blank"
                         rel="noreferrer"
                         className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-xs font-bold rounded-xl text-zinc-300 flex items-center gap-1.5 transition-colors"
                       >
                         <Share2 className="w-3.5 h-3.5" /> Mở Map
                       </a>
+                    </div>
+
+                    {/* Google Maps Interactive Preview */}
+                    <div className="mt-3 rounded-xl overflow-hidden border border-zinc-800 h-52 bg-[#070b13] relative">
+                      <iframe
+                        title="Google Maps Preview"
+                        width="100%"
+                        height="100%"
+                        style={{ border: 0 }}
+                        loading="lazy"
+                        src={`https://www.google.com/maps/embed/v1/place?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ''}&q=${encodeURIComponent(gymData.address || 'OmniGym Cần Thơ')}`}
+                      />
                     </div>
                   </div>
                 </div>
