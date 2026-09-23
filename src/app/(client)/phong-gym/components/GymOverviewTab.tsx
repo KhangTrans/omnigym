@@ -185,28 +185,6 @@ export default function GymOverviewTab({
               </div>
             </div>
           ))}
-
-          {/* Additional Gym Photos from Gallery */}
-          {gallery && gallery.length > 0 && galleryFilter === "all" && (
-            gallery.map((img: any) => (
-              <div
-                key={img.id}
-                className="group relative rounded-2xl overflow-hidden border border-[#1a2438] bg-[#070b13] shadow-lg"
-              >
-                <div className="relative h-56 w-full overflow-hidden bg-zinc-900">
-                  <img
-                    src={img.url}
-                    alt={img.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                  <span className="absolute bottom-3 left-3 px-2.5 py-1 bg-black/70 backdrop-blur-md text-white rounded-lg text-xs font-bold">
-                    {img.title}
-                  </span>
-                </div>
-              </div>
-            ))
-          )}
         </div>
       </div>
 
