@@ -127,7 +127,7 @@ export default function ClientLayout({
   return (
     <div className="flex min-h-screen bg-[#070b13] text-zinc-100 font-sans transition-colors duration-200">
       {/* Sidebar - Desktop */}
-      <aside className="w-64 border-r border-[#17223b]/85 bg-[#060913] hidden lg:flex flex-col z-20 sticky top-0 h-screen">
+      <aside className="w-64 border-r border-[#17223b]/85 bg-[#060913] hidden lg:flex flex-col z-40 sticky top-0 h-screen">
         <div className="h-20 flex items-center px-6 border-b border-[#17223b]/85 gap-3">
           <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center text-zinc-950 shadow-md shadow-emerald-500/25 bg-black">
             <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
@@ -227,7 +227,7 @@ export default function ClientLayout({
 
       {/* Main Content Container */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-20 border-b border-[#17223b]/85 bg-[#060913]/95 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-10">
+        <header className="h-20 border-b border-[#17223b]/85 bg-[#060913]/95 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-30">
           <div className="flex items-center gap-4">
             <div>
               <h2 className="text-sm font-extrabold text-white flex items-center gap-1">
@@ -317,7 +317,7 @@ export default function ClientLayout({
       </div>
 
       {/* Sticky Bottom Tab Bar - Mobile only */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#070b13] border-t border-zinc-800/40 z-30 flex justify-around items-center px-2 pb-safe shadow-lg">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#070b13] border-t border-zinc-800/40 z-40 flex justify-around items-center px-2 pb-safe shadow-lg">
         {bottomNavItems.map((item) => {
           const isActive = pathname === item.href;
           if (item.isSpecial) {

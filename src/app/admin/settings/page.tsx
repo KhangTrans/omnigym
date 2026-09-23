@@ -1,37 +1,29 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useAuth } from "@/app/AuthProvider";
+import { useToast } from "@/components/ToastProvider";
 import {
-  Settings,
   Building2,
-  MapPin,
-  Phone,
-  Mail,
-  Globe,
-  Clock,
   Save,
   CheckCircle2,
-  Sparkles,
-  ShieldCheck,
-  Camera,
-  Plus,
-  Trash2,
   Info,
+  Clock,
+  Layers,
   Dumbbell,
-  Flame,
-  Wifi,
-  Lock,
-  Coffee,
-  Car,
-  HeartPulse,
-  Share2,
-  Bot,
-  Bell,
-  KeyRound,
-  Shield,
-  Sliders,
-  Check
+  Camera,
+  ShieldCheck,
 } from "lucide-react";
+
+// Sub-components for Gym Information
+import GymGeneralTab from "./components/GymGeneralTab";
+import GymHoursTab from "./components/GymHoursTab";
+import GymZonesTab from "./components/GymZonesTab";
+import GymAmenitiesTab from "./components/GymAmenitiesTab";
+import GymGalleryTab from "./components/GymGalleryTab";
+import GymRulesTab from "./components/GymRulesTab";
+import UploadImageModal from "./components/UploadImageModal";
+import WorkoutZoneModal from "./components/WorkoutZoneModal";
 
 interface Amenity {
   id: string;
@@ -42,101 +34,204 @@ interface Amenity {
 }
 
 export default function AdminSettingsPage() {
-  const [mainTab, setMainTab] = useState<"gym-info" | "operations" | "ai-notifications" | "security">("gym-info");
-  const [gymSubTab, setGymSubTab] = useState<"general" | "hours" | "amenities" | "gallery" | "rules">("general");
+  const { getAccessToken } = useAuth();
+  const { toast } = useToast();
 
+  const [activeTab, setActiveTab] = useState<
+    "general" | "hours" | "zones" | "amenities" | "gallery" | "rules"
+  >("general");
+
+  const [isLoading, setIsLoading] = useState(true);
   const [isSaved, setIsSaved] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // 1. Gym Information Data
+  // 1. Gym General Information
   const [gymData, setGymData] = useState({
-    name: "OmniGym Fitness & Yoga Center",
-    slogan: "Nâng tầm thể lực - Bứt phá mọi giới hạn",
-    description:
-      "OmniGym là trung tâm thể hình & yoga cao cấp hàng đầu với diện tích hơn 2.500m², trang bị 100% hệ thống máy tập chuẩn Olympic nhập khẩu trực tiếp từ Châu Âu (Technogym, Life Fitness). Kết hợp hệ sinh thái AI thông minh hỗ trợ phân tích động tác và đo lường chỉ số cơ thể tự động.",
-    address: "Số 123 Đường 3/2, Phường Xuân Khánh, Quận Ninh Kiều, TP. Cần Thơ",
-    mapEmbedUrl: "https://maps.google.com",
-    hotline: "1900 8899",
-    phone: "0292 388 9988",
-    email: "contact@omnigym.vn",
-    website: "https://omnigym.vn",
-    facebook: "fb.com/omnigymvietnam",
-    instagram: "@omnigym_official",
-    totalArea: "2,500 m²",
-    establishedYear: "2024",
-    capacity: "350 học viên/khung giờ",
+    name: "",
+    slogan: "",
+    description: "",
+    address: "",
+    mapEmbedUrl: "",
+    hotline: "",
+    phone: "",
+    email: "",
+    website: "",
+    facebook: "",
+    instagram: "",
+    totalArea: "",
+    establishedYear: "",
+    capacity: "",
   });
 
-  // Operating Hours
+  // 2. Operating Hours
   const [hours, setHours] = useState({
-    weekdayOpen: "05:30",
-    weekdayClose: "22:00",
-    weekendOpen: "06:00",
-    weekendClose: "21:00",
-    peakHoursMorning: "06:30 - 08:30",
-    peakHoursEvening: "17:30 - 20:00",
-    holidayNote: "Mở cửa tất cả các ngày lễ (trừ Tết Âm Lịch đóng cửa 3 ngày).",
+    weekdayOpen: "",
+    weekdayClose: "",
+    weekendOpen: "",
+    weekendClose: "",
+    peakHoursMorning: "",
+    peakHoursEvening: "",
+    holidayNote: "",
   });
 
-  // Amenities
-  const [amenities, setAmenities] = useState<Amenity[]>([
-    { id: "free_weights", name: "Khu tạ tự do (Free Weights)", description: "Tạ đơn từ 1kg - 60kg, Squat Racks, Olympic Barbell", icon: "dumbbell", enabled: true },
-    { id: "cardio_zone", name: "Khu Cardio Panoramic", description: "Máy chạy bộ Technogym màn hình HD, máy leo cầu thang, elliptical", icon: "flame", enabled: true },
-    { id: "yoga_groupx", name: "Studio Yoga & GroupX", description: "Sàn gỗ cách âm tiêu chuẩn, ánh sáng thiền định, lớp học đa dạng", icon: "sparkles", enabled: true },
-    { id: "sauna", name: "Xông hơi Đá muối Himalaya & Khô/Ướt", description: "Hỗ trợ phục hồi cơ bắp, thư giãn và thải độc sau buổi tập", icon: "flame", enabled: true },
-    { id: "inbody", name: "Máy đo chỉ số InBody 770 cao cấp", description: "Đo mỡ, cơ, nước, khoáng chất miễn phí định kỳ hàng tháng cho hội viên", icon: "heartPulse", enabled: true },
-    { id: "lockers", name: "Tủ Locker FaceID & Mã PIN thông minh", description: "Bảo mật tuyệt đối, trang bị ổ khóa từ điện tử riêng từng ngăn", icon: "lock", enabled: true },
-    { id: "parking", name: "Bãi đỗ xe ô tô & xe máy miễn phí", description: "Bảo vệ túc trực 24/7, có mái che và camera giám sát toàn diện", icon: "car", enabled: true },
-    { id: "protein_bar", name: "Quầy Protein Shake & Nước ion kiềm", description: "Phục vụ Whey protein, Pre-workout và nước uống ion kiềm miễn phí", icon: "coffee", enabled: true },
-    { id: "wifi", name: "Wifi tốc độ cao phủ sóng toàn sàn", description: "Kết nối mạng mượt mà, phục vụ nghe nhạc và theo dõi lịch tập", icon: "wifi", enabled: true },
-  ]);
+  // 3. Amenities
+  const [amenities, setAmenities] = useState<Amenity[]>([]);
 
-  // Gallery Photos
-  const [gallery, setGallery] = useState([
-    { id: "1", title: "Sảnh lễ tân OmniGym", url: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&auto=format&fit=crop&q=60" },
-    { id: "2", title: "Khu vực Cardio Technogym", url: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=800&auto=format&fit=crop&q=60" },
-    { id: "3", title: "Khu tạ tự do & Kháng lực", url: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=800&auto=format&fit=crop&q=60" },
-    { id: "4", title: "Studio Yoga & Khởi động", url: "https://images.unsplash.com/photo-1518611012118-696072aa579a?w=800&auto=format&fit=crop&q=60" },
-  ]);
+  // 4. Gallery Images
+  const [gallery, setGallery] = useState<any[]>([]);
 
-  // Rules list
-  const [rules, setRules] = useState([
-    "Mang giày thể thao chuyên dụng sạch đế khi vào khu vực sàn tập.",
-    "Trang phục tập luyện lịch sự, gọn gàng, thấm hút mồ hôi tốt.",
-    "Bắt buộc dùng khăn tập cá nhân để trải trên đệm ghế và lau mồ hôi sau khi sử dụng thiết bị.",
-    "Cất tạ và phụ kiện về đúng giá đỡ sau khi kết thúc hiệp tập.",
-    "Không tự ý dẫn Huấn luyện viên bên ngoài vào dạy khi chưa có sự cho phép của Ban quản lý.",
-    "Học viên tự chịu trách nhiệm bảo quản tư trang cá nhân, sử dụng tủ khóa điện tử theo quy định."
-  ]);
+  // 5. Workout Zones
+  const [workoutZones, setWorkoutZones] = useState<any[]>([]);
+
+  // 6. Gym Rules
+  const [rules, setRules] = useState<string[]>([]);
   const [newRule, setNewRule] = useState("");
 
-  // 2. Operation Settings
-  const [opsSettings, setOpsSettings] = useState({
-    autoCancelMinutes: 15,
-    maxReschedulesPerMonth: 2,
-    checkinEarlyMinutes: 30,
-    allowFaceCheckin: true,
-    allowQrCheckin: true,
-    allowManualPhoneCheckin: true,
-  });
+  // Modals state
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [imageForm, setImageForm] = useState({ title: "", url: "" });
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
-  // 3. AI & Notifications Settings
-  const [aiSettings, setAiSettings] = useState({
-    enableAiCoach: true,
-    enablePlateauAlert: true,
-    plateauWeeksThreshold: 3,
-    notifyZaloBeforeHours: 2,
-    notifyExpiryDays: 7,
-    autoCongratulateGoal: true,
+  const [isZoneModalOpen, setIsZoneModalOpen] = useState(false);
+  const [editingZoneId, setEditingZoneId] = useState<string | null>(null);
+  const [zoneForm, setZoneForm] = useState({
+    name: "",
+    area: "",
+    tag: "weights",
+    image: "",
+    description: "",
+    highlights: "",
+    equipments: "",
   });
+  const [zoneImagePreview, setZoneImagePreview] = useState<string | null>(null);
 
-  // 4. Security Settings
-  const [securitySettings, setSecuritySettings] = useState({
-    require2FAForStaff: true,
-    sessionTimeoutHours: 24,
-    allowPtViewRevenue: false,
-    auditLogging: true,
-  });
+  // Gallery file handler
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("File quá lớn", "Vui lòng chọn hình ảnh dưới 5MB.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const dataUrl = event.target?.result as string;
+        setImagePreview(dataUrl);
+        setImageForm(prev => ({ ...prev, url: dataUrl }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSaveGalleryImage = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!imageForm.url.trim()) {
+      toast.error("Thiếu hình ảnh", "Vui lòng tải lên ảnh từ máy tính hoặc dán URL ảnh.");
+      return;
+    }
+    const newImg = {
+      id: Date.now().toString(),
+      title: imageForm.title.trim() || "Không gian OmniGym",
+      url: imageForm.url,
+    };
+    setGallery(prev => [...prev, newImg]);
+    setIsImageModalOpen(false);
+    setImageForm({ title: "", url: "" });
+    setImagePreview(null);
+    toast.success("Thành công", "Đã thêm hình ảnh mới vào bộ sưu tập.");
+  };
+
+  // Workout Zone handlers
+  const handleOpenCreateZone = () => {
+    setEditingZoneId(null);
+    setZoneForm({
+      name: "",
+      area: "",
+      tag: "weights",
+      image: "",
+      description: "",
+      highlights: "",
+      equipments: "",
+    });
+    setZoneImagePreview(null);
+    setIsZoneModalOpen(true);
+  };
+
+  const handleOpenEditZone = (zone: any) => {
+    setEditingZoneId(zone.id);
+    setZoneForm({
+      name: zone.name || "",
+      area: zone.area || "",
+      tag: zone.tag || "weights",
+      image: zone.image || "",
+      description: zone.description || "",
+      highlights: Array.isArray(zone.highlights) ? zone.highlights.join("\n") : "",
+      equipments: Array.isArray(zone.equipments) ? zone.equipments.join(", ") : "",
+    });
+    setZoneImagePreview(zone.image || null);
+    setIsZoneModalOpen(true);
+  };
+
+  const handleZoneFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("File quá lớn", "Vui lòng chọn hình ảnh dưới 5MB.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const dataUrl = event.target?.result as string;
+        setZoneImagePreview(dataUrl);
+        setZoneForm(prev => ({ ...prev, image: dataUrl }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSaveZone = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!zoneForm.name.trim()) {
+      toast.error("Thiếu thông tin", "Vui lòng nhập tên khu vực tập luyện.");
+      return;
+    }
+
+    const highlightsList = zoneForm.highlights
+      .split("\n")
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    const equipmentsList = zoneForm.equipments
+      .split(",")
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    const zoneData = {
+      id: editingZoneId || `zone-${Date.now()}`,
+      name: zoneForm.name.trim(),
+      area: zoneForm.area.trim() || "100 m²",
+      tag: zoneForm.tag,
+      image: zoneForm.image.trim() || "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800",
+      description: zoneForm.description.trim(),
+      highlights: highlightsList.length > 0 ? highlightsList : ["Không gian hiện đại", "Chuẩn quốc tế"],
+      equipments: equipmentsList.length > 0 ? equipmentsList : ["Thiết bị chuẩn Olympic"],
+    };
+
+    if (editingZoneId) {
+      setWorkoutZones(prev => prev.map(z => (z.id === editingZoneId ? zoneData : z)));
+      toast.success("Cập nhật thành công", `Đã lưu thay đổi khu vực ${zoneData.name}`);
+    } else {
+      setWorkoutZones(prev => [...prev, zoneData]);
+      toast.success("Thêm mới thành công", `Đã tạo khu vực ${zoneData.name}`);
+    }
+
+    setIsZoneModalOpen(false);
+  };
+
+  const handleDeleteZone = (id: string, name: string) => {
+    setWorkoutZones(prev => prev.filter(z => z.id !== id));
+    toast.success("Đã xóa khu vực", `Đã xóa khu vực ${name}`);
+  };
 
   const handleToggleAmenity = (id: string) => {
     setAmenities(prev =>
@@ -154,95 +249,160 @@ export default function AdminSettingsPage() {
     setRules(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleSave = () => {
-    setIsSaving(true);
-    setTimeout(() => {
-      setIsSaving(false);
-      setIsSaved(true);
-      setTimeout(() => setIsSaved(false), 3500);
-    }, 800);
-  };
+  // Sync data from database via API
+  useEffect(() => {
+    const fetchGymInfo = async () => {
+      try {
+        setIsLoading(true);
+        const res = await fetch("/api/gym-info");
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.data) {
+            const d = json.data;
+            setGymData({
+              name: d.name || "",
+              slogan: d.slogan || "",
+              description: d.description || "",
+              address: d.address || "",
+              mapEmbedUrl: d.mapEmbedUrl || "https://maps.google.com",
+              hotline: d.hotline || "",
+              phone: d.phone || "",
+              email: d.email || "",
+              website: d.website || "",
+              facebook: d.facebook || "",
+              instagram: d.instagram || "",
+              totalArea: d.totalArea || "",
+              establishedYear: d.establishedYear ? String(d.establishedYear) : "2024",
+              capacity: d.capacity ? String(d.capacity) : "350",
+            });
+            if (d.operatingHours) setHours(d.operatingHours);
+            if (d.amenities && Array.isArray(d.amenities)) setAmenities(d.amenities);
+            if (d.gallery && Array.isArray(d.gallery)) setGallery(d.gallery);
+            if (d.workoutZones && Array.isArray(d.workoutZones)) {
+              setWorkoutZones(d.workoutZones);
+            }
+            if (d.rules && Array.isArray(d.rules)) setRules(d.rules);
+          }
+        }
+      } catch (err) {
+        console.error("Lỗi khi tải thông tin phòng gym:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchGymInfo();
+  }, []);
 
-  const renderAmenityIcon = (iconName: string) => {
-    switch (iconName) {
-      case "dumbbell":
-        return <Dumbbell className="w-5 h-5 text-emerald-400" />;
-      case "flame":
-        return <Flame className="w-5 h-5 text-amber-400" />;
-      case "heartPulse":
-        return <HeartPulse className="w-5 h-5 text-rose-400" />;
-      case "lock":
-        return <Lock className="w-5 h-5 text-blue-400" />;
-      case "car":
-        return <Car className="w-5 h-5 text-indigo-400" />;
-      case "coffee":
-        return <Coffee className="w-5 h-5 text-orange-400" />;
-      case "wifi":
-        return <Wifi className="w-5 h-5 text-teal-400" />;
-      default:
-        return <Sparkles className="w-5 h-5 text-emerald-400" />;
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      const payload = {
+        ...gymData,
+        establishedYear: parseInt(gymData.establishedYear) || 2024,
+        capacity: parseInt(gymData.capacity) || 350,
+        operatingHours: hours,
+        amenities,
+        gallery,
+        workoutZones,
+        rules,
+      };
+
+      const token =
+        getAccessToken() ||
+        (typeof window !== "undefined"
+          ? localStorage.getItem("omnigym_token") ||
+            localStorage.getItem("accessToken") ||
+            localStorage.getItem("token")
+          : null);
+
+      if (!token) {
+        toast.error("Chưa xác thực", "Bạn chưa đăng nhập hoặc phiên làm việc đã hết hạn.");
+        return;
+      }
+
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      };
+
+      const res = await fetch("/api/gym-info", {
+        method: "PUT",
+        headers,
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || "Lỗi cập nhật thông tin phòng gym.");
+      }
+
+      setIsSaved(true);
+      toast.success("Thành công!", "Đã lưu toàn bộ thông tin phòng gym vào cơ sở dữ liệu.");
+      setTimeout(() => setIsSaved(false), 3000);
+    } catch (err: any) {
+      toast.error("Thất bại", err.message || "Không thể lưu cài đặt. Vui lòng thử lại.");
+    } finally {
+      setIsSaving(false);
     }
   };
 
   return (
-    <div className="space-y-6 text-zinc-100 animate-fade-in text-left pb-12">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gradient-to-r from-[#1e293b] via-[#162032] to-[#0f172a] border border-zinc-800/80 rounded-2xl p-6 shadow-xl">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-md shadow-emerald-500/10">
-              <Settings className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
-                Cài Đặt Hệ Thống
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase tracking-widest">
-                  Admin Panel
-                </span>
-              </h1>
-              <p className="text-xs text-zinc-400">
-                Quản lý thông tin phòng gym, quy định vận hành, AI & tham số bảo mật OmniGym
-              </p>
-            </div>
-          </div>
+    <div className="space-y-6 text-zinc-300">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-zinc-800 pb-5">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
+            <Building2 className="w-6 h-6 text-emerald-400" />
+            Thông Tin Phòng Gym
+          </h1>
+          <p className="text-xs text-zinc-400 mt-1">
+            Quản lý hồ sơ trung tâm, giờ hoạt động, không gian tập luyện, tiện ích, hình ảnh và nội quy sàn tập
+          </p>
         </div>
 
-        {/* Save button */}
-        <div className="flex items-center gap-3">
-          {isSaved && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold rounded-xl animate-fade-in">
-              <CheckCircle2 className="w-4 h-4" /> Đã lưu cấu hình!
-            </div>
+        <button
+          onClick={handleSave}
+          disabled={isSaving || isLoading}
+          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-black text-xs transition-all cursor-pointer shadow-lg uppercase tracking-wider ${
+            isSaved
+              ? "bg-emerald-600 text-white"
+              : isSaving || isLoading
+              ? "bg-zinc-800 text-zinc-500 cursor-not-allowed"
+              : "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20"
+          }`}
+        >
+          {isSaved ? (
+            <>
+              <CheckCircle2 className="w-4 h-4" /> Đã Lưu
+            </>
+          ) : isSaving ? (
+            <>
+              <span className="w-4 h-4 border-2 border-zinc-500 border-t-transparent rounded-full animate-spin" /> Đang Lưu...
+            </>
+          ) : (
+            <>
+              <Save className="w-4 h-4" /> Lưu Thay Đổi
+            </>
           )}
-          <button
-            onClick={handleSave}
-            disabled={isSaving}
-            className="flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:bg-emerald-700 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 cursor-pointer transition-all uppercase tracking-wider"
-          >
-            {isSaving ? (
-              <span className="w-4 h-4 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <Save className="w-4 h-4" />
-            )}
-            <span>{isSaving ? "Đang lưu..." : "Lưu Thay Đổi"}</span>
-          </button>
-        </div>
+        </button>
       </div>
 
-      {/* Main Settings Navigation Tabs */}
-      <div className="flex overflow-x-auto gap-2 border-b border-zinc-800 pb-2 text-xs font-bold scrollbar-none">
+      {/* Main Navigation Tabs */}
+      <div className="flex gap-2 overflow-x-auto pb-1 border-b border-zinc-800 text-xs font-bold scrollbar-none">
         {[
-          { id: "gym-info", label: "Thông Tin Phòng Gym", icon: <Building2 className="w-4 h-4" /> },
-          { id: "operations", label: "Vận Hành & Điểm Danh", icon: <Sliders className="w-4 h-4" /> },
-          { id: "ai-notifications", label: "Cấu Hình AI & Thông Báo", icon: <Bot className="w-4 h-4" /> },
-          { id: "security", label: "Bảo Mật & Phân Quyền", icon: <ShieldCheck className="w-4 h-4" /> },
+          { id: "general", label: "Hồ sơ & Liên hệ", icon: <Info className="w-4 h-4" /> },
+          { id: "hours", label: "Giờ hoạt động", icon: <Clock className="w-4 h-4" /> },
+          { id: "zones", label: "Không gian tập luyện", icon: <Layers className="w-4 h-4" /> },
+          { id: "amenities", label: "Tiện ích & Dịch vụ", icon: <Dumbbell className="w-4 h-4" /> },
+          { id: "gallery", label: "Ảnh phòng tập", icon: <Camera className="w-4 h-4" /> },
+          { id: "rules", label: "Nội quy sàn tập", icon: <ShieldCheck className="w-4 h-4" /> },
         ].map(tab => (
           <button
             key={tab.id}
-            onClick={() => setMainTab(tab.id as any)}
+            onClick={() => setActiveTab(tab.id as any)}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl whitespace-nowrap transition-all cursor-pointer ${
-              mainTab === tab.id
-                ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-sm"
+              activeTab === tab.id
+                ? "bg-emerald-500 text-zinc-950 font-black shadow-md shadow-emerald-500/20"
                 : "text-zinc-400 hover:text-white hover:bg-zinc-800/40"
             }`}
           >
@@ -252,701 +412,72 @@ export default function AdminSettingsPage() {
         ))}
       </div>
 
-      {/* ========================================================================= */}
-      {/* SECTION 1: THÔNG TIN PHÒNG GYM */}
-      {/* ========================================================================= */}
-      {mainTab === "gym-info" && (
+      {/* Loading state indicator */}
+      {isLoading ? (
+        <div className="py-16 text-center space-y-3">
+          <div className="w-8 h-8 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs text-zinc-500 font-medium">Đang tải dữ liệu phòng gym từ hệ thống...</p>
+        </div>
+      ) : (
         <div className="space-y-6 animate-fade-in">
-          {/* Sub-tabs for Gym Info */}
-          <div className="flex flex-wrap gap-2 p-1.5 bg-[#162032] border border-zinc-800/80 rounded-xl w-fit text-xs font-bold">
-            {[
-              { id: "general", label: "Hồ sơ & Liên hệ", icon: <Info className="w-3.5 h-3.5" /> },
-              { id: "hours", label: "Giờ hoạt động", icon: <Clock className="w-3.5 h-3.5" /> },
-              { id: "amenities", label: "Tiện ích & Dịch vụ", icon: <Dumbbell className="w-3.5 h-3.5" /> },
-              { id: "gallery", label: "Ảnh phòng tập", icon: <Camera className="w-3.5 h-3.5" /> },
-              { id: "rules", label: "Nội quy sàn tập", icon: <ShieldCheck className="w-3.5 h-3.5" /> },
-            ].map(sub => (
-              <button
-                key={sub.id}
-                onClick={() => setGymSubTab(sub.id as any)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  gymSubTab === sub.id
-                    ? "bg-emerald-500 text-zinc-950 font-black shadow-sm"
-                    : "text-zinc-400 hover:text-white"
-                }`}
-              >
-                {sub.icon}
-                {sub.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Sub-tab: General Info */}
-          {gymSubTab === "general" && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in">
-              <div className="lg:col-span-2 space-y-6">
-                <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-6 shadow-md space-y-5">
-                  <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-emerald-400" />
-                    Hồ Sơ Thương Hiệu
-                  </h3>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-zinc-400">Tên phòng gym</label>
-                      <input
-                        type="text"
-                        value={gymData.name}
-                        onChange={e => setGymData({ ...gymData, name: e.target.value })}
-                        className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-zinc-400">Khẩu hiệu (Slogan)</label>
-                      <input
-                        type="text"
-                        value={gymData.slogan}
-                        onChange={e => setGymData({ ...gymData, slogan: e.target.value })}
-                        className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-zinc-400">Giới thiệu tổng quan</label>
-                    <textarea
-                      rows={4}
-                      value={gymData.description}
-                      onChange={e => setGymData({ ...gymData, description: e.target.value })}
-                      className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-zinc-300 leading-relaxed focus:outline-none focus:border-emerald-500 transition-colors"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-zinc-800/60">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-zinc-400">Tổng diện tích</label>
-                      <input
-                        type="text"
-                        value={gymData.totalArea}
-                        onChange={e => setGymData({ ...gymData, totalArea: e.target.value })}
-                        className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-zinc-400">Năm thành lập</label>
-                      <input
-                        type="text"
-                        value={gymData.establishedYear}
-                        onChange={e => setGymData({ ...gymData, establishedYear: e.target.value })}
-                        className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-zinc-400">Sức chứa tối đa</label>
-                      <input
-                        type="text"
-                        value={gymData.capacity}
-                        onChange={e => setGymData({ ...gymData, capacity: e.target.value })}
-                        className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Address Card */}
-                <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-6 shadow-md space-y-4">
-                  <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-emerald-400" />
-                    Địa Chỉ & Bản Đồ
-                  </h3>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-zinc-400">Địa chỉ chi tiết</label>
-                    <input
-                      type="text"
-                      value={gymData.address}
-                      onChange={e => setGymData({ ...gymData, address: e.target.value })}
-                      className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-zinc-400">Liên kết Google Maps</label>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={gymData.mapEmbedUrl}
-                        onChange={e => setGymData({ ...gymData, mapEmbedUrl: e.target.value })}
-                        className="flex-1 bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500"
-                      />
-                      <a
-                        href={gymData.mapEmbedUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-xs font-bold rounded-xl text-zinc-300 flex items-center gap-1.5 transition-colors"
-                      >
-                        <Share2 className="w-3.5 h-3.5" /> Mở Map
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Contact Column */}
-              <div className="space-y-6">
-                <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-6 shadow-md space-y-4">
-                  <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-emerald-400" />
-                    Thông Tin Liên Lạc
-                  </h3>
-
-                  <div className="space-y-3">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-zinc-400 flex items-center gap-1.5">
-                        <Phone className="w-3.5 h-3.5 text-emerald-400" /> Hotline CSKH
-                      </label>
-                      <input
-                        type="text"
-                        value={gymData.hotline}
-                        onChange={e => setGymData({ ...gymData, hotline: e.target.value })}
-                        className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-zinc-400 flex items-center gap-1.5">
-                        <Phone className="w-3.5 h-3.5 text-zinc-500" /> Điện thoại bàn / Lễ tân
-                      </label>
-                      <input
-                        type="text"
-                        value={gymData.phone}
-                        onChange={e => setGymData({ ...gymData, phone: e.target.value })}
-                        className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-zinc-400 flex items-center gap-1.5">
-                        <Mail className="w-3.5 h-3.5 text-zinc-500" /> Email hỗ trợ
-                      </label>
-                      <input
-                        type="email"
-                        value={gymData.email}
-                        onChange={e => setGymData({ ...gymData, email: e.target.value })}
-                        className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-zinc-400 flex items-center gap-1.5">
-                        <Globe className="w-3.5 h-3.5 text-zinc-500" /> Website
-                      </label>
-                      <input
-                        type="text"
-                        value={gymData.website}
-                        onChange={e => setGymData({ ...gymData, website: e.target.value })}
-                        className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-zinc-400">Facebook Fanpage</label>
-                      <input
-                        type="text"
-                        value={gymData.facebook}
-                        onChange={e => setGymData({ ...gymData, facebook: e.target.value })}
-                        className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-zinc-400">Instagram</label>
-                      <input
-                        type="text"
-                        value={gymData.instagram}
-                        onChange={e => setGymData({ ...gymData, instagram: e.target.value })}
-                        className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-5 shadow-md space-y-3">
-                  <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest block">Tình Trạng Sàn Tập</span>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-zinc-300">Trạng thái:</span>
-                    <span className="px-2.5 py-1 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold rounded-lg flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                      Mở cửa
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs text-zinc-400 pt-2 border-t border-zinc-800">
-                    <span>Học viên đang check-in:</span>
-                    <span className="font-extrabold text-white">86 người</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+          {activeTab === "general" && <GymGeneralTab gymData={gymData} setGymData={setGymData} />}
+          {activeTab === "hours" && <GymHoursTab hours={hours} setHours={setHours} />}
+          {activeTab === "zones" && (
+            <GymZonesTab
+              workoutZones={workoutZones}
+              onOpenCreateZone={handleOpenCreateZone}
+              onOpenEditZone={handleOpenEditZone}
+              onDeleteZone={handleDeleteZone}
+            />
           )}
-
-          {/* Sub-tab: Operating Hours */}
-          {gymSubTab === "hours" && (
-            <div className="max-w-3xl space-y-6 animate-fade-in">
-              <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-6 shadow-md space-y-6">
-                <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-emerald-400" />
-                  Lịch Hoạt Động Cố Định
-                </h3>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="bg-[#0f172a] border border-zinc-800 rounded-xl p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-xs text-white">Thứ 2 - Thứ 6 (Ngày thường)</h4>
-                      <span className="text-[9px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-bold">Chuẩn</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-zinc-400">Giờ mở cửa</label>
-                        <input
-                          type="time"
-                          value={hours.weekdayOpen}
-                          onChange={e => setHours({ ...hours, weekdayOpen: e.target.value })}
-                          className="w-full bg-[#1e293b] border border-zinc-750 rounded-lg p-2 text-xs text-white font-mono"
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-zinc-400">Giờ đóng cửa</label>
-                        <input
-                          type="time"
-                          value={hours.weekdayClose}
-                          onChange={e => setHours({ ...hours, weekdayClose: e.target.value })}
-                          className="w-full bg-[#1e293b] border border-zinc-750 rounded-lg p-2 text-xs text-white font-mono"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="bg-[#0f172a] border border-zinc-800 rounded-xl p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-xs text-white">Thứ 7 & Chủ Nhật (Cuối tuần)</h4>
-                      <span className="text-[9px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-bold">Cuối tuần</span>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-zinc-400">Giờ mở cửa</label>
-                        <input
-                          type="time"
-                          value={hours.weekendOpen}
-                          onChange={e => setHours({ ...hours, weekendOpen: e.target.value })}
-                          className="w-full bg-[#1e293b] border border-zinc-750 rounded-lg p-2 text-xs text-white font-mono"
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-zinc-400">Giờ đóng cửa</label>
-                        <input
-                          type="time"
-                          value={hours.weekendClose}
-                          onChange={e => setHours({ ...hours, weekendClose: e.target.value })}
-                          className="w-full bg-[#1e293b] border border-zinc-750 rounded-lg p-2 text-xs text-white font-mono"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-4 pt-4 border-t border-zinc-800">
-                  <h4 className="font-bold text-xs text-white flex items-center gap-2">
-                    <Flame className="w-4 h-4 text-orange-400" /> Khung Giờ Cao Điểm
-                  </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-zinc-400">Cao điểm buổi sáng</label>
-                      <input
-                        type="text"
-                        value={hours.peakHoursMorning}
-                        onChange={e => setHours({ ...hours, peakHoursMorning: e.target.value })}
-                        className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-zinc-400">Cao điểm buổi chiều tối</label>
-                      <input
-                        type="text"
-                        value={hours.peakHoursEvening}
-                        onChange={e => setHours({ ...hours, peakHoursEvening: e.target.value })}
-                        className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5 pt-4 border-t border-zinc-800">
-                  <label className="text-xs font-bold text-zinc-400">Ghi chú hoạt động ngày Lễ / Tết</label>
-                  <textarea
-                    rows={2}
-                    value={hours.holidayNote}
-                    onChange={e => setHours({ ...hours, holidayNote: e.target.value })}
-                    className="w-full bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2.5 text-xs text-zinc-300"
-                  />
-                </div>
-              </div>
-            </div>
+          {activeTab === "amenities" && <GymAmenitiesTab amenities={amenities} onToggleAmenity={handleToggleAmenity} />}
+          {activeTab === "gallery" && (
+            <GymGalleryTab
+              gallery={gallery}
+              setGallery={setGallery}
+              onOpenUploadModal={() => {
+                setImageForm({ title: "", url: "" });
+                setImagePreview(null);
+                setIsImageModalOpen(true);
+              }}
+            />
           )}
-
-          {/* Sub-tab: Amenities */}
-          {gymSubTab === "amenities" && (
-            <div className="space-y-6 animate-fade-in">
-              <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-6 shadow-md space-y-4">
-                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-2">
-                  <div>
-                    <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-                      <Dumbbell className="w-4 h-4 text-emerald-400" />
-                      Danh Sách Tiện Ích Đang Cung Cấp
-                    </h3>
-                    <p className="text-xs text-zinc-400">Bật/tắt các tiện ích hiển thị ra trang học viên và ứng dụng</p>
-                  </div>
-                  <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-xl w-fit">
-                    {amenities.filter(a => a.enabled).length}/{amenities.length} tiện ích khả dụng
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-                  {amenities.map(item => (
-                    <div
-                      key={item.id}
-                      onClick={() => handleToggleAmenity(item.id)}
-                      className={`p-4 rounded-xl border transition-all cursor-pointer flex items-start gap-3.5 ${
-                        item.enabled
-                          ? "bg-[#0f172a] border-emerald-500/40 shadow-sm shadow-emerald-500/5 hover:border-emerald-500/70"
-                          : "bg-[#0b1120] border-zinc-850 opacity-60 hover:opacity-100"
-                      }`}
-                    >
-                      <div className="p-2.5 rounded-xl bg-zinc-800/60 border border-zinc-700/40 shrink-0">
-                        {renderAmenityIcon(item.icon)}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <h4 className={`text-xs font-black truncate ${item.enabled ? "text-white" : "text-zinc-400"}`}>
-                            {item.name}
-                          </h4>
-                          <input
-                            type="checkbox"
-                            checked={item.enabled}
-                            onChange={() => {}}
-                            className="rounded border-zinc-700 text-emerald-500 focus:ring-0 cursor-pointer"
-                          />
-                        </div>
-                        <p className="text-[10px] text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
-                          {item.description}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Sub-tab: Gallery */}
-          {gymSubTab === "gallery" && (
-            <div className="space-y-6 animate-fade-in">
-              <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-6 shadow-md space-y-4">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-                      <Camera className="w-4 h-4 text-emerald-400" />
-                      Bộ Sưu Tập Hình Ảnh Phòng Tập
-                    </h3>
-                    <p className="text-xs text-zinc-400">Hình ảnh quảng bá không gian tập luyện OmniGym</p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      const newImg = prompt("Nhập URL ảnh phòng tập mới:");
-                      if (newImg) {
-                        setGallery([...gallery, { id: Date.now().toString(), title: "Không gian OmniGym", url: newImg }]);
-                      }
-                    }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-bold rounded-xl hover:bg-emerald-500/25 transition-colors"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Thêm Ảnh
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
-                  {gallery.map(img => (
-                    <div key={img.id} className="group relative rounded-xl overflow-hidden border border-zinc-800 bg-[#0f172a] shadow-md">
-                      <div className="aspect-video w-full overflow-hidden bg-zinc-900">
-                        <img
-                          src={img.url}
-                          alt={img.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-                      <div className="p-3 flex items-center justify-between bg-[#1e293b]/90 backdrop-blur-sm">
-                        <span className="text-xs font-bold text-zinc-200 truncate">{img.title}</span>
-                        <button
-                          onClick={() => setGallery(gallery.filter(g => g.id !== img.id))}
-                          className="text-zinc-500 hover:text-rose-400 p-1 rounded-lg transition-colors"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Sub-tab: Rules */}
-          {gymSubTab === "rules" && (
-            <div className="max-w-3xl space-y-6 animate-fade-in">
-              <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-6 shadow-md space-y-5">
-                <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                  Nội Quy & Tiêu Chuẩn Sàn Tập
-                </h3>
-
-                <div className="space-y-2.5">
-                  {rules.map((rule, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-start justify-between gap-3 p-3.5 bg-[#0f172a] border border-zinc-800/80 rounded-xl"
-                    >
-                      <div className="flex items-start gap-3">
-                        <span className="w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5 border border-emerald-500/20">
-                          {idx + 1}
-                        </span>
-                        <p className="text-xs text-zinc-300 leading-relaxed">{rule}</p>
-                      </div>
-                      <button
-                        onClick={() => handleDeleteRule(idx)}
-                        className="text-zinc-500 hover:text-rose-400 p-1 rounded-lg transition-colors shrink-0"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex gap-2 pt-3 border-t border-zinc-800">
-                  <input
-                    type="text"
-                    placeholder="Nhập thêm quy định mới cho sàn tập..."
-                    value={newRule}
-                    onChange={e => setNewRule(e.target.value)}
-                    onKeyDown={e => { if (e.key === "Enter") handleAddRule(); }}
-                    className="flex-1 bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
-                  />
-                  <button
-                    onClick={handleAddRule}
-                    className="px-4 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 text-xs font-bold rounded-xl border border-emerald-500/30 flex items-center gap-1 cursor-pointer transition-colors"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Thêm
-                  </button>
-                </div>
-              </div>
-            </div>
+          {activeTab === "rules" && (
+            <GymRulesTab
+              rules={rules}
+              newRule={newRule}
+              setNewRule={setNewRule}
+              onAddRule={handleAddRule}
+              onDeleteRule={handleDeleteRule}
+            />
           )}
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* SECTION 2: VẬN HÀNH & ĐIỂM DANH */}
-      {/* ========================================================================= */}
-      {mainTab === "operations" && (
-        <div className="max-w-3xl space-y-6 animate-fade-in">
-          <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-6 shadow-md space-y-5">
-            <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-emerald-400" />
-              Chính Sách Điểm Danh & Đặt Lịch
-            </h3>
+      {/* Modal 1: Upload Image */}
+      <UploadImageModal
+        isOpen={isImageModalOpen}
+        onClose={() => setIsImageModalOpen(false)}
+        imageForm={imageForm}
+        setImageForm={setImageForm}
+        imagePreview={imagePreview}
+        setImagePreview={setImagePreview}
+        onFileSelect={handleFileSelect}
+        onSubmit={handleSaveGalleryImage}
+      />
 
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-[#0f172a] border border-zinc-800 rounded-xl">
-                <div>
-                  <h4 className="text-xs font-bold text-white">Điểm danh bằng Nhận diện khuôn mặt (FaceID AI)</h4>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">Tự động nhận diện khuôn mặt hội viên tại cửa xoay turnstile</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={opsSettings.allowFaceCheckin}
-                  onChange={e => setOpsSettings({ ...opsSettings, allowFaceCheckin: e.target.checked })}
-                  className="rounded border-zinc-700 text-emerald-500 focus:ring-0 cursor-pointer"
-                />
-              </div>
-
-              <div className="flex items-center justify-between p-4 bg-[#0f172a] border border-zinc-800 rounded-xl">
-                <div>
-                  <h4 className="text-xs font-bold text-white">Điểm danh bằng Mã QR động trên App</h4>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">Mã QR cập nhật liên tục 30 giây một lần để chống gian lận</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={opsSettings.allowQrCheckin}
-                  onChange={e => setOpsSettings({ ...opsSettings, allowQrCheckin: e.target.checked })}
-                  className="rounded border-zinc-700 text-emerald-500 focus:ring-0 cursor-pointer"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="space-y-1.5 p-4 bg-[#0f172a] border border-zinc-800 rounded-xl">
-                  <label className="text-xs font-bold text-zinc-300">Tự hủy buổi tập PT nếu trễ quá</label>
-                  <select
-                    value={opsSettings.autoCancelMinutes}
-                    onChange={e => setOpsSettings({ ...opsSettings, autoCancelMinutes: Number(e.target.value) })}
-                    className="w-full bg-[#1e293b] border border-zinc-700 rounded-lg p-2 text-xs text-white"
-                  >
-                    <option value={10}>10 phút</option>
-                    <option value={15}>15 phút (Khuyên dùng)</option>
-                    <option value={20}>20 phút</option>
-                    <option value={30}>30 phút</option>
-                  </select>
-                </div>
-
-                <div className="space-y-1.5 p-4 bg-[#0f172a] border border-zinc-800 rounded-xl">
-                  <label className="text-xs font-bold text-zinc-300">Số lần dời/hủy lịch tối đa/tháng</label>
-                  <select
-                    value={opsSettings.maxReschedulesPerMonth}
-                    onChange={e => setOpsSettings({ ...opsSettings, maxReschedulesPerMonth: Number(e.target.value) })}
-                    className="w-full bg-[#1e293b] border border-zinc-700 rounded-lg p-2 text-xs text-white"
-                  >
-                    <option value={1}>1 lần/tháng</option>
-                    <option value={2}>2 lần/tháng</option>
-                    <option value={3}>3 lần/tháng</option>
-                    <option value={5}>5 lần/tháng</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* SECTION 3: CẤU HÌNH AI & THÔNG BÁO */}
-      {/* ========================================================================= */}
-      {mainTab === "ai-notifications" && (
-        <div className="max-w-3xl space-y-6 animate-fade-in">
-          <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-6 shadow-md space-y-5">
-            <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-              <Bot className="w-4 h-4 text-emerald-400" />
-              Trợ Lý AI & Thông Báo Tự Động
-            </h3>
-
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-[#0f172a] border border-zinc-800 rounded-xl">
-                <div>
-                  <h4 className="text-xs font-bold text-white">Omni AI Coach (Gợi ý giáo án thông minh)</h4>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">Tự động đề xuất lịch tập và mức tạ dựa trên thể trạng và lịch sử tập</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={aiSettings.enableAiCoach}
-                  onChange={e => setAiSettings({ ...aiSettings, enableAiCoach: e.target.checked })}
-                  className="rounded border-zinc-700 text-emerald-500 focus:ring-0 cursor-pointer"
-                />
-              </div>
-
-              <div className="flex items-center justify-between p-4 bg-[#0f172a] border border-zinc-800 rounded-xl">
-                <div>
-                  <h4 className="text-xs font-bold text-white">Cảnh báo chững cân / Plateau Alert</h4>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">Nhắc nhở HLV và học viên đổi giáo án khi không tiến triển sau {aiSettings.plateauWeeksThreshold} tuần</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={aiSettings.enablePlateauAlert}
-                  onChange={e => setAiSettings({ ...aiSettings, enablePlateauAlert: e.target.checked })}
-                  className="rounded border-zinc-700 text-emerald-500 focus:ring-0 cursor-pointer"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="space-y-1.5 p-4 bg-[#0f172a] border border-zinc-800 rounded-xl">
-                  <label className="text-xs font-bold text-zinc-300">Nhắc lịch tập trước giờ G</label>
-                  <select
-                    value={aiSettings.notifyZaloBeforeHours}
-                    onChange={e => setAiSettings({ ...aiSettings, notifyZaloBeforeHours: Number(e.target.value) })}
-                    className="w-full bg-[#1e293b] border border-zinc-700 rounded-lg p-2 text-xs text-white"
-                  >
-                    <option value={1}>Trước 1 tiếng</option>
-                    <option value={2}>Trước 2 tiếng (Khuyên dùng)</option>
-                    <option value={4}>Trước 4 tiếng</option>
-                  </select>
-                </div>
-
-                <div className="space-y-1.5 p-4 bg-[#0f172a] border border-zinc-800 rounded-xl">
-                  <label className="text-xs font-bold text-zinc-300">Báo gia hạn thẻ trước khi hết hạn</label>
-                  <select
-                    value={aiSettings.notifyExpiryDays}
-                    onChange={e => setAiSettings({ ...aiSettings, notifyExpiryDays: Number(e.target.value) })}
-                    className="w-full bg-[#1e293b] border border-zinc-700 rounded-lg p-2 text-xs text-white"
-                  >
-                    <option value={3}>Trước 3 ngày</option>
-                    <option value={7}>Trước 7 ngày (Khuyên dùng)</option>
-                    <option value={14}>Trước 14 ngày</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* SECTION 4: BẢO MẬT & PHÂN QUYỀN */}
-      {/* ========================================================================= */}
-      {mainTab === "security" && (
-        <div className="max-w-3xl space-y-6 animate-fade-in">
-          <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-6 shadow-md space-y-5">
-            <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              Bảo Mật & Phân Quyền Nhân Sự
-            </h3>
-
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-[#0f172a] border border-zinc-800 rounded-xl">
-                <div>
-                  <h4 className="text-xs font-bold text-white">Yêu cầu xác thực 2 bước (2FA) cho Quản Lý & Admin</h4>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">Bảo vệ quyền truy cập dữ liệu tài chính và hội viên</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={securitySettings.require2FAForStaff}
-                  onChange={e => setSecuritySettings({ ...securitySettings, require2FAForStaff: e.target.checked })}
-                  className="rounded border-zinc-700 text-emerald-500 focus:ring-0 cursor-pointer"
-                />
-              </div>
-
-              <div className="flex items-center justify-between p-4 bg-[#0f172a] border border-zinc-800 rounded-xl">
-                <div>
-                  <h4 className="text-xs font-bold text-white">Ghi log nhật ký hoạt động (System Audit Log)</h4>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">Lưu lại mọi thao tác duyệt PT, xóa hội viên, sửa số tiền giao dịch</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={securitySettings.auditLogging}
-                  onChange={e => setSecuritySettings({ ...securitySettings, auditLogging: e.target.checked })}
-                  className="rounded border-zinc-700 text-emerald-500 focus:ring-0 cursor-pointer"
-                />
-              </div>
-
-              <div className="flex items-center justify-between p-4 bg-[#0f172a] border border-zinc-800 rounded-xl">
-                <div>
-                  <h4 className="text-xs font-bold text-white">Cho phép HLV (PT) xem tổng doanh thu cá nhân</h4>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">PT có thể xem hoa hồng và doanh thu các gói tập mình đã bán</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={securitySettings.allowPtViewRevenue}
-                  onChange={e => setSecuritySettings({ ...securitySettings, allowPtViewRevenue: e.target.checked })}
-                  className="rounded border-zinc-700 text-emerald-500 focus:ring-0 cursor-pointer"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Modal 2: Workout Zone */}
+      <WorkoutZoneModal
+        isOpen={isZoneModalOpen}
+        onClose={() => setIsZoneModalOpen(false)}
+        editingZoneId={editingZoneId}
+        zoneForm={zoneForm}
+        setZoneForm={setZoneForm}
+        zoneImagePreview={zoneImagePreview}
+        setZoneImagePreview={setZoneImagePreview}
+        onFileSelect={handleZoneFileSelect}
+        onSubmit={handleSaveZone}
+      />
     </div>
   );
 }
