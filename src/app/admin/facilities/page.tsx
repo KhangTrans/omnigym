@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   Dumbbell,
   Plus,
@@ -80,12 +80,21 @@ export default function AdminFacilitiesPage() {
     null
   );
 
-  // Debounce search
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  // Debounce search - only trigger when user actually changes search text
   useEffect(() => {
     const handler = setTimeout(() => {
-      setDebouncedSearch(search);
-      setCurrentPage(1);
-    }, 400);
+      setDebouncedSearch((prev) => {
+        if (prev !== search) {
+          setCurrentPage(1);
+          return search;
+        }
+        return prev;
+      });
+    }, 350);
     return () => clearTimeout(handler);
   }, [search]);
 
@@ -93,6 +102,13 @@ export default function AdminFacilitiesPage() {
 
   // Fetch facilities list (silent = true prevents full page loading flash)
   const fetchFacilities = useCallback(async (silent = false) => {
+    // Abort previous in-flight request if user rapidly changed filters or on React StrictMode remount
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     try {
       if (!silent) setIsLoading(true);
       const params = new URLSearchParams();
@@ -102,7 +118,9 @@ export default function AdminFacilitiesPage() {
       params.append("page", currentPage.toString());
       params.append("limit", limit.toString());
 
-      const res = await fetch(`/api/facilities?${params.toString()}`);
+      const res = await fetch(`/api/facilities?${params.toString()}`, {
+        signal: controller.signal,
+      });
       const result = await res.json();
 
       if (!res.ok) {
@@ -118,14 +136,22 @@ export default function AdminFacilitiesPage() {
         }
       }
     } catch (err: any) {
-      toast.error("Lỗi kết nối", err.message);
+      if (err.name === "AbortError") return; // Handled cancellation gracefully
+      toastRef.current.error("Lỗi kết nối", err.message);
     } finally {
-      if (!silent) setIsLoading(false);
+      if (!silent && !controller.signal.aborted) {
+        setIsLoading(false);
+      }
     }
-  }, [debouncedSearch, categoryFilter, statusFilter, currentPage, limit, toast]);
+  }, [debouncedSearch, categoryFilter, statusFilter, currentPage, limit]);
 
   useEffect(() => {
     fetchFacilities();
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+    };
   }, [fetchFacilities]);
 
   // UC-56.4: Update Gym Facility (Manager) - Instant in-place optimistic status toggle without page reload

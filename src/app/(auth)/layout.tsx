@@ -23,8 +23,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
         {/* Brand Header */}
         <div className="relative z-10 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
-            <Dumbbell className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center shadow-md shadow-emerald-500/25 bg-black shrink-0">
+            <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -132,6 +132,13 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       {/* Right Panel - Form children */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 md:p-20 z-10 bg-[#080c14]">
         <div className="w-full max-w-md space-y-6">
+          {/* Mobile Branded Logo Header */}
+          <div className="lg:hidden flex items-center justify-center gap-3 mb-6">
+            <div className="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center shadow-lg shadow-emerald-500/20 bg-black shrink-0">
+              <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
+            </div>
+            <span className="font-extrabold text-2xl text-white tracking-wider">OMNIGYM</span>
+          </div>
           {children}
         </div>
       </div>

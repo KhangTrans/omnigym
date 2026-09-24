@@ -59,9 +59,14 @@ export default function GymHeroBanner({
 
           {/* Title & Slogan */}
           <div>
-            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
-              {gymInfo.name}
-            </h1>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl overflow-hidden bg-black shadow-lg shadow-emerald-500/20 border border-emerald-500/30 shrink-0">
+                <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
+              </div>
+              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight">
+                {gymInfo.name}
+              </h1>
+            </div>
             <p className="text-emerald-400 text-xs sm:text-base font-bold mt-1 tracking-wide">
               ✦ {gymInfo.slogan}
             </p>

@@ -16,6 +16,10 @@ import {
   Shield,
   FileText,
   Sparkles,
+  Upload,
+  CloudUpload,
+  CheckCircle2,
+  Trash2,
 } from "lucide-react";
 import { Facility, FacilityCategory, FacilityStatus } from "../types";
 
@@ -99,6 +103,105 @@ export default function FacilityFormModal({
     "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600"
   );
   const [description, setDescription] = useState("");
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [uploadProgressText, setUploadProgressText] = useState("");
+
+  const handleFileUpload = async (file: File) => {
+    if (!file) return;
+
+    // Validate size <= 5MB (BR-016 standard)
+    if (file.size > 5 * 1024 * 1024) {
+      showToast.error("Ảnh quá lớn", "Dung lượng hình ảnh không được vượt quá 5MB.");
+      return;
+    }
+
+    // Validate mime type
+    if (!["image/jpeg", "image/png", "image/webp", "image/jpg"].includes(file.type)) {
+      showToast.error("Định dạng không hợp lệ", "Chỉ chấp nhận tệp ảnh JPG, PNG hoặc WEBP.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const base64Data = e.target?.result as string;
+      setImageUrl(base64Data);
+
+      setIsUploadingImage(true);
+      setUploadProgressText("Đang tải ảnh thiết bị lên Cloudinary...");
+      try {
+        const token = await getAccessToken();
+        const res = await fetch("/api/facilities/upload", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ image: base64Data }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.message || "Tải ảnh lên Cloudinary thất bại.");
+        }
+
+        const cloudUrl = data.data?.url || data.url;
+        if (cloudUrl) {
+          setImageUrl(cloudUrl);
+          showToast.success(
+            "Tải ảnh thành công",
+            "Hình ảnh thiết bị đã được tải lên Cloudinary an toàn."
+          );
+        }
+      } catch (err: any) {
+        showToast.error("Lỗi tải ảnh lên Cloudinary", err.message);
+      } finally {
+        setIsUploadingImage(false);
+        setUploadProgressText("");
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleUploadUrlToCloudinary = async () => {
+    if (!imageUrl || imageUrl.startsWith("data:image/")) return;
+    if (imageUrl.includes("cloudinary.com")) {
+      showToast.success("Thông báo", "Hình ảnh này đã được lưu trữ trên Cloudinary.");
+      return;
+    }
+
+    setIsUploadingImage(true);
+    setUploadProgressText("Đang đồng bộ ảnh từ URL lên Cloudinary...");
+    try {
+      const token = await getAccessToken();
+      const res = await fetch("/api/facilities/upload", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ image: imageUrl }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Đồng bộ ảnh lên Cloudinary thất bại.");
+      }
+
+      const cloudUrl = data.data?.url || data.url;
+      if (cloudUrl) {
+        setImageUrl(cloudUrl);
+        showToast.success(
+          "Đồng bộ thành công",
+          "Ảnh từ liên kết ngoài đã được lưu trữ trên Cloudinary."
+        );
+      }
+    } catch (err: any) {
+      showToast.error("Lỗi đồng bộ Cloudinary", err.message);
+    } finally {
+      setIsUploadingImage(false);
+      setUploadProgressText("");
+    }
+  };
 
   const toInputDate = (dateStr?: string | null) => {
     if (!dateStr) return "";
@@ -573,21 +676,74 @@ export default function FacilityFormModal({
             {activeTab === "media" && (
               <div className="space-y-4 animate-fade-in">
                 
-                {/* Image URL & Preview */}
+                {/* 1. Upload from Device (Tải ảnh từ máy tính / thiết bị) */}
                 <div>
                   <label className="text-xs font-bold text-zinc-300 block mb-1.5">
-                    Đường dẫn ảnh thiết bị (Image URL)
+                    Tải ảnh từ thiết bị (Tự động tải lên Cloudinary)
                   </label>
-                  <input
-                    type="url"
-                    value={imageUrl}
-                    onChange={(e) => setImageUrl(e.target.value)}
-                    placeholder="https://..."
-                    className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
-                  />
+                  <label className="relative flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-[#1a2b4b] hover:border-emerald-500/60 rounded-2xl cursor-pointer bg-[#0b1322] hover:bg-[#121c32] transition-all group overflow-hidden">
+                    {isUploadingImage ? (
+                      <div className="flex flex-col items-center justify-center gap-2">
+                        <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
+                        <span className="text-xs font-semibold text-emerald-300">
+                          {uploadProgressText || "Đang tải ảnh lên Cloudinary..."}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center p-3 text-center">
+                        <Upload className="w-6 h-6 text-zinc-400 group-hover:text-emerald-400 mb-1.5 transition-colors" />
+                        <p className="text-xs text-zinc-300 font-bold group-hover:text-white">
+                          Bấm để chọn file ảnh hoặc kéo thả vào đây
+                        </p>
+                        <p className="text-[10px] text-zinc-500 mt-0.5">
+                          Hỗ trợ định dạng PNG, JPG, JPEG, WEBP (Tối đa 5MB)
+                        </p>
+                      </div>
+                    )}
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/jpg"
+                      disabled={isUploadingImage}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleFileUpload(file);
+                        e.target.value = ""; // Reset input so same file can be reselected
+                      }}
+                      className="hidden"
+                    />
+                  </label>
                 </div>
 
-                {/* Preset image suggestions */}
+                {/* 2. Image URL & Cloudinary Sync */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-bold text-zinc-300">
+                      Hoặc đường dẫn ảnh thiết bị (Image URL)
+                    </label>
+                    {imageUrl && !imageUrl.startsWith("data:image/") && !imageUrl.includes("cloudinary.com") && (
+                      <button
+                        type="button"
+                        onClick={handleUploadUrlToCloudinary}
+                        disabled={isUploadingImage}
+                        className="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition-colors disabled:opacity-50"
+                      >
+                        <CloudUpload className="w-3.5 h-3.5" />
+                        <span>Đồng bộ link này lên Cloudinary</span>
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="url"
+                      value={imageUrl.startsWith("data:image/") ? "" : imageUrl}
+                      onChange={(e) => setImageUrl(e.target.value)}
+                      placeholder="https://..."
+                      className="flex-1 bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors font-mono"
+                    />
+                  </div>
+                </div>
+
+                {/* 3. Preset image suggestions */}
                 <div>
                   <span className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block mb-2">
                     Chọn nhanh ảnh mẫu chuẩn:
@@ -610,22 +766,56 @@ export default function FacilityFormModal({
                   </div>
                 </div>
 
-                {/* Live Preview */}
+                {/* 4. Live Preview with Cloudinary status */}
                 {imageUrl && (
-                  <div className="relative rounded-xl overflow-hidden bg-black/40 border border-[#1e293b] aspect-video max-w-sm flex items-center justify-center">
-                    <img
-                      src={imageUrl}
-                      alt="Xem trước ảnh thiết bị"
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600";
-                      }}
-                    />
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <span className="text-xs font-bold text-zinc-400">Xem trước hình ảnh thiết bị:</span>
+                      {imageUrl.includes("cloudinary.com") ? (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                          <CheckCircle2 className="w-3 h-3" />
+                          <span>Lưu trữ Cloudinary CDN</span>
+                        </span>
+                      ) : imageUrl.startsWith("data:image/") ? (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full">
+                          <span>Ảnh từ thiết bị (Sẵn sàng lưu)</span>
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <div className="relative rounded-xl overflow-hidden bg-black/40 border border-[#1e293b] aspect-video max-w-sm flex items-center justify-center group">
+                      <img
+                        src={imageUrl}
+                        alt="Xem trước ảnh thiết bị"
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          (e.target as HTMLImageElement).src =
+                            "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600";
+                        }}
+                      />
+                      {isUploadingImage && (
+                        <div className="absolute inset-0 bg-black/70 backdrop-blur-sm flex flex-col items-center justify-center gap-2">
+                          <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
+                          <p className="text-xs text-white font-medium">{uploadProgressText}</p>
+                        </div>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setImageUrl(
+                            "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600"
+                          )
+                        }
+                        title="Đặt lại ảnh mặc định"
+                        className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 text-zinc-400 hover:text-rose-400 hover:bg-black/90 transition-all opacity-0 group-hover:opacity-100"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 )}
 
-                {/* Thông số kỹ thuật / Mô tả */}
+                {/* 5. Thông số kỹ thuật / Mô tả */}
                 <div>
                   <label className="text-xs font-bold text-zinc-300 block mb-1.5">
                     Mô tả thông số kỹ thuật & Hướng dẫn sử dụng
