@@ -179,8 +179,8 @@ export default function AdminLayout({
       <aside className="w-64 border-r border-zinc-800/40 bg-[#0b1120] hidden lg:flex flex-col z-20 sticky top-0 h-screen">
         {/* Brand Header */}
         <div className="h-[72px] flex items-center px-6 border-b border-zinc-800/40 gap-3">
-          <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center text-emerald-400 bg-emerald-950/30 border border-emerald-500/20 shadow-md shadow-emerald-500/5">
-            <span className="font-black text-xl italic tracking-tighter">OG</span>
+          <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center text-zinc-950 shadow-md shadow-emerald-500/25 bg-black shrink-0">
+            <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
           </div>
           <div>
             <h1 className="font-black text-base text-white tracking-widest flex items-center gap-1">
@@ -250,8 +250,8 @@ export default function AdminLayout({
       >
         <div className="h-[72px] flex items-center px-6 justify-between border-b border-zinc-850">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center text-emerald-400 bg-emerald-950/30 border border-emerald-500/20 font-black">
-              OG
+            <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center text-zinc-950 shadow-md shadow-emerald-500/25 bg-black shrink-0">
+              <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
             </div>
             <span className="font-extrabold text-sm text-white tracking-widest">OMNIGYM</span>
           </div>
