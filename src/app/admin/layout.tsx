@@ -22,6 +22,8 @@ import {
   AlertTriangle,
   QrCode,
   LogOut,
+  Loader2,
+  Dumbbell,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -103,6 +105,11 @@ export default function AdminLayout({
       name: "Kiểm Duyệt Blog & Đánh Giá",
       href: "/admin/blog-reviews",
       icon: <BookOpen className="w-4 h-4" />,
+    },
+    {
+      name: "Cơ Sở Vật Chất & Thiết Bị",
+      href: "/admin/facilities",
+      icon: <Dumbbell className="w-4 h-4" />,
     },
     {
       name: "Cài Đặt Hệ Thống",
