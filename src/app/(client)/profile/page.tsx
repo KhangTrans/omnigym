@@ -8,7 +8,6 @@ import {
   CreditCard,
   Camera,
   MapPin,
-  Lock,
   Smartphone,
   Laptop,
   CheckCircle2,
@@ -22,13 +21,20 @@ import {
   Menu,
   Eye,
   EyeOff,
+  Loader2,
 } from "lucide-react";
 import { useAuth } from "../../AuthProvider";
 
 export default function ProfilePage() {
-  const { logout, getAccessToken, user } = useAuth();
+  const { logout, getAccessToken, updateUser } = useAuth();
   // Role switcher for demonstration and dynamic data loading: 'member' | 'pt' | 'admin'
-  const [userRole, setUserRole] = useState<"member" | "pt" | "admin">("member");
+  const [userRole, setUserRole] = useState<"member" | "pt" | "admin" | "staff">("member");
+
+  // Profile loading & saving state
+  const [isLoadingProfile, setIsLoadingProfile] = useState(false);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [profileError, setProfileError] = useState("");
 
   // Navigation tabs: 'personal' | 'security' | 'notifications' | 'membership'
   const [activeTab, setActiveTab] = useState<
@@ -49,19 +55,20 @@ export default function ProfilePage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   // Personal Info Form State
+  const [savedProfile, setSavedProfile] = useState<{ fullName: string; phone: string; address: string }>({ fullName: "", phone: "", address: "" });
   const [personalInfo, setPersonalInfo] = useState({
-    fullName: "Trần Duy Khang",
-    displayName: "Khang Trần",
-    phone: "0344 539 514",
-    email: "khang113@gmail.com",
-    dob: "2002-10-12",
+    fullName: "",
+    phone: "",
+    email: "",
+    dob: "",
     gender: "Nam",
-    address: "3/2 Ninh Kiều, Cần Thơ",
+    address: "",
 
     // Member specific fields
     height: "175",
     weight: "72",
     fitnessGoal: "Tăng cơ giảm mỡ",
+    staffCode: "",
 
     // PT specific fields
     specialization: "Tăng cơ cơ bản, Giảm mỡ chuyên sâu, Siết cơ chuẩn thi đấu",
@@ -129,21 +136,117 @@ export default function ProfilePage() {
     }
   }, [successToast]);
 
-  // Sync activeTab when changing roles (if activeTab is member-only)
+  // Tải dữ liệu hồ sơ cá nhân khi trang được tải
   useEffect(() => {
-    if (userRole !== "member" && activeTab === "membership") {
-      setActiveTab("personal");
+    async function fetchProfile() {
+      const token = getAccessToken();
+      if (!token) return;
+
+      setIsLoadingProfile(true);
+      try {
+        const res = await fetch("/api/auth/profile", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const p = data.profile;
+          if (p) {
+            const fetchedFullName = p.fullName || "";
+            const fetchedPhone = p.phone || "";
+            const fetchedAddress = p.address || "";
+            setSavedProfile({
+              fullName: fetchedFullName,
+              phone: fetchedPhone,
+              address: fetchedAddress,
+            });
+            setPersonalInfo((prev) => ({
+              ...prev,
+              fullName: fetchedFullName || prev.fullName,
+              phone: fetchedPhone || prev.phone,
+              email: p.email || prev.email,
+              dob: p.dob || prev.dob,
+              gender: p.gender === "FEMALE" ? "Nữ" : "Nam",
+              address: fetchedAddress || prev.address,
+              specialization: p.specialization || prev.specialization,
+              bio: p.bio || prev.bio,
+            }));
+            if (p.avatarUrl) {
+              setActiveAvatar(p.avatarUrl);
+            }
+            if (p.role === "CUSTOMER") setUserRole("member");
+            else if (p.role === "TRAINER") setUserRole("pt");
+            else if (p.role === "STAFF") setUserRole("staff");
+            else setUserRole("admin");
+            if (p.staffCode) {
+              setPersonalInfo((prev) => ({ ...prev, staffCode: p.staffCode }));
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Lỗi khi tải thông tin hồ sơ cá nhân:", err);
+      } finally {
+        setIsLoadingProfile(false);
+      }
     }
-  }, [userRole]);
+
+    fetchProfile();
+  }, [getAccessToken]);
+
+
 
   const triggerToast = (msg: string) => {
     setSuccessToast(msg);
   };
 
   // Form saving actions
-  const handleSavePersonalInfo = (e: React.FormEvent) => {
+  const handleSavePersonalInfo = async (e: React.FormEvent) => {
     e.preventDefault();
-    triggerToast("Đã lưu thông tin cá nhân thành công!");
+    setProfileError("");
+    setIsSavingProfile(true);
+
+    try {
+      const token = getAccessToken();
+      const res = await fetch("/api/auth/profile", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          fullName: personalInfo.fullName,
+          phone: personalInfo.phone,
+          dob: personalInfo.dob || undefined,
+          gender: personalInfo.gender === "Nữ" ? "FEMALE" : "MALE",
+          address: personalInfo.address || undefined,
+          specialization: userRole === "pt" ? personalInfo.specialization : undefined,
+          bio: userRole === "pt" ? personalInfo.bio : undefined,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        const errorMsg = Array.isArray(data.message)
+          ? data.message.join(", ")
+          : data.message ||
+            data.error ||
+            "Cập nhật thông tin cá nhân thất bại. Vui lòng kiểm tra lại.";
+        setProfileError(errorMsg);
+        return;
+      }
+
+      setSavedProfile({ fullName: personalInfo.fullName.trim(), phone: personalInfo.phone.trim(), address: personalInfo.address.trim() });
+      updateUser({ fullName: personalInfo.fullName.trim(), phone: personalInfo.phone.trim() });
+      triggerToast("Đã lưu thông tin cá nhân thành công!");
+    } catch (error: unknown) {
+      setProfileError(
+        error instanceof Error ? error.message : "Lỗi kết nối tới máy chủ khi cập nhật thông tin cá nhân."
+      );
+    } finally {
+      setIsSavingProfile(false);
+    }
   };
 
   const handleSavePassword = async (e: React.FormEvent) => {
@@ -194,9 +297,9 @@ export default function ProfilePage() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-    } catch (error: any) {
+    } catch (error: unknown) {
       setPasswordError(
-        error?.message || "Lỗi kết nối tới máy chủ khi đổi mật khẩu."
+        error instanceof Error ? error.message : "Lỗi kết nối tới máy chủ khi đổi mật khẩu."
       );
     } finally {
       setIsChangingPassword(false);
@@ -236,14 +339,48 @@ export default function ProfilePage() {
     setShowAvatarModal(true);
   };
 
-  const handleSaveAvatar = () => {
-    setActiveAvatar(
-      selectedAvatarFile === "/avatar-placeholder.png"
-        ? activeAvatar
-        : selectedAvatarFile,
-    );
-    setShowAvatarModal(false);
-    triggerToast("Cập nhật ảnh đại diện thành công!");
+  const handleSaveAvatar = async () => {
+    if (selectedAvatarFile === "/avatar-placeholder.png") {
+      setShowAvatarModal(false);
+      return;
+    }
+
+    setIsUploadingAvatar(true);
+    try {
+      const token = getAccessToken();
+      const res = await fetch("/api/auth/profile/avatar", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          avatar: selectedAvatarFile,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        const errorMsg = Array.isArray(data.message)
+          ? data.message.join(", ")
+          : data.message ||
+            data.error ||
+            "Tải ảnh đại diện lên thất bại. Vui lòng thử lại.";
+        alert(errorMsg);
+        return;
+      }
+
+      const newAvatar = data.avatarUrl || selectedAvatarFile;
+      setActiveAvatar(newAvatar);
+      updateUser({ avatarUrl: newAvatar });
+      setShowAvatarModal(false);
+      triggerToast("Cập nhật ảnh đại diện thành công!");
+    } catch (error: unknown) {
+      alert(error instanceof Error ? error.message : "Lỗi kết nối khi tải ảnh đại diện lên máy chủ.");
+    } finally {
+      setIsUploadingAvatar(false);
+    }
   };
 
   const handleRemoteLogout = (id: string) => {
@@ -262,6 +399,17 @@ export default function ProfilePage() {
   };
 
   const passwordStrength = getPasswordStrength();
+
+  if (isLoadingProfile) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[500px] text-zinc-400">
+        <Loader2 className="w-8 h-8 text-emerald-500 animate-spin mb-3" />
+        <p className="text-xs font-semibold uppercase tracking-wider">
+          Đang tải thông tin hồ sơ...
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-12 animate-fade-in text-zinc-100">
@@ -283,6 +431,7 @@ export default function ProfilePage() {
             {userRole === "member" && "Hội viên VIP"}
             {userRole === "pt" && "Senior PT"}
             {userRole === "admin" && "Super Admin"}
+            {userRole === "staff" && "Nhân Viên Lễ Tân"}
           </div>
         </div>
 
@@ -311,18 +460,19 @@ export default function ProfilePage() {
             <div className="space-y-1.5 md:mb-2">
               <div className="flex flex-col md:flex-row items-center gap-2.5">
                 <h1 className="text-2xl font-black tracking-tight text-white">
-                  {personalInfo.fullName}
+                  {savedProfile.fullName || personalInfo.fullName || "Hội viên"}
                 </h1>
                 <span className="px-2.5 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-extrabold tracking-widest uppercase rounded-full">
                   {userRole === "member" && "Hội Viên VIP"}
                   {userRole === "pt" && "Huấn Luyện Viên"}
                   {userRole === "admin" && "Quản Trị Viên"}
+                  {userRole === "staff" && "Nhân Viên Lễ Tân"}
                 </span>
               </div>
               <p className="text-sm text-zinc-400">{personalInfo.email}</p>
               <p className="text-xs text-zinc-500 flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-zinc-450" />
-                📍 {personalInfo.address}
+                📍 {savedProfile.address || personalInfo.address || "Chưa cập nhật địa chỉ"}
               </p>
             </div>
           </div>
@@ -378,6 +528,34 @@ export default function ProfilePage() {
                     Ca dạy xong
                   </p>
                   <p className="text-xs font-black text-white mt-1">128 ca</p>
+                </div>
+              </>
+            )}
+            {userRole === "staff" && (
+              <>
+                <div className="px-4 py-2.5 text-center shrink-0">
+                  <p className="text-[10px] text-zinc-500 font-extrabold uppercase tracking-widest">
+                    Mã nhân viên
+                  </p>
+                  <p className="text-xs font-black text-emerald-400 mt-1 font-mono">
+                    {personalInfo.staffCode || "NV-2026-CHINH"}
+                  </p>
+                </div>
+                <div className="px-4 py-2.5 text-center border-l border-zinc-800/60 shrink-0">
+                  <p className="text-[10px] text-zinc-500 font-extrabold uppercase tracking-widest">
+                    Cơ sở trực
+                  </p>
+                  <p className="text-xs font-black text-white mt-1">
+                    OmniGym Center
+                  </p>
+                </div>
+                <div className="px-4 py-2.5 text-center border-l border-zinc-800/60 shrink-0">
+                  <p className="text-[10px] text-zinc-500 font-extrabold uppercase tracking-widest">
+                    Trạng thái ca
+                  </p>
+                  <p className="text-xs font-black text-white mt-1">
+                    Sẵn sàng trực
+                  </p>
                 </div>
               </>
             )}
@@ -634,6 +812,18 @@ export default function ProfilePage() {
                 </p>
               </div>
 
+              {isLoadingProfile && (
+                <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-xs text-amber-400 font-medium">
+                  Đang đồng bộ dữ liệu hồ sơ từ máy chủ...
+                </div>
+              )}
+
+              {profileError && (
+                <div className="p-3.5 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-red-400 font-semibold animate-fade-in">
+                  {profileError}
+                </div>
+              )}
+
               <form onSubmit={handleSavePersonalInfo} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Full Name */}
@@ -645,61 +835,40 @@ export default function ProfilePage() {
                       type="text"
                       required
                       value={personalInfo.fullName}
-                      onChange={(e) =>
-                        setPersonalInfo({
-                          ...personalInfo,
-                          fullName: e.target.value,
-                        })
-                      }
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setPersonalInfo((prev) => ({ ...prev, fullName: val }));
+                      }}
                       className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
                     />
                   </div>
 
-                  {/* Display Name */}
-                  <div className="space-y-1.5">
-                    <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
-                      Tên hiển thị
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={personalInfo.displayName}
-                      onChange={(e) =>
-                        setPersonalInfo({
-                          ...personalInfo,
-                          displayName: e.target.value,
-                        })
-                      }
-                      className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
-                    />
-                  </div>
+
 
                   {/* Phone */}
                   <div className="space-y-1.5">
-                    <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest flex items-center justify-between">
-                      <span>Số điện thoại</span>
-                      <span className="px-1.5 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[8px] font-bold tracking-wider rounded-md uppercase">
-                        Đã xác thực OTP
-                      </span>
+                    <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+                      Số điện thoại
                     </label>
                     <input
                       type="text"
                       required
                       value={personalInfo.phone}
-                      onChange={(e) =>
-                        setPersonalInfo({
-                          ...personalInfo,
-                          phone: e.target.value,
-                        })
-                      }
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setPersonalInfo((prev) => ({ ...prev, phone: val }));
+                      }}
                       className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
                     />
                   </div>
 
                   {/* Email */}
                   <div className="space-y-1.5">
-                    <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
-                      Email
+                    <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest flex items-center justify-between">
+                      <span>Email</span>
+                      <span className="px-1.5 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[8px] font-bold tracking-wider rounded-md uppercase">
+                        Đã xác thực
+                      </span>
                     </label>
                     <input
                       type="email"
@@ -928,9 +1097,10 @@ export default function ProfilePage() {
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 transition-all"
+                    disabled={isSavingProfile}
+                    className="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 transition-all"
                   >
-                    Lưu Thay Đổi
+                    {isSavingProfile ? "Đang lưu..." : "Lưu Thay Đổi"}
                   </button>
                 </div>
               </form>
@@ -1728,10 +1898,11 @@ export default function ProfilePage() {
               </button>
               <button
                 type="button"
+                disabled={isUploadingAvatar}
                 onClick={handleSaveAvatar}
-                className="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl transition-all"
+                className="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl transition-all"
               >
-                Lưu Ảnh
+                {isUploadingAvatar ? "Đang lưu ảnh..." : "Lưu Ảnh"}
               </button>
             </div>
           </div>

@@ -49,6 +49,7 @@ interface AuthContextType {
   login: (userData: User, accessToken: string, refreshToken: string) => void;
   logout: () => void;
   getAccessToken: () => string | null;
+  updateUser: (partialUser: Partial<User>) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -95,6 +96,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     router.push("/login");
   }, [router]);
 
+  const updateUser = useCallback((partialUser: Partial<User>) => {
+    setUser((prev) => {
+      if (!prev) return null;
+      const updated = { ...prev, ...partialUser };
+      localStorage.setItem("omnigym_user", JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
   // Lay access token hien tai
   const getAccessToken = () => localStorage.getItem("omnigym_token");
 
@@ -134,7 +144,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [isSignedIn, logout]);
 
   return (
-    <AuthContext.Provider value={{ user, isSignedIn, loading, login, logout, getAccessToken }}>
+    <AuthContext.Provider value={{ user, isSignedIn, loading, login, logout, getAccessToken, updateUser }}>
       {children}
     </AuthContext.Provider>
   );

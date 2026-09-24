@@ -7,7 +7,7 @@ import { useAuth } from "../AuthProvider";
 import {
   LayoutDashboard,
   Users2,
-  Building2,
+  User,
   CreditCard,
   CalendarRange,
   CircleDollarSign,
@@ -18,12 +18,10 @@ import {
   Bell,
   Plus,
   X,
-  ChevronDown,
   CheckCircle2,
   AlertTriangle,
   QrCode,
   LogOut,
-  Loader2,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -110,6 +108,11 @@ export default function AdminLayout({
       name: "Cài Đặt Hệ Thống",
       href: "/admin/settings",
       icon: <Settings className="w-4 h-4" />,
+    },
+    {
+      name: "Hồ Sơ Cá Nhân",
+      href: "/admin/profile",
+      icon: <User className="w-4 h-4" />,
     },
   ];
 
@@ -206,15 +209,15 @@ export default function AdminLayout({
 
         {/* Sidebar Footer Account Details */}
         <div className="p-4 border-t border-zinc-850 bg-[#070b14]/50 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-xs font-extrabold text-emerald-400 shrink-0">
+          <Link href="/admin/profile" className="flex items-center gap-2.5 overflow-hidden group hover:opacity-90 transition-opacity">
+            <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-xs font-extrabold text-emerald-400 shrink-0 group-hover:border-emerald-500/50">
               {initials}
             </div>
             <div className="text-left overflow-hidden">
-              <p className="text-xs font-black text-white truncate">{displayName}</p>
+              <p className="text-xs font-black text-white truncate group-hover:text-emerald-400 transition-colors">{displayName}</p>
               <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider">{displayRole}</p>
             </div>
-          </div>
+          </Link>
           <button
             onClick={logout}
             title="Đăng xuất"
@@ -328,15 +331,15 @@ export default function AdminLayout({
             </button>
 
             {/* User Profile Avatar Details */}
-            <div className="flex items-center gap-2.5 pl-3 border-l border-zinc-800/40">
-              <div className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center font-extrabold text-[10px] text-emerald-400 shadow-sm">
+            <Link href="/admin/profile" className="flex items-center gap-2.5 pl-3 border-l border-zinc-800/40 group hover:opacity-90 transition-opacity">
+              <div className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center font-extrabold text-[10px] text-emerald-400 shadow-sm group-hover:border-emerald-500">
                 {initials}
               </div>
               <div className="hidden lg:block text-left leading-none">
-                <p className="text-[10px] font-black text-white">{displayName}</p>
+                <p className="text-[10px] font-black text-white group-hover:text-emerald-400 transition-colors">{displayName}</p>
                 <p className="text-[8px] text-emerald-400 font-bold uppercase tracking-wider mt-0.5">{displayRole}</p>
               </div>
-            </div>
+            </Link>
           </div>
         </header>
 
