@@ -19,8 +19,10 @@ export async function proxyToBackend(
     const body = isBodyAllowed ? await request.json().catch(() => ({})) : undefined;
 
     const authHeader = request.headers.get("authorization");
+    const { search } = new URL(request.url);
+    const targetUrl = search ? `${endpoint}${search}` : endpoint;
 
-    const response = await fetch(`${BACKEND_URL}${endpoint}`, {
+    const response = await fetch(`${BACKEND_URL}${targetUrl}`, {
       method,
       headers: {
         "Content-Type": "application/json",
