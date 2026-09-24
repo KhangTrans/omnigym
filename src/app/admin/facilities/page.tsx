@@ -128,7 +128,7 @@ export default function AdminFacilitiesPage() {
     fetchFacilities();
   }, [fetchFacilities]);
 
-  // Handle Quick Status Change with instant optimistic update
+  // UC-56.4: Update Gym Facility (Manager) - Instant in-place optimistic status toggle without page reload
   const handleQuickToggleStatus = async (item: Facility) => {
     const nextStatus = item.status === "MAINT" ? "AVAILABLE" : "MAINT";
     const prevStatus = item.status;
