@@ -24,6 +24,7 @@ import {
   LogOut,
   Loader2,
   Dumbbell,
+  UserCheck,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -85,6 +86,11 @@ export default function AdminLayout({
       name: "Quản Lý User & Phê Duyệt PT",
       href: "/admin/users",
       icon: <Users2 className="w-4 h-4" />,
+    },
+    {
+      name: "Quản Lý Nhân Viên",
+      href: "/admin/staff",
+      icon: <UserCheck className="w-4 h-4" />,
     },
     {
       name: "Gói Tập & Dịch Vụ",
