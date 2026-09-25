@@ -116,11 +116,9 @@ export function TrainerCalendar() {
                               <StatusBadge status={s.status} />
                               {s.status === "scheduled" ? (
                                 <ButtonLink
-                                  size="sm"
                                   variant="ghost"
                                   to="/trainer/live-sessions/$id"
                                   params={{ id: s.id }}
-                                  className="h-6 px-1.5 text-[11px]"
                                 >
                                   Bắt đầu
                                 </ButtonLink>

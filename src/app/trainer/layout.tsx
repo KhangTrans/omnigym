@@ -18,8 +18,6 @@ import {
   MessageSquare,
   Search,
   Star,
-  User,
-  UserRound,
   Users,
   X,
 } from "lucide-react";
@@ -41,14 +39,17 @@ const TRAINER_NAV_GROUPS = [
       { label: "Tiến độ học viên", to: "/trainer/progress", icon: Activity },
       { label: "Giáo án", to: "/trainer/lesson-plans", icon: ClipboardList },
       { label: "Bài tập", to: "/trainer/exercises", icon: Dumbbell },
-      { label: "Yêu cầu đổi lịch", to: "/trainer/reschedule/requests", icon: History },
+      {
+        label: "Yêu cầu đổi lịch",
+        to: "/trainer/reschedule/requests",
+        icon: History,
+      },
       { label: "Ngày nghỉ", to: "/trainer/days-off", icon: CalendarDays },
     ],
   },
   {
     title: "Hồ sơ",
     items: [
-      { label: "Hồ sơ của tôi", to: "/trainer/profile", icon: UserRound },
       { label: "Chứng chỉ", to: "/trainer/certificates", icon: BadgeCheck },
       { label: "Đánh giá về tôi", to: "/trainer/reviews", icon: Star },
     ],
@@ -110,8 +111,8 @@ export default function TrainerLayout({
     );
   }
 
-  const displayName = user?.fullName || "Trần Minh Khang";
-  const displayRole = "Huấn luyện viên";
+  const displayName = user?.fullName || "Huấn luyện viên";
+  const displayRole = "Hồ Sơ Của Tôi";
   const initials =
     displayName
       .split(" ")
@@ -136,9 +137,15 @@ export default function TrainerLayout({
         <div className="flex h-16 items-center border-b border-[#17223b]/85 px-6 gap-3">
           <Link href="/trainer/dashboard" className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-black shadow-md shadow-emerald-500/20">
-              <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
+              <img
+                src="/logo.png"
+                alt="OmniGym Logo"
+                className="w-full h-full object-cover"
+              />
             </div>
-            <span className="font-black text-base text-white tracking-wider">OMNIGYM</span>
+            <span className="font-black text-base text-white tracking-wider">
+              OMNIGYM
+            </span>
           </Link>
         </div>
 
@@ -167,7 +174,12 @@ export default function TrainerLayout({
                           {active && (
                             <span className="absolute top-1/2 left-0 h-5 w-1 -translate-y-1/2 rounded-r bg-emerald-500" />
                           )}
-                          <Icon size={16} className={active ? "text-emerald-400" : "text-zinc-500"} />
+                          <Icon
+                            size={16}
+                            className={
+                              active ? "text-emerald-400" : "text-zinc-500"
+                            }
+                          />
                           {item.label}
                         </Link>
                       </li>
@@ -177,26 +189,6 @@ export default function TrainerLayout({
               </div>
             ))}
           </nav>
-        </div>
-
-        {/* Sidebar User Footer */}
-        <div className="border-t border-[#17223b]/85 p-4 bg-[#050811] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 overflow-hidden">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-cyan-500 to-emerald-500 flex items-center justify-center text-xs font-bold text-zinc-950 shrink-0">
-              {initials}
-            </div>
-            <div className="text-left overflow-hidden">
-              <p className="text-xs font-bold text-white truncate">{displayName}</p>
-              <p className="text-[10px] text-emerald-400 font-semibold">{displayRole}</p>
-            </div>
-          </div>
-          <button
-            onClick={logout}
-            title="Đăng xuất"
-            className="p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-all shrink-0 cursor-pointer"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
         </div>
       </aside>
 
@@ -240,7 +232,7 @@ export default function TrainerLayout({
             <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-emerald-500" />
           </Link>
 
-          {/* User profile dropdown info */}
+          {/* User profile dropdown info - Giữ ở góc phải trên */}
           <div className="flex items-center gap-2 pl-2 border-l border-zinc-800">
             <Link
               href="/trainer/profile"
@@ -250,8 +242,12 @@ export default function TrainerLayout({
                 {initials}
               </div>
               <div className="hidden text-left text-xs leading-tight sm:block">
-                <span className="block font-bold text-white">{displayName}</span>
-                <span className="block text-[10px] text-zinc-400">{displayRole}</span>
+                <span className="block font-bold text-white">
+                  {displayName}
+                </span>
+                <span className="block text-[10px] text-zinc-400">
+                  {displayRole}
+                </span>
               </div>
             </Link>
             <button
@@ -265,7 +261,9 @@ export default function TrainerLayout({
         </header>
 
         {/* Content View */}
-        <main className="flex-1 p-4 pb-24 md:p-6 lg:p-8 lg:pb-8 overflow-y-auto">{children}</main>
+        <main className="flex-1 p-4 pb-24 md:p-6 lg:p-8 lg:pb-8 overflow-y-auto">
+          {children}
+        </main>
       </div>
 
       {/* Mobile Drawer */}
@@ -283,9 +281,15 @@ export default function TrainerLayout({
         <div className="flex h-16 items-center justify-between border-b border-[#17223b]/85 px-6">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-black">
-              <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
+              <img
+                src="/logo.png"
+                alt="OmniGym Logo"
+                className="w-full h-full object-cover"
+              />
             </div>
-            <span className="font-black text-base text-white tracking-wider">OMNIGYM</span>
+            <span className="font-black text-base text-white tracking-wider">
+              OMNIGYM
+            </span>
           </div>
           <button
             onClick={() => setMobileOpen(false)}
@@ -315,7 +319,12 @@ export default function TrainerLayout({
                             : "text-zinc-400 hover:bg-zinc-800 hover:text-white"
                         }`}
                       >
-                        <Icon size={16} className={active ? "text-emerald-400" : "text-zinc-500"} />
+                        <Icon
+                          size={16}
+                          className={
+                            active ? "text-emerald-400" : "text-zinc-500"
+                          }
+                        />
                         {item.label}
                       </Link>
                     </li>
@@ -325,27 +334,10 @@ export default function TrainerLayout({
             </div>
           ))}
         </div>
-        <div className="border-t border-[#17223b]/85 p-4 bg-[#050811] flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-cyan-500 to-emerald-500 flex items-center justify-center text-xs font-bold text-zinc-950">
-              {initials}
-            </div>
-            <div className="text-left">
-              <p className="text-xs font-bold text-white">{displayName}</p>
-              <p className="text-[10px] text-emerald-400 font-semibold">{displayRole}</p>
-            </div>
-          </div>
-          <button
-            onClick={logout}
-            className="p-1.5 text-zinc-400 hover:text-rose-400 rounded-lg"
-          >
-            <LogOut size={16} />
-          </button>
-        </div>
       </aside>
 
-      {/* Điều hướng dưới cho thiết bị di động */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-[#17223b]/85 bg-[#060913]/95 backdrop-blur-md lg:hidden">
+      {/* Mobile Sticky Bottom Bar */}
+      <nav className="fixed right-0 bottom-0 left-0 z-30 flex h-14 items-center justify-around border-t border-[#17223b]/85 bg-[#060913]/95 backdrop-blur-md lg:hidden">
         {TRAINER_MOBILE_BOTTOM_NAV.map((item) => {
           const active = isItemActive(item.to);
           const Icon = item.icon;
@@ -353,12 +345,17 @@ export default function TrainerLayout({
             <Link
               key={item.to}
               href={item.to}
-              className={`flex flex-1 flex-col items-center gap-1 py-2 text-[10px] font-semibold transition-colors ${
-                active ? "text-emerald-400 font-bold" : "text-zinc-400 hover:text-white"
+              className={`flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium transition-colors ${
+                active
+                  ? "font-bold text-emerald-400"
+                  : "text-zinc-400 hover:text-white"
               }`}
             >
-              <Icon size={17} className={active ? "text-emerald-400 scale-110" : "text-zinc-500"} />
-              <span className="max-w-full truncate px-1">{item.label}</span>
+              <Icon
+                size={18}
+                className={active ? "text-emerald-400" : "text-zinc-500"}
+              />
+              <span>{item.label}</span>
             </Link>
           );
         })}
