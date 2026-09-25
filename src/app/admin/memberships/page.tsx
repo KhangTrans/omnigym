@@ -9,11 +9,14 @@ import {
   Plus,
   Loader2,
   Inbox,
+  Eye,
+  Edit,
 } from "lucide-react";
 import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
 import { MembershipPackage } from "./types";
 import CreateMembershipPackageModal from "./components/CreateMembershipPackageModal";
+import MembershipPackageDetailModal from "./components/MembershipPackageDetailModal";
 
 export default function AdminMembershipsPage() {
   const { getAccessToken } = useAuth();
@@ -22,6 +25,8 @@ export default function AdminMembershipsPage() {
   const [packages, setPackages] = useState<MembershipPackage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 
   // Filters & Pagination
   const [search, setSearch] = useState("");
@@ -211,6 +216,7 @@ export default function AdminMembershipsPage() {
                   </div>
                 </th>
                 <th className="py-3 px-4">Trạng thái</th>
+                <th className="py-3 px-4 text-center">Thao tác</th>
               </tr>
             </thead>
 
@@ -241,7 +247,14 @@ export default function AdminMembershipsPage() {
                     className="hover:bg-[#101b30]/50 transition-colors group"
                   >
                     {/* Tên gói */}
-                    <td className="py-4 px-4 font-bold text-[#10b981] hover:underline cursor-pointer">
+                    <td
+                      onClick={() => {
+                        setSelectedPackageId(pkg.id);
+                        setIsDetailModalOpen(true);
+                      }}
+                      className="py-4 px-4 font-bold text-[#10b981] hover:underline cursor-pointer"
+                      title="Bấm để xem chi tiết gói"
+                    >
                       {pkg.name}
                     </td>
 
@@ -295,6 +308,37 @@ export default function AdminMembershipsPage() {
                         </div>
                       )}
                     </td>
+
+                    {/* Thao tác */}
+                    <td className="py-4 px-4">
+                      <div className="flex items-center justify-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedPackageId(pkg.id);
+                            setIsDetailModalOpen(true);
+                          }}
+                          className="p-1.5 rounded-lg bg-[#141d2e] hover:bg-[#1a2b4b] border border-zinc-800 text-zinc-400 hover:text-emerald-400 transition-colors cursor-pointer"
+                          title="Xem chi tiết gói"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            toast.info(
+                              "Chỉnh sửa gói",
+                              `Tính năng chỉnh sửa ${pkg.name} sẽ được hỗ trợ ở bước tiếp theo.`
+                            );
+                          }}
+                          className="p-1.5 rounded-lg bg-[#141d2e] hover:bg-[#1a2b4b] border border-zinc-800 text-zinc-400 hover:text-amber-400 transition-colors cursor-pointer"
+                          title="Chỉnh sửa gói"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))
               )}
@@ -339,6 +383,17 @@ export default function AdminMembershipsPage() {
         }}
         getAccessToken={getAccessToken}
         showToast={toast}
+      />
+
+      {/* Modal Xem Chi Tiết Gói Hội Viên (UC-53.2) */}
+      <MembershipPackageDetailModal
+        packageId={selectedPackageId}
+        isOpen={isDetailModalOpen}
+        onClose={() => {
+          setIsDetailModalOpen(false);
+          setSelectedPackageId(null);
+        }}
+        getAccessToken={getAccessToken}
       />
     </div>
   );
