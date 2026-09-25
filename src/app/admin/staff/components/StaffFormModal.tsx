@@ -192,17 +192,52 @@ export default function StaffFormModal({
         onSuccess(newStaffRecord, false);
         onClose();
       } else {
-        // Cập nhật local nếu là Edit
-        const updatedStaff: Staff = {
-          staff_id: staffToEdit.staff_id,
+        // UC-54.2: Gọi API cập nhật nhân viên trên NestJS Backend
+        const payload = {
           fullName: formData.fullName.trim(),
-          staffCode: formData.staffCode.trim(),
           email: formData.email.trim(),
-          phone: formData.phone.trim(),
+          phone: formData.phone.trim() || undefined,
+          staffCode: formData.staffCode.trim() || undefined,
+          ...(formData.password && formData.password.trim().length >= 8
+            ? { password: formData.password.trim() }
+            : {}),
           status: formData.status,
-          createdAt: staffToEdit.createdAt,
-          avatarUrl: staffToEdit.avatarUrl,
         };
+
+        const res = await fetch(`/api/staff/${staffToEdit.staff_id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const result = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          const errMsg =
+            Array.isArray(result.message)
+              ? result.message.join(", ")
+              : result.message || "Không thể cập nhật thông tin nhân viên.";
+          throw new Error(errMsg);
+        }
+
+        const updatedStaff: Staff = {
+          staff_id: result.data.staff_id,
+          fullName: result.data.fullName,
+          staffCode: result.data.staffCode,
+          email: result.data.email,
+          phone: result.data.phone || "",
+          status: result.data.status,
+          createdAt: result.data.createdAt,
+          avatarUrl: result.data.avatarUrl,
+        };
+
+        showToast.success(
+          "Cập nhật thành công",
+          `Hồ sơ của ${updatedStaff.fullName} đã được cập nhật.`
+        );
         onSuccess(updatedStaff, true);
         onClose();
       }
@@ -281,7 +316,7 @@ export default function StaffFormModal({
                 required
                 value={formData.fullName}
                 onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                placeholder="VD: Lâm Quốc Việt"
+                placeholder="VD: Nguyễn Văn An"
                 className="w-full px-3.5 py-2.5 bg-[#0c1424] border border-[#1a2b4b] rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
               />
             </div>
@@ -296,7 +331,7 @@ export default function StaffFormModal({
                 required
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="viet.lam@gymcore.vn"
+                placeholder="VD: an.nguyen@omnigym.vn"
                 className="w-full px-3.5 py-2.5 bg-[#0c1424] border border-[#1a2b4b] rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
               />
             </div>
@@ -315,44 +350,55 @@ export default function StaffFormModal({
               />
             </div>
 
-            {/* Initial Password (Only shown for Create Staff) */}
-            {!isEdit && (
-              <div className="sm:col-span-2">
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
-                    Mật khẩu khởi tạo <span className="text-red-400">*</span>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={generateRandomPassword}
-                    className="text-[10px] text-sky-400 hover:text-sky-300 font-semibold flex items-center gap-1"
-                  >
-                    <Sparkles className="w-3 h-3" /> Mật khẩu ngẫu nhiên
-                  </button>
-                </div>
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    minLength={8}
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    placeholder="Tối thiểu 8 ký tự..."
-                    className="w-full pl-3.5 pr-10 py-2.5 bg-[#0c1424] border border-[#1a2b4b] rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-                <span className="text-[10px] text-zinc-500 mt-1 block">
-                  Mật khẩu được mã hóa an toàn bằng thuật toán bcrypt trước khi lưu trữ.
-                </span>
+            {/* Password Field */}
+            <div className="sm:col-span-2">
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
+                  {isEdit
+                    ? "Mật khẩu mới (Bỏ trống nếu giữ nguyên)"
+                    : "Mật khẩu khởi tạo"}{" "}
+                  {!isEdit && <span className="text-red-400">*</span>}
+                </label>
+                <button
+                  type="button"
+                  onClick={generateRandomPassword}
+                  className="text-[10px] text-sky-400 hover:text-sky-300 font-semibold flex items-center gap-1"
+                >
+                  <Sparkles className="w-3 h-3" /> Mật khẩu ngẫu nhiên
+                </button>
               </div>
-            )}
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required={!isEdit}
+                  minLength={8}
+                  value={formData.password}
+                  onChange={(e) =>
+                    setFormData({ ...formData, password: e.target.value })
+                  }
+                  placeholder={
+                    isEdit
+                      ? "Nhập mật khẩu mới nếu muốn đặt lại..."
+                      : "Tối thiểu 8 ký tự..."
+                  }
+                  className="w-full pl-3.5 pr-10 py-2.5 bg-[#0c1424] border border-[#1a2b4b] rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+              <span className="text-[10px] text-zinc-500 mt-1 block">
+                Mật khẩu được mã hóa an toàn bằng thuật toán bcrypt trước khi lưu trữ.
+              </span>
+            </div>
 
             {/* Account Status */}
             <div className="sm:col-span-2">

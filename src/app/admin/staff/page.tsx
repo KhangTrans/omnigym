@@ -27,7 +27,6 @@ import {
 import { useToast } from "@/components/ToastProvider";
 import { useAuth } from "@/app/AuthProvider";
 import { Staff, AccountStatus, ACCOUNT_STATUS_CONFIG, StaffStats } from "./types";
-import { INITIAL_STAFF_LIST } from "./mockData";
 import StaffFormModal from "./components/StaffFormModal";
 import StaffStatusModal from "./components/StaffStatusModal";
 
@@ -35,9 +34,9 @@ export default function AdminStaffPage() {
   const { toast } = useToast();
   const { getAccessToken } = useAuth();
 
-  // State danh sách nhân viên & loading
-  const [staffList, setStaffList] = useState<Staff[]>(INITIAL_STAFF_LIST);
-  const [isLoading, setIsLoading] = useState(false);
+  // State danh sách nhân viên & loading (Lấy hoàn toàn từ Backend Database)
+  const [staffList, setStaffList] = useState<Staff[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
 
   // Filters & Search & Pagination
@@ -46,7 +45,7 @@ export default function AdminStaffPage() {
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(INITIAL_STAFF_LIST.length);
+  const [totalCount, setTotalCount] = useState(0);
   const limit = 8;
 
   // Server stats state
@@ -104,11 +103,14 @@ export default function AdminStaffPage() {
           }
         }
 
-        // Fallback sang local filtering nếu backend chưa phản hồi hoặc chưa chạy
-        filterLocalData();
+        // Nếu API trả về lỗi hoặc không có dữ liệu
+        setStaffList([]);
+        setTotalCount(0);
+        setTotalPages(1);
       } catch (err) {
-        // Fallback local
-        filterLocalData();
+        setStaffList([]);
+        setTotalCount(0);
+        setTotalPages(1);
       } finally {
         if (!silent) setIsLoading(false);
       }
@@ -116,40 +118,19 @@ export default function AdminStaffPage() {
     [debouncedSearch, statusFilter, currentPage, limit, getAccessToken]
   );
 
-  // Local filter fallback
-  const filterLocalData = () => {
-    let filtered = INITIAL_STAFF_LIST.filter((s) => {
-      const q = debouncedSearch.trim().toLowerCase();
-      const matchSearch =
-        !q ||
-        s.fullName.toLowerCase().includes(q) ||
-        s.staffCode.toLowerCase().includes(q) ||
-        s.email.toLowerCase().includes(q) ||
-        s.phone.toLowerCase().includes(q);
-
-      const matchStatus = statusFilter === "ALL" || s.status === statusFilter;
-      return matchSearch && matchStatus;
-    });
-
-    setTotalCount(filtered.length);
-    setTotalPages(Math.ceil(filtered.length / limit) || 1);
-    const start = (currentPage - 1) * limit;
-    setStaffList(filtered.slice(start, start + limit));
-  };
-
   useEffect(() => {
     fetchStaffList();
   }, [fetchStaffList]);
 
-  // Statistics calculation (Ưu tiên serverStats nếu có, hoặc tính trên local)
+  // Statistics calculation (Ưu tiên serverStats nếu có từ DB, mặc định 0)
   const stats = useMemo(() => {
     if (serverStats) return serverStats;
-    const total = INITIAL_STAFF_LIST.length;
-    const active = INITIAL_STAFF_LIST.filter((s) => s.status === "ACTIVE").length;
-    const locked = INITIAL_STAFF_LIST.filter((s) => s.status === "LOCKED").length;
+    const total = staffList.length;
+    const active = staffList.filter((s) => s.status === "ACTIVE").length;
+    const locked = staffList.filter((s) => s.status === "LOCKED").length;
 
     return { total, active, locked };
-  }, [serverStats]);
+  }, [serverStats, staffList]);
 
   // Helpers
   const formatDate = (dateStr: string) => {
@@ -464,7 +445,7 @@ export default function AdminStaffPage() {
                       {/* Status */}
                       <td className="py-3.5 px-4 text-center">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusMeta.badge}`}
+                          className={`inline-flex items-center justify-center gap-1.5 w-32 py-1 rounded-full text-[11px] font-bold border ${statusMeta.badge}`}
                         >
                           <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dot}`} />
                           {statusMeta.label}
@@ -484,35 +465,35 @@ export default function AdminStaffPage() {
                             <Eye className="w-3.5 h-3.5" />
                           </button>
 
-                          {/* Chỉnh sửa (Chỉ xem giao diện, không bấm được) */}
+                          {/* Chỉnh sửa (UC-54.2 Update Staff) */}
                           <button
                             type="button"
-                            disabled
-                            className="p-1.5 rounded-lg border border-[#1a2b4b] bg-[#121c32] text-zinc-400 cursor-not-allowed opacity-80"
+                            onClick={() => handleOpenEdit(staff)}
+                            className="p-1.5 rounded-lg border border-[#1a2b4b] bg-[#121c32] hover:bg-[#1a2b4b] text-zinc-300 hover:text-white transition-colors"
                             title="Chỉnh sửa thông tin"
                           >
                             <Edit className="w-3.5 h-3.5" />
                           </button>
 
-                          {/* Khóa / Mở khóa (Chỉ xem giao diện, không bấm được) */}
+                          {/* Khóa / Mở khóa (Chỉ xem trạng thái, không bấm được) */}
                           <button
                             type="button"
                             disabled
-                            className={`p-1.5 rounded-lg border cursor-not-allowed opacity-80 ${
+                            className={`p-1.5 rounded-lg border cursor-not-allowed opacity-90 transition-colors ${
                               staff.status === "LOCKED"
-                                ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-                                : "border-red-500/20 bg-red-500/10 text-red-400"
+                                ? "border-rose-500/30 bg-rose-500/10 text-rose-400"
+                                : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
                             }`}
                             title={
                               staff.status === "LOCKED"
-                                ? "Mở khoá tài khoản (ACTIVE)"
-                                : "Khoá tài khoản (LOCKED)"
+                                ? "Tài khoản đã bị khóa"
+                                : "Tài khoản đang hoạt động"
                             }
                           >
                             {staff.status === "LOCKED" ? (
-                              <Unlock className="w-3.5 h-3.5" />
-                            ) : (
                               <Lock className="w-3.5 h-3.5" />
+                            ) : (
+                              <Unlock className="w-3.5 h-3.5" />
                             )}
                           </button>
                         </div>
@@ -549,7 +530,7 @@ export default function AdminStaffPage() {
                       {initials}
                     </div>
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusMeta.badge}`}
+                      className={`inline-flex items-center justify-center gap-1.5 w-28 py-1 rounded-full text-[10px] font-bold border ${statusMeta.badge}`}
                     >
                       <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dot}`} />
                       {statusMeta.label}
@@ -595,8 +576,8 @@ export default function AdminStaffPage() {
                     </button>
                     <button
                       type="button"
-                      disabled
-                      className="p-1.5 rounded-lg border border-[#1a2b4b] bg-[#121c32] text-zinc-400 cursor-not-allowed opacity-80"
+                      onClick={() => handleOpenEdit(staff)}
+                      className="p-1.5 rounded-lg border border-[#1a2b4b] bg-[#121c32] hover:bg-[#1a2b4b] text-zinc-300 hover:text-white transition-colors"
                       title="Chỉnh sửa"
                     >
                       <Edit className="w-3.5 h-3.5" />
@@ -604,17 +585,21 @@ export default function AdminStaffPage() {
                     <button
                       type="button"
                       disabled
-                      className={`p-1.5 rounded-lg border cursor-not-allowed opacity-80 ${
+                      className={`p-1.5 rounded-lg border cursor-not-allowed opacity-90 transition-colors ${
                         staff.status === "LOCKED"
-                          ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-                          : "border-red-500/20 bg-red-500/10 text-red-400"
+                          ? "border-rose-500/30 bg-rose-500/10 text-rose-400"
+                          : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
                       }`}
-                      title={staff.status === "LOCKED" ? "Mở khoá" : "Khoá tài khoản"}
+                      title={
+                        staff.status === "LOCKED"
+                          ? "Tài khoản đã bị khóa"
+                          : "Tài khoản đang hoạt động"
+                      }
                     >
                       {staff.status === "LOCKED" ? (
-                        <Unlock className="w-3.5 h-3.5" />
-                      ) : (
                         <Lock className="w-3.5 h-3.5" />
+                      ) : (
+                        <Unlock className="w-3.5 h-3.5" />
                       )}
                     </button>
                   </div>
@@ -629,12 +614,20 @@ export default function AdminStaffPage() {
       {totalCount > 0 && (
         <div className="p-4 rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
           <div>
-            Hiển thị{" "}
-            <span className="font-bold text-white">
-              {(currentPage - 1) * limit + 1} -{" "}
-              {Math.min(currentPage * limit, totalCount)}
-            </span>{" "}
-            trong số <span className="font-bold text-white">{totalCount}</span> nhân viên
+            {totalCount <= limit ? (
+              <>
+                Hiển thị <span className="font-bold text-white">{totalCount}</span> trong số{" "}
+                <span className="font-bold text-white">{totalCount}</span> nhân viên
+              </>
+            ) : (
+              <>
+                Hiển thị{" "}
+                <span className="font-bold text-white">
+                  {(currentPage - 1) * limit + 1} - {Math.min(currentPage * limit, totalCount)}
+                </span>{" "}
+                trong số <span className="font-bold text-white">{totalCount}</span> nhân viên
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-2">
