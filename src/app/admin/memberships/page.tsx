@@ -10,11 +10,18 @@ import {
   Loader2,
   Inbox,
 } from "lucide-react";
+import { useAuth } from "@/app/AuthProvider";
+import { useToast } from "@/components/ToastProvider";
 import { MembershipPackage } from "./types";
+import CreateMembershipPackageModal from "./components/CreateMembershipPackageModal";
 
 export default function AdminMembershipsPage() {
+  const { getAccessToken } = useAuth();
+  const { toast } = useToast();
+
   const [packages, setPackages] = useState<MembershipPackage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   // Filters & Pagination
   const [search, setSearch] = useState("");
@@ -124,6 +131,7 @@ export default function AdminMembershipsPage() {
 
         <button
           type="button"
+          onClick={() => setIsCreateModalOpen(true)}
           className="flex items-center gap-1.5 px-4 py-2 bg-[#22c55e] hover:bg-[#16a34a] text-zinc-950 font-bold text-sm rounded-lg transition-colors shadow-sm cursor-pointer"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
@@ -321,6 +329,17 @@ export default function AdminMembershipsPage() {
           </div>
         </div>
       </div>
+
+      {/* Modal Tạo Gói Hội Viên Mới (UC-53.3) */}
+      <CreateMembershipPackageModal
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onSuccess={() => {
+          fetchPackages();
+        }}
+        getAccessToken={getAccessToken}
+        showToast={toast}
+      />
     </div>
   );
 }
