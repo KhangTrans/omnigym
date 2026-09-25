@@ -198,13 +198,11 @@ export default function AdminStaffPage() {
       setStaffList((prev) =>
         prev.map((item) => (item.staff_id === staffData.staff_id ? staffData : item))
       );
-      toast.success("Cập nhật thành công", `Hồ sơ nhân viên ${staffData.fullName} đã được cập nhật.`);
     } else {
       setStaffList((prev) => [staffData, ...prev]);
-      toast.success(
-        "Tạo nhân viên thành công",
-        `Đã tạo tài khoản cho ${staffData.fullName} và gửi email kích hoạt.`
-      );
+      setTotalCount((c) => c + 1);
+      // Tải lại ngầm để đồng bộ thống kê KPI và phân trang từ database
+      fetchStaffList(true);
     }
     setIsFormOpen(false);
     setStaffToEdit(null);
@@ -670,6 +668,11 @@ export default function AdminStaffPage() {
         }}
         onSuccess={handleSaveStaff}
         staffToEdit={staffToEdit}
+        getAccessToken={getAccessToken}
+        showToast={{
+          success: (title, desc) => toast.success(title, desc),
+          error: (title, desc) => toast.error(title, desc),
+        }}
       />
 
       <StaffStatusModal
