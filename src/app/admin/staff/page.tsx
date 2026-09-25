@@ -29,6 +29,7 @@ import { useAuth } from "@/app/AuthProvider";
 import { Staff, AccountStatus, ACCOUNT_STATUS_CONFIG, StaffStats } from "./types";
 import StaffFormModal from "./components/StaffFormModal";
 import StaffStatusModal from "./components/StaffStatusModal";
+import StaffDetailModal from "./components/StaffDetailModal";
 
 export default function AdminStaffPage() {
   const { toast } = useToast();
@@ -36,7 +37,8 @@ export default function AdminStaffPage() {
 
   // State danh sách nhân viên & loading (Lấy hoàn toàn từ Backend Database)
   const [staffList, setStaffList] = useState<Staff[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [isFetching, setIsFetching] = useState(false);
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
 
   // Filters & Search & Pagination
@@ -55,6 +57,9 @@ export default function AdminStaffPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [staffToEdit, setStaffToEdit] = useState<Staff | null>(null);
 
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [selectedStaffForDetail, setSelectedStaffForDetail] = useState<Staff | null>(null);
+
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
   const [staffToToggle, setStaffToToggle] = useState<Staff | null>(null);
 
@@ -71,7 +76,7 @@ export default function AdminStaffPage() {
   const fetchStaffList = useCallback(
     async (silent = false) => {
       try {
-        if (!silent) setIsLoading(true);
+        if (!silent) setIsFetching(true);
         const token = getAccessToken();
 
         const params = new URLSearchParams();
@@ -112,7 +117,8 @@ export default function AdminStaffPage() {
         setTotalCount(0);
         setTotalPages(1);
       } finally {
-        if (!silent) setIsLoading(false);
+        setIsInitialLoading(false);
+        if (!silent) setIsFetching(false);
       }
     },
     [debouncedSearch, statusFilter, currentPage, limit, getAccessToken]
@@ -143,6 +149,11 @@ export default function AdminStaffPage() {
   };
 
   // Handlers
+  const handleOpenDetail = (staff: Staff) => {
+    setSelectedStaffForDetail(staff);
+    setIsDetailOpen(true);
+  };
+
   const handleOpenEdit = (staff: Staff) => {
     setStaffToEdit(staff);
     setIsFormOpen(true);
@@ -190,7 +201,7 @@ export default function AdminStaffPage() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in text-zinc-100">
+    <div className="space-y-6 text-zinc-100">
       {/* Page Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -220,7 +231,7 @@ export default function AdminStaffPage() {
             className="p-2.5 rounded-xl border border-[#1a2b4b] bg-[#121c32] hover:bg-[#1a2b4b] text-zinc-300 hover:text-white transition-colors"
             title="Làm mới danh sách"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
           </button>
 
           <button
@@ -346,7 +357,7 @@ export default function AdminStaffPage() {
       </div>
 
       {/* Main Staff Content View */}
-      {isLoading ? (
+      {isInitialLoading ? (
         <div className="p-16 text-center rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 flex flex-col items-center justify-center gap-3">
           <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
           <p className="text-xs text-zinc-400 uppercase tracking-widest font-bold">
@@ -455,11 +466,11 @@ export default function AdminStaffPage() {
                       {/* Actions */}
                       <td className="py-3.5 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {/* Xem chi tiết (Chỉ xem giao diện, không bấm được) */}
+                          {/* Xem chi tiết (UC-54.4 View Staff Detail) */}
                           <button
                             type="button"
-                            disabled
-                            className="p-1.5 rounded-lg border border-[#1a2b4b] bg-[#121c32] text-zinc-400 cursor-not-allowed opacity-80"
+                            onClick={() => handleOpenDetail(staff)}
+                            className="p-1.5 rounded-lg border border-[#1a2b4b] bg-[#121c32] hover:bg-[#1a2b4b] text-sky-400 hover:text-white transition-colors"
                             title="Xem chi tiết"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -568,8 +579,8 @@ export default function AdminStaffPage() {
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      disabled
-                      className="p-1.5 rounded-lg border border-[#1a2b4b] bg-[#121c32] text-zinc-400 cursor-not-allowed opacity-80"
+                      onClick={() => handleOpenDetail(staff)}
+                      className="p-1.5 rounded-lg border border-[#1a2b4b] bg-[#121c32] hover:bg-[#1a2b4b] text-sky-400 hover:text-white transition-colors"
                       title="Xem chi tiết"
                     >
                       <Eye className="w-3.5 h-3.5" />
@@ -653,6 +664,19 @@ export default function AdminStaffPage() {
       )}
 
       {/* Modals */}
+      <StaffDetailModal
+        isOpen={isDetailOpen}
+        staff={selectedStaffForDetail}
+        onClose={() => {
+          setIsDetailOpen(false);
+          setSelectedStaffForDetail(null);
+        }}
+        onEdit={(staff) => {
+          setIsDetailOpen(false);
+          handleOpenEdit(staff);
+        }}
+      />
+
       <StaffFormModal
         isOpen={isFormOpen}
         onClose={() => {
