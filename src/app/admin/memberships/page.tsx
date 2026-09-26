@@ -17,6 +17,7 @@ import { useToast } from "@/components/ToastProvider";
 import { MembershipPackage } from "./types";
 import CreateMembershipPackageModal from "./components/CreateMembershipPackageModal";
 import MembershipPackageDetailModal from "./components/MembershipPackageDetailModal";
+import EditMembershipPackageModal from "./components/EditMembershipPackageModal";
 
 export default function AdminMembershipsPage() {
   const { getAccessToken } = useAuth();
@@ -27,6 +28,8 @@ export default function AdminMembershipsPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [editPackageId, setEditPackageId] = useState<string | null>(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   // Filters & Pagination
   const [search, setSearch] = useState("");
@@ -327,10 +330,8 @@ export default function AdminMembershipsPage() {
                         <button
                           type="button"
                           onClick={() => {
-                            toast.info(
-                              "Chỉnh sửa gói",
-                              `Tính năng chỉnh sửa ${pkg.name} sẽ được hỗ trợ ở bước tiếp theo.`
-                            );
+                            setEditPackageId(pkg.id);
+                            setIsEditModalOpen(true);
                           }}
                           className="p-1.5 rounded-lg bg-[#141d2e] hover:bg-[#1a2b4b] border border-zinc-800 text-zinc-400 hover:text-amber-400 transition-colors cursor-pointer"
                           title="Chỉnh sửa gói"
@@ -394,6 +395,21 @@ export default function AdminMembershipsPage() {
           setSelectedPackageId(null);
         }}
         getAccessToken={getAccessToken}
+      />
+
+      {/* Modal Chỉnh Sửa Gói Hội Viên (UC-53.4) */}
+      <EditMembershipPackageModal
+        packageId={editPackageId}
+        isOpen={isEditModalOpen}
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setEditPackageId(null);
+        }}
+        onSuccess={() => {
+          fetchPackages();
+        }}
+        getAccessToken={getAccessToken}
+        showToast={toast}
       />
     </div>
   );

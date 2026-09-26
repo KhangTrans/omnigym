@@ -8,3 +8,12 @@ export async function GET(
   const { id } = await params;
   return proxyToBackend(`/api/packages/membership/${id}`, request, "GET");
 }
+
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  return proxyToBackend(`/api/packages/membership/${id}`, request, "PUT");
+}
+
