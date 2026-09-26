@@ -9,6 +9,7 @@ import {
   Dumbbell,
   MapPin,
   Users,
+  CreditCard,
   BookOpen,
   Bot,
   User,
