@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   X,
   CreditCard,
@@ -31,6 +31,26 @@ const DURATION_PRESETS = [
   { label: "12 tháng (1 năm)", days: 365 },
 ];
 
+// Fallback mặc định phòng trường hợp API Gym Info chưa có dữ liệu
+const DEFAULT_BENEFITS = [
+  "Tập luyện không giới hạn khung giờ (05:30 - 22:00)",
+  "Điểm danh FaceID AI & mã QR tự động",
+  "Tủ đồ thông minh (Smart Locker)",
+  "Khăn tập cao cấp miễn phí mỗi buổi",
+  "Phòng tắm nóng lạnh, nước uống miễn phí",
+  "Đo chỉ số InBody & tư vấn thể trạng định kỳ",
+  "Được dẫn 1 người bạn đi cùng vào cuối tuần",
+];
+
+const DEFAULT_ZONES = [
+  "Khu Cardio (Máy chạy bộ, máy đạp xe)",
+  "Khu Tạ Tự Do (Free Weights - Dumbbells, Barbells)",
+  "Khu Máy Khối (Strength Machines)",
+  "Khu Vận Động Tự Do (Functional & Stretching Zone)",
+  "Phòng Xông Hơi Thảo Dược (Sauna)",
+  "Bồn Sục Jacuzzi & Ngâm Lạnh",
+];
+
 export default function CreateMembershipPackageModal({
   isOpen,
   onClose,
@@ -42,9 +62,88 @@ export default function CreateMembershipPackageModal({
   const [price, setPrice] = useState<number | "">("");
   const [durationDays, setDurationDays] = useState<number | "">(30);
   const [isActive, setIsActive] = useState<boolean>(true);
+  const [description, setDescription] = useState("");
+
+  // Danh sách lấy động từ API Gym Info
+  const [availableBenefits, setAvailableBenefits] = useState<string[]>(DEFAULT_BENEFITS);
+  const [availableZones, setAvailableZones] = useState<string[]>(DEFAULT_ZONES);
+  const [isLoadingGymInfo, setIsLoadingGymInfo] = useState(false);
+
+  const [selectedBenefits, setSelectedBenefits] = useState<string[]>([]);
+  const [selectedPrivileges, setSelectedPrivileges] = useState<string[]>([]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  // Gọi API Gym Info khi mở Modal
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const fetchGymData = async () => {
+      try {
+        setIsLoadingGymInfo(true);
+        const res = await fetch("/api/gym-info");
+        const json = await res.json();
+
+        if (res.ok && json.data) {
+          const gym = json.data;
+
+          // Chuẩn hóa danh sách tiện ích (amenities) từ API: chỉ lấy các tiện ích có enabled === true
+          let benefitsList: string[] = [];
+          if (Array.isArray(gym.amenities) && gym.amenities.length > 0) {
+            benefitsList = gym.amenities
+              .filter((item: any) => {
+                // Nếu là object thì bắt buộc enabled === true (hoặc không set enabled thì ngầm định true)
+                if (typeof item === "object" && item !== null) {
+                  return item.enabled === true;
+                }
+                // Nếu là chuỗi đơn giản
+                return typeof item === "string" && item.trim().length > 0;
+              })
+              .map((item: any) => (typeof item === "string" ? item : item?.name || item?.title))
+              .filter(Boolean);
+          }
+          if (benefitsList.length > 0) {
+            setAvailableBenefits(benefitsList);
+            setSelectedBenefits(benefitsList.slice(0, 4));
+          } else {
+            setAvailableBenefits(DEFAULT_BENEFITS);
+            setSelectedBenefits(DEFAULT_BENEFITS.slice(0, 4));
+          }
+
+          // Chuẩn hóa danh sách phân khu (workoutZones) từ API
+          let zonesList: string[] = [];
+          if (Array.isArray(gym.workoutZones) && gym.workoutZones.length > 0) {
+            zonesList = gym.workoutZones
+              .map((item: any) => (typeof item === "string" ? item : item?.name || item?.title))
+              .filter(Boolean);
+          }
+          if (zonesList.length > 0) {
+            setAvailableZones(zonesList);
+            setSelectedPrivileges(zonesList.slice(0, 4));
+          } else {
+            setAvailableZones(DEFAULT_ZONES);
+            setSelectedPrivileges(DEFAULT_ZONES.slice(0, 4));
+          }
+        } else {
+          setAvailableBenefits(DEFAULT_BENEFITS);
+          setAvailableZones(DEFAULT_ZONES);
+          setSelectedBenefits(DEFAULT_BENEFITS.slice(0, 4));
+          setSelectedPrivileges(DEFAULT_ZONES.slice(0, 4));
+        }
+      } catch {
+        // Fallback an toàn nếu API lỗi
+        setAvailableBenefits(DEFAULT_BENEFITS);
+        setAvailableZones(DEFAULT_ZONES);
+        setSelectedBenefits(DEFAULT_BENEFITS.slice(0, 4));
+        setSelectedPrivileges(DEFAULT_ZONES.slice(0, 4));
+      } finally {
+        setIsLoadingGymInfo(false);
+      }
+    };
+
+    fetchGymData();
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -55,7 +154,6 @@ export default function CreateMembershipPackageModal({
 
   const handleSelectPreset = (days: number) => {
     setDurationDays(days);
-    // Auto-suggest name if empty
     if (!name.trim()) {
       if (days === 30) setName("Hội viên 1 tháng");
       else if (days === 90) setName("Hội viên 3 tháng");
@@ -64,11 +162,22 @@ export default function CreateMembershipPackageModal({
     }
   };
 
+  const toggleBenefit = (item: string) => {
+    setSelectedBenefits((prev) =>
+      prev.includes(item) ? prev.filter((b) => b !== item) : [...prev, item]
+    );
+  };
+
+  const togglePrivilege = (item: string) => {
+    setSelectedPrivileges((prev) =>
+      prev.includes(item) ? prev.filter((p) => p !== item) : [...prev, item]
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
 
-    // Validation
     const trimmedName = name.trim();
     if (!trimmedName) {
       setFormError("Vui lòng nhập tên gói hội viên.");
@@ -76,12 +185,12 @@ export default function CreateMembershipPackageModal({
     }
 
     if (price === "" || Number(price) <= 0) {
-      setFormError("Giá gói tập phải lớn hơn 0 VNĐ (EX-02: Invalid Input Data).");
+      setFormError("Giá gói tập phải lớn hơn 0 VNĐ.");
       return;
     }
 
     if (durationDays === "" || Number(durationDays) < 1) {
-      setFormError("Thời hạn hiệu lực phải tối thiểu 1 ngày (BR-024).");
+      setFormError("Thời hạn hiệu lực phải tối thiểu 1 ngày.");
       return;
     }
 
@@ -95,6 +204,9 @@ export default function CreateMembershipPackageModal({
         durationDays: Number(durationDays),
         totalSessions: 0,
         isActive,
+        description: description.trim() || undefined,
+        benefits: selectedBenefits.length > 0 ? selectedBenefits : undefined,
+        facilityPrivileges: selectedPrivileges.length > 0 ? selectedPrivileges : undefined,
       };
 
       const res = await fetch("/api/packages/membership", {
@@ -121,6 +233,7 @@ export default function CreateMembershipPackageModal({
       setName("");
       setPrice("");
       setDurationDays(30);
+      setDescription("");
       setIsActive(true);
 
       onSuccess(data.data);
@@ -135,7 +248,7 @@ export default function CreateMembershipPackageModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#0b1322] border border-zinc-800 rounded-2xl w-full max-w-xl overflow-hidden flex flex-col shadow-2xl animate-scale-up text-zinc-300">
+      <div className="bg-[#0b1322] border border-zinc-800 rounded-2xl w-full max-w-2xl overflow-hidden flex flex-col shadow-2xl animate-scale-up text-zinc-300">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800/80 bg-[#0e172a]/60">
           <div className="flex items-center gap-3">
@@ -147,7 +260,7 @@ export default function CreateMembershipPackageModal({
                 Tạo gói hội viên mới
               </h2>
               <p className="text-xs text-zinc-400">
-                Cấu hình thông tin thẻ tập, giá niêm yết và thời hạn sử dụng
+                Cấu hình thông tin thẻ tập, giá niêm yết, đặc quyền và phân khu sử dụng
               </p>
             </div>
           </div>
@@ -161,7 +274,7 @@ export default function CreateMembershipPackageModal({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto max-h-[80vh]">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto max-h-[82vh]">
           {/* Error Alert */}
           {formError && (
             <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-start gap-2.5">
@@ -212,7 +325,7 @@ export default function CreateMembershipPackageModal({
             </div>
           </div>
 
-          {/* 3. Thời hạn sử dụng (Ngày) & Presets */}
+          {/* 3. Thời hạn sử dụng & Presets */}
           <div>
             <label className="text-xs font-bold text-zinc-300 block mb-1.5">
               Thời hạn hiệu lực (Số ngày) <span className="text-rose-400">*</span>
@@ -232,7 +345,6 @@ export default function CreateMembershipPackageModal({
               <span className="text-xs text-zinc-400 font-medium px-2">ngày</span>
             </div>
 
-            {/* Presets Button */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <span className="text-[11px] text-zinc-500">Mẫu nhanh:</span>
               {DURATION_PRESETS.map((p) => (
@@ -252,7 +364,97 @@ export default function CreateMembershipPackageModal({
             </div>
           </div>
 
-          {/* 4. Trạng thái phát hành */}
+          {/* 4. Mô tả chi tiết (Description) */}
+          <div>
+            <label className="text-xs font-bold text-zinc-300 block mb-1.5">
+              Mô tả tổng quan gói tập
+            </label>
+            <textarea
+              rows={2}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="VD: Gói cước phù hợp cho học viên mới bắt đầu, rèn luyện thể chất toàn diện..."
+              className="w-full bg-[#0d1627] border border-zinc-800 rounded-lg p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors resize-none"
+            />
+          </div>
+
+          {/* 5. Đặc quyền dịch vụ (Benefits) */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-bold text-zinc-300">
+                Đặc quyền dịch vụ & Tiện ích đi kèm
+              </label>
+              {isLoadingGymInfo && (
+                <span className="text-[10px] text-zinc-500 flex items-center gap-1">
+                  <Loader2 className="w-3 h-3 animate-spin text-emerald-400" />
+                  Đang đồng bộ tiện ích từ thông tin phòng...
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#0d1627] border border-zinc-800/80 rounded-xl p-3 max-h-44 overflow-y-auto">
+              {availableBenefits.map((item: string) => {
+                const isChecked = selectedBenefits.includes(item);
+                return (
+                  <label
+                    key={item}
+                    className={`flex items-start gap-2.5 p-2 rounded-lg border text-xs cursor-pointer transition-all ${
+                      isChecked
+                        ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-300"
+                        : "bg-[#0b1322] border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => toggleBenefit(item)}
+                      className="mt-0.5 rounded text-emerald-500 focus:ring-0"
+                    />
+                    <span className="leading-tight">{item}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 6. Phân khu & Cơ sở vật chất được dùng (Facility Privileges) */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-bold text-zinc-300">
+                Phân khu & Khu vực tập luyện được phép vào
+              </label>
+              {isLoadingGymInfo && (
+                <span className="text-[10px] text-zinc-500 flex items-center gap-1">
+                  <Loader2 className="w-3 h-3 animate-spin text-sky-400" />
+                  Đang đồng bộ khu vực tập...
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#0d1627] border border-zinc-800/80 rounded-xl p-3 max-h-44 overflow-y-auto">
+              {availableZones.map((zone: string) => {
+                const isChecked = selectedPrivileges.includes(zone);
+                return (
+                  <label
+                    key={zone}
+                    className={`flex items-start gap-2.5 p-2 rounded-lg border text-xs cursor-pointer transition-all ${
+                      isChecked
+                        ? "bg-sky-500/10 border-sky-500/40 text-sky-300"
+                        : "bg-[#0b1322] border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => togglePrivilege(zone)}
+                      className="mt-0.5 rounded text-sky-500 focus:ring-0"
+                    />
+                    <span className="leading-tight">{zone}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 7. Trạng thái mở bán */}
           <div>
             <label className="text-xs font-bold text-zinc-300 block mb-1.5">
               Trạng thái mở bán

@@ -6,6 +6,9 @@ export interface MembershipPackage {
   durationDays: number;
   totalSessions: number;
   isActive: boolean;
+  description?: string | null;
+  benefits?: string[] | any;
+  facilityPrivileges?: string[] | any;
   soldCount?: number;
   activeCount?: number;
   createdAt?: string;

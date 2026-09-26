@@ -8,12 +8,13 @@ import {
   CheckCircle2,
   Clock,
   Tag,
-  Hash,
   ShoppingBag,
   Activity,
-  Layers,
   Loader2,
   AlertCircle,
+  Sparkles,
+  MapPin,
+  FileText,
 } from "lucide-react";
 import { MembershipPackage } from "../types";
 
@@ -88,7 +89,7 @@ export default function MembershipPackageDetailModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#0b1322] border border-zinc-800 rounded-2xl w-full max-w-xl overflow-hidden flex flex-col shadow-2xl animate-scale-up text-zinc-300">
+      <div className="bg-[#0b1322] border border-zinc-800 rounded-2xl w-full max-w-2xl overflow-hidden flex flex-col shadow-2xl animate-scale-up text-zinc-300">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800/80 bg-[#0e172a]/60">
           <div className="flex items-center gap-3">
@@ -100,7 +101,7 @@ export default function MembershipPackageDetailModal({
                 Chi tiết gói hội viên
               </h2>
               <p className="text-xs text-zinc-400">
-                Hồ sơ thông số kỹ thuật và tình trạng phát hành của gói thẻ
+                Hồ sơ thông số kỹ thuật, đặc quyền tiện ích và phân khu sử dụng
               </p>
             </div>
           </div>
@@ -114,7 +115,7 @@ export default function MembershipPackageDetailModal({
         </div>
 
         {/* Content Body */}
-        <div className="p-6 overflow-y-auto max-h-[80vh] space-y-5">
+        <div className="p-6 overflow-y-auto max-h-[82vh] space-y-5">
           {isLoading ? (
             <div className="py-12 text-center flex flex-col items-center justify-center gap-2 text-zinc-400">
               <Loader2 className="w-7 h-7 animate-spin text-emerald-400" />
@@ -160,6 +161,19 @@ export default function MembershipPackageDetailModal({
                 </div>
               </div>
 
+              {/* Description */}
+              {packageDetail.description && (
+                <div className="p-3.5 rounded-xl bg-[#0d1627] border border-zinc-800/80 text-xs">
+                  <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block mb-1 flex items-center gap-1.5">
+                    <FileText className="w-3.5 h-3.5 text-zinc-500" />
+                    Mô tả tổng quan:
+                  </span>
+                  <p className="text-zinc-300 leading-relaxed">
+                    {packageDetail.description}
+                  </p>
+                </div>
+              )}
+
               {/* 2 Stats Mini Cards: Đã bán & Đang hiệu lực */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3.5 rounded-xl bg-[#0d1627] border border-zinc-800/80 flex items-center justify-between">
@@ -192,6 +206,42 @@ export default function MembershipPackageDetailModal({
                   </div>
                 </div>
               </div>
+
+              {/* Benefits List (Đặc quyền dịch vụ) */}
+              {Array.isArray(packageDetail.benefits) && packageDetail.benefits.length > 0 && (
+                <div className="rounded-xl border border-zinc-800/80 bg-[#0d1627] p-4 space-y-2 text-xs">
+                  <h4 className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Đặc quyền dịch vụ & Tiện ích đi kèm
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {packageDetail.benefits.map((b: string, idx: number) => (
+                      <div key={idx} className="flex items-start gap-2 text-zinc-300">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                        <span>{b}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Facility Privileges List (Phân khu tập luyện) */}
+              {Array.isArray(packageDetail.facilityPrivileges) && packageDetail.facilityPrivileges.length > 0 && (
+                <div className="rounded-xl border border-zinc-800/80 bg-[#0d1627] p-4 space-y-2 text-xs">
+                  <h4 className="text-[11px] font-bold text-sky-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5" />
+                    Phân khu & Khu vực tập luyện được phép vào
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {packageDetail.facilityPrivileges.map((p: string, idx: number) => (
+                      <div key={idx} className="flex items-start gap-2 text-zinc-300">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-sky-400 shrink-0 mt-0.5" />
+                        <span>{p}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Detailed Spec Attributes */}
               <div className="rounded-xl border border-zinc-800/80 bg-[#0d1627] p-4 space-y-3 text-xs">
