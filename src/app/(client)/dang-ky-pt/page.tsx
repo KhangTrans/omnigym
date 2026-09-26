@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   Award,
   CheckCircle2,
@@ -21,7 +20,6 @@ import {
   Loader2,
   ChevronRight,
   ShieldCheck,
-  Calendar,
   Sparkles,
   CreditCard,
   Camera,
@@ -42,7 +40,6 @@ interface CertificateItem {
 }
 
 export default function RegisterTrainerPage() {
-  const router = useRouter();
 
   // Form states
   const [fullName, setFullName] = useState("");
@@ -50,6 +47,24 @@ export default function RegisterTrainerPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  // OTP states (đồng bộ cấu trúc với trang register)
+  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const [isOtpSent, setIsOtpSent] = useState(false);
+  const [isEmailVerified, setIsEmailVerified] = useState(false);
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  // Bộ đếm ngược gửi lại OTP
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (isOtpSent && resendCooldown > 0) {
+      timer = setInterval(() => {
+        setResendCooldown((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => clearInterval(timer);
+  }, [isOtpSent, resendCooldown]);
+
 
   // Avatar & Identity states
   const [avatarUrl, setAvatarUrl] = useState("");
@@ -83,7 +98,7 @@ export default function RegisterTrainerPage() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
-  const [successData, setSuccessData] = useState<any>(null);
+  const [, setSuccessData] = useState<Record<string, unknown> | null>(null);
 
   // File input refs
   const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -130,9 +145,9 @@ export default function RegisterTrainerPage() {
       const url = await uploadImage(file, "omnigym/trainers/avatars");
       setAvatarUrl(url);
       toast.success("Đã tải ảnh chân dung thành công!");
-    } catch (err: any) {
-      setErrorMsg(err.message || "Không thể tải ảnh chân dung lên.");
-      toast.error(err.message || "Lỗi tải ảnh.");
+    } catch (err: unknown) {
+      setErrorMsg((err instanceof Error ? err.message : String(err)) || "Không thể tải ảnh chân dung lên.");
+      toast.error((err instanceof Error ? err.message : String(err)) || "Lỗi tải ảnh.");
     } finally {
       setIsUploadingAvatar(false);
       if (avatarInputRef.current) avatarInputRef.current.value = "";
@@ -149,9 +164,9 @@ export default function RegisterTrainerPage() {
       const url = await uploadImage(file, "omnigym/trainers/cccd");
       setIdentityCardFront(url);
       toast.success("Đã tải ảnh mặt trước CCCD thành công!");
-    } catch (err: any) {
-      setErrorMsg(err.message || "Không thể tải ảnh mặt trước CCCD.");
-      toast.error(err.message || "Lỗi tải ảnh.");
+    } catch (err: unknown) {
+      setErrorMsg((err instanceof Error ? err.message : String(err)) || "Không thể tải ảnh mặt trước CCCD.");
+      toast.error((err instanceof Error ? err.message : String(err)) || "Lỗi tải ảnh.");
     } finally {
       setIsUploadingFront(false);
       if (frontInputRef.current) frontInputRef.current.value = "";
@@ -168,9 +183,9 @@ export default function RegisterTrainerPage() {
       const url = await uploadImage(file, "omnigym/trainers/cccd");
       setIdentityCardBack(url);
       toast.success("Đã tải ảnh mặt sau CCCD thành công!");
-    } catch (err: any) {
-      setErrorMsg(err.message || "Không thể tải ảnh mặt sau CCCD.");
-      toast.error(err.message || "Lỗi tải ảnh.");
+    } catch (err: unknown) {
+      setErrorMsg((err instanceof Error ? err.message : String(err)) || "Không thể tải ảnh mặt sau CCCD.");
+      toast.error((err instanceof Error ? err.message : String(err)) || "Lỗi tải ảnh.");
     } finally {
       setIsUploadingBack(false);
       if (backInputRef.current) backInputRef.current.value = "";
@@ -193,12 +208,110 @@ export default function RegisterTrainerPage() {
         )
       );
       toast.success("Đã tải ảnh chứng chỉ thành công!");
-    } catch (err: any) {
-      setErrorMsg(err.message || "Không thể tải ảnh chứng chỉ.");
-      toast.error(err.message || "Lỗi tải ảnh chứng chỉ.");
+    } catch (err: unknown) {
+      setErrorMsg((err instanceof Error ? err.message : String(err)) || "Không thể tải ảnh chứng chỉ.");
+      toast.error((err instanceof Error ? err.message : String(err)) || "Lỗi tải ảnh chứng chỉ.");
       setCertificates((prev) =>
         prev.map((c) => (c.id === id ? { ...c, isUploading: false } : c))
       );
+    }
+  };
+
+
+  // Xử lý nhập từng ô OTP (y hệt logic trang register)
+  const handleOtpChange = (index: number, value: string) => {
+    if (value.length > 1) {
+      value = value.slice(-1);
+    }
+    const newOtp = [...otp];
+    newOtp[index] = value;
+    setOtp(newOtp);
+
+    // Tự động nhảy sang ô tiếp theo
+    if (value && index < 5) {
+      const nextInput = document.getElementById(`trainer-otp-${index + 1}`);
+      nextInput?.focus();
+    }
+  };
+
+  const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace" && !otp[index] && index > 0) {
+      const prevInput = document.getElementById(`trainer-otp-${index - 1}`);
+      prevInput?.focus();
+    }
+  };
+
+  // Gửi mã OTP về email
+  const handleSendOtp = async () => {
+    const trimmedEmail = email.trim().toLowerCase();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
+      setErrorMsg("Vui lòng nhập địa chỉ email hợp lệ trước khi gửi mã OTP.");
+      toast.error("Vui lòng nhập địa chỉ email hợp lệ.");
+      return;
+    }
+
+    setOtpLoading(true);
+    setErrorMsg("");
+
+    try {
+      const res = await fetch("/api/trainers/send-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmedEmail }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Gửi mã OTP thất bại.");
+      }
+
+      setIsOtpSent(true);
+      setResendCooldown(60);
+      setOtp(["", "", "", "", "", ""]);
+      toast.success(data.message || "Mã OTP đã được gửi đến email của bạn!");
+    } catch (err: unknown) {
+      setErrorMsg((err instanceof Error ? err.message : String(err)) || "Không thể gửi mã OTP.");
+      toast.error((err instanceof Error ? err.message : String(err)) || "Gửi mã OTP thất bại.");
+    } finally {
+      setOtpLoading(false);
+    }
+  };
+
+  // Xác thực mã OTP
+  const handleVerifyOtp = async () => {
+    const otpCode = otp.join("");
+    if (otpCode.length !== 6) {
+      setErrorMsg("Vui lòng nhập đầy đủ mã OTP 6 chữ số.");
+      toast.error("Vui lòng nhập đủ 6 chữ số OTP.");
+      return;
+    }
+
+    setOtpLoading(true);
+    setErrorMsg("");
+
+    try {
+      const res = await fetch("/api/trainers/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          otp: otpCode,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Xác thực OTP thất bại.");
+      }
+
+      setIsEmailVerified(true);
+      toast.success("Xác thực email thành công!");
+    } catch (err: unknown) {
+      setErrorMsg((err instanceof Error ? err.message : String(err)) || "Xác thực OTP thất bại.");
+      toast.error((err instanceof Error ? err.message : String(err)) || "Mã OTP không hợp lệ.");
+    } finally {
+      setOtpLoading(false);
     }
   };
 
@@ -249,6 +362,11 @@ export default function RegisterTrainerPage() {
     }
     if (!email.trim()) {
       setErrorMsg("Vui lòng nhập địa chỉ email.");
+      return;
+    }
+    if (!isEmailVerified) {
+      setErrorMsg("Vui lòng gửi mã OTP và xác thực email của bạn trước khi nộp hồ sơ.");
+      toast.error("Vui lòng xác thực email bằng mã OTP.");
       return;
     }
     if (!phone.trim()) {
@@ -319,6 +437,7 @@ export default function RegisterTrainerPage() {
         email: email.trim().toLowerCase(),
         phone: phone.trim(),
         password,
+        otp: otp.join(""),
         avatarUrl: avatarUrl.trim(),
         identity_number: identityNumber.trim(),
         identity_card_front: identityCardFront.trim(),
@@ -355,9 +474,9 @@ export default function RegisterTrainerPage() {
       setSuccessData(data);
       setIsSuccess(true);
       toast.success("Hồ sơ đăng ký đã gửi thành công!");
-    } catch (err: any) {
-      setErrorMsg(err.message || "Không thể kết nối đến máy chủ.");
-      toast.error(err.message || "Đăng ký thất bại.");
+    } catch (err: unknown) {
+      setErrorMsg((err instanceof Error ? err.message : String(err)) || "Không thể kết nối đến máy chủ.");
+      toast.error((err instanceof Error ? err.message : String(err)) || "Đăng ký thất bại.");
     } finally {
       setLoading(false);
     }
@@ -499,22 +618,144 @@ export default function RegisterTrainerPage() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                  Địa chỉ Email <span className="text-red-400">*</span>
-                </label>
-                <div className="relative">
-                  <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3.5 sm:top-3" />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="huan.nguyen@example.com"
-                    className="w-full pl-10 pr-4 py-2.5 sm:py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
-                  />
+              <div className="sm:col-span-2">
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold text-zinc-300">
+                    Địa chỉ Email <span className="text-red-400">*</span>
+                  </label>
+                  {isEmailVerified && (
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Đã xác thực OTP
+                    </span>
+                  )}
                 </div>
-                <span className="text-[11px] text-zinc-500 mt-1 block">Email nhận thông báo kết quả duyệt và đăng nhập</span>
+
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <div className="relative flex-1">
+                    <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3.5 sm:top-3" />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      disabled={isEmailVerified || loading}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (isOtpSent || isEmailVerified) {
+                          setIsOtpSent(false);
+                          setIsEmailVerified(false);
+                          setOtp(["", "", "", "", "", ""]);
+                        }
+                      }}
+                      placeholder="huan.nguyen@example.com"
+                      className={`w-full pl-10 pr-4 py-2.5 sm:py-2.5 bg-zinc-950/60 border rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none transition ${
+                        isEmailVerified
+                          ? "border-emerald-500/50 bg-emerald-950/20 text-emerald-200"
+                          : "border-zinc-700/60 focus:border-emerald-500"
+                      }`}
+                    />
+                  </div>
+
+                  {!isEmailVerified ? (
+                    <button
+                      type="button"
+                      onClick={handleSendOtp}
+                      disabled={otpLoading || (isOtpSent && resendCooldown > 0)}
+                      className="px-4 py-2.5 shrink-0 bg-emerald-600 hover:bg-emerald-500 disabled:bg-zinc-800 disabled:text-zinc-500 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm disabled:cursor-not-allowed"
+                    >
+                      {otpLoading && !isOtpSent ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Đang gửi...</span>
+                        </>
+                      ) : isOtpSent ? (
+                        <span>Gửi lại {resendCooldown > 0 ? `(${resendCooldown}s)` : ""}</span>
+                      ) : (
+                        <span>Nhận mã OTP</span>
+                      )}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsEmailVerified(false);
+                        setIsOtpSent(false);
+                        setOtp(["", "", "", "", "", ""]);
+                      }}
+                      className="px-3.5 py-2.5 shrink-0 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium rounded-xl transition cursor-pointer"
+                    >
+                      Đổi email
+                    </button>
+                  )}
+                </div>
+
+                <span className="text-[11px] text-zinc-500 mt-1 block">
+                  Email nhận thông báo kết quả xét duyệt và dùng để đăng nhập vào hệ thống
+                </span>
+
+                {/* Khối nhập mã OTP 6 số (giao diện và phím điều hướng y hệt trang đăng ký) */}
+                {isOtpSent && !isEmailVerified && (
+                  <div className="mt-3 p-3.5 sm:p-4 rounded-xl bg-[#0c101d] border border-emerald-500/30 space-y-3 animate-in fade-in">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                      <div className="flex items-center gap-1.5 font-bold text-white">
+                        <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                        <span>Xác thực OTP</span>
+                      </div>
+                      <span className="text-[11px] text-zinc-400">
+                        Đã gửi mã 6 chữ số tới <span className="text-emerald-400 font-medium">{email}</span>
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                      <div className="flex gap-1.5 sm:gap-2">
+                        {otp.map((digit, idx) => (
+                          <input
+                            key={idx}
+                            id={`trainer-otp-${idx}`}
+                            type="text"
+                            maxLength={1}
+                            value={digit}
+                            onChange={(e) => handleOtpChange(idx, e.target.value)}
+                            onKeyDown={(e) => handleKeyDown(idx, e)}
+                            className="w-10 h-12 sm:w-11 sm:h-13 bg-zinc-900 border border-zinc-750 focus:border-emerald-500 rounded-xl text-center text-lg sm:text-xl font-bold text-white focus:outline-none transition-all"
+                            disabled={otpLoading}
+                          />
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleVerifyOtp}
+                        disabled={otpLoading || otp.join("").length !== 6}
+                        className="px-4 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+                      >
+                        {otpLoading ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Check className="w-3.5 h-3.5" />
+                        )}
+                        Xác Thực & Hoàn Tất
+                      </button>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs pt-2 border-t border-zinc-800">
+                      <span className="text-zinc-500 text-[11px]">
+                        Chưa nhận được mã?{" "}
+                        {resendCooldown > 0 ? (
+                          <span className="text-zinc-400">Gửi lại sau {resendCooldown}s</span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={handleSendOtp}
+                            disabled={otpLoading}
+                            className="text-emerald-400 hover:underline font-bold cursor-pointer"
+                          >
+                            Gửi lại ngay
+                          </button>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div>
