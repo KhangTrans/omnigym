@@ -3,17 +3,11 @@
 import React, { useState, useEffect } from "react";
 import {
   X,
-  UserPlus,
-  Save,
   Mail,
-  Phone,
-  Hash,
-  Shield,
-  KeyRound,
-  Eye,
-  EyeOff,
   Sparkles,
   Loader2,
+  KeyRound,
+  CheckCircle2,
 } from "lucide-react";
 import { Staff, AccountStatus } from "../types";
 
@@ -44,12 +38,11 @@ export default function StaffFormModal({
     staffCode: "",
     email: "",
     phone: "",
-    password: "",
     status: "ACTIVE" as AccountStatus,
   });
 
-  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   // Sinh mã nhân viên ngẫu nhiên tiện lợi
@@ -59,17 +52,6 @@ export default function StaffFormModal({
     return `STF-${currentYear}-${rand}`;
   };
 
-  // Sinh mật khẩu mạnh ngẫu nhiên
-  const generateRandomPassword = () => {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%";
-    let pass = "Gym@";
-    for (let i = 0; i < 6; i++) {
-      pass += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    setFormData((prev) => ({ ...prev, password: pass }));
-    setShowPassword(true);
-  };
-
   useEffect(() => {
     if (staffToEdit) {
       setFormData({
@@ -77,7 +59,6 @@ export default function StaffFormModal({
         staffCode: staffToEdit.staffCode || "",
         email: staffToEdit.email || "",
         phone: staffToEdit.phone || "",
-        password: "",
         status: staffToEdit.status || "ACTIVE",
       });
     } else {
@@ -86,15 +67,46 @@ export default function StaffFormModal({
         staffCode: generateRandomStaffCode(),
         email: "",
         phone: "",
-        password: "",
         status: "ACTIVE",
       });
     }
     setFormError(null);
     setIsSubmitting(false);
+    setIsResettingPassword(false);
   }, [staffToEdit, isOpen]);
 
   if (!isOpen) return null;
+
+  // Xử lý Cấp lại mật khẩu ngẫu nhiên qua Email
+  const handleResetPassword = async () => {
+    if (!staffToEdit) return;
+    try {
+      setIsResettingPassword(true);
+      const token = getAccessToken();
+      const res = await fetch(`/api/staff/${staffToEdit.staff_id}/reset-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+
+      const result = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(result.message || "Không thể cấp lại mật khẩu.");
+      }
+
+      showToast.success(
+        "Cấp lại mật khẩu thành công",
+        `Mật khẩu mới đã được gửi trực tiếp đến email ${staffToEdit.email}.`
+      );
+    } catch (err: any) {
+      showToast.error("Lỗi cấp lại mật khẩu", err.message);
+    } finally {
+      setIsResettingPassword(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,10 +146,6 @@ export default function StaffFormModal({
         setFormError("Mã nhân viên chỉ được chứa chữ cái, số, dấu '-' hoặc '_'.");
         return;
       }
-    }
-    if (isEdit && formData.password && formData.password.length < 8) {
-      setFormError("Mật khẩu mới phải có ít nhất 8 ký tự nếu muốn thay đổi.");
-      return;
     }
 
     try {
@@ -197,9 +205,6 @@ export default function StaffFormModal({
           email: formData.email.trim(),
           phone: formData.phone.trim() || undefined,
           staffCode: formData.staffCode.trim() || undefined,
-          ...(formData.password && formData.password.trim().length >= 8
-            ? { password: formData.password.trim() }
-            : {}),
           status: formData.status,
         };
 
@@ -250,200 +255,215 @@ export default function StaffFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">
-      <div className="bg-[#121c32] border border-[#1a2b4b] rounded-2xl w-full max-w-xl flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100">
-        {/* Header */}
-        <div className="p-5 border-b border-[#1a2b4b] flex items-center justify-between bg-[#0c1424]">
-          <h3 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
-            <span className="p-1 rounded-lg bg-emerald-500/10 text-emerald-400">
-              <UserPlus className="w-4 h-4" />
-            </span>
-            {isEdit ? "Cập Nhật Hồ Sơ Nhân Viên" : "Tạo Mới Nhân Viên Lễ Tân"}
-          </h3>
+      <div className="bg-[#0b1329] border border-[#1e293b] rounded-2xl w-full max-w-xl flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100">
+        {/* Header Modal */}
+        <div className="p-5 md:p-6 border-b border-[#1e293b] flex items-start justify-between bg-[#0b1329]">
+          <div className="space-y-1">
+            <h3 className="text-lg md:text-xl font-bold text-white tracking-tight">
+              {isEdit ? "Cập nhật nhân viên" : "Tạo nhân viên"}
+            </h3>
+            <p className="text-sm font-medium text-emerald-400">
+              {isEdit ? (staffToEdit?.fullName || "—") : "Thêm mới nhân sự vào hệ thống OmniGym"}
+            </p>
+          </div>
           <button
             onClick={onClose}
             disabled={isSubmitting}
-            className="p-1 text-zinc-400 hover:text-white rounded-lg hover:bg-[#1a2b4b] transition-colors"
+            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-[#121c32] transition-colors"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 md:p-6 space-y-6">
           {formError && (
             <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400 font-medium">
               {formError}
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Staff Code */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
-                  Mã Nhân Viên <span className="text-red-400">*</span>
+          {/* Nhóm 1: Thông tin nhân viên */}
+          <div className="space-y-3.5">
+            <h4 className="text-xs font-semibold text-zinc-400">
+              Thông tin nhân viên
+            </h4>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {/* Họ và tên */}
+              <div>
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  Họ và tên <span className="text-red-400">*</span>
                 </label>
-                {!isEdit && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setFormData((p) => ({ ...p, staffCode: generateRandomStaffCode() }))
-                    }
-                    className="text-[10px] text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1"
-                  >
-                    <Sparkles className="w-3 h-3" /> Sinh mã
-                  </button>
-                )}
+                <input
+                  type="text"
+                  required
+                  value={formData.fullName}
+                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                  placeholder="Lâm Quốc Việt"
+                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                />
               </div>
-              <input
-                type="text"
-                required
-                value={formData.staffCode}
-                onChange={(e) => setFormData({ ...formData, staffCode: e.target.value })}
-                placeholder="VD: STF-2026-001"
-                className="w-full px-3.5 py-2.5 bg-[#0c1424] border border-[#1a2b4b] rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"
-              />
-            </div>
 
-            {/* Full Name */}
-            <div>
-              <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
-                Họ và tên <span className="text-red-400">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.fullName}
-                onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                placeholder="VD: Nguyễn Văn An"
-                className="w-full px-3.5 py-2.5 bg-[#0c1424] border border-[#1a2b4b] rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
-              />
-            </div>
-
-            {/* Email */}
-            <div>
-              <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
-                Địa chỉ Email <span className="text-red-400">*</span>
-              </label>
-              <input
-                type="email"
-                required
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="VD: an.nguyen@omnigym.vn"
-                className="w-full px-3.5 py-2.5 bg-[#0c1424] border border-[#1a2b4b] rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
-              />
-            </div>
-
-            {/* Phone */}
-            <div>
-              <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
-                Số điện thoại
-              </label>
-              <input
-                type="text"
-                value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                placeholder="0901234567"
-                className="w-full px-3.5 py-2.5 bg-[#0c1424] border border-[#1a2b4b] rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"
-              />
-            </div>
-
-            {/* Password Field / Notification */}
-            <div className="sm:col-span-2">
-              {isEdit ? (
-                <>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
-                      Mật khẩu mới (Bỏ trống nếu giữ nguyên)
-                    </label>
+              {/* Mã nhân viên */}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-medium text-zinc-300">
+                    Mã nhân viên <span className="text-red-400">*</span>
+                  </label>
+                  {!isEdit && (
                     <button
                       type="button"
-                      onClick={generateRandomPassword}
-                      className="text-[10px] text-sky-400 hover:text-sky-300 font-semibold flex items-center gap-1"
-                    >
-                      <Sparkles className="w-3 h-3" /> Mật khẩu ngẫu nhiên
-                    </button>
-                  </div>
-                  <div className="relative">
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      minLength={8}
-                      value={formData.password}
-                      onChange={(e) =>
-                        setFormData({ ...formData, password: e.target.value })
+                      onClick={() =>
+                        setFormData((p) => ({ ...p, staffCode: generateRandomStaffCode() }))
                       }
-                      placeholder="Nhập mật khẩu mới nếu muốn đặt lại..."
-                      className="w-full pl-3.5 pr-10 py-2.5 bg-[#0c1424] border border-[#1a2b4b] rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                      className="text-[11px] text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1"
                     >
-                      {showPassword ? (
-                        <EyeOff className="w-4 h-4" />
-                      ) : (
-                        <Eye className="w-4 h-4" />
-                      )}
+                      <Sparkles className="w-3 h-3" /> Sinh mã
                     </button>
-                  </div>
-                  <span className="text-[10px] text-zinc-500 mt-1 block">
-                    Mật khẩu được mã hóa an toàn bằng thuật toán bcrypt trước khi lưu trữ.
-                  </span>
-                </>
-              ) : (
-                <div className="flex items-start gap-3 p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
-                  <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 shrink-0 mt-0.5">
-                    <Mail className="w-4 h-4" />
-                  </div>
-                  <div className="space-y-1 text-xs">
-                    <p className="font-semibold text-emerald-300">
-                      Cấp phát mật khẩu tự động qua Email
-                    </p>
-                    <p className="text-zinc-300 text-[11px] leading-relaxed">
-                      Mật khẩu khởi tạo sẽ được hệ thống sinh ngẫu nhiên an toàn và gửi trực tiếp đến địa chỉ email của nhân viên ngay sau khi tạo tài khoản.
-                    </p>
-                  </div>
+                  )}
                 </div>
-              )}
-            </div>
+                <input
+                  type="text"
+                  required
+                  value={formData.staffCode}
+                  onChange={(e) => setFormData({ ...formData, staffCode: e.target.value })}
+                  placeholder="VD: STF-2026-001"
+                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 font-mono transition-colors"
+                />
+              </div>
 
-            {/* Account Status */}
-            <div className="sm:col-span-2">
-              <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">
-                Trạng thái tài khoản ban đầu
-              </label>
-              <select
-                value={formData.status}
-                onChange={(e) =>
-                  setFormData({ ...formData, status: e.target.value as AccountStatus })
-                }
-                className="w-full px-3.5 py-2.5 bg-[#0c1424] border border-[#1a2b4b] rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
-              >
-                <option value="ACTIVE" className="bg-[#121c32]">
-                  ACTIVE - Đang hoạt động
-                </option>
-                <option value="LOCKED" className="bg-[#121c32]">
-                  LOCKED - Đã khoá
-                </option>
-              </select>
+              {/* Email */}
+              <div>
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  Email <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  placeholder="viet.lam@gymcore.vn"
+                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                />
+              </div>
+
+              {/* Số điện thoại */}
+              <div>
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  Số điện thoại
+                </label>
+                <input
+                  type="text"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  placeholder="0901 234 567"
+                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 font-mono transition-colors"
+                />
+              </div>
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#1a2b4b]">
+          {/* Nhóm 2: Quyền truy cập & Tài khoản */}
+          <div className="space-y-3.5 pt-2">
+            <h4 className="text-xs font-semibold text-zinc-400">
+              Quyền truy cập & Tài khoản
+            </h4>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {/* Trạng thái tài khoản */}
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  Trạng thái tài khoản
+                </label>
+                <select
+                  value={formData.status}
+                  onChange={(e) =>
+                    setFormData({ ...formData, status: e.target.value as AccountStatus })
+                  }
+                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500 cursor-pointer transition-colors"
+                >
+                  <option value="ACTIVE" className="bg-[#0f172a]">
+                    Đang làm việc
+                  </option>
+                  <option value="LOCKED" className="bg-[#0f172a]">
+                    Đã nghỉ
+                  </option>
+                </select>
+              </div>
+
+              {/* Mật khẩu hoặc Thông báo email */}
+              <div className="sm:col-span-2">
+                {isEdit ? (
+                  <div className="p-4 bg-[#0f172a] border border-[#1e293b] rounded-xl space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-2.5">
+                        <div className="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 shrink-0 mt-0.5">
+                          <KeyRound className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold text-white">
+                            Quản lý mật khẩu đăng nhập
+                          </p>
+                          <p className="text-[11px] text-zinc-400 leading-relaxed mt-0.5">
+                            Để đảm bảo bảo mật và tránh lộ thông tin, mật khẩu không hiển thị trên màn hình. Bạn có thể cấp lại mật khẩu ngẫu nhiên mới và gửi trực tiếp tới email của nhân viên.
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleResetPassword}
+                        disabled={isResettingPassword || isSubmitting}
+                        className="shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-400 hover:text-sky-300 disabled:opacity-50 transition-colors flex items-center gap-1.5 cursor-pointer"
+                      >
+                        {isResettingPassword ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <span>Đang gửi...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Mail className="w-3.5 h-3.5" />
+                            <span>Cấp lại mật khẩu qua Email</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-start gap-3 p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
+                    <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 shrink-0 mt-0.5">
+                      <Mail className="w-4 h-4" />
+                    </div>
+                    <div className="space-y-0.5 text-xs">
+                      <p className="font-semibold text-emerald-300">
+                        Cấp phát mật khẩu tự động qua Email
+                      </p>
+                      <p className="text-zinc-300 text-[11px] leading-relaxed">
+                        Mật khẩu khởi tạo sẽ được hệ thống sinh ngẫu nhiên an toàn và gửi trực tiếp đến địa chỉ email của nhân viên ngay sau khi tạo tài khoản.
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Footer Form Buttons */}
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#1e293b]">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-bold text-zinc-400 hover:text-white bg-[#0c1424] border border-[#1a2b4b] rounded-xl hover:bg-[#1a2b4b] transition-colors"
+              className="px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white bg-[#0f172a] border border-[#1e293b] rounded-lg hover:bg-[#1e293b] transition-colors"
             >
               Huỷ
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 text-xs font-black rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-zinc-950 shadow-md shadow-emerald-500/20 transition-all flex items-center gap-2"
+              className="px-5 py-2 text-xs font-bold rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-zinc-950 shadow-sm transition-all flex items-center gap-2"
             >
               {isSubmitting ? (
                 <>
@@ -453,7 +473,7 @@ export default function StaffFormModal({
               ) : isEdit ? (
                 "Lưu thay đổi"
               ) : (
-                "Tạo nhân viên mới"
+                "Tạo nhân viên"
               )}
             </button>
           </div>

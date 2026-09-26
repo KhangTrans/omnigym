@@ -1,15 +1,8 @@
 "use client";
 
 import React from "react";
-import {
-  X,
-  User,
-  Mail,
-  Phone,
-  Calendar,
-  Pencil,
-} from "lucide-react";
-import { Staff, ACCOUNT_STATUS_CONFIG } from "../types";
+import { X, Pencil } from "lucide-react";
+import { Staff } from "../types";
 
 interface StaffDetailModalProps {
   staff: Staff | null;
@@ -26,8 +19,6 @@ export default function StaffDetailModal({
 }: StaffDetailModalProps) {
   if (!isOpen || !staff) return null;
 
-  const statusMeta = ACCOUNT_STATUS_CONFIG[staff.status];
-
   const formatDate = (dateStr?: string | Date) => {
     if (!dateStr) return "Chưa cập nhật";
     try {
@@ -38,125 +29,127 @@ export default function StaffDetailModal({
     }
   };
 
-  const initials =
-    staff.fullName
-      .split(" ")
-      .filter(Boolean)
-      .slice(-2)
-      .map((w) => w[0])
-      .join("")
-      .toUpperCase() || "NV";
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">
-      <div className="bg-[#121c32] border border-[#1a2b4b] rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100 animate-scale-up">
+      <div className="bg-[#0b1329] border border-[#1e293b] rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100">
         {/* Header Modal */}
-        <div className="p-5 md:p-6 border-b border-[#1a2b4b] flex items-center justify-between bg-[#0c1424]">
-          <div className="flex items-center gap-4 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-black text-sm shrink-0 shadow-inner">
-              {initials}
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h3 className="text-base md:text-lg font-black text-white truncate">
-                  {staff.fullName}
-                </h3>
-                <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                  {staff.staffCode}
-                </span>
-                <span
-                  className={`inline-flex items-center justify-center gap-1.5 w-32 py-1 rounded-full text-[11px] font-bold border ${statusMeta.badge}`}
-                >
-                  <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dot}`} />
-                  {statusMeta.label}
-                </span>
-              </div>
-            </div>
+        <div className="p-5 md:p-6 border-b border-[#1e293b] flex items-start justify-between bg-[#0b1329]">
+          <div className="space-y-1">
+            <h3 className="text-lg md:text-xl font-bold text-white tracking-tight">
+              Chi tiết nhân viên
+            </h3>
+            <p className="text-sm font-medium text-emerald-400">
+              {staff.fullName}
+            </p>
           </div>
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl text-zinc-400 hover:text-white hover:bg-[#1a2b4b] transition-colors shrink-0 ml-3"
+            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-[#121c32] transition-colors"
             title="Đóng"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Content Body: Thông tin Hồ sơ nhân viên */}
-        <div className="p-5 md:p-6 space-y-4 overflow-y-auto flex-1 custom-scrollbar">
-          <div className="p-4 rounded-xl border border-[#1a2b4b] bg-[#0c1424]/70">
-            <h4 className="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-2 mb-3.5">
-              <User className="w-4 h-4 text-emerald-400" />
-              Hồ Sơ Nhân Sự
+        {/* Content Body */}
+        <div className="p-5 md:p-6 space-y-6 overflow-y-auto flex-1 custom-scrollbar">
+          {/* Nhóm 1: Thông tin nhân viên */}
+          <div className="space-y-3.5">
+            <h4 className="text-xs font-semibold text-zinc-400">
+              Thông tin nhân viên
             </h4>
 
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {/* Họ và tên */}
-              <div className="rounded-lg border border-[#1a2b4b] bg-[#121c32]/50 p-3">
-                <dt className="text-[11px] text-zinc-400">Họ và tên</dt>
-                <dd className="mt-1 font-bold text-white text-sm">
+              <div>
+                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  Họ và tên
+                </label>
+                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white font-medium">
                   {staff.fullName}
-                </dd>
+                </div>
               </div>
 
               {/* Mã nhân viên */}
-              <div className="rounded-lg border border-[#1a2b4b] bg-[#121c32]/50 p-3">
-                <dt className="text-[11px] text-zinc-400">Mã nhân viên</dt>
-                <dd className="mt-1 font-mono font-bold text-emerald-400">
+              <div>
+                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  Mã nhân viên
+                </label>
+                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-emerald-400 font-mono font-medium">
                   {staff.staffCode}
-                </dd>
+                </div>
               </div>
 
               {/* Email */}
-              <div className="rounded-lg border border-[#1a2b4b] bg-[#121c32]/50 p-3">
-                <dt className="text-[11px] text-zinc-400">Địa chỉ Email</dt>
-                <dd className="mt-1 font-medium text-white break-all flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-                  <span>{staff.email}</span>
-                </dd>
+              <div>
+                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  Email
+                </label>
+                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
+                  {staff.email}
+                </div>
               </div>
 
-              {/* Điện thoại */}
-              <div className="rounded-lg border border-[#1a2b4b] bg-[#121c32]/50 p-3">
-                <dt className="text-[11px] text-zinc-400">Số điện thoại</dt>
-                <dd className="mt-1 font-mono font-medium text-white flex items-center gap-1.5">
-                  <Phone className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-                  <span>{staff.phone || "Chưa cập nhật"}</span>
-                </dd>
+              {/* Số điện thoại */}
+              <div>
+                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  Số điện thoại
+                </label>
+                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white font-mono">
+                  {staff.phone || "—"}
+                </div>
               </div>
+            </div>
+          </div>
 
-              {/* Ngày tạo tài khoản */}
-              <div className="rounded-lg border border-[#1a2b4b] bg-[#121c32]/50 p-3">
-                <dt className="text-[11px] text-zinc-400">Ngày tạo tài khoản</dt>
-                <dd className="mt-1 font-medium text-white flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                  <span>{formatDate(staff.createdAt)}</span>
-                </dd>
+          {/* Nhóm 2: Quyền truy cập & Tài khoản */}
+          <div className="space-y-3.5 pt-2">
+            <h4 className="text-xs font-semibold text-zinc-400">
+              Quyền truy cập & Tài khoản
+            </h4>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {/* Ngày bắt đầu / Ngày tạo */}
+              <div>
+                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  Ngày bắt đầu
+                </label>
+                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
+                  {formatDate(staff.createdAt)}
+                </div>
               </div>
 
               {/* Trạng thái tài khoản */}
-              <div className="rounded-lg border border-[#1a2b4b] bg-[#121c32]/50 p-3">
-                <dt className="text-[11px] text-zinc-400">Trạng thái tài khoản</dt>
-                <dd className="mt-1 flex items-center">
+              <div>
+                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  Trạng thái tài khoản
+                </label>
+                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm flex items-center">
                   <span
-                    className={`inline-flex items-center justify-center gap-1.5 w-32 py-1 rounded-full text-[11px] font-bold border ${statusMeta.badge}`}
+                    className={`inline-flex items-center gap-1.5 text-xs font-medium ${
+                      staff.status === "ACTIVE" ? "text-emerald-400" : "text-zinc-400"
+                    }`}
                   >
-                    <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dot}`} />
-                    {statusMeta.label}
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        staff.status === "ACTIVE" ? "bg-emerald-400" : "bg-zinc-400"
+                      }`}
+                    />
+                    {staff.status === "ACTIVE" ? "Đang làm việc" : "Đã nghỉ"}
                   </span>
-                </dd>
+                </div>
               </div>
-            </dl>
+            </div>
           </div>
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-[#1a2b4b] bg-[#0c1424] flex items-center justify-between">
+        <div className="flex justify-end gap-3 p-4 border-t border-[#1e293b] bg-[#0b1329]">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-bold text-zinc-400 hover:text-white bg-[#121c32] border border-[#1a2b4b] rounded-xl hover:bg-[#1a2b4b] transition-colors"
+            className="px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white bg-[#0f172a] border border-[#1e293b] rounded-lg hover:bg-[#1e293b] transition-colors"
           >
             Đóng
           </button>
@@ -168,7 +161,7 @@ export default function StaffDetailModal({
                 onClose();
                 onEdit(staff);
               }}
-              className="px-4 py-2 text-xs font-bold rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 transition-colors flex items-center gap-1.5 shadow-md shadow-emerald-500/20"
+              className="px-5 py-2 text-xs font-bold rounded-lg bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-sm transition-all flex items-center gap-2"
             >
               <Pencil className="w-3.5 h-3.5" />
               Chỉnh sửa thông tin
