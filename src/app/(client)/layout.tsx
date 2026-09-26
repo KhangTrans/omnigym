@@ -310,7 +310,7 @@ export default function ClientLayout({
           </div>
         </header>
 
-        <main className="flex-1 p-6 lg:p-8 overflow-y-auto pb-24 lg:pb-8">
+        <main className="flex-1 p-6 lg:p-8 overflow-y-scroll pb-24 lg:pb-8">
           {children}
         </main>
       </div>
