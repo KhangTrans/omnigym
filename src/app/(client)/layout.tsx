@@ -9,6 +9,7 @@ import {
   Dumbbell,
   MapPin,
   Users,
+  CreditCard,
   BookOpen,
   Bot,
   User,
@@ -97,8 +98,8 @@ export default function ClientLayout({
           icon: <Users className="w-4 h-4" />,
         },
         {
-          name: "Cửa hàng",
-          href: "/cua-hang",
+          name: "Gói tập",
+          href: "/goi-tap",
           icon: <ShoppingBag className="w-4 h-4" />,
         },
         {
@@ -145,8 +146,8 @@ export default function ClientLayout({
     },
     { name: "HLV", href: "/huan-luyen-vien", icon: <Users className="w-4.5 h-4.5" /> },
     {
-      name: "Cửa hàng",
-      href: "/cua-hang",
+      name: "Gói tập",
+      href: "/goi-tap",
       icon: <ShoppingBag className="w-4.5 h-4.5" />,
     },
     {
