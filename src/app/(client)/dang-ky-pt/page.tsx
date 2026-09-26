@@ -1,0 +1,611 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Award,
+  CheckCircle2,
+  AlertCircle,
+  Plus,
+  Trash2,
+  Eye,
+  EyeOff,
+  User,
+  Mail,
+  Phone,
+  Lock,
+  Briefcase,
+  FileCheck,
+  Send,
+  Loader2,
+  ChevronRight,
+  ShieldCheck,
+  Calendar,
+  Sparkles,
+} from "lucide-react";
+import { toast } from "@/lib/toast";
+
+interface CertificateItem {
+  id: string;
+  certificate_name: string;
+  issuingOrg: string;
+  certificate_url: string;
+  issueDate: string;
+  expiryDate: string;
+}
+
+export default function RegisterTrainerPage() {
+  const router = useRouter();
+
+  // Form states
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [specialization, setSpecialization] = useState("");
+  const [experienceYears, setExperienceYears] = useState<number | "">(1);
+  const [bio, setBio] = useState("");
+
+  // Certificates list (Bắt buộc tối thiểu 1 theo BR-013)
+  const [certificates, setCertificates] = useState<CertificateItem[]>([
+    {
+      id: "cert-1",
+      certificate_name: "",
+      issuingOrg: "",
+      certificate_url: "",
+      issueDate: "",
+      expiryDate: "",
+    },
+  ]);
+
+  const [agreeTerms, setAgreeTerms] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [successData, setSuccessData] = useState<any>(null);
+
+  // Thêm chứng chỉ mới
+  const handleAddCertificate = () => {
+    setCertificates((prev) => [
+      ...prev,
+      {
+        id: `cert-${Date.now()}`,
+        certificate_name: "",
+        issuingOrg: "",
+        certificate_url: "",
+        issueDate: "",
+        expiryDate: "",
+      },
+    ]);
+  };
+
+  // Xóa chứng chỉ
+  const handleRemoveCertificate = (id: string) => {
+    if (certificates.length <= 1) {
+      toast.warning("Theo quy định BR-013, bạn phải đính kèm ít nhất 1 chứng chỉ thể hình.");
+      return;
+    }
+    setCertificates((prev) => prev.filter((c) => c.id !== id));
+  };
+
+  // Cập nhật giá trị chứng chỉ
+  const handleCertChange = (
+    id: string,
+    field: keyof Omit<CertificateItem, "id">,
+    value: string
+  ) => {
+    setCertificates((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, [field]: value } : c))
+    );
+  };
+
+  // Submit Form
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg("");
+
+    // Validate thông tin cơ bản
+    if (!fullName.trim()) {
+      setErrorMsg("Vui lòng nhập họ và tên của bạn.");
+      return;
+    }
+    if (!email.trim()) {
+      setErrorMsg("Vui lòng nhập địa chỉ email.");
+      return;
+    }
+    if (!phone.trim()) {
+      setErrorMsg("Vui lòng nhập số điện thoại.");
+      return;
+    }
+    if (!password || password.length < 6) {
+      setErrorMsg("Mật khẩu phải có ít nhất 6 ký tự.");
+      return;
+    }
+
+    // Validate chứng chỉ theo BR-013
+    if (certificates.length === 0) {
+      setErrorMsg("BR-013: Ứng viên Huấn luyện viên bắt buộc phải tải lên ít nhất một chứng chỉ thể hình hợp lệ.");
+      return;
+    }
+
+    for (let i = 0; i < certificates.length; i++) {
+      const c = certificates[i];
+      if (!c.certificate_name.trim()) {
+        setErrorMsg(`Vui lòng nhập Tên chứng chỉ cho chứng chỉ thứ ${i + 1}.`);
+        return;
+      }
+      if (!c.issuingOrg.trim()) {
+        setErrorMsg(`Vui lòng nhập Tổ chức cấp cho chứng chỉ thứ ${i + 1}.`);
+        return;
+      }
+      if (!c.issueDate) {
+        setErrorMsg(`Vui lòng chọn Ngày cấp cho chứng chỉ thứ ${i + 1}.`);
+        return;
+      }
+    }
+
+    if (!agreeTerms) {
+      setErrorMsg("Bạn cần cam kết các thông tin và bằng cấp cung cấp là chính xác và trung thực.");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const payload = {
+        fullName: fullName.trim(),
+        email: email.trim().toLowerCase(),
+        phone: phone.trim(),
+        password,
+        specialization: specialization.trim() || undefined,
+        experience_years: experienceYears === "" ? 0 : Number(experienceYears),
+        bio: bio.trim() || undefined,
+        certificates: certificates.map((c) => ({
+          certificate_name: c.certificate_name.trim(),
+          issuingOrg: c.issuingOrg.trim(),
+          certificate_url: c.certificate_url.trim() || undefined,
+          issueDate: c.issueDate,
+          expiryDate: c.expiryDate || undefined,
+        })),
+      };
+
+      const res = await fetch("/api/trainers/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        const errorText = Array.isArray(data.message)
+          ? data.message.join(", ")
+          : data.message || "Đã xảy ra lỗi khi gửi hồ sơ đăng ký.";
+        throw new Error(errorText);
+      }
+
+      setSuccessData(data);
+      setIsSuccess(true);
+      toast.success("Hồ sơ đăng ký đã gửi thành công!");
+    } catch (err: any) {
+      setErrorMsg(err.message || "Không thể kết nối đến máy chủ.");
+      toast.error(err.message || "Đăng ký thất bại.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Màn hình thành công (Success State)
+  if (isSuccess) {
+    return (
+      <div className="min-h-screen bg-[#070b13] text-zinc-100 py-12 px-4 flex items-center justify-center">
+        <div className="max-w-xl w-full bg-zinc-900/80 border border-emerald-500/30 rounded-2xl p-8 backdrop-blur-xl shadow-2xl text-center">
+          <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto mb-6">
+            <CheckCircle2 className="w-9 h-9" />
+          </div>
+
+          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-3">
+            Hồ sơ đã được gửi thành công!
+          </h2>
+          <p className="text-zinc-300 text-sm sm:text-base leading-relaxed mb-6">
+            Cảm ơn bạn <strong className="text-emerald-400">{fullName}</strong> đã quan tâm và đăng ký gia nhập đội ngũ Huấn luyện viên chuyên nghiệp tại OmniGym.
+          </p>
+
+          <div className="bg-zinc-800/60 border border-zinc-700/50 rounded-xl p-5 text-left mb-6 space-y-3">
+            <div className="flex items-center justify-between text-xs sm:text-sm">
+              <span className="text-zinc-400">Trạng thái hồ sơ:</span>
+              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                Chờ duyệt (PENDING)
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-xs sm:text-sm">
+              <span className="text-zinc-400">Email nhận kết quả:</span>
+              <span className="text-zinc-200 font-mono text-xs">{email}</span>
+            </div>
+            <div className="flex items-center justify-between text-xs sm:text-sm">
+              <span className="text-zinc-400">Số chứng chỉ đã gửi:</span>
+              <span className="text-zinc-200 font-semibold">{certificates.length} văn bằng</span>
+            </div>
+            <div className="pt-2 border-t border-zinc-700/40 text-xs text-zinc-400 leading-normal">
+              📧 <strong>Lưu ý:</strong> Một email xác nhận đã được gửi tự động đến hòm thư của bạn. Quản lý phòng gym sẽ thẩm định hồ sơ trong vòng <strong>3 - 5 ngày làm việc</strong> và gửi hướng dẫn kích hoạt tài khoản.
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link
+              href="/"
+              className="px-6 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-medium transition"
+            >
+              Về Trang chủ
+            </Link>
+            <Link
+              href="/huan-luyen-vien"
+              className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition"
+            >
+              Xem Đội ngũ Huấn luyện viên
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#070b13] text-zinc-100 py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto">
+        {/* Breadcrumb navigation */}
+        <div className="flex items-center gap-2 text-xs text-zinc-400 mb-6">
+          <Link href="/" className="hover:text-zinc-200 transition">Trang chủ</Link>
+          <ChevronRight className="w-3.5 h-3.5" />
+          <Link href="/huan-luyen-vien" className="hover:text-zinc-200 transition">Huấn luyện viên</Link>
+          <ChevronRight className="w-3.5 h-3.5" />
+          <span className="text-emerald-400 font-medium">Đăng ký làm HLV</span>
+        </div>
+
+        {/* Hero Header */}
+        <div className="bg-gradient-to-r from-emerald-950/40 via-zinc-900/60 to-blue-950/30 border border-emerald-500/20 rounded-2xl p-6 sm:p-8 mb-8 backdrop-blur-md relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 mb-3">
+              <Sparkles className="w-3.5 h-3.5" /> Tuyển dụng Huấn luyện viên cá nhân (PT)
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mb-3">
+              Gia nhập đội ngũ Huấn luyện viên OmniGym
+            </h1>
+            <p className="text-zinc-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+              Trở thành đối tác huấn luyện viên chuyên nghiệp tại hệ thống phòng tập OmniGym. Hãy hoàn thiện hồ sơ ứng tuyển và đính kèm các văn bằng, chứng chỉ thể hình của bạn bên dưới.
+            </p>
+          </div>
+        </div>
+
+        {/* Error notification */}
+        {errorMsg && (
+          <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm flex items-start gap-3 animate-in fade-in">
+            <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-red-200">Không thể gửi hồ sơ:</p>
+              <p className="text-xs sm:text-sm mt-0.5 text-red-300/90">{errorMsg}</p>
+            </div>
+          </div>
+        )}
+
+        {/* Form Container */}
+        <form onSubmit={handleSubmit} className="space-y-8">
+          {/* Section 1: Thông tin cá nhân & tài khoản */}
+          <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 backdrop-blur-md">
+            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-zinc-800">
+              <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center">
+                <User className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-white">1. Thông tin cá nhân & Tài khoản</h3>
+                <p className="text-xs text-zinc-400">Thông tin dùng để định danh và đăng nhập sau khi hồ sơ được duyệt</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  Họ và tên đầy đủ <span className="text-red-400">*</span>
+                </label>
+                <div className="relative">
+                  <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3" />
+                  <input
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Nguyễn Văn Huấn"
+                    className="w-full pl-10 pr-4 py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  Địa chỉ Email <span className="text-red-400">*</span>
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="huan.nguyen@example.com"
+                    className="w-full pl-10 pr-4 py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
+                  />
+                </div>
+                <span className="text-[11px] text-zinc-500 mt-1 block">Email dùng để nhận thông báo xét duyệt và kích hoạt tài khoản</span>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  Số điện thoại liên lạc <span className="text-red-400">*</span>
+                </label>
+                <div className="relative">
+                  <Phone className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3" />
+                  <input
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="0987654321"
+                    className="w-full pl-10 pr-4 py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  Mật khẩu khởi tạo <span className="text-red-400">*</span>
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3" />
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Tối thiểu 6 ký tự"
+                    className="w-full pl-10 pr-10 py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3.5 top-3 text-zinc-500 hover:text-zinc-300"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Section 2: Chuyên môn & Kinh nghiệm */}
+          <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 backdrop-blur-md">
+            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-zinc-800">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
+                <Briefcase className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-white">2. Chuyên môn & Kinh nghiệm làm việc</h3>
+                <p className="text-xs text-zinc-400">Giới thiệu thế mạnh và kinh nghiệm đào tạo của bạn</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  Chuyên môn thế mạnh
+                </label>
+                <input
+                  type="text"
+                  value={specialization}
+                  onChange={(e) => setSpecialization(e.target.value)}
+                  placeholder="Ví dụ: Tăng cơ giảm mỡ, Thể hình, Calisthenics"
+                  className="w-full px-4 py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                  Số năm kinh nghiệm làm HLV (năm)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  max="40"
+                  value={experienceYears}
+                  onChange={(e) => setExperienceYears(e.target.value === "" ? "" : Number(e.target.value))}
+                  placeholder="1"
+                  className="w-full px-4 py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                Tiểu sử / Giới thiệu bản thân
+              </label>
+              <textarea
+                rows={3}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                placeholder="Chia sẻ về phong cách huấn luyện, thành tích và mục tiêu nghề nghiệp của bạn..."
+                className="w-full px-4 py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
+              />
+            </div>
+          </div>
+
+          {/* Section 3: Bằng cấp & Chứng chỉ chuyên môn (BR-013) */}
+          <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 backdrop-blur-md">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-zinc-800">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center">
+                  <Award className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                    3. Bằng cấp & Chứng chỉ thể hình
+                    <span className="text-[11px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/30">
+                      Bắt buộc (BR-013)
+                    </span>
+                  </h3>
+                  <p className="text-xs text-zinc-400">Bắt buộc tối thiểu 1 chứng chỉ hợp lệ (NASM, ACE, FISAF hoặc tương đương)</p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleAddCertificate}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition"
+              >
+                <Plus className="w-3.5 h-3.5" /> Thêm chứng chỉ khác
+              </button>
+            </div>
+
+            {/* Danh sách chứng chỉ */}
+            <div className="space-y-4">
+              {certificates.map((cert, index) => (
+                <div
+                  key={cert.id}
+                  className="bg-zinc-950/50 border border-zinc-800/80 rounded-xl p-4 relative transition hover:border-zinc-700"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                      <FileCheck className="w-4 h-4" /> Chứng chỉ #{index + 1}
+                    </span>
+                    {certificates.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveCertificate(cert.id)}
+                        className="text-zinc-500 hover:text-red-400 transition p-1"
+                        title="Xóa chứng chỉ này"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                        Tên chứng chỉ / bằng cấp <span className="text-red-400">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={cert.certificate_name}
+                        onChange={(e) => handleCertChange(cert.id, "certificate_name", e.target.value)}
+                        placeholder="VD: NASM Certified Personal Trainer"
+                        className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700/50 rounded-lg text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                        Tổ chức cấp bằng <span className="text-red-400">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={cert.issuingOrg}
+                        onChange={(e) => handleCertChange(cert.id, "issuingOrg", e.target.value)}
+                        placeholder="VD: National Academy of Sports Medicine"
+                        className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700/50 rounded-lg text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                        Ngày cấp <span className="text-red-400">*</span>
+                      </label>
+                      <input
+                        type="date"
+                        required
+                        value={cert.issueDate}
+                        onChange={(e) => handleCertChange(cert.id, "issueDate", e.target.value)}
+                        className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700/50 rounded-lg text-xs text-zinc-100 focus:outline-none focus:border-emerald-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                        Ngày hết hạn (nếu có)
+                      </label>
+                      <input
+                        type="date"
+                        value={cert.expiryDate}
+                        onChange={(e) => handleCertChange(cert.id, "expiryDate", e.target.value)}
+                        className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700/50 rounded-lg text-xs text-zinc-100 focus:outline-none focus:border-emerald-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
+                        Link ảnh / scan chứng chỉ
+                      </label>
+                      <input
+                        type="url"
+                        value={cert.certificate_url}
+                        onChange={(e) => handleCertChange(cert.id, "certificate_url", e.target.value)}
+                        placeholder="https://..."
+                        className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700/50 rounded-lg text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Section 4: Cam kết & Submit */}
+          <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 backdrop-blur-md">
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={agreeTerms}
+                onChange={(e) => setAgreeTerms(e.target.checked)}
+                className="mt-1 w-4 h-4 rounded border-zinc-700 bg-zinc-950 text-emerald-600 focus:ring-emerald-500 focus:ring-offset-zinc-900"
+              />
+              <span className="text-xs text-zinc-300 leading-relaxed">
+                Tôi cam kết toàn bộ thông tin cá nhân và bằng cấp, chứng chỉ thể hình cung cấp trên là hoàn toàn chính xác và trung thực. Tôi đồng ý để Ban Quản lý OmniGym tiến hành thẩm định và liên hệ qua email/số điện thoại đã đăng ký.
+              </span>
+            </label>
+
+            <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-zinc-800">
+              <p className="text-xs text-zinc-500 flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-400" /> Thông tin của bạn được bảo mật tuyệt đối theo chính sách tuyển dụng OmniGym.
+              </p>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full sm:w-auto px-8 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-semibold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Đang gửi hồ sơ...
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4" />
+                    Nộp Hồ Sơ Đăng Ký
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
