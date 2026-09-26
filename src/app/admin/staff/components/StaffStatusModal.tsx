@@ -1,14 +1,14 @@
 "use client";
 
-import React from "react";
-import { Lock, Unlock, X } from "lucide-react";
+import React, { useState } from "react";
+import { Lock, Unlock, X, Loader2 } from "lucide-react";
 import { Staff } from "../types";
 
 interface StaffStatusModalProps {
   staff: Staff | null;
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: () => Promise<void> | void;
 }
 
 export default function StaffStatusModal({
@@ -17,9 +17,20 @@ export default function StaffStatusModal({
   onClose,
   onConfirm,
 }: StaffStatusModalProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   if (!isOpen || !staff) return null;
 
   const isLocking = staff.status !== "LOCKED";
+
+  const handleConfirm = async () => {
+    try {
+      setIsSubmitting(true);
+      await onConfirm();
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
@@ -39,7 +50,8 @@ export default function StaffStatusModal({
           </h3>
           <button
             onClick={onClose}
-            className="p-1 text-zinc-400 hover:text-white rounded-lg hover:bg-[#1a2b4b]"
+            disabled={isSubmitting}
+            className="p-1 text-zinc-400 hover:text-white rounded-lg hover:bg-[#1a2b4b] disabled:opacity-50"
           >
             <X className="w-4 h-4" />
           </button>
@@ -74,20 +86,23 @@ export default function StaffStatusModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-bold text-zinc-400 hover:text-white bg-[#0c1424] border border-[#1a2b4b] rounded-xl hover:bg-[#1a2b4b] transition-colors"
+              disabled={isSubmitting}
+              className="px-4 py-2 text-xs font-bold text-zinc-400 hover:text-white bg-[#0c1424] border border-[#1a2b4b] rounded-xl hover:bg-[#1a2b4b] transition-colors disabled:opacity-50"
             >
               Huỷ
             </button>
             <button
               type="button"
-              onClick={onConfirm}
-              className={`px-4 py-2 text-xs font-black rounded-xl transition-all shadow-md ${
+              onClick={handleConfirm}
+              disabled={isSubmitting}
+              className={`px-4 py-2 text-xs font-black rounded-xl transition-all shadow-md flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed ${
                 isLocking
                   ? "bg-red-500 hover:bg-red-600 text-white shadow-red-500/20"
                   : "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20"
               }`}
             >
-              {isLocking ? "Khoá tài khoản" : "Mở khoá tài khoản"}
+              {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>{isLocking ? "Khoá tài khoản" : "Mở khoá tài khoản"}</span>
             </button>
           </div>
         </div>

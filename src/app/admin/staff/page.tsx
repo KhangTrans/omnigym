@@ -1,32 +1,21 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
+import Link from "next/link";
 import {
-  Users,
   Plus,
   Search,
-  Filter,
-  RefreshCw,
-  LayoutGrid,
-  Table as TableIcon,
-  CheckCircle2,
-  UserCheck,
-  UserX,
-  Eye,
-  Edit,
+  ChevronRight,
+  ChevronLeft,
+  Pencil,
   Lock,
   Unlock,
-  Calendar,
-  Phone,
-  Mail,
-  ChevronLeft,
-  ChevronRight,
-  ShieldAlert,
   Loader2,
+  Users,
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { useAuth } from "@/app/AuthProvider";
-import { Staff, AccountStatus, ACCOUNT_STATUS_CONFIG, StaffStats } from "./types";
+import { Staff, AccountStatus, ACCOUNT_STATUS_CONFIG } from "./types";
 import StaffFormModal from "./components/StaffFormModal";
 import StaffStatusModal from "./components/StaffStatusModal";
 import StaffDetailModal from "./components/StaffDetailModal";
@@ -35,11 +24,10 @@ export default function AdminStaffPage() {
   const { toast } = useToast();
   const { getAccessToken } = useAuth();
 
-  // State danh sách nhân viên & loading (Lấy hoàn toàn từ Backend Database)
+  // State danh sách nhân viên & loading
   const [staffList, setStaffList] = useState<Staff[]>([]);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isFetching, setIsFetching] = useState(false);
-  const [viewMode, setViewMode] = useState<"table" | "grid">("table");
 
   // Filters & Search & Pagination
   const [search, setSearch] = useState("");
@@ -49,9 +37,6 @@ export default function AdminStaffPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const limit = 8;
-
-  // Server stats state
-  const [serverStats, setServerStats] = useState<StaffStats | null>(null);
 
   // Modals state
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -101,9 +86,6 @@ export default function AdminStaffPage() {
               setTotalPages(result.meta.totalPages || 1);
               setTotalCount(result.meta.total || 0);
             }
-            if (result.summaryStats) {
-              setServerStats(result.summaryStats);
-            }
             return;
           }
         }
@@ -128,23 +110,14 @@ export default function AdminStaffPage() {
     fetchStaffList();
   }, [fetchStaffList]);
 
-  // Statistics calculation (Ưu tiên serverStats nếu có từ DB, mặc định 0)
-  const stats = useMemo(() => {
-    if (serverStats) return serverStats;
-    const total = staffList.length;
-    const active = staffList.filter((s) => s.status === "ACTIVE").length;
-    const locked = staffList.filter((s) => s.status === "LOCKED").length;
-
-    return { total, active, locked };
-  }, [serverStats, staffList]);
-
   // Helpers
-  const formatDate = (dateStr: string) => {
+  const formatDate = (dateStr?: string | Date) => {
+    if (!dateStr) return "-";
     try {
       const d = new Date(dateStr);
-      return isNaN(d.getTime()) ? dateStr : d.toLocaleDateString("vi-VN");
+      return isNaN(d.getTime()) ? String(dateStr) : d.toLocaleDateString("vi-VN");
     } catch {
-      return dateStr;
+      return String(dateStr);
     }
   };
 
@@ -169,20 +142,52 @@ export default function AdminStaffPage() {
     setIsStatusModalOpen(true);
   };
 
-  const handleConfirmToggleStatus = () => {
+  const handleConfirmToggleStatus = async () => {
     if (!staffToToggle) return;
-    const newStatus: AccountStatus = staffToToggle.status === "LOCKED" ? "ACTIVE" : "LOCKED";
-    setStaffList((prev) =>
-      prev.map((item) => (item.staff_id === staffToToggle.staff_id ? { ...item, status: newStatus } : item))
-    );
+    const targetStaff = staffToToggle;
+    const newStatus: AccountStatus = targetStaff.status === "LOCKED" ? "ACTIVE" : "LOCKED";
+    const prevStatus = targetStaff.status;
 
-    toast.success(
-      newStatus === "LOCKED"
-        ? `Đã khoá tài khoản của ${staffToToggle.fullName}`
-        : `Đã mở khoá tài khoản của ${staffToToggle.fullName}`
-    );
+    // 1. Đóng modal ngay lập tức để người dùng không phải đợi màn hình mờ
     setIsStatusModalOpen(false);
     setStaffToToggle(null);
+
+    // 2. Cập nhật lạc quan (Optimistic Update) trên giao diện tức thì
+    setStaffList((prev) =>
+      prev.map((item) =>
+        item.staff_id === targetStaff.staff_id ? { ...item, status: newStatus } : item
+      )
+    );
+
+    try {
+      const token = getAccessToken();
+      const res = await fetch(`/api/staff/${targetStaff.staff_id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({ status: newStatus }),
+      });
+
+      if (!res.ok) {
+        throw new Error("Không thể cập nhật trạng thái");
+      }
+
+      toast.success(
+        newStatus === "LOCKED"
+          ? `Đã vô hiệu hoá tài khoản ${targetStaff.fullName}.`
+          : `Đã kích hoạt lại tài khoản ${targetStaff.fullName}.`
+      );
+    } catch (err: any) {
+      // Hoàn tác về trạng thái cũ nếu server báo lỗi
+      setStaffList((prev) =>
+        prev.map((item) =>
+          item.staff_id === targetStaff.staff_id ? { ...item, status: prevStatus } : item
+        )
+      );
+      toast.error("Thao tác thất bại", err.message);
+    }
   };
 
   const handleSaveStaff = (staffData: Staff, isEdit: boolean) => {
@@ -193,7 +198,6 @@ export default function AdminStaffPage() {
     } else {
       setStaffList((prev) => [staffData, ...prev]);
       setTotalCount((c) => c + 1);
-      // Tải lại ngầm để đồng bộ thống kê KPI và phân trang từ database
       fetchStaffList(true);
     }
     setIsFormOpen(false);
@@ -201,204 +205,113 @@ export default function AdminStaffPage() {
   };
 
   return (
-    <div className="space-y-6 text-zinc-100">
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-xl md:text-2xl font-black text-white tracking-tight">
-              Quản Lý Nhân Viên Vận Hành
-            </h1>
-            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              Staff & Account
-            </span>
-          </div>
-          <p className="text-zinc-400 text-xs md:text-sm mt-1">
-            Quản lý tài khoản nhân viên lễ tân, thông tin ca trực hiện tại, thông tin liên lạc và tình trạng công việc.
-          </p>
-        </div>
+    <div className="mx-auto max-w-7xl space-y-6 text-zinc-100">
+      {/* Page Header (Breadcrumbs + Title + Action) theo pixel-perfect-replica */}
+      <div className="flex flex-col gap-3">
+        {/* Breadcrumbs */}
+        <nav aria-label="Đường dẫn" className="flex items-center gap-1.5 text-sm text-zinc-400">
+          <span className="hover:text-zinc-200 transition-colors">Quản trị hệ thống</span>
+          <ChevronRight size={14} className="text-zinc-600" />
+          <span className="text-white font-medium">Danh sách nhân viên</span>
+        </nav>
 
-        {/* Action Button: Create Staff */}
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <button
-            onClick={() => {
-              setSearch("");
-              setStatusFilter("ALL");
-              setCurrentPage(1);
-              fetchStaffList();
-              toast.info("Đã làm mới", "Dữ liệu danh sách nhân viên đã được cập nhật.");
-            }}
-            className="p-2.5 rounded-xl border border-[#1a2b4b] bg-[#121c32] hover:bg-[#1a2b4b] text-zinc-300 hover:text-white transition-colors"
-            title="Làm mới danh sách"
-          >
-            <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
-          </button>
+        {/* Title & Actions */}
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
+              Danh sách nhân viên
+            </h1>
+            <p className="max-w-2xl text-sm text-zinc-400">
+              Tài khoản làm việc tại quầy, kỹ thuật, tạp vụ và kinh doanh của GymCore.
+            </p>
+          </div>
 
           <button
             onClick={handleOpenCreate}
-            className="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition-all hover:scale-[1.02]"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-semibold text-sm transition-colors shadow-sm"
           >
-            <Plus className="w-4 h-4" />
-            <span>Thêm Nhân Viên Mới</span>
+            <Plus className="size-4" />
+            <span>Tạo nhân viên</span>
           </button>
         </div>
       </div>
 
-      {/* KPI Stats Overview Cards (Chuẩn theo Account.status: ACTIVE & LOCKED) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Total Staff */}
-        <div className="p-4 rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 backdrop-blur-md flex flex-col justify-between hover:border-emerald-500/30 transition-all">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
-              Tổng Nhân Viên
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-sky-500/10 flex items-center justify-center text-sky-400">
-              <Users className="w-4 h-4" />
-            </div>
+      {/* Main Card Surface (Khối card khép kín chuẩn DataTable) */}
+      <div className="rounded-xl border border-[#1e293b] bg-[#0c1424] overflow-hidden shadow-sm">
+        {/* Toolbar Header (Tìm kiếm + Dropdown lọc Trạng thái) */}
+        <div className="flex flex-wrap items-center gap-3 border-b border-[#1e293b] p-4 bg-[#0c1424]">
+          {/* Ô Tìm kiếm */}
+          <div className="relative min-w-56 flex-1">
+            <Search
+              size={15}
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-500"
+            />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Tìm theo tên, email, số điện thoại..."
+              className="w-full pl-9 pr-3 py-2 bg-[#121c32]/80 border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500/50"
+            />
           </div>
-          <div className="mt-3">
-            <p className="text-2xl font-black text-white">{stats.total}</p>
-            <p className="text-[11px] text-zinc-400 mt-0.5">Tài khoản Staff trong hệ thống</p>
-          </div>
-        </div>
 
-        {/* Active Staff */}
-        <div className="p-4 rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 backdrop-blur-md flex flex-col justify-between hover:border-emerald-500/30 transition-all">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
-              Đang Hoạt Động (ACTIVE)
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
-              <UserCheck className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="mt-3">
-            <p className="text-2xl font-black text-emerald-400">{stats.active}</p>
-            <p className="text-[11px] text-zinc-400 mt-0.5">Quyền truy cập bình thường</p>
-          </div>
-        </div>
-
-        {/* Locked Staff */}
-        <div className="p-4 rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 backdrop-blur-md flex flex-col justify-between hover:border-rose-500/30 transition-all">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
-              Đã Khoá (LOCKED)
-            </span>
-            <div className="w-7 h-7 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-400">
-              <ShieldAlert className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="mt-3">
-            <p className="text-2xl font-black text-rose-400">{stats.locked}</p>
-            <p className="text-[11px] text-zinc-400 mt-0.5">Tài khoản bị tạm khoá</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Filter & Search Bar */}
-      <div className="p-4 rounded-2xl border border-[#1a2438] bg-[#0c1424]/70 backdrop-blur-md flex flex-col md:flex-row items-center justify-between gap-3">
-        {/* Search */}
-        <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm theo mã NV, tên, email, SĐT..."
-            className="w-full pl-9 pr-4 py-2 bg-[#121c32] border border-[#1a2b4b] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500/50"
-          />
-        </div>
-
-        {/* Dropdowns & View toggles */}
-        <div className="flex items-center gap-2.5 w-full md:w-auto flex-wrap">
-          {/* Status Filter */}
-          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#121c32] border border-[#1a2b4b] rounded-xl text-xs text-zinc-300">
-            <Filter className="w-3.5 h-3.5 text-zinc-400" />
+          {/* Lọc Trạng thái */}
+          <div className="w-48">
             <select
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="bg-transparent text-xs text-zinc-200 focus:outline-none cursor-pointer"
+              className="w-full px-3 py-2 bg-[#121c32]/80 border border-[#1e293b] rounded-lg text-sm text-zinc-200 focus:outline-none focus:border-emerald-500/50 cursor-pointer"
             >
-              <option value="ALL" className="bg-[#121c32]">Tất cả trạng thái</option>
-              <option value="ACTIVE" className="bg-[#121c32]">ACTIVE - Đang hoạt động</option>
-              <option value="LOCKED" className="bg-[#121c32]">LOCKED - Đã khoá</option>
+              <option value="ALL" className="bg-[#121c32]">Trạng thái: Tất cả</option>
+              <option value="ACTIVE" className="bg-[#121c32]">Đang làm việc</option>
+              <option value="LOCKED" className="bg-[#121c32]">Đã nghỉ</option>
             </select>
           </div>
+        </div>
 
-          {/* Table / Grid view toggles */}
-          <div className="flex items-center bg-[#121c32] border border-[#1a2b4b] rounded-xl p-0.5 ml-auto md:ml-0">
+        {/* Bảng Dữ Liệu (DataTable) */}
+        {isInitialLoading ? (
+          <div className="p-16 text-center flex flex-col items-center justify-center gap-3">
+            <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+            <p className="text-xs text-zinc-400 uppercase tracking-widest font-semibold">
+              Đang tải danh sách nhân viên...
+            </p>
+          </div>
+        ) : staffList.length === 0 ? (
+          <div className="p-12 text-center">
+            <div className="w-12 h-12 rounded-xl bg-zinc-800/80 mx-auto flex items-center justify-center text-zinc-500 mb-3">
+              <Users className="w-6 h-6" />
+            </div>
+            <h3 className="text-sm font-bold text-white">Không tìm thấy nhân viên nào</h3>
+            <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
+              Không có dữ liệu phù hợp với bộ lọc hoặc từ khoá tìm kiếm của bạn.
+            </p>
             <button
-              onClick={() => setViewMode("table")}
-              className={`p-1.5 rounded-lg text-xs transition-colors ${
-                viewMode === "table"
-                  ? "bg-emerald-500/20 text-emerald-400"
-                  : "text-zinc-400 hover:text-white"
-              }`}
-              title="Xem dạng bảng"
+              onClick={() => {
+                setSearch("");
+                setStatusFilter("ALL");
+              }}
+              className="mt-4 px-4 py-1.5 bg-[#121c32] hover:bg-[#1a2b4b] text-xs font-semibold text-emerald-400 rounded-lg border border-emerald-500/20 transition-colors"
             >
-              <TableIcon className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setViewMode("grid")}
-              className={`p-1.5 rounded-lg text-xs transition-colors ${
-                viewMode === "grid"
-                  ? "bg-emerald-500/20 text-emerald-400"
-                  : "text-zinc-400 hover:text-white"
-              }`}
-              title="Xem dạng thẻ"
-            >
-              <LayoutGrid className="w-4 h-4" />
+              Đặt lại bộ lọc
             </button>
           </div>
-        </div>
-      </div>
-
-      {/* Main Staff Content View */}
-      {isInitialLoading ? (
-        <div className="p-16 text-center rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 flex flex-col items-center justify-center gap-3">
-          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-          <p className="text-xs text-zinc-400 uppercase tracking-widest font-bold">
-            Đang tải danh sách nhân viên...
-          </p>
-        </div>
-      ) : staffList.length === 0 ? (
-        <div className="p-12 text-center rounded-2xl border border-[#1a2438] bg-[#0c1424]/60">
-          <div className="w-12 h-12 rounded-2xl bg-zinc-800/80 mx-auto flex items-center justify-center text-zinc-500 mb-3">
-            <Users className="w-6 h-6" />
-          </div>
-          <h3 className="text-sm font-bold text-white">Không tìm thấy nhân viên nào</h3>
-          <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
-            Không có dữ liệu phù hợp với bộ lọc hoặc từ khoá tìm kiếm của bạn. Hãy thử đổi từ khoá hoặc điều kiện lọc.
-          </p>
-          <button
-            onClick={() => {
-              setSearch("");
-              setStatusFilter("ALL");
-            }}
-            className="mt-4 px-4 py-2 bg-[#121c32] hover:bg-[#1a2b4b] text-xs font-bold text-emerald-400 rounded-xl border border-emerald-500/20 transition-colors"
-          >
-            Đặt lại bộ lọc
-          </button>
-        </div>
-      ) : viewMode === "table" ? (
-        /* TABLE VIEW */
-        <div className="rounded-2xl border border-[#1a2438] bg-[#0c1424]/70 backdrop-blur-md overflow-hidden shadow-xl">
+        ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-[#121c32]/80 border-b border-[#1a2438] text-[10px] uppercase font-bold text-zinc-400 tracking-wider">
-                <tr>
-                  <th className="py-3.5 px-4">Mã NV</th>
-                  <th className="py-3.5 px-4">Nhân viên</th>
-                  <th className="py-3.5 px-4">Liên hệ (Account)</th>
-                  <th className="py-3.5 px-4">Ngày tạo</th>
-                  <th className="py-3.5 px-4 text-center">Trạng thái</th>
-                  <th className="py-3.5 px-4 text-right">Thao tác</th>
+            <table className="w-full text-sm text-left">
+              <thead>
+                <tr className="border-b border-[#1e293b] text-zinc-400 text-xs">
+                  <th className="px-4 py-3.5 font-medium">Nhân viên</th>
+                  <th className="px-4 py-3.5 font-medium">Điện thoại</th>
+                  <th className="px-4 py-3.5 font-medium">Ngày tạo</th>
+                  <th className="px-4 py-3.5 font-medium">Trạng thái</th>
+                  <th className="px-4 py-3.5 text-right font-medium"></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1a2438]">
+              <tbody className="divide-y divide-[#1e293b]">
                 {staffList.map((staff) => {
                   const statusMeta = ACCOUNT_STATUS_CONFIG[staff.status];
                   const initials =
@@ -413,98 +326,86 @@ export default function AdminStaffPage() {
                   return (
                     <tr
                       key={staff.staff_id}
-                      className="hover:bg-[#121c32]/50 transition-colors group"
+                      className="hover:bg-[#121c32]/50 transition-colors"
                     >
-                      {/* Staff Code */}
-                      <td className="py-3.5 px-4">
-                        <span className="font-mono text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                          {staff.staffCode}
-                        </span>
-                      </td>
-
-                      {/* Name & Avatar */}
-                      <td className="py-3.5 px-4">
+                      {/* Cột Nhân viên: Avatar + Tên (bấm vào xem chi tiết) + Email xám nhỏ bên dưới */}
+                      <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center font-extrabold text-[10px] text-emerald-400 shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center font-bold text-[10px] text-emerald-400 shrink-0">
                             {initials}
                           </div>
                           <div className="min-w-0">
-                            <span className="font-bold text-white block">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenDetail(staff)}
+                              className="font-semibold text-emerald-400 hover:underline block text-left truncate"
+                            >
                               {staff.fullName}
+                            </button>
+                            <span className="block truncate text-xs text-zinc-400">
+                              {staff.email}
                             </span>
                           </div>
                         </div>
                       </td>
 
-                      {/* Contact Info (Account) */}
-                      <td className="py-3.5 px-4">
-                        <div className="space-y-0.5">
-                          <div className="flex items-center gap-1.5 text-zinc-300">
-                            <Mail className="w-3 h-3 text-zinc-500 shrink-0" />
-                            <span className="truncate">{staff.email}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5 text-zinc-400 font-mono text-[11px]">
-                            <Phone className="w-3 h-3 text-zinc-500 shrink-0" />
-                            <span>{staff.phone}</span>
-                          </div>
-                        </div>
+                      {/* Cột Điện thoại */}
+                      <td className="px-4 py-3 text-zinc-300 font-mono text-xs">
+                        {staff.phone || "—"}
                       </td>
 
-                      {/* Created Date */}
-                      <td className="py-3.5 px-4 text-zinc-400">{formatDate(staff.createdAt)}</td>
+                      {/* Cột Ngày tạo (đổi từ Ngày vào làm) */}
+                      <td className="px-4 py-3 text-zinc-300 text-xs">
+                        {formatDate(staff.createdAt)}
+                      </td>
 
-                      {/* Status */}
-                      <td className="py-3.5 px-4 text-center">
+                      {/* Cột Trạng thái */}
+                      <td className="px-4 py-3">
                         <span
-                          className={`inline-flex items-center justify-center gap-1.5 w-32 py-1 rounded-full text-[11px] font-bold border ${statusMeta.badge}`}
+                          className={`inline-flex items-center justify-center gap-1.5 w-28 py-0.5 rounded-full text-xs font-medium border ${
+                            staff.status === "ACTIVE"
+                              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+                              : "bg-zinc-800 text-zinc-400 border-zinc-700"
+                          }`}
                         >
-                          <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dot}`} />
-                          {statusMeta.label}
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              staff.status === "ACTIVE" ? "bg-emerald-400" : "bg-zinc-400"
+                            }`}
+                          />
+                          {staff.status === "ACTIVE" ? "Đang làm việc" : "Đã nghỉ"}
                         </span>
                       </td>
 
-                      {/* Actions */}
-                      <td className="py-3.5 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          {/* Xem chi tiết (UC-54.4 View Staff Detail) */}
-                          <button
-                            type="button"
-                            onClick={() => handleOpenDetail(staff)}
-                            className="p-1.5 rounded-lg border border-[#1a2b4b] bg-[#121c32] hover:bg-[#1a2b4b] text-sky-400 hover:text-white transition-colors"
-                            title="Xem chi tiết"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                          </button>
-
-                          {/* Chỉnh sửa (UC-54.2 Update Staff) */}
+                      {/* Cột Thao tác: Nút Sửa & Nút Vô hiệu hoá / Kích hoạt */}
+                      <td className="px-4 py-3 text-right">
+                        <div className="flex items-center justify-end gap-2">
+                          {/* Nút Sửa */}
                           <button
                             type="button"
                             onClick={() => handleOpenEdit(staff)}
-                            className="p-1.5 rounded-lg border border-[#1a2b4b] bg-[#121c32] hover:bg-[#1a2b4b] text-zinc-300 hover:text-white transition-colors"
-                            title="Chỉnh sửa thông tin"
+                            className="inline-flex items-center justify-center gap-1.5 w-16 py-1 text-xs font-medium rounded-md border border-[#1e293b] bg-transparent hover:bg-[#121c32] text-zinc-300 hover:text-white transition-colors"
                           >
-                            <Edit className="w-3.5 h-3.5" />
+                            <Pencil className="size-3.5 text-zinc-400" />
+                            <span>Sửa</span>
                           </button>
 
-                          {/* Khóa / Mở khóa (Chỉ xem trạng thái, không bấm được) */}
+                          {/* Nút Vô hiệu hoá / Kích hoạt */}
                           <button
                             type="button"
-                            disabled
-                            className={`p-1.5 rounded-lg border cursor-not-allowed opacity-90 transition-colors ${
-                              staff.status === "LOCKED"
-                                ? "border-rose-500/30 bg-rose-500/10 text-rose-400"
-                                : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                            }`}
-                            title={
-                              staff.status === "LOCKED"
-                                ? "Tài khoản đã bị khóa"
-                                : "Tài khoản đang hoạt động"
-                            }
+                            onClick={() => handleOpenToggleStatus(staff)}
+                            className="inline-flex items-center justify-center gap-1.5 w-28 py-1 text-xs font-medium rounded-md border border-[#1e293b] bg-transparent hover:bg-[#121c32] text-zinc-300 hover:text-white transition-colors"
                           >
-                            {staff.status === "LOCKED" ? (
-                              <Lock className="w-3.5 h-3.5" />
+                            {staff.status === "ACTIVE" ? (
+                              <>
+                                <Lock className="size-3.5 text-zinc-400" />
+                                <span>Vô hiệu hoá</span>
+                              </>
                             ) : (
-                              <Unlock className="w-3.5 h-3.5" />
+                              <>
+                                <Unlock className="size-3.5 text-zinc-400" />
+                                <span>Kích hoạt</span>
+                              </>
                             )}
                           </button>
                         </div>
@@ -515,153 +416,35 @@ export default function AdminStaffPage() {
               </tbody>
             </table>
           </div>
-        </div>
-      ) : (
-        /* GRID CARDS VIEW */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {staffList.map((staff) => {
-            const statusMeta = ACCOUNT_STATUS_CONFIG[staff.status];
-            const initials =
-              staff.fullName
-                .split(" ")
-                .filter(Boolean)
-                .slice(-2)
-                .map((w) => w[0])
-                .join("")
-                .toUpperCase() || "NV";
+        )}
 
-            return (
-              <div
-                key={staff.staff_id}
-                className="p-5 rounded-2xl border border-[#1a2438] bg-[#0c1424]/70 backdrop-blur-md hover:border-emerald-500/30 transition-all flex flex-col justify-between group"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center font-black text-xs text-emerald-400">
-                      {initials}
-                    </div>
-                    <span
-                      className={`inline-flex items-center justify-center gap-1.5 w-28 py-1 rounded-full text-[10px] font-bold border ${statusMeta.badge}`}
-                    >
-                      <span className={`w-1.5 h-1.5 rounded-full ${statusMeta.dot}`} />
-                      {statusMeta.label}
-                    </span>
-                  </div>
-
-                  <div className="mt-3">
-                    <h3 className="font-extrabold text-white text-sm">
-                      {staff.fullName}
-                    </h3>
-                    <div className="mt-1">
-                      <span className="font-mono text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                        {staff.staffCode}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="mt-4 space-y-2 text-[11px] text-zinc-400 border-t border-[#1a2438] pt-3">
-                    <div className="flex items-center gap-2">
-                      <Mail className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-                      <span className="truncate">{staff.email}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Phone className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-                      <span className="font-mono">{staff.phone}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-[#1a2438] flex items-center justify-between">
-                  <div className="text-[10px] text-zinc-500">
-                    Tạo: {formatDate(staff.createdAt)}
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenDetail(staff)}
-                      className="p-1.5 rounded-lg border border-[#1a2b4b] bg-[#121c32] hover:bg-[#1a2b4b] text-sky-400 hover:text-white transition-colors"
-                      title="Xem chi tiết"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEdit(staff)}
-                      className="p-1.5 rounded-lg border border-[#1a2b4b] bg-[#121c32] hover:bg-[#1a2b4b] text-zinc-300 hover:text-white transition-colors"
-                      title="Chỉnh sửa"
-                    >
-                      <Edit className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled
-                      className={`p-1.5 rounded-lg border cursor-not-allowed opacity-90 transition-colors ${
-                        staff.status === "LOCKED"
-                          ? "border-rose-500/30 bg-rose-500/10 text-rose-400"
-                          : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                      }`}
-                      title={
-                        staff.status === "LOCKED"
-                          ? "Tài khoản đã bị khóa"
-                          : "Tài khoản đang hoạt động"
-                      }
-                    >
-                      {staff.status === "LOCKED" ? (
-                        <Lock className="w-3.5 h-3.5" />
-                      ) : (
-                        <Unlock className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Pagination Controls */}
-      {totalCount > 0 && (
-        <div className="p-4 rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
-          <div>
-            {totalCount <= limit ? (
-              <>
-                Hiển thị <span className="font-bold text-white">{totalCount}</span> trong số{" "}
-                <span className="font-bold text-white">{totalCount}</span> nhân viên
-              </>
-            ) : (
-              <>
-                Hiển thị{" "}
-                <span className="font-bold text-white">
-                  {(currentPage - 1) * limit + 1} - {Math.min(currentPage * limit, totalCount)}
-                </span>{" "}
-                trong số <span className="font-bold text-white">{totalCount}</span> nhân viên
-              </>
-            )}
-          </div>
+        {/* Footer Phân Trang nằm bên trong chân Card */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1e293b] p-4 text-xs text-zinc-400 bg-[#0c1424]">
+          <p>
+            Hiển thị {staffList.length} / {totalCount} bản ghi
+          </p>
 
           <div className="flex items-center gap-2">
             <button
               onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-              disabled={currentPage === 1}
-              className="p-2 rounded-xl border border-[#1a2b4b] bg-[#121c32] hover:bg-[#1a2b4b] disabled:opacity-40 disabled:cursor-not-allowed text-zinc-300 transition-colors"
+              disabled={currentPage <= 1}
+              className="px-3 py-1 rounded-md border border-[#1e293b] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              <ChevronLeft className="w-4 h-4" />
+              Trước
             </button>
-            <span className="px-3 py-1 font-bold text-white bg-[#121c32] border border-[#1a2b4b] rounded-xl">
-              {currentPage} / {totalPages}
+            <span className="px-1 text-zinc-300">
+              Trang {currentPage} / {totalPages}
             </span>
             <button
-              onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-              disabled={currentPage === totalPages}
-              className="p-2 rounded-xl border border-[#1a2b4b] bg-[#121c32] hover:bg-[#1a2b4b] disabled:opacity-40 disabled:cursor-not-allowed text-zinc-300 transition-colors"
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={currentPage >= totalPages}
+              className="px-3 py-1 rounded-md border border-[#1e293b] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              <ChevronRight className="w-4 h-4" />
+              Sau
             </button>
           </div>
         </div>
-      )}
+      </div>
 
       {/* Modals */}
       <StaffDetailModal
