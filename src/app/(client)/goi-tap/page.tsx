@@ -11,11 +11,14 @@ import {
   ArrowRight,
   TrendingUp,
   UserCheck,
-  TrendingDown,
   RefreshCw,
   AlertCircle
 } from "lucide-react";
 
+/**
+ * UC-03: View Package List (Public - Guest & Customer)
+ * Model thông tin gói tập nhận từ API
+ */
 export interface PackageItem {
   id: string;
   name: string;
@@ -25,9 +28,14 @@ export interface PackageItem {
   totalSessions: number;
   isActive: boolean;
   durationDisplay?: string;
+  description?: string;
+  benefits?: string[];
 }
 
-export default function GymStorePage() {
+/**
+ * Giao diện hiển thị danh mục Gói tập OMNIGYM (PackageListPage - UC-03)
+ */
+export default function PackageListPage() {
   const [activeTab, setActiveTab] = useState("all");
   const [membershipPackages, setMembershipPackages] = useState<PackageItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -67,21 +75,6 @@ export default function GymStorePage() {
     }).format(amount);
   };
 
-  // Tính toán discount so với giá cơ sở 350.000 VNĐ / tháng
-  const getDiscountInfo = (durationDays: number, price: number) => {
-    const baseMonthlyRate = 350000;
-    const months = Math.round(durationDays / 30);
-    if (months <= 1) return null;
-
-    const originalPrice = baseMonthlyRate * months;
-    if (price < originalPrice) {
-      const savedAmount = originalPrice - price;
-      const percent = Math.round((savedAmount / originalPrice) * 100);
-      return { percent, savedAmount, originalPrice };
-    }
-    return null;
-  };
-
   const ptPackages = [
     {
       id: "pt-trial",
@@ -98,42 +91,47 @@ export default function GymStorePage() {
     },
     {
       id: "pt-basic",
-      name: "Gói PT Cơ Bản (12 buổi)",
-      price: "2.400.000",
-      period: "khóa",
-      popular: false,
-      desc: "Khóa tập 1 tháng giúp định hình thói quen và kỹ thuật tập luyện chuẩn xác.",
+      name: "Gói PT Tăng Cơ Giảm Mỡ",
+      price: "1.200.000",
+      period: "12 buổi",
+      popular: true,
+      desc: "Lộ trình chuẩn 1 tháng giúp bạn thay đổi chỉ số InBody rõ rệt, siết cơ hiệu quả.",
       benefits: [
-        "Giáo án thiết kế riêng theo thể trạng",
-        "12 buổi tập kèm 1-1 chuyên sâu",
-        "Theo dõi và điều chỉnh calo hàng ngày",
-        "Cam kết tiến độ thay đổi ban đầu"
+        "Giáo án cá nhân hóa 1-1 chuyên sâu",
+        "Theo dõi calo và macro ăn uống mỗi ngày",
+        "Hỗ trợ đo chỉ số cơ mỡ định kỳ",
+        "Cam kết tiến độ rõ rệt sau 4 tuần"
       ]
     },
     {
-      id: "pt-elite",
-      name: "Gói PT Chuyên Sâu (36 buổi)",
-      price: "6.480.000",
-      period: "khóa",
-      popular: true,
-      badge: "MUA NHIỀU NHẤT",
-      desc: "Khóa huấn luyện toàn diện 3 tháng lột xác vóc dáng hoàn hảo.",
+      id: "pt-vip",
+      name: "Gói PT Chuyển Hóa Toàn Diện",
+      price: "2.800.000",
+      period: "36 buổi",
+      popular: false,
+      desc: "Đồng hành 3 tháng chuyển hóa hình thể ngoạn mục cùng HLV cấp Master.",
       benefits: [
-        "Giáo án nâng cấp liên tục hàng tuần",
-        "36 buổi tập kèm 1-1 không giới hạn giờ",
-        "Tư vấn thực đơn dinh dưỡng chuẩn y khoa",
-        "Hỗ trợ online 24/7 giải đáp thắc mắc",
-        "Cam kết hoàn tiền nếu không đạt kết quả"
+        "Toàn quyền chọn Master Trainer yêu thích",
+        "Tập luyện linh hoạt theo lịch cá nhân",
+        "Kế hoạch dinh dưỡng cao cấp riêng biệt",
+        "Miễn phí nước điện giải & khăn lạnh mỗi buổi"
       ]
     }
   ];
 
   const experts = [
     {
-      name: "Tuấn Anh Lê",
-      role: "CERTIFIED NASM-CPT",
+      name: "Alex Nguyễn",
+      role: "MASTER TRAINER",
       rating: 5,
-      avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80",
+      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
+      verified: true
+    },
+    {
+      name: "Trần Đạt",
+      role: "SENIOR COACH",
+      rating: 5,
+      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
       verified: true
     },
     {
@@ -166,7 +164,7 @@ export default function GymStorePage() {
       <div className="relative rounded-3xl overflow-hidden bg-linear-to-r from-emerald-500/10 via-[#0d1527] to-[#070b13] border border-[#1a2438] p-8 md:p-12 flex flex-col md:flex-row justify-between items-center gap-8 shadow-2xl">
         <div className="space-y-4 max-w-lg text-center md:text-left">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full text-xs font-black uppercase tracking-wider">
-            <ShoppingBag className="w-3.5 h-3.5" /> OMNIGYM STORE
+            <ShoppingBag className="w-3.5 h-3.5" /> GÓI TẬP OMNIGYM
           </div>
           <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
             Nâng tầm vóc dáng cùng <br className="hidden md:inline" />
@@ -307,18 +305,17 @@ export default function GymStorePage() {
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="rounded-2xl border border-zinc-800 bg-[#0d1527] p-6 space-y-4 animate-pulse">
-                  <div className="h-4 bg-zinc-800 rounded w-1/2" />
-                  <div className="h-8 bg-zinc-700 rounded w-3/4" />
-                  <div className="h-20 bg-zinc-800 rounded w-full" />
-                </div>
+                <div key={i} className="h-80 bg-[#0d1527] rounded-2xl border border-zinc-800/80 animate-pulse" />
               ))}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {membershipPackages.map((pkg) => {
                 const isGold = pkg.durationDays >= 365;
-                const discount = getDiscountInfo(pkg.durationDays, pkg.price);
+                const rawBenefits = Array.isArray(pkg.benefits) ? pkg.benefits : [];
+                // Hiển thị tối đa 3 quyền lợi tượng trưng lấy từ Database của Admin
+                const displayedBenefits = rawBenefits.slice(0, 3);
+                const remainingCount = Math.max(0, rawBenefits.length - 3);
 
                 return (
                   <div
@@ -329,70 +326,77 @@ export default function GymStorePage() {
                         : "bg-[#0d1527] border-[#1a2438] hover:border-zinc-800"
                     }`}
                   >
-                    {discount && (
-                      <span className="absolute -top-3 right-4 px-3 py-0.5 bg-amber-500 text-zinc-950 text-[10px] font-black uppercase rounded-full shadow-md flex items-center gap-1">
-                        <TrendingDown className="w-3 h-3" /> Tiết kiệm {discount.percent}%
-                      </span>
-                    )}
-
-                    <div className="space-y-4">
+                    <div className="space-y-4 flex-1">
                       <div>
                         <div className="flex items-center justify-between text-[10px] font-bold text-emerald-400 uppercase tracking-wider mb-1">
                           <span>Thẻ hội viên</span>
                           <span className="text-zinc-500 lowercase">{pkg.durationDisplay}</span>
                         </div>
-                        <Link href={`/cua-hang/${pkg.id}`} className="hover:text-emerald-400 transition-colors">
-                          <h3 className="text-base font-black text-white leading-tight">{pkg.name}</h3>
+                        <Link href={`/goi-tap/${pkg.id}`} className="hover:text-emerald-400 transition-colors">
+                          <h3 className="text-base font-black text-white leading-tight min-h-11 line-clamp-2">{pkg.name}</h3>
                         </Link>
                       </div>
 
                       <div className="space-y-1">
-                        {discount && (
-                          <div className="text-[10px] text-zinc-500 line-through">
-                            Gốc: {formatVND(discount.originalPrice)}
-                          </div>
-                        )}
                         <div className="flex items-baseline gap-1.5 font-mono">
                           <span className="text-2xl font-black text-white">{formatVND(pkg.price)}</span>
                         </div>
                       </div>
 
-                      <div className="space-y-2 pt-2 border-t border-zinc-800/60">
-                        <div className="flex items-start gap-2 text-xs text-zinc-400">
-                          <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                          <span>Tập không giới hạn khung giờ</span>
-                        </div>
-                        <div className="flex items-start gap-2 text-xs text-zinc-400">
-                          <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                          <span>Điểm danh FaceID AI & quét QR</span>
-                        </div>
-                        <div className="flex items-start gap-2 text-xs text-zinc-400">
-                          <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                          <span>Tủ đồ thông minh, phòng tắm nóng</span>
-                        </div>
+                      {/* Hiển thị quyền lợi lấy 100% từ Database - Chiều cao cố định để các thẻ bằng nhau */}
+                      <div className="space-y-2 pt-2 border-t border-zinc-800/60 min-h-24">
+                        {displayedBenefits.length > 0 ? (
+                          displayedBenefits.map((benefit, idx) => (
+                            <div key={idx} className="flex items-start gap-2 text-xs text-zinc-400">
+                              <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                              <span className="line-clamp-1">{benefit}</span>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="text-xs text-zinc-500 italic pt-1">
+                            Gói hiện tại chưa có đặc quyền đi kèm
+                          </div>
+                        )}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 pt-2">
-                      <Link
-                        href={`/cua-hang/${pkg.id}`}
-                        className="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 text-center bg-[#070b13] border border-[#1a2438] hover:border-emerald-500/50 text-zinc-300 hover:text-white"
-                      >
-                        <span>Chi tiết</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </Link>
+                    {/* Khu vực footer của thẻ: Dòng "xem thêm" luôn cố định 1 chỗ ngay trên 2 nút bấm */}
+                    <div className="space-y-3 pt-2">
+                      <div className="h-4 flex items-center justify-center">
+                        {remainingCount > 0 ? (
+                          <Link
+                            href={`/goi-tap/${pkg.id}`}
+                            className="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1"
+                          >
+                            <span>+ xem thêm {remainingCount} đặc quyền khác</span>
+                            <ChevronRight className="w-3 h-3" />
+                          </Link>
+                        ) : (
+                          <span className="text-[11px] text-zinc-600"></span>
+                        )}
+                      </div>
 
-                      <Link
-                        href={`/cua-hang/${pkg.id}`}
-                        className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 text-center ${
-                          isGold
-                            ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-extrabold shadow-lg shadow-emerald-500/20"
-                            : "bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
-                        }`}
-                      >
-                        <span>Đăng ký</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/goi-tap/${pkg.id}`}
+                          className="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 text-center bg-[#070b13] border border-[#1a2438] hover:border-emerald-500/50 text-zinc-300 hover:text-white"
+                        >
+                          <span>Chi tiết</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </Link>
+
+                        <Link
+                          href={`/goi-tap/${pkg.id}`}
+                          className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 text-center ${
+                            isGold
+                              ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-extrabold shadow-lg shadow-emerald-500/20"
+                              : "bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                          }`}
+                        >
+                          <span>Đăng ký</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 );
@@ -417,50 +421,49 @@ export default function GymStorePage() {
             {ptPackages.map((pkg) => (
               <div
                 key={pkg.id}
-                className={`relative rounded-2xl border p-6 flex flex-col justify-between space-y-6 transition-all duration-300 shadow-xl ${
-                  pkg.popular
-                    ? "bg-linear-to-b from-[#0d1527] via-[#090f1d] to-[#070b13] border-emerald-500/40 ring-1 ring-emerald-500/20"
-                    : "bg-[#0d1527] border-[#1a2438] hover:border-zinc-800"
-                }`}
+                className="relative rounded-2xl border border-[#1a2438] bg-[#0d1527] p-6 flex flex-col justify-between space-y-6 hover:border-zinc-800 transition-all duration-300 shadow-xl"
               >
                 {pkg.popular && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-emerald-500 text-zinc-950 text-[10px] font-black uppercase rounded-full shadow-lg shadow-emerald-500/20 tracking-wider">
-                    {pkg.badge}
+                  <span className="absolute -top-3 right-4 px-3 py-0.5 bg-emerald-500 text-zinc-950 text-[10px] font-black uppercase rounded-full shadow-md flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 fill-zinc-950" /> Phổ biến nhất
                   </span>
                 )}
 
                 <div className="space-y-4">
                   <div>
-                    <h3 className="text-base font-black text-white">{pkg.name}</h3>
-                    <p className="text-xs text-zinc-500 mt-1">{pkg.desc}</p>
+                    <div className="flex items-center justify-between text-[10px] font-bold text-teal-400 uppercase tracking-wider mb-1">
+                      <span>Kèm riêng 1-1</span>
+                      <span className="text-zinc-500 lowercase">{pkg.period}</span>
+                    </div>
+                    <h3 className="text-base font-black text-white leading-tight">{pkg.name}</h3>
                   </div>
 
-                  <div className="flex items-baseline gap-1.5 font-mono">
-                    <span className="text-3xl font-black text-white">{pkg.price}</span>
-                    <span className="text-xs font-bold text-zinc-550">VNĐ / {pkg.period}</span>
+                  <p className="text-xs text-zinc-400 leading-relaxed min-h-[36px]">{pkg.desc}</p>
+
+                  <div className="space-y-1">
+                    <div className="flex items-baseline gap-1.5 font-mono">
+                      <span className="text-2xl font-black text-white">{pkg.price}</span>
+                      <span className="text-xs font-bold text-zinc-500">VNĐ</span>
+                    </div>
                   </div>
 
-                  <div className="space-y-2.5 pt-2">
-                    {pkg.benefits.map((benefit, key) => (
-                      <div key={key} className="flex items-start gap-2 text-xs text-zinc-400">
+                  <div className="space-y-2 pt-2 border-t border-zinc-800/60">
+                    {pkg.benefits.map((b, i) => (
+                      <div key={i} className="flex items-start gap-2 text-xs text-zinc-400">
                         <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                        <span>{benefit}</span>
+                        <span>{b}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <Link
-                  href="/login"
-                  className={`w-full py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
-                    pkg.popular
-                      ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950"
-                      : "bg-[#070b13] border border-[#1a2438] hover:border-[#2b3c5c] text-zinc-200 hover:text-white"
-                  }`}
+                <button
+                  type="button"
+                  className="w-full py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 text-center bg-teal-500 hover:bg-teal-600 text-zinc-950 shadow-lg shadow-teal-500/20"
                 >
-                  <span>Đăng ký mua ngay</span>
+                  <span>Đăng ký tập thử</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                </button>
               </div>
             ))}
           </div>

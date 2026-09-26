@@ -7,18 +7,13 @@ import { useAuth } from "@/app/AuthProvider";
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
-  ShieldCheck,
-  Zap,
   Clock,
   Sparkles,
   Calendar,
-  CreditCard,
   AlertCircle,
   RefreshCw,
   Phone,
   CheckCircle2,
-  TrendingDown,
   Dumbbell,
   ChevronRight,
   HelpCircle,
@@ -30,6 +25,10 @@ interface PolicyItem {
   content: string;
 }
 
+/**
+ * UC-04: View Package Detail (Public - Guest & Customer)
+ * Dữ liệu chi tiết gói tập lấy 100% từ Database do Admin quản trị
+ */
 interface PackageDetail {
   id: string;
   name: string;
@@ -43,11 +42,11 @@ interface PackageDetail {
   benefits?: string[];
   facilityPrivileges?: string[];
   termsAndPolicies?: PolicyItem[];
-  originalPrice?: number;
-  discountPercent?: number;
-  savedAmount?: number;
 }
 
+/**
+ * Giao diện hiển thị chi tiết gói tập (PackageDetailPage - UC-04)
+ */
 export default function PackageDetailPage({
   params,
 }: {
@@ -56,7 +55,7 @@ export default function PackageDetailPage({
   const resolvedParams = use(params);
   const packageId = resolvedParams.id;
   const router = useRouter();
-  const { isSignedIn, user } = useAuth();
+  const { isSignedIn } = useAuth();
 
   const [pkg, setPkg] = useState<PackageDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -125,7 +124,7 @@ export default function PackageDetailPage({
 
   const handleActionClick = () => {
     if (!isSignedIn) {
-      router.push(`/login?redirect=/cua-hang/${packageId}`);
+      router.push(`/login?redirect=/goi-tap/${packageId}`);
     } else {
       setShowCheckoutModal(true);
     }
@@ -164,7 +163,7 @@ export default function PackageDetailPage({
         </div>
         <div className="pt-2">
           <Link
-            href="/cua-hang"
+            href="/goi-tap"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-sm transition-all shadow-lg shadow-emerald-500/20"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -195,10 +194,10 @@ export default function PackageDetailPage({
             <span>Thử lại</span>
           </button>
           <Link
-            href="/cua-hang"
+            href="/goi-tap"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-zinc-800 bg-[#070b13] text-zinc-300 font-bold text-sm hover:text-white transition-all"
           >
-            <span>Quay lại Cửa hàng</span>
+            <span>Quay lại Gói tập</span>
           </Link>
         </div>
       </div>
@@ -206,6 +205,8 @@ export default function PackageDetailPage({
   }
 
   const isGold = pkg.durationDays >= 365;
+  const rawBenefits = Array.isArray(pkg.benefits) ? pkg.benefits : [];
+  const rawPrivileges = Array.isArray(pkg.facilityPrivileges) ? pkg.facilityPrivileges : [];
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto pb-20">
@@ -216,19 +217,19 @@ export default function PackageDetailPage({
             Trang chủ
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-zinc-600" />
-          <Link href="/cua-hang" className="hover:text-emerald-400 transition-colors">
-            Cửa hàng
+          <Link href="/goi-tap" className="hover:text-emerald-400 transition-colors">
+            Gói tập
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-zinc-600" />
           <span className="text-zinc-200 truncate max-w-xs">{pkg.name}</span>
         </div>
 
         <Link
-          href="/cua-hang"
+          href="/goi-tap"
           className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-400 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Quay lại Cửa hàng</span>
+          <span>Quay lại Gói tập</span>
         </Link>
       </div>
 
@@ -255,20 +256,17 @@ export default function PackageDetailPage({
                 <span className="px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase bg-zinc-800/80 text-zinc-300 border border-zinc-700/50">
                   {pkg.durationDisplay || `${pkg.durationDays} ngày`}
                 </span>
-                {pkg.discountPercent && pkg.discountPercent > 0 && (
-                  <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase bg-amber-500 text-zinc-950 flex items-center gap-1 shadow-md">
-                    <TrendingDown className="w-3.5 h-3.5" /> Tiết kiệm {pkg.discountPercent}%
-                  </span>
-                )}
               </div>
 
               <div>
                 <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight leading-tight">
                   {pkg.name}
                 </h1>
-                <p className="text-sm text-zinc-300 mt-2 leading-relaxed">
-                  {pkg.description}
-                </p>
+                {pkg.description && (
+                  <p className="text-sm text-zinc-300 mt-2 leading-relaxed">
+                    {pkg.description}
+                  </p>
+                )}
               </div>
 
               {/* Thông số nhanh */}
@@ -299,7 +297,7 @@ export default function PackageDetailPage({
 
                 <div className="p-3 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-1">
                   <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
-                    <Zap className="w-3.5 h-3.5 text-emerald-400" />
+                    <BadgeCheck className="w-3.5 h-3.5 text-emerald-400" />
                     <span>Điểm danh</span>
                   </div>
                   <div className="text-sm font-black text-white">FaceID & QR</div>
@@ -308,85 +306,91 @@ export default function PackageDetailPage({
             </div>
           </div>
 
-          {/* Khối Đặc quyền hội viên */}
-          <div className="rounded-3xl border border-[#1a2438] bg-[#0d1527] p-6 md:p-8 space-y-5 shadow-xl">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-lg font-black text-white">Đặc Quyền Hội Viên Dành Riêng Cho Bạn</h2>
-                <p className="text-xs text-zinc-400">Trải nghiệm không giới hạn mọi tiện nghi cao cấp tại OmniGym</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              {(pkg.benefits || []).map((benefit, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#070b13]/70 border border-zinc-800/70 text-xs text-zinc-300 leading-relaxed"
-                >
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>{benefit}</span>
+          {/* Khối Đặc Quyền Hội Viên (100% từ Database - Không có thì ẩn) */}
+          {rawBenefits.length > 0 && (
+            <div className="rounded-3xl border border-[#1a2438] bg-[#0d1527] p-6 md:p-8 space-y-5 shadow-xl">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                  <Sparkles className="w-5 h-5" />
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Khối Cơ sở vật chất & Khu vực tập luyện */}
-          <div className="rounded-3xl border border-[#1a2438] bg-[#0d1527] p-6 md:p-8 space-y-5 shadow-xl">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                <Dumbbell className="w-5 h-5" />
+                <div>
+                  <h2 className="text-lg font-black text-white">Đặc Quyền Hội Viên Dành Riêng Cho Bạn</h2>
+                  <p className="text-xs text-zinc-400">Trải nghiệm tiện nghi theo cấu hình quyền lợi của gói</p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-lg font-black text-white">Không Gian & Thiết Bị Tập Luyện</h2>
-                <p className="text-xs text-zinc-400">Trang thiết bị chuẩn quốc tế đáp ứng mọi cấp độ tập thể hình</p>
-              </div>
-            </div>
 
-            <div className="space-y-2.5 pt-2">
-              {(pkg.facilityPrivileges || []).map((facility, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#070b13]/50 border border-zinc-800/60 text-xs text-zinc-300"
-                >
-                  <div className="w-5 h-5 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 font-mono text-[10px] font-bold">
-                    {idx + 1}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                {rawBenefits.map((benefit, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#070b13]/70 border border-zinc-800/70 text-xs text-zinc-300 leading-relaxed"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    <span>{benefit}</span>
                   </div>
-                  <span className="leading-relaxed">{facility}</span>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          )}
+
+          {/* Khối Cơ sở vật chất & Phân khu tập luyện (100% từ Database - Không có thì ẩn) */}
+          {rawPrivileges.length > 0 && (
+            <div className="rounded-3xl border border-[#1a2438] bg-[#0d1527] p-6 md:p-8 space-y-5 shadow-xl">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                  <Dumbbell className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-black text-white">Không Gian & Phân Khu Được Phép Vào</h2>
+                  <p className="text-xs text-zinc-400">Khu vực trang thiết bị tập luyện áp dụng cho gói thẻ này</p>
+                </div>
+              </div>
+
+              <div className="space-y-2.5 pt-2">
+                {rawPrivileges.map((facility, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#070b13]/50 border border-zinc-800/60 text-xs text-zinc-300"
+                  >
+                    <div className="w-5 h-5 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 font-mono text-[10px] font-bold">
+                      {idx + 1}
+                    </div>
+                    <span className="leading-relaxed">{facility}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Khối Điều khoản & Chính sách */}
-          <div className="rounded-3xl border border-[#1a2438] bg-[#0d1527] p-6 md:p-8 space-y-5 shadow-xl">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                <HelpCircle className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-lg font-black text-white">Chính Sách & Quy Định Sử Dụng</h2>
-                <p className="text-xs text-zinc-400">Minh bạch điều khoản để đảm bảo quyền lợi tốt nhất cho hội viên</p>
-              </div>
-            </div>
-
-            <div className="space-y-3 pt-2">
-              {(pkg.termsAndPolicies || []).map((policy, idx) => (
-                <div
-                  key={idx}
-                  className="p-4 rounded-2xl bg-[#070b13]/60 border border-zinc-800/70 space-y-1.5"
-                >
-                  <h3 className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    {policy.title}
-                  </h3>
-                  <p className="text-xs text-zinc-400 leading-relaxed pl-3">{policy.content}</p>
+          {pkg.termsAndPolicies && pkg.termsAndPolicies.length > 0 && (
+            <div className="rounded-3xl border border-[#1a2438] bg-[#0d1527] p-6 md:p-8 space-y-5 shadow-xl">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                  <HelpCircle className="w-5 h-5" />
                 </div>
-              ))}
+                <div>
+                  <h2 className="text-lg font-black text-white">Chính Sách & Quy Định Sử Dụng</h2>
+                  <p className="text-xs text-zinc-400">Minh bạch điều khoản để đảm bảo quyền lợi tốt nhất cho hội viên</p>
+                </div>
+              </div>
+
+              <div className="space-y-3 pt-2">
+                {pkg.termsAndPolicies.map((policy, idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-2xl bg-[#070b13]/60 border border-zinc-800/70 space-y-1.5"
+                  >
+                    <h3 className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      {policy.title}
+                    </h3>
+                    <p className="text-xs text-zinc-400 leading-relaxed pl-3">{policy.content}</p>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* CỘT PHẢI: KHUNG ĐẶT MUA / THANH TOÁN (STICKY PANEL) */}
@@ -400,138 +404,99 @@ export default function PackageDetailPage({
             </div>
 
             <div className="space-y-3">
-              {pkg.originalPrice && pkg.originalPrice > pkg.price && (
-                <div className="flex items-center justify-between text-xs text-zinc-500">
-                  <span>Giá tháng cơ sở:</span>
-                  <span className="line-through">{formatVND(pkg.originalPrice)}</span>
-                </div>
-              )}
-
-              {pkg.savedAmount && pkg.savedAmount > 0 && (
-                <div className="flex items-center justify-between text-xs font-semibold text-amber-400">
-                  <span>Tiết kiệm chiết khấu:</span>
-                  <span>-{formatVND(pkg.savedAmount)}</span>
-                </div>
-              )}
-
-              <div className="flex items-baseline justify-between pt-2 border-t border-zinc-800/80">
+              <div className="flex items-baseline justify-between pt-1">
                 <span className="text-xs font-bold text-zinc-300">Tổng thanh toán:</span>
                 <div className="text-right">
-                  <span className="text-2xl font-black text-white tracking-tight">
-                    {formatVND(pkg.price)}
-                  </span>
+                  <div className="text-2xl font-black text-white font-mono">{formatVND(pkg.price)}</div>
                   <div className="text-[10px] text-zinc-500">Đã bao gồm toàn bộ dịch vụ niêm yết</div>
                 </div>
               </div>
             </div>
 
-            {/* Nút hành động chính */}
-            <div className="space-y-3 pt-2">
-              <button
-                onClick={handleActionClick}
-                className={`w-full py-3.5 px-4 rounded-2xl text-sm font-black transition-all flex items-center justify-center gap-2 text-center shadow-lg ${
-                  isGold
-                    ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20"
-                    : "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20"
-                }`}
-              >
-                <span>{isSignedIn ? "Đăng ký mua gói ngay" : "Đăng nhập để đăng ký mua"}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+            <button
+              onClick={handleActionClick}
+              className="w-full py-4 rounded-2xl font-black text-sm tracking-wide transition-all duration-200 flex items-center justify-center gap-2 shadow-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20 active:scale-[0.98]"
+            >
+              <span>Đăng ký mua gói ngay</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
 
-              <div className="text-center text-[11px] text-zinc-400">
-                {isSignedIn ? (
-                  <span>Tài khoản: <strong className="text-zinc-200">{user?.fullName || user?.email}</strong></span>
-                ) : (
-                  <span>Chưa có tài khoản? Khách vãng lai đăng ký nhanh chóng trong 1 phút.</span>
-                )}
-              </div>
-            </div>
-
-            {/* Cam kết an tâm */}
-            <div className="pt-4 border-t border-zinc-800/80 space-y-2.5">
-              <div className="flex items-center gap-2 text-[11px] text-zinc-400">
-                <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <div className="space-y-2.5 pt-2 border-t border-zinc-800/80 text-xs text-zinc-400">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 <span>Kích hoạt tự động khi điểm danh lần đầu</span>
               </div>
-              <div className="flex items-center gap-2 text-[11px] text-zinc-400">
-                <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 <span>Hỗ trợ bảo lưu linh hoạt theo kỳ hạn</span>
               </div>
-              <div className="flex items-center gap-2 text-[11px] text-zinc-400">
-                <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 <span>Thanh toán bảo mật trực tuyến qua PayOS & VNPay</span>
               </div>
             </div>
 
-            {/* Hỗ trợ nhanh */}
-            <div className="p-3.5 rounded-2xl bg-[#070b13] border border-zinc-800/80 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-zinc-800/80 text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="p-4 rounded-2xl bg-[#070b13] border border-[#17223b] flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
                 <Phone className="w-4 h-4" />
               </div>
-              <div className="text-[11px] space-y-0.5">
-                <div className="font-bold text-zinc-200">Cần tư vấn trực tiếp?</div>
-                <div className="text-zinc-400">Liên hệ lễ tân phòng gym: <strong className="text-white">1900 8888</strong></div>
+              <div>
+                <div className="text-[11px] font-bold text-white">Cần tư vấn trực tiếp?</div>
+                <div className="text-[11px] text-zinc-400">Liên hệ lễ tân phòng gym: <strong className="text-emerald-400">1900 8888</strong></div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 4. MODAL XÁC NHẬN ĐĂNG KÝ (DÀNH CHO HỘI VIÊN ĐÃ ĐĂNG NHẬP) */}
+      {/* MODAL MUA GÓI TẬP */}
       {showCheckoutModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#0d1527] border border-[#1a2438] rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl relative">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
-                <CreditCard className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-black text-white">Xác Nhận Đăng Ký Gói Thẻ</h3>
-                <p className="text-xs text-zinc-400">Chuẩn bị thông tin kích hoạt thẻ hội viên</p>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-[#070b13] border border-zinc-800/80 space-y-2 text-xs">
-              <div className="flex justify-between text-zinc-400">
-                <span>Gói thẻ:</span>
-                <span className="font-bold text-white">{pkg.name}</span>
-              </div>
-              <div className="flex justify-between text-zinc-400">
-                <span>Thời hạn:</span>
-                <span className="font-bold text-white">{pkg.durationDisplay}</span>
-              </div>
-              <div className="flex justify-between text-zinc-400">
-                <span>Hội viên:</span>
-                <span className="font-bold text-emerald-400">{user?.fullName || user?.email}</span>
-              </div>
-              <div className="flex justify-between pt-2 border-t border-zinc-800 text-sm font-black">
-                <span className="text-zinc-200">Số tiền:</span>
-                <span className="text-emerald-400">{formatVND(pkg.price)}</span>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-zinc-400 leading-relaxed">
-              Bạn có thể tiến hành thanh toán chuyển khoản qua cổng trực tuyến PayOS/VNPay hoặc quét mã QR đối soát thanh toán tại quầy lễ tân để kích hoạt thẻ ngay lập tức.
-            </p>
-
-            <div className="flex items-center gap-3 pt-2">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#0d1527] border border-[#1a2438] rounded-3xl max-w-md w-full p-6 space-y-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
+              <h3 className="text-lg font-black text-white">Xác nhận đăng ký gói tập</h3>
               <button
                 onClick={() => setShowCheckoutModal(false)}
-                className="flex-1 py-2.5 rounded-xl border border-zinc-800 bg-[#070b13] text-zinc-300 font-bold text-xs hover:text-white transition-all"
+                className="text-zinc-500 hover:text-white text-lg font-bold"
               >
-                Đóng lại
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 bg-[#070b13] p-4 rounded-2xl border border-zinc-800/80">
+              <div className="flex justify-between text-xs">
+                <span className="text-zinc-400">Gói đăng ký:</span>
+                <span className="font-bold text-white text-right">{pkg.name}</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-zinc-400">Thời hạn sử dụng:</span>
+                <span className="font-bold text-emerald-400">{pkg.durationDisplay}</span>
+              </div>
+              <div className="flex justify-between text-xs pt-2 border-t border-zinc-800">
+                <span className="text-zinc-300 font-bold">Thành tiền:</span>
+                <span className="font-black text-white font-mono text-base">{formatVND(pkg.price)}</span>
+              </div>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 leading-relaxed">
+              Tính năng thanh toán trực tuyến qua cổng PayOS / VNPay sẽ kích hoạt ngay khi bạn bấm xác nhận.
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setShowCheckoutModal(false)}
+                className="flex-1 py-3 rounded-xl border border-zinc-800 text-xs font-bold text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-all"
+              >
+                Đóng
               </button>
               <button
                 onClick={() => {
-                  alert(
-                    `Hệ thống đã ghi nhận yêu cầu đăng ký "${pkg.name}". Vui lòng liên hệ quầy lễ tân hoặc chờ cổng thanh toán trực tuyến xử lý!`
-                  );
+                  alert("Chuyển tiếp đến cổng thanh toán...");
                   setShowCheckoutModal(false);
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs transition-all shadow-md shadow-emerald-500/20"
+                className="flex-1 py-3 rounded-xl bg-emerald-500 text-zinc-950 text-xs font-black hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-500/20"
               >
-                Xác nhận đăng ký
+                Tiến hành thanh toán
               </button>
             </div>
           </div>
