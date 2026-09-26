@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -25,7 +25,9 @@ import {
   Sparkles,
   CreditCard,
   Camera,
-  Image as ImageIcon,
+  UploadCloud,
+  Check,
+  RefreshCw,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 
@@ -36,6 +38,7 @@ interface CertificateItem {
   certificate_url: string;
   issueDate: string;
   expiryDate: string;
+  isUploading?: boolean;
 }
 
 export default function RegisterTrainerPage() {
@@ -47,12 +50,17 @@ export default function RegisterTrainerPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [avatarUrl, setAvatarUrl] = useState("");
 
-  // CCCD & Identity states
+  // Avatar & Identity states
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+
   const [identityNumber, setIdentityNumber] = useState("");
   const [identityCardFront, setIdentityCardFront] = useState("");
+  const [isUploadingFront, setIsUploadingFront] = useState(false);
+
   const [identityCardBack, setIdentityCardBack] = useState("");
+  const [isUploadingBack, setIsUploadingBack] = useState(false);
 
   // Professional background
   const [specialization, setSpecialization] = useState("");
@@ -76,6 +84,123 @@ export default function RegisterTrainerPage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
   const [successData, setSuccessData] = useState<any>(null);
+
+  // File input refs
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const frontInputRef = useRef<HTMLInputElement>(null);
+  const backInputRef = useRef<HTMLInputElement>(null);
+
+  // Hàm upload ảnh từ thiết bị lên Cloudinary
+  const uploadToCloudinary = async (file: File, folder: string): Promise<string> => {
+    if (!file.type.startsWith("image/") && file.type !== "application/pdf") {
+      throw new Error("Chỉ chấp nhận tệp hình ảnh (JPG, PNG, WEBP) hoặc tài liệu PDF.");
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("Dung lượng tệp vượt quá 5 MB cho phép.");
+    }
+
+    const base64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+    const res = await fetch("/api/trainers/upload", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ file: base64, folder }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.message || "Tải ảnh lên máy chủ Cloudinary thất bại.");
+    }
+
+    return data.url;
+  };
+
+  // Xử lý upload ảnh chân dung
+  const handleAvatarFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingAvatar(true);
+    setErrorMsg("");
+    try {
+      const url = await uploadToCloudinary(file, "omnigym/trainers/avatars");
+      setAvatarUrl(url);
+      toast.success("Đã tải ảnh chân dung lên Cloudinary thành công!");
+    } catch (err: any) {
+      setErrorMsg(err.message || "Không thể tải ảnh chân dung lên.");
+      toast.error(err.message || "Lỗi tải ảnh.");
+    } finally {
+      setIsUploadingAvatar(false);
+      if (avatarInputRef.current) avatarInputRef.current.value = "";
+    }
+  };
+
+  // Xử lý upload mặt trước CCCD
+  const handleFrontFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingFront(true);
+    setErrorMsg("");
+    try {
+      const url = await uploadToCloudinary(file, "omnigym/trainers/cccd");
+      setIdentityCardFront(url);
+      toast.success("Đã tải ảnh mặt trước CCCD lên Cloudinary!");
+    } catch (err: any) {
+      setErrorMsg(err.message || "Không thể tải ảnh mặt trước CCCD.");
+      toast.error(err.message || "Lỗi tải ảnh.");
+    } finally {
+      setIsUploadingFront(false);
+      if (frontInputRef.current) frontInputRef.current.value = "";
+    }
+  };
+
+  // Xử lý upload mặt sau CCCD
+  const handleBackFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingBack(true);
+    setErrorMsg("");
+    try {
+      const url = await uploadToCloudinary(file, "omnigym/trainers/cccd");
+      setIdentityCardBack(url);
+      toast.success("Đã tải ảnh mặt sau CCCD lên Cloudinary!");
+    } catch (err: any) {
+      setErrorMsg(err.message || "Không thể tải ảnh mặt sau CCCD.");
+      toast.error(err.message || "Lỗi tải ảnh.");
+    } finally {
+      setIsUploadingBack(false);
+      if (backInputRef.current) backInputRef.current.value = "";
+    }
+  };
+
+  // Xử lý upload ảnh chứng chỉ
+  const handleCertFile = async (id: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCertificates((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, isUploading: true } : c))
+    );
+    setErrorMsg("");
+    try {
+      const url = await uploadToCloudinary(file, "omnigym/trainers/certificates");
+      setCertificates((prev) =>
+        prev.map((c) =>
+          c.id === id ? { ...c, certificate_url: url, isUploading: false } : c
+        )
+      );
+      toast.success("Đã tải ảnh chứng chỉ lên Cloudinary!");
+    } catch (err: any) {
+      setErrorMsg(err.message || "Không thể tải ảnh chứng chỉ.");
+      toast.error(err.message || "Lỗi tải ảnh chứng chỉ.");
+      setCertificates((prev) =>
+        prev.map((c) => (c.id === id ? { ...c, isUploading: false } : c))
+      );
+    }
+  };
 
   // Thêm chứng chỉ mới
   const handleAddCertificate = () => {
@@ -104,7 +229,7 @@ export default function RegisterTrainerPage() {
   // Cập nhật giá trị chứng chỉ
   const handleCertChange = (
     id: string,
-    field: keyof Omit<CertificateItem, "id">,
+    field: keyof Omit<CertificateItem, "id" | "isUploading">,
     value: string
   ) => {
     setCertificates((prev) =>
@@ -137,7 +262,7 @@ export default function RegisterTrainerPage() {
 
     // Validate ảnh chân dung gương mặt
     if (!avatarUrl.trim()) {
-      setErrorMsg("Vui lòng cung cấp hình ảnh chân dung rõ gương mặt của bạn.");
+      setErrorMsg("Vui lòng tải lên ảnh chân dung rõ gương mặt từ thiết bị của bạn.");
       return;
     }
 
@@ -151,11 +276,11 @@ export default function RegisterTrainerPage() {
       return;
     }
     if (!identityCardFront.trim()) {
-      setErrorMsg("Vui lòng cung cấp ảnh chụp mặt trước thẻ CCCD.");
+      setErrorMsg("Vui lòng tải lên ảnh chụp mặt trước thẻ CCCD.");
       return;
     }
     if (!identityCardBack.trim()) {
-      setErrorMsg("Vui lòng cung cấp ảnh chụp mặt sau thẻ CCCD.");
+      setErrorMsg("Vui lòng tải lên ảnh chụp mặt sau thẻ CCCD.");
       return;
     }
 
@@ -270,6 +395,12 @@ export default function RegisterTrainerPage() {
               <span className="text-zinc-200 font-mono text-xs">{identityNumber}</span>
             </div>
             <div className="flex items-center justify-between text-xs sm:text-sm">
+              <span className="text-zinc-400">Ảnh CCCD & Chân dung:</span>
+              <span className="text-emerald-400 font-semibold flex items-center gap-1">
+                <Check className="w-4 h-4" /> Đã lưu trữ trên Cloudinary
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-xs sm:text-sm">
               <span className="text-zinc-400">Số chứng chỉ đã gửi:</span>
               <span className="text-zinc-200 font-semibold">{certificates.length} văn bằng</span>
             </div>
@@ -320,7 +451,7 @@ export default function RegisterTrainerPage() {
               Gia nhập đội ngũ Huấn luyện viên OmniGym
             </h1>
             <p className="text-zinc-300 text-sm sm:text-base max-w-2xl leading-relaxed">
-              Trở thành đối tác huấn luyện viên chuyên nghiệp tại hệ thống phòng tập OmniGym. Vui lòng hoàn thiện hồ sơ ứng tuyển, cung cấp ảnh chụp CCCD/CMND và chứng chỉ thể hình bên dưới.
+              Trở thành đối tác huấn luyện viên chuyên nghiệp tại hệ thống phòng tập OmniGym. Tải lên trực tiếp hình ảnh CCCD, ảnh chân dung và bằng cấp từ thiết bị của bạn để hệ thống lưu trữ trên Cloudinary.
             </p>
           </div>
         </div>
@@ -350,7 +481,7 @@ export default function RegisterTrainerPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
               <div>
                 <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
                   Họ và tên đầy đủ <span className="text-red-400">*</span>
@@ -428,29 +559,66 @@ export default function RegisterTrainerPage() {
               </div>
             </div>
 
-            {/* Ảnh chân dung gương mặt */}
-            <div>
+            {/* Ảnh chân dung gương mặt - Upload trực tiếp từ thiết bị */}
+            <div className="pt-4 border-t border-zinc-800/80">
               <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
                 Ảnh chân dung / Gương mặt ứng viên <span className="text-red-400">*</span>
               </label>
-              <div className="flex flex-col sm:flex-row items-center gap-4">
-                <div className="w-20 h-20 rounded-2xl bg-zinc-950 border border-zinc-750 flex items-center justify-center overflow-hidden shrink-0">
-                  {avatarUrl ? (
-                    <img src={avatarUrl} alt="Portrait preview" className="w-full h-full object-cover" />
+
+              <input
+                type="file"
+                ref={avatarInputRef}
+                accept="image/*"
+                className="hidden"
+                onChange={handleAvatarFile}
+              />
+
+              <div className="flex flex-col sm:flex-row items-center gap-4 bg-zinc-950/40 p-4 rounded-xl border border-zinc-800">
+                <div className="w-24 h-24 rounded-2xl bg-zinc-900 border border-zinc-750 flex items-center justify-center overflow-hidden shrink-0 relative group">
+                  {isUploadingAvatar ? (
+                    <div className="flex flex-col items-center gap-1.5 text-emerald-400">
+                      <Loader2 className="w-6 h-6 animate-spin" />
+                      <span className="text-[10px] font-semibold">Đang upload...</span>
+                    </div>
+                  ) : avatarUrl ? (
+                    <>
+                      <img src={avatarUrl} alt="Portrait" className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                        <button
+                          type="button"
+                          onClick={() => avatarInputRef.current?.click()}
+                          className="p-1.5 bg-zinc-800 text-white rounded-full hover:bg-zinc-700"
+                          title="Thay đổi ảnh"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </>
                   ) : (
-                    <Camera className="w-7 h-7 text-zinc-600" />
+                    <Camera className="w-8 h-8 text-zinc-600" />
                   )}
                 </div>
-                <div className="flex-1 w-full">
-                  <input
-                    type="url"
-                    required
-                    value={avatarUrl}
-                    onChange={(e) => setAvatarUrl(e.target.value)}
-                    placeholder="Nhập đường dẫn URL ảnh chân dung (VD: https://...)"
-                    className="w-full px-4 py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
-                  />
-                  <span className="text-[11px] text-zinc-500 mt-1 block">Ảnh chụp rõ mặt, trực diện, phông nền sáng phục vụ hiển thị hồ sơ cá nhân HLV</span>
+
+                <div className="flex-1 text-center sm:text-left">
+                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                    <button
+                      type="button"
+                      disabled={isUploadingAvatar}
+                      onClick={() => avatarInputRef.current?.click()}
+                      className="px-4 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-400 text-xs font-semibold flex items-center gap-2 transition disabled:opacity-50"
+                    >
+                      <UploadCloud className="w-4 h-4" />
+                      {avatarUrl ? "Thay đổi ảnh chân dung" : "Tải ảnh từ thiết bị lên Cloudinary"}
+                    </button>
+                    {avatarUrl && (
+                      <span className="text-xs text-emerald-400 flex items-center gap-1 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                        <Check className="w-3.5 h-3.5" /> Đã tải lên Cloudinary
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-zinc-500 leading-normal">
+                    Ảnh chụp trực diện, rõ nét gương mặt, phông nền sáng (JPG, PNG, WEBP, tối đa 5 MB).
+                  </p>
                 </div>
               </div>
             </div>
@@ -469,11 +637,11 @@ export default function RegisterTrainerPage() {
                     Bắt buộc
                   </span>
                 </h3>
-                <p className="text-xs text-zinc-400">Đối chiếu danh tính hợp pháp của Huấn luyện viên theo quy định pháp lý</p>
+                <p className="text-xs text-zinc-400">Tải lên ảnh 2 mặt thẻ CCCD từ thiết bị để lưu trữ an toàn trên Cloudinary</p>
               </div>
             </div>
 
-            <div className="mb-4">
+            <div className="mb-5">
               <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
                 Số Căn cước công dân (12 chữ số) <span className="text-red-400">*</span>
               </label>
@@ -491,55 +659,121 @@ export default function RegisterTrainerPage() {
               </div>
             </div>
 
+            {/* Upload CCCD 2 mặt */}
+            <input
+              type="file"
+              ref={frontInputRef}
+              accept="image/*"
+              className="hidden"
+              onChange={handleFrontFile}
+            />
+            <input
+              type="file"
+              ref={backInputRef}
+              accept="image/*"
+              className="hidden"
+              onChange={handleBackFile}
+            />
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Mặt trước CCCD */}
-              <div className="p-4 rounded-xl bg-zinc-950/50 border border-zinc-800">
-                <label className="block text-xs font-semibold text-zinc-300 mb-2">
-                  Ảnh CCCD Mặt Trước <span className="text-red-400">*</span>
-                </label>
-                <div className="h-32 rounded-lg bg-zinc-900 border border-dashed border-zinc-700 flex items-center justify-center overflow-hidden mb-3">
-                  {identityCardFront ? (
-                    <img src={identityCardFront} alt="CCCD Mặt trước" className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="text-center p-3">
-                      <ImageIcon className="w-6 h-6 text-zinc-600 mx-auto mb-1" />
-                      <span className="text-[11px] text-zinc-500">Xem trước ảnh mặt trước CCCD</span>
-                    </div>
-                  )}
+              <div className="p-4 rounded-xl bg-zinc-950/50 border border-zinc-800 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="text-xs font-semibold text-zinc-300">
+                      Ảnh CCCD Mặt Trước <span className="text-red-400">*</span>
+                    </label>
+                    {identityCardFront && (
+                      <span className="text-[10px] text-emerald-400 flex items-center gap-1 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                        <Check className="w-3 h-3" /> Đã tải lên
+                      </span>
+                    )}
+                  </div>
+
+                  <div
+                    onClick={() => !isUploadingFront && frontInputRef.current?.click()}
+                    className="h-36 rounded-lg bg-zinc-900 border border-dashed border-zinc-700 hover:border-emerald-500/50 cursor-pointer flex items-center justify-center overflow-hidden transition relative group mb-3"
+                  >
+                    {isUploadingFront ? (
+                      <div className="flex flex-col items-center gap-2 text-emerald-400">
+                        <Loader2 className="w-7 h-7 animate-spin" />
+                        <span className="text-xs font-medium">Đang tải lên Cloudinary...</span>
+                      </div>
+                    ) : identityCardFront ? (
+                      <>
+                        <img src={identityCardFront} alt="CCCD Mặt trước" className="w-full h-full object-cover" />
+                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-semibold gap-1">
+                          <RefreshCw className="w-4 h-4" /> Bấm để đổi ảnh
+                        </div>
+                      </>
+                    ) : (
+                      <div className="text-center p-3">
+                        <UploadCloud className="w-8 h-8 text-zinc-500 mx-auto mb-1 group-hover:text-emerald-400 transition" />
+                        <p className="text-xs font-semibold text-zinc-300">Tải ảnh mặt trước từ thiết bị</p>
+                        <span className="text-[11px] text-zinc-500 block mt-0.5">Nhấp để chọn tệp (tối đa 5 MB)</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <input
-                  type="url"
-                  required
-                  value={identityCardFront}
-                  onChange={(e) => setIdentityCardFront(e.target.value)}
-                  placeholder="Nhập URL ảnh mặt trước (https://...)"
-                  className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700/60 rounded-lg text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
-                />
+
+                <button
+                  type="button"
+                  disabled={isUploadingFront}
+                  onClick={() => frontInputRef.current?.click()}
+                  className="w-full py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/60 rounded-lg text-xs font-semibold text-zinc-200 transition"
+                >
+                  {identityCardFront ? "Chọn ảnh khác" : "Chọn ảnh từ máy"}
+                </button>
               </div>
 
               {/* Mặt sau CCCD */}
-              <div className="p-4 rounded-xl bg-zinc-950/50 border border-zinc-800">
-                <label className="block text-xs font-semibold text-zinc-300 mb-2">
-                  Ảnh CCCD Mặt Sau <span className="text-red-400">*</span>
-                </label>
-                <div className="h-32 rounded-lg bg-zinc-900 border border-dashed border-zinc-700 flex items-center justify-center overflow-hidden mb-3">
-                  {identityCardBack ? (
-                    <img src={identityCardBack} alt="CCCD Mặt sau" className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="text-center p-3">
-                      <ImageIcon className="w-6 h-6 text-zinc-600 mx-auto mb-1" />
-                      <span className="text-[11px] text-zinc-500">Xem trước ảnh mặt sau CCCD</span>
-                    </div>
-                  )}
+              <div className="p-4 rounded-xl bg-zinc-950/50 border border-zinc-800 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="text-xs font-semibold text-zinc-300">
+                      Ảnh CCCD Mặt Sau <span className="text-red-400">*</span>
+                    </label>
+                    {identityCardBack && (
+                      <span className="text-[10px] text-emerald-400 flex items-center gap-1 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                        <Check className="w-3 h-3" /> Đã tải lên
+                      </span>
+                    )}
+                  </div>
+
+                  <div
+                    onClick={() => !isUploadingBack && backInputRef.current?.click()}
+                    className="h-36 rounded-lg bg-zinc-900 border border-dashed border-zinc-700 hover:border-emerald-500/50 cursor-pointer flex items-center justify-center overflow-hidden transition relative group mb-3"
+                  >
+                    {isUploadingBack ? (
+                      <div className="flex flex-col items-center gap-2 text-emerald-400">
+                        <Loader2 className="w-7 h-7 animate-spin" />
+                        <span className="text-xs font-medium">Đang tải lên Cloudinary...</span>
+                      </div>
+                    ) : identityCardBack ? (
+                      <>
+                        <img src={identityCardBack} alt="CCCD Mặt sau" className="w-full h-full object-cover" />
+                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-semibold gap-1">
+                          <RefreshCw className="w-4 h-4" /> Bấm để đổi ảnh
+                        </div>
+                      </>
+                    ) : (
+                      <div className="text-center p-3">
+                        <UploadCloud className="w-8 h-8 text-zinc-500 mx-auto mb-1 group-hover:text-emerald-400 transition" />
+                        <p className="text-xs font-semibold text-zinc-300">Tải ảnh mặt sau từ thiết bị</p>
+                        <span className="text-[11px] text-zinc-500 block mt-0.5">Nhấp để chọn tệp (tối đa 5 MB)</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <input
-                  type="url"
-                  required
-                  value={identityCardBack}
-                  onChange={(e) => setIdentityCardBack(e.target.value)}
-                  placeholder="Nhập URL ảnh mặt sau (https://...)"
-                  className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700/60 rounded-lg text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
-                />
+
+                <button
+                  type="button"
+                  disabled={isUploadingBack}
+                  onClick={() => backInputRef.current?.click()}
+                  className="w-full py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/60 rounded-lg text-xs font-semibold text-zinc-200 transition"
+                >
+                  {identityCardBack ? "Chọn ảnh khác" : "Chọn ảnh từ máy"}
+                </button>
               </div>
             </div>
           </div>
@@ -680,7 +914,7 @@ export default function RegisterTrainerPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                     <div>
                       <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
                         Ngày cấp <span className="text-red-400">*</span>
@@ -705,18 +939,53 @@ export default function RegisterTrainerPage() {
                         className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700/50 rounded-lg text-xs text-zinc-100 focus:outline-none focus:border-emerald-500"
                       />
                     </div>
+                  </div>
 
-                    <div>
-                      <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
-                        Link ảnh / scan chứng chỉ
+                  {/* Upload File Bằng cấp từ thiết bị */}
+                  <div className="pt-2 border-t border-zinc-850">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-[11px] font-semibold text-zinc-300">
+                        Tệp chứng chỉ / văn bằng scan
                       </label>
-                      <input
-                        type="url"
-                        value={cert.certificate_url}
-                        onChange={(e) => handleCertChange(cert.id, "certificate_url", e.target.value)}
-                        placeholder="https://..."
-                        className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700/50 rounded-lg text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
-                      />
+                      {cert.certificate_url && (
+                        <span className="text-[10px] text-emerald-400 flex items-center gap-1 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                          <Check className="w-3 h-3" /> Đã lưu trên Cloudinary
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/60 rounded-lg text-xs font-semibold text-zinc-200 transition">
+                        {cert.isUploading ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
+                            <span>Đang upload...</span>
+                          </>
+                        ) : (
+                          <>
+                            <UploadCloud className="w-3.5 h-3.5 text-emerald-400" />
+                            <span>{cert.certificate_url ? "Chọn lại tệp khác" : "Tải tệp từ thiết bị"}</span>
+                          </>
+                        )}
+                        <input
+                          type="file"
+                          accept="image/*,application/pdf"
+                          className="hidden"
+                          disabled={cert.isUploading}
+                          onChange={(e) => handleCertFile(cert.id, e)}
+                        />
+                      </label>
+
+                      {cert.certificate_url && (
+                        <a
+                          href={cert.certificate_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-xs text-emerald-400 hover:underline truncate max-w-xs"
+                        >
+                          Xem tệp đã tải lên ↗
+                        </a>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -745,7 +1014,7 @@ export default function RegisterTrainerPage() {
 
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || isUploadingAvatar || isUploadingFront || isUploadingBack}
                 className="w-full sm:w-auto px-8 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-semibold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
