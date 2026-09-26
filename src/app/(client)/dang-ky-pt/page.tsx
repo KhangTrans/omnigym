@@ -23,6 +23,9 @@ import {
   ShieldCheck,
   Calendar,
   Sparkles,
+  CreditCard,
+  Camera,
+  Image as ImageIcon,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 
@@ -44,6 +47,14 @@ export default function RegisterTrainerPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState("");
+
+  // CCCD & Identity states
+  const [identityNumber, setIdentityNumber] = useState("");
+  const [identityCardFront, setIdentityCardFront] = useState("");
+  const [identityCardBack, setIdentityCardBack] = useState("");
+
+  // Professional background
   const [specialization, setSpecialization] = useState("");
   const [experienceYears, setExperienceYears] = useState<number | "">(1);
   const [bio, setBio] = useState("");
@@ -124,6 +135,30 @@ export default function RegisterTrainerPage() {
       return;
     }
 
+    // Validate ảnh chân dung gương mặt
+    if (!avatarUrl.trim()) {
+      setErrorMsg("Vui lòng cung cấp hình ảnh chân dung rõ gương mặt của bạn.");
+      return;
+    }
+
+    // Validate Căn cước công dân (CCCD)
+    if (!identityNumber.trim()) {
+      setErrorMsg("Vui lòng nhập số thẻ Căn cước công dân (CCCD).");
+      return;
+    }
+    if (!/^[0-9]{9,12}$/.test(identityNumber.trim())) {
+      setErrorMsg("Số Căn cước công dân không hợp lệ (gồm 9 hoặc 12 chữ số).");
+      return;
+    }
+    if (!identityCardFront.trim()) {
+      setErrorMsg("Vui lòng cung cấp ảnh chụp mặt trước thẻ CCCD.");
+      return;
+    }
+    if (!identityCardBack.trim()) {
+      setErrorMsg("Vui lòng cung cấp ảnh chụp mặt sau thẻ CCCD.");
+      return;
+    }
+
     // Validate chứng chỉ theo BR-013
     if (certificates.length === 0) {
       setErrorMsg("BR-013: Ứng viên Huấn luyện viên bắt buộc phải tải lên ít nhất một chứng chỉ thể hình hợp lệ.");
@@ -147,7 +182,7 @@ export default function RegisterTrainerPage() {
     }
 
     if (!agreeTerms) {
-      setErrorMsg("Bạn cần cam kết các thông tin và bằng cấp cung cấp là chính xác và trung thực.");
+      setErrorMsg("Bạn cần cam kết các thông tin, giấy tờ tùy thân và bằng cấp cung cấp là chính xác và trung thực.");
       return;
     }
 
@@ -159,6 +194,10 @@ export default function RegisterTrainerPage() {
         email: email.trim().toLowerCase(),
         phone: phone.trim(),
         password,
+        avatarUrl: avatarUrl.trim(),
+        identity_number: identityNumber.trim(),
+        identity_card_front: identityCardFront.trim(),
+        identity_card_back: identityCardBack.trim(),
         specialization: specialization.trim() || undefined,
         experience_years: experienceYears === "" ? 0 : Number(experienceYears),
         bio: bio.trim() || undefined,
@@ -227,11 +266,15 @@ export default function RegisterTrainerPage() {
               <span className="text-zinc-200 font-mono text-xs">{email}</span>
             </div>
             <div className="flex items-center justify-between text-xs sm:text-sm">
+              <span className="text-zinc-400">Số CCCD xác thực:</span>
+              <span className="text-zinc-200 font-mono text-xs">{identityNumber}</span>
+            </div>
+            <div className="flex items-center justify-between text-xs sm:text-sm">
               <span className="text-zinc-400">Số chứng chỉ đã gửi:</span>
               <span className="text-zinc-200 font-semibold">{certificates.length} văn bằng</span>
             </div>
             <div className="pt-2 border-t border-zinc-700/40 text-xs text-zinc-400 leading-normal">
-              📧 <strong>Lưu ý:</strong> Một email xác nhận đã được gửi tự động đến hòm thư của bạn. Quản lý phòng gym sẽ thẩm định hồ sơ trong vòng <strong>3 - 5 ngày làm việc</strong> và gửi hướng dẫn kích hoạt tài khoản.
+              📧 <strong>Lưu ý:</strong> Một email xác nhận đã được gửi tự động đến hòm thư của bạn. Quản lý phòng gym sẽ thẩm định hồ sơ, đối chiếu giấy tờ tùy thân trong vòng <strong>3 - 5 ngày làm việc</strong> và gửi hướng dẫn kích hoạt tài khoản.
             </div>
           </div>
 
@@ -277,7 +320,7 @@ export default function RegisterTrainerPage() {
               Gia nhập đội ngũ Huấn luyện viên OmniGym
             </h1>
             <p className="text-zinc-300 text-sm sm:text-base max-w-2xl leading-relaxed">
-              Trở thành đối tác huấn luyện viên chuyên nghiệp tại hệ thống phòng tập OmniGym. Hãy hoàn thiện hồ sơ ứng tuyển và đính kèm các văn bằng, chứng chỉ thể hình của bạn bên dưới.
+              Trở thành đối tác huấn luyện viên chuyên nghiệp tại hệ thống phòng tập OmniGym. Vui lòng hoàn thiện hồ sơ ứng tuyển, cung cấp ảnh chụp CCCD/CMND và chứng chỉ thể hình bên dưới.
             </p>
           </div>
         </div>
@@ -307,7 +350,7 @@ export default function RegisterTrainerPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
               <div>
                 <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
                   Họ và tên đầy đủ <span className="text-red-400">*</span>
@@ -340,7 +383,7 @@ export default function RegisterTrainerPage() {
                     className="w-full pl-10 pr-4 py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
                   />
                 </div>
-                <span className="text-[11px] text-zinc-500 mt-1 block">Email dùng để nhận thông báo xét duyệt và kích hoạt tài khoản</span>
+                <span className="text-[11px] text-zinc-500 mt-1 block">Email nhận thông báo kết quả duyệt và đăng nhập</span>
               </div>
 
               <div>
@@ -384,16 +427,131 @@ export default function RegisterTrainerPage() {
                 </div>
               </div>
             </div>
+
+            {/* Ảnh chân dung gương mặt */}
+            <div>
+              <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                Ảnh chân dung / Gương mặt ứng viên <span className="text-red-400">*</span>
+              </label>
+              <div className="flex flex-col sm:flex-row items-center gap-4">
+                <div className="w-20 h-20 rounded-2xl bg-zinc-950 border border-zinc-750 flex items-center justify-center overflow-hidden shrink-0">
+                  {avatarUrl ? (
+                    <img src={avatarUrl} alt="Portrait preview" className="w-full h-full object-cover" />
+                  ) : (
+                    <Camera className="w-7 h-7 text-zinc-600" />
+                  )}
+                </div>
+                <div className="flex-1 w-full">
+                  <input
+                    type="url"
+                    required
+                    value={avatarUrl}
+                    onChange={(e) => setAvatarUrl(e.target.value)}
+                    placeholder="Nhập đường dẫn URL ảnh chân dung (VD: https://...)"
+                    className="w-full px-4 py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
+                  />
+                  <span className="text-[11px] text-zinc-500 mt-1 block">Ảnh chụp rõ mặt, trực diện, phông nền sáng phục vụ hiển thị hồ sơ cá nhân HLV</span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* Section 2: Chuyên môn & Kinh nghiệm */}
+          {/* Section 2: Xác thực Căn cước công dân (CCCD) */}
+          <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 backdrop-blur-md">
+            <div className="flex items-center gap-3 mb-6 pb-4 border-b border-zinc-800">
+              <div className="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center">
+                <CreditCard className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  2. Xác thực định danh Căn cước công dân (CCCD)
+                  <span className="text-[11px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/30">
+                    Bắt buộc
+                  </span>
+                </h3>
+                <p className="text-xs text-zinc-400">Đối chiếu danh tính hợp pháp của Huấn luyện viên theo quy định pháp lý</p>
+              </div>
+            </div>
+
+            <div className="mb-4">
+              <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                Số Căn cước công dân (12 chữ số) <span className="text-red-400">*</span>
+              </label>
+              <div className="relative">
+                <CreditCard className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3" />
+                <input
+                  type="text"
+                  required
+                  maxLength={12}
+                  value={identityNumber}
+                  onChange={(e) => setIdentityNumber(e.target.value)}
+                  placeholder="001201012345"
+                  className="w-full pl-10 pr-4 py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition font-mono"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Mặt trước CCCD */}
+              <div className="p-4 rounded-xl bg-zinc-950/50 border border-zinc-800">
+                <label className="block text-xs font-semibold text-zinc-300 mb-2">
+                  Ảnh CCCD Mặt Trước <span className="text-red-400">*</span>
+                </label>
+                <div className="h-32 rounded-lg bg-zinc-900 border border-dashed border-zinc-700 flex items-center justify-center overflow-hidden mb-3">
+                  {identityCardFront ? (
+                    <img src={identityCardFront} alt="CCCD Mặt trước" className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="text-center p-3">
+                      <ImageIcon className="w-6 h-6 text-zinc-600 mx-auto mb-1" />
+                      <span className="text-[11px] text-zinc-500">Xem trước ảnh mặt trước CCCD</span>
+                    </div>
+                  )}
+                </div>
+                <input
+                  type="url"
+                  required
+                  value={identityCardFront}
+                  onChange={(e) => setIdentityCardFront(e.target.value)}
+                  placeholder="Nhập URL ảnh mặt trước (https://...)"
+                  className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700/60 rounded-lg text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              {/* Mặt sau CCCD */}
+              <div className="p-4 rounded-xl bg-zinc-950/50 border border-zinc-800">
+                <label className="block text-xs font-semibold text-zinc-300 mb-2">
+                  Ảnh CCCD Mặt Sau <span className="text-red-400">*</span>
+                </label>
+                <div className="h-32 rounded-lg bg-zinc-900 border border-dashed border-zinc-700 flex items-center justify-center overflow-hidden mb-3">
+                  {identityCardBack ? (
+                    <img src={identityCardBack} alt="CCCD Mặt sau" className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="text-center p-3">
+                      <ImageIcon className="w-6 h-6 text-zinc-600 mx-auto mb-1" />
+                      <span className="text-[11px] text-zinc-500">Xem trước ảnh mặt sau CCCD</span>
+                    </div>
+                  )}
+                </div>
+                <input
+                  type="url"
+                  required
+                  value={identityCardBack}
+                  onChange={(e) => setIdentityCardBack(e.target.value)}
+                  placeholder="Nhập URL ảnh mặt sau (https://...)"
+                  className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700/60 rounded-lg text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Section 3: Chuyên môn & Kinh nghiệm */}
           <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 backdrop-blur-md">
             <div className="flex items-center gap-3 mb-6 pb-4 border-b border-zinc-800">
               <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
                 <Briefcase className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white">2. Chuyên môn & Kinh nghiệm làm việc</h3>
+                <h3 className="text-lg font-bold text-white">3. Chuyên môn & Kinh nghiệm làm việc</h3>
                 <p className="text-xs text-zinc-400">Giới thiệu thế mạnh và kinh nghiệm đào tạo của bạn</p>
               </div>
             </div>
@@ -442,7 +600,7 @@ export default function RegisterTrainerPage() {
             </div>
           </div>
 
-          {/* Section 3: Bằng cấp & Chứng chỉ chuyên môn (BR-013) */}
+          {/* Section 4: Bằng cấp & Chứng chỉ chuyên môn (BR-013) */}
           <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 backdrop-blur-md">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-zinc-800">
               <div className="flex items-center gap-3">
@@ -451,7 +609,7 @@ export default function RegisterTrainerPage() {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                    3. Bằng cấp & Chứng chỉ thể hình
+                    4. Bằng cấp & Chứng chỉ thể hình
                     <span className="text-[11px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/30">
                       Bắt buộc (BR-013)
                     </span>
@@ -566,7 +724,7 @@ export default function RegisterTrainerPage() {
             </div>
           </div>
 
-          {/* Section 4: Cam kết & Submit */}
+          {/* Section 5: Cam kết & Submit */}
           <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 backdrop-blur-md">
             <label className="flex items-start gap-3 cursor-pointer">
               <input
@@ -576,13 +734,13 @@ export default function RegisterTrainerPage() {
                 className="mt-1 w-4 h-4 rounded border-zinc-700 bg-zinc-950 text-emerald-600 focus:ring-emerald-500 focus:ring-offset-zinc-900"
               />
               <span className="text-xs text-zinc-300 leading-relaxed">
-                Tôi cam kết toàn bộ thông tin cá nhân và bằng cấp, chứng chỉ thể hình cung cấp trên là hoàn toàn chính xác và trung thực. Tôi đồng ý để Ban Quản lý OmniGym tiến hành thẩm định và liên hệ qua email/số điện thoại đã đăng ký.
+                Tôi cam kết toàn bộ thông tin cá nhân, ảnh CCCD/CMND và bằng cấp, chứng chỉ thể hình cung cấp trên là hoàn toàn chính xác và trung thực. Tôi đồng ý để Ban Quản lý OmniGym tiến hành thẩm định và liên hệ qua email/số điện thoại đã đăng ký.
               </span>
             </label>
 
             <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-zinc-800">
               <p className="text-xs text-zinc-500 flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" /> Thông tin của bạn được bảo mật tuyệt đối theo chính sách tuyển dụng OmniGym.
+                <ShieldCheck className="w-4 h-4 text-emerald-400" /> Thông tin và giấy tờ tùy thân của bạn được bảo mật tuyệt đối theo chính sách tuyển dụng OmniGym.
               </p>
 
               <button
