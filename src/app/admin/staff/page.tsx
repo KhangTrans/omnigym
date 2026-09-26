@@ -7,6 +7,7 @@ import {
   Search,
   ChevronRight,
   ChevronLeft,
+  Eye,
   Pencil,
   Lock,
   Unlock,
@@ -377,9 +378,20 @@ export default function AdminStaffPage() {
                         </span>
                       </td>
 
-                      {/* Cột Thao tác: Nút Sửa & Nút Vô hiệu hoá / Kích hoạt */}
+                      {/* Cột Thao tác: Nút Xem chi tiết, Nút Sửa & Nút Vô hiệu hoá / Kích hoạt */}
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-2">
+                          {/* Nút Xem chi tiết */}
+                          <button
+                            type="button"
+                            onClick={() => handleOpenDetail(staff)}
+                            title="Xem chi tiết nhân viên"
+                            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border border-[#1e293b] bg-transparent hover:bg-[#121c32] text-zinc-300 hover:text-white transition-colors"
+                          >
+                            <Eye className="size-3.5 text-zinc-400" />
+                            <span>Chi tiết</span>
+                          </button>
+
                           {/* Nút Sửa */}
                           <button
                             type="button"

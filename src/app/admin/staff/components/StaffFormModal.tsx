@@ -86,7 +86,7 @@ export default function StaffFormModal({
         staffCode: generateRandomStaffCode(),
         email: "",
         phone: "",
-        password: "Staff@" + Math.floor(1000 + Math.random() * 9000),
+        password: "",
         status: "ACTIVE",
       });
     }
@@ -135,8 +135,8 @@ export default function StaffFormModal({
         return;
       }
     }
-    if (!isEdit && (!formData.password || formData.password.length < 8)) {
-      setFormError("Mật khẩu khởi tạo phải có ít nhất 8 ký tự (EX-04).");
+    if (isEdit && formData.password && formData.password.length < 8) {
+      setFormError("Mật khẩu mới phải có ít nhất 8 ký tự nếu muốn thay đổi.");
       return;
     }
 
@@ -151,7 +151,6 @@ export default function StaffFormModal({
           email: formData.email.trim(),
           phone: formData.phone.trim() || undefined,
           staffCode: formData.staffCode.trim() || undefined,
-          password: formData.password,
           status: formData.status,
         };
 
@@ -187,7 +186,7 @@ export default function StaffFormModal({
 
         showToast.success(
           "Tạo nhân viên thành công",
-          `Đã tạo tài khoản cho ${newStaffRecord.fullName} (${newStaffRecord.staffCode}).`
+          `Mật khẩu đăng nhập ngẫu nhiên đã được gửi trực tiếp đến hòm thư ${newStaffRecord.email}.`
         );
         onSuccess(newStaffRecord, false);
         onClose();
@@ -350,54 +349,64 @@ export default function StaffFormModal({
               />
             </div>
 
-            {/* Password Field */}
+            {/* Password Field / Notification */}
             <div className="sm:col-span-2">
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
-                  {isEdit
-                    ? "Mật khẩu mới (Bỏ trống nếu giữ nguyên)"
-                    : "Mật khẩu khởi tạo"}{" "}
-                  {!isEdit && <span className="text-red-400">*</span>}
-                </label>
-                <button
-                  type="button"
-                  onClick={generateRandomPassword}
-                  className="text-[10px] text-sky-400 hover:text-sky-300 font-semibold flex items-center gap-1"
-                >
-                  <Sparkles className="w-3 h-3" /> Mật khẩu ngẫu nhiên
-                </button>
-              </div>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required={!isEdit}
-                  minLength={8}
-                  value={formData.password}
-                  onChange={(e) =>
-                    setFormData({ ...formData, password: e.target.value })
-                  }
-                  placeholder={
-                    isEdit
-                      ? "Nhập mật khẩu mới nếu muốn đặt lại..."
-                      : "Tối thiểu 8 ký tự..."
-                  }
-                  className="w-full pl-3.5 pr-10 py-2.5 bg-[#0c1424] border border-[#1a2b4b] rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
-                >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
-                </button>
-              </div>
-              <span className="text-[10px] text-zinc-500 mt-1 block">
-                Mật khẩu được mã hóa an toàn bằng thuật toán bcrypt trước khi lưu trữ.
-              </span>
+              {isEdit ? (
+                <>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
+                      Mật khẩu mới (Bỏ trống nếu giữ nguyên)
+                    </label>
+                    <button
+                      type="button"
+                      onClick={generateRandomPassword}
+                      className="text-[10px] text-sky-400 hover:text-sky-300 font-semibold flex items-center gap-1"
+                    >
+                      <Sparkles className="w-3 h-3" /> Mật khẩu ngẫu nhiên
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      minLength={8}
+                      value={formData.password}
+                      onChange={(e) =>
+                        setFormData({ ...formData, password: e.target.value })
+                      }
+                      placeholder="Nhập mật khẩu mới nếu muốn đặt lại..."
+                      className="w-full pl-3.5 pr-10 py-2.5 bg-[#0c1424] border border-[#1a2b4b] rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                  <span className="text-[10px] text-zinc-500 mt-1 block">
+                    Mật khẩu được mã hóa an toàn bằng thuật toán bcrypt trước khi lưu trữ.
+                  </span>
+                </>
+              ) : (
+                <div className="flex items-start gap-3 p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
+                  <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 shrink-0 mt-0.5">
+                    <Mail className="w-4 h-4" />
+                  </div>
+                  <div className="space-y-1 text-xs">
+                    <p className="font-semibold text-emerald-300">
+                      Cấp phát mật khẩu tự động qua Email
+                    </p>
+                    <p className="text-zinc-300 text-[11px] leading-relaxed">
+                      Mật khẩu khởi tạo sẽ được hệ thống sinh ngẫu nhiên an toàn và gửi trực tiếp đến địa chỉ email của nhân viên ngay sau khi tạo tài khoản.
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Account Status */}
