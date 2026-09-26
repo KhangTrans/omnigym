@@ -11,7 +11,7 @@ import {
 } from "@/components/ops/kit";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { ShieldCheck, Award, Dumbbell, MessageSquare, AlertCircle, Loader2 } from "lucide-react";
+import { ShieldCheck, Award, Dumbbell, AlertCircle, Loader2 } from "lucide-react";
 
 interface CertificateItem {
   id: string;
@@ -28,17 +28,7 @@ interface PackageItem {
   name: string;
   price: number;
   durationDays: number;
-  totalSessions: number;
-}
-
-interface ReviewItem {
-  id: string;
-  customerName: string;
-  customerAvatar?: string | null;
-  rating: number;
-  comment?: string | null;
-  replyComment?: string | null;
-  createdAt: string;
+  totalSessions?: number | null;
 }
 
 interface TrainerProfileData {
@@ -52,13 +42,11 @@ interface TrainerProfileData {
   bio?: string | null;
   approvalStatus: string;
   ratingAvg: number;
-  reviewCount: number;
   completedSessions: number;
   activeClients: number;
   joinedDate: string;
   certificates: CertificateItem[];
   packages: PackageItem[];
-  reviews: ReviewItem[];
 }
 
 export function TrainerProfile() {
@@ -94,70 +82,16 @@ export function TrainerProfile() {
             setProfile(data);
           }
         } else {
-          // If unauthenticated or 404, fallback to user info + defaults
           const errData = await res.json().catch(() => ({}));
-          console.warn("Could not load real profile from API, fallback to defaults", errData);
+          const errMsg =
+            errData.message ||
+            (res.status === 401
+              ? "Phiên đăng nhập đã hết hạn hoặc chưa đăng nhập. Vui lòng đăng nhập với tài khoản Huấn luyện viên."
+              : res.status === 404
+              ? "Không tìm thấy thông tin hồ sơ huấn luyện viên trong hệ thống (EX-01)."
+              : "Không thể tải dữ liệu hồ sơ huấn luyện viên từ máy chủ.");
           if (isMounted) {
-            setProfile({
-              id: String(user?.id || "trn-fallback"),
-              fullName: user?.fullName || "HLV Nguyễn Thảo Linssss",
-              email: user?.email || "linh.nguyen@omnigym.vn",
-              phone: "090****456", // BR-012 masked phone
-              avatarUrl: user?.avatarUrl || null,
-              specialization: "Tăng cơ, Giảm mỡ, Phục hồi sau chấn thương",
-              experienceYears: 4,
-              bio: "Hơn 4 năm kinh nghiệm đồng hành và huấn luyện cá nhân chuyên sâu. Chuyên xây dựng lộ trình tăng cơ, giảm mỡ bền vững và phục hồi thể lực sau chấn thương.",
-              approvalStatus: "APPROVED",
-              ratingAvg: 4.8,
-              reviewCount: 126,
-              completedSessions: 164, // BR-011
-              activeClients: 6,
-              joinedDate: "2024-03-01T00:00:00.000Z",
-              certificates: [
-                {
-                  id: "cert-1",
-                  name: "NASM Certified Personal Trainer",
-                  issuer: "National Academy of Sports Medicine (NASM)",
-                  issueDate: "2022-04-15",
-                  expiryDate: "2026-04-15",
-                  status: "APPROVED",
-                },
-                {
-                  id: "cert-2",
-                  name: "Precision Nutrition Level 1 (PN1)",
-                  issuer: "Precision Nutrition",
-                  issueDate: "2023-08-20",
-                  expiryDate: "2027-08-20",
-                  status: "APPROVED",
-                },
-              ],
-              packages: [
-                {
-                  id: "pkg-1",
-                  name: "Gói PT Kèm Riêng 1:1 - 12 Buổi",
-                  price: 7200000,
-                  durationDays: 45,
-                  totalSessions: 12,
-                },
-                {
-                  id: "pkg-2",
-                  name: "Gói PT Chuyển Hóa Cơ Thể - 24 Buổi",
-                  price: 13500000,
-                  durationDays: 90,
-                  totalSessions: 24,
-                },
-              ],
-              reviews: [
-                {
-                  id: "rev-1",
-                  customerName: "Nguyễn Thu Hà",
-                  rating: 5,
-                  comment: "HLV hướng dẫn rất có tâm, sửa dáng chuẩn từng hiệp tập. Sau 2 tháng giảm được 4kg mỡ và thấy cơ thể săn chắc hơn hẳn.",
-                  replyComment: "Cảm ơn Hà nhé! Cố gắng duy trì lịch tập đều đặn nha.",
-                  createdAt: "2026-09-18T10:30:00.000Z",
-                },
-              ],
-            });
+            setError(errMsg);
           }
         }
       } catch (err: unknown) {
@@ -219,11 +153,22 @@ export function TrainerProfile() {
             <div className="mt-3 flex items-center gap-2">
               <Stars value={data.ratingAvg} />{" "}
               <span className="text-sm font-semibold text-zinc-300">
-                {data.ratingAvg} ({data.reviewCount} đánh giá)
+                {data.ratingAvg > 0 ? `${data.ratingAvg} / 5.0` : "Chưa có đánh giá"}
               </span>
             </div>
 
-            <StatusBadge status="active" className="mt-3" />
+            <StatusBadge
+              status={
+                data.approvalStatus === "APPROVED"
+                  ? "approved"
+                  : data.approvalStatus === "PENDING"
+                  ? "pending"
+                  : data.approvalStatus === "REJECTED"
+                  ? "rejected"
+                  : "inactive"
+              }
+              className="mt-3"
+            />
 
             {/* BR-011: Chỉ số tổng số buổi dạy thực tế đã hoàn thành */}
             <div className="mt-6 w-full rounded-xl border border-primary/20 bg-primary/10 p-4 text-center">
@@ -344,7 +289,7 @@ export function TrainerProfile() {
                         {pkg.name}
                       </h4>
                       <p className="mt-1 text-xs text-zinc-400">
-                        {pkg.totalSessions} buổi tập · Thời hạn {pkg.durationDays} ngày
+                        {pkg.totalSessions ? `${pkg.totalSessions} buổi tập · ` : ""}Thời hạn {pkg.durationDays} ngày
                       </p>
                     </div>
                     <div className="mt-3 flex items-center justify-between border-t border-zinc-800/40 pt-2.5">
@@ -359,52 +304,6 @@ export function TrainerProfile() {
             )}
           </Panel>
 
-          {/* Đánh giá gần đây từ học viên */}
-          <Panel title="Đánh giá gần đây từ học viên">
-            {data.reviews.length === 0 ? (
-              <div className="py-4 text-center text-sm text-zinc-400">
-                Chưa có đánh giá nào từ học viên.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {data.reviews.map((rev) => (
-                  <div
-                    key={rev.id}
-                    className="space-y-2 rounded-xl border border-zinc-800/60 bg-zinc-900/30 p-4"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
-                        <Avatar name={rev.customerName} className="size-7 text-xs" />
-                        <div>
-                          <p className="text-xs font-semibold text-white">
-                            {rev.customerName}
-                          </p>
-                          <p className="text-[10px] text-zinc-500">
-                            {formatDate(rev.createdAt)}
-                          </p>
-                        </div>
-                      </div>
-                      <Stars value={rev.rating} size={12} />
-                    </div>
-                    {rev.comment ? (
-                      <p className="text-xs leading-relaxed text-zinc-300">
-                        {rev.comment}
-                      </p>
-                    ) : null}
-                    {rev.replyComment ? (
-                      <div className="mt-2 flex items-start gap-2 rounded-lg bg-zinc-800/40 p-2.5 text-xs text-zinc-300">
-                        <MessageSquare className="mt-0.5 size-3.5 shrink-0 text-primary" />
-                        <div>
-                          <span className="font-semibold text-primary">Phản hồi của bạn: </span>
-                          <span>{rev.replyComment}</span>
-                        </div>
-                      </div>
-                    ) : null}
-                  </div>
-                ))}
-              </div>
-            )}
-          </Panel>
         </div>
       </div>
     </OPage>
