@@ -67,7 +67,7 @@ export default function RegisterTrainerPage() {
   const [experienceYears, setExperienceYears] = useState<number | "">(1);
   const [bio, setBio] = useState("");
 
-  // Certificates list (Bắt buộc tối thiểu 1 theo BR-013)
+  // Certificates list (Bắt buộc tối thiểu 1 chứng chỉ)
   const [certificates, setCertificates] = useState<CertificateItem[]>([
     {
       id: "cert-1",
@@ -90,8 +90,8 @@ export default function RegisterTrainerPage() {
   const frontInputRef = useRef<HTMLInputElement>(null);
   const backInputRef = useRef<HTMLInputElement>(null);
 
-  // Hàm upload ảnh từ thiết bị lên Cloudinary
-  const uploadToCloudinary = async (file: File, folder: string): Promise<string> => {
+  // Hàm upload ảnh từ thiết bị lên hệ thống
+  const uploadImage = async (file: File, folder: string): Promise<string> => {
     if (!file.type.startsWith("image/") && file.type !== "application/pdf") {
       throw new Error("Chỉ chấp nhận tệp hình ảnh (JPG, PNG, WEBP) hoặc tài liệu PDF.");
     }
@@ -114,7 +114,7 @@ export default function RegisterTrainerPage() {
 
     const data = await res.json();
     if (!res.ok) {
-      throw new Error(data.message || "Tải ảnh lên máy chủ Cloudinary thất bại.");
+      throw new Error(data.message || "Tải ảnh lên hệ thống thất bại.");
     }
 
     return data.url;
@@ -127,9 +127,9 @@ export default function RegisterTrainerPage() {
     setIsUploadingAvatar(true);
     setErrorMsg("");
     try {
-      const url = await uploadToCloudinary(file, "omnigym/trainers/avatars");
+      const url = await uploadImage(file, "omnigym/trainers/avatars");
       setAvatarUrl(url);
-      toast.success("Đã tải ảnh chân dung lên Cloudinary thành công!");
+      toast.success("Đã tải ảnh chân dung thành công!");
     } catch (err: any) {
       setErrorMsg(err.message || "Không thể tải ảnh chân dung lên.");
       toast.error(err.message || "Lỗi tải ảnh.");
@@ -146,9 +146,9 @@ export default function RegisterTrainerPage() {
     setIsUploadingFront(true);
     setErrorMsg("");
     try {
-      const url = await uploadToCloudinary(file, "omnigym/trainers/cccd");
+      const url = await uploadImage(file, "omnigym/trainers/cccd");
       setIdentityCardFront(url);
-      toast.success("Đã tải ảnh mặt trước CCCD lên Cloudinary!");
+      toast.success("Đã tải ảnh mặt trước CCCD thành công!");
     } catch (err: any) {
       setErrorMsg(err.message || "Không thể tải ảnh mặt trước CCCD.");
       toast.error(err.message || "Lỗi tải ảnh.");
@@ -165,9 +165,9 @@ export default function RegisterTrainerPage() {
     setIsUploadingBack(true);
     setErrorMsg("");
     try {
-      const url = await uploadToCloudinary(file, "omnigym/trainers/cccd");
+      const url = await uploadImage(file, "omnigym/trainers/cccd");
       setIdentityCardBack(url);
-      toast.success("Đã tải ảnh mặt sau CCCD lên Cloudinary!");
+      toast.success("Đã tải ảnh mặt sau CCCD thành công!");
     } catch (err: any) {
       setErrorMsg(err.message || "Không thể tải ảnh mặt sau CCCD.");
       toast.error(err.message || "Lỗi tải ảnh.");
@@ -186,13 +186,13 @@ export default function RegisterTrainerPage() {
     );
     setErrorMsg("");
     try {
-      const url = await uploadToCloudinary(file, "omnigym/trainers/certificates");
+      const url = await uploadImage(file, "omnigym/trainers/certificates");
       setCertificates((prev) =>
         prev.map((c) =>
           c.id === id ? { ...c, certificate_url: url, isUploading: false } : c
         )
       );
-      toast.success("Đã tải ảnh chứng chỉ lên Cloudinary!");
+      toast.success("Đã tải ảnh chứng chỉ thành công!");
     } catch (err: any) {
       setErrorMsg(err.message || "Không thể tải ảnh chứng chỉ.");
       toast.error(err.message || "Lỗi tải ảnh chứng chỉ.");
@@ -220,7 +220,7 @@ export default function RegisterTrainerPage() {
   // Xóa chứng chỉ
   const handleRemoveCertificate = (id: string) => {
     if (certificates.length <= 1) {
-      toast.warning("Theo quy định BR-013, bạn phải đính kèm ít nhất 1 chứng chỉ thể hình.");
+      toast.warning("Bạn phải đính kèm ít nhất 1 chứng chỉ thể hình.");
       return;
     }
     setCertificates((prev) => prev.filter((c) => c.id !== id));
@@ -284,9 +284,9 @@ export default function RegisterTrainerPage() {
       return;
     }
 
-    // Validate chứng chỉ theo BR-013
+    // Validate chứng chỉ
     if (certificates.length === 0) {
-      setErrorMsg("BR-013: Ứng viên Huấn luyện viên bắt buộc phải tải lên ít nhất một chứng chỉ thể hình hợp lệ.");
+      setErrorMsg("Ứng viên Huấn luyện viên bắt buộc phải tải lên ít nhất một chứng chỉ thể hình hợp lệ.");
       return;
     }
 
@@ -397,7 +397,7 @@ export default function RegisterTrainerPage() {
             <div className="flex items-center justify-between text-xs sm:text-sm">
               <span className="text-zinc-400">Ảnh CCCD & Chân dung:</span>
               <span className="text-emerald-400 font-semibold flex items-center gap-1">
-                <Check className="w-4 h-4" /> Đã lưu trữ trên Cloudinary
+                <Check className="w-4 h-4" /> Đã hoàn tất tải lên
               </span>
             </div>
             <div className="flex items-center justify-between text-xs sm:text-sm">
@@ -451,7 +451,7 @@ export default function RegisterTrainerPage() {
               Gia nhập đội ngũ Huấn luyện viên OmniGym
             </h1>
             <p className="text-zinc-300 text-sm sm:text-base max-w-2xl leading-relaxed">
-              Trở thành đối tác huấn luyện viên chuyên nghiệp tại hệ thống phòng tập OmniGym. Tải lên trực tiếp hình ảnh CCCD, ảnh chân dung và bằng cấp từ thiết bị của bạn để hệ thống lưu trữ trên Cloudinary.
+              Trở thành đối tác huấn luyện viên chuyên nghiệp tại hệ thống phòng tập OmniGym. Tải lên hình ảnh CCCD, ảnh chân dung và chứng chỉ chuyên môn trực tiếp từ thiết bị để hoàn tất hồ sơ ứng tuyển.
             </p>
           </div>
         </div>
@@ -608,11 +608,11 @@ export default function RegisterTrainerPage() {
                       className="px-4 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-400 text-xs font-semibold flex items-center gap-2 transition disabled:opacity-50"
                     >
                       <UploadCloud className="w-4 h-4" />
-                      {avatarUrl ? "Thay đổi ảnh chân dung" : "Tải ảnh từ thiết bị lên Cloudinary"}
+                      {avatarUrl ? "Thay đổi ảnh chân dung" : "Tải ảnh từ thiết bị"}
                     </button>
                     {avatarUrl && (
                       <span className="text-xs text-emerald-400 flex items-center gap-1 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
-                        <Check className="w-3.5 h-3.5" /> Đã tải lên Cloudinary
+                        <Check className="w-3.5 h-3.5" /> Đã tải lên
                       </span>
                     )}
                   </div>
@@ -637,7 +637,7 @@ export default function RegisterTrainerPage() {
                     Bắt buộc
                   </span>
                 </h3>
-                <p className="text-xs text-zinc-400">Tải lên ảnh 2 mặt thẻ CCCD từ thiết bị để lưu trữ an toàn trên Cloudinary</p>
+                <p className="text-xs text-zinc-400">Tải lên ảnh 2 mặt thẻ CCCD từ thiết bị để phục vụ xác minh danh tính</p>
               </div>
             </div>
 
@@ -697,7 +697,7 @@ export default function RegisterTrainerPage() {
                     {isUploadingFront ? (
                       <div className="flex flex-col items-center gap-2 text-emerald-400">
                         <Loader2 className="w-7 h-7 animate-spin" />
-                        <span className="text-xs font-medium">Đang tải lên Cloudinary...</span>
+                        <span className="text-xs font-medium">Đang tải lên...</span>
                       </div>
                     ) : identityCardFront ? (
                       <>
@@ -747,7 +747,7 @@ export default function RegisterTrainerPage() {
                     {isUploadingBack ? (
                       <div className="flex flex-col items-center gap-2 text-emerald-400">
                         <Loader2 className="w-7 h-7 animate-spin" />
-                        <span className="text-xs font-medium">Đang tải lên Cloudinary...</span>
+                        <span className="text-xs font-medium">Đang tải lên...</span>
                       </div>
                     ) : identityCardBack ? (
                       <>
@@ -834,7 +834,7 @@ export default function RegisterTrainerPage() {
             </div>
           </div>
 
-          {/* Section 4: Bằng cấp & Chứng chỉ chuyên môn (BR-013) */}
+          {/* Section 4: Bằng cấp & Chứng chỉ chuyên môn */}
           <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-6 backdrop-blur-md">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-zinc-800">
               <div className="flex items-center gap-3">
@@ -845,7 +845,7 @@ export default function RegisterTrainerPage() {
                   <h3 className="text-lg font-bold text-white flex items-center gap-2">
                     4. Bằng cấp & Chứng chỉ thể hình
                     <span className="text-[11px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/30">
-                      Bắt buộc (BR-013)
+                      Bắt buộc
                     </span>
                   </h3>
                   <p className="text-xs text-zinc-400">Bắt buộc tối thiểu 1 chứng chỉ hợp lệ (NASM, ACE, FISAF hoặc tương đương)</p>
@@ -949,7 +949,7 @@ export default function RegisterTrainerPage() {
                       </label>
                       {cert.certificate_url && (
                         <span className="text-[10px] text-emerald-400 flex items-center gap-1 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                          <Check className="w-3 h-3" /> Đã lưu trên Cloudinary
+                          <Check className="w-3 h-3" /> Đã tải lên
                         </span>
                       )}
                     </div>
