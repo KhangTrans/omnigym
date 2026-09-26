@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Star,
   Search,
@@ -35,6 +36,7 @@ export interface TrainerItem {
 }
 
 export default function CoachesPage() {
+  const router = useRouter();
   const [trainers, setTrainers] = useState<TrainerItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -43,9 +45,6 @@ export default function CoachesPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSpecialization, setActiveSpecialization] = useState("all");
   const [sortBy, setSortBy] = useState<"rating" | "experience_years">("rating");
-
-  // Drawer chi tiết huấn luyện viên nhanh
-  const [selectedTrainer, setSelectedTrainer] = useState<TrainerItem | null>(null);
 
   // Danh mục chuyên môn chuẩn
   const specializationFilters = [
@@ -251,7 +250,10 @@ export default function CoachesPage() {
           {trainers.map((coach) => (
             <div
               key={coach.id}
-              className="group relative rounded-2xl overflow-hidden border border-[#1a2438] bg-[#0d1527] p-5 flex flex-col justify-between space-y-5 hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-500/5 transition-all duration-300"
+              onClick={() => {
+                router.push(`/huan-luyen-vien/${coach.id}`);
+              }}
+              className="group relative rounded-2xl overflow-hidden border border-[#1a2438] bg-[#0d1527] p-5 flex flex-col justify-between space-y-5 hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-500/10 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
             >
               <div className="space-y-4">
                 {/* Khung ảnh đại diện */}
@@ -329,16 +331,18 @@ export default function CoachesPage() {
 
               {/* Nút thao tác tương tác */}
               <div className="flex items-center gap-2 pt-3 border-t border-zinc-800/60">
-                <button
-                  onClick={() => setSelectedTrainer(coach)}
+                <Link
+                  href={`/huan-luyen-vien/${coach.id}`}
+                  onClick={(e) => e.stopPropagation()}
                   className="flex-1 py-2.5 bg-[#070b13] border border-zinc-800 hover:border-emerald-500/40 text-xs font-bold text-zinc-200 hover:text-white rounded-xl transition-all flex items-center justify-center gap-1"
                 >
                   <span>Xem hồ sơ</span>
                   <ArrowRight className="w-3 h-3" />
-                </button>
+                </Link>
 
                 <Link
                   href={`/tin-nhan?coach=${coach.id}`}
+                  onClick={(e) => e.stopPropagation()}
                   className="p-2.5 bg-[#070b13] border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-emerald-400 rounded-xl flex items-center justify-center transition-all"
                   title="Nhắn tin tư vấn"
                 >
@@ -347,6 +351,7 @@ export default function CoachesPage() {
 
                 <Link
                   href={`/luyen-tap?trainerId=${coach.id}`}
+                  onClick={(e) => e.stopPropagation()}
                   className="p-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 rounded-xl flex items-center justify-center shadow-md shadow-emerald-500/20 transition-all"
                   title="Đặt lịch tập cùng HLV"
                 >
@@ -355,134 +360,6 @@ export default function CoachesPage() {
               </div>
             </div>
           ))}
-        </div>
-      )}
-
-      {/* 7. Modal Drawer Xem Nhanh Hồ Sơ Huấn Luyện Viên */}
-      {selectedTrainer && (
-        <div className="fixed inset-0 z-50 flex justify-end">
-          {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/70 backdrop-blur-xs"
-            onClick={() => setSelectedTrainer(null)}
-          />
-
-          {/* Drawer Panel */}
-          <div className="relative w-full max-w-lg bg-[#070b13] border-l border-[#1a2438] h-full shadow-2xl flex flex-col justify-between z-10 animate-slide-in-right overflow-y-auto">
-            {/* Drawer Header */}
-            <div className="p-6 border-b border-zinc-800/80 flex justify-between items-center bg-[#0d1527]">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full overflow-hidden border border-emerald-500/40 bg-zinc-800 flex items-center justify-center shrink-0">
-                  {selectedTrainer.avatarUrl ? (
-                    <img
-                      src={selectedTrainer.avatarUrl}
-                      alt={selectedTrainer.fullName}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-white text-base font-black">
-                      {getInitials(selectedTrainer.fullName)}
-                    </span>
-                  )}
-                </div>
-                <div>
-                  <h2 className="text-base font-black text-white leading-tight">
-                    {selectedTrainer.fullName}
-                  </h2>
-                  <p className="text-[10px] text-emerald-400 font-extrabold uppercase mt-0.5 tracking-wider">
-                    {selectedTrainer.specialization}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setSelectedTrainer(null)}
-                className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-colors"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Drawer Content */}
-            <div className="flex-1 p-6 space-y-6 overflow-y-auto">
-              {/* Thống kê nhanh */}
-              <div className="grid grid-cols-3 gap-3">
-                <div className="p-3 rounded-xl bg-[#0d1527] border border-zinc-800/80 text-center space-y-0.5">
-                  <div className="text-[10px] text-zinc-500 uppercase font-bold">Đánh giá</div>
-                  <div className="text-base font-black text-amber-400 flex items-center justify-center gap-1">
-                    <Star className="w-3.5 h-3.5 fill-amber-400" />
-                    <span>{selectedTrainer.ratingAvg.toFixed(1)}</span>
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-xl bg-[#0d1527] border border-zinc-800/80 text-center space-y-0.5">
-                  <div className="text-[10px] text-zinc-500 uppercase font-bold">Kinh nghiệm</div>
-                  <div className="text-base font-black text-white">
-                    {selectedTrainer.experienceYears} năm
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-xl bg-[#0d1527] border border-zinc-800/80 text-center space-y-0.5">
-                  <div className="text-[10px] text-zinc-500 uppercase font-bold">Học viên đánh giá</div>
-                  <div className="text-base font-black text-emerald-400">
-                    {selectedTrainer.totalReviews} lượt
-                  </div>
-                </div>
-              </div>
-
-              {/* Tiểu sử chi tiết */}
-              <div className="space-y-2">
-                <h3 className="text-xs font-black uppercase tracking-wider text-zinc-400">
-                  Giới thiệu & Triết lý huấn luyện
-                </h3>
-                <p className="text-xs text-zinc-300 leading-relaxed bg-[#0d1527] p-4 rounded-2xl border border-zinc-800/80">
-                  {selectedTrainer.bio ||
-                    "Huấn luyện viên cam kết đồng hành cùng hội viên xây dựng thói quen vận động lành mạnh và chế độ dinh dưỡng tối ưu."}
-                </p>
-              </div>
-
-              {/* Toàn bộ bằng cấp đã xác thực */}
-              <div className="space-y-2">
-                <h3 className="text-xs font-black uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
-                  <Award className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Chứng chỉ quốc tế đã kiểm duyệt</span>
-                </h3>
-                <div className="space-y-2">
-                  {selectedTrainer.verifiedCertificates.map((cert, cIdx) => (
-                    <div
-                      key={cIdx}
-                      className="p-3.5 rounded-xl bg-[#0d1527] border border-zinc-800/80 space-y-1"
-                    >
-                      <div className="flex items-center gap-2 text-xs font-bold text-white">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                        <span>{cert.name}</span>
-                      </div>
-                      <div className="text-[11px] text-zinc-400 pl-5">
-                        Cấp bởi: {cert.issuingOrg}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Drawer Footer Actions */}
-            <div className="p-6 border-t border-zinc-800/80 bg-[#0d1527] flex gap-3">
-              <Link
-                href={`/tin-nhan?coach=${selectedTrainer.id}`}
-                className="flex-1 py-3 rounded-xl border border-zinc-800 hover:border-zinc-700 bg-[#070b13] text-zinc-200 hover:text-white font-bold text-xs text-center transition-all flex items-center justify-center gap-1.5"
-              >
-                <MessageSquare className="w-4 h-4 text-emerald-400" />
-                <span>Nhắn tin tư vấn</span>
-              </Link>
-              <Link
-                href={`/luyen-tap?trainerId=${selectedTrainer.id}`}
-                className="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs text-center transition-all shadow-md shadow-emerald-500/20 flex items-center justify-center gap-1.5"
-              >
-                <Calendar className="w-4 h-4" />
-                <span>Đặt lịch tập ngay</span>
-              </Link>
-            </div>
-          </div>
         </div>
       )}
     </div>
