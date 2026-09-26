@@ -25,6 +25,7 @@ import {
   Loader2,
   Dumbbell,
   UserCheck,
+  ShieldCheck,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -91,6 +92,11 @@ export default function AdminLayout({
       name: "Quản Lý Nhân Viên",
       href: "/admin/staff",
       icon: <UserCheck className="w-4 h-4" />,
+    },
+    {
+      name: "Danh Sách Quản Lý",
+      href: "/admin/managers",
+      icon: <ShieldCheck className="w-4 h-4" />,
     },
     {
       name: "Gói Tập & Dịch Vụ",
