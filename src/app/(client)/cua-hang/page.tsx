@@ -341,7 +341,9 @@ export default function GymStorePage() {
                           <span>Thẻ hội viên</span>
                           <span className="text-zinc-500 lowercase">{pkg.durationDisplay}</span>
                         </div>
-                        <h3 className="text-base font-black text-white leading-tight">{pkg.name}</h3>
+                        <Link href={`/cua-hang/${pkg.id}`} className="hover:text-emerald-400 transition-colors">
+                          <h3 className="text-base font-black text-white leading-tight">{pkg.name}</h3>
+                        </Link>
                       </div>
 
                       <div className="space-y-1">
@@ -371,17 +373,27 @@ export default function GymStorePage() {
                       </div>
                     </div>
 
-                    <Link
-                      href="/login"
-                      className={`w-full py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 text-center ${
-                        isGold
-                          ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-extrabold"
-                          : "bg-[#070b13] border border-[#1a2438] hover:border-[#2b3c5c] text-zinc-200 hover:text-white"
-                      }`}
-                    >
-                      <span>Đăng ký mua ngay</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                    <div className="flex items-center gap-2 pt-2">
+                      <Link
+                        href={`/cua-hang/${pkg.id}`}
+                        className="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 text-center bg-[#070b13] border border-[#1a2438] hover:border-emerald-500/50 text-zinc-300 hover:text-white"
+                      >
+                        <span>Chi tiết</span>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </Link>
+
+                      <Link
+                        href={`/cua-hang/${pkg.id}`}
+                        className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 text-center ${
+                          isGold
+                            ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-extrabold shadow-lg shadow-emerald-500/20"
+                            : "bg-emerald-600 hover:bg-emerald-500 text-white font-bold"
+                        }`}
+                      >
+                        <span>Đăng ký</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
                   </div>
                 );
               })}
