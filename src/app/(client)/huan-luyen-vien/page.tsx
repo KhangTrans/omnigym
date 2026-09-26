@@ -16,6 +16,7 @@ import {
   Sparkles,
   SlidersHorizontal,
   Users,
+  UserPlus,
 } from "lucide-react";
 
 export interface VerifiedCertificate {
@@ -126,20 +127,49 @@ export default function CoachesPage() {
           </p>
         </div>
 
-        {/* Thanh tìm kiếm nhanh */}
-        <div className="relative w-full md:w-72">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm kiếm theo tên HLV, chuyên môn..."
-            className="w-full pl-9 pr-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white placeholder:text-zinc-500 focus:outline-none transition-colors shadow-inner"
-          />
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500" />
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          {/* Recruitment CTA Button (UC-11) */}
+          <Link
+            href="/dang-ky-pt"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition shrink-0 shadow-sm"
+          >
+            <UserPlus className="w-3.5 h-3.5" /> Ứng tuyển HLV
+          </Link>
+
+          {/* Thanh tìm kiếm nhanh */}
+          <div className="relative w-full md:w-72">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Tìm kiếm theo tên HLV, chuyên môn..."
+              className="w-full pl-9 pr-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white placeholder:text-zinc-500 focus:outline-none transition-colors shadow-inner"
+            />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500" />
+          </div>
         </div>
       </div>
 
-      {/* 2. Thanh lọc chuyên môn & Sắp xếp */}
+      {/* 2. Recruitment CTA Banner (UC-11) */}
+      <div className="rounded-2xl p-6 sm:p-8 bg-gradient-to-r from-emerald-950/40 via-zinc-900/60 to-teal-950/30 border border-emerald-500/20 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
+        <div className="space-y-2 text-center sm:text-left">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <Sparkles className="w-3 h-3" /> Cơ hội nghề nghiệp Huấn luyện viên
+          </div>
+          <h3 className="text-xl font-bold text-white">Bạn là Huấn luyện viên thể hình tài năng?</h3>
+          <p className="text-xs sm:text-sm text-zinc-400 max-w-xl">
+            Gia nhập cộng đồng OmniGym để phát triển thương hiệu cá nhân, tiếp cận hàng nghìn học viên tiềm năng và nhận chế độ thu nhập hấp dẫn.
+          </p>
+        </div>
+        <Link
+          href="/dang-ky-pt"
+          className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition shrink-0 shadow-lg shadow-emerald-600/20 flex items-center gap-2"
+        >
+          <UserPlus className="w-4 h-4" /> Đăng ký gia nhập ngay
+        </Link>
+      </div>
+
+      {/* 3. Thanh lọc chuyên môn & Sắp xếp */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         {/* Nút lọc chuyên môn */}
         <div className="flex gap-2 overflow-x-auto pb-1 max-w-full no-scrollbar">
@@ -189,7 +219,7 @@ export default function CoachesPage() {
         </div>
       </div>
 
-      {/* 3. Lỗi mạng (EX-02) */}
+      {/* 4. Lỗi mạng (EX-02) */}
       {error && (
         <div className="flex items-center justify-between p-4 rounded-2xl border border-red-500/20 bg-red-500/10 text-red-300 text-xs">
           <div className="flex items-center gap-2.5">
@@ -205,7 +235,7 @@ export default function CoachesPage() {
         </div>
       )}
 
-      {/* 4. Skeleton Loading */}
+      {/* 5. Skeleton Loading */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -222,7 +252,7 @@ export default function CoachesPage() {
           ))}
         </div>
       ) : trainers.length === 0 ? (
-        /* 5. Empty State (EX-01) */
+        /* 6. Empty State (EX-01) */
         <div className="max-w-md mx-auto py-16 px-4 text-center space-y-4">
           <div className="w-16 h-16 rounded-2xl bg-zinc-800/80 border border-zinc-700/60 text-zinc-400 flex items-center justify-center mx-auto shadow-lg">
             <Users className="w-8 h-8" />
@@ -245,7 +275,7 @@ export default function CoachesPage() {
           </button>
         </div>
       ) : (
-        /* 6. Danh sách Huấn luyện viên Grid (Dữ liệu thật 100% từ Database) */
+        /* 7. Danh sách Huấn luyện viên Grid (Dữ liệu thật 100% từ Database) */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {trainers.map((coach) => (
             <div
