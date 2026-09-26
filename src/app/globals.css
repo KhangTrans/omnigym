@@ -79,6 +79,10 @@ body {
 }
 
 /* Custom Scrollbar for premium feel */
+html, main {
+  scrollbar-gutter: stable;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
