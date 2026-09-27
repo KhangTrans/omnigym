@@ -112,7 +112,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Lay access token hien tai
-  const getAccessToken = () => localStorage.getItem("omnigym_token");
+  const getAccessToken = useCallback(() => localStorage.getItem("omnigym_token"), []);
 
   // Auto-refresh: Thu lam moi token truoc khi het han (sau 9 phut)
   useEffect(() => {

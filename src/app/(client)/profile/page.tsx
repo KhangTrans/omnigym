@@ -28,6 +28,10 @@ import {
   Zap,
   Activity,
   Calendar,
+  TrendingUp,
+  TrendingDown,
+  Minus,
+  Scale,
 } from "lucide-react";
 import { useAuth } from "../../AuthProvider";
 
@@ -43,6 +47,8 @@ interface LatestBodyMetric {
   bodyFatPercentage: number | null;
   muscleMassKg: number | null;
   recordedDate: string | null;
+  prevWeightKg?: number | null;
+  prevRecordedDate?: string | null;
   weightDiff: number | null;
   bmiDiff: number | null;
 }
@@ -240,6 +246,66 @@ export default function ProfilePage() {
     setProfileError("");
     setIsSavingProfile(true);
 
+    // 1. Phản hồi tức thì trên UI (Optimistic UI - 0ms)
+    const parsedHeight = String(personalInfo.height).replace(",", ".");
+    const parsedWeight = String(personalInfo.weight).replace(",", ".");
+    const hNum = Number(parsedHeight);
+    const wNum = Number(parsedWeight);
+
+    if (userRole === "member") {
+      if (!isNaN(hNum) && !isNaN(wNum) && hNum > 0 && wNum > 0) {
+        const hM = hNum / 100;
+        const newBmi = Math.round((wNum / Math.pow(hM, 2)) * 10) / 10;
+        let newCategory = "Bình thường";
+        let newCategoryKey = "normal";
+        if (newBmi < 18.5) {
+          newCategory = "Gầy (Thiếu cân)";
+          newCategoryKey = "underweight";
+        } else if (newBmi <= 24.9) {
+          newCategory = "Bình thường (Lý tưởng)";
+          newCategoryKey = "normal";
+        } else if (newBmi <= 29.9) {
+          newCategory = "Thừa cân";
+          newCategoryKey = "overweight";
+        } else {
+          newCategory = "Béo phì";
+          newCategoryKey = "obese";
+        }
+
+        const isMale = personalInfo.gender !== "Nữ";
+        const newBmr = isMale
+          ? Math.round(10 * wNum + 6.25 * hNum - 5 * 25 + 5)
+          : Math.round(10 * wNum + 6.25 * hNum - 5 * 25 - 161);
+        const newTdee = Math.round(newBmr * 1.55);
+
+        setLatestBodyMetric((prev) => {
+          const todayStr = new Date().toISOString().split("T")[0];
+          const prevW = prev?.prevWeightKg ?? prev?.weightKg;
+          const diff =
+            prevW !== undefined && prevW !== null && prevW !== wNum
+              ? Math.round((wNum - prevW) * 10) / 10
+              : null;
+          return {
+            id: prev?.id || "temp-id",
+            heightCm: hNum,
+            weightKg: wNum,
+            bmi: newBmi,
+            bmiCategory: newCategory,
+            bmiCategoryKey: newCategoryKey,
+            bmr: newBmr,
+            tdee: newTdee,
+            bodyFatPercentage: prev?.bodyFatPercentage ?? null,
+            muscleMassKg: prev?.muscleMassKg ?? null,
+            recordedDate: todayStr,
+            prevWeightKg: prev?.prevWeightKg ?? prevW ?? null,
+            prevRecordedDate: prev?.prevRecordedDate ?? null,
+            weightDiff: diff,
+            bmiDiff: prev?.bmiDiff ?? null,
+          };
+        });
+      }
+    }
+
     try {
       const token = getAccessToken();
       const res = await fetch("/api/auth/profile", {
@@ -254,6 +320,8 @@ export default function ProfilePage() {
           dob: personalInfo.dob || undefined,
           gender: personalInfo.gender === "Nữ" ? "FEMALE" : "MALE",
           address: personalInfo.address || undefined,
+          height: userRole === "member" ? parsedHeight : undefined,
+          weight: userRole === "member" ? parsedWeight : undefined,
           specialization: userRole === "pt" ? personalInfo.specialization : undefined,
           bio: userRole === "pt" ? personalInfo.bio : undefined,
         }),
@@ -271,8 +339,52 @@ export default function ProfilePage() {
         return;
       }
 
-      setSavedProfile({ fullName: personalInfo.fullName.trim(), phone: personalInfo.phone.trim(), address: personalInfo.address.trim() });
-      updateUser({ fullName: personalInfo.fullName.trim(), phone: personalInfo.phone.trim() });
+      const trimmedFullName = personalInfo.fullName.trim();
+      const trimmedPhone = personalInfo.phone.trim();
+      const trimmedAddress = personalInfo.address.trim();
+
+      // Chỉ cập nhật Context khi họ tên hoặc số điện thoại thay đổi thực sự
+      if (
+        trimmedFullName !== savedProfile.fullName ||
+        trimmedPhone !== savedProfile.phone
+      ) {
+        updateUser({ fullName: trimmedFullName, phone: trimmedPhone });
+      }
+      setSavedProfile({
+        fullName: trimmedFullName,
+        phone: trimmedPhone,
+        address: trimmedAddress,
+      });
+
+      // Cập nhật lại chỉ số thể trạng từ dữ liệu máy chủ trả về
+      if (data.profile?.latestBodyMetric) {
+        setLatestBodyMetric(data.profile.latestBodyMetric);
+        setPersonalInfo((prev) => ({
+          ...prev,
+          height: String(data.profile.latestBodyMetric.heightCm ?? prev.height),
+          weight: String(data.profile.latestBodyMetric.weightKg ?? prev.weight),
+        }));
+      }
+
+      // Lưu cache đồng bộ tức thì cho trang /tinh-chi-so
+      try {
+        let ageVal = "";
+        if (personalInfo.dob) {
+          const birthYear = new Date(personalInfo.dob).getFullYear();
+          const currentYear = new Date().getFullYear();
+          ageVal = String(Math.max(10, currentYear - birthYear));
+        }
+        localStorage.setItem(
+          "omnigym_body_metrics",
+          JSON.stringify({
+            gender: personalInfo.gender === "Nữ" ? "FEMALE" : "MALE",
+            age: ageVal,
+            height: personalInfo.height,
+            weight: personalInfo.weight,
+          })
+        );
+      } catch {}
+
       triggerToast("Đã lưu thông tin cá nhân thành công!");
     } catch (error: unknown) {
       setProfileError(
@@ -434,7 +546,7 @@ export default function ProfilePage() {
 
   const passwordStrength = getPasswordStrength();
 
-  if (isLoadingProfile) {
+  if (isLoadingProfile && !savedProfile.fullName) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[500px] text-zinc-400">
         <Loader2 className="w-8 h-8 text-emerald-500 animate-spin mb-3" />
@@ -1008,23 +1120,78 @@ export default function ProfilePage() {
                       {/* Card hiển thị chỉ số đo mới nhất nếu có */}
                       {latestBodyMetric ? (
                         <div className="p-4 rounded-2xl bg-[#070b13] border border-emerald-500/20 space-y-4 shadow-inner">
-                          {/* Dòng 1: Điểm BMI, BMR, TDEE */}
-                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            {/* BMI */}
-                            <div className="p-3 rounded-xl bg-[#0c101d] border border-zinc-800 space-y-1">
+                          {/* Lưới 4 thẻ chỉ số: Cân nặng, BMI, BMR, TDEE */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            {/* Card 1: Cân nặng */}
+                            <div className="p-3.5 rounded-xl bg-[#0c101d] border border-zinc-800 space-y-1.5">
                               <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-bold text-zinc-400 uppercase">
+                                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1">
+                                  <Scale className="w-3 h-3 text-emerald-400" />
+                                  Cân nặng
+                                </span>
+                                {latestBodyMetric.weightDiff !== null ? (
+                                  latestBodyMetric.weightDiff > 0 ? (
+                                    <span
+                                      className="inline-flex items-center gap-0.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                                      title="Tăng cân so với lần ghi nhận trước đó"
+                                    >
+                                      <TrendingUp className="w-2.5 h-2.5" />
+                                      +{latestBodyMetric.weightDiff} kg
+                                    </span>
+                                  ) : latestBodyMetric.weightDiff < 0 ? (
+                                    <span
+                                      className="inline-flex items-center gap-0.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                                      title="Giảm cân so với lần ghi nhận trước đó"
+                                    >
+                                      <TrendingDown className="w-2.5 h-2.5" />
+                                      {latestBodyMetric.weightDiff} kg
+                                    </span>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-zinc-800 text-zinc-400 border border-zinc-700">
+                                      <Minus className="w-2.5 h-2.5" />
+                                      0 kg
+                                    </span>
+                                  )
+                                ) : (
+                                  <span className="text-[10px] text-zinc-500 font-medium">
+                                    Lần đo đầu
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-baseline gap-1.5">
+                                <span className="text-2xl font-black text-white">
+                                  {latestBodyMetric.weightKg}
+                                </span>
+                                <span className="text-[11px] text-zinc-500">kg</span>
+                              </div>
+                              <div className="text-[10px] text-zinc-400 truncate">
+                                {latestBodyMetric.prevWeightKg !== undefined &&
+                                latestBodyMetric.prevWeightKg !== null ? (
+                                  <span>
+                                    Lần trước:{" "}
+                                    <strong className="text-zinc-300">
+                                      {latestBodyMetric.prevWeightKg} kg
+                                    </strong>
+                                  </span>
+                                ) : (
+                                  <span className="text-zinc-500">Số đo thể trạng hôm nay</span>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Card 2: BMI */}
+                            <div className="p-3.5 rounded-xl bg-[#0c101d] border border-zinc-800 space-y-1.5">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
                                   Chỉ số BMI
                                 </span>
                                 <span
-                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${
                                     latestBodyMetric.bmiCategoryKey === "normal"
                                       ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
-                                      : latestBodyMetric.bmiCategoryKey ===
-                                          "underweight"
+                                      : latestBodyMetric.bmiCategoryKey === "underweight"
                                         ? "bg-sky-500/15 text-sky-400 border-sky-500/30"
-                                        : latestBodyMetric.bmiCategoryKey ===
-                                            "overweight"
+                                        : latestBodyMetric.bmiCategoryKey === "overweight"
                                           ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
                                           : "bg-rose-500/15 text-rose-400 border-rose-500/30"
                                   }`}
@@ -1036,29 +1203,33 @@ export default function ProfilePage() {
                                 <span className="text-2xl font-black text-white">
                                   {latestBodyMetric.bmi}
                                 </span>
-                                <span className="text-[11px] text-zinc-500">
-                                  kg/m²
-                                </span>
-                                {latestBodyMetric.bmiDiff !== null && (
-                                  <span
-                                    className={`text-[11px] font-bold ml-auto flex items-center gap-0.5 ${
-                                      latestBodyMetric.bmiDiff <= 0
-                                        ? "text-emerald-400"
-                                        : "text-amber-400"
-                                    }`}
-                                    title="So với lần ghi nhận trước đó"
-                                  >
-                                    {latestBodyMetric.bmiDiff > 0 ? "+" : ""}
-                                    {latestBodyMetric.bmiDiff}
+                                <span className="text-[11px] text-zinc-500">kg/m²</span>
+                              </div>
+                              <div className="text-[10px] text-zinc-400 truncate">
+                                {latestBodyMetric.bmiDiff !== null && latestBodyMetric.bmiDiff !== 0 ? (
+                                  <span>
+                                    So với trước:{" "}
+                                    <strong
+                                      className={
+                                        latestBodyMetric.bmiDiff <= 0
+                                          ? "text-emerald-400"
+                                          : "text-amber-400"
+                                      }
+                                    >
+                                      {latestBodyMetric.bmiDiff > 0 ? "+" : ""}
+                                      {latestBodyMetric.bmiDiff}
+                                    </strong>
                                   </span>
+                                ) : (
+                                  <span className="text-zinc-500">Ngưỡng thể trạng tiêu chuẩn</span>
                                 )}
                               </div>
                             </div>
 
-                            {/* BMR */}
-                            <div className="p-3 rounded-xl bg-[#0c101d] border border-zinc-800 space-y-1">
+                            {/* Card 3: BMR */}
+                            <div className="p-3.5 rounded-xl bg-[#0c101d] border border-zinc-800 space-y-1.5">
                               <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-bold text-zinc-400 uppercase">
+                                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
                                   BMR (Nghỉ ngơi)
                                 </span>
                                 <Flame className="w-3.5 h-3.5 text-amber-400" />
@@ -1067,16 +1238,17 @@ export default function ProfilePage() {
                                 <span className="text-2xl font-black text-amber-400">
                                   {latestBodyMetric.bmr.toLocaleString()}
                                 </span>
-                                <span className="text-[11px] text-zinc-500">
-                                  kcal/ngày
-                                </span>
+                                <span className="text-[11px] text-zinc-500">kcal/ngày</span>
+                              </div>
+                              <div className="text-[10px] text-zinc-500 truncate">
+                                Năng lượng duy trì sự sống
                               </div>
                             </div>
 
-                            {/* TDEE */}
-                            <div className="p-3 rounded-xl bg-[#0c101d] border border-zinc-800 space-y-1">
+                            {/* Card 4: TDEE */}
+                            <div className="p-3.5 rounded-xl bg-[#0c101d] border border-zinc-800 space-y-1.5">
                               <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-bold text-zinc-400 uppercase">
+                                <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">
                                   TDEE (Tiêu hao)
                                 </span>
                                 <Zap className="w-3.5 h-3.5 text-emerald-400" />
@@ -1085,37 +1257,17 @@ export default function ProfilePage() {
                                 <span className="text-2xl font-black text-emerald-400">
                                   {latestBodyMetric.tdee.toLocaleString()}
                                 </span>
-                                <span className="text-[11px] text-zinc-500">
-                                  kcal/ngày
-                                </span>
+                                <span className="text-[11px] text-zinc-500">kcal/ngày</span>
+                              </div>
+                              <div className="text-[10px] text-zinc-500 truncate">
+                                Tổng tiêu hao theo vận động
                               </div>
                             </div>
                           </div>
 
-                          {/* Dòng 2: Chi tiết số đo & Ngày ghi nhận */}
-                          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-800/80 text-xs text-zinc-400">
+                          {/* Dòng chi tiết phụ: Chiều cao & Ngày đo */}
+                          <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-zinc-800/80 text-xs text-zinc-400">
                             <div className="flex flex-wrap items-center gap-3">
-                              <span>
-                                Cân nặng:{" "}
-                                <strong className="text-white">
-                                  {latestBodyMetric.weightKg} kg
-                                </strong>
-                                {latestBodyMetric.weightDiff !== null && (
-                                  <span
-                                    className={`ml-1 text-[11px] font-bold ${
-                                      latestBodyMetric.weightDiff < 0
-                                        ? "text-emerald-400"
-                                        : latestBodyMetric.weightDiff > 0
-                                          ? "text-amber-400"
-                                          : "text-zinc-500"
-                                    }`}
-                                  >
-                                    ({latestBodyMetric.weightDiff > 0 ? "+" : ""}
-                                    {latestBodyMetric.weightDiff} kg)
-                                  </span>
-                                )}
-                              </span>
-                              <span>•</span>
                               <span>
                                 Chiều cao:{" "}
                                 <strong className="text-white">
@@ -1126,7 +1278,7 @@ export default function ProfilePage() {
                                 <>
                                   <span>•</span>
                                   <span>
-                                    Mỡ:{" "}
+                                    Tỷ lệ mỡ:{" "}
                                     <strong className="text-white">
                                       {latestBodyMetric.bodyFatPercentage}%
                                     </strong>
@@ -1137,7 +1289,7 @@ export default function ProfilePage() {
                                 <>
                                   <span>•</span>
                                   <span>
-                                    Cơ:{" "}
+                                    Khối lượng cơ:{" "}
                                     <strong className="text-white">
                                       {latestBodyMetric.muscleMassKg} kg
                                     </strong>
@@ -1151,9 +1303,14 @@ export default function ProfilePage() {
                                 <Calendar className="w-3.5 h-3.5" />
                                 <span>
                                   Lần đo gần nhất:{" "}
-                                  <strong className="text-zinc-400">
+                                  <strong className="text-zinc-300">
                                     {latestBodyMetric.recordedDate}
                                   </strong>
+                                  {latestBodyMetric.prevRecordedDate && (
+                                    <span className="ml-1 text-zinc-500">
+                                      (So với ngày {latestBodyMetric.prevRecordedDate})
+                                    </span>
+                                  )}
                                 </span>
                               </div>
                             )}
@@ -1188,6 +1345,9 @@ export default function ProfilePage() {
                           </label>
                           <input
                             type="number"
+                            step="any"
+                            min={50}
+                            max={250}
                             required
                             value={personalInfo.height}
                             onChange={(e) =>
@@ -1207,6 +1367,9 @@ export default function ProfilePage() {
                           </label>
                           <input
                             type="number"
+                            step="any"
+                            min={20}
+                            max={300}
                             required
                             value={personalInfo.weight}
                             onChange={(e) =>
@@ -1331,9 +1494,16 @@ export default function ProfilePage() {
                   <button
                     type="submit"
                     disabled={isSavingProfile}
-                    className="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 transition-all"
+                    className="min-w-[130px] h-[38px] px-6 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-75 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    {isSavingProfile ? "Đang lưu..." : "Lưu Thay Đổi"}
+                    {isSavingProfile ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Đang lưu...</span>
+                      </>
+                    ) : (
+                      "Lưu Thay Đổi"
+                    )}
                   </button>
                 </div>
               </form>
