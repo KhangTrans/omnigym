@@ -15,6 +15,7 @@ import { useToast } from "@/components/ToastProvider";
 import { useAuth } from "@/app/AuthProvider";
 import { Manager, MANAGER_STATUS_CONFIG } from "./types";
 import CreateManagerModal from "./components/CreateManagerModal";
+import UpdateManagerModal from "./components/UpdateManagerModal";
 
 export default function AdminManagersPage() {
   const { toast } = useToast();
@@ -25,8 +26,10 @@ export default function AdminManagersPage() {
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isFetching, setIsFetching] = useState(false);
 
-  // Modal Create Manager
+  // Modal Create & Update Manager
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isUpdateOpen, setIsUpdateOpen] = useState(false);
+  const [selectedManagerToEdit, setSelectedManagerToEdit] = useState<Manager | null>(null);
 
   // Filters & Search & Pagination
   const [search, setSearch] = useState("");
@@ -288,12 +291,10 @@ export default function AdminManagersPage() {
                       <td className="px-4 py-3.5 text-right">
                         <button
                           type="button"
-                          onClick={() =>
-                            toast.info(
-                              "Cập nhật quản lý",
-                              `Tính năng chỉnh sửa hồ sơ của quản lý ${mgr.fullName} đang được phát triển.`
-                            )
-                          }
+                          onClick={() => {
+                            setSelectedManagerToEdit(mgr);
+                            setIsUpdateOpen(true);
+                          }}
                           className="inline-flex items-center justify-center gap-1.5 px-3 py-1 text-xs font-medium rounded-md border border-[#1e293b] bg-transparent hover:bg-[#121c32] text-zinc-300 hover:text-white transition-colors cursor-pointer"
                         >
                           <Pencil className="size-3.5 text-zinc-400" />
@@ -341,6 +342,24 @@ export default function AdminManagersPage() {
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         onSuccess={() => {
+          fetchManagerList(true);
+        }}
+        getAccessToken={getAccessToken}
+        showToast={toast}
+      />
+
+      {/* Modal Cập nhật tài khoản Quản lý */}
+      <UpdateManagerModal
+        isOpen={isUpdateOpen}
+        onClose={() => {
+          setIsUpdateOpen(false);
+          setSelectedManagerToEdit(null);
+        }}
+        managerToEdit={selectedManagerToEdit}
+        onSuccess={(updatedMgr) => {
+          setManagerList((prev) =>
+            prev.map((m) => (m.mgr_id === updatedMgr.mgr_id ? updatedMgr : m))
+          );
           fetchManagerList(true);
         }}
         getAccessToken={getAccessToken}

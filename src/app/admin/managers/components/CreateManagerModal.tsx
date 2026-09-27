@@ -57,10 +57,20 @@ export default function CreateManagerModal({
     setFormError(null);
 
     // Client-side validations (Không được để trống bất kỳ trường nào)
-    if (!formData.fullName.trim()) {
+    const trimmedFullName = formData.fullName.trim();
+    if (!trimmedFullName) {
       setFormError("Vui lòng nhập họ và tên quản lý.");
       return;
     }
+    // Chỉ cho phép chữ cái tiếng Việt/quốc tế, mỗi từ cách nhau đúng 1 dấu cách, không số, không ký tự đặc biệt
+    const fullNameRegex = /^[\p{L}]+( [\p{L}]+)*$/u;
+    if (!fullNameRegex.test(trimmedFullName)) {
+      setFormError(
+        "Họ và tên chỉ được chứa chữ cái, mỗi từ chỉ cách nhau đúng 1 khoảng trắng, không được chứa số hoặc ký tự đặc biệt."
+      );
+      return;
+    }
+
     if (!formData.email.trim()) {
       setFormError("Vui lòng nhập địa chỉ email công vụ.");
       return;

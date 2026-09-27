@@ -49,6 +49,34 @@ export function isValidProvince(province: string): province is VietnamProvince {
 }
 
 /**
+ * Chuẩn hóa một chuỗi tỉnh thành tự do (hoặc dữ liệu cũ) về chuỗi chuẩn 34 tỉnh thành
+ * Ví dụ: "Hà Nội, Việt Nam" -> "Thành phố Hà Nội", "Hồ Chí Minh" -> "Thành phố Hồ Chí Minh"
+ */
+export function normalizeProvince(raw?: string | null): string {
+  if (!raw) return "";
+  const trimmed = raw.trim();
+  if ((VIETNAM_PROVINCES as readonly string[]).includes(trimmed)) {
+    return trimmed;
+  }
+
+  const clean = trimmed
+    .toLowerCase()
+    .replace(/^(tỉnh|thành phố|tp\.?|tp)\s+/i, "")
+    .replace(/,\s*việt nam/i, "")
+    .trim();
+
+  const found = VIETNAM_PROVINCES.find((p) => {
+    const pClean = p
+      .toLowerCase()
+      .replace(/^(tỉnh|thành phố)\s+/i, "")
+      .trim();
+    return pClean === clean || p.toLowerCase().includes(clean) || clean.includes(pClean);
+  });
+
+  return found || trimmed;
+}
+
+/**
  * Danh sách dạng option cho các thư viện select / combobox
  */
 export const PROVINCE_OPTIONS = VIETNAM_PROVINCES.map((p) => ({
