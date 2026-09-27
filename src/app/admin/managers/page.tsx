@@ -7,6 +7,7 @@ import {
   ChevronRight,
   ChevronLeft,
   Pencil,
+  Eye,
   Loader2,
   Shield,
   ArrowUpDown,
@@ -16,6 +17,7 @@ import { useAuth } from "@/app/AuthProvider";
 import { Manager, MANAGER_STATUS_CONFIG } from "./types";
 import CreateManagerModal from "./components/CreateManagerModal";
 import UpdateManagerModal from "./components/UpdateManagerModal";
+import ManagerDetailModal from "./components/ManagerDetailModal";
 
 export default function AdminManagersPage() {
   const { toast } = useToast();
@@ -26,10 +28,12 @@ export default function AdminManagersPage() {
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isFetching, setIsFetching] = useState(false);
 
-  // Modal Create & Update Manager
+  // Modal Create, Update & Detail Manager
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isUpdateOpen, setIsUpdateOpen] = useState(false);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
   const [selectedManagerToEdit, setSelectedManagerToEdit] = useState<Manager | null>(null);
+  const [selectedManagerDetail, setSelectedManagerDetail] = useState<Manager | null>(null);
 
   // Filters & Search & Pagination
   const [search, setSearch] = useState("");
@@ -236,15 +240,22 @@ export default function AdminManagersPage() {
                       key={mgr.mgr_id}
                       className="hover:bg-[#121c32]/50 transition-colors"
                     >
-                      {/* Cột Quản lý: Avatar + Tên màu xanh ngọc */}
+                      {/* Cột Quản lý: Avatar + Tên màu xanh ngọc (bấm vào xem chi tiết) */}
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-2.5">
                           <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center font-bold text-[10px] text-emerald-400 shrink-0">
                             {initials}
                           </div>
-                          <span className="font-semibold text-emerald-400">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedManagerDetail(mgr);
+                              setIsDetailOpen(true);
+                            }}
+                            className="font-semibold text-emerald-400 hover:underline block text-left truncate cursor-pointer"
+                          >
                             {mgr.fullName}
-                          </span>
+                          </button>
                         </div>
                       </td>
 
@@ -287,19 +298,34 @@ export default function AdminManagersPage() {
                         </span>
                       </td>
 
-                      {/* Cột Hành động: Nút Sửa */}
+                      {/* Cột Hành động: Nút Chi tiết & Nút Sửa */}
                       <td className="px-4 py-3.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedManagerToEdit(mgr);
-                            setIsUpdateOpen(true);
-                          }}
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-1 text-xs font-medium rounded-md border border-[#1e293b] bg-transparent hover:bg-[#121c32] text-zinc-300 hover:text-white transition-colors cursor-pointer"
-                        >
-                          <Pencil className="size-3.5 text-zinc-400" />
-                          <span>Sửa</span>
-                        </button>
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedManagerDetail(mgr);
+                              setIsDetailOpen(true);
+                            }}
+                            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border border-[#1e293b] bg-transparent hover:bg-[#121c32] text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                            title="Xem chi tiết quản lý"
+                          >
+                            <Eye className="size-3.5 text-zinc-400" />
+                            <span>Chi tiết</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedManagerToEdit(mgr);
+                              setIsUpdateOpen(true);
+                            }}
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-1 text-xs font-medium rounded-md border border-[#1e293b] bg-transparent hover:bg-[#121c32] text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                          >
+                            <Pencil className="size-3.5 text-zinc-400" />
+                            <span>Sửa</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -364,6 +390,20 @@ export default function AdminManagersPage() {
         }}
         getAccessToken={getAccessToken}
         showToast={toast}
+      />
+
+      {/* Modal Chi tiết tài khoản Quản lý */}
+      <ManagerDetailModal
+        isOpen={isDetailOpen}
+        onClose={() => {
+          setIsDetailOpen(false);
+          setSelectedManagerDetail(null);
+        }}
+        manager={selectedManagerDetail}
+        onEdit={(mgr) => {
+          setSelectedManagerToEdit(mgr);
+          setIsUpdateOpen(true);
+        }}
       />
     </div>
   );
