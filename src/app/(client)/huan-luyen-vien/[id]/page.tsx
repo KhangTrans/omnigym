@@ -276,7 +276,7 @@ export default function TrainerDetailPage({
           <div className="flex-1 text-center md:text-left space-y-3">
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
               <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Đã kiểm duyệt bằng cấp (BR-009)
+                <CheckCircle2 className="w-3.5 h-3.5" /> Đã kiểm duyệt bằng cấp
               </span>
               <span className="px-3 py-1 rounded-full text-[11px] font-bold text-zinc-300 bg-zinc-800/80 border border-zinc-700/50">
                 {trainer.experienceYears} năm kinh nghiệm

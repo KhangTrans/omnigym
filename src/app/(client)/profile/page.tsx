@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import {
   User,
   Shield,
@@ -22,8 +23,29 @@ import {
   Eye,
   EyeOff,
   Loader2,
+  Calculator,
+  Flame,
+  Zap,
+  Activity,
+  Calendar,
 } from "lucide-react";
 import { useAuth } from "../../AuthProvider";
+
+interface LatestBodyMetric {
+  id: string;
+  heightCm: number;
+  weightKg: number;
+  bmi: number;
+  bmiCategory: string;
+  bmiCategoryKey: string;
+  bmr: number;
+  tdee: number;
+  bodyFatPercentage: number | null;
+  muscleMassKg: number | null;
+  recordedDate: string | null;
+  weightDiff: number | null;
+  bmiDiff: number | null;
+}
 
 export default function ProfilePage() {
   const { logout, getAccessToken, updateUser } = useAuth();
@@ -40,6 +62,10 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<
     "personal" | "security" | "notifications" | "membership"
   >("personal");
+
+  // Latest Body Metrics state (Fitness metrics integration)
+  const [latestBodyMetric, setLatestBodyMetric] =
+    useState<LatestBodyMetric | null>(null);
 
   // Modals state
   const [showAvatarModal, setShowAvatarModal] = useState(false);
@@ -174,6 +200,14 @@ export default function ProfilePage() {
             }));
             if (p.avatarUrl) {
               setActiveAvatar(p.avatarUrl);
+            }
+            if (p.latestBodyMetric) {
+              setLatestBodyMetric(p.latestBodyMetric);
+              setPersonalInfo((prev) => ({
+                ...prev,
+                height: String(p.latestBodyMetric.heightCm || prev.height),
+                weight: String(p.latestBodyMetric.weightKg || prev.weight),
+              }));
             }
             if (p.role === "CUSTOMER") setUserRole("member");
             else if (p.role === "TRAINER") setUserRole("pt");
@@ -642,6 +676,14 @@ export default function ProfilePage() {
             </button>
           )}
 
+          <Link
+            href="/tinh-chi-so"
+            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-emerald-400 hover:bg-zinc-800/30 transition-all"
+          >
+            <Calculator className="w-4 h-4 shrink-0 text-emerald-400" />
+            Tính Chỉ Số Thể Lực
+          </Link>
+
           <div className="border-t border-zinc-800/60 my-2 pt-2" />
 
             <button 
@@ -943,11 +985,202 @@ export default function ProfilePage() {
                 {userRole === "member" && (
                   <>
                     <div className="border-t border-zinc-800/80 my-4" />
-                    <div className="space-y-3">
-                      <h4 className="text-xs font-extrabold text-emerald-400 uppercase tracking-wider">
-                        Chỉ số thể hình & Mục tiêu
-                      </h4>
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="space-y-4">
+                      {/* Tiêu đề & Nút thao tác nhanh */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <Activity className="w-4 h-4 text-emerald-400" />
+                          <h4 className="text-xs font-extrabold text-emerald-400 uppercase tracking-wider">
+                            Hồ sơ thể trạng
+                          </h4>
+                        </div>
+                        <div>
+                          <Link
+                            href="/tinh-chi-so"
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold transition"
+                          >
+                            <Calculator className="w-3.5 h-3.5" />
+                            <span>Đo lại chỉ số BMI / TDEE</span>
+                          </Link>
+                        </div>
+                      </div>
+
+                      {/* Card hiển thị chỉ số đo mới nhất nếu có */}
+                      {latestBodyMetric ? (
+                        <div className="p-4 rounded-2xl bg-[#070b13] border border-emerald-500/20 space-y-4 shadow-inner">
+                          {/* Dòng 1: Điểm BMI, BMR, TDEE */}
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            {/* BMI */}
+                            <div className="p-3 rounded-xl bg-[#0c101d] border border-zinc-800 space-y-1">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[10px] font-bold text-zinc-400 uppercase">
+                                  Chỉ số BMI
+                                </span>
+                                <span
+                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                                    latestBodyMetric.bmiCategoryKey === "normal"
+                                      ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                                      : latestBodyMetric.bmiCategoryKey ===
+                                          "underweight"
+                                        ? "bg-sky-500/15 text-sky-400 border-sky-500/30"
+                                        : latestBodyMetric.bmiCategoryKey ===
+                                            "overweight"
+                                          ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
+                                          : "bg-rose-500/15 text-rose-400 border-rose-500/30"
+                                  }`}
+                                >
+                                  {latestBodyMetric.bmiCategory}
+                                </span>
+                              </div>
+                              <div className="flex items-baseline gap-1.5">
+                                <span className="text-2xl font-black text-white">
+                                  {latestBodyMetric.bmi}
+                                </span>
+                                <span className="text-[11px] text-zinc-500">
+                                  kg/m²
+                                </span>
+                                {latestBodyMetric.bmiDiff !== null && (
+                                  <span
+                                    className={`text-[11px] font-bold ml-auto flex items-center gap-0.5 ${
+                                      latestBodyMetric.bmiDiff <= 0
+                                        ? "text-emerald-400"
+                                        : "text-amber-400"
+                                    }`}
+                                    title="So với lần ghi nhận trước đó"
+                                  >
+                                    {latestBodyMetric.bmiDiff > 0 ? "+" : ""}
+                                    {latestBodyMetric.bmiDiff}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* BMR */}
+                            <div className="p-3 rounded-xl bg-[#0c101d] border border-zinc-800 space-y-1">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[10px] font-bold text-zinc-400 uppercase">
+                                  BMR (Nghỉ ngơi)
+                                </span>
+                                <Flame className="w-3.5 h-3.5 text-amber-400" />
+                              </div>
+                              <div className="flex items-baseline gap-1.5">
+                                <span className="text-2xl font-black text-amber-400">
+                                  {latestBodyMetric.bmr.toLocaleString()}
+                                </span>
+                                <span className="text-[11px] text-zinc-500">
+                                  kcal/ngày
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* TDEE */}
+                            <div className="p-3 rounded-xl bg-[#0c101d] border border-zinc-800 space-y-1">
+                              <div className="flex items-center justify-between">
+                                <span className="text-[10px] font-bold text-zinc-400 uppercase">
+                                  TDEE (Tiêu hao)
+                                </span>
+                                <Zap className="w-3.5 h-3.5 text-emerald-400" />
+                              </div>
+                              <div className="flex items-baseline gap-1.5">
+                                <span className="text-2xl font-black text-emerald-400">
+                                  {latestBodyMetric.tdee.toLocaleString()}
+                                </span>
+                                <span className="text-[11px] text-zinc-500">
+                                  kcal/ngày
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Dòng 2: Chi tiết số đo & Ngày ghi nhận */}
+                          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-800/80 text-xs text-zinc-400">
+                            <div className="flex flex-wrap items-center gap-3">
+                              <span>
+                                Cân nặng:{" "}
+                                <strong className="text-white">
+                                  {latestBodyMetric.weightKg} kg
+                                </strong>
+                                {latestBodyMetric.weightDiff !== null && (
+                                  <span
+                                    className={`ml-1 text-[11px] font-bold ${
+                                      latestBodyMetric.weightDiff < 0
+                                        ? "text-emerald-400"
+                                        : latestBodyMetric.weightDiff > 0
+                                          ? "text-amber-400"
+                                          : "text-zinc-500"
+                                    }`}
+                                  >
+                                    ({latestBodyMetric.weightDiff > 0 ? "+" : ""}
+                                    {latestBodyMetric.weightDiff} kg)
+                                  </span>
+                                )}
+                              </span>
+                              <span>•</span>
+                              <span>
+                                Chiều cao:{" "}
+                                <strong className="text-white">
+                                  {latestBodyMetric.heightCm} cm
+                                </strong>
+                              </span>
+                              {latestBodyMetric.bodyFatPercentage !== null && (
+                                <>
+                                  <span>•</span>
+                                  <span>
+                                    Mỡ:{" "}
+                                    <strong className="text-white">
+                                      {latestBodyMetric.bodyFatPercentage}%
+                                    </strong>
+                                  </span>
+                                </>
+                              )}
+                              {latestBodyMetric.muscleMassKg !== null && (
+                                <>
+                                  <span>•</span>
+                                  <span>
+                                    Cơ:{" "}
+                                    <strong className="text-white">
+                                      {latestBodyMetric.muscleMassKg} kg
+                                    </strong>
+                                  </span>
+                                </>
+                              )}
+                            </div>
+
+                            {latestBodyMetric.recordedDate && (
+                              <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
+                                <Calendar className="w-3.5 h-3.5" />
+                                <span>
+                                  Lần đo gần nhất:{" "}
+                                  <strong className="text-zinc-400">
+                                    {latestBodyMetric.recordedDate}
+                                  </strong>
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-950/20 via-[#0c101d] to-[#070b13] border border-emerald-500/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+                          <div className="space-y-1">
+                            <p className="text-xs font-bold text-white flex items-center justify-center sm:justify-start gap-1.5">
+                              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                              Chưa có lịch sử lưu chỉ số thể lực
+                            </p>
+                            <p className="text-[11px] text-zinc-400">
+                              Đo và lưu các chỉ số BMI, BMR, TDEE để hệ thống theo dõi tiến trình thay đổi vóc dáng cho bạn.
+                            </p>
+                          </div>
+                          <Link
+                            href="/tinh-chi-so"
+                            className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold text-xs shrink-0 transition shadow-md shadow-emerald-500/20"
+                          >
+                            Tính toán ngay
+                          </Link>
+                        </div>
+                      )}
+
+                      {/* Các ô chỉnh sửa chiều cao, cân nặng và mục tiêu */}
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
                         {/* Height */}
                         <div className="space-y-1.5">
                           <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">

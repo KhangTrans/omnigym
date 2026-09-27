@@ -18,6 +18,7 @@ import {
   ShoppingBag,
   LogOut,
   MessageSquare,
+  Activity,
 } from "lucide-react";
 
 export default function ClientLayout({
@@ -109,6 +110,11 @@ export default function ClientLayout({
           name: "Kiến thức",
           href: "/kien-thuc",
           icon: <BookOpen className="w-4 h-4" />,
+        },
+        {
+          name: "Tính chỉ số thể lực",
+          href: "/tinh-chi-so",
+          icon: <Activity className="w-4 h-4" />,
         },
         {
           name: "Omni AI Assistant",
