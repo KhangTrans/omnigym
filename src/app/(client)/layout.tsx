@@ -45,7 +45,10 @@ export default function ClientLayout({
   useEffect(() => {
     if (!loading && isSignedIn && user) {
       if (isTrainer) {
-        if (pathname === "/profile" || pathname.startsWith("/profile/")) {
+        const approvalStatus = (user.approvalStatus || "").toUpperCase();
+        if (approvalStatus === "PENDING" || approvalStatus === "REJECTED") {
+          router.replace("/trainer/profile");
+        } else if (pathname === "/profile" || pathname.startsWith("/profile/")) {
           router.replace("/trainer/profile");
         } else {
           router.replace("/trainer/dashboard");

@@ -11,7 +11,7 @@ import {
 } from "@/components/ops/kit";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatCurrency, formatDate } from "@/lib/format";
-import { ShieldCheck, Award, Dumbbell, AlertCircle, Loader2 } from "lucide-react";
+import { ShieldCheck, Award, Dumbbell, AlertCircle, Loader2, Clock } from "lucide-react";
 
 interface CertificateItem {
   id: string;
@@ -140,6 +140,39 @@ export function TrainerProfile() {
 
   return (
     <OPage area="trainer" title="Hồ sơ huấn luyện viên">
+      {data.approvalStatus === "PENDING" && (
+        <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-amber-200 backdrop-blur-md">
+          <div className="flex items-start gap-3.5">
+            <Clock className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <h3 className="font-bold text-base text-amber-300">
+                Hồ sơ Huấn luyện viên đang chờ Quản trị viên xét duyệt
+              </h3>
+              <p className="mt-1 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                Hồ sơ đăng ký của bạn cùng hình ảnh CCCD và bằng cấp chuyên môn đã được tiếp nhận và đang trong quá trình thẩm định (thời gian xét duyệt: 3 - 5 ngày làm việc).
+                Sau khi được phê duyệt, tài khoản sẽ tự động mở khóa toàn bộ bảng điều khiển Dashboard, lịch dạy và quyền nhận học viên.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {data.approvalStatus === "REJECTED" && (
+        <div className="mb-6 rounded-2xl border border-red-500/30 bg-red-500/10 p-5 text-red-200 backdrop-blur-md">
+          <div className="flex items-start gap-3.5">
+            <AlertCircle className="w-6 h-6 text-red-400 shrink-0 mt-0.5" />
+            <div>
+              <h3 className="font-bold text-base text-red-300">
+                Hồ sơ Huấn luyện viên không được phê duyệt
+              </h3>
+              <p className="mt-1 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                Rất tiếc, hồ sơ đăng ký của bạn chưa đáp ứng đủ tiêu chuẩn tuyển dụng hiện tại của OmniGym. Vui lòng kiểm tra email để biết lý do chi tiết hoặc liên hệ quản trị viên để được hỗ trợ.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Left Column: Avatar, Identity & High-level Metrics */}
         <Panel>

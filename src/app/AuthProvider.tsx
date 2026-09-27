@@ -17,6 +17,7 @@ export interface User {
   staffCode?: string | null;
   adminCode?: string | null;
   managerCode?: string | null;
+  approvalStatus?: string | null;
 }
 
 export function getRedirectPathByRole(user: User | null | undefined): string {
@@ -37,6 +38,11 @@ export function getRedirectPathByRole(user: User | null | undefined): string {
     return "/admin/dashboard";
   }
   if (role === "TRAINER" || roles.includes("TRAINER")) {
+    // Nếu hồ sơ HLV đang chờ duyệt (PENDING) hoặc chưa kích hoạt, điều hướng tới xem hồ sơ cá nhân thay vì Dashboard
+    const approvalStatus = (user.approvalStatus || "").toUpperCase();
+    if (approvalStatus === "PENDING" || approvalStatus === "REJECTED") {
+      return "/trainer/profile";
+    }
     return "/trainer/dashboard";
   }
   return "/";
