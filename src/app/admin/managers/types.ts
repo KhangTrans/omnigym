@@ -1,11 +1,16 @@
 export type AccountStatus = "ACTIVE" | "LOCKED" | "UNVERIFIED";
 
+export type Gender = "MALE" | "FEMALE";
+
 export interface Manager {
   mgr_id: string; // UUID
   managerCode: string;
   fullName: string;
   email: string;
   phone?: string | null;
+  gender?: Gender | null;
+  dob?: string | null;
+  hometown?: string | null;
   avatarUrl?: string | null;
   scope?: string;
   status: AccountStatus;

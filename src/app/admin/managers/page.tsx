@@ -14,6 +14,7 @@ import {
 import { useToast } from "@/components/ToastProvider";
 import { useAuth } from "@/app/AuthProvider";
 import { Manager, MANAGER_STATUS_CONFIG } from "./types";
+import CreateManagerModal from "./components/CreateManagerModal";
 
 export default function AdminManagersPage() {
   const { toast } = useToast();
@@ -23,6 +24,9 @@ export default function AdminManagersPage() {
   const [managerList, setManagerList] = useState<Manager[]>([]);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isFetching, setIsFetching] = useState(false);
+
+  // Modal Create Manager
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   // Filters & Search & Pagination
   const [search, setSearch] = useState("");
@@ -134,12 +138,7 @@ export default function AdminManagersPage() {
           </div>
 
           <button
-            onClick={() =>
-              toast.info(
-                "Tính năng Tạo tài khoản quản lý",
-                "Chức năng khởi tạo tài khoản quản lý đang được sẵn sàng."
-              )
-            }
+            onClick={() => setIsCreateOpen(true)}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-semibold text-sm transition-colors shadow-sm cursor-pointer"
           >
             <Plus className="size-4" />
@@ -336,6 +335,17 @@ export default function AdminManagersPage() {
           </div>
         </div>
       </div>
+
+      {/* Modal Tạo tài khoản Quản lý */}
+      <CreateManagerModal
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+        onSuccess={() => {
+          fetchManagerList(true);
+        }}
+        getAccessToken={getAccessToken}
+        showToast={toast}
+      />
     </div>
   );
 }
