@@ -20,7 +20,7 @@ export async function proxyToBackend(
 
     const authHeader = request.headers.get("authorization");
     const { search } = new URL(request.url);
-    const targetUrl = search ? `${endpoint}${search}` : endpoint;
+    const targetUrl = search && !endpoint.includes("?") ? `${endpoint}${search}` : endpoint;
 
     const response = await fetch(`${BACKEND_URL}${targetUrl}`, {
       method,
