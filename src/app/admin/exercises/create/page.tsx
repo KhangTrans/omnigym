@@ -22,24 +22,20 @@ import { useToast } from "@/components/ToastProvider";
 
 const MUSCLE_GROUPS = [
   "Ngực",
-  "Lưng / Xô",
-  "Chân / Đùi",
+  "Lưng",
+  "Bụng",
+  "Chân",
   "Vai",
   "Tay trước",
   "Tay sau",
-  "Cơ bụng / Core",
-  "Cardio / Toàn thân",
 ];
 
 const EQUIPMENTS = [
-  "Tạ đơn (Dumbbell)",
-  "Tạ đòn (Barbell)",
-  "Máy khối (Machine)",
-  "Máy cáp (Cable)",
-  "Dây kháng lực (Resistance Band)",
-  "Trọng lượng cơ thể (Bodyweight)",
-  "Bóng tập (Gym Ball)",
-  "Không dụng cụ",
+  "Tạ đơn",
+  "Tạ đòn",
+  "Máy khối",
+  "Dây cáp",
+  "Trọng lượng cơ thể",
 ];
 
 const LEVELS = ["Mới bắt đầu", "Trung bình", "Nâng cao"];
@@ -52,7 +48,7 @@ export default function AdminExerciseCreatePage() {
   // Form State
   const [name, setName] = useState("");
   const [muscleGroup, setMuscleGroup] = useState("Ngực");
-  const [equipment, setEquipment] = useState("Tạ đòn (Barbell)");
+  const [equipment, setEquipment] = useState("Tạ đòn");
   const [customEquipment, setCustomEquipment] = useState("");
   const [level, setLevel] = useState("Trung bình");
   const [steps, setSteps] = useState("");

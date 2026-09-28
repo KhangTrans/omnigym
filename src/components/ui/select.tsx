@@ -88,15 +88,35 @@ export function SelectTrigger({
   );
 }
 
+function getNodeText(node: React.ReactNode): string {
+  if (typeof node === "string") return node;
+  if (typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(getNodeText).join("");
+  if (React.isValidElement(node) && node.props && (node.props as any).children) {
+    return getNodeText((node.props as any).children);
+  }
+  return "";
+}
+
 export function SelectValue({
   placeholder,
 }: {
   placeholder?: string;
 }) {
   const ctx = React.useContext(SelectContext);
+  if (!ctx) return null;
+
+  if (ctx.selectedLabel) {
+    return <span className="truncate">{ctx.selectedLabel}</span>;
+  }
+
+  if (ctx.value && ctx.value !== "all" && ctx.value !== "ALL") {
+    return <span className="truncate">{ctx.value}</span>;
+  }
+
   return (
     <span className="truncate">
-      {ctx?.selectedLabel || ctx?.value || placeholder}
+      {placeholder ? `${placeholder}: Tất cả` : "Tất cả"}
     </span>
   );
 }
@@ -114,11 +134,12 @@ export function SelectContent({
   return (
     <div
       className={cn(
-        "absolute left-0 top-full z-50 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-zinc-800 bg-[#0c1424] p-1 text-zinc-200 shadow-xl backdrop-blur-md animate-in fade-in-0 zoom-in-95",
+        "absolute left-0 top-full z-[100] mt-1.5 max-h-96 min-w-[210px] w-full overflow-y-auto rounded-xl border border-[#1a2438] bg-[#0c1424] p-1.5 text-zinc-200 shadow-2xl backdrop-blur-xl animate-in fade-in-0 zoom-in-95",
+        "[scrollbar-width:thin] [scrollbar-color:#52525b_#0c1424] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-[#0c1424] [&::-webkit-scrollbar-thumb]:bg-zinc-600 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-zinc-500",
         className
       )}
     >
-      {children}
+      <div className="space-y-0.5 pb-1">{children}</div>
     </div>
   );
 }
@@ -137,15 +158,19 @@ export function SelectItem({
 
   const handleClick = () => {
     ctx?.onValueChange?.(value);
-    if (typeof children === "string") {
-      ctx?.setSelectedLabel(children);
+    const text = getNodeText(children);
+    if (text) {
+      ctx?.setSelectedLabel(text);
     }
     ctx?.setOpen(false);
   };
 
   React.useEffect(() => {
-    if (isSelected && typeof children === "string") {
-      ctx?.setSelectedLabel(children);
+    if (isSelected) {
+      const text = getNodeText(children);
+      if (text) {
+        ctx?.setSelectedLabel(text);
+      }
     }
   }, [isSelected, children]);
 

@@ -27,6 +27,13 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export interface ExerciseItem {
   id: string;
@@ -48,24 +55,22 @@ export interface ExerciseItem {
 }
 
 const MUSCLE_GROUPS = [
-  "Tất cả nhóm cơ",
+  "Tất cả",
   "Ngực",
-  "Lưng / Xô",
-  "Chân / Đùi",
+  "Lưng",
+  "Bụng",
+  "Chân",
   "Vai",
   "Tay trước",
   "Tay sau",
-  "Cơ bụng / Core",
-  "Toàn thân",
 ];
 
 const EQUIPMENTS = [
-  "Tất cả dụng cụ",
+  "Tất cả",
   "Tạ đơn",
   "Tạ đòn",
   "Máy khối",
-  "Máy cáp",
-  "Dây kháng lực",
+  "Dây cáp",
   "Trọng lượng cơ thể",
 ];
 
@@ -79,8 +84,8 @@ export default function AdminExercisesPage() {
 
   // Filters & Search & Pagination
   const [search, setSearch] = useState("");
-  const [selectedMuscle, setSelectedMuscle] = useState("Tất cả nhóm cơ");
-  const [selectedEquipment, setSelectedEquipment] = useState("Tất cả dụng cụ");
+  const [selectedMuscle, setSelectedMuscle] = useState("Tất cả");
+  const [selectedEquipment, setSelectedEquipment] = useState("Tất cả");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
@@ -95,8 +100,9 @@ export default function AdminExercisesPage() {
       const token = await getAccessToken();
       const params = new URLSearchParams();
       if (search.trim()) params.append("search", search.trim());
-      if (selectedMuscle !== "Tất cả nhóm cơ") params.append("muscle_group", selectedMuscle);
-      if (selectedEquipment !== "Tất cả dụng cụ") params.append("equipment", selectedEquipment);
+      if (selectedMuscle !== "Tất cả") params.append("muscle_group", selectedMuscle);
+      if (selectedEquipment !== "Tất cả") params.append("equipment", selectedEquipment);
+      params.append("isCustom", "false");
       params.append("page", currentPage.toString());
       params.append("limit", "12");
 
@@ -232,35 +238,49 @@ export default function AdminExercisesPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={selectedMuscle}
-              onChange={(e) => {
-                setSelectedMuscle(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="px-3 py-2 text-xs bg-zinc-950 border border-zinc-800 rounded-lg text-zinc-200 focus:outline-none focus:border-emerald-500"
-            >
-              {MUSCLE_GROUPS.map((mg) => (
-                <option key={mg} value={mg}>
-                  {mg}
-                </option>
-              ))}
-            </select>
+            <div className="w-48">
+              <Select
+                value={selectedMuscle}
+                onValueChange={(val) => {
+                  setSelectedMuscle(val);
+                  setCurrentPage(1);
+                }}
+              >
+                <SelectTrigger className="bg-[#0c1424] border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                  <SelectValue placeholder="Nhóm cơ" />
+                </SelectTrigger>
+                <SelectContent className="max-h-80 overflow-y-auto">
+                  <SelectItem value="Tất cả">Nhóm cơ: Tất cả</SelectItem>
+                  {MUSCLE_GROUPS.filter((mg) => mg !== "Tất cả").map((mg) => (
+                    <SelectItem key={mg} value={mg}>
+                      {mg}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-            <select
-              value={selectedEquipment}
-              onChange={(e) => {
-                setSelectedEquipment(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="px-3 py-2 text-xs bg-zinc-950 border border-zinc-800 rounded-lg text-zinc-200 focus:outline-none focus:border-emerald-500"
-            >
-              {EQUIPMENTS.map((eq) => (
-                <option key={eq} value={eq}>
-                  {eq}
-                </option>
-              ))}
-            </select>
+            <div className="w-52">
+              <Select
+                value={selectedEquipment}
+                onValueChange={(val) => {
+                  setSelectedEquipment(val);
+                  setCurrentPage(1);
+                }}
+              >
+                <SelectTrigger className="bg-[#0c1424] border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                  <SelectValue placeholder="Dụng cụ" />
+                </SelectTrigger>
+                <SelectContent className="max-h-80 overflow-y-auto">
+                  <SelectItem value="Tất cả">Dụng cụ: Tất cả</SelectItem>
+                  {EQUIPMENTS.filter((eq) => eq !== "Tất cả").map((eq) => (
+                    <SelectItem key={eq} value={eq}>
+                      {eq}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
             <div className="flex items-center border border-zinc-800 rounded-lg p-0.5 bg-zinc-950">
               <button
