@@ -6,18 +6,13 @@ import {
   Flame,
   Plus,
   Search,
-  Filter,
   RefreshCw,
   LayoutGrid,
   Table as TableIcon,
   Video,
-  Play,
-  X,
-  ExternalLink,
   ChevronLeft,
   ChevronRight,
   Eye,
-  Sparkles,
   Inbox,
   Loader2,
   CheckCircle2,
@@ -90,10 +85,6 @@ export default function AdminExercisesPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
 
-  // Detail Modal
-  const [selectedExercise, setSelectedExercise] = useState<ExerciseItem | null>(null);
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-
   const fetchExercises = useCallback(async () => {
     setIsLoading(true);
     try {
@@ -131,16 +122,6 @@ export default function AdminExercisesPage() {
   useEffect(() => {
     fetchExercises();
   }, [fetchExercises]);
-
-  const handleOpenDetail = (exercise: ExerciseItem) => {
-    setSelectedExercise(exercise);
-    setIsPreviewOpen(true);
-  };
-
-  const handleCloseDetail = () => {
-    setSelectedExercise(null);
-    setIsPreviewOpen(false);
-  };
 
   return (
     <div className="space-y-6 pb-12">
@@ -355,7 +336,12 @@ export default function AdminExercisesPage() {
                 {exercises.map((ex) => (
                   <tr key={ex.id} className="hover:bg-zinc-900/40 transition">
                     <td className="py-3.5 px-4">
-                      <div className="font-semibold text-white">{ex.name}</div>
+                      <Link
+                        href={`/admin/exercises/${ex.id}`}
+                        className="font-semibold text-white hover:text-emerald-400 transition block"
+                      >
+                        {ex.name}
+                      </Link>
                       {ex.instruction && (
                         <div className="text-[11px] text-zinc-500 line-clamp-1 mt-0.5">
                           {ex.instruction}
@@ -392,13 +378,13 @@ export default function AdminExercisesPage() {
                       )}
                     </td>
                     <td className="py-3.5 px-4 text-right">
-                      <button
-                        onClick={() => handleOpenDetail(ex)}
+                      <Link
+                        href={`/admin/exercises/${ex.id}`}
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 transition text-xs"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         Xem chi tiết
-                      </button>
+                      </Link>
                     </td>
                   </tr>
                 ))}
@@ -445,13 +431,13 @@ export default function AdminExercisesPage() {
                 <span className="text-[11px] text-zinc-500">
                   {ex.isCustom ? "Bài tập HLV" : "Chuẩn hệ thống"}
                 </span>
-                <button
-                  onClick={() => handleOpenDetail(ex)}
+                <Link
+                  href={`/admin/exercises/${ex.id}`}
                   className="inline-flex items-center gap-1 text-xs text-emerald-400 hover:text-emerald-300 font-medium transition"
                 >
                   Chi tiết
                   <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </Link>
               </div>
             </div>
           ))}
@@ -479,84 +465,6 @@ export default function AdminExercisesPage() {
             >
               <ChevronRight className="w-4 h-4" />
             </button>
-          </div>
-        </div>
-      )}
-
-      {/* Detail Modal */}
-      {isPreviewOpen && selectedExercise && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-          <div className="relative w-full max-w-2xl bg-zinc-950 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="p-5 border-b border-zinc-800 flex items-center justify-between">
-              <div>
-                <span className="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider">
-                  Chi Tiết Bài Tập Chuẩn
-                </span>
-                <h2 className="text-lg font-bold text-white mt-0.5">{selectedExercise.name}</h2>
-              </div>
-              <button
-                onClick={handleCloseDetail}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-6 overflow-y-auto space-y-5">
-              {/* Tags */}
-              <div className="flex flex-wrap gap-2">
-                <span className="px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  Nhóm cơ: {selectedExercise.muscle_group}
-                </span>
-                <span className="px-3 py-1 rounded-full text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700">
-                  Dụng cụ: {selectedExercise.equipment || "Không yêu cầu"}
-                </span>
-                <span className="px-3 py-1 rounded-full text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                  {selectedExercise.isCustom ? "Bài tập tùy chỉnh" : "Bài tập chuẩn hệ thống"}
-                </span>
-              </div>
-
-              {/* Video Player */}
-              {selectedExercise.videoUrl ? (
-                <div className="space-y-2">
-                  <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                    <Video className="w-4 h-4 text-purple-400" />
-                    Video thị phạm chuẩn:
-                  </div>
-                  <div className="rounded-xl overflow-hidden border border-zinc-800 bg-black aspect-video flex items-center justify-center">
-                    <video
-                      src={selectedExercise.videoUrl}
-                      controls
-                      className="w-full h-full object-contain"
-                      preload="metadata"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div className="p-4 rounded-xl border border-zinc-800 bg-zinc-900/40 text-xs text-zinc-500 text-center">
-                  Bài tập này chưa được đính kèm video thị phạm.
-                </div>
-              )}
-
-              {/* Instructions */}
-              <div className="space-y-2">
-                <div className="text-xs font-semibold text-zinc-300">
-                  Hướng dẫn kỹ thuật chuẩn & Lưu ý an toàn:
-                </div>
-                <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/80 text-xs text-zinc-300 whitespace-pre-line leading-relaxed font-sans">
-                  {selectedExercise.instruction || "Chưa có nội dung hướng dẫn chi tiết."}
-                </div>
-              </div>
-            </div>
-
-            <div className="p-4 border-t border-zinc-800 bg-zinc-900/50 flex justify-end">
-              <button
-                onClick={handleCloseDetail}
-                className="px-4 py-2 text-xs font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 rounded-lg transition"
-              >
-                Đóng
-              </button>
-            </div>
           </div>
         </div>
       )}
