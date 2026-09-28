@@ -1,17 +1,13 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import {
   ArrowLeft,
   Flame,
   Edit,
   CheckCircle2,
-  Video,
-  Layers,
-  Dumbbell,
-  User,
   Loader2,
   Inbox,
 } from "lucide-react";
@@ -49,7 +45,6 @@ interface ExerciseDetailData {
 
 export default function AdminExerciseDetailPage() {
   const params = useParams();
-  const router = useRouter();
   const rawId = (params?.id as string) || undefined;
   const id = rawId ? decodeURIComponent(rawId).replace(/^\$/, "") : undefined;
 
@@ -59,35 +54,44 @@ export default function AdminExerciseDetailPage() {
   const [exercise, setExercise] = useState<ExerciseDetailData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchDetail = useCallback(async () => {
-    if (!id) return;
-    setIsLoading(true);
-    try {
-      const token = await getAccessToken();
-      const res = await fetch(`/api/exercises/${id}`, {
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-      });
-
-      if (!res.ok) {
-        throw new Error("Không tìm thấy thông tin bài tập trong kho dữ liệu hệ thống.");
-      }
-
-      const data = await res.json();
-      setExercise(data);
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Đã xảy ra lỗi khi tải dữ liệu bài tập.";
-      toast.error("Lỗi truy xuất", message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [id, getAccessToken, toast]);
-
   useEffect(() => {
-    fetchDetail();
-  }, [fetchDetail]);
+    let ignore = false;
+
+    async function loadData() {
+      if (!id) return;
+      try {
+        const token = await getAccessToken();
+        const res = await fetch(`/api/exercises/${id}`, {
+          headers: {
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        });
+
+        if (!res.ok) {
+          throw new Error("Không tìm thấy thông tin bài tập trong kho dữ liệu hệ thống.");
+        }
+
+        const data = await res.json();
+        if (ignore) return;
+        setExercise(data);
+      } catch (err: unknown) {
+        if (ignore) return;
+        const message =
+          err instanceof Error ? err.message : "Đã xảy ra lỗi khi tải dữ liệu bài tập.";
+        toast.error("Lỗi truy xuất", message);
+      } finally {
+        if (!ignore) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadData();
+
+    return () => {
+      ignore = true;
+    };
+  }, [id, getAccessToken, toast]);
 
   if (isLoading) {
     return (
@@ -181,18 +185,13 @@ export default function AdminExerciseDetailPage() {
             <ArrowLeft className="w-3.5 h-3.5" />
             Quay lại kho bài tập
           </Link>
-          <button
-            onClick={() => {
-              toast.info(
-                "Chức năng chỉnh sửa",
-                "Chức năng cập nhật bài tập đang được chuyển tiếp tới màn hình quản lý."
-              );
-            }}
+          <Link
+            href={`/admin/exercises/${id}/edit`}
             className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-950 bg-emerald-500 hover:bg-emerald-400 rounded-lg shadow-lg shadow-emerald-500/20 transition active:scale-95"
           >
             <Edit className="w-3.5 h-3.5" />
             Chỉnh Sửa Bài Tập
-          </button>
+          </Link>
         </div>
       </div>
 
