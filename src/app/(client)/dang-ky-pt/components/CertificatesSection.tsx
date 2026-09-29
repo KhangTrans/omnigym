@@ -143,6 +143,7 @@ export function CertificatesSection({
                 <input
                   type="date"
                   required
+                  max={new Date().toISOString().split("T")[0]}
                   value={cert.issueDate}
                   onChange={(e) =>
                     onCertChange(cert.id, "issueDate", e.target.value)
@@ -157,6 +158,7 @@ export function CertificatesSection({
                 </label>
                 <input
                   type="date"
+                  min={cert.issueDate || undefined}
                   value={cert.expiryDate}
                   onChange={(e) =>
                     onCertChange(cert.id, "expiryDate", e.target.value)
