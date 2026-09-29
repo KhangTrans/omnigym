@@ -24,6 +24,7 @@ import {
   LogOut,
   Loader2,
   Dumbbell,
+  Flame,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -110,6 +111,11 @@ export default function AdminLayout({
       name: "Cơ Sở Vật Chất & Thiết Bị",
       href: "/admin/facilities",
       icon: <Dumbbell className="w-4 h-4" />,
+    },
+    {
+      name: "Kho Bài Tập Hệ Thống",
+      href: "/admin/exercises",
+      icon: <Flame className="w-4 h-4" />,
     },
     {
       name: "Cài Đặt Hệ Thống",

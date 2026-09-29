@@ -56,6 +56,7 @@ export function DataTable<T extends { id: string | number }>({
   emptyDescription,
   toolbarExtra,
   className,
+  hideToolbar = false,
 }: {
   data: T[];
   columns: Column<T>[];
@@ -68,6 +69,7 @@ export function DataTable<T extends { id: string | number }>({
   emptyDescription?: string;
   toolbarExtra?: ReactNode;
   className?: string;
+  hideToolbar?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(null);
@@ -123,47 +125,49 @@ export function DataTable<T extends { id: string | number }>({
 
   return (
     <div className={cn("card-surface overflow-hidden bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl backdrop-blur-sm", className)}>
-      <div className="flex flex-wrap items-center gap-3 border-b border-[#1a2438] p-4">
-        <div className="relative min-w-56 flex-1">
-          <Search
-            size={15}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-500"
-          />
-          <Input
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-            placeholder={searchPlaceholder}
-            className="pl-9"
-          />
-        </div>
-        {(filters ?? []).map((filter) => (
-          <div key={filter.key} className="w-48">
-            <Select
-              value={filterValues[filter.key] ?? "all"}
-              onValueChange={(value) => {
-                setFilterValues((prev) => ({ ...prev, [filter.key]: value }));
+      {!hideToolbar && (
+        <div className="flex flex-wrap items-center gap-3 border-b border-[#1a2438] p-4">
+          <div className="relative min-w-56 flex-1">
+            <Search
+              size={15}
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-500"
+            />
+            <Input
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
                 setPage(1);
               }}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder={filter.label} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{filter.label}: Tất cả</SelectItem>
-                {filter.options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              placeholder={searchPlaceholder}
+              className="pl-9"
+            />
           </div>
-        ))}
-        {toolbarExtra}
-      </div>
+          {(filters ?? []).map((filter) => (
+            <div key={filter.key} className="w-52">
+              <Select
+                value={filterValues[filter.key] ?? "all"}
+                onValueChange={(value) => {
+                  setFilterValues((prev) => ({ ...prev, [filter.key]: value }));
+                  setPage(1);
+                }}
+              >
+                <SelectTrigger className="bg-[#0c1424] border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                  <SelectValue placeholder={filter.label} />
+                </SelectTrigger>
+                <SelectContent className="max-h-80 overflow-y-auto">
+                  <SelectItem value="all">{filter.label}: Tất cả</SelectItem>
+                  {filter.options.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ))}
+          {toolbarExtra}
+        </div>
+      )}
 
       {loading ? (
         <LoadingState />
