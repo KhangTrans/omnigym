@@ -58,6 +58,7 @@ export default function RegisterTrainerPage() {
 
   const [identityCardBack, setIdentityCardBack] = useState("");
   const [isUploadingBack, setIsUploadingBack] = useState(false);
+  const [isKycVerified, setIsKycVerified] = useState(false);
 
   // Professional background
   const [specialization, setSpecialization] = useState("");
@@ -90,6 +91,16 @@ export default function RegisterTrainerPage() {
   const [activeStep, setActiveStep] = useState(1);
 
   const goToStep = (step: number) => {
+    if (step > 1) {
+      if (!fullName.trim() || !email.trim() || !phone.trim()) {
+        toast.warning("Vui lòng hoàn thành thông tin và xác thực email ở Bước 1 trước.");
+        return;
+      }
+      if (!isEmailVerified) {
+        toast.warning("Vui lòng hoàn thành thông tin và xác thực email ở Bước 1 trước.");
+        return;
+      }
+    }
     setActiveStep(step);
     window.scrollTo({ top: 380, behavior: "smooth" });
   };
@@ -192,18 +203,76 @@ export default function RegisterTrainerPage() {
     }
   };
 
-  // Xử lý upload ảnh chứng chỉ
+  // Xử lý upload ảnh chứng chỉ kèm tiền kiểm tra (Pre-check)
   const handleCertFile = async (
     id: string,
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (!isEmailVerified) {
+      toast.warning("Vui lòng hoàn thành thông tin và xác thực email ở Bước 1 trước.");
+      if (e.target) e.target.value = "";
+      return;
+    }
+
+    if (!file.type.startsWith("image/") && file.type !== "application/pdf") {
+      toast.error(
+        "Chỉ chấp nhận tệp hình ảnh (JPG, PNG, WEBP) hoặc tài liệu PDF."
+      );
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Dung lượng tệp vượt quá 10 MB cho phép.");
+      return;
+    }
+
     setCertificates((prev) =>
       prev.map((c) => (c.id === id ? { ...c, isUploading: true } : c))
     );
     setErrorMsg("");
+
     try {
+      // 1. Chuyển đổi file sang Base64
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      // 2. BƯỚC 3: Gọi API Pre-check kiểm tra độ phân giải, màu sắc và Google Vision OCR
+      const checkRes = await fetch("/api/trainers/certificates/pre-check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ file: base64 }),
+      });
+
+      const checkData = await checkRes.json().catch(() => ({}));
+
+      if (!checkRes.ok || checkData.valid === false) {
+        let reason = checkData.reason;
+        if (!reason) {
+          const rawMsg = typeof checkData.message === "string" ? checkData.message : "";
+          if (rawMsg && !rawMsg.includes("Cannot ") && !rawMsg.includes("POST /")) {
+            reason = rawMsg;
+          } else {
+            reason = "Ảnh chứng chỉ không đáp ứng tiêu chuẩn kiểm định hoặc tệp không hợp lệ.";
+          }
+        }
+        setErrorMsg(reason);
+        toast.error(reason);
+        setCertificates((prev) =>
+          prev.map((c) => (c.id === id ? { ...c, isUploading: false } : c))
+        );
+        if (e.target) e.target.value = "";
+        return;
+      }
+
+      toast.success("Ảnh chứng chỉ hợp lệ! Đang lưu trữ tệp...");
+
+      // 3. Tiến hành upload lên Cloudinary sau khi đã qua bước kiểm tra
       const url = await uploadImage(file, "omnigym/trainers/certificates");
       setCertificates((prev) =>
         prev.map((c) =>
@@ -212,9 +281,12 @@ export default function RegisterTrainerPage() {
       );
       toast.success("Đã tải ảnh chứng chỉ thành công!");
     } catch (err: unknown) {
-      const msg =
+      let msg =
         (err instanceof Error ? err.message : String(err)) ||
-        "Không thể tải ảnh chứng chỉ.";
+        "Không thể kiểm tra hoặc tải ảnh chứng chỉ.";
+      if (msg.includes("fetch failed") || msg.includes("Cannot ")) {
+        msg = "Lỗi kết nối máy chủ khi tải ảnh chứng chỉ. Vui lòng thử lại.";
+      }
       setErrorMsg(msg);
       toast.error(msg);
       setCertificates((prev) =>
@@ -422,21 +494,21 @@ export default function RegisterTrainerPage() {
       return;
     }
 
-    // Validate Căn cước công dân (CCCD)
-    if (!identityNumber.trim()) {
-      setErrorMsg("Vui lòng nhập số thẻ Căn cước công dân (CCCD).");
+    // Validate Căn cước công dân (CCCD): Bắt buộc hoàn tất eKYC hoặc tải ảnh CCCD hợp lệ
+    if (!isKycVerified && !identityNumber.trim()) {
+      setErrorMsg("Vui lòng hoàn tất xác thực eKYC hoặc nhập số thẻ CCCD.");
       return;
     }
-    if (!/^[0-9]{9,12}$/.test(identityNumber.trim())) {
+    if (identityNumber.trim() && !/^[0-9]{9,12}$/.test(identityNumber.trim())) {
       setErrorMsg("Số Căn cước công dân không hợp lệ (gồm 9 hoặc 12 chữ số).");
       return;
     }
-    if (!identityCardFront.trim()) {
-      setErrorMsg("Vui lòng tải lên ảnh chụp mặt trước thẻ CCCD.");
+    if (!isKycVerified && !identityCardFront.trim()) {
+      setErrorMsg("Vui lòng xác thực eKYC hoặc tải lên ảnh chụp mặt trước thẻ CCCD.");
       return;
     }
-    if (!identityCardBack.trim()) {
-      setErrorMsg("Vui lòng tải lên ảnh chụp mặt sau thẻ CCCD.");
+    if (!isKycVerified && !identityCardBack.trim()) {
+      setErrorMsg("Vui lòng xác thực eKYC hoặc tải lên ảnh chụp mặt sau thẻ CCCD.");
       return;
     }
 
@@ -447,6 +519,8 @@ export default function RegisterTrainerPage() {
       );
       return;
     }
+
+    const todayStr = new Date().toISOString().split("T")[0];
 
     for (let i = 0; i < certificates.length; i++) {
       const c = certificates[i];
@@ -460,6 +534,14 @@ export default function RegisterTrainerPage() {
       }
       if (!c.issueDate) {
         setErrorMsg(`Vui lòng chọn Ngày cấp cho chứng chỉ thứ ${i + 1}.`);
+        return;
+      }
+      if (c.issueDate > todayStr) {
+        setErrorMsg('Ngày cấp chứng chỉ không hợp lệ.');
+        return;
+      }
+      if (c.expiryDate && c.expiryDate <= c.issueDate) {
+        setErrorMsg('Ngày hết hạn chứng chỉ không hợp lệ.');
         return;
       }
     }
@@ -849,16 +931,23 @@ export default function RegisterTrainerPage() {
               {/* Khung 2: Xác thực Căn cước công dân (CCCD) */}
               <div className="w-full shrink-0 basis-full min-w-full max-w-full overflow-hidden flex flex-col justify-between min-h-[640px] md:min-h-[600px] space-y-4">
                 <IdentitySection
+                  email={email}
                   identityNumber={identityNumber}
                   setIdentityNumber={setIdentityNumber}
                   identityCardFront={identityCardFront}
+                  setIdentityCardFront={setIdentityCardFront}
                   isUploadingFront={isUploadingFront}
                   frontInputRef={frontInputRef}
                   onFrontFile={handleFrontFile}
                   identityCardBack={identityCardBack}
+                  setIdentityCardBack={setIdentityCardBack}
                   isUploadingBack={isUploadingBack}
                   backInputRef={backInputRef}
                   onBackFile={handleBackFile}
+                  avatarUrl={avatarUrl}
+                  setAvatarUrl={setAvatarUrl}
+                  kycVerified={isKycVerified}
+                  setKycVerified={setIsKycVerified}
                 />
                 <div className="flex items-center justify-between pt-4 border-t border-zinc-800/60 mt-auto px-1">
                   <button
