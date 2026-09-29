@@ -48,6 +48,108 @@ export function getRedirectPathByRole(user: User | null | undefined): string {
   return "/";
 }
 
+// Helper parse exp từ JWT token (không cần thư viện ngoài)
+export function parseJwtExp(token: string): number | null {
+  try {
+    const parts = token.split(".");
+    if (parts.length < 2) return null;
+    const base64Url = parts[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split("")
+        .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+        .join("")
+    );
+    const parsed = JSON.parse(jsonPayload);
+    return typeof parsed.exp === "number" ? parsed.exp : null;
+  } catch {
+    return null;
+  }
+}
+
+// Singleton Promise giúp gộp mọi yêu cầu refresh token đồng thời, tránh race condition đa luồng/đa tab
+let activeRefreshPromise: Promise<string | null> | null = null;
+
+export async function refreshTokens(): Promise<string | null> {
+  if (typeof window === "undefined") return null;
+  if (activeRefreshPromise) return activeRefreshPromise;
+
+  activeRefreshPromise = (async () => {
+    try {
+      const refreshToken = localStorage.getItem("omnigym_refresh_token");
+      if (!refreshToken) {
+        return null;
+      }
+
+      const res = await fetch("/api/auth/refresh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken }),
+      });
+
+      if (!res.ok) {
+        return null;
+      }
+
+      const data = await res.json();
+      if (data.accessToken) {
+        localStorage.setItem("omnigym_token", data.accessToken);
+        if (data.refreshToken) {
+          localStorage.setItem("omnigym_refresh_token", data.refreshToken);
+        }
+        return data.accessToken as string;
+      }
+      return null;
+    } catch (err) {
+      console.error("Lỗi khi làm mới token:", err);
+      return null;
+    } finally {
+      activeRefreshPromise = null;
+    }
+  })();
+
+  return activeRefreshPromise;
+}
+
+// Hàm authFetch tự động gắn Authorization Header và tự động Refresh Token nếu gặp lỗi 401
+export async function authFetch(
+  input: RequestInfo | URL,
+  init?: RequestInit
+): Promise<Response> {
+  let token = typeof window !== "undefined" ? localStorage.getItem("omnigym_token") : null;
+
+  // Nếu token còn dưới 30 giây hoặc đã hết hạn, chủ động refresh trước
+  if (token) {
+    const exp = parseJwtExp(token);
+    if (exp && exp * 1000 - Date.now() < 30 * 1000) {
+      const refreshed = await refreshTokens();
+      if (refreshed) {
+        token = refreshed;
+      }
+    }
+  }
+
+  const headers = new Headers(init?.headers);
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  let res = await fetch(input, { ...init, headers });
+
+  // Nếu nhận mã 401 Unauthorized -> âm thầm thử refresh token và gửi lại request 1 lần
+  if (res.status === 401) {
+    const newToken = await refreshTokens();
+    if (newToken) {
+      const retryHeaders = new Headers(init?.headers);
+      retryHeaders.set("Authorization", `Bearer ${newToken}`);
+      res = await fetch(input, { ...init, headers: retryHeaders });
+    }
+  }
+
+  return res;
+}
+
 interface AuthContextType {
   user: User | null;
   isSignedIn: boolean;
@@ -56,6 +158,8 @@ interface AuthContextType {
   logout: () => void;
   getAccessToken: () => string | null;
   updateUser: (partialUser: Partial<User>) => void;
+  authFetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+  refreshTokens: () => Promise<string | null>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -67,7 +171,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    // Doc trang thai tu localStorage khi khoi dong
+    // Đọc trạng thái từ localStorage khi khởi động
     const storedUser = localStorage.getItem("omnigym_user");
     const storedToken = localStorage.getItem("omnigym_token");
 
@@ -76,7 +180,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(JSON.parse(storedUser));
         setIsSignedIn(true);
       } catch (e) {
-        console.error("Loi parse thong tin user tu localStorage", e);
+        console.error("Lỗi parse thông tin user từ localStorage", e);
         localStorage.removeItem("omnigym_user");
         localStorage.removeItem("omnigym_token");
         localStorage.removeItem("omnigym_refresh_token");
@@ -111,46 +215,84 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  // Lay access token hien tai
+  // Lấy access token hiện tại
   const getAccessToken = () => localStorage.getItem("omnigym_token");
 
-  // Auto-refresh: Thu lam moi token truoc khi het han (sau 9 phut)
+  // Quản lý chu kỳ làm mới token thông minh dựa trên exp của JWT
   useEffect(() => {
     if (!isSignedIn) return;
 
-    const interval = setInterval(async () => {
-      const refreshToken = localStorage.getItem("omnigym_refresh_token");
-      if (!refreshToken) {
-        logout();
-        return;
-      }
+    let timer: NodeJS.Timeout | null = null;
 
-      try {
-        const res = await fetch("/api/auth/refresh", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ refreshToken }),
-        });
+    const scheduleNextRefresh = () => {
+      if (timer) clearTimeout(timer);
+      const token = localStorage.getItem("omnigym_token");
+      if (!token) return;
 
-        if (!res.ok) {
-          // Refresh token het han -> dang xuat
-          logout();
-          return;
+      const exp = parseJwtExp(token);
+      if (!exp) return;
+
+      const timeUntilExpiry = exp * 1000 - Date.now();
+      // Lên lịch làm mới trước khi token hết hạn 60 giây (hoặc ngay lập tức nếu đã sắp hết)
+      const delay = Math.max(0, timeUntilExpiry - 60 * 1000);
+
+      timer = setTimeout(async () => {
+        const newToken = await refreshTokens();
+        if (newToken) {
+          scheduleNextRefresh();
+        } else {
+          const refToken = localStorage.getItem("omnigym_refresh_token");
+          if (!refToken) {
+            logout();
+          }
         }
+      }, delay);
+    };
 
-        const data = await res.json();
-        localStorage.setItem("omnigym_token", data.accessToken);
-        localStorage.setItem("omnigym_refresh_token", data.refreshToken);
-      } catch {
-        console.error("Loi khi lam moi token");
+    scheduleNextRefresh();
+
+    // Khi người dùng quay lại tab (sau khi thu nhỏ hoặc sang tab khác)
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        const token = localStorage.getItem("omnigym_token");
+        if (token) {
+          const exp = parseJwtExp(token);
+          // Nếu token hết hạn hoặc còn dưới 2 phút -> refresh ngay
+          if (exp && exp * 1000 - Date.now() < 2 * 60 * 1000) {
+            refreshTokens().then((newToken) => {
+              if (newToken) {
+                scheduleNextRefresh();
+              }
+            });
+          }
+        }
       }
-    }, 9 * 60 * 1000); // 9 phut (truoc khi access token het han sau 10 phut)
+    };
 
-    return () => clearInterval(interval);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("focus", handleVisibilityChange);
+
+    return () => {
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("focus", handleVisibilityChange);
+    };
   }, [isSignedIn, logout]);
 
   return (
-    <AuthContext.Provider value={{ user, isSignedIn, loading, login, logout, getAccessToken, updateUser }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isSignedIn,
+        loading,
+        login,
+        logout,
+        getAccessToken,
+        updateUser,
+        authFetch,
+        refreshTokens,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
