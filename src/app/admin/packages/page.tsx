@@ -19,6 +19,8 @@ import { MembershipPackage } from "./types";
 import CreateMembershipPackageModal from "./components/CreateMembershipPackageModal";
 import MembershipPackageDetailModal from "./components/MembershipPackageDetailModal";
 import EditMembershipPackageModal from "./components/EditMembershipPackageModal";
+import CreateTrainerPackageModal from "./components/CreateTrainerPackageModal";
+import TrainerPackageDetailModal from "./components/TrainerPackageDetailModal";
 import TrainerPackageListTab from "./components/TrainerPackageListTab";
 
 export default function AdminPackagesPage() {
@@ -36,6 +38,12 @@ export default function AdminPackagesPage() {
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [editPackageId, setEditPackageId] = useState<string | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+
+  // State cho Tab Trainer Package (UC-49)
+  const [isCreateTrainerModalOpen, setIsCreateTrainerModalOpen] = useState(false);
+  const [selectedTrainerPackageId, setSelectedTrainerPackageId] = useState<string | null>(null);
+  const [isTrainerDetailModalOpen, setIsTrainerDetailModalOpen] = useState(false);
+  const [trainerRefreshTrigger, setTrainerRefreshTrigger] = useState(0);
 
   // Filters & Pagination cho Membership
   const [search, setSearch] = useState("");
@@ -159,7 +167,16 @@ export default function AdminPackagesPage() {
             <Plus className="w-4 h-4 stroke-[3]" />
             <span>Tạo gói hội viên</span>
           </button>
-        ) : null}
+        ) : (
+          <button
+            type="button"
+            onClick={() => setIsCreateTrainerModalOpen(true)}
+            className="flex items-center gap-1.5 px-4 py-2 bg-[#22c55e] hover:bg-[#16a34a] text-zinc-950 font-bold text-sm rounded-lg transition-colors shadow-sm cursor-pointer self-start sm:self-auto"
+          >
+            <Plus className="w-4 h-4 stroke-[3]" />
+            <span>Tạo gói huấn luyện viên</span>
+          </button>
+        )}
       </div>
 
       {/* 3. Navigation Tabs (Gói Hội Viên vs Gói HLV PT) */}
@@ -424,10 +441,35 @@ export default function AdminPackagesPage() {
         /* Tab Gói Huấn Luyện Viên PT (UC-49.1) */
         <TrainerPackageListTab
           onViewDetail={(id) => {
-            console.log("View Trainer Package Detail:", id);
+            setSelectedTrainerPackageId(id);
+            setIsTrainerDetailModalOpen(true);
           }}
+          onOpenCreate={() => setIsCreateTrainerModalOpen(true)}
+          refreshTrigger={trainerRefreshTrigger}
         />
       )}
+
+      {/* Modal Xem Chi Tiết Gói Huấn Luyện Viên (UC-49.2) */}
+      <TrainerPackageDetailModal
+        packageId={selectedTrainerPackageId}
+        isOpen={isTrainerDetailModalOpen}
+        onClose={() => {
+          setIsTrainerDetailModalOpen(false);
+          setSelectedTrainerPackageId(null);
+        }}
+        getAccessToken={getAccessToken}
+      />
+
+      {/* Modal Tạo Gói Huấn Luyện Viên Mới (UC-49.3) */}
+      <CreateTrainerPackageModal
+        isOpen={isCreateTrainerModalOpen}
+        onClose={() => setIsCreateTrainerModalOpen(false)}
+        onSuccess={() => {
+          setTrainerRefreshTrigger((prev) => prev + 1);
+        }}
+        getAccessToken={getAccessToken}
+        showToast={toast}
+      />
 
       {/* Modal Tạo Gói Hội Viên Mới (UC-53.3) */}
       <CreateMembershipPackageModal

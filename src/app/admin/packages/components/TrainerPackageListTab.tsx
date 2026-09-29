@@ -16,10 +16,13 @@ import { useAuth } from "@/app/AuthProvider";
 interface TrainerPackageListTabProps {
   onViewDetail?: (packageId: string) => void;
   onOpenCreate?: () => void;
+  refreshTrigger?: number;
 }
 
 export default function TrainerPackageListTab({
   onViewDetail,
+  onOpenCreate,
+  refreshTrigger,
 }: TrainerPackageListTabProps) {
   const { getAccessToken } = useAuth();
   const [packages, setPackages] = useState<TrainerPackage[]>([]);
@@ -107,7 +110,7 @@ export default function TrainerPackageListTab({
         abortControllerRef.current.abort();
       }
     };
-  }, [fetchTrainerPackages]);
+  }, [fetchTrainerPackages, refreshTrigger]);
 
   // Format price formatted with dots: 600.000
   const formatPrice = (price: string | number) => {
@@ -184,11 +187,11 @@ export default function TrainerPackageListTab({
               }}
               className="appearance-none w-full bg-[#0d1627] border border-zinc-800 rounded-lg pl-3.5 pr-8 py-2 text-xs text-zinc-200 focus:outline-none focus:border-zinc-700 cursor-pointer"
             >
-              <option value="ALL_TIERS">Hạng HLV: Tất cả</option>
-              <option value="ALL">Áp dụng mọi HLV</option>
-              <option value="JUNIOR">Junior PT</option>
-              <option value="SENIOR">Senior PT</option>
-              <option value="MASTER">Master PT</option>
+              <option value="ALL_TIERS">Cấp bậc: Tất cả</option>
+              <option value="ALL">Tất cả cấp bậc</option>
+              <option value="JUNIOR">Junior</option>
+              <option value="SENIOR">Senior</option>
+              <option value="MASTER">Master</option>
             </select>
             <ChevronDown className="w-4 h-4 text-zinc-400 absolute right-2.5 top-2.5 pointer-events-none" />
           </div>
