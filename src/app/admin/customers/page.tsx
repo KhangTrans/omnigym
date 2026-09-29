@@ -9,16 +9,24 @@ import {
   Users,
   UserCheck,
   UserX,
+  Lock,
+  Unlock,
+  AlertCircle,
 } from "lucide-react";
 import { useAuth } from "@/app/AuthProvider";
+import { useToast } from "@/components/ToastProvider";
 import {
   Customer,
+  AccountStatus,
   CustomerStats,
   ACCOUNT_STATUS_CONFIG,
   GENDER_CONFIG,
 } from "./types";
+import CustomerStatusModal from "./components/CustomerStatusModal";
+import ViewLockReasonModal from "./components/ViewLockReasonModal";
 
 export default function AdminCustomersPage() {
+  const { toast } = useToast();
   const { getAccessToken } = useAuth();
 
   // State danh sách khách hàng & loading
@@ -39,6 +47,14 @@ export default function AdminCustomersPage() {
     locked: 0,
   });
   const limit = 8;
+
+  // Modal Khóa / Mở khóa tài khoản (UC-60.2)
+  const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
+  const [customerToToggle, setCustomerToToggle] = useState<Customer | null>(null);
+
+  // Modal Xem lý do khóa
+  const [isReasonModalOpen, setIsReasonModalOpen] = useState(false);
+  const [customerToViewReason, setCustomerToViewReason] = useState<Customer | null>(null);
 
   // Debounce search input
   useEffect(() => {
@@ -115,6 +131,86 @@ export default function AdminCustomersPage() {
     }
   };
 
+  // Handlers mở modal khóa/mở khóa (UC-60.2)
+  const handleOpenToggleStatus = (customer: Customer) => {
+    setCustomerToToggle(customer);
+    setIsStatusModalOpen(true);
+  };
+
+  const handleConfirmToggleStatus = async (reason?: string) => {
+    if (!customerToToggle) return;
+    const targetCustomer = customerToToggle;
+    const newStatus: AccountStatus =
+      targetCustomer.status === "LOCKED" ? "ACTIVE" : "LOCKED";
+    const prevStatus = targetCustomer.status;
+    const prevLockReason = targetCustomer.lockReason;
+
+    // 1. Đóng modal ngay lập tức
+    setIsStatusModalOpen(false);
+    setCustomerToToggle(null);
+
+    // 2. Cập nhật lạc quan (Optimistic Update) giao diện tức thì
+    setCustomerList((prev) =>
+      prev.map((item) =>
+        item.cus_id === targetCustomer.cus_id
+          ? {
+              ...item,
+              status: newStatus,
+              lockReason: newStatus === "LOCKED" ? reason || "Vi phạm điều khoản / chính sách hệ thống" : null,
+            }
+          : item
+      )
+    );
+    setSummaryStats((prev) => ({
+      ...prev,
+      active: newStatus === "ACTIVE" ? prev.active + 1 : Math.max(0, prev.active - 1),
+      locked: newStatus === "LOCKED" ? prev.locked + 1 : Math.max(0, prev.locked - 1),
+    }));
+
+    try {
+      const token = getAccessToken();
+      const res = await fetch(`/api/customers/${targetCustomer.cus_id}/status`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          status: newStatus,
+          reason: reason || undefined,
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error("Không thể cập nhật trạng thái tài khoản");
+      }
+
+      toast.success(
+        newStatus === "LOCKED"
+          ? `Đã khóa tài khoản khách hàng ${targetCustomer.fullName}.`
+          : `Đã mở khóa tài khoản khách hàng ${targetCustomer.fullName}.`
+      );
+
+      // Đồng bộ lại chỉ số từ máy chủ
+      fetchCustomerList(true);
+    } catch (err: any) {
+      // Hoàn tác lại nếu có lỗi
+      setCustomerList((prev) =>
+        prev.map((item) =>
+          item.cus_id === targetCustomer.cus_id
+            ? { ...item, status: prevStatus, lockReason: prevLockReason }
+            : item
+        )
+      );
+      setSummaryStats((prev) => ({
+        ...prev,
+        active: prevStatus === "ACTIVE" ? prev.active + 1 : Math.max(0, prev.active - 1),
+        locked: prevStatus === "LOCKED" ? prev.locked + 1 : Math.max(0, prev.locked - 1),
+      }));
+      toast.error("Thao tác thất bại", err.message);
+    }
+  };
+
   return (
     <div className="mx-auto max-w-7xl space-y-6 text-zinc-100">
       {/* Header & Breadcrumb */}
@@ -131,7 +227,7 @@ export default function AdminCustomersPage() {
               Danh sách khách hàng
             </h1>
             <p className="max-w-2xl text-sm text-zinc-400">
-              Tra cứu hồ sơ khách hàng trên hệ thống và lọc theo trạng thái hoạt động.
+              Tra cứu hồ sơ khách hàng trên hệ thống, quản lý và kiểm soát trạng thái hoạt động tài khoản.
             </p>
           </div>
         </div>
@@ -242,7 +338,8 @@ export default function AdminCustomersPage() {
                   <th className="px-4 py-3.5 font-medium">Giới tính & Ngày sinh</th>
                   <th className="px-4 py-3.5 font-medium">Địa chỉ</th>
                   <th className="px-4 py-3.5 font-medium">Ngày tham gia</th>
-                  <th className="px-4 py-3.5 font-medium text-right">Trạng thái</th>
+                  <th className="px-4 py-3.5 font-medium">Trạng thái</th>
+                  <th className="px-4 py-3.5 text-right font-medium">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1e293b]">
@@ -322,14 +419,52 @@ export default function AdminCustomersPage() {
                         {formatDate(customer.createdAt)}
                       </td>
 
-                      {/* Cột 5: Trạng thái */}
+                      {/* Cột 5: Trạng thái & Nút xem lý do nếu bị khóa */}
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusMeta?.badge}`}
+                          >
+                            <span className={`w-1.5 h-1.5 rounded-full ${statusMeta?.dot}`} />
+                            {statusMeta?.label}
+                          </span>
+                          {customer.status === "LOCKED" && customer.lockReason && (
+                            <button
+                              onClick={() => {
+                                setCustomerToViewReason(customer);
+                                setIsReasonModalOpen(true);
+                              }}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-[11px] font-semibold text-rose-400 border border-rose-500/30 transition-colors"
+                              title="Bấm để xem lý do chi tiết"
+                            >
+                              <AlertCircle className="w-3 h-3 text-rose-400" />
+                              <span>Xem lý do</span>
+                            </button>
+                          )}
+                        </div>
+                      </td>
+
+                      {/* Cột 6: Thao tác (Khóa / Mở khóa tài khoản UC-60.2) */}
                       <td className="px-4 py-3 text-right">
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusMeta?.badge}`}
+                        <button
+                          onClick={() => handleOpenToggleStatus(customer)}
+                          className={`p-1.5 rounded-lg transition-colors ${
+                            customer.status === "ACTIVE"
+                              ? "text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10"
+                              : "text-emerald-400 hover:bg-emerald-500/10"
+                          }`}
+                          title={
+                            customer.status === "ACTIVE"
+                              ? "Khóa tài khoản"
+                              : "Mở khóa tài khoản"
+                          }
                         >
-                          <span className={`w-1.5 h-1.5 rounded-full ${statusMeta?.dot}`} />
-                          {statusMeta?.label}
-                        </span>
+                          {customer.status === "ACTIVE" ? (
+                            <Lock className="w-4 h-4" />
+                          ) : (
+                            <Unlock className="w-4 h-4" />
+                          )}
+                        </button>
                       </td>
                     </tr>
                   );
@@ -371,6 +506,27 @@ export default function AdminCustomersPage() {
           </div>
         )}
       </div>
+
+      {/* Modal xác nhận Khóa / Mở khóa tài khoản (UC-60.2) */}
+      <CustomerStatusModal
+        customer={customerToToggle}
+        isOpen={isStatusModalOpen}
+        onClose={() => {
+          setIsStatusModalOpen(false);
+          setCustomerToToggle(null);
+        }}
+        onConfirm={handleConfirmToggleStatus}
+      />
+
+      {/* Modal xem lý do khóa chi tiết */}
+      <ViewLockReasonModal
+        customer={customerToViewReason}
+        isOpen={isReasonModalOpen}
+        onClose={() => {
+          setIsReasonModalOpen(false);
+          setCustomerToViewReason(null);
+        }}
+      />
     </div>
   );
 }

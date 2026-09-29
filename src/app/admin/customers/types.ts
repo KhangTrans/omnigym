@@ -13,6 +13,7 @@ export interface Customer {
   health_notes?: string | null; // TEXT
   avatarUrl?: string | null; // VARCHAR(500)
   status: AccountStatus; // ENUM('ACTIVE', 'LOCKED')
+  lockReason?: string | null; // VARCHAR(255) lý do khóa tài khoản
   createdAt: string; // TIMESTAMP
   checkInCount?: number;
   currentPackage?: string | null;
