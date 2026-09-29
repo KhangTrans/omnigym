@@ -89,7 +89,7 @@ export default function AdminLayout({
     },
     {
       name: "Gói Tập & Dịch Vụ",
-      href: "/admin/memberships",
+      href: "/admin/packages",
       icon: <CreditCard className="w-4 h-4" />,
     },
     {
