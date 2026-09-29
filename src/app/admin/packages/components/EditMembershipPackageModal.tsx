@@ -42,15 +42,6 @@ const DEFAULT_BENEFITS = [
   "Được dẫn 1 người bạn đi cùng vào cuối tuần",
 ];
 
-const DEFAULT_ZONES = [
-  "Khu Cardio (Máy chạy bộ, máy đạp xe)",
-  "Khu Tạ Tự Do (Free Weights - Dumbbells, Barbells)",
-  "Khu Máy Khối (Strength Machines)",
-  "Khu Vận Động Tự Do (Functional & Stretching Zone)",
-  "Phòng Xông Hơi Thảo Dược (Sauna)",
-  "Bồn Sục Jacuzzi & Ngâm Lạnh",
-];
-
 export default function EditMembershipPackageModal({
   packageId,
   isOpen,
@@ -66,7 +57,7 @@ export default function EditMembershipPackageModal({
   const [description, setDescription] = useState("");
 
   const [availableBenefits, setAvailableBenefits] = useState<string[]>(DEFAULT_BENEFITS);
-  const [availableZones, setAvailableZones] = useState<string[]>(DEFAULT_ZONES);
+  const [availableZones, setAvailableZones] = useState<string[]>([]);
   const [selectedBenefits, setSelectedBenefits] = useState<string[]>([]);
   const [selectedPrivileges, setSelectedPrivileges] = useState<string[]>([]);
 
@@ -152,7 +143,7 @@ export default function EditMembershipPackageModal({
         }
 
         const mergedZones = Array.from(
-          new Set([...(gymZones.length > 0 ? gymZones : DEFAULT_ZONES), ...currentPkgPrivileges])
+          new Set([...gymZones, ...currentPkgPrivileges])
         );
         setAvailableZones(mergedZones);
       } catch (err: any) {

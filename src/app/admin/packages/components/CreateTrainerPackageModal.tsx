@@ -42,22 +42,10 @@ const DURATION_PRESETS = [
 ];
 
 const DEFAULT_PT_BENEFITS = [
-  "Huấn luyện viên kèm riêng 1:1 sát sao toàn bộ buổi tập",
   "Thiết kế giáo án tập luyện và thực đơn dinh dưỡng cá nhân hóa",
   "Đo và phân tích chỉ số cơ thể InBody định kỳ 2 tuần/lần",
   "Bao gồm toàn quyền tập luyện tự do tại phòng gym trong suốt thời hạn gói",
-  "Theo dõi tiến độ và video bài tập trực tiếp trên ứng dụng OmniGym",
   "Hỗ trợ dãn cơ chuyên sâu & phục hồi cơ bắp sau mỗi buổi tập",
-  "Miễn phí nước uống điện giải, khăn tập và tủ đồ thông minh",
-];
-
-const DEFAULT_ZONES = [
-  "Khu Tạ Tự Do (Free Weights - Dumbbells, Barbells)",
-  "Khu Máy Khối (Strength Machines)",
-  "Khu Vận Động Chức Năng (Functional & Stretching Zone)",
-  "Khu Cardio (Máy chạy bộ, máy đạp xe)",
-  "Phòng Xông Hơi Thảo Dược (Sauna)",
-  "Bồn Sục Jacuzzi & Ngâm Lạnh",
 ];
 
 export default function CreateTrainerPackageModal({
@@ -75,18 +63,18 @@ export default function CreateTrainerPackageModal({
   const [isActive, setIsActive] = useState<boolean>(true);
   const [description, setDescription] = useState("");
 
-  // Danh sách tiện ích & phân khu sàn tập
+  // Danh sách tiện ích & phân khu sàn tập (lấy động từ DB)
   const [availableBenefits, setAvailableBenefits] = useState<string[]>(DEFAULT_PT_BENEFITS);
-  const [availableZones, setAvailableZones] = useState<string[]>(DEFAULT_ZONES);
+  const [availableZones, setAvailableZones] = useState<string[]>([]);
   const [isLoadingGymInfo, setIsLoadingGymInfo] = useState(false);
 
-  const [selectedBenefits, setSelectedBenefits] = useState<string[]>([]);
+  const [selectedBenefits, setSelectedBenefits] = useState<string[]>(DEFAULT_PT_BENEFITS);
   const [selectedPrivileges, setSelectedPrivileges] = useState<string[]>([]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Gọi API Gym Info khi mở Modal
+  // Gọi API Gym Info khi mở Modal để lấy phân khu và tiện ích thực tế
   useEffect(() => {
     if (!isOpen) return;
 
@@ -99,7 +87,7 @@ export default function CreateTrainerPackageModal({
         if (res.ok && json.data) {
           const gym = json.data;
 
-          // Tiện ích gym
+          // 1. Tiện ích phòng gym thực tế (lấy các tiện ích enabled = true)
           let gymAmenities: string[] = [];
           if (Array.isArray(gym.amenities) && gym.amenities.length > 0) {
             gymAmenities = gym.amenities
@@ -112,12 +100,12 @@ export default function CreateTrainerPackageModal({
               .filter(Boolean);
           }
 
-          // Gộp tiện ích chuyên PT với tiện ích phòng tập
+          // Kết hợp tiện ích PT cốt lõi với tiện ích phòng tập thực tế
           const mergedBenefits = Array.from(new Set([...DEFAULT_PT_BENEFITS, ...gymAmenities]));
           setAvailableBenefits(mergedBenefits);
-          setSelectedBenefits(DEFAULT_PT_BENEFITS.slice(0, 4));
+          setSelectedBenefits(DEFAULT_PT_BENEFITS);
 
-          // Phân khu sàn tập
+          // 2. Phân khu sàn tập thực tế 100% từ Database
           let zonesList: string[] = [];
           if (Array.isArray(gym.workoutZones) && gym.workoutZones.length > 0) {
             zonesList = gym.workoutZones
@@ -125,24 +113,19 @@ export default function CreateTrainerPackageModal({
               .filter(Boolean);
           }
 
-          if (zonesList.length > 0) {
-            setAvailableZones(zonesList);
-            setSelectedPrivileges(zonesList.slice(0, 4));
-          } else {
-            setAvailableZones(DEFAULT_ZONES);
-            setSelectedPrivileges(DEFAULT_ZONES.slice(0, 4));
-          }
+          setAvailableZones(zonesList);
+          setSelectedPrivileges(zonesList); // Mặc định cho phép học viên PT tiếp cận các phân khu
         } else {
           setAvailableBenefits(DEFAULT_PT_BENEFITS);
-          setAvailableZones(DEFAULT_ZONES);
-          setSelectedBenefits(DEFAULT_PT_BENEFITS.slice(0, 4));
-          setSelectedPrivileges(DEFAULT_ZONES.slice(0, 4));
+          setSelectedBenefits(DEFAULT_PT_BENEFITS);
+          setAvailableZones([]);
+          setSelectedPrivileges([]);
         }
       } catch {
         setAvailableBenefits(DEFAULT_PT_BENEFITS);
-        setAvailableZones(DEFAULT_ZONES);
-        setSelectedBenefits(DEFAULT_PT_BENEFITS.slice(0, 4));
-        setSelectedPrivileges(DEFAULT_ZONES.slice(0, 4));
+        setSelectedBenefits(DEFAULT_PT_BENEFITS);
+        setAvailableZones([]);
+        setSelectedPrivileges([]);
       } finally {
         setIsLoadingGymInfo(false);
       }
@@ -582,29 +565,37 @@ export default function CreateTrainerPackageModal({
                 </span>
               )}
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#0d1627] border border-zinc-800/80 rounded-xl p-3 max-h-44 overflow-y-auto">
-              {availableZones.map((zone: string) => {
-                const isChecked = selectedPrivileges.includes(zone);
-                return (
-                  <label
-                    key={zone}
-                    className={`flex items-start gap-2.5 p-2 rounded-lg border text-xs cursor-pointer transition-all ${
-                      isChecked
-                        ? "bg-sky-500/10 border-sky-500/40 text-sky-300"
-                        : "bg-[#0b1322] border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => togglePrivilege(zone)}
-                      className="mt-0.5 rounded text-sky-500 focus:ring-0"
-                    />
-                    <span className="leading-tight">{zone}</span>
-                  </label>
-                );
-              })}
-            </div>
+            {availableZones.length === 0 ? (
+              <div className="p-4 text-center text-xs text-zinc-500 bg-[#0d1627] border border-zinc-800 rounded-xl">
+                {isLoadingGymInfo
+                  ? "Đang đồng bộ danh sách phân khu sàn tập..."
+                  : "Chưa có phân khu sàn tập nào được cấu hình trong Cài đặt phòng gym."}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#0d1627] border border-zinc-800/80 rounded-xl p-3 max-h-44 overflow-y-auto">
+                {availableZones.map((zone: string) => {
+                  const isChecked = selectedPrivileges.includes(zone);
+                  return (
+                    <label
+                      key={zone}
+                      className={`flex items-start gap-2.5 p-2 rounded-lg border text-xs cursor-pointer transition-all ${
+                        isChecked
+                          ? "bg-sky-500/10 border-sky-500/40 text-sky-300"
+                          : "bg-[#0b1322] border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => togglePrivilege(zone)}
+                        className="mt-0.5 rounded text-sky-500 focus:ring-0"
+                      />
+                      <span className="leading-tight">{zone}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* 9. Trạng thái mở bán */}
