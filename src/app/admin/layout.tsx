@@ -25,6 +25,7 @@ import {
   Loader2,
   Dumbbell,
   Flame,
+  Award,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -86,6 +87,11 @@ export default function AdminLayout({
       name: "Quản Lý User & Phê Duyệt PT",
       href: "/admin/users",
       icon: <Users2 className="w-4 h-4" />,
+    },
+    {
+      name: "Quản Lý Huấn Luyện Viên",
+      href: "/admin/trainers",
+      icon: <Award className="w-4 h-4" />,
     },
     {
       name: "Gói Tập & Dịch Vụ",
