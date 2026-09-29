@@ -494,21 +494,14 @@ export default function RegisterTrainerPage() {
       return;
     }
 
-    // Validate Căn cước công dân (CCCD): Bắt buộc hoàn tất eKYC hoặc tải ảnh CCCD hợp lệ
-    if (!isKycVerified && !identityNumber.trim()) {
-      setErrorMsg("Vui lòng hoàn tất xác thực eKYC hoặc nhập số thẻ CCCD.");
+    // Validate Căn cước công dân (CCCD): Bắt buộc hoàn tất eKYC
+    if (!isKycVerified) {
+      setErrorMsg("Vui lòng hoàn tất xác thực eKYC.");
+      toast.warning("Vui lòng hoàn tất xác thực eKYC.");
       return;
     }
     if (identityNumber.trim() && !/^[0-9]{9,12}$/.test(identityNumber.trim())) {
       setErrorMsg("Số Căn cước công dân không hợp lệ (gồm 9 hoặc 12 chữ số).");
-      return;
-    }
-    if (!isKycVerified && !identityCardFront.trim()) {
-      setErrorMsg("Vui lòng xác thực eKYC hoặc tải lên ảnh chụp mặt trước thẻ CCCD.");
-      return;
-    }
-    if (!isKycVerified && !identityCardBack.trim()) {
-      setErrorMsg("Vui lòng xác thực eKYC hoặc tải lên ảnh chụp mặt sau thẻ CCCD.");
       return;
     }
 
