@@ -1,0 +1,78 @@
+import type { ReactNode } from "react";
+import { PageHeader } from "@/components/shared/PageHeader";
+import { cn } from "@/lib/utils";
+
+export function CPage({
+  title,
+  description,
+  parent,
+  actions,
+  children,
+}: {
+  title: string;
+  description?: string;
+  parent?: { label: string; to: string };
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
+  const crumbs = [
+    { label: "Cổng hội viên", to: "/customer/dashboard" },
+    ...(parent ? [parent] : []),
+    { label: title },
+  ];
+  return (
+    <div className="mx-auto max-w-7xl space-y-6">
+      <PageHeader title={title} breadcrumbs={crumbs} {...(description ? { description } : {})} {...(actions ? { actions } : {})} />
+      {children}
+    </div>
+  );
+}
+
+export function Panel({
+  title,
+  action,
+  children,
+  className,
+}: {
+  title?: string;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={cn("card-surface p-5 bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl backdrop-blur-sm", className)}>
+      {title ? (
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800/40">
+          <h2 className="font-bold text-white text-base">{title}</h2>
+          {action}
+        </header>
+      ) : null}
+      {children}
+    </section>
+  );
+}
+
+export function ProgressBar({ value, className }: { value: number; className?: string }) {
+  return (
+    <div className={cn("h-2 overflow-hidden rounded-full bg-zinc-800", className)}>
+      <div className="h-full rounded-full bg-emerald-500 transition-all duration-300" style={{ width: `${Math.min(100, Math.max(0, value))}%` }} />
+    </div>
+  );
+}
+
+export function daysBetween(a: string | Date, b: string | Date) {
+  return Math.ceil((new Date(b).getTime() - new Date(a).getTime()) / 86400000);
+}
+
+/** Ngày hiện tại cố định cho dữ liệu mẫu. */
+export const TODAY = "2026-09-25";
+
+export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+  return (
+    <div className="space-y-1.5">
+      <label className="text-xs font-semibold text-zinc-300">{label}</label>
+      {children}
+      {hint ? <p className="text-[11px] text-zinc-500">{hint}</p> : null}
+    </div>
+  );
+}

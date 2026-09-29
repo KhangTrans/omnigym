@@ -6,17 +6,47 @@
   --card-bg: #0d1527;
   --border-color: #1a2438;
   --font-geist-sans: "Geist", sans-serif;
+
+  --card: #0c1424;
+  --card-foreground: #f4f4f5;
+  --popover: #0c1424;
+  --popover-foreground: #f4f4f5;
+  --border: #1a2438;
+  --border-strong: #2a3854;
+  --input: #1a2438;
+  --primary: #10b981;
+  --primary-foreground: #070b13;
+  --secondary: #1e293b;
+  --secondary-foreground: #f4f4f5;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: #1e293b;
+  --accent-foreground: #f4f4f5;
+  --warning: #f59e0b;
+  --warning-foreground: #070b13;
+  --destructive: #f43f5e;
+  --destructive-foreground: #ffffff;
+  --success: #10b981;
+  --success-foreground: #070b13;
+  --cyan: #06b6d4;
+  --cyan-foreground: #070b13;
+
+  --chart-1: #10b981;
+  --chart-2: #06b6d4;
+  --chart-3: #f59e0b;
+  --chart-4: #8b5cf6;
+  --chart-5: #f43f5e;
 }
 
 @theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  
+
   --color-gym-neon: #10b981;
   --color-gym-cyan: #06b6d4;
   --color-gym-active: #8b5cf6;
-  
+
   --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
@@ -25,6 +55,14 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
+}
+
+/* Custom Card Surface Utility */
+.card-surface {
+  background-color: rgba(12, 20, 36, 0.7);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  backdrop-filter: blur(8px);
 }
 
 /* Custom Glassmorphism Utility */
@@ -41,6 +79,10 @@ body {
 }
 
 /* Custom Scrollbar for premium feel */
+html, main {
+  scrollbar-gutter: stable;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -58,4 +100,3 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(156, 163, 175, 0.45);
 }
-

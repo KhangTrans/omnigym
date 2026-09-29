@@ -1,14 +1,15 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../AuthProvider";
 import {
   Home,
   Dumbbell,
   MapPin,
   Users,
+  CreditCard,
   BookOpen,
   Bot,
   User,
@@ -17,6 +18,7 @@ import {
   ShoppingBag,
   LogOut,
   MessageSquare,
+  Activity,
 } from "lucide-react";
 
 export default function ClientLayout({
@@ -25,24 +27,59 @@ export default function ClientLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { user, isSignedIn, logout } = useAuth();
+  const router = useRouter();
+  const { user, isSignedIn, loading, logout } = useAuth();
+
   const role = (user?.role || "").toUpperCase();
   const roles = (user?.roles || []).map((r) => r.toUpperCase());
   const isAdminOrStaff =
     role === "ADMIN" ||
+    role === "SYSTEM_ADMIN" ||
+    role === "MANAGER" ||
     role === "STAFF" ||
     roles.includes("ADMIN") ||
+    roles.includes("SYSTEM_ADMIN") ||
+    roles.includes("MANAGER") ||
     roles.includes("STAFF");
   const isTrainer = role === "TRAINER" || roles.includes("TRAINER");
 
-  const roleLabel =
-    role === "ADMIN"
-      ? "Quản trị viên"
-      : role === "STAFF"
-      ? "Nhân viên Lễ tân"
-      : isTrainer
-      ? "Huấn luyện viên PT"
-      : "Hội viên OmniGym";
+  // Điều hướng tự động: Tài khoản Huấn luyện viên hoặc Quản trị vào đúng không gian chuyên trách
+  useEffect(() => {
+    if (!loading && isSignedIn && user) {
+      if (isTrainer) {
+        const approvalStatus = (user.approvalStatus || "").toUpperCase();
+        if (approvalStatus === "PENDING" || approvalStatus === "REJECTED") {
+          router.replace("/trainer/profile");
+        } else if (pathname === "/profile" || pathname.startsWith("/profile/")) {
+          router.replace("/trainer/profile");
+        } else {
+          router.replace("/trainer/dashboard");
+        }
+      } else if (isAdminOrStaff) {
+        router.replace("/admin/dashboard");
+      }
+    }
+  }, [loading, isSignedIn, user, isTrainer, isAdminOrStaff, pathname, router]);
+
+  // Ngăn chặn hiển thị nhầm giao diện Học viên cho Huấn luyện viên hoặc Quản trị
+  if (loading || (isSignedIn && (isTrainer || isAdminOrStaff))) {
+    return (
+      <div className="min-h-screen bg-[#070b13] flex items-center justify-center text-zinc-400">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+          <p className="text-xs font-semibold tracking-wider uppercase text-zinc-400">
+            {isTrainer
+              ? "Đang chuyển hướng tới Không gian Huấn luyện viên..."
+              : isAdminOrStaff
+              ? "Đang chuyển hướng tới Không gian Quản trị..."
+              : "Đang tải dữ liệu..."}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const roleLabel = "Hội viên OmniGym";
 
   const menuGroups = [
     {
@@ -65,14 +102,19 @@ export default function ClientLayout({
           icon: <Users className="w-4 h-4" />,
         },
         {
-          name: "Cửa hàng",
-          href: "/cua-hang",
+          name: "Gói tập",
+          href: "/goi-tap",
           icon: <ShoppingBag className="w-4 h-4" />,
         },
         {
           name: "Kiến thức",
           href: "/kien-thuc",
           icon: <BookOpen className="w-4 h-4" />,
+        },
+        {
+          name: "Tính chỉ số thể lực",
+          href: "/tinh-chi-so",
+          icon: <Activity className="w-4 h-4" />,
         },
         {
           name: "Omni AI Assistant",
@@ -113,8 +155,8 @@ export default function ClientLayout({
     },
     { name: "HLV", href: "/huan-luyen-vien", icon: <Users className="w-4.5 h-4.5" /> },
     {
-      name: "Cửa hàng",
-      href: "/cua-hang",
+      name: "Gói tập",
+      href: "/goi-tap",
       icon: <ShoppingBag className="w-4.5 h-4.5" />,
     },
     {
@@ -173,22 +215,6 @@ export default function ClientLayout({
         {/* Sidebar Footer User Card */}
         {isSignedIn ? (
           <div className="p-4 border-t border-[#17223b]/85 flex flex-col gap-2.5 bg-[#0d1424]/40">
-            {isAdminOrStaff && (
-              <Link
-                href="/admin/dashboard"
-                className="w-full py-1.5 px-3 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold rounded-lg flex items-center justify-center gap-1.5 hover:bg-emerald-500/25 transition-all shadow-sm"
-              >
-                🛡️ Vào trang Quản trị Admin
-              </Link>
-            )}
-            {isTrainer && (
-              <Link
-                href="/trainer/dashboard"
-                className="w-full py-1.5 px-3 bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[11px] font-bold rounded-lg flex items-center justify-center gap-1.5 hover:bg-amber-500/25 transition-all shadow-sm"
-              >
-                🏋️ Vào không gian HLV (PT)
-              </Link>
-            )}
             <div className="flex items-center justify-between w-full group">
               <Link href="/profile" className="flex items-center gap-3 overflow-hidden flex-1">
                 <div className="shrink-0 w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xs font-black text-emerald-400">
@@ -198,15 +224,15 @@ export default function ClientLayout({
                   <p className="text-xs font-bold text-zinc-200 truncate group-hover:text-emerald-400 transition-colors">
                     {user?.fullName || "Học viên"}
                   </p>
-                  <p className="text-[9px] text-emerald-500 dark:text-emerald-400 font-extrabold tracking-wider uppercase truncate">
+                  <p className="text-[9px] text-emerald-500 font-extrabold tracking-wider uppercase truncate">
                     {roleLabel}
                   </p>
                 </div>
               </Link>
-              
-              <button 
+
+              <button
                 onClick={logout}
-                className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all shrink-0 cursor-pointer" 
+                className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all shrink-0 cursor-pointer"
                 title="Đăng xuất"
               >
                 <LogOut className="w-4 h-4" />
@@ -261,24 +287,6 @@ export default function ClientLayout({
               <span>+</span> ĐẶT LỊCH TẬP
             </Link>
 
-            {/* Quick Workspace Switcher for Admin/Staff/Trainer */}
-            {isAdminOrStaff && (
-              <Link
-                href="/admin/dashboard"
-                className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-extrabold text-xs rounded-xl hover:bg-emerald-500/25 transition-all shadow-sm"
-              >
-                🛡️ Trang Admin
-              </Link>
-            )}
-            {isTrainer && (
-              <Link
-                href="/trainer/dashboard"
-                className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 bg-amber-500/15 border border-amber-500/30 text-amber-400 font-extrabold text-xs rounded-xl hover:bg-amber-500/25 transition-all shadow-sm"
-              >
-                🏋️ Kênh HLV
-              </Link>
-            )}
-
             {/* User Profile */}
             <div className="flex items-center gap-3 pl-3 border-l border-[#17223b]/85">
               {!isSignedIn ? (
@@ -311,48 +319,39 @@ export default function ClientLayout({
           </div>
         </header>
 
-        <main className="flex-1 p-6 lg:p-8 overflow-y-auto pb-24 lg:pb-8">
+        <main className="flex-1 p-6 lg:p-8 overflow-y-scroll pb-24 lg:pb-8">
           {children}
         </main>
       </div>
 
       {/* Sticky Bottom Tab Bar - Mobile only */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#070b13] border-t border-zinc-800/40 z-40 flex justify-around items-center px-2 pb-safe shadow-lg">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#070b13] border-t border-zinc-800/40 z-30 flex justify-around items-center px-2 pb-safe shadow-lg">
         {bottomNavItems.map((item) => {
           const isActive = pathname === item.href;
-          if (item.isSpecial) {
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="flex flex-col items-center -translate-y-4"
-              >
-                <div className="w-12 h-12 rounded-full bg-emerald-500 hover:bg-emerald-600 flex items-center justify-center shadow-[0_0_15px_rgba(16,185,129,0.5)] transition-all duration-300">
-                  {item.icon}
-                </div>
-                <span className="text-[10px] font-bold text-emerald-400 mt-1">
-                  {item.name}
-                </span>
-              </Link>
-            );
-          }
-
           return (
             <Link
               key={item.href}
               href={item.href}
               className={`flex flex-col items-center justify-center flex-1 h-full py-1 text-center transition-all ${
-                isActive
-                  ? "text-emerald-500 font-bold"
+                item.isSpecial
+                  ? "relative -top-3"
+                  : isActive
+                  ? "text-emerald-400 font-bold"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
-              <span
-                className={`${isActive ? "text-emerald-500 scale-110" : "text-zinc-500"} transition-transform`}
-              >
-                {item.icon}
-              </span>
-              <span className="text-[10px] mt-1 font-medium tracking-tight">
+              {item.isSpecial ? (
+                <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-emerald-400 to-cyan-400 flex items-center justify-center shadow-lg shadow-emerald-500/30 transform active:scale-95 transition-transform border-4 border-[#070b13]">
+                  {item.icon}
+                </div>
+              ) : (
+                <span
+                  className={`${isActive ? "text-emerald-400 scale-110" : "text-zinc-555"} transition-transform`}
+                >
+                  {item.icon}
+                </span>
+              )}
+              <span className={`text-[10px] mt-1 tracking-tight ${item.isSpecial ? "font-bold text-emerald-400" : "font-medium"}`}>
                 {item.name}
               </span>
             </Link>
