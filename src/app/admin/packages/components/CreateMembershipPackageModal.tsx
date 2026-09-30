@@ -42,15 +42,6 @@ const DEFAULT_BENEFITS = [
   "Được dẫn 1 người bạn đi cùng vào cuối tuần",
 ];
 
-const DEFAULT_ZONES = [
-  "Khu Cardio (Máy chạy bộ, máy đạp xe)",
-  "Khu Tạ Tự Do (Free Weights - Dumbbells, Barbells)",
-  "Khu Máy Khối (Strength Machines)",
-  "Khu Vận Động Tự Do (Functional & Stretching Zone)",
-  "Phòng Xông Hơi Thảo Dược (Sauna)",
-  "Bồn Sục Jacuzzi & Ngâm Lạnh",
-];
-
 export default function CreateMembershipPackageModal({
   isOpen,
   onClose,
@@ -66,7 +57,7 @@ export default function CreateMembershipPackageModal({
 
   // Danh sách lấy động từ API Gym Info
   const [availableBenefits, setAvailableBenefits] = useState<string[]>(DEFAULT_BENEFITS);
-  const [availableZones, setAvailableZones] = useState<string[]>(DEFAULT_ZONES);
+  const [availableZones, setAvailableZones] = useState<string[]>([]);
   const [isLoadingGymInfo, setIsLoadingGymInfo] = useState(false);
 
   const [selectedBenefits, setSelectedBenefits] = useState<string[]>([]);
@@ -118,25 +109,20 @@ export default function CreateMembershipPackageModal({
               .map((item: any) => (typeof item === "string" ? item : item?.name || item?.title))
               .filter(Boolean);
           }
-          if (zonesList.length > 0) {
-            setAvailableZones(zonesList);
-            setSelectedPrivileges(zonesList.slice(0, 4));
-          } else {
-            setAvailableZones(DEFAULT_ZONES);
-            setSelectedPrivileges(DEFAULT_ZONES.slice(0, 4));
-          }
+          setAvailableZones(zonesList);
+          setSelectedPrivileges(zonesList.slice(0, 4));
         } else {
           setAvailableBenefits(DEFAULT_BENEFITS);
-          setAvailableZones(DEFAULT_ZONES);
+          setAvailableZones([]);
           setSelectedBenefits(DEFAULT_BENEFITS.slice(0, 4));
-          setSelectedPrivileges(DEFAULT_ZONES.slice(0, 4));
+          setSelectedPrivileges([]);
         }
       } catch {
         // Fallback an toàn nếu API lỗi
         setAvailableBenefits(DEFAULT_BENEFITS);
-        setAvailableZones(DEFAULT_ZONES);
+        setAvailableZones([]);
         setSelectedBenefits(DEFAULT_BENEFITS.slice(0, 4));
-        setSelectedPrivileges(DEFAULT_ZONES.slice(0, 4));
+        setSelectedPrivileges([]);
       } finally {
         setIsLoadingGymInfo(false);
       }
