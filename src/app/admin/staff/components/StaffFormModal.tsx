@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Staff, AccountStatus, Gender } from "../types";
 import ProvinceSelect from "@/components/ProvinceSelect";
+import { normalizeProvince } from "@/constants/provinces";
 
 interface StaffFormModalProps {
   isOpen: boolean;
@@ -58,16 +59,63 @@ export default function StaffFormModal({
 
   useEffect(() => {
     if (staffToEdit) {
+      let formattedDob = "";
+      if (staffToEdit.dob) {
+        const s = String(staffToEdit.dob).trim();
+        formattedDob = s.includes("T") ? s.split("T")[0] : s;
+      }
+
       setFormData({
         fullName: staffToEdit.fullName || "",
         staffCode: staffToEdit.staffCode || "",
         email: staffToEdit.email || "",
         phone: staffToEdit.phone || "",
         gender: staffToEdit.gender || "MALE",
-        dob: staffToEdit.dob ? staffToEdit.dob.split("T")[0] : "",
-        hometown: staffToEdit.hometown || "",
+        dob: formattedDob,
+        hometown: normalizeProvince(staffToEdit.hometown),
         status: staffToEdit.status || "ACTIVE",
       });
+      setFormError(null);
+      setIsSubmitting(false);
+      setIsResettingPassword(false);
+
+      // Fetch thông tin chi tiết mới nhất từ Server để đảm bảo đầy đủ ngày sinh, quê quán
+      const fetchFreshDetail = async () => {
+        try {
+          const token = getAccessToken();
+          const res = await fetch(`/api/staff/${staffToEdit.staff_id}`, {
+            headers: {
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+          });
+          if (res.ok) {
+            const json = await res.json();
+            if (json?.data) {
+              const fresh = json.data;
+              let fDob = "";
+              if (fresh.dob) {
+                const s = String(fresh.dob).trim();
+                fDob = s.includes("T") ? s.split("T")[0] : s;
+              }
+              setFormData((prev) => ({
+                ...prev,
+                fullName: fresh.fullName || prev.fullName,
+                staffCode: fresh.staffCode || prev.staffCode,
+                email: fresh.email || prev.email,
+                phone: fresh.phone || prev.phone,
+                gender: fresh.gender || prev.gender,
+                dob: fDob || prev.dob,
+                hometown: normalizeProvince(fresh.hometown) || prev.hometown,
+                status: fresh.status || prev.status,
+              }));
+            }
+          }
+        } catch {
+          // Bỏ qua lỗi kết nối
+        }
+      };
+
+      fetchFreshDetail();
     } else {
       setFormData({
         fullName: "",
@@ -79,11 +127,11 @@ export default function StaffFormModal({
         hometown: "",
         status: "ACTIVE",
       });
+      setFormError(null);
+      setIsSubmitting(false);
+      setIsResettingPassword(false);
     }
-    setFormError(null);
-    setIsSubmitting(false);
-    setIsResettingPassword(false);
-  }, [staffToEdit, isOpen]);
+  }, [staffToEdit, isOpen, getAccessToken]);
 
   if (!isOpen) return null;
 
@@ -258,11 +306,11 @@ export default function StaffFormModal({
         const payload = {
           fullName: formData.fullName.trim(),
           email: formData.email.trim(),
-          phone: formData.phone.trim() || undefined,
-          staffCode: formData.staffCode.trim() || undefined,
+          phone: formData.phone.trim(),
+          staffCode: formData.staffCode.trim(),
           gender: formData.gender,
-          dob: formData.dob || undefined,
-          hometown: formData.hometown.trim() || undefined,
+          dob: formData.dob,
+          hometown: formData.hometown.trim(),
           status: formData.status,
         };
 
@@ -507,10 +555,10 @@ export default function StaffFormModal({
               {/* Mật khẩu hoặc Thông báo email */}
               <div className="sm:col-span-2">
                 {isEdit ? (
-                  <div className="p-4 bg-[#0f172a] border border-[#1e293b] rounded-xl space-y-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-2.5">
-                        <div className="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 shrink-0 mt-0.5">
+                  <div className="p-4 bg-[#0f172a] border border-[#1e293b] rounded-xl">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="flex items-start gap-3">
+                        <div className="p-2 rounded-lg bg-sky-500/10 text-sky-400 shrink-0 mt-0.5">
                           <KeyRound className="w-4 h-4" />
                         </div>
                         <div>
@@ -527,7 +575,7 @@ export default function StaffFormModal({
                         type="button"
                         onClick={handleResetPassword}
                         disabled={isResettingPassword || isSubmitting}
-                        className="shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-400 hover:text-sky-300 disabled:opacity-50 transition-colors flex items-center gap-1.5 cursor-pointer"
+                        className="shrink-0 px-3.5 py-2 text-xs font-semibold rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-400 hover:text-sky-300 disabled:opacity-50 transition-colors flex items-center justify-center gap-1.5 cursor-pointer self-stretch sm:self-auto sm:my-auto"
                       >
                         {isResettingPassword ? (
                           <>
