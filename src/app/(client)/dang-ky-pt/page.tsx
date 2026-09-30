@@ -549,7 +549,7 @@ export default function RegisterTrainerPage() {
     setLoading(true);
 
     try {
-      const payload = {
+      const payload: any = {
         fullName: fullName.trim(),
         email: email.trim().toLowerCase(),
         phone: phone.trim(),
