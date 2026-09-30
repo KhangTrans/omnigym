@@ -201,6 +201,26 @@ export default function UpdateManagerModal({
       setFormError("Vui lòng chọn ngày tháng năm sinh.");
       return;
     }
+    const birthDate = new Date(formData.dob);
+    if (isNaN(birthDate.getTime())) {
+      setFormError("Ngày sinh không hợp lệ.");
+      return;
+    }
+    const today = new Date();
+    const currentYear = today.getFullYear();
+    const minBirthYear = currentYear - 65 + 1; // Nhỏ hơn 65 tuổi
+    const maxBirthYear = currentYear - 18;     // Từ đủ 18 tuổi trở lên
+
+    let age = currentYear - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    if (age < 18 || age >= 65) {
+      setFormError(`Năm sinh của quản lý phải từ năm ${minBirthYear} đến năm ${maxBirthYear} (từ 18 đến dưới 65 tuổi).`);
+      return;
+    }
+
     if (!formData.hometown.trim()) {
       setFormError("Vui lòng chọn quê quán.");
       return;
