@@ -489,78 +489,92 @@ export function TrainerProfile() {
                 {data.certificates.map((c) => (
                   <li
                     key={c.id}
-                    className="flex flex-col gap-3 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3.5 transition-colors hover:border-zinc-700/80"
+                    className="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3.5 transition-colors hover:border-zinc-700/80"
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div className="flex items-start gap-3">
-                        <Award className="mt-0.5 size-5 shrink-0 text-primary" />
-                        <div>
-                          <h4 className="text-sm font-bold text-white">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-start gap-3.5 min-w-0">
+                        {c.certificateUrl ? (
+                          <div
+                            onClick={() =>
+                              setLightboxImage({
+                                url: c.certificateUrl!,
+                                title: `Chứng chỉ: ${c.name}`,
+                              })
+                            }
+                            className="group relative size-16 shrink-0 overflow-hidden rounded-xl border border-zinc-700/80 bg-zinc-950 cursor-pointer shadow-sm hover:border-primary transition-all"
+                            title="Bấm để xem ảnh phóng to"
+                          >
+                            <img
+                              src={c.certificateUrl}
+                              alt={c.name}
+                              className="size-full object-cover transition-transform group-hover:scale-105"
+                            />
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <ZoomIn className="size-4 text-white" />
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
+                            <Award className="size-6" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <h4 className="text-sm font-bold text-white truncate">
                             {c.name}
                           </h4>
-                          <p className="text-xs text-zinc-400">{c.issuer}</p>
-                          {c.issueDate ? (
-                            <p className="mt-0.5 text-[11px] text-zinc-500">
-                              Cấp ngày {formatDate(c.issueDate)}
-                              {c.expiryDate
-                                ? ` · Hết hạn ${formatDate(c.expiryDate)}`
-                                : " · Vô thời hạn"}
-                            </p>
-                          ) : null}
+                          <p className="text-xs text-zinc-400 mt-0.5">{c.issuer}</p>
+                          {c.certificateUrl && (
+                            <div className="mt-1.5 flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setLightboxImage({
+                                    url: c.certificateUrl!,
+                                    title: `Chứng chỉ: ${c.name}`,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                              >
+                                <ZoomIn className="size-3" />
+                                Xem phóng to
+                              </button>
+                              <span className="text-zinc-600 text-xs">·</span>
+                              <a
+                                href={c.certificateUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors"
+                              >
+                                <ExternalLink className="size-3" />
+                                Mở tab mới
+                              </a>
+                            </div>
+                          )}
                         </div>
                       </div>
 
                       {/* Trạng thái duyệt của chứng chỉ */}
                       <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
                         {c.status === "APPROVED" && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-400">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-400">
                             <ShieldCheck className="size-3.5" />
                             Đã xác thực
                           </span>
                         )}
                         {c.status === "PENDING" && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-400">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-400">
                             <Clock className="size-3.5" />
                             Đang thẩm định
                           </span>
                         )}
                         {c.status === "REJECTED" && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-red-500/20 bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-400">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-red-500/20 bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-400">
                             <AlertCircle className="size-3.5" />
                             Bị từ chối
                           </span>
                         )}
                       </div>
                     </div>
-
-                    {/* Xem file đính kèm */}
-                    {c.certificateUrl && (
-                      <div className="flex items-center gap-2 border-t border-zinc-800/50 pt-2 text-xs">
-                        <span className="text-zinc-500">Tệp đính kèm:</span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setLightboxImage({
-                              url: c.certificateUrl!,
-                              title: `Chứng chỉ: ${c.name}`,
-                            })
-                          }
-                          className="inline-flex items-center gap-1 font-medium text-primary hover:underline cursor-pointer"
-                        >
-                          <ZoomIn className="size-3.5" />
-                          Xem bản scan chứng chỉ
-                        </button>
-                        <a
-                          href={c.certificateUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-zinc-400 hover:text-zinc-200 transition-colors ml-1"
-                          title="Mở tab mới"
-                        >
-                          <ExternalLink className="size-3.5" />
-                        </a>
-                      </div>
-                    )}
                   </li>
                 ))}
               </ul>
