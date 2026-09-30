@@ -21,6 +21,7 @@ import MembershipPackageDetailModal from "./components/MembershipPackageDetailMo
 import EditMembershipPackageModal from "./components/EditMembershipPackageModal";
 import CreateTrainerPackageModal from "./components/CreateTrainerPackageModal";
 import TrainerPackageDetailModal from "./components/TrainerPackageDetailModal";
+import EditTrainerPackageModal from "./components/EditTrainerPackageModal";
 import TrainerPackageListTab from "./components/TrainerPackageListTab";
 
 export default function AdminPackagesPage() {
@@ -43,6 +44,8 @@ export default function AdminPackagesPage() {
   const [isCreateTrainerModalOpen, setIsCreateTrainerModalOpen] = useState(false);
   const [selectedTrainerPackageId, setSelectedTrainerPackageId] = useState<string | null>(null);
   const [isTrainerDetailModalOpen, setIsTrainerDetailModalOpen] = useState(false);
+  const [editTrainerPackageId, setEditTrainerPackageId] = useState<string | null>(null);
+  const [isEditTrainerModalOpen, setIsEditTrainerModalOpen] = useState(false);
   const [trainerRefreshTrigger, setTrainerRefreshTrigger] = useState(0);
 
   // Filters & Pagination cho Membership
@@ -445,6 +448,10 @@ export default function AdminPackagesPage() {
             setIsTrainerDetailModalOpen(true);
           }}
           onOpenCreate={() => setIsCreateTrainerModalOpen(true)}
+          onOpenEdit={(id) => {
+            setEditTrainerPackageId(id);
+            setIsEditTrainerModalOpen(true);
+          }}
           refreshTrigger={trainerRefreshTrigger}
         />
       )}
@@ -464,6 +471,21 @@ export default function AdminPackagesPage() {
       <CreateTrainerPackageModal
         isOpen={isCreateTrainerModalOpen}
         onClose={() => setIsCreateTrainerModalOpen(false)}
+        onSuccess={() => {
+          setTrainerRefreshTrigger((prev) => prev + 1);
+        }}
+        getAccessToken={getAccessToken}
+        showToast={toast}
+      />
+
+      {/* Modal Chỉnh Sửa Gói Huấn Luyện Viên (UC-49.4) */}
+      <EditTrainerPackageModal
+        packageId={editTrainerPackageId}
+        isOpen={isEditTrainerModalOpen}
+        onClose={() => {
+          setIsEditTrainerModalOpen(false);
+          setEditTrainerPackageId(null);
+        }}
         onSuccess={() => {
           setTrainerRefreshTrigger((prev) => prev + 1);
         }}

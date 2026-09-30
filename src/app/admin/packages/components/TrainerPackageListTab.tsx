@@ -8,6 +8,7 @@ import {
   Loader2,
   Inbox,
   Eye,
+  Edit,
   Award,
 } from "lucide-react";
 import { TrainerPackage, TrainerTier } from "../types";
@@ -16,12 +17,14 @@ import { useAuth } from "@/app/AuthProvider";
 interface TrainerPackageListTabProps {
   onViewDetail?: (packageId: string) => void;
   onOpenCreate?: () => void;
+  onOpenEdit?: (packageId: string) => void;
   refreshTrigger?: number;
 }
 
 export default function TrainerPackageListTab({
   onViewDetail,
   onOpenCreate,
+  onOpenEdit,
   refreshTrigger,
 }: TrainerPackageListTabProps) {
   const { getAccessToken } = useAuth();
@@ -361,6 +364,15 @@ export default function TrainerPackageListTab({
                             title="Xem chi tiết gói PT"
                           >
                             <Eye className="w-4 h-4" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => onOpenEdit && onOpenEdit(pkg.id)}
+                            className="p-1.5 rounded-lg bg-[#141d2e] hover:bg-[#1a2b4b] border border-zinc-800 text-zinc-400 hover:text-amber-400 transition-colors cursor-pointer"
+                            title="Chỉnh sửa gói PT"
+                          >
+                            <Edit className="w-4 h-4" />
                           </button>
                         </div>
                       </td>
