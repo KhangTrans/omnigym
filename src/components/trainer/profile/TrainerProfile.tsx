@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/app/AuthProvider";
 import {
@@ -22,13 +22,9 @@ import {
   CreditCard,
   Edit3,
   Send,
-  Plus,
-  Trash2,
   ExternalLink,
   ZoomIn,
   X,
-  Upload,
-  CheckCircle2,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 
@@ -83,17 +79,6 @@ export function TrainerProfile() {
     title: string;
   } | null>(null);
 
-  // Modal thêm chứng chỉ
-  const [isAddCertOpen, setIsAddCertOpen] = useState(false);
-  const [certName, setCertName] = useState("");
-  const [certIssuer, setCertIssuer] = useState("");
-  const [certIssueDate, setCertIssueDate] = useState("");
-  const [certExpiryDate, setCertExpiryDate] = useState("");
-  const [certFileUrl, setCertFileUrl] = useState("");
-  const [isUploadingCert, setIsUploadingCert] = useState(false);
-  const [isSubmittingCert, setIsSubmittingCert] = useState(false);
-  const certFileInputRef = useRef<HTMLInputElement>(null);
-
   // Resubmit status
   const [isResubmitting, setIsResubmitting] = useState(false);
 
@@ -142,139 +127,6 @@ export function TrainerProfile() {
   useEffect(() => {
     fetchTrainerProfile();
   }, [getAccessToken, user]);
-
-  // Upload file chứng chỉ lên Cloudinary
-  const handleCertFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setIsUploadingCert(true);
-    try {
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-
-      const res = await fetch("/api/trainers/upload", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          file: base64,
-          folder: "omnigym/trainers/certificates",
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || "Tải ảnh chứng chỉ thất bại.");
-      }
-
-      setCertFileUrl(data.url);
-      toast.success("Đã tải tệp chứng chỉ lên hệ thống thành công!");
-    } catch (err: any) {
-      toast.error(err.message || "Lỗi tải tệp chứng chỉ lên máy chủ.");
-    } finally {
-      setIsUploadingCert(false);
-      if (certFileInputRef.current) certFileInputRef.current.value = "";
-    }
-  };
-
-  // Submit thêm chứng chỉ mới
-  const handleAddCertificate = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!certName.trim() || !certIssuer.trim() || !certIssueDate) {
-      toast.error("Vui lòng điền đầy đủ tên chứng chỉ, đơn vị cấp và ngày cấp.");
-      return;
-    }
-    if (!certFileUrl) {
-      toast.error("Vui lòng đính kèm hình ảnh scan chứng chỉ hợp lệ.");
-      return;
-    }
-
-    setIsSubmittingCert(true);
-    try {
-      const token = getAccessToken();
-      const headers: HeadersInit = { "Content-Type": "application/json" };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
-      const res = await fetch("/api/trainers/certificates", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          name: certName.trim(),
-          issuer: certIssuer.trim(),
-          certificateUrl: certFileUrl,
-          issueDate: certIssueDate,
-          expiryDate: certExpiryDate || undefined,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || "Không thể thêm chứng chỉ.");
-      }
-
-      toast.success("Đã thêm chứng chỉ mới vào hồ sơ thành công!");
-      setIsAddCertOpen(false);
-      // Reset form
-      setCertName("");
-      setCertIssuer("");
-      setCertIssueDate("");
-      setCertExpiryDate("");
-      setCertFileUrl("");
-
-      // Cập nhật lại state
-      setProfile((prev) => {
-        if (!prev) return null;
-        return {
-          ...prev,
-          approvalStatus:
-            prev.approvalStatus === "REJECTED" ? "PENDING" : prev.approvalStatus,
-          certificates: [data, ...prev.certificates],
-        };
-      });
-    } catch (err: any) {
-      toast.error(err.message || "Lỗi khi lưu chứng chỉ mới.");
-    } finally {
-      setIsSubmittingCert(false);
-    }
-  };
-
-  // Xóa chứng chỉ (nếu chưa duyệt hoặc bị từ chối)
-  const handleDeleteCertificate = async (certId: string, certName: string) => {
-    if (!confirm(`Bạn có chắc muốn xóa chứng chỉ "${certName}" khỏi hồ sơ?`)) {
-      return;
-    }
-
-    try {
-      const token = getAccessToken();
-      const headers: HeadersInit = { "Content-Type": "application/json" };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
-      const res = await fetch(`/api/trainers/certificates/${certId}`, {
-        method: "DELETE",
-        headers,
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || "Không thể xóa chứng chỉ.");
-      }
-
-      toast.success("Đã xóa chứng chỉ khỏi hồ sơ.");
-      setProfile((prev) => {
-        if (!prev) return null;
-        return {
-          ...prev,
-          certificates: prev.certificates.filter((c) => c.id !== certId),
-        };
-      });
-    } catch (err: any) {
-      toast.error(err.message || "Lỗi khi xóa chứng chỉ.");
-    }
-  };
 
   // Nộp lại hồ sơ xét duyệt
   const handleResubmit = async () => {
@@ -337,26 +189,15 @@ export function TrainerProfile() {
       {/* Banner thông báo trạng thái PENDING */}
       {data.approvalStatus === "PENDING" && (
         <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-amber-200 backdrop-blur-md shadow-lg shadow-amber-950/20">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3.5">
-              <Clock className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />
-              <div>
-                <h3 className="font-bold text-base text-amber-300">
-                  Hồ sơ Huấn luyện viên đang chờ Quản trị viên xét duyệt
-                </h3>
-                <p className="mt-1 text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                  Toàn bộ hồ sơ cá nhân, hình ảnh CCCD và các văn bằng chuyên môn bên dưới đã được gửi tới hội đồng thẩm định. Bạn vẫn có thể cập nhật thông tin hoặc bổ sung chứng chỉ bất kỳ lúc nào nếu cần sửa đổi.
-                </p>
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-2.5">
-              <Link
-                href="/trainer/profile/edit"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/20 px-3.5 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/30 transition-colors border border-amber-500/40"
-              >
-                <Edit3 className="size-3.5" />
-                Chỉnh sửa hồ sơ & CCCD
-              </Link>
+          <div className="flex items-start gap-3.5">
+            <Clock className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <h3 className="font-bold text-base text-amber-300">
+                Hồ sơ Huấn luyện viên đang chờ Quản trị viên xét duyệt
+              </h3>
+              <p className="mt-1 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                Hồ sơ được quản trị viên xét duyệt
+              </p>
             </div>
           </div>
         </div>
@@ -373,7 +214,7 @@ export function TrainerProfile() {
                   Hồ sơ Huấn luyện viên chưa được duyệt - Cần cập nhật & nộp lại
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                  Hồ sơ đăng ký của bạn chưa đạt yêu cầu kiểm duyệt (có thể do hình ảnh CCCD bị mờ, thiếu thông tin hoặc chứng chỉ chuyên môn chưa hợp lệ). Vui lòng rà soát lại các mục bên dưới, cập nhật lại hình ảnh hoặc bổ sung chứng chỉ, sau đó nhấn <strong>Nộp lại hồ sơ xét duyệt</strong>.
+                  Hồ sơ của bạn chưa đạt yêu cầu kiểm duyệt. Vui lòng kiểm tra lại thông tin, cập nhật hồ sơ cá nhân và nhấn <strong>Nộp lại hồ sơ xét duyệt</strong>.
                 </p>
               </div>
             </div>
@@ -383,7 +224,7 @@ export function TrainerProfile() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-700 transition-colors border border-zinc-700"
               >
                 <Edit3 className="size-3.5" />
-                Chỉnh sửa hồ sơ & CCCD
+                Chỉnh sửa hồ sơ cá nhân
               </Link>
               <button
                 type="button"
@@ -440,15 +281,17 @@ export function TrainerProfile() {
               />
 
               {/* Action buttons */}
-              <div className="mt-4 flex w-full gap-2">
-                <Link
-                  href="/trainer/profile/edit"
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-800/80 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-700 hover:text-white transition-colors"
-                >
-                  <Edit3 className="size-3.5" />
-                  Cập nhật hồ sơ
-                </Link>
-              </div>
+              {data.approvalStatus !== "PENDING" && (
+                <div className="mt-4 flex w-full gap-2">
+                  <Link
+                    href="/trainer/profile/edit"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-800/80 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-700 hover:text-white transition-colors"
+                  >
+                    <Edit3 className="size-3.5" />
+                    Cập nhật hồ sơ
+                  </Link>
+                </div>
+              )}
 
               {/* BR-011: Chỉ số tổng số buổi dạy thực tế đã hoàn thành */}
               <div className="mt-5 w-full rounded-xl border border-primary/20 bg-primary/10 p-4 text-center">
@@ -471,18 +314,10 @@ export function TrainerProfile() {
           {/* Panel Hồ sơ Định danh & Căn cước công dân (CCCD) */}
           <Panel
             title={
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2">
-                  <CreditCard className="size-4 text-primary" />
-                  Căn cước công dân (CCCD)
-                </span>
-                <Link
-                  href="/trainer/profile/edit"
-                  className="text-xs text-primary hover:underline font-normal"
-                >
-                  Thay đổi
-                </Link>
-              </div>
+              <span className="flex items-center gap-2">
+                <CreditCard className="size-4 text-primary" />
+                Căn cước công dân (CCCD)
+              </span>
             }
           >
             <div className="space-y-4">
@@ -578,8 +413,8 @@ export function TrainerProfile() {
 
         {/* Right Column: Detailed Sections */}
         <div className="space-y-6 lg:col-span-2">
-          {/* Thông tin chung */}
-          <Panel title="Thông tin cá nhân & Liên hệ">
+          {/* Thông tin cá nhân & Chuyên môn (Gộp chung 1 Panel) */}
+          <Panel title="Thông tin cá nhân & Chuyên môn">
             <InfoList
               items={[
                 { label: "Email", value: data.email },
@@ -609,11 +444,8 @@ export function TrainerProfile() {
                 },
               ]}
             />
-          </Panel>
 
-          {/* Giới thiệu */}
-          <Panel title="Giới thiệu bản thân & Chuyên môn">
-            <div className="space-y-3">
+            <div className="mt-5 space-y-4 border-t border-zinc-800/80 pt-5">
               <div>
                 <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
                   Chuyên môn chính:
@@ -622,9 +454,9 @@ export function TrainerProfile() {
                   {data.specialization || "Chưa cập nhật chuyên môn"}
                 </p>
               </div>
-              <div className="border-t border-zinc-800/60 pt-3">
+              <div className="border-t border-zinc-800/60 pt-4">
                 <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-                  Tiểu sử / Kinh nghiệm:
+                  Tiểu sử / Giới thiệu bản thân:
                 </span>
                 <p className="mt-1 text-sm leading-relaxed text-zinc-300 whitespace-pre-line">
                   {data.bio || "Huấn luyện viên chưa cập nhật phần giới thiệu bản thân."}
@@ -636,20 +468,10 @@ export function TrainerProfile() {
           {/* Văn bằng & Chứng chỉ chuyên môn đã nộp */}
           <Panel
             title={
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2">
-                  <Award className="size-4 text-primary" />
-                  Văn bằng & Chứng chỉ chuyên môn ({data.certificates.length})
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setIsAddCertOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 border border-primary/30 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors cursor-pointer"
-                >
-                  <Plus className="size-3.5" />
-                  Bổ sung chứng chỉ
-                </button>
-              </div>
+              <span className="flex items-center gap-2">
+                <Award className="size-4 text-primary" />
+                Văn bằng & Chứng chỉ chuyên môn ({data.certificates.length})
+              </span>
             }
           >
             {data.certificates.length === 0 ? (
@@ -659,16 +481,8 @@ export function TrainerProfile() {
                   Chưa có chứng chỉ nào trong hồ sơ.
                 </p>
                 <p className="text-xs text-zinc-500 mt-1">
-                  OmniGym yêu cầu tối thiểu 1 chứng chỉ thể hình hợp lệ để duyệt hồ sơ ứng tuyển.
+                  Thông tin chứng chỉ và văn bằng chuyên môn do Quản lý phòng gym kiểm định.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setIsAddCertOpen(true)}
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-bold text-black hover:bg-primary/90 transition-colors"
-                >
-                  <Plus className="size-3.5" />
-                  Thêm chứng chỉ ngay
-                </button>
               </div>
             ) : (
               <ul className="space-y-3">
@@ -715,18 +529,6 @@ export function TrainerProfile() {
                             <AlertCircle className="size-3.5" />
                             Bị từ chối
                           </span>
-                        )}
-
-                        {/* Nút xóa nếu chưa duyệt hoặc bị từ chối */}
-                        {c.status !== "APPROVED" && (
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteCertificate(c.id, c.name)}
-                            title="Xóa chứng chỉ này"
-                            className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </button>
                         )}
                       </div>
                     </div>
@@ -839,158 +641,6 @@ export function TrainerProfile() {
                 Mở ảnh gốc trong tab mới
               </a>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modal Bổ sung chứng chỉ mới */}
-      {isAddCertOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-          onClick={() => setIsAddCertOpen(false)}
-        >
-          <div
-            className="relative w-full max-w-lg rounded-2xl border border-zinc-800 bg-[#0c1220] p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
-              <h3 className="font-bold text-base text-white flex items-center gap-2">
-                <Award className="size-5 text-primary" />
-                Bổ sung chứng chỉ chuyên môn
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsAddCertOpen(false)}
-                className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
-              >
-                <X className="size-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddCertificate} className="mt-4 space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-zinc-300">
-                  Tên chứng chỉ <span className="text-red-400">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="VD: NASM Certified Personal Trainer"
-                  value={certName}
-                  onChange={(e) => setCertName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-primary focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-zinc-300">
-                  Đơn vị cấp bằng / Hiệp hội <span className="text-red-400">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  placeholder="VD: National Academy of Sports Medicine (NASM)"
-                  value={certIssuer}
-                  onChange={(e) => setCertIssuer(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-primary focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300">
-                    Ngày cấp <span className="text-red-400">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={certIssueDate}
-                    onChange={(e) => setCertIssueDate(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-xs text-white focus:border-primary focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300">
-                    Ngày hết hạn (nếu có)
-                  </label>
-                  <input
-                    type="date"
-                    value={certExpiryDate}
-                    onChange={(e) => setCertExpiryDate(e.target.value)}
-                    className="mt-1 w-full rounded-xl border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-xs text-white focus:border-primary focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Upload tệp scan */}
-              <div>
-                <label className="block text-xs font-medium text-zinc-300">
-                  Tệp ảnh / Bản scan chứng chỉ <span className="text-red-400">*</span>
-                </label>
-                <input
-                  ref={certFileInputRef}
-                  type="file"
-                  accept="image/*,.pdf"
-                  onChange={handleCertFileUpload}
-                  className="hidden"
-                />
-
-                <div className="mt-1.5 flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => certFileInputRef.current?.click()}
-                    disabled={isUploadingCert}
-                    className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800/80 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-700 transition-colors disabled:opacity-50 cursor-pointer"
-                  >
-                    {isUploadingCert ? (
-                      <Loader2 className="size-4 animate-spin text-primary" />
-                    ) : (
-                      <Upload className="size-4 text-primary" />
-                    )}
-                    {isUploadingCert ? "Đang tải tệp lên..." : "Tải ảnh từ thiết bị"}
-                  </button>
-
-                  {certFileUrl && (
-                    <div className="flex items-center gap-1.5 text-xs text-emerald-400">
-                      <CheckCircle2 className="size-4" />
-                      <span>Đã đính kèm tệp</span>
-                    </div>
-                  )}
-                </div>
-
-                {certFileUrl && (
-                  <div className="mt-2 relative w-32 aspect-[3/2] rounded-lg overflow-hidden border border-zinc-700">
-                    <img
-                      src={certFileUrl}
-                      alt="Xem trước chứng chỉ"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div className="flex justify-end gap-2.5 pt-4 border-t border-zinc-800">
-                <button
-                  type="button"
-                  onClick={() => setIsAddCertOpen(false)}
-                  className="rounded-xl border border-zinc-700 px-4 py-2 text-xs font-semibold text-zinc-300 hover:bg-zinc-800 transition-colors cursor-pointer"
-                >
-                  Huỷ
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmittingCert || isUploadingCert}
-                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-black hover:bg-primary/90 transition-colors disabled:opacity-50 cursor-pointer"
-                >
-                  {isSubmittingCert ? (
-                    <Loader2 className="size-4 animate-spin" />
-                  ) : (
-                    <Plus className="size-4" />
-                  )}
-                  Lưu chứng chỉ
-                </button>
-              </div>
-            </form>
           </div>
         </div>
       )}

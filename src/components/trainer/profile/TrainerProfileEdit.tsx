@@ -17,6 +17,7 @@ import {
   AlertCircle,
   ArrowLeft,
   Save,
+  ShieldCheck,
 } from "lucide-react";
 
 export function TrainerProfileEdit() {
@@ -40,12 +41,8 @@ export function TrainerProfileEdit() {
 
   // Upload states
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
-  const [isUploadingFront, setIsUploadingFront] = useState(false);
-  const [isUploadingBack, setIsUploadingBack] = useState(false);
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
-  const frontInputRef = useRef<HTMLInputElement>(null);
-  const backInputRef = useRef<HTMLInputElement>(null);
 
   // Fetch initial profile
   useEffect(() => {
@@ -122,38 +119,6 @@ export function TrainerProfileEdit() {
     }
   };
 
-  const handleFrontFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setIsUploadingFront(true);
-    try {
-      const url = await uploadImage(file, "omnigym/trainers/identity");
-      setIdentityCardFront(url);
-      toast.success("Tải ảnh mặt trước CCCD thành công!");
-    } catch (err: any) {
-      toast.error(err.message || "Lỗi tải ảnh mặt trước CCCD.");
-    } finally {
-      setIsUploadingFront(false);
-      if (frontInputRef.current) frontInputRef.current.value = "";
-    }
-  };
-
-  const handleBackFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setIsUploadingBack(true);
-    try {
-      const url = await uploadImage(file, "omnigym/trainers/identity");
-      setIdentityCardBack(url);
-      toast.success("Tải ảnh mặt sau CCCD thành công!");
-    } catch (err: any) {
-      toast.error(err.message || "Lỗi tải ảnh mặt sau CCCD.");
-    } finally {
-      setIsUploadingBack(false);
-      if (backInputRef.current) backInputRef.current.value = "";
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -174,12 +139,8 @@ export function TrainerProfileEdit() {
         body: JSON.stringify({
           fullName: fullName.trim(),
           phone: phone.trim() || undefined,
-          experienceYears: Number(experienceYears),
           specialization: specialization.trim() || undefined,
           bio: bio.trim() || undefined,
-          identityNumber: identityNumber.trim() || undefined,
-          identityCardFront: identityCardFront || undefined,
-          identityCardBack: identityCardBack || undefined,
           avatarUrl: avatarUrl || undefined,
         }),
       });
@@ -216,7 +177,7 @@ export function TrainerProfileEdit() {
   return (
     <OPage
       area="trainer"
-      title="Cập nhật hồ sơ & Định danh"
+      title="Cập nhật hồ sơ huấn luyện viên"
       parent={{ label: "Hồ sơ", to: "/trainer/profile" }}
     >
       <form onSubmit={handleSubmit} className="space-y-6">
@@ -265,117 +226,70 @@ export function TrainerProfileEdit() {
               </div>
             </Panel>
 
-            {/* Hồ sơ CCCD */}
+            {/* Hồ sơ CCCD (Khóa chỉnh sửa - BR-015) */}
             <Panel
               title={
                 <span className="flex items-center gap-2">
                   <CreditCard className="size-4 text-primary" />
                   Căn cước công dân (CCCD)
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20 ml-auto">
+                    <ShieldCheck className="size-3" /> Đã xác thực
+                  </span>
                 </span>
               }
             >
               <div className="space-y-4">
-                <Field label="Số CCCD / Hộ chiếu" hint="12 chữ số định danh cá nhân">
+                <Field label="Số CCCD / Định danh cá nhân">
                   <Input
-                    placeholder="VD: 001099012345"
-                    value={identityNumber}
-                    onChange={(e) => setIdentityNumber(e.target.value)}
-                    maxLength={20}
+                    value={identityNumber || "Chưa cập nhật"}
+                    disabled
+                    readOnly
+                    className="bg-zinc-950/60 font-mono font-bold text-zinc-300 cursor-not-allowed opacity-90"
                   />
                 </Field>
 
-                {/* Upload Mặt trước */}
+                {/* Ảnh Mặt trước CCCD (Xem - Không chỉnh sửa) */}
                 <div>
-                  <span className="block text-xs font-medium text-zinc-300">
+                  <span className="block text-xs font-medium text-zinc-400 mb-1.5">
                     Ảnh mặt trước CCCD
                   </span>
-                  <input
-                    ref={frontInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFrontFile}
-                    className="hidden"
-                  />
-                  <div className="mt-1.5">
+                  <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
                     {identityCardFront ? (
-                      <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-                        <img
-                          src={identityCardFront}
-                          alt="Mặt trước CCCD"
-                          className="size-full object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => frontInputRef.current?.click()}
-                          disabled={isUploadingFront}
-                          className="absolute bottom-2 right-2 rounded-lg bg-black/70 px-2 py-1 text-[11px] font-semibold text-white hover:bg-black transition-colors"
-                        >
-                          {isUploadingFront ? "Đang tải..." : "Đổi ảnh"}
-                        </button>
-                      </div>
+                      <img
+                        src={identityCardFront}
+                        alt="Mặt trước CCCD"
+                        className="size-full object-cover"
+                      />
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => frontInputRef.current?.click()}
-                        disabled={isUploadingFront}
-                        className="flex aspect-[3/2] w-full flex-col items-center justify-center rounded-xl border border-dashed border-zinc-700 bg-zinc-900/40 text-center text-xs text-zinc-400 hover:border-primary/50 transition-colors"
-                      >
-                        {isUploadingFront ? (
-                          <Loader2 className="size-5 animate-spin text-primary mb-1" />
-                        ) : (
-                          <Upload className="size-5 text-zinc-500 mb-1" />
-                        )}
-                        <span>Tải ảnh mặt trước</span>
-                      </button>
+                      <div className="flex size-full items-center justify-center text-xs text-zinc-600">
+                        Chưa có ảnh mặt trước
+                      </div>
                     )}
                   </div>
                 </div>
 
-                {/* Upload Mặt sau */}
+                {/* Ảnh Mặt sau CCCD (Xem - Không chỉnh sửa) */}
                 <div>
-                  <span className="block text-xs font-medium text-zinc-300">
+                  <span className="block text-xs font-medium text-zinc-400 mb-1.5">
                     Ảnh mặt sau CCCD
                   </span>
-                  <input
-                    ref={backInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleBackFile}
-                    className="hidden"
-                  />
-                  <div className="mt-1.5">
+                  <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
                     {identityCardBack ? (
-                      <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-                        <img
-                          src={identityCardBack}
-                          alt="Mặt sau CCCD"
-                          className="size-full object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => backInputRef.current?.click()}
-                          disabled={isUploadingBack}
-                          className="absolute bottom-2 right-2 rounded-lg bg-black/70 px-2 py-1 text-[11px] font-semibold text-white hover:bg-black transition-colors"
-                        >
-                          {isUploadingBack ? "Đang tải..." : "Đổi ảnh"}
-                        </button>
-                      </div>
+                      <img
+                        src={identityCardBack}
+                        alt="Mặt sau CCCD"
+                        className="size-full object-cover"
+                      />
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => backInputRef.current?.click()}
-                        disabled={isUploadingBack}
-                        className="flex aspect-[3/2] w-full flex-col items-center justify-center rounded-xl border border-dashed border-zinc-700 bg-zinc-900/40 text-center text-xs text-zinc-400 hover:border-primary/50 transition-colors"
-                      >
-                        {isUploadingBack ? (
-                          <Loader2 className="size-5 animate-spin text-primary mb-1" />
-                        ) : (
-                          <Upload className="size-5 text-zinc-500 mb-1" />
-                        )}
-                        <span>Tải ảnh mặt sau</span>
-                      </button>
+                      <div className="flex size-full items-center justify-center text-xs text-zinc-600">
+                        Chưa có ảnh mặt sau
+                      </div>
                     )}
                   </div>
+                </div>
+
+                <div className="rounded-xl bg-zinc-950/80 border border-zinc-800/80 p-3 text-[11px] text-zinc-400 leading-relaxed">
+                  Thông tin Căn cước công dân đã được xác minh qua eKYC và không thể chỉnh sửa. Nếu cần thay đổi thông tin định danh, vui lòng liên hệ quản lý phòng gym.
                 </div>
               </div>
             </Panel>
@@ -410,12 +324,15 @@ export function TrainerProfileEdit() {
                   />
                 </Field>
 
-                <Field label="Số năm kinh nghiệm thực tế">
+                <Field
+                  label="Số năm kinh nghiệm thực tế"
+                  hint="Cố định theo hồ sơ ứng tuyển ban đầu"
+                >
                   <Input
                     type="number"
-                    min={0}
+                    disabled
                     value={experienceYears}
-                    onChange={(e) => setExperienceYears(Number(e.target.value))}
+                    className="opacity-70 cursor-not-allowed bg-zinc-950/40"
                   />
                 </Field>
               </div>
@@ -456,7 +373,7 @@ export function TrainerProfileEdit() {
               </ButtonLink>
               <Button
                 type="submit"
-                disabled={submitting || isUploadingAvatar || isUploadingFront || isUploadingBack}
+                disabled={submitting || isUploadingAvatar}
                 className="gap-2"
               >
                 {submitting ? (
