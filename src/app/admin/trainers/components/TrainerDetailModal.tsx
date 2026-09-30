@@ -20,7 +20,11 @@ import {
   Hash,
   CreditCard,
   ZoomIn,
+  AlertTriangle,
+  Loader2,
 } from "lucide-react";
+import { useAuth } from "@/app/AuthProvider";
+import { useToast } from "@/components/ToastProvider";
 
 export interface TrainerDetailData {
   id: string;
@@ -72,6 +76,7 @@ interface TrainerDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
   isLoading?: boolean;
+  onActionSuccess?: () => void;
 }
 
 export default function TrainerDetailModal({
@@ -79,7 +84,11 @@ export default function TrainerDetailModal({
   isOpen,
   onClose,
   isLoading,
+  onActionSuccess,
 }: TrainerDetailModalProps) {
+  const { getAccessToken } = useAuth();
+  const { toast } = useToast();
+
   const [activeTab, setActiveTab] = useState<"info" | "certs" | "reviews">("info");
 
   // State phóng to xem ảnh chi tiết (Lightbox)
@@ -87,6 +96,13 @@ export default function TrainerDetailModal({
     url: string;
     title: string;
   } | null>(null);
+
+  // State thẩm định hồ sơ HLV (UC-55.1: Process Trainer Profile)
+  const [isApproveOpen, setIsApproveOpen] = useState(false);
+  const [isRejectOpen, setIsRejectOpen] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
+  const [rejectError, setRejectError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
@@ -102,6 +118,100 @@ export default function TrainerDetailModal({
       return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
     }
     return name.slice(0, 2).toUpperCase();
+  };
+
+  // Xử lý Phê duyệt hồ sơ (UC-55.1)
+  const handleApproveConfirm = async () => {
+    if (!trainer) return;
+    setIsSubmitting(true);
+    try {
+      const token = getAccessToken();
+      const res = await fetch(`/api/trainers/admin/${trainer.id}/approval`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          status: "APPROVED",
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Không thể phê duyệt hồ sơ Huấn luyện viên.");
+      }
+
+      toast.success(
+        "Thành công",
+        "Phê duyệt hồ sơ Huấn luyện viên thành công!"
+      );
+
+      // Cập nhật trạng thái ngay trên Modal
+      trainer.approvalStatus = "APPROVED";
+      setIsApproveOpen(false);
+      onActionSuccess?.();
+    } catch (err: any) {
+      console.error("Lỗi duyệt hồ sơ HLV:", err);
+      toast.error(
+        "Lỗi phê duyệt",
+        err.message || "Đã xảy ra lỗi khi phê duyệt hồ sơ."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Xử lý Từ chối hồ sơ (UC-55.1 - AF-1 / EX-03)
+  const handleRejectConfirm = async () => {
+    if (!trainer) return;
+
+    // Ràng buộc EX-03: Bắt buộc phải có lý do từ chối
+    if (!rejectReason.trim()) {
+      setRejectError("Vui lòng nhập lý do từ chối hồ sơ (EX-03).");
+      return;
+    }
+
+    setRejectError("");
+    setIsSubmitting(true);
+    try {
+      const token = getAccessToken();
+      const res = await fetch(`/api/trainers/admin/${trainer.id}/approval`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          status: "REJECTED",
+          reason: rejectReason.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Không thể từ chối hồ sơ Huấn luyện viên.");
+      }
+
+      toast.success(
+        "Thành công",
+        "Đã từ chối hồ sơ Huấn luyện viên."
+      );
+
+      // Cập nhật trạng thái ngay trên Modal
+      trainer.approvalStatus = "REJECTED";
+      setIsRejectOpen(false);
+      setRejectReason("");
+      onActionSuccess?.();
+    } catch (err: any) {
+      console.error("Lỗi từ chối hồ sơ HLV:", err);
+      toast.error(
+        "Lỗi từ chối",
+        err.message || "Đã xảy ra lỗi khi từ chối hồ sơ."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -476,19 +586,21 @@ export default function TrainerDetailModal({
                         </div>
                       </div>
 
-                      <div className="p-3 bg-[#0f172a] rounded-xl border border-zinc-800/80 flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400 shrink-0">
-                          <Package className="w-4 h-4" />
+                      {trainer.approvalStatus !== "PENDING" && (
+                        <div className="p-3 bg-[#0f172a] rounded-xl border border-zinc-800/80 flex items-center gap-3">
+                          <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400 shrink-0">
+                            <Package className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[10px] text-zinc-400 font-medium truncate">
+                              Gói PT mở bán
+                            </p>
+                            <p className="text-xs font-bold text-white truncate mt-0.5">
+                              {trainer.packages?.length || 0} gói dịch vụ
+                            </p>
+                          </div>
                         </div>
-                        <div className="min-w-0">
-                          <p className="text-[10px] text-zinc-400 font-medium truncate">
-                            Gói PT mở bán
-                          </p>
-                          <p className="text-xs font-bold text-white truncate mt-0.5">
-                            {trainer.packages?.length || 0} gói dịch vụ
-                          </p>
-                        </div>
-                      </div>
+                      )}
 
                       <div className="p-3 bg-[#0f172a] rounded-xl border border-zinc-800/80 flex items-center gap-3 col-span-2 sm:col-span-1">
                         <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400 shrink-0">
@@ -675,7 +787,13 @@ export default function TrainerDetailModal({
                 <>
                   <button
                     type="button"
-                    className="px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-600 text-rose-400 hover:text-white border border-rose-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                    onClick={() => {
+                      setRejectReason("");
+                      setRejectError("");
+                      setIsRejectOpen(true);
+                    }}
+                    disabled={isSubmitting}
+                    className="px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-600 text-rose-400 hover:text-white border border-rose-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <XCircle className="w-4 h-4" />
                     <span>Từ chối</span>
@@ -683,7 +801,9 @@ export default function TrainerDetailModal({
 
                   <button
                     type="button"
-                    className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-lg shadow-emerald-900/30 flex items-center gap-1.5 cursor-pointer"
+                    onClick={() => setIsApproveOpen(true)}
+                    disabled={isSubmitting}
+                    className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-lg shadow-emerald-900/30 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Chấp Nhận</span>
@@ -694,6 +814,7 @@ export default function TrainerDetailModal({
               <button
                 type="button"
                 onClick={onClose}
+                disabled={isSubmitting}
                 className="px-5 py-2 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
               >
                 Đóng
@@ -730,6 +851,164 @@ export default function TrainerDetailModal({
                 alt={previewImage.title}
                 className="max-h-[72vh] max-w-full object-contain rounded-lg"
               />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL XÁC NHẬN PHÊ DUYỆT (UC-55.1) */}
+      {isApproveOpen && trainer && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fade-in"
+          onClick={() => !isSubmitting && setIsApproveOpen(false)}
+        >
+          <div
+            className="bg-[#162032] border border-emerald-500/30 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-scale-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                <CheckCircle2 className="w-6 h-6" />
+              </div>
+              <div>
+                <h4 className="text-base font-extrabold text-white">
+                  Phê duyệt hồ sơ Huấn luyện viên
+                </h4>
+                <p className="text-xs text-zinc-400">
+                  Kích hoạt tài khoản và tiếp nhận nhân sự
+                </p>
+              </div>
+            </div>
+
+            <p className="text-xs text-zinc-300 leading-relaxed">
+              Bạn có chắc chắn muốn phê duyệt hồ sơ cho Huấn luyện viên{" "}
+              <strong className="text-emerald-400 font-bold">
+                {trainer.fullName}
+              </strong>
+              ?
+            </p>
+
+            <div className="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/20 text-[11px] text-emerald-300 space-y-1">
+              <p className="font-semibold">• Hồ sơ chuyển trạng thái ĐÃ DUYỆT (APPROVED).</p>
+              <p className="font-semibold">• Tài khoản đăng nhập được kích hoạt (ACTIVE).</p>
+              <p className="font-semibold">• Các chứng chỉ đính kèm hợp lệ được xác thực.</p>
+              <p className="font-semibold">• Hệ thống tự động gửi email thông báo chúc mừng.</p>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setIsApproveOpen(false)}
+                disabled={isSubmitting}
+                className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                Hủy bỏ
+              </button>
+              <button
+                type="button"
+                onClick={handleApproveConfirm}
+                disabled={isSubmitting}
+                className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors shadow-lg shadow-emerald-900/30 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Đang duyệt...</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Xác nhận duyệt</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL XÁC NHẬN TỪ CHỐI (UC-55.1 - AF-1 / EX-03) */}
+      {isRejectOpen && trainer && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fade-in"
+          onClick={() => !isSubmitting && setIsRejectOpen(false)}
+        >
+          <div
+            className="bg-[#162032] border border-rose-500/30 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-scale-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+                <AlertTriangle className="w-6 h-6" />
+              </div>
+              <div>
+                <h4 className="text-base font-extrabold text-white">
+                  Từ chối hồ sơ Huấn luyện viên
+                </h4>
+                <p className="text-xs text-zinc-400">
+                  Gửi thông báo kết quả thẩm định cho ứng viên
+                </p>
+              </div>
+            </div>
+
+            <p className="text-xs text-zinc-300 leading-relaxed">
+              Bạn đang thực hiện từ chối hồ sơ của Huấn luyện viên{" "}
+              <strong className="text-rose-400 font-bold">
+                {trainer.fullName}
+              </strong>
+              .
+            </p>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-zinc-300 flex items-center justify-between">
+                <span>Lý do từ chối (bắt buộc):</span>
+                <span className="text-[10px] text-zinc-500">EX-03</span>
+              </label>
+              <textarea
+                value={rejectReason}
+                onChange={(e) => {
+                  setRejectReason(e.target.value);
+                  if (e.target.value.trim()) setRejectError("");
+                }}
+                placeholder="Nhập lý do cụ thể (VD: Bằng cấp chưa hợp lệ, ảnh CCCD mờ không đối soát được...)"
+                rows={3}
+                disabled={isSubmitting}
+                className="w-full p-3 rounded-xl bg-[#0f172a] border border-zinc-700/80 text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-rose-500 transition-colors resize-none"
+              />
+              {rejectError && (
+                <p className="text-[11px] text-rose-400 font-medium">
+                  {rejectError}
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setIsRejectOpen(false)}
+                disabled={isSubmitting}
+                className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                Hủy bỏ
+              </button>
+              <button
+                type="button"
+                onClick={handleRejectConfirm}
+                disabled={isSubmitting}
+                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-colors shadow-lg shadow-rose-900/30 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Đang xử lý...</span>
+                  </>
+                ) : (
+                  <>
+                    <XCircle className="w-4 h-4" />
+                    <span>Xác nhận từ chối</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </div>

@@ -119,10 +119,10 @@ export default function AdminTrainersPage() {
       }
     } catch (err: any) {
       console.error("Lỗi khi tải danh sách huấn luyện viên:", err);
-      toast({
-        type: "error",
-        message: err.message || "Không thể tải danh sách huấn luyện viên từ máy chủ.",
-      });
+      toast.error(
+        "Lỗi tải dữ liệu",
+        err.message || "Không thể tải danh sách huấn luyện viên từ máy chủ."
+      );
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -160,10 +160,10 @@ export default function AdminTrainersPage() {
       setSelectedTrainer(data);
     } catch (err: any) {
       console.error("Lỗi khi tải chi tiết huấn luyện viên:", err);
-      toast({
-        type: "error",
-        message: err.message || "Không thể tải chi tiết huấn luyện viên.",
-      });
+      toast.error(
+        "Lỗi truy xuất",
+        err.message || "Không thể tải chi tiết huấn luyện viên."
+      );
       setIsDetailModalOpen(false);
     } finally {
       setIsDetailLoading(false);
@@ -452,12 +452,13 @@ export default function AdminTrainersPage() {
         )}
       </div>
 
-      {/* 5. Modal Chi Tiết Huấn Luyện Viên (UC-55.4) */}
+      {/* 5. Modal Chi Tiết Huấn Luyện Viên (UC-55.4 & UC-55.1) */}
       <TrainerDetailModal
         trainer={selectedTrainer}
         isOpen={isDetailModalOpen}
         onClose={() => setIsDetailModalOpen(false)}
         isLoading={isDetailLoading}
+        onActionSuccess={fetchTrainers}
       />
     </div>
   );
