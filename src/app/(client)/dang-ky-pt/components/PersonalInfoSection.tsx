@@ -80,6 +80,7 @@ export function PersonalInfoSection({
 }: PersonalInfoSectionProps) {
   return (
     <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl sm:rounded-2xl p-4 sm:p-6 backdrop-blur-md">
+
       <div className="flex items-start sm:items-center gap-3 mb-5 sm:mb-6 pb-4 border-b border-zinc-800">
         <div className="w-9 h-9 shrink-0 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center">
           <User className="w-5 h-5" />

@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { Plus, Video, RefreshCw, Search } from "lucide-react";
+import { Plus, Video, RefreshCw, Search, Layers, CheckCircle2 } from "lucide-react";
 import { ButtonLink, OPage, TextLink } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
-import { StatusBadge } from "@/components/shared/StatusBadge";
 import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
 import {
@@ -62,6 +61,9 @@ export function TrainerExercises() {
 
   const [exercises, setExercises] = useState<ExerciseItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [totalCount, setTotalCount] = useState(0);
+  const [standardCount, setStandardCount] = useState(0);
+  const [withVideoCount, setWithVideoCount] = useState(0);
 
   // Filters & Search
   const [search, setSearch] = useState("");
@@ -69,34 +71,63 @@ export function TrainerExercises() {
   const [selectedEquipment, setSelectedEquipment] = useState("Tất cả");
   const [selectedSource, setSelectedSource] = useState("Tất cả");
 
-  const fetchExercises = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const token = await getAccessToken();
-      const res = await fetch("/api/exercises?limit=100", {
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-      });
+  const [refreshKey, setRefreshKey] = useState(0);
 
-      if (!res.ok) {
-        throw new Error("Không thể tải danh sách bài tập từ hệ thống.");
-      }
-
-      const json = await res.json();
-      setExercises(json.data || []);
-    } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Đã xảy ra lỗi khi tải danh sách bài tập.";
-      toast.error("Lỗi kết nối", message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [getAccessToken, toast]);
+  const fetchExercises = useCallback(() => {
+    setRefreshKey((prev) => prev + 1);
+  }, []);
 
   useEffect(() => {
-    fetchExercises();
-  }, [fetchExercises]);
+    let ignore = false;
+
+    async function loadData() {
+      setIsLoading(true);
+      try {
+        const token = await getAccessToken();
+        const res = await fetch("/api/exercises?limit=100", {
+          headers: {
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        });
+
+        if (!res.ok) {
+          throw new Error("Không thể tải danh sách bài tập từ hệ thống.");
+        }
+
+        const json = await res.json();
+        if (!ignore) {
+          setExercises(json.data || []);
+          setTotalCount(json.total || 0);
+          setStandardCount(
+            json.standardCount !== undefined
+              ? json.standardCount
+              : (json.data || []).filter((e: ExerciseItem) => !e.isCustom).length
+          );
+          setWithVideoCount(
+            json.withVideoCount !== undefined
+              ? json.withVideoCount
+              : (json.data || []).filter((e: ExerciseItem) => !!e.videoUrl).length
+          );
+        }
+      } catch (err: unknown) {
+        if (!ignore) {
+          const message =
+            err instanceof Error ? err.message : "Đã xảy ra lỗi khi tải danh sách bài tập.";
+          toast.error("Lỗi kết nối", message);
+        }
+      } finally {
+        if (!ignore) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadData();
+
+    return () => {
+      ignore = true;
+    };
+  }, [getAccessToken, refreshKey, toast]);
 
   const filteredExercises = useMemo(() => {
     return exercises.filter((e) => {
@@ -139,12 +170,12 @@ export function TrainerExercises() {
       sortable: true,
       value: (e) => e.name,
       cell: (e) => (
-        <div>
+        <div className="min-w-[240px]">
           <TextLink to={`/trainer/exercises/${e.id}`}>
             {e.name}
           </TextLink>
           {e.instruction && (
-            <p className="text-[11px] text-zinc-500 line-clamp-1 mt-0.5 max-w-sm">
+            <p className="text-[11px] text-zinc-500 line-clamp-1 mt-0.5 max-w-md">
               {e.instruction}
             </p>
           )}
@@ -155,9 +186,10 @@ export function TrainerExercises() {
       key: "muscle_group",
       header: "Nhóm cơ chính",
       sortable: true,
+      className: "w-36 whitespace-nowrap text-center",
       value: (e) => e.muscle_group,
       cell: (e) => (
-        <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+        <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
           {e.muscle_group}
         </span>
       ),
@@ -166,9 +198,10 @@ export function TrainerExercises() {
       key: "equipment",
       header: "Dụng cụ",
       sortable: true,
+      className: "w-36 whitespace-nowrap text-center",
       value: (e) => e.equipment || "Không yêu cầu",
       cell: (e) => (
-        <span className="text-zinc-300">
+        <span className="text-zinc-300 text-xs whitespace-nowrap">
           {e.equipment || <span className="text-zinc-600">Không yêu cầu</span>}
         </span>
       ),
@@ -176,31 +209,39 @@ export function TrainerExercises() {
     {
       key: "videoUrl",
       header: "Video thị phạm",
+      className: "w-36 whitespace-nowrap text-center",
       cell: (e) =>
         e.videoUrl ? (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20">
-            <Video className="size-3" />
+          <span className="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20 whitespace-nowrap">
+            <Video className="w-3.5 h-3.5" />
             Có video
           </span>
         ) : (
-          <span className="text-zinc-600 text-[11px]">Chưa có</span>
+          <span className="text-zinc-600 text-xs whitespace-nowrap">Chưa có</span>
         ),
     },
     {
       key: "source",
       header: "Nguồn bài tập",
       sortable: true,
+      className: "w-36 whitespace-nowrap text-center",
       value: (e) => (e.isCustom ? "Tùy chỉnh" : "Thư viện phòng gym"),
       cell: (e) => (
-        <StatusBadge
-          tone={e.isCustom ? "info" : "success"}
-          label={e.isCustom ? "Bài tập HLV" : "Thư viện phòng gym"}
-        />
+        <span
+          className={`inline-flex items-center justify-center px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap ${
+            e.isCustom
+              ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+              : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+          }`}
+        >
+          {e.isCustom ? "Bài tập HLV" : "Chuẩn hệ thống"}
+        </span>
       ),
     },
     {
       key: "actions",
-      header: "",
+      header: "Thao tác",
+      className: "w-32 whitespace-nowrap text-right",
       cell: (e) => (
         <TextLink to={`/trainer/exercises/${e.id}`}>
           Chi tiết
@@ -231,6 +272,46 @@ export function TrainerExercises() {
       }
     >
       <div className="space-y-4">
+        {/* Summary KPI Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="p-4 rounded-xl border border-zinc-800/80 bg-zinc-900/50 backdrop-blur">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-zinc-400">Tổng số bài tập</span>
+              <span className="p-1.5 rounded-md bg-emerald-500/10 text-emerald-400">
+                <Layers className="w-4 h-4" />
+              </span>
+            </div>
+            <div className="mt-2 text-2xl font-bold text-white">{totalCount}</div>
+            <p className="mt-1 text-xs text-zinc-500">Bài tập đang hoạt động trong kho dữ liệu</p>
+          </div>
+
+          <div className="p-4 rounded-xl border border-zinc-800/80 bg-zinc-900/50 backdrop-blur">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-zinc-400">Bài tập chuẩn chung</span>
+              <span className="p-1.5 rounded-md bg-blue-500/10 text-blue-400">
+                <CheckCircle2 className="w-4 h-4" />
+              </span>
+            </div>
+            <div className="mt-2 text-2xl font-bold text-blue-400">
+              {standardCount}
+            </div>
+            <p className="mt-1 text-xs text-zinc-500">Thư viện bài tập chuẩn dùng chung</p>
+          </div>
+
+          <div className="p-4 rounded-xl border border-zinc-800/80 bg-zinc-900/50 backdrop-blur">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-zinc-400">Có video thị phạm</span>
+              <span className="p-1.5 rounded-md bg-purple-500/10 text-purple-400">
+                <Video className="w-4 h-4" />
+              </span>
+            </div>
+            <div className="mt-2 text-2xl font-bold text-purple-400">
+              {withVideoCount}
+            </div>
+            <p className="mt-1 text-xs text-zinc-500">Đã tích hợp video CDN chất lượng cao</p>
+          </div>
+        </div>
+
         {/* Filter and Search Bar (matching Admin style) */}
         <div className="p-4 rounded-xl border border-zinc-800/80 bg-zinc-900/40 space-y-4">
           <div className="flex flex-col md:flex-row gap-3">
