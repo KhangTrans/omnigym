@@ -218,17 +218,17 @@ export default function StaffFormModal({
       return;
     }
     const today = new Date();
-    let age = today.getFullYear() - birthDate.getFullYear();
+    const currentYear = today.getFullYear();
+    const minBirthYear = currentYear - 65 + 1; // Nhỏ hơn 65 tuổi
+    const maxBirthYear = currentYear - 18;     // Từ đủ 18 tuổi trở lên
+
+    let age = currentYear - birthDate.getFullYear();
     const monthDiff = today.getMonth() - birthDate.getMonth();
     if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
       age--;
     }
-    if (age < 18) {
-      setFormError("Nhân viên phải từ đủ 18 tuổi trở lên.");
-      return;
-    }
-    if (age >= 65) {
-      setFormError("Độ tuổi nhân viên phải nhỏ hơn 65 tuổi.");
+    if (age < 18 || age >= 65) {
+      setFormError(`Năm sinh của nhân viên phải từ năm ${minBirthYear} đến năm ${maxBirthYear} (từ 18 đến dưới 65 tuổi).`);
       return;
     }
 
