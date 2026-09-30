@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   Flame,
   Edit,
-  CheckCircle2,
   Loader2,
   Inbox,
 } from "lucide-react";
@@ -25,22 +24,9 @@ interface ExerciseDetailData {
   equipment: string | null;
   videoUrl: string | null;
   instruction: string | null;
+  level?: string | null;
   isCustom: boolean;
   acc_id: string | null;
-  accounts?: {
-    id: string;
-    email: string;
-    managers?: {
-      fullName: string;
-      managerCode?: string;
-    } | null;
-    trainers?: {
-      fullName: string;
-    } | null;
-    system_admins?: {
-      fullName: string;
-    } | null;
-  } | null;
 }
 
 export default function AdminExerciseDetailPage() {
@@ -121,8 +107,8 @@ export default function AdminExerciseDetailPage() {
           <span>/</span>
           <span className="text-zinc-200">Không tìm thấy bài tập</span>
         </div>
-        <div className="p-16 rounded-xl border border-zinc-800 bg-zinc-900/30 text-center space-y-4">
-          <div className="inline-flex p-3 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-500">
+        <div className="p-16 rounded-xl border border-[#1a2438] bg-[#0c1424]/40 text-center space-y-4">
+          <div className="inline-flex p-3 rounded-full bg-[#121c32] border border-[#1a2438] text-zinc-500">
             <Inbox className="w-8 h-8" />
           </div>
           <div>
@@ -135,7 +121,7 @@ export default function AdminExerciseDetailPage() {
           </div>
           <Link
             href="/admin/exercises"
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-300 bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 rounded-lg transition"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-300 bg-[#121c32] border border-[#1a2b4b] hover:bg-[#1a2b4b] hover:text-white rounded-lg transition"
           >
             <ArrowLeft className="w-4 h-4" />
             Quay lại kho bài tập
@@ -145,16 +131,12 @@ export default function AdminExerciseDetailPage() {
     );
   }
 
-  const creatorName =
-    exercise.accounts?.managers?.fullName ||
-    exercise.accounts?.trainers?.fullName ||
-    exercise.accounts?.system_admins?.fullName ||
-    (exercise.isCustom ? "Huấn luyện viên cá nhân" : "Hệ thống OmniGym");
+  const exerciseLevel = exercise.level?.trim() || "Trung bình";
 
   return (
     <div className="space-y-6 pb-12">
       {/* Breadcrumb & Navigation */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-zinc-800/80 pb-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#1a2438] pb-6">
         <div>
           <div className="flex items-center gap-2 text-xs text-zinc-400 mb-2">
             <Link
@@ -180,7 +162,7 @@ export default function AdminExerciseDetailPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/exercises"
-            className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-zinc-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:bg-zinc-800 transition"
+            className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-zinc-300 bg-[#121c32] border border-[#1a2b4b] rounded-lg hover:bg-[#1a2b4b] hover:text-white transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Quay lại kho bài tập
@@ -206,13 +188,13 @@ export default function AdminExerciseDetailPage() {
         </div>
 
         {/* Quick Specs Panel */}
-        <div className="p-5 rounded-2xl border border-zinc-800 bg-zinc-900/40 space-y-4">
-          <h2 className="text-sm font-semibold text-white pb-3 border-b border-zinc-800/80">
+        <div className="p-5 rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 space-y-4 shadow-xl">
+          <h2 className="text-sm font-semibold text-white pb-3 border-b border-[#1a2438]">
             Thông tin tổng quan
           </h2>
 
           <div className="space-y-3.5">
-            <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
+            <div className="p-3.5 rounded-xl bg-[#121c32]/50 border border-[#1a2438]">
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
                 Nhóm cơ tác động chính
               </span>
@@ -223,7 +205,7 @@ export default function AdminExerciseDetailPage() {
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
+            <div className="p-3.5 rounded-xl bg-[#121c32]/50 border border-[#1a2438]">
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
                 Thiết bị / Dụng cụ yêu cầu
               </span>
@@ -232,38 +214,36 @@ export default function AdminExerciseDetailPage() {
               </span>
             </div>
 
-            <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
+            {/* Mức độ vận động với 3 màu Xanh lá / Vàng / Đỏ */}
+            <div className="p-3.5 rounded-xl bg-[#121c32]/50 border border-[#1a2438]">
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
-                Phân loại bài tập
+                Mức độ
               </span>
-              <div className="mt-1">
-                {exercise.isCustom ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                    Bài tập tùy chỉnh HLV
+              <div className="mt-1.5">
+                {exerciseLevel.toLowerCase().includes("mới") || exerciseLevel.toLowerCase().includes("bắt đầu") ? (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    Mới bắt đầu
+                  </span>
+                ) : exerciseLevel.toLowerCase().includes("nâng cao") || exerciseLevel.toLowerCase().includes("khó") ? (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                    <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                    Nâng cao
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    <CheckCircle2 className="w-3 h-3" />
-                    Thư viện chuẩn phòng gym
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                    Trung bình
                   </span>
                 )}
               </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
-              <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
-                Khởi tạo bởi
-              </span>
-              <span className="mt-1 text-xs text-zinc-300 font-medium block">
-                {creatorName}
-              </span>
             </div>
           </div>
         </div>
       </div>
 
       {/* Technical Breakdown Section */}
-      <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-900/30 space-y-4">
+      <div className="p-6 rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 space-y-4 shadow-xl">
         <div>
           <h2 className="text-base font-bold text-white tracking-tight">
             Hướng dẫn kỹ thuật chuyên sâu & Tiêu chuẩn vận động
@@ -277,3 +257,4 @@ export default function AdminExerciseDetailPage() {
     </div>
   );
 }
+
