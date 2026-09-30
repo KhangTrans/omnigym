@@ -36,6 +36,7 @@ interface CertificateItem {
   issueDate: string;
   expiryDate?: string | null;
   status: string;
+  reviewedBy?: string | null;
 }
 
 interface PackageItem {
@@ -78,6 +79,9 @@ export function TrainerProfile() {
     url: string;
     title: string;
   } | null>(null);
+
+  // Chi tiết chứng chỉ (UC-44.2)
+  const [selectedCert, setSelectedCert] = useState<CertificateItem | null>(null);
 
   // Resubmit status
   const [isResubmitting, setIsResubmitting] = useState(false);
@@ -523,33 +527,43 @@ export function TrainerProfile() {
                             {c.name}
                           </h4>
                           <p className="text-xs text-zinc-400 mt-0.5">{c.issuer}</p>
-                          {c.certificateUrl && (
-                            <div className="mt-1.5 flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setLightboxImage({
-                                    url: c.certificateUrl!,
-                                    title: `Chứng chỉ: ${c.name}`,
-                                  })
-                                }
-                                className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline cursor-pointer"
-                              >
-                                <ZoomIn className="size-3" />
-                                Xem phóng to
-                              </button>
-                              <span className="text-zinc-600 text-xs">·</span>
-                              <a
-                                href={c.certificateUrl}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors"
-                              >
-                                <ExternalLink className="size-3" />
-                                Mở tab mới
-                              </a>
-                            </div>
-                          )}
+                          <div className="mt-1.5 flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedCert(c)}
+                              className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                            >
+                              Xem chi tiết
+                            </button>
+                            {c.certificateUrl && (
+                              <>
+                                <span className="text-zinc-600 text-xs">·</span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setLightboxImage({
+                                      url: c.certificateUrl!,
+                                      title: `Chứng chỉ: ${c.name}`,
+                                    })
+                                  }
+                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                                >
+                                  <ZoomIn className="size-3" />
+                                  Xem phóng to
+                                </button>
+                                <span className="text-zinc-600 text-xs">·</span>
+                                <a
+                                  href={c.certificateUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors"
+                                >
+                                  <ExternalLink className="size-3" />
+                                  Mở tab mới
+                                </a>
+                              </>
+                            )}
+                          </div>
                         </div>
                       </div>
 
@@ -654,6 +668,174 @@ export function TrainerProfile() {
                 <ExternalLink className="size-3.5" />
                 Mở ảnh gốc trong tab mới
               </a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Xem chi tiết chứng chỉ (UC-44.2) */}
+      {selectedCert && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={() => setSelectedCert(null)}
+        >
+          <div
+            className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-zinc-800 bg-[#0c1220] p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
+              <h3 className="font-bold text-base text-white flex items-center gap-2">
+                <Award className="size-5 text-primary" />
+                Chi tiết văn bằng & Chứng chỉ
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSelectedCert(null)}
+                className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
+            <div className="mt-5 grid gap-6 md:grid-cols-2">
+              {/* Cột trái: Ảnh scan chứng chỉ */}
+              <div>
+                <span className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
+                  Bản scan chứng chỉ
+                </span>
+                {selectedCert.certificateUrl ? (
+                  <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 flex items-center justify-center">
+                    <img
+                      src={selectedCert.certificateUrl}
+                      alt={selectedCert.name}
+                      className="size-full object-contain"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLightboxImage({
+                            url: selectedCert.certificateUrl!,
+                            title: `Chứng chỉ: ${selectedCert.name}`,
+                          })
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900/90 border border-zinc-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 cursor-pointer"
+                      >
+                        <ZoomIn className="size-3.5" /> Phóng to
+                      </button>
+                      <a
+                        href={selectedCert.certificateUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-black hover:bg-primary/90"
+                      >
+                        <ExternalLink className="size-3.5" /> Mở ảnh gốc
+                      </a>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="aspect-[4/3] w-full rounded-xl border border-dashed border-zinc-800 bg-zinc-950/60 flex flex-col items-center justify-center text-zinc-600 text-xs gap-2">
+                    <Award className="size-8" />
+                    <span>Không có tệp ảnh đính kèm</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Cột phải: Thông tin chi tiết */}
+              <div className="space-y-4">
+                <div>
+                  <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+                    Tên chứng chỉ / Văn bằng
+                  </span>
+                  <p className="mt-1 text-sm font-bold text-white leading-snug">
+                    {selectedCert.name}
+                  </p>
+                </div>
+
+                <div>
+                  <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+                    Đơn vị cấp bằng
+                  </span>
+                  <p className="mt-0.5 text-xs text-zinc-300">
+                    {selectedCert.issuer}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-800/60">
+                  <div>
+                    <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+                      Ngày cấp
+                    </span>
+                    <p className="mt-0.5 text-xs font-mono font-medium text-zinc-200">
+                      {formatDate(selectedCert.issueDate)}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+                      Thời hạn hiệu lực
+                    </span>
+                    <p className="mt-0.5 text-xs font-mono font-medium text-zinc-200">
+                      {selectedCert.expiryDate
+                        ? formatDate(selectedCert.expiryDate)
+                        : "Vô thời hạn"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-zinc-800/60">
+                  <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1.5">
+                    Trạng thái kiểm định
+                  </span>
+                  {selectedCert.status === "APPROVED" && (
+                    <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3">
+                      <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
+                        <ShieldCheck className="size-4" />
+                        Đã xác thực & Công nhận
+                      </div>
+                      <p className="mt-1 text-[11px] text-zinc-400 leading-relaxed">
+                        Chứng chỉ đã được Quản trị viên phòng gym thẩm định và hiển thị công khai trên hồ sơ của bạn.
+                      </p>
+                      {selectedCert.reviewedBy && (
+                        <p className="mt-1.5 text-[11px] font-semibold text-emerald-300">
+                          Người thẩm định: {selectedCert.reviewedBy}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {selectedCert.status === "PENDING" && (
+                    <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3">
+                      <div className="flex items-center gap-2 text-xs font-bold text-amber-400">
+                        <Clock className="size-4" />
+                        Đang chờ xét duyệt
+                      </div>
+                      <p className="mt-1 text-[11px] text-zinc-400 leading-relaxed">
+                        Chứng chỉ đang trong quá trình đối soát và kiểm tra chuyên môn bởi Quản lý phòng gym.
+                      </p>
+                    </div>
+                  )}
+                  {selectedCert.status === "REJECTED" && (
+                    <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-3">
+                      <div className="flex items-center gap-2 text-xs font-bold text-red-400">
+                        <AlertCircle className="size-4" />
+                        Không đạt yêu cầu
+                      </div>
+                      <p className="mt-1 text-[11px] text-zinc-400 leading-relaxed">
+                        Chứng chỉ chưa đáp ứng đủ tiêu chuẩn kiểm định của phòng gym hoặc hình ảnh scan không rõ nét.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end border-t border-zinc-800 pt-4">
+              <button
+                type="button"
+                onClick={() => setSelectedCert(null)}
+                className="rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-700 transition-colors cursor-pointer"
+              >
+                Đóng
+              </button>
             </div>
           </div>
         </div>
