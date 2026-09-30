@@ -84,44 +84,73 @@ export default function AdminExercisesPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
+  const [standardCount, setStandardCount] = useState(0);
+  const [withVideoCount, setWithVideoCount] = useState(0);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  const fetchExercises = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const token = await getAccessToken();
-      const params = new URLSearchParams();
-      if (search.trim()) params.append("search", search.trim());
-      if (selectedMuscle !== "Tất cả") params.append("muscle_group", selectedMuscle);
-      if (selectedEquipment !== "Tất cả") params.append("equipment", selectedEquipment);
-      params.append("isCustom", "false");
-      params.append("page", currentPage.toString());
-      params.append("limit", "12");
-
-      const res = await fetch(`/api/exercises?${params.toString()}`, {
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-      });
-
-      if (!res.ok) {
-        throw new Error("Không thể tải danh sách bài tập từ hệ thống.");
-      }
-
-      const json = await res.json();
-      setExercises(json.data || []);
-      setTotalCount(json.total || 0);
-      setTotalPages(json.totalPages || 1);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Đã xảy ra lỗi khi tải dữ liệu.";
-      toast.error("Lỗi tải dữ liệu", message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [getAccessToken, search, selectedMuscle, selectedEquipment, currentPage, toast]);
+  const fetchExercises = useCallback(() => {
+    setRefreshKey((prev) => prev + 1);
+  }, []);
 
   useEffect(() => {
-    fetchExercises();
-  }, [fetchExercises]);
+    let ignore = false;
+
+    async function loadData() {
+      setIsLoading(true);
+      try {
+        const token = await getAccessToken();
+        const params = new URLSearchParams();
+        if (search.trim()) params.append("search", search.trim());
+        if (selectedMuscle !== "Tất cả") params.append("muscle_group", selectedMuscle);
+        if (selectedEquipment !== "Tất cả") params.append("equipment", selectedEquipment);
+        params.append("isCustom", "false");
+        params.append("page", currentPage.toString());
+        params.append("limit", "12");
+
+        const res = await fetch(`/api/exercises?${params.toString()}`, {
+          headers: {
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        });
+
+        if (!res.ok) {
+          throw new Error("Không thể tải danh sách bài tập từ hệ thống.");
+        }
+
+        const json = await res.json();
+        if (!ignore) {
+          setExercises(json.data || []);
+          setTotalCount(json.total || 0);
+          setStandardCount(
+            json.standardCount !== undefined
+              ? json.standardCount
+              : (json.data || []).filter((e: ExerciseItem) => !e.isCustom).length
+          );
+          setWithVideoCount(
+            json.withVideoCount !== undefined
+              ? json.withVideoCount
+              : (json.data || []).filter((e: ExerciseItem) => !!e.videoUrl).length
+          );
+          setTotalPages(json.totalPages || 1);
+        }
+      } catch (err: unknown) {
+        if (!ignore) {
+          const message = err instanceof Error ? err.message : "Đã xảy ra lỗi khi tải dữ liệu.";
+          toast.error("Lỗi tải dữ liệu", message);
+        }
+      } finally {
+        if (!ignore) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadData();
+
+    return () => {
+      ignore = true;
+    };
+  }, [getAccessToken, search, selectedMuscle, selectedEquipment, currentPage, refreshKey, toast]);
 
   return (
     <div className="space-y-6 pb-12">
@@ -182,7 +211,7 @@ export default function AdminExercisesPage() {
             </span>
           </div>
           <div className="mt-2 text-2xl font-bold text-blue-400">
-            {exercises.filter((e) => !e.isCustom).length}
+            {standardCount}
           </div>
           <p className="mt-1 text-xs text-zinc-500">Do Quản lý tạo phục vụ toàn hệ thống</p>
         </div>
@@ -195,7 +224,7 @@ export default function AdminExercisesPage() {
             </span>
           </div>
           <div className="mt-2 text-2xl font-bold text-purple-400">
-            {exercises.filter((e) => !!e.videoUrl).length}
+            {withVideoCount}
           </div>
           <p className="mt-1 text-xs text-zinc-500">Đã tích hợp video CDN chất lượng cao</p>
         </div>
@@ -324,18 +353,18 @@ export default function AdminExercisesPage() {
             <table className="w-full text-left text-xs text-zinc-300">
               <thead className="bg-zinc-900/80 border-b border-zinc-800 text-zinc-400 uppercase tracking-wider text-[11px]">
                 <tr>
-                  <th className="py-3 px-4">Tên bài tập</th>
-                  <th className="py-3 px-4">Nhóm cơ chính</th>
-                  <th className="py-3 px-4">Dụng cụ</th>
-                  <th className="py-3 px-4">Video thị phạm</th>
-                  <th className="py-3 px-4">Phân loại</th>
-                  <th className="py-3 px-4 text-right">Thao tác</th>
+                  <th className="py-3 px-4 min-w-[240px]">Tên bài tập</th>
+                  <th className="py-3 px-4 w-36 whitespace-nowrap text-center">Nhóm cơ chính</th>
+                  <th className="py-3 px-4 w-36 whitespace-nowrap text-center">Dụng cụ</th>
+                  <th className="py-3 px-4 w-36 whitespace-nowrap text-center">Video thị phạm</th>
+                  <th className="py-3 px-4 w-36 whitespace-nowrap text-center">Phân loại</th>
+                  <th className="py-3 px-4 w-32 whitespace-nowrap text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/60">
                 {exercises.map((ex) => (
                   <tr key={ex.id} className="hover:bg-zinc-900/40 transition">
-                    <td className="py-3.5 px-4">
+                    <td className="py-3.5 px-4 min-w-[240px]">
                       <Link
                         href={`/admin/exercises/${ex.id}`}
                         className="font-semibold text-white hover:text-emerald-400 transition block"
@@ -343,47 +372,47 @@ export default function AdminExercisesPage() {
                         {ex.name}
                       </Link>
                       {ex.instruction && (
-                        <div className="text-[11px] text-zinc-500 line-clamp-1 mt-0.5">
+                        <div className="text-[11px] text-zinc-500 line-clamp-1 mt-0.5 max-w-md">
                           {ex.instruction}
                         </div>
                       )}
                     </td>
-                    <td className="py-3.5 px-4">
-                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <td className="py-3.5 px-4 whitespace-nowrap text-center">
+                      <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
                         {ex.muscle_group}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 text-zinc-300">
+                    <td className="py-3.5 px-4 text-zinc-300 whitespace-nowrap text-center text-xs">
                       {ex.equipment || <span className="text-zinc-600">Không yêu cầu</span>}
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-3.5 px-4 whitespace-nowrap text-center">
                       {ex.videoUrl ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20">
-                          <Video className="w-3 h-3" />
+                        <span className="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20 whitespace-nowrap">
+                          <Video className="w-3.5 h-3.5" />
                           Có video
                         </span>
                       ) : (
-                        <span className="text-zinc-600 text-[11px]">Chưa có</span>
+                        <span className="text-zinc-600 text-xs whitespace-nowrap">Chưa có</span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4">
+                    <td className="py-3.5 px-4 whitespace-nowrap text-center">
                       {ex.isCustom ? (
-                        <span className="inline-block px-2 py-0.5 rounded text-[11px] bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                        <span className="inline-flex items-center justify-center px-3 py-1 rounded-md text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap">
                           Tùy chỉnh PT
                         </span>
                       ) : (
-                        <span className="inline-block px-2 py-0.5 rounded text-[11px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        <span className="inline-flex items-center justify-center px-3 py-1 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
                           Chuẩn hệ thống
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <Link
                         href={`/admin/exercises/${ex.id}`}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 transition text-xs"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 transition text-xs whitespace-nowrap"
                       >
                         <Eye className="w-3.5 h-3.5" />
-                        Xem chi tiết
+                        Chi tiết
                       </Link>
                     </td>
                   </tr>

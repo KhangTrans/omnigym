@@ -27,6 +27,7 @@ import {
   UserCheck,
   ShieldCheck,
   Flame,
+  Award,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -98,6 +99,11 @@ export default function AdminLayout({
       name: "Danh Sách Quản Lý",
       href: "/admin/managers",
       icon: <ShieldCheck className="w-4 h-4" />,
+    },
+    {
+      name: "Quản Lý Huấn Luyện Viên",
+      href: "/admin/trainers",
+      icon: <Award className="w-4 h-4" />,
     },
     {
       name: "Gói Tập & Dịch Vụ",
@@ -192,7 +198,7 @@ export default function AdminLayout({
 
   return (
     <div className="flex min-h-screen bg-[#0f172a] text-zinc-100 font-sans selection:bg-emerald-500/20 selection:text-emerald-400">
-      
+
       {/* SIDEBAR CONTAINER (Width 260px) */}
       <aside className="w-64 border-r border-zinc-800/40 bg-[#0b1120] hidden lg:flex flex-col z-20 sticky top-0 h-screen">
         {/* Brand Header */}
@@ -266,7 +272,7 @@ export default function AdminLayout({
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="h-[72px] flex items-center px-6 justify-between border-b border-zinc-850">
+        <div className="h-[72px] flex items-center px-6 justify-between border-b border-zinc-855">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center text-zinc-950 shadow-md shadow-emerald-500/25 bg-black shrink-0">
               <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
@@ -304,7 +310,7 @@ export default function AdminLayout({
 
       {/* MAIN CONTAINER */}
       <div className="flex-1 flex flex-col min-w-0">
-        
+
         {/* TOP HEADER (Height 72px) */}
         <header className="h-[72px] border-b border-zinc-800/40 bg-[#0b1120]/95 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-10">
           <div className="flex items-center gap-4">
@@ -314,14 +320,14 @@ export default function AdminLayout({
             >
               <Menu className="w-5 h-5" />
             </button>
-            
+
             {/* Title & Branch Dropdown */}
             <div className="flex items-center gap-3">
               <div className="hidden md:block">
                 <h2 className="text-xs font-black tracking-wider text-white uppercase">OmniGym Management</h2>
               </div>
               <div className="h-4 w-px bg-zinc-800 hidden md:block" />
-              
+
               {/* Gym center badge */}
               <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0f172a] border border-zinc-800 rounded-xl text-[10px] font-bold text-emerald-400">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -409,7 +415,7 @@ export default function AdminLayout({
                       className="w-full px-4 py-3 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none focus:ring-0 transition-colors"
                     />
                   </div>
-                  
+
                   <div className="p-4 bg-[#0c101d] rounded-xl border border-zinc-800/80 text-[10px] text-zinc-450 leading-relaxed text-center space-y-1">
                     <p className="font-bold text-zinc-400">💡 Gợi ý thử nghiệm nhanh:</p>
                     <p>Nhập mã <code className="text-emerald-400 font-extrabold select-all">OG-2026-8812</code> hoặc SĐT <code className="text-emerald-400 font-extrabold select-all">0344539514</code> để xem trạng thái điểm danh thành công.</p>

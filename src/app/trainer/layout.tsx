@@ -52,7 +52,7 @@ const TRAINER_NAV_GROUPS = [
   {
     title: "Hồ sơ",
     items: [
-      { label: "Chứng chỉ", to: "/trainer/certificates", icon: BadgeCheck },
+      { label: "Hồ sơ của tôi", to: "/trainer/profile", icon: BadgeCheck },
       { label: "Đánh giá về tôi", to: "/trainer/reviews", icon: Star },
     ],
   },
