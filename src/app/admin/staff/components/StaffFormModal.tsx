@@ -9,7 +9,8 @@ import {
   KeyRound,
   CheckCircle2,
 } from "lucide-react";
-import { Staff, AccountStatus } from "../types";
+import { Staff, AccountStatus, Gender } from "../types";
+import ProvinceSelect from "@/components/ProvinceSelect";
 
 interface StaffFormModalProps {
   isOpen: boolean;
@@ -38,6 +39,9 @@ export default function StaffFormModal({
     staffCode: "",
     email: "",
     phone: "",
+    gender: "MALE" as Gender,
+    dob: "",
+    hometown: "",
     status: "ACTIVE" as AccountStatus,
   });
 
@@ -59,6 +63,9 @@ export default function StaffFormModal({
         staffCode: staffToEdit.staffCode || "",
         email: staffToEdit.email || "",
         phone: staffToEdit.phone || "",
+        gender: staffToEdit.gender || "MALE",
+        dob: staffToEdit.dob ? staffToEdit.dob.split("T")[0] : "",
+        hometown: staffToEdit.hometown || "",
         status: staffToEdit.status || "ACTIVE",
       });
     } else {
@@ -67,6 +74,9 @@ export default function StaffFormModal({
         staffCode: generateRandomStaffCode(),
         email: "",
         phone: "",
+        gender: "MALE",
+        dob: "",
+        hometown: "",
         status: "ACTIVE",
       });
     }
@@ -131,15 +141,54 @@ export default function StaffFormModal({
       setFormError("Địa chỉ email không đúng định dạng.");
       return;
     }
-    if (formData.phone.trim()) {
-      const vnPhoneRegex = /^(0|\+84)[35789][0-9]{8}$/;
-      if (!vnPhoneRegex.test(formData.phone.trim())) {
-        setFormError(
-          "Số điện thoại không đúng định dạng di động Việt Nam (Ví dụ: 0901234567 hoặc +84901234567)."
-        );
-        return;
-      }
+
+    if (!formData.phone.trim()) {
+      setFormError("Vui lòng nhập số điện thoại liên lạc.");
+      return;
     }
+    const vnPhoneRegex = /^(0|\+84)[35789][0-9]{8}$/;
+    if (!vnPhoneRegex.test(formData.phone.trim())) {
+      setFormError(
+        "Số điện thoại không đúng định dạng di động Việt Nam (Ví dụ: 0901234567 hoặc +84901234567)."
+      );
+      return;
+    }
+
+    if (!formData.gender) {
+      setFormError("Vui lòng chọn giới tính.");
+      return;
+    }
+
+    // Validation ngày tháng năm sinh: bắt buộc, từ đủ 18 tuổi trở lên và dưới 65 tuổi
+    if (!formData.dob) {
+      setFormError("Vui lòng chọn ngày tháng năm sinh.");
+      return;
+    }
+    const birthDate = new Date(formData.dob);
+    if (isNaN(birthDate.getTime())) {
+      setFormError("Ngày sinh không hợp lệ.");
+      return;
+    }
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    if (age < 18) {
+      setFormError("Nhân viên phải từ đủ 18 tuổi trở lên.");
+      return;
+    }
+    if (age >= 65) {
+      setFormError("Độ tuổi nhân viên phải nhỏ hơn 65 tuổi.");
+      return;
+    }
+
+    if (!formData.hometown || !formData.hometown.trim()) {
+      setFormError("Vui lòng chọn quê quán.");
+      return;
+    }
+
     if (formData.staffCode.trim()) {
       const staffCodeRegex = /^[A-Za-z0-9_-]+$/;
       if (!staffCodeRegex.test(formData.staffCode.trim())) {
@@ -159,6 +208,9 @@ export default function StaffFormModal({
           email: formData.email.trim(),
           phone: formData.phone.trim() || undefined,
           staffCode: formData.staffCode.trim() || undefined,
+          gender: formData.gender,
+          dob: formData.dob || undefined,
+          hometown: formData.hometown.trim() || undefined,
           status: formData.status,
         };
 
@@ -187,6 +239,9 @@ export default function StaffFormModal({
           fullName: result.data.fullName,
           email: result.data.email,
           phone: result.data.phone || "",
+          gender: result.data.gender,
+          dob: result.data.dob,
+          hometown: result.data.hometown,
           status: result.data.status,
           createdAt: result.data.createdAt,
           avatarUrl: result.data.avatarUrl,
@@ -205,6 +260,9 @@ export default function StaffFormModal({
           email: formData.email.trim(),
           phone: formData.phone.trim() || undefined,
           staffCode: formData.staffCode.trim() || undefined,
+          gender: formData.gender,
+          dob: formData.dob || undefined,
+          hometown: formData.hometown.trim() || undefined,
           status: formData.status,
         };
 
@@ -233,6 +291,9 @@ export default function StaffFormModal({
           staffCode: result.data.staffCode,
           email: result.data.email,
           phone: result.data.phone || "",
+          gender: result.data.gender,
+          dob: result.data.dob,
+          hometown: result.data.hometown,
           status: result.data.status,
           createdAt: result.data.createdAt,
           avatarUrl: result.data.avatarUrl,
@@ -351,14 +412,65 @@ export default function StaffFormModal({
               {/* Số điện thoại */}
               <div>
                 <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Số điện thoại
+                  Số điện thoại <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="text"
+                  required
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="0901 234 567"
                   className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 font-mono transition-colors"
+                />
+              </div>
+
+              {/* Giới tính */}
+              <div>
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  Giới tính <span className="text-red-400">*</span>
+                </label>
+                <select
+                  required
+                  value={formData.gender}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      gender: e.target.value as Gender,
+                    })
+                  }
+                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer"
+                >
+                  <option value="MALE" className="bg-[#0b1329] text-white">Nam</option>
+                  <option value="FEMALE" className="bg-[#0b1329] text-white">Nữ</option>
+                </select>
+              </div>
+
+              {/* Ngày sinh */}
+              <div>
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  Ngày sinh (18 - 65 tuổi) <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={formData.dob}
+                  onChange={(e) =>
+                    setFormData({ ...formData, dob: e.target.value })
+                  }
+                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors scheme-dark"
+                />
+              </div>
+
+              {/* Quê quán */}
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                  Quê quán <span className="text-red-400">*</span>
+                </label>
+                <ProvinceSelect
+                  value={formData.hometown}
+                  onChange={(val) =>
+                    setFormData({ ...formData, hometown: val })
+                  }
                 />
               </div>
             </div>

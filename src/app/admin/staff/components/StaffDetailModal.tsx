@@ -100,6 +100,40 @@ export default function StaffDetailModal({
                   {staff.phone || "—"}
                 </div>
               </div>
+
+              {/* Giới tính */}
+              <div>
+                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  Giới tính
+                </label>
+                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
+                  {staff.gender === "MALE"
+                    ? "Nam"
+                    : staff.gender === "FEMALE"
+                    ? "Nữ"
+                    : "Chưa cập nhật"}
+                </div>
+              </div>
+
+              {/* Ngày sinh */}
+              <div>
+                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  Ngày sinh
+                </label>
+                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
+                  {formatDate(staff.dob)}
+                </div>
+              </div>
+
+              {/* Quê quán */}
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+                  Quê quán
+                </label>
+                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
+                  {staff.hometown || "Chưa cập nhật"}
+                </div>
+              </div>
             </div>
           </div>
 

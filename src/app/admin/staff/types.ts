@@ -1,5 +1,6 @@
 // Khớp với sơ đồ Database: Account (ISA) -> Staff (account_status_enum: ACTIVE, LOCKED)
 export type AccountStatus = "ACTIVE" | "LOCKED";
+export type Gender = "MALE" | "FEMALE";
 export type CheckInMethod = "QR" | "FACE" | "MANUAL";
 export type CheckInStatus = "SUCCESS" | "FAILED" | "ALREADY_CHECKED_IN";
 
@@ -8,6 +9,9 @@ export interface Staff {
   staff_id: string; // UUID [PK, FK -> Account.acc_id]
   fullName: string; // VARCHAR(100)
   staffCode: string; // VARCHAR(50) [UQ]
+  gender?: Gender | null;
+  dob?: string | null;
+  hometown?: string | null;
 
   // Thuộc tính kế thừa từ Account
   email: string; // VARCHAR(100) [UQ]
