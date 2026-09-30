@@ -526,7 +526,6 @@ export function TrainerProfile() {
                           <h4 className="text-sm font-bold text-white truncate">
                             {c.name}
                           </h4>
-                          <p className="text-xs text-zinc-400 mt-0.5">{c.issuer}</p>
                           <div className="mt-1.5 flex items-center gap-2">
                             <button
                               type="button"
