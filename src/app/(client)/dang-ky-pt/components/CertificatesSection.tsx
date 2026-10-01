@@ -31,6 +31,20 @@ export function CertificatesSection({
   onCertChange,
   onCertFile,
 }: CertificatesSectionProps) {
+  const certsListRef = React.useRef<HTMLDivElement>(null);
+
+  const handleAddCertificateWithScroll = () => {
+    onAddCertificate();
+    setTimeout(() => {
+      if (certsListRef.current) {
+        certsListRef.current.scrollTo({
+          top: certsListRef.current.scrollHeight,
+          behavior: "smooth",
+        });
+      }
+    }, 100);
+  };
+
   return (
     <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl sm:rounded-2xl p-4 sm:p-6 backdrop-blur-md">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 sm:mb-6 pb-4 border-b border-zinc-800">
@@ -54,15 +68,18 @@ export function CertificatesSection({
 
         <button
           type="button"
-          onClick={onAddCertificate}
+          onClick={handleAddCertificateWithScroll}
           className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5 shrink-0" /> Thêm chứng chỉ khác
         </button>
       </div>
 
-      {/* Danh sách chứng chỉ */}
-      <div className="space-y-4">
+      {/* Danh sách chứng chỉ - Giới hạn chiều cao và cuộn dọc mượt mà khi thêm nhiều */}
+      <div
+        ref={certsListRef}
+        className="space-y-4 max-h-[360px] sm:max-h-[380px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-zinc-900/60 rounded-xl scroll-smooth"
+      >
         {certificates.map((cert, index) => (
           <div
             key={cert.id}
@@ -126,6 +143,7 @@ export function CertificatesSection({
                 <input
                   type="date"
                   required
+                  max={new Date().toISOString().split("T")[0]}
                   value={cert.issueDate}
                   onChange={(e) =>
                     onCertChange(cert.id, "issueDate", e.target.value)
@@ -140,6 +158,7 @@ export function CertificatesSection({
                 </label>
                 <input
                   type="date"
+                  min={cert.issueDate || undefined}
                   value={cert.expiryDate}
                   onChange={(e) =>
                     onCertChange(cert.id, "expiryDate", e.target.value)
