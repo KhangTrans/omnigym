@@ -5,13 +5,8 @@ import {
   Loader2,
   ArrowLeft,
   Edit,
-  Dumbbell,
-  Layers,
-  Sparkles,
-  User,
-  CheckCircle2,
 } from "lucide-react";
-import { ButtonLink, InfoList, OPage, Panel } from "@/components/ops/kit";
+import { ButtonLink, OPage, Panel } from "@/components/ops/kit";
 import { useId } from "../useId";
 import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
@@ -25,6 +20,7 @@ export interface ExerciseDetailData {
   name: string;
   muscle_group: string;
   equipment: string | null;
+  level?: string | null;
   videoUrl: string | null;
   instruction: string | null;
   isCustom: boolean;
@@ -122,11 +118,7 @@ export function TrainerExerciseDetail() {
     exercise.isCustom &&
     (user ? String(user.id) === String(exercise.acc_id) : true);
 
-  const creatorName =
-    exercise.accounts?.trainers?.fullName ||
-    exercise.accounts?.managers?.fullName ||
-    exercise.accounts?.system_admins?.fullName ||
-    (exercise.isCustom ? "Huấn luyện viên cá nhân" : "Hệ thống OmniGym");
+  const exerciseLevel = exercise.level?.trim() || "Mới bắt đầu";
 
   return (
     <OPage
@@ -162,7 +154,7 @@ export function TrainerExerciseDetail() {
         <div className="space-y-4">
           <Panel title="Thông tin tổng quan">
             <div className="space-y-3.5">
-              <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
+              <div className="p-3.5 rounded-xl bg-[#121c32]/50 border border-[#1a2438]">
                 <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
                   Nhóm cơ tác động chính
                 </span>
@@ -173,7 +165,7 @@ export function TrainerExerciseDetail() {
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
+              <div className="p-3.5 rounded-xl bg-[#121c32]/50 border border-[#1a2438]">
                 <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
                   Thiết bị / Dụng cụ yêu cầu
                 </span>
@@ -182,31 +174,29 @@ export function TrainerExerciseDetail() {
                 </span>
               </div>
 
-              <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
+              {/* Mức độ vận động với 3 màu Xanh lá / Vàng / Đỏ */}
+              <div className="p-3.5 rounded-xl bg-[#121c32]/50 border border-[#1a2438]">
                 <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
-                  Nguồn gốc bài tập
+                  Mức độ
                 </span>
-                <div className="mt-1">
-                  {exercise.isCustom ? (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                      Bài tập tùy chỉnh của bạn
+                <div className="mt-1.5">
+                  {exerciseLevel.toLowerCase().includes("mới") || exerciseLevel.toLowerCase().includes("bắt đầu") ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      Mới bắt đầu
+                    </span>
+                  ) : exerciseLevel.toLowerCase().includes("nâng cao") || exerciseLevel.toLowerCase().includes("khó") ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                      <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                      Nâng cao
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                      <CheckCircle2 className="w-3 h-3" />
-                      Thư viện chuẩn phòng gym
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                      <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                      Trung bình
                     </span>
                   )}
                 </div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
-                <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
-                  Khởi tạo bởi
-                </span>
-                <span className="mt-1 text-xs text-zinc-300 font-medium block">
-                  {creatorName}
-                </span>
               </div>
             </div>
           </Panel>
