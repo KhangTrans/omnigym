@@ -19,6 +19,7 @@ export interface ExerciseItem {
   name: string;
   muscle_group: string;
   equipment: string | null;
+  level?: string | null;
   videoUrl: string | null;
   instruction: string | null;
   isCustom: boolean;
@@ -55,6 +56,13 @@ const EQUIPMENTS = [
   "Trọng lượng cơ thể",
 ];
 
+const LEVEL_OPTIONS = [
+  "Tất cả",
+  "Mới bắt đầu",
+  "Trung bình",
+  "Nâng cao",
+];
+
 export function TrainerExercises() {
   const { getAccessToken } = useAuth();
   const { toast } = useToast();
@@ -69,7 +77,7 @@ export function TrainerExercises() {
   const [search, setSearch] = useState("");
   const [selectedMuscle, setSelectedMuscle] = useState("Tất cả");
   const [selectedEquipment, setSelectedEquipment] = useState("Tất cả");
-  const [selectedSource, setSelectedSource] = useState("Tất cả");
+  const [selectedLevel, setSelectedLevel] = useState("Tất cả");
 
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -155,13 +163,17 @@ export function TrainerExercises() {
         }
       }
 
-      // 4. Source
-      if (selectedSource === "system" && e.isCustom) return false;
-      if (selectedSource === "custom" && !e.isCustom) return false;
+      // 4. Level
+      if (selectedLevel !== "Tất cả") {
+        const itemLevel = (e.level || "Mới bắt đầu").trim().toLowerCase();
+        if (!itemLevel.includes(selectedLevel.toLowerCase())) {
+          return false;
+        }
+      }
 
       return true;
     });
-  }, [exercises, search, selectedMuscle, selectedEquipment, selectedSource]);
+  }, [exercises, search, selectedMuscle, selectedEquipment, selectedLevel]);
 
   const cols: Column<ExerciseItem>[] = [
     {
@@ -221,22 +233,32 @@ export function TrainerExercises() {
         ),
     },
     {
-      key: "source",
-      header: "Nguồn bài tập",
+      key: "level",
+      header: "Mức độ",
       sortable: true,
       className: "w-36 whitespace-nowrap text-center",
-      value: (e) => (e.isCustom ? "Tùy chỉnh" : "Thư viện phòng gym"),
-      cell: (e) => (
-        <span
-          className={`inline-flex items-center justify-center px-3 py-1 rounded-md text-xs font-medium whitespace-nowrap ${
-            e.isCustom
-              ? "bg-amber-500/10 text-amber-400 border border-amber-500/20"
-              : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-          }`}
-        >
-          {e.isCustom ? "Bài tập HLV" : "Chuẩn hệ thống"}
-        </span>
-      ),
+      value: (e) => e.level || "Mới bắt đầu",
+      cell: (e) => {
+        const lvl = (e.level || "Mới bắt đầu").trim();
+        const isBeg = lvl.toLowerCase().includes("mới") || lvl.toLowerCase().includes("bắt đầu");
+        const isAdv = lvl.toLowerCase().includes("nâng cao") || lvl.toLowerCase().includes("khó");
+        return isBeg ? (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            Mới bắt đầu
+          </span>
+        ) : isAdv ? (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20 whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+            Nâng cao
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+            Trung bình
+          </span>
+        );
+      },
     },
     {
       key: "actions",
@@ -274,10 +296,10 @@ export function TrainerExercises() {
       <div className="space-y-4">
         {/* Summary KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-4 rounded-xl border border-zinc-800/80 bg-zinc-900/50 backdrop-blur">
+          <div className="p-4 rounded-xl border border-[#1a2438] bg-[#0c1424]/60 backdrop-blur">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-zinc-400">Tổng số bài tập</span>
-              <span className="p-1.5 rounded-md bg-emerald-500/10 text-emerald-400">
+              <span className="p-1.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <Layers className="w-4 h-4" />
               </span>
             </div>
@@ -285,10 +307,10 @@ export function TrainerExercises() {
             <p className="mt-1 text-xs text-zinc-500">Bài tập đang hoạt động trong kho dữ liệu</p>
           </div>
 
-          <div className="p-4 rounded-xl border border-zinc-800/80 bg-zinc-900/50 backdrop-blur">
+          <div className="p-4 rounded-xl border border-[#1a2438] bg-[#0c1424]/60 backdrop-blur">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-zinc-400">Bài tập chuẩn chung</span>
-              <span className="p-1.5 rounded-md bg-blue-500/10 text-blue-400">
+              <span className="p-1.5 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20">
                 <CheckCircle2 className="w-4 h-4" />
               </span>
             </div>
@@ -298,10 +320,10 @@ export function TrainerExercises() {
             <p className="mt-1 text-xs text-zinc-500">Thư viện bài tập chuẩn dùng chung</p>
           </div>
 
-          <div className="p-4 rounded-xl border border-zinc-800/80 bg-zinc-900/50 backdrop-blur">
+          <div className="p-4 rounded-xl border border-[#1a2438] bg-[#0c1424]/60 backdrop-blur">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-zinc-400">Có video thị phạm</span>
-              <span className="p-1.5 rounded-md bg-purple-500/10 text-purple-400">
+              <span className="p-1.5 rounded-md bg-purple-500/10 text-purple-400 border border-purple-500/20">
                 <Video className="w-4 h-4" />
               </span>
             </div>
@@ -313,7 +335,7 @@ export function TrainerExercises() {
         </div>
 
         {/* Filter and Search Bar (matching Admin style) */}
-        <div className="p-4 rounded-xl border border-zinc-800/80 bg-zinc-900/40 space-y-4">
+        <div className="p-4 rounded-xl border border-[#1a2438] bg-[#0c1424]/60 space-y-4">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
@@ -322,7 +344,7 @@ export function TrainerExercises() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm bài tập theo tên hoặc hướng dẫn..."
-                className="w-full pl-10 pr-4 py-2 text-xs bg-zinc-950 border border-zinc-800 rounded-lg text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition"
+                className="w-full pl-10 pr-4 py-2 text-xs bg-[#121c32]/60 border border-[#1a2438] rounded-lg text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition"
               />
             </div>
 
@@ -332,7 +354,7 @@ export function TrainerExercises() {
                   value={selectedMuscle}
                   onValueChange={(val) => setSelectedMuscle(val)}
                 >
-                  <SelectTrigger className="bg-[#0c1424] border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                  <SelectTrigger className="bg-[#121c32]/80 border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
                     <SelectValue placeholder="Nhóm cơ" />
                   </SelectTrigger>
                   <SelectContent className="max-h-80 overflow-y-auto">
@@ -351,7 +373,7 @@ export function TrainerExercises() {
                   value={selectedEquipment}
                   onValueChange={(val) => setSelectedEquipment(val)}
                 >
-                  <SelectTrigger className="bg-[#0c1424] border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                  <SelectTrigger className="bg-[#121c32]/80 border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
                     <SelectValue placeholder="Dụng cụ" />
                   </SelectTrigger>
                   <SelectContent className="max-h-80 overflow-y-auto">
@@ -365,18 +387,21 @@ export function TrainerExercises() {
                 </Select>
               </div>
 
-              <div className="w-52">
+              <div className="w-48">
                 <Select
-                  value={selectedSource}
-                  onValueChange={(val) => setSelectedSource(val)}
+                  value={selectedLevel}
+                  onValueChange={(val) => setSelectedLevel(val)}
                 >
-                  <SelectTrigger className="bg-[#0c1424] border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
-                    <SelectValue placeholder="Nguồn bài tập" />
+                  <SelectTrigger className="bg-[#121c32]/80 border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                    <SelectValue placeholder="Mức độ" />
                   </SelectTrigger>
                   <SelectContent className="max-h-80 overflow-y-auto">
-                    <SelectItem value="Tất cả">Nguồn bài tập: Tất cả</SelectItem>
-                    <SelectItem value="system">Thư viện phòng gym</SelectItem>
-                    <SelectItem value="custom">Bài tập của bạn</SelectItem>
+                    <SelectItem value="Tất cả">Mức độ: Tất cả</SelectItem>
+                    {LEVEL_OPTIONS.filter((lvl) => lvl !== "Tất cả").map((lvl) => (
+                      <SelectItem key={lvl} value={lvl}>
+                        {lvl}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

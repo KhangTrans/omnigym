@@ -35,6 +35,7 @@ export interface ExerciseItem {
   name: string;
   muscle_group: string;
   equipment: string | null;
+  level?: string | null;
   videoUrl: string | null;
   instruction: string | null;
   isCustom: boolean;
@@ -69,6 +70,13 @@ const EQUIPMENTS = [
   "Trọng lượng cơ thể",
 ];
 
+const LEVEL_OPTIONS = [
+  "Tất cả",
+  "Mới bắt đầu",
+  "Trung bình",
+  "Nâng cao",
+];
+
 export default function AdminExercisesPage() {
   const { getAccessToken } = useAuth();
   const { toast } = useToast();
@@ -81,6 +89,7 @@ export default function AdminExercisesPage() {
   const [search, setSearch] = useState("");
   const [selectedMuscle, setSelectedMuscle] = useState("Tất cả");
   const [selectedEquipment, setSelectedEquipment] = useState("Tất cả");
+  const [selectedLevel, setSelectedLevel] = useState("Tất cả");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
@@ -103,6 +112,7 @@ export default function AdminExercisesPage() {
         if (search.trim()) params.append("search", search.trim());
         if (selectedMuscle !== "Tất cả") params.append("muscle_group", selectedMuscle);
         if (selectedEquipment !== "Tất cả") params.append("equipment", selectedEquipment);
+        if (selectedLevel !== "Tất cả") params.append("level", selectedLevel);
         params.append("isCustom", "false");
         params.append("page", currentPage.toString());
         params.append("limit", "12");
@@ -150,7 +160,7 @@ export default function AdminExercisesPage() {
     return () => {
       ignore = true;
     };
-  }, [getAccessToken, search, selectedMuscle, selectedEquipment, currentPage, refreshKey, toast]);
+  }, [getAccessToken, search, selectedMuscle, selectedEquipment, selectedLevel, currentPage, refreshKey, toast]);
 
   return (
     <div className="space-y-6 pb-12">
@@ -292,6 +302,28 @@ export default function AdminExercisesPage() {
               </Select>
             </div>
 
+            <div className="w-44">
+              <Select
+                value={selectedLevel}
+                onValueChange={(val) => {
+                  setSelectedLevel(val);
+                  setCurrentPage(1);
+                }}
+              >
+                <SelectTrigger className="bg-[#121c32]/80 border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                  <SelectValue placeholder="Mức độ" />
+                </SelectTrigger>
+                <SelectContent className="max-h-80 overflow-y-auto">
+                  <SelectItem value="Tất cả">Mức độ: Tất cả</SelectItem>
+                  {LEVEL_OPTIONS.filter((lvl) => lvl !== "Tất cả").map((lvl) => (
+                    <SelectItem key={lvl} value={lvl}>
+                      {lvl}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
             <div className="flex items-center border border-[#1a2438] rounded-lg p-0.5 bg-[#121c32]/80">
               <button
                 type="button"
@@ -356,6 +388,7 @@ export default function AdminExercisesPage() {
                   <th className="py-3 px-4 min-w-[240px]">Tên bài tập</th>
                   <th className="py-3 px-4 w-36 whitespace-nowrap text-center">Nhóm cơ chính</th>
                   <th className="py-3 px-4 w-36 whitespace-nowrap text-center">Dụng cụ</th>
+                  <th className="py-3 px-4 w-32 whitespace-nowrap text-center">Mức độ</th>
                   <th className="py-3 px-4 w-36 whitespace-nowrap text-center">Video thị phạm</th>
                   <th className="py-3 px-4 w-32 whitespace-nowrap text-right">Thao tác</th>
                 </tr>
@@ -383,6 +416,29 @@ export default function AdminExercisesPage() {
                     </td>
                     <td className="py-3.5 px-4 text-zinc-300 whitespace-nowrap text-center text-xs">
                       {ex.equipment || <span className="text-zinc-600">Không yêu cầu</span>}
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap text-center">
+                      {(() => {
+                        const lvl = (ex.level || "Mới bắt đầu").trim();
+                        const isBeg = lvl.toLowerCase().includes("mới") || lvl.toLowerCase().includes("bắt đầu");
+                        const isAdv = lvl.toLowerCase().includes("nâng cao") || lvl.toLowerCase().includes("khó");
+                        return isBeg ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            Mới bắt đầu
+                          </span>
+                        ) : isAdv ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20 whitespace-nowrap">
+                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                            Nâng cao
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                            Trung bình
+                          </span>
+                        );
+                      })()}
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap text-center">
                       {ex.videoUrl ? (
@@ -428,6 +484,30 @@ export default function AdminExercisesPage() {
                   <div className="flex items-center gap-1.5">
                     <Dumbbell className="w-3.5 h-3.5 text-zinc-500" />
                     <span>Dụng cụ: {ex.equipment || "Không yêu cầu"}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-zinc-500">Mức độ:</span>
+                    {(() => {
+                      const lvl = (ex.level || "Mới bắt đầu").trim();
+                      const isBeg = lvl.toLowerCase().includes("mới") || lvl.toLowerCase().includes("bắt đầu");
+                      const isAdv = lvl.toLowerCase().includes("nâng cao") || lvl.toLowerCase().includes("khó");
+                      return isBeg ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                          Mới bắt đầu
+                        </span>
+                      ) : isAdv ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                          <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                          Nâng cao
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                          Trung bình
+                        </span>
+                      );
+                    })()}
                   </div>
                   {ex.videoUrl && (
                     <div className="flex items-center gap-1.5 text-purple-400">
