@@ -50,7 +50,7 @@ export function CreateExerciseForm() {
   const [muscleGroup, setMuscleGroup] = useState("Ngực");
   const [equipment, setEquipment] = useState("Tạ đòn");
   const [customEquipment, setCustomEquipment] = useState("");
-  const [level, setLevel] = useState("Trung bình");
+  const [level, setLevel] = useState("Mới bắt đầu");
   const [steps, setSteps] = useState("");
   const [breathing, setBreathing] = useState("");
   const [commonErrors, setCommonErrors] = useState("");

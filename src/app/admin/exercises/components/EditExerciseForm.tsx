@@ -47,6 +47,7 @@ export interface ExerciseDetailResponse {
   name: string;
   muscle_group: string;
   equipment: string | null;
+  level?: string | null;
   videoUrl: string | null;
   instruction: string | null;
   isCustom: boolean;
@@ -118,7 +119,9 @@ export function EditExerciseForm({ initialExercise }: EditExerciseFormProps) {
       : ""
   );
 
-  const [level, setLevel] = useState("Trung bình");
+  const [level, setLevel] = useState(
+    initialExercise.level?.trim() || "Mới bắt đầu"
+  );
 
   // Instruction parsed state
   const parsedInstructions = parseInstruction(initialExercise.instruction);
