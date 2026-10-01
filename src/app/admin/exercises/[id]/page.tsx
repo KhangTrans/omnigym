@@ -131,7 +131,7 @@ export default function AdminExerciseDetailPage() {
     );
   }
 
-  const exerciseLevel = exercise.level?.trim() || "Trung bình";
+  const exerciseLevel = exercise.level?.trim() || "Mới bắt đầu";
 
   return (
     <div className="space-y-6 pb-12">
