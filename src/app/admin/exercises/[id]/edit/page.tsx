@@ -4,8 +4,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Loader2, Inbox } from "lucide-react";
-import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
+import { api } from "@/lib/api-client";
 import {
   EditExerciseForm,
   type ExerciseDetailResponse,
@@ -16,7 +16,6 @@ export default function AdminExerciseEditPage() {
   const rawId = (params?.id as string) || undefined;
   const id = rawId ? decodeURIComponent(rawId).replace(/^\$/, "") : undefined;
 
-  const { getAccessToken } = useAuth();
   const { toast } = useToast();
 
   const [exercise, setExercise] = useState<ExerciseDetailResponse | null>(null);
@@ -29,18 +28,7 @@ export default function AdminExerciseEditPage() {
     async function loadData() {
       if (!id) return;
       try {
-        const token = await getAccessToken();
-        const res = await fetch(`/api/exercises/${id}`, {
-          headers: {
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-        });
-
-        if (!res.ok) {
-          throw new Error("Không tìm thấy thông tin bài tập cần cập nhật.");
-        }
-
-        const data: ExerciseDetailResponse = await res.json();
+        const data: ExerciseDetailResponse = await api.get(`/api/exercises/${id}`);
         if (!ignore) {
           setExercise(data);
         }
@@ -65,7 +53,7 @@ export default function AdminExerciseEditPage() {
     return () => {
       ignore = true;
     };
-  }, [id, getAccessToken, toast]);
+  }, [id, toast]);
 
   if (isLoading) {
     return (

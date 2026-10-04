@@ -17,12 +17,13 @@ import {
   FileText,
 } from "lucide-react";
 import { MembershipPackage } from "../types";
+import { api } from "@/lib/api-client";
 
 interface MembershipPackageDetailModalProps {
   packageId: string | null;
   isOpen: boolean;
   onClose: () => void;
-  getAccessToken: () => string | null;
+  getAccessToken?: () => string | null;
 }
 
 export default function MembershipPackageDetailModal({
@@ -46,20 +47,8 @@ export default function MembershipPackageDetailModal({
       try {
         setIsLoading(true);
         setErrorMsg(null);
-        const token = getAccessToken();
 
-        const res = await fetch(`/api/packages/membership/${packageId}`, {
-          headers: {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-        });
-
-        const result = await res.json();
-        if (!res.ok) {
-          throw new Error(result.message || "Không thể tải chi tiết gói hội viên.");
-        }
-
+        const result = await api.get(`/api/packages/membership/${packageId}`);
         setPackageDetail(result.data);
       } catch (err: any) {
         setErrorMsg(err.message || "Đã xảy ra lỗi khi lấy thông tin chi tiết.");
@@ -69,7 +58,7 @@ export default function MembershipPackageDetailModal({
     };
 
     fetchDetail();
-  }, [isOpen, packageId, getAccessToken]);
+  }, [isOpen, packageId]);
 
   if (!isOpen) return null;
 

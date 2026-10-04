@@ -17,8 +17,8 @@ import {
   Sparkles,
   Save,
 } from "lucide-react";
-import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
+import { api } from "@/lib/api-client";
 
 const MUSCLE_GROUPS = [
   "Ngực",
@@ -42,7 +42,6 @@ const LEVELS = ["Mới bắt đầu", "Trung bình", "Nâng cao"];
 
 export function CreateExerciseForm() {
   const router = useRouter();
-  const { getAccessToken } = useAuth();
   const { toast } = useToast();
 
   // Form State
@@ -106,27 +105,14 @@ export function CreateExerciseForm() {
         setUploadProgress(45);
 
         try {
-          const token = await getAccessToken();
           setUploadProgress(70);
 
-          const res = await fetch("/api/exercises/upload-video", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
-            body: JSON.stringify({
-              video: base64Data,
-              folder: "omnigym/exercises/videos",
-            }),
+          const data = await api.post("/api/exercises/upload-video", {
+            video: base64Data,
+            folder: "omnigym/exercises/videos",
           });
 
           setUploadProgress(90);
-          const data = await res.json();
-
-          if (!res.ok) {
-            throw new Error(data.message || "Tải video lên máy chủ thất bại.");
-          }
 
           setVideoUrl(data.videoUrl);
           setVideoPreviewUrl(data.videoUrl);
@@ -223,41 +209,14 @@ export function CreateExerciseForm() {
     setIsSubmitting(true);
 
     try {
-      const token = await getAccessToken();
-
-      const res = await fetch("/api/exercises", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          name: name.trim(),
-          muscle_group: muscleGroup.trim(),
-          equipment: determinedEquipment,
-          level: level.trim(),
-          videoUrl: videoUrl.trim() || undefined,
-          instruction: combinedInstructions,
-        }),
+      await api.post("/api/exercises", {
+        name: name.trim(),
+        muscle_group: muscleGroup.trim(),
+        equipment: determinedEquipment,
+        level: level.trim(),
+        videoUrl: videoUrl.trim() || undefined,
+        instruction: combinedInstructions,
       });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        if (res.status === 409 || data.message?.includes("tồn tại")) {
-          toast.error(
-            "Tên bài tập đã tồn tại",
-            "Tên bài tập đã tồn tại trong hệ thống. Vui lòng kiểm tra lại hoặc đổi tên khác."
-          );
-          setFieldErrors((prev) => ({
-            ...prev,
-            name: "Tên bài tập này đã có trong kho dữ liệu chung.",
-          }));
-        } else {
-          toast.error("Lỗi khởi tạo bài tập", data.message || "Không thể lưu bài tập.");
-        }
-        return;
-      }
 
       toast.success(
         "Thêm bài tập thành công",
@@ -266,9 +225,19 @@ export function CreateExerciseForm() {
 
       // Chuyển hướng về trang danh sách bài tập
       router.push("/admin/exercises");
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Lỗi kết nối máy chủ.";
-      toast.error("Lỗi lưu dữ liệu", message);
+    } catch (err: any) {
+      if (err.status === 409 || err.message?.includes("tồn tại")) {
+        toast.error(
+          "Tên bài tập đã tồn tại",
+          "Tên bài tập đã tồn tại trong hệ thống. Vui lòng kiểm tra lại hoặc đổi tên khác."
+        );
+        setFieldErrors((prev) => ({
+          ...prev,
+          name: "Tên bài tập này đã có trong kho dữ liệu chung.",
+        }));
+      } else {
+        toast.error("Lỗi khởi tạo bài tập", err.message || "Không thể lưu bài tập.");
+      }
     } finally {
       setIsSubmitting(false);
     }

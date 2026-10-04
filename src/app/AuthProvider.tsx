@@ -117,7 +117,12 @@ export async function authFetch(
   input: RequestInfo | URL,
   init?: RequestInit
 ): Promise<Response> {
-  let token = typeof window !== "undefined" ? localStorage.getItem("omnigym_token") : null;
+  let token =
+    typeof window !== "undefined"
+      ? localStorage.getItem("omnigym_token") ||
+        localStorage.getItem("accessToken") ||
+        localStorage.getItem("token")
+      : null;
 
   // Nếu token còn dưới 30 giây hoặc đã hết hạn, chủ động refresh trước
   if (token) {
@@ -141,9 +146,8 @@ export async function authFetch(
   if (res.status === 401) {
     const newToken = await refreshTokens();
     if (newToken) {
-      const retryHeaders = new Headers(init?.headers);
-      retryHeaders.set("Authorization", `Bearer ${newToken}`);
-      res = await fetch(input, { ...init, headers: retryHeaders });
+      headers.set("Authorization", `Bearer ${newToken}`);
+      res = await fetch(input, { ...init, headers });
     }
   }
 

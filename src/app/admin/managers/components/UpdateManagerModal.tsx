@@ -5,13 +5,14 @@ import { X, Mail, Loader2, KeyRound } from "lucide-react";
 import { Manager, AccountStatus, Gender } from "../types";
 import ProvinceSelect from "@/components/ProvinceSelect";
 import { normalizeProvince } from "@/constants/provinces";
+import { api } from "@/lib/api-client";
 
 interface UpdateManagerModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (updatedManager: Manager) => void;
   managerToEdit: Manager | null;
-  getAccessToken: () => string | null;
+  getAccessToken?: () => string | null;
   showToast: {
     success: (title: string, message?: string) => void;
     error: (title: string, message?: string) => void;
@@ -83,33 +84,25 @@ export default function UpdateManagerModal({
       // 2. Fetch chi tiết mới nhất từ Server để đảm bảo không bị thiếu Ngày sinh & Quê quán
       const fetchFreshDetail = async () => {
         try {
-          const token = getAccessToken();
-          const res = await fetch(`/api/managers/${managerToEdit.mgr_id}`, {
-            headers: {
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
-          });
-          if (res.ok) {
-            const json = await res.json();
-            if (json?.data) {
-              const fresh = json.data;
-              let fDob = "";
-              if (fresh.dob) {
-                const s = String(fresh.dob).trim();
-                fDob = s.includes("T") ? s.split("T")[0] : s;
-              }
-              setFormData((prev) => ({
-                ...prev,
-                fullName: fresh.fullName || prev.fullName,
-                managerCode: fresh.managerCode || prev.managerCode,
-                email: fresh.email || prev.email,
-                phone: fresh.phone || prev.phone,
-                gender: (fresh.gender as Gender) || prev.gender,
-                dob: fDob || prev.dob,
-                hometown: normalizeProvince(fresh.hometown) || prev.hometown,
-                status: (fresh.status as AccountStatus) || prev.status,
-              }));
+          const json = await api.get(`/api/managers/${managerToEdit.mgr_id}`);
+          if (json?.data) {
+            const fresh = json.data;
+            let fDob = "";
+            if (fresh.dob) {
+              const s = String(fresh.dob).trim();
+              fDob = s.includes("T") ? s.split("T")[0] : s;
             }
+            setFormData((prev) => ({
+              ...prev,
+              fullName: fresh.fullName || prev.fullName,
+              managerCode: fresh.managerCode || prev.managerCode,
+              email: fresh.email || prev.email,
+              phone: fresh.phone || prev.phone,
+              gender: (fresh.gender as Gender) || prev.gender,
+              dob: fDob || prev.dob,
+              hometown: normalizeProvince(fresh.hometown) || prev.hometown,
+              status: (fresh.status as AccountStatus) || prev.status,
+            }));
           }
         } catch {
           // Bỏ qua lỗi mạng
@@ -118,7 +111,7 @@ export default function UpdateManagerModal({
 
       fetchFreshDetail();
     }
-  }, [managerToEdit, isOpen, getAccessToken]);
+  }, [managerToEdit, isOpen]);
 
   if (!isOpen || !managerToEdit) return null;
 
@@ -126,20 +119,7 @@ export default function UpdateManagerModal({
   const handleResetPassword = async () => {
     try {
       setIsResettingPassword(true);
-      const token = getAccessToken();
-      const res = await fetch(`/api/managers/${managerToEdit.mgr_id}/reset-password`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-      });
-
-      const result = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        throw new Error(result.message || "Không thể cấp lại mật khẩu.");
-      }
+      await api.post(`/api/managers/${managerToEdit.mgr_id}/reset-password`);
 
       showToast.success(
         "Cấp lại mật khẩu thành công",
@@ -228,7 +208,6 @@ export default function UpdateManagerModal({
 
     try {
       setIsSubmitting(true);
-      const token = getAccessToken();
 
       const payload = {
         fullName: formData.fullName.trim(),
@@ -241,24 +220,7 @@ export default function UpdateManagerModal({
         status: formData.status,
       };
 
-      const res = await fetch(`/api/managers/${managerToEdit.mgr_id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const result = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        const errMsg =
-          Array.isArray(result.message)
-            ? result.message.join(", ")
-            : result.message || "Cập nhật hồ sơ quản lý thất bại.";
-        throw new Error(errMsg);
-      }
+      const result = await api.put(`/api/managers/${managerToEdit.mgr_id}`, payload);
 
       const updatedData: Manager = {
         mgr_id: result.data.mgr_id,

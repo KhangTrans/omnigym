@@ -13,12 +13,13 @@ import {
   Calculator,
 } from "lucide-react";
 import { TrainerPackage, TrainerTier } from "../types";
+import { api } from "@/lib/api-client";
 
 interface CreateTrainerPackageModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (newPackage: TrainerPackage) => void;
-  getAccessToken: () => string | null;
+  getAccessToken?: () => string | null;
   showToast: {
     success: (title: string, desc?: string) => void;
     error: (title: string, desc?: string) => void;
@@ -81,10 +82,9 @@ export default function CreateTrainerPackageModal({
     const fetchGymData = async () => {
       try {
         setIsLoadingGymInfo(true);
-        const res = await fetch("/api/gym-info");
-        const json = await res.json();
+        const json = await api.get("/api/gym-info");
 
-        if (res.ok && json.data) {
+        if (json?.data) {
           const gym = json.data;
 
           // 1. Tiện ích phòng gym thực tế (lấy các tiện ích enabled = true)
@@ -196,7 +196,6 @@ export default function CreateTrainerPackageModal({
 
     try {
       setIsSubmitting(true);
-      const token = getAccessToken();
 
       const payload = {
         name: trimmedName,
@@ -210,20 +209,7 @@ export default function CreateTrainerPackageModal({
         facilityPrivileges: selectedPrivileges.length > 0 ? selectedPrivileges : undefined,
       };
 
-      const res = await fetch("/api/packages/trainer", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || "Tạo gói tập huấn luyện viên thất bại.");
-      }
+      const data = await api.post("/api/packages/trainer", payload);
 
       showToast.success(
         "Tạo gói PT thành công",

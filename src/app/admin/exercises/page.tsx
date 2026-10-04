@@ -20,8 +20,8 @@ import {
   Layers,
   ArrowRight,
 } from "lucide-react";
-import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
+import { api } from "@/lib/api-client";
 import {
   Select,
   SelectContent,
@@ -78,7 +78,6 @@ const LEVEL_OPTIONS = [
 ];
 
 export default function AdminExercisesPage() {
-  const { getAccessToken } = useAuth();
   const { toast } = useToast();
 
   const [exercises, setExercises] = useState<ExerciseItem[]>([]);
@@ -107,27 +106,17 @@ export default function AdminExercisesPage() {
     async function loadData() {
       setIsLoading(true);
       try {
-        const token = await getAccessToken();
-        const params = new URLSearchParams();
-        if (search.trim()) params.append("search", search.trim());
-        if (selectedMuscle !== "Tất cả") params.append("muscle_group", selectedMuscle);
-        if (selectedEquipment !== "Tất cả") params.append("equipment", selectedEquipment);
-        if (selectedLevel !== "Tất cả") params.append("level", selectedLevel);
-        params.append("isCustom", "false");
-        params.append("page", currentPage.toString());
-        params.append("limit", "12");
-
-        const res = await fetch(`/api/exercises?${params.toString()}`, {
-          headers: {
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        const json = await api.get("/api/exercises", {
+          params: {
+            search: search.trim() || undefined,
+            muscle_group: selectedMuscle !== "Tất cả" ? selectedMuscle : undefined,
+            equipment: selectedEquipment !== "Tất cả" ? selectedEquipment : undefined,
+            level: selectedLevel !== "Tất cả" ? selectedLevel : undefined,
+            isCustom: "false",
+            page: currentPage,
+            limit: "12",
           },
         });
-
-        if (!res.ok) {
-          throw new Error("Không thể tải danh sách bài tập từ hệ thống.");
-        }
-
-        const json = await res.json();
         if (!ignore) {
           setExercises(json.data || []);
           setTotalCount(json.total || 0);
@@ -160,7 +149,7 @@ export default function AdminExercisesPage() {
     return () => {
       ignore = true;
     };
-  }, [getAccessToken, search, selectedMuscle, selectedEquipment, selectedLevel, currentPage, refreshKey, toast]);
+  }, [search, selectedMuscle, selectedEquipment, selectedLevel, currentPage, refreshKey, toast]);
 
   return (
     <div className="space-y-6 pb-12">
@@ -385,21 +374,21 @@ export default function AdminExercisesPage() {
             <table className="w-full text-left text-xs text-zinc-300">
               <thead className="bg-[#121c32]/80 border-b border-[#1a2438] text-zinc-400 uppercase tracking-wider text-[11px] font-bold">
                 <tr>
-                  <th className="py-3 px-4 min-w-[240px]">Tên bài tập</th>
-                  <th className="py-3 px-4 w-36 whitespace-nowrap text-center">Nhóm cơ chính</th>
-                  <th className="py-3 px-4 w-36 whitespace-nowrap text-center">Dụng cụ</th>
-                  <th className="py-3 px-4 w-32 whitespace-nowrap text-center">Mức độ</th>
-                  <th className="py-3 px-4 w-36 whitespace-nowrap text-center">Video thị phạm</th>
-                  <th className="py-3 px-4 w-32 whitespace-nowrap text-right">Thao tác</th>
+                  <th className="py-3.5 px-4 min-w-[240px] whitespace-nowrap">Tên bài tập</th>
+                  <th className="py-3.5 px-4 min-w-[140px] whitespace-nowrap text-center">Nhóm cơ chính</th>
+                  <th className="py-3.5 px-4 min-w-[140px] whitespace-nowrap text-center">Dụng cụ</th>
+                  <th className="py-3.5 px-4 min-w-[130px] whitespace-nowrap text-center">Mức độ</th>
+                  <th className="py-3.5 px-4 min-w-[130px] whitespace-nowrap text-center">Video thị phạm</th>
+                  <th className="py-3.5 px-4 min-w-[90px] whitespace-nowrap text-center">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1a2438]">
                 {exercises.map((ex) => (
-                  <tr key={ex.id} className="hover:bg-[#121c32]/50 transition-colors">
+                  <tr key={ex.id} className="hover:bg-[#121c32]/40 transition-colors group">
                     <td className="py-3.5 px-4 min-w-[240px]">
                       <Link
                         href={`/admin/exercises/${ex.id}`}
-                        className="font-semibold text-white hover:text-emerald-400 transition block"
+                        className="font-bold text-white group-hover:text-emerald-400 transition block"
                       >
                         {ex.name}
                       </Link>
@@ -410,7 +399,7 @@ export default function AdminExercisesPage() {
                       )}
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap text-center">
-                      <span className="inline-flex items-center justify-center px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
+                      <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap shadow-sm">
                         {ex.muscle_group}
                       </span>
                     </td>
@@ -423,17 +412,17 @@ export default function AdminExercisesPage() {
                         const isBeg = lvl.toLowerCase().includes("mới") || lvl.toLowerCase().includes("bắt đầu");
                         const isAdv = lvl.toLowerCase().includes("nâng cao") || lvl.toLowerCase().includes("khó");
                         return isBeg ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap shadow-sm">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                             Mới bắt đầu
                           </span>
                         ) : isAdv ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20 whitespace-nowrap shadow-sm">
                             <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                             Nâng cao
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap shadow-sm">
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                             Trung bình
                           </span>
@@ -442,7 +431,7 @@ export default function AdminExercisesPage() {
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap text-center">
                       {ex.videoUrl ? (
-                        <span className="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20 whitespace-nowrap">
+                        <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/20 whitespace-nowrap shadow-sm">
                           <Video className="w-3.5 h-3.5" />
                           Có video
                         </span>
@@ -450,13 +439,13 @@ export default function AdminExercisesPage() {
                         <span className="text-zinc-600 text-xs whitespace-nowrap">Chưa có</span>
                       )}
                     </td>
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-center whitespace-nowrap">
                       <Link
                         href={`/admin/exercises/${ex.id}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121c32] hover:bg-[#1a2b4b] text-sky-400 hover:text-sky-300 border border-[#1a2b4b] transition-colors text-xs font-medium whitespace-nowrap shadow-sm"
+                        className="inline-flex p-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition-all cursor-pointer"
+                        title="Xem chi tiết bài tập"
                       >
-                        <Eye className="w-3.5 h-3.5" />
-                        Chi tiết
+                        <Eye className="w-4 h-4" />
                       </Link>
                     </td>
                   </tr>

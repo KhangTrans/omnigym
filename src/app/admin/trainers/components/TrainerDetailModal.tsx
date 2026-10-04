@@ -23,8 +23,8 @@ import {
   AlertTriangle,
   Loader2,
 } from "lucide-react";
-import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
+import { api } from "@/lib/api-client";
 
 export interface TrainerDetailData {
   id: string;
@@ -86,7 +86,6 @@ export default function TrainerDetailModal({
   isLoading,
   onActionSuccess,
 }: TrainerDetailModalProps) {
-  const { getAccessToken } = useAuth();
   const { toast } = useToast();
 
   const [activeTab, setActiveTab] = useState<"info" | "certs" | "reviews">("info");
@@ -125,22 +124,9 @@ export default function TrainerDetailModal({
     if (!trainer) return;
     setIsSubmitting(true);
     try {
-      const token = getAccessToken();
-      const res = await fetch(`/api/trainers/admin/${trainer.id}/approval`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          status: "APPROVED",
-        }),
+      await api.patch(`/api/trainers/admin/${trainer.id}/approval`, {
+        status: "APPROVED",
       });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || "Không thể phê duyệt hồ sơ Huấn luyện viên.");
-      }
 
       toast.success(
         "Thành công",
@@ -175,23 +161,10 @@ export default function TrainerDetailModal({
     setRejectError("");
     setIsSubmitting(true);
     try {
-      const token = getAccessToken();
-      const res = await fetch(`/api/trainers/admin/${trainer.id}/approval`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          status: "REJECTED",
-          reason: rejectReason.trim(),
-        }),
+      await api.patch(`/api/trainers/admin/${trainer.id}/approval`, {
+        status: "REJECTED",
+        reason: rejectReason.trim(),
       });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || "Không thể từ chối hồ sơ Huấn luyện viên.");
-      }
 
       toast.success(
         "Thành công",

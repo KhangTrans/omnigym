@@ -12,13 +12,14 @@ import {
 import { Staff, AccountStatus, Gender } from "../types";
 import ProvinceSelect from "@/components/ProvinceSelect";
 import { normalizeProvince } from "@/constants/provinces";
+import { api } from "@/lib/api-client";
 
 interface StaffFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (staffData: Staff, isEdit: boolean) => void;
   staffToEdit?: Staff | null;
-  getAccessToken: () => string | null;
+  getAccessToken?: () => string | null;
   showToast: {
     success: (title: string, message?: string) => void;
     error: (title: string, message?: string) => void;
@@ -82,33 +83,25 @@ export default function StaffFormModal({
       // Fetch thông tin chi tiết mới nhất từ Server để đảm bảo đầy đủ ngày sinh, quê quán
       const fetchFreshDetail = async () => {
         try {
-          const token = getAccessToken();
-          const res = await fetch(`/api/staff/${staffToEdit.staff_id}`, {
-            headers: {
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
-          });
-          if (res.ok) {
-            const json = await res.json();
-            if (json?.data) {
-              const fresh = json.data;
-              let fDob = "";
-              if (fresh.dob) {
-                const s = String(fresh.dob).trim();
-                fDob = s.includes("T") ? s.split("T")[0] : s;
-              }
-              setFormData((prev) => ({
-                ...prev,
-                fullName: fresh.fullName || prev.fullName,
-                staffCode: fresh.staffCode || prev.staffCode,
-                email: fresh.email || prev.email,
-                phone: fresh.phone || prev.phone,
-                gender: fresh.gender || prev.gender,
-                dob: fDob || prev.dob,
-                hometown: normalizeProvince(fresh.hometown) || prev.hometown,
-                status: fresh.status || prev.status,
-              }));
+          const json = await api.get(`/api/staff/${staffToEdit.staff_id}`);
+          if (json?.data) {
+            const fresh = json.data;
+            let fDob = "";
+            if (fresh.dob) {
+              const s = String(fresh.dob).trim();
+              fDob = s.includes("T") ? s.split("T")[0] : s;
             }
+            setFormData((prev) => ({
+              ...prev,
+              fullName: fresh.fullName || prev.fullName,
+              staffCode: fresh.staffCode || prev.staffCode,
+              email: fresh.email || prev.email,
+              phone: fresh.phone || prev.phone,
+              gender: fresh.gender || prev.gender,
+              dob: fDob || prev.dob,
+              hometown: normalizeProvince(fresh.hometown) || prev.hometown,
+              status: fresh.status || prev.status,
+            }));
           }
         } catch {
           // Bỏ qua lỗi kết nối
@@ -131,7 +124,7 @@ export default function StaffFormModal({
       setIsSubmitting(false);
       setIsResettingPassword(false);
     }
-  }, [staffToEdit, isOpen, getAccessToken]);
+  }, [staffToEdit, isOpen]);
 
   if (!isOpen) return null;
 
@@ -140,20 +133,7 @@ export default function StaffFormModal({
     if (!staffToEdit) return;
     try {
       setIsResettingPassword(true);
-      const token = getAccessToken();
-      const res = await fetch(`/api/staff/${staffToEdit.staff_id}/reset-password`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-      });
-
-      const result = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        throw new Error(result.message || "Không thể cấp lại mật khẩu.");
-      }
+      await api.post(`/api/staff/${staffToEdit.staff_id}/reset-password`);
 
       showToast.success(
         "Cấp lại mật khẩu thành công",
@@ -247,7 +227,6 @@ export default function StaffFormModal({
 
     try {
       setIsSubmitting(true);
-      const token = getAccessToken();
 
       if (!isEdit) {
         // UC-54.1: Gọi API tạo nhân viên mới trên NestJS Backend
@@ -262,24 +241,7 @@ export default function StaffFormModal({
           status: formData.status,
         };
 
-        const res = await fetch("/api/staff", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify(payload),
-        });
-
-        const result = await res.json().catch(() => ({}));
-
-        if (!res.ok) {
-          const errMsg =
-            Array.isArray(result.message)
-              ? result.message.join(", ")
-              : result.message || "Không thể khởi tạo nhân viên mới.";
-          throw new Error(errMsg);
-        }
+        const result = await api.post("/api/staff", payload);
 
         const newStaffRecord: Staff = {
           staff_id: result.data.staff_id,
@@ -314,24 +276,7 @@ export default function StaffFormModal({
           status: formData.status,
         };
 
-        const res = await fetch(`/api/staff/${staffToEdit.staff_id}`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify(payload),
-        });
-
-        const result = await res.json().catch(() => ({}));
-
-        if (!res.ok) {
-          const errMsg =
-            Array.isArray(result.message)
-              ? result.message.join(", ")
-              : result.message || "Không thể cập nhật thông tin nhân viên.";
-          throw new Error(errMsg);
-        }
+        const result = await api.put(`/api/staff/${staffToEdit.staff_id}`, payload);
 
         const updatedStaff: Staff = {
           staff_id: result.data.staff_id,

@@ -30,6 +30,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { useAuth } from "../../AuthProvider";
+import { api } from "@/lib/api-client";
 
 interface LatestBodyMetric {
   id: string;
@@ -48,7 +49,7 @@ interface LatestBodyMetric {
 }
 
 export default function ProfilePage() {
-  const { logout, getAccessToken, updateUser } = useAuth();
+  const { logout, updateUser } = useAuth();
   // Role switcher for demonstration and dynamic data loading: 'member' | 'pt' | 'admin'
   const [userRole, setUserRole] = useState<"member" | "pt" | "admin" | "staff">("member");
 
@@ -165,57 +166,47 @@ export default function ProfilePage() {
   // Tải dữ liệu hồ sơ cá nhân khi trang được tải
   useEffect(() => {
     async function fetchProfile() {
-      const token = getAccessToken();
-      if (!token) return;
-
       setIsLoadingProfile(true);
       try {
-        const res = await fetch("/api/auth/profile", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const p = data.profile;
-          if (p) {
-            const fetchedFullName = p.fullName || "";
-            const fetchedPhone = p.phone || "";
-            const fetchedAddress = p.address || "";
-            setSavedProfile({
-              fullName: fetchedFullName,
-              phone: fetchedPhone,
-              address: fetchedAddress,
-            });
+        const data = await api.get<{ profile: any }>("/api/auth/profile");
+        const p = data.profile;
+        if (p) {
+          const fetchedFullName = p.fullName || "";
+          const fetchedPhone = p.phone || "";
+          const fetchedAddress = p.address || "";
+          setSavedProfile({
+            fullName: fetchedFullName,
+            phone: fetchedPhone,
+            address: fetchedAddress,
+          });
+          setPersonalInfo((prev) => ({
+            ...prev,
+            fullName: fetchedFullName || prev.fullName,
+            phone: fetchedPhone || prev.phone,
+            email: p.email || prev.email,
+            dob: p.dob || prev.dob,
+            gender: p.gender === "FEMALE" ? "Nữ" : "Nam",
+            address: fetchedAddress || prev.address,
+            specialization: p.specialization || prev.specialization,
+            bio: p.bio || prev.bio,
+          }));
+          if (p.avatarUrl) {
+            setActiveAvatar(p.avatarUrl);
+          }
+          if (p.latestBodyMetric) {
+            setLatestBodyMetric(p.latestBodyMetric);
             setPersonalInfo((prev) => ({
               ...prev,
-              fullName: fetchedFullName || prev.fullName,
-              phone: fetchedPhone || prev.phone,
-              email: p.email || prev.email,
-              dob: p.dob || prev.dob,
-              gender: p.gender === "FEMALE" ? "Nữ" : "Nam",
-              address: fetchedAddress || prev.address,
-              specialization: p.specialization || prev.specialization,
-              bio: p.bio || prev.bio,
+              height: String(p.latestBodyMetric.heightCm || prev.height),
+              weight: String(p.latestBodyMetric.weightKg || prev.weight),
             }));
-            if (p.avatarUrl) {
-              setActiveAvatar(p.avatarUrl);
-            }
-            if (p.latestBodyMetric) {
-              setLatestBodyMetric(p.latestBodyMetric);
-              setPersonalInfo((prev) => ({
-                ...prev,
-                height: String(p.latestBodyMetric.heightCm || prev.height),
-                weight: String(p.latestBodyMetric.weightKg || prev.weight),
-              }));
-            }
-            if (p.role === "CUSTOMER") setUserRole("member");
-            else if (p.role === "TRAINER") setUserRole("pt");
-            else if (p.role === "STAFF") setUserRole("staff");
-            else setUserRole("admin");
-            if (p.staffCode) {
-              setPersonalInfo((prev) => ({ ...prev, staffCode: p.staffCode }));
-            }
+          }
+          if (p.role === "CUSTOMER") setUserRole("member");
+          else if (p.role === "TRAINER") setUserRole("pt");
+          else if (p.role === "STAFF") setUserRole("staff");
+          else setUserRole("admin");
+          if (p.staffCode) {
+            setPersonalInfo((prev) => ({ ...prev, staffCode: p.staffCode }));
           }
         }
       } catch (err) {
@@ -226,7 +217,7 @@ export default function ProfilePage() {
     }
 
     fetchProfile();
-  }, [getAccessToken]);
+  }, []);
 
 
 
@@ -241,42 +232,22 @@ export default function ProfilePage() {
     setIsSavingProfile(true);
 
     try {
-      const token = getAccessToken();
-      const res = await fetch("/api/auth/profile", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          fullName: personalInfo.fullName,
-          phone: personalInfo.phone,
-          dob: personalInfo.dob || undefined,
-          gender: personalInfo.gender === "Nữ" ? "FEMALE" : "MALE",
-          address: personalInfo.address || undefined,
-          specialization: userRole === "pt" ? personalInfo.specialization : undefined,
-          bio: userRole === "pt" ? personalInfo.bio : undefined,
-        }),
+      await api.put("/api/auth/profile", {
+        fullName: personalInfo.fullName,
+        phone: personalInfo.phone,
+        dob: personalInfo.dob || undefined,
+        gender: personalInfo.gender === "Nữ" ? "FEMALE" : "MALE",
+        address: personalInfo.address || undefined,
+        specialization: userRole === "pt" ? personalInfo.specialization : undefined,
+        bio: userRole === "pt" ? personalInfo.bio : undefined,
       });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        const errorMsg = Array.isArray(data.message)
-          ? data.message.join(", ")
-          : data.message ||
-            data.error ||
-            "Cập nhật thông tin cá nhân thất bại. Vui lòng kiểm tra lại.";
-        setProfileError(errorMsg);
-        return;
-      }
 
       setSavedProfile({ fullName: personalInfo.fullName.trim(), phone: personalInfo.phone.trim(), address: personalInfo.address.trim() });
       updateUser({ fullName: personalInfo.fullName.trim(), phone: personalInfo.phone.trim() });
       triggerToast("Đã lưu thông tin cá nhân thành công!");
-    } catch (error: unknown) {
+    } catch (error: any) {
       setProfileError(
-        error instanceof Error ? error.message : "Lỗi kết nối tới máy chủ khi cập nhật thông tin cá nhân."
+        error.message || "Lỗi kết nối tới máy chủ khi cập nhật thông tin cá nhân."
       );
     } finally {
       setIsSavingProfile(false);
@@ -302,38 +273,18 @@ export default function ProfilePage() {
 
     setIsChangingPassword(true);
     try {
-      const token = getAccessToken();
-      const res = await fetch("/api/auth/change-password", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          oldPassword: currentPassword,
-          newPassword: newPassword,
-        }),
+      await api.post("/api/auth/change-password", {
+        oldPassword: currentPassword,
+        newPassword: newPassword,
       });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        const errorMsg = Array.isArray(data.message)
-          ? data.message.join(", ")
-          : data.message ||
-            data.error ||
-            "Đổi mật khẩu thất bại. Vui lòng kiểm tra lại mật khẩu hiện tại.";
-        setPasswordError(errorMsg);
-        return;
-      }
 
       triggerToast("Đổi mật khẩu thành công!");
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-    } catch (error: unknown) {
+    } catch (error: any) {
       setPasswordError(
-        error instanceof Error ? error.message : "Lỗi kết nối tới máy chủ khi đổi mật khẩu."
+        error.message || "Đổi mật khẩu thất bại. Vui lòng kiểm tra lại mật khẩu hiện tại."
       );
     } finally {
       setIsChangingPassword(false);
@@ -381,37 +332,17 @@ export default function ProfilePage() {
 
     setIsUploadingAvatar(true);
     try {
-      const token = getAccessToken();
-      const res = await fetch("/api/auth/profile/avatar", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          avatar: selectedAvatarFile,
-        }),
+      const data = await api.post<{ avatarUrl?: string }>("/api/auth/profile/avatar", {
+        avatar: selectedAvatarFile,
       });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        const errorMsg = Array.isArray(data.message)
-          ? data.message.join(", ")
-          : data.message ||
-            data.error ||
-            "Tải ảnh đại diện lên thất bại. Vui lòng thử lại.";
-        alert(errorMsg);
-        return;
-      }
 
       const newAvatar = data.avatarUrl || selectedAvatarFile;
       setActiveAvatar(newAvatar);
       updateUser({ avatarUrl: newAvatar });
       setShowAvatarModal(false);
       triggerToast("Cập nhật ảnh đại diện thành công!");
-    } catch (error: unknown) {
-      alert(error instanceof Error ? error.message : "Lỗi kết nối khi tải ảnh đại diện lên máy chủ.");
+    } catch (error: any) {
+      alert(error.message || "Lỗi kết nối khi tải ảnh đại diện lên máy chủ.");
     } finally {
       setIsUploadingAvatar(false);
     }

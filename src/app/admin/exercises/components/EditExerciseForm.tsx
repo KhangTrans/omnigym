@@ -19,8 +19,8 @@ import {
   Trash2,
   Save,
 } from "lucide-react";
-import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
+import { api } from "@/lib/api-client";
 
 const MUSCLE_GROUPS = [
   "Ngực",
@@ -93,7 +93,6 @@ interface EditExerciseFormProps {
 
 export function EditExerciseForm({ initialExercise }: EditExerciseFormProps) {
   const router = useRouter();
-  const { getAccessToken } = useAuth();
   const { toast } = useToast();
 
   const id = initialExercise.id;
@@ -182,27 +181,14 @@ export function EditExerciseForm({ initialExercise }: EditExerciseFormProps) {
         setUploadProgress(45);
 
         try {
-          const token = await getAccessToken();
           setUploadProgress(70);
 
-          const res = await fetch("/api/exercises/upload-video", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
-            body: JSON.stringify({
-              video: base64Data,
-              folder: "omnigym/exercises/videos",
-            }),
+          const data = await api.post("/api/exercises/upload-video", {
+            video: base64Data,
+            folder: "omnigym/exercises/videos",
           });
 
           setUploadProgress(90);
-          const data = await res.json();
-
-          if (!res.ok) {
-            throw new Error(data.message || "Tải video lên máy chủ thất bại.");
-          }
 
           setVideoUrl(data.videoUrl);
           setVideoPreviewUrl(data.videoUrl);
@@ -311,43 +297,14 @@ export function EditExerciseForm({ initialExercise }: EditExerciseFormProps) {
     setIsSubmitting(true);
 
     try {
-      const token = await getAccessToken();
-
-      const res = await fetch(`/api/exercises/${id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          name: name.trim(),
-          muscle_group: muscleGroup.trim(),
-          equipment: determinedEquipment,
-          level: level.trim(),
-          videoUrl: videoUrl.trim() || null,
-          instruction: combinedInstructions,
-        }),
+      await api.patch(`/api/exercises/${id}`, {
+        name: name.trim(),
+        muscle_group: muscleGroup.trim(),
+        equipment: determinedEquipment,
+        level: level.trim(),
+        videoUrl: videoUrl.trim() || null,
+        instruction: combinedInstructions,
       });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        if (res.status === 409 || data.message?.includes("tồn tại")) {
-          toast.error(
-            "Tên bài tập đã tồn tại",
-            "Tên bài tập này đã có trong kho dữ liệu chung. Vui lòng chọn tên khác."
-          );
-          setFieldErrors((prev) => ({
-            ...prev,
-            name: "Tên bài tập này đã có trong kho dữ liệu chung.",
-          }));
-        } else if (res.status === 404) {
-          toast.error("Không tìm thấy", "Bài tập không tồn tại trên hệ thống.");
-        } else {
-          toast.error("Lỗi cập nhật", data.message || "Không thể lưu cập nhật bài tập.");
-        }
-        return;
-      }
 
       toast.success(
         "Cập nhật thành công",
@@ -356,9 +313,21 @@ export function EditExerciseForm({ initialExercise }: EditExerciseFormProps) {
 
       // Chuyển hướng về trang chi tiết bài tập
       router.push(`/admin/exercises/${id}`);
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Lỗi kết nối máy chủ.";
-      toast.error("Lỗi lưu dữ liệu", message);
+    } catch (err: any) {
+      if (err.status === 409 || err.message?.includes("tồn tại")) {
+        toast.error(
+          "Tên bài tập đã tồn tại",
+          "Tên bài tập này đã có trong kho dữ liệu chung. Vui lòng chọn tên khác."
+        );
+        setFieldErrors((prev) => ({
+          ...prev,
+          name: "Tên bài tập này đã có trong kho dữ liệu chung.",
+        }));
+      } else if (err.status === 404) {
+        toast.error("Không tìm thấy", "Bài tập không tồn tại trên hệ thống.");
+      } else {
+        toast.error("Lỗi cập nhật", err.message || "Không thể lưu cập nhật bài tập.");
+      }
     } finally {
       setIsSubmitting(false);
     }

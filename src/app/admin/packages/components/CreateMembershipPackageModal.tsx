@@ -12,12 +12,13 @@ import {
   Sparkles,
 } from "lucide-react";
 import { MembershipPackage } from "../types";
+import { api } from "@/lib/api-client";
 
 interface CreateMembershipPackageModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (newPackage: MembershipPackage) => void;
-  getAccessToken: () => string | null;
+  getAccessToken?: () => string | null;
   showToast: {
     success: (title: string, desc?: string) => void;
     error: (title: string, desc?: string) => void;
@@ -73,10 +74,9 @@ export default function CreateMembershipPackageModal({
     const fetchGymData = async () => {
       try {
         setIsLoadingGymInfo(true);
-        const res = await fetch("/api/gym-info");
-        const json = await res.json();
+        const json = await api.get("/api/gym-info");
 
-        if (res.ok && json.data) {
+        if (json?.data) {
           const gym = json.data;
 
           // Chuẩn hóa danh sách tiện ích (amenities) từ API: chỉ lấy các tiện ích có enabled === true
@@ -182,7 +182,6 @@ export default function CreateMembershipPackageModal({
 
     try {
       setIsSubmitting(true);
-      const token = getAccessToken();
 
       const payload = {
         name: trimmedName,
@@ -195,20 +194,7 @@ export default function CreateMembershipPackageModal({
         facilityPrivileges: selectedPrivileges.length > 0 ? selectedPrivileges : undefined,
       };
 
-      const res = await fetch("/api/packages/membership", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || "Tạo gói hội viên thất bại.");
-      }
+      const data = await api.post("/api/packages/membership", payload);
 
       showToast.success(
         "Tạo gói thành công",

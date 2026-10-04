@@ -11,13 +11,14 @@ import {
   Calculator,
 } from "lucide-react";
 import { TrainerPackage, TrainerTier } from "../types";
+import { api } from "@/lib/api-client";
 
 interface EditTrainerPackageModalProps {
   packageId: string | null;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (updatedPackage: TrainerPackage) => void;
-  getAccessToken: () => string | null;
+  getAccessToken?: () => string | null;
   showToast: {
     success: (title: string, desc?: string) => void;
     error: (title: string, desc?: string) => void;
@@ -86,25 +87,11 @@ export default function EditTrainerPackageModal({
         setIsLoadingGymInfo(true);
         setFormError(null);
 
-        const token = getAccessToken();
-
         // Chạy song song fetch detail gói và fetch gym info
-        const [pkgRes, gymRes] = await Promise.all([
-          fetch(`/api/packages/trainer/${packageId}`, {
-            headers: {
-              "Content-Type": "application/json",
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
-          }),
-          fetch("/api/gym-info"),
+        const [pkgJson, gymJson] = await Promise.all([
+          api.get(`/api/packages/trainer/${packageId}`),
+          api.get("/api/gym-info"),
         ]);
-
-        const pkgJson = await pkgRes.json();
-        const gymJson = await gymRes.json();
-
-        if (!pkgRes.ok) {
-          throw new Error(pkgJson.message || "Không thể tải thông tin gói tập huấn luyện viên.");
-        }
 
         const pkg = pkgJson.data;
         setName(pkg.name || "");
@@ -125,7 +112,7 @@ export default function EditTrainerPackageModal({
 
         // Xử lý danh sách tiện ích từ gym-info
         let gymBenefits: string[] = [];
-        if (gymRes.ok && gymJson.data?.amenities && Array.isArray(gymJson.data.amenities)) {
+        if (gymJson?.data?.amenities && Array.isArray(gymJson.data.amenities)) {
           gymBenefits = gymJson.data.amenities
             .filter((item: any) =>
               typeof item === "object" && item !== null
@@ -144,7 +131,7 @@ export default function EditTrainerPackageModal({
 
         // Xử lý danh sách phân khu tập từ gym-info (100% động từ DB)
         let gymZones: string[] = [];
-        if (gymRes.ok && gymJson.data?.workoutZones && Array.isArray(gymJson.data.workoutZones)) {
+        if (gymJson?.data?.workoutZones && Array.isArray(gymJson.data.workoutZones)) {
           gymZones = gymJson.data.workoutZones
             .map((item: any) => (typeof item === "string" ? item : item?.name || item?.title))
             .filter(Boolean);
@@ -223,7 +210,6 @@ export default function EditTrainerPackageModal({
 
     try {
       setIsSubmitting(true);
-      const token = getAccessToken();
 
       const payload = {
         name: trimmedName,
@@ -237,20 +223,7 @@ export default function EditTrainerPackageModal({
         facilityPrivileges: selectedPrivileges.length > 0 ? selectedPrivileges : undefined,
       };
 
-      const res = await fetch(`/api/packages/trainer/${packageId}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || "Cập nhật gói tập huấn luyện viên thất bại.");
-      }
+      const data = await api.put(`/api/packages/trainer/${packageId}`, payload);
 
       showToast.success(
         "Cập nhật thành công",

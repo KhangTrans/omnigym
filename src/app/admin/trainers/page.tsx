@@ -20,8 +20,8 @@ import {
   XCircle,
   Eye,
 } from "lucide-react";
-import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
+import { api } from "@/lib/api-client";
 import TrainerDetailModal, {
   TrainerDetailData,
 } from "./components/TrainerDetailModal";
@@ -40,7 +40,6 @@ interface AdminTrainerItem {
 }
 
 export default function AdminTrainersPage() {
-  const { getAccessToken } = useAuth();
   const { toast } = useToast();
 
   // State dữ liệu
@@ -93,25 +92,15 @@ export default function AdminTrainersPage() {
   const fetchTrainers = useCallback(async () => {
     setIsLoading(true);
     try {
-      const token = getAccessToken();
-      const params = new URLSearchParams();
-      if (debouncedSearch.trim()) params.append("search", debouncedSearch.trim());
-      if (approvalFilter !== "ALL") params.append("approvalStatus", approvalFilter);
-      params.append("page", currentPage.toString());
-      params.append("limit", limit.toString());
-
-      const res = await fetch(`/api/trainers/admin?${params.toString()}`, {
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      const data = await api.get("/api/trainers/admin", {
+        params: {
+          search: debouncedSearch.trim() || undefined,
+          approvalStatus: approvalFilter !== "ALL" ? approvalFilter : undefined,
+          page: currentPage,
+          limit,
         },
-        cache: "no-store",
       });
 
-      if (!res.ok) {
-        throw new Error(`Máy chủ phản hồi mã lỗi ${res.status}`);
-      }
-
-      const data = await res.json();
       setTrainers(data.trainers || []);
       if (data.pagination) {
         setTotalPages(data.pagination.totalPages || 1);
@@ -127,7 +116,7 @@ export default function AdminTrainersPage() {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, [debouncedSearch, approvalFilter, currentPage, limit, getAccessToken, toast]);
+  }, [debouncedSearch, approvalFilter, currentPage, limit, toast]);
 
   useEffect(() => {
     fetchTrainers();
@@ -144,19 +133,7 @@ export default function AdminTrainersPage() {
     setIsDetailLoading(true);
     setSelectedTrainer(null);
     try {
-      const token = getAccessToken();
-      const res = await fetch(`/api/trainers/admin/${trainerId}`, {
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        cache: "no-store",
-      });
-
-      if (!res.ok) {
-        throw new Error(`Máy chủ phản hồi mã lỗi ${res.status}`);
-      }
-
-      const data = await res.json();
+      const data = await api.get(`/api/trainers/admin/${trainerId}`);
       setSelectedTrainer(data);
     } catch (err: any) {
       console.error("Lỗi khi tải chi tiết huấn luyện viên:", err);
@@ -303,27 +280,27 @@ export default function AdminTrainersPage() {
         </div>
       </div>
 
-      {/* 3. Bảng Dữ Liệu Huấn Luyện Viên Gọn Nhẹ - Chỉ hiển thị thông tin cơ bản */}
-      <div className="overflow-hidden border border-zinc-800/80 rounded-2xl bg-[#1e293b]/70 shadow-xl">
+      {/* 3. Bảng Dữ Liệu Huấn Luyện Viên */}
+      <div className="rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 overflow-hidden shadow-xl">
         <div className="overflow-x-auto w-full">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-zinc-800/80 bg-slate-900/60">
-                <th className="px-4 py-3.5 font-bold text-zinc-400 uppercase tracking-wider whitespace-nowrap">Huấn luyện viên</th>
-                <th className="px-4 py-3.5 font-bold text-zinc-400 uppercase tracking-wider whitespace-nowrap">Chuyên môn</th>
-                <th className="px-4 py-3.5 font-bold text-zinc-400 uppercase tracking-wider text-center whitespace-nowrap">Kinh nghiệm</th>
-                <th className="px-4 py-3.5 font-bold text-zinc-400 uppercase tracking-wider text-center whitespace-nowrap">Đánh giá</th>
-                <th className="px-4 py-3.5 font-bold text-zinc-400 uppercase tracking-wider text-center whitespace-nowrap">Trạng thái hồ sơ</th>
-                <th className="px-4 py-3.5 font-bold text-zinc-400 uppercase tracking-wider text-right whitespace-nowrap">Thao tác</th>
+              <tr className="border-b border-[#1a2438] bg-[#121c32]/80 text-zinc-400 text-[11px] uppercase tracking-wider font-bold">
+                <th className="py-3.5 px-4 whitespace-nowrap min-w-[240px]">Huấn luyện viên</th>
+                <th className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">Chuyên môn</th>
+                <th className="py-3.5 px-4 whitespace-nowrap text-center min-w-[120px]">Kinh nghiệm</th>
+                <th className="py-3.5 px-4 whitespace-nowrap text-center min-w-[110px]">Đánh giá</th>
+                <th className="py-3.5 px-4 whitespace-nowrap text-center min-w-[160px]">Trạng thái hồ sơ</th>
+                <th className="py-3.5 px-4 whitespace-nowrap text-right min-w-[100px]">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800/50">
+            <tbody className="divide-y divide-[#1a2438]">
               {isLoading ? (
                 <tr>
                   <td colSpan={6} className="py-16 text-center text-zinc-400">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
-                      <span className="text-xs">Đang tải danh sách huấn luyện viên...</span>
+                      <span className="text-xs uppercase tracking-wider font-semibold">Đang tải danh sách huấn luyện viên...</span>
                     </div>
                   </td>
                 </tr>
@@ -338,44 +315,52 @@ export default function AdminTrainersPage() {
                 </tr>
               ) : (
                 trainers.map((pt) => (
-                  <tr key={pt.id} className="hover:bg-slate-900/30 transition-colors">
-                    {/* HLV Info & Liên hệ gộp chung gọn gàng */}
-                    <td className="px-4 py-3 whitespace-nowrap">
+                  <tr key={pt.id} className="hover:bg-[#121c32]/40 transition-colors group">
+                    {/* HLV Info */}
+                    <td className="py-3.5 px-4 whitespace-nowrap">
                       <div className="flex items-center gap-3">
                         {pt.avatarUrl ? (
                           <img
                             src={pt.avatarUrl}
                             alt={pt.fullName}
-                            className="w-9 h-9 rounded-full object-cover border border-zinc-700 shrink-0"
+                            className="w-10 h-10 rounded-lg object-cover bg-black/40 border border-[#1e293b] shrink-0"
                           />
                         ) : (
-                          <div className="w-9 h-9 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-extrabold flex items-center justify-center text-xs shrink-0">
+                          <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center text-xs shrink-0">
                             {getInitials(pt.fullName)}
                           </div>
                         )}
-                        <div>
-                          <p className="font-extrabold text-white text-xs">{pt.fullName}</p>
-                          <div className="flex items-center gap-2 text-[11px] text-zinc-400 mt-0.5">
-                            <span className="font-mono text-zinc-300">{pt.phone}</span>
+                        <div className="min-w-0">
+                          <p
+                            onClick={() => handleViewDetail(pt.id)}
+                            className="font-bold text-white hover:text-emerald-400 cursor-pointer transition-colors truncate max-w-xs"
+                            title={pt.fullName}
+                          >
+                            {pt.fullName}
+                          </p>
+                          <div className="flex items-center gap-2 text-[10px] text-zinc-500 font-mono mt-0.5">
+                            <span className="text-zinc-400">{pt.phone}</span>
                             <span>•</span>
-                            <span className="text-zinc-400">{pt.email}</span>
+                            <span className="truncate max-w-[140px]">{pt.email}</span>
                           </div>
                         </div>
                       </div>
                     </td>
 
                     {/* Specialization */}
-                    <td className="px-4 py-3 font-medium text-zinc-200 whitespace-nowrap">
-                      {pt.specialization}
+                    <td className="py-3.5 px-4 font-medium text-zinc-200 whitespace-nowrap">
+                      <span className="inline-block px-2.5 py-1 rounded-md text-[11px] font-semibold border bg-indigo-500/10 text-indigo-400 border-indigo-500/20 whitespace-nowrap">
+                        {pt.specialization}
+                      </span>
                     </td>
 
                     {/* Experience */}
-                    <td className="px-4 py-3 text-zinc-300 font-semibold text-center whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-zinc-300 font-semibold text-center whitespace-nowrap">
                       {pt.experienceYears} năm
                     </td>
 
                     {/* Rating */}
-                    <td className="px-4 py-3 text-center whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-center whitespace-nowrap">
                       <div className="inline-flex items-center gap-1 text-emerald-400 font-extrabold">
                         <Star className="w-3.5 h-3.5 fill-emerald-500 text-emerald-500" />
                         <span>{pt.ratingAvg}</span>
@@ -383,36 +368,37 @@ export default function AdminTrainersPage() {
                     </td>
 
                     {/* Trạng thái duyệt hồ sơ */}
-                    <td className="px-4 py-3 text-center whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-center whitespace-nowrap">
                       {pt.approvalStatus === "APPROVED" ? (
-                        <span className="inline-flex items-center justify-center gap-1.5 w-28 py-1.5 rounded-full text-[11px] font-bold border bg-emerald-500/10 border-emerald-500/25 text-emerald-400">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 whitespace-nowrap shadow-sm">
                           <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                           <span>Đã duyệt</span>
                         </span>
                       ) : pt.approvalStatus === "PENDING" ? (
-                        <span className="inline-flex items-center justify-center gap-1.5 w-28 py-1.5 rounded-full text-[11px] font-bold border bg-amber-500/10 border-amber-500/25 text-amber-400">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-amber-500/10 border-amber-500/30 text-amber-400 whitespace-nowrap shadow-sm">
                           <Sparkles className="w-3.5 h-3.5 shrink-0" />
                           <span>Chờ duyệt</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center justify-center gap-1.5 w-28 py-1.5 rounded-full text-[11px] font-bold border bg-rose-500/10 border-rose-500/25 text-rose-400">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-rose-500/10 border-rose-500/30 text-rose-400 whitespace-nowrap shadow-sm">
                           <XCircle className="w-3.5 h-3.5 shrink-0" />
                           <span>Từ chối</span>
                         </span>
                       )}
                     </td>
 
-                    {/* Thao tác xem chi tiết (UC-55.4) */}
-                    <td className="px-4 py-3 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => handleViewDetail(pt.id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-emerald-600 text-zinc-300 hover:text-white border border-zinc-700/60 transition-all font-semibold cursor-pointer shadow-sm whitespace-nowrap"
-                        title="Xem chi tiết hồ sơ & đánh giá"
-                      >
-                        <Eye className="w-3.5 h-3.5 shrink-0" />
-                        <span>Chi tiết</span>
-                      </button>
+                    {/* Thao tác xem chi tiết */}
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleViewDetail(pt.id)}
+                          className="p-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition-all cursor-pointer"
+                          title="Xem chi tiết hồ sơ & xét duyệt"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -423,29 +409,29 @@ export default function AdminTrainersPage() {
 
         {/* 4. Phân trang Pagination */}
         {!isLoading && totalItems > 0 && (
-          <div className="p-4 border-t border-zinc-800/80 bg-slate-900/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
+          <div className="p-4 border-t border-[#1a2438] bg-[#0c1424]/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
             <div>
               Hiển thị{" "}
-              <span className="font-bold text-white">{trainers.length}</span> trên tổng số{" "}
-              <span className="font-bold text-white">{totalItems}</span> Huấn luyện viên
+              <span className="font-bold text-white">{trainers.length}</span> /{" "}
+              <span className="font-bold text-white">{totalItems}</span> bản ghi
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage <= 1}
-                className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="px-3 py-1 rounded-lg border border-[#1a2b4b] bg-[#121c32] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
-                <ChevronLeft className="w-4 h-4" />
+                Trước
               </button>
-              <span className="px-3 py-1 font-bold text-white bg-zinc-900 border border-zinc-800 rounded-lg">
-                {currentPage} / {totalPages}
+              <span className="px-1 text-zinc-300">
+                Trang {currentPage} / {totalPages}
               </span>
               <button
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage >= totalPages}
-                className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="px-3 py-1 rounded-lg border border-[#1a2b4b] bg-[#121c32] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
-                <ChevronRight className="w-4 h-4" />
+                Sau
               </button>
             </div>
           </div>

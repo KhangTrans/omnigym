@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
+import { api } from "@/lib/api-client";
 import {
   Building2,
   Save,
@@ -34,7 +34,6 @@ interface Amenity {
 }
 
 export default function AdminSettingsPage() {
-  const { getAccessToken } = useAuth();
   const { toast } = useToast();
 
   const [activeTab, setActiveTab] = useState<
@@ -254,35 +253,32 @@ export default function AdminSettingsPage() {
     const fetchGymInfo = async () => {
       try {
         setIsLoading(true);
-        const res = await fetch("/api/gym-info");
-        if (res.ok) {
-          const json = await res.json();
-          if (json?.data) {
-            const d = json.data;
-            setGymData({
-              name: d.name || "",
-              slogan: d.slogan || "",
-              description: d.description || "",
-              address: d.address || "",
-              mapEmbedUrl: d.mapEmbedUrl || "https://maps.google.com",
-              hotline: d.hotline || "",
-              phone: d.phone || "",
-              email: d.email || "",
-              website: d.website || "",
-              facebook: d.facebook || "",
-              instagram: d.instagram || "",
-              totalArea: d.totalArea || "",
-              establishedYear: d.establishedYear ? String(d.establishedYear) : "2024",
-              capacity: d.capacity ? String(d.capacity) : "350",
-            });
-            if (d.operatingHours) setHours(d.operatingHours);
-            if (d.amenities && Array.isArray(d.amenities)) setAmenities(d.amenities);
-            if (d.gallery && Array.isArray(d.gallery)) setGallery(d.gallery);
-            if (d.workoutZones && Array.isArray(d.workoutZones)) {
-              setWorkoutZones(d.workoutZones);
-            }
-            if (d.rules && Array.isArray(d.rules)) setRules(d.rules);
+        const json = await api.get("/api/gym-info");
+        if (json?.data) {
+          const d = json.data;
+          setGymData({
+            name: d.name || "",
+            slogan: d.slogan || "",
+            description: d.description || "",
+            address: d.address || "",
+            mapEmbedUrl: d.mapEmbedUrl || "https://maps.google.com",
+            hotline: d.hotline || "",
+            phone: d.phone || "",
+            email: d.email || "",
+            website: d.website || "",
+            facebook: d.facebook || "",
+            instagram: d.instagram || "",
+            totalArea: d.totalArea || "",
+            establishedYear: d.establishedYear ? String(d.establishedYear) : "2024",
+            capacity: d.capacity ? String(d.capacity) : "350",
+          });
+          if (d.operatingHours) setHours(d.operatingHours);
+          if (d.amenities && Array.isArray(d.amenities)) setAmenities(d.amenities);
+          if (d.gallery && Array.isArray(d.gallery)) setGallery(d.gallery);
+          if (d.workoutZones && Array.isArray(d.workoutZones)) {
+            setWorkoutZones(d.workoutZones);
           }
+          if (d.rules && Array.isArray(d.rules)) setRules(d.rules);
         }
       } catch (err) {
         console.error("Lỗi khi tải thông tin phòng gym:", err);
@@ -307,34 +303,7 @@ export default function AdminSettingsPage() {
         rules,
       };
 
-      const token =
-        getAccessToken() ||
-        (typeof window !== "undefined"
-          ? localStorage.getItem("omnigym_token") ||
-            localStorage.getItem("accessToken") ||
-            localStorage.getItem("token")
-          : null);
-
-      if (!token) {
-        toast.error("Chưa xác thực", "Bạn chưa đăng nhập hoặc phiên làm việc đã hết hạn.");
-        return;
-      }
-
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      };
-
-      const res = await fetch("/api/gym-info", {
-        method: "PUT",
-        headers,
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.message || "Lỗi cập nhật thông tin phòng gym.");
-      }
+      await api.put("/api/gym-info", payload);
 
       setIsSaved(true);
       toast.success("Thành công!", "Đã lưu toàn bộ thông tin phòng gym vào cơ sở dữ liệu.");

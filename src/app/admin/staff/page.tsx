@@ -15,7 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
-import { useAuth } from "@/app/AuthProvider";
+import { api } from "@/lib/api-client";
 import { Staff, AccountStatus, ACCOUNT_STATUS_CONFIG } from "./types";
 import StaffFormModal from "./components/StaffFormModal";
 import StaffStatusModal from "./components/StaffStatusModal";
@@ -23,7 +23,6 @@ import StaffDetailModal from "./components/StaffDetailModal";
 
 export default function AdminStaffPage() {
   const { toast } = useToast();
-  const { getAccessToken } = useAuth();
 
   // State danh sách nhân viên & loading
   const [staffList, setStaffList] = useState<Staff[]>([]);
@@ -63,32 +62,23 @@ export default function AdminStaffPage() {
     async (silent = false) => {
       try {
         if (!silent) setIsFetching(true);
-        const token = getAccessToken();
 
-        const params = new URLSearchParams();
-        if (debouncedSearch.trim()) params.append("search", debouncedSearch.trim());
-        if (statusFilter !== "ALL") params.append("status", statusFilter);
-        params.append("page", currentPage.toString());
-        params.append("limit", limit.toString());
-
-        const res = await fetch(`/api/staff?${params.toString()}`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        const result = await api.get("/api/staff", {
+          params: {
+            search: debouncedSearch.trim() || undefined,
+            status: statusFilter !== "ALL" ? statusFilter : undefined,
+            page: currentPage,
+            limit,
           },
         });
 
-        if (res.ok) {
-          const result = await res.json();
-          if (result.data && Array.isArray(result.data)) {
-            setStaffList(result.data);
-            if (result.meta) {
-              setTotalPages(result.meta.totalPages || 1);
-              setTotalCount(result.meta.total || 0);
-            }
-            return;
+        if (result?.data && Array.isArray(result.data)) {
+          setStaffList(result.data);
+          if (result.meta) {
+            setTotalPages(result.meta.totalPages || 1);
+            setTotalCount(result.meta.total || 0);
           }
+          return;
         }
 
         // Nếu API trả về lỗi hoặc không có dữ liệu
@@ -104,7 +94,7 @@ export default function AdminStaffPage() {
         if (!silent) setIsFetching(false);
       }
     },
-    [debouncedSearch, statusFilter, currentPage, limit, getAccessToken]
+    [debouncedSearch, statusFilter, currentPage, limit]
   );
 
   useEffect(() => {
@@ -161,19 +151,7 @@ export default function AdminStaffPage() {
     );
 
     try {
-      const token = getAccessToken();
-      const res = await fetch(`/api/staff/${targetStaff.staff_id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ status: newStatus }),
-      });
-
-      if (!res.ok) {
-        throw new Error("Không thể cập nhật trạng thái");
-      }
+      await api.put(`/api/staff/${targetStaff.staff_id}`, { status: newStatus });
 
       toast.success(
         newStatus === "LOCKED"
@@ -237,42 +215,42 @@ export default function AdminStaffPage() {
         </div>
       </div>
 
-      {/* Main Card Surface (Khối card khép kín chuẩn DataTable) */}
-      <div className="rounded-xl border border-[#1e293b] bg-[#0c1424] overflow-hidden shadow-sm">
-        {/* Toolbar Header (Tìm kiếm + Dropdown lọc Trạng thái) */}
-        <div className="flex flex-wrap items-center gap-3 border-b border-[#1e293b] p-4 bg-[#0c1424]">
-          {/* Ô Tìm kiếm */}
-          <div className="relative min-w-56 flex-1">
-            <Search
-              size={15}
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-500"
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm theo tên, email, số điện thoại..."
-              className="w-full pl-9 pr-3 py-2 bg-[#121c32]/80 border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500/50"
-            />
-          </div>
-
-          {/* Lọc Trạng thái */}
-          <div className="w-48">
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full px-3 py-2 bg-[#121c32]/80 border border-[#1e293b] rounded-lg text-sm text-zinc-200 focus:outline-none focus:border-emerald-500/50 cursor-pointer"
-            >
-              <option value="ALL" className="bg-[#121c32]">Trạng thái: Tất cả</option>
-              <option value="ACTIVE" className="bg-[#121c32]">Đang làm việc</option>
-              <option value="LOCKED" className="bg-[#121c32]">Đã nghỉ</option>
-            </select>
-          </div>
+      {/* Toolbar Filter & Search Bar */}
+      <div className="p-4 rounded-2xl border border-[#1a2438] bg-[#0c1424]/70 backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
+        {/* Ô Tìm kiếm */}
+        <div className="relative w-full sm:w-80">
+          <Search
+            size={15}
+            className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-zinc-500"
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Tìm theo tên, email, số điện thoại..."
+            className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl pl-10 pr-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+          />
         </div>
 
+        {/* Lọc Trạng thái */}
+        <div className="w-full sm:w-48">
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer"
+          >
+            <option value="ALL" className="bg-[#121c32]">Trạng thái: Tất cả</option>
+            <option value="ACTIVE" className="bg-[#121c32]">Đang làm việc</option>
+            <option value="LOCKED" className="bg-[#121c32]">Đã nghỉ</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Main Table Container */}
+      <div className="rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 overflow-hidden shadow-xl">
         {/* Bảng Dữ Liệu (DataTable) */}
         {isInitialLoading ? (
           <div className="p-16 text-center flex flex-col items-center justify-center gap-3">
@@ -282,12 +260,12 @@ export default function AdminStaffPage() {
             </p>
           </div>
         ) : staffList.length === 0 ? (
-          <div className="p-12 text-center">
-            <div className="w-12 h-12 rounded-xl bg-zinc-800/80 mx-auto flex items-center justify-center text-zinc-500 mb-3">
-              <Users className="w-6 h-6" />
+          <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
+            <div className="w-14 h-14 rounded-2xl bg-[#121c32] border border-[#1a2b4b] flex items-center justify-center text-zinc-500">
+              <Users className="w-7 h-7" />
             </div>
-            <h3 className="text-sm font-bold text-white">Không tìm thấy nhân viên nào</h3>
-            <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
+            <h3 className="text-base font-bold text-white mt-1">Không tìm thấy nhân viên nào</h3>
+            <p className="text-xs text-zinc-400 max-w-sm">
               Không có dữ liệu phù hợp với bộ lọc hoặc từ khoá tìm kiếm của bạn.
             </p>
             <button
@@ -295,26 +273,25 @@ export default function AdminStaffPage() {
                 setSearch("");
                 setStatusFilter("ALL");
               }}
-              className="mt-4 px-4 py-1.5 bg-[#121c32] hover:bg-[#1a2b4b] text-xs font-semibold text-emerald-400 rounded-lg border border-emerald-500/20 transition-colors"
+              className="mt-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white rounded-xl transition-all"
             >
               Đặt lại bộ lọc
             </button>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+            <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#1e293b] text-zinc-400 text-xs">
-                  <th className="px-4 py-3.5 font-medium">Nhân viên</th>
-                  <th className="px-4 py-3.5 font-medium">Điện thoại</th>
-                  <th className="px-4 py-3.5 font-medium">Ngày tạo</th>
-                  <th className="px-4 py-3.5 font-medium">Trạng thái</th>
-                  <th className="px-4 py-3.5 text-right font-medium"></th>
+                <tr className="border-b border-[#1a2438] bg-[#121c32]/80 text-zinc-400 text-[11px] uppercase tracking-wider font-bold">
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[240px]">Nhân viên</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[140px]">Điện thoại</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[140px]">Ngày tạo</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[160px]">Trạng thái</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap text-right min-w-[130px]">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1e293b]">
+              <tbody className="divide-y divide-[#1a2438]">
                 {staffList.map((staff) => {
-                  const statusMeta = ACCOUNT_STATUS_CONFIG[staff.status];
                   const initials =
                     staff.fullName
                       .split(" ")
@@ -327,23 +304,23 @@ export default function AdminStaffPage() {
                   return (
                     <tr
                       key={staff.staff_id}
-                      className="hover:bg-[#121c32]/50 transition-colors"
+                      className="hover:bg-[#121c32]/40 transition-colors group"
                     >
-                      {/* Cột Nhân viên: Avatar + Tên (bấm vào xem chi tiết) + Email xám nhỏ bên dưới */}
-                      <td className="px-4 py-3">
+                      {/* Cột Nhân viên: Avatar + Tên + Email */}
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center font-bold text-[10px] text-emerald-400 shrink-0">
+                          <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center font-bold text-xs text-emerald-400 shrink-0">
                             {initials}
                           </div>
                           <div className="min-w-0">
-                            <button
-                              type="button"
+                            <p
                               onClick={() => handleOpenDetail(staff)}
-                              className="font-semibold text-emerald-400 hover:underline block text-left truncate"
+                              className="font-bold text-white hover:text-emerald-400 cursor-pointer transition-colors truncate max-w-xs"
+                              title={staff.fullName}
                             >
                               {staff.fullName}
-                            </button>
-                            <span className="block truncate text-xs text-zinc-400">
+                            </p>
+                            <span className="text-[10px] text-zinc-500 font-mono block">
                               {staff.email}
                             </span>
                           </div>
@@ -351,73 +328,71 @@ export default function AdminStaffPage() {
                       </td>
 
                       {/* Cột Điện thoại */}
-                      <td className="px-4 py-3 text-zinc-300 font-mono text-xs">
+                      <td className="py-3.5 px-4 text-zinc-300 font-mono text-xs whitespace-nowrap">
                         {staff.phone || "—"}
                       </td>
 
-                      {/* Cột Ngày tạo (đổi từ Ngày vào làm) */}
-                      <td className="px-4 py-3 text-zinc-300 text-xs">
+                      {/* Cột Ngày tạo */}
+                      <td className="py-3.5 px-4 text-zinc-300 text-xs whitespace-nowrap">
                         {formatDate(staff.createdAt)}
                       </td>
 
                       {/* Cột Trạng thái */}
-                      <td className="px-4 py-3">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center justify-center gap-1.5 w-28 py-0.5 rounded-full text-xs font-medium border ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap shadow-sm ${
                             staff.status === "ACTIVE"
                               ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
                               : "bg-zinc-800 text-zinc-400 border-zinc-700"
                           }`}
                         >
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${
+                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                               staff.status === "ACTIVE" ? "bg-emerald-400" : "bg-zinc-400"
                             }`}
                           />
-                          {staff.status === "ACTIVE" ? "Đang làm việc" : "Đã nghỉ"}
+                          <span>{staff.status === "ACTIVE" ? "Đang làm việc" : "Đã nghỉ"}</span>
                         </span>
                       </td>
 
-                      {/* Cột Thao tác: Nút Xem chi tiết, Nút Sửa & Nút Vô hiệu hoá / Kích hoạt */}
-                      <td className="px-4 py-3 text-right">
-                        <div className="flex items-center justify-end gap-2">
+                      {/* Cột Thao tác */}
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
                           {/* Nút Xem chi tiết */}
                           <button
                             type="button"
                             onClick={() => handleOpenDetail(staff)}
                             title="Xem chi tiết nhân viên"
-                            className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border border-[#1e293b] bg-transparent hover:bg-[#121c32] text-zinc-300 hover:text-white transition-colors"
+                            className="p-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition-all cursor-pointer"
                           >
-                            <Eye className="size-3.5 text-zinc-400" />
-                            <span>Chi tiết</span>
+                            <Eye className="w-3.5 h-3.5" />
                           </button>
 
                           {/* Nút Sửa */}
                           <button
                             type="button"
                             onClick={() => handleOpenEdit(staff)}
-                            className="inline-flex items-center justify-center gap-1.5 w-16 py-1 text-xs font-medium rounded-md border border-[#1e293b] bg-transparent hover:bg-[#121c32] text-zinc-300 hover:text-white transition-colors"
+                            title="Chỉnh sửa thông tin"
+                            className="p-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-all cursor-pointer"
                           >
-                            <Pencil className="size-3.5 text-zinc-400" />
-                            <span>Sửa</span>
+                            <Pencil className="w-3.5 h-3.5" />
                           </button>
 
                           {/* Nút Vô hiệu hoá / Kích hoạt */}
                           <button
                             type="button"
                             onClick={() => handleOpenToggleStatus(staff)}
-                            className="inline-flex items-center justify-center gap-1.5 w-28 py-1 text-xs font-medium rounded-md border border-[#1e293b] bg-transparent hover:bg-[#121c32] text-zinc-300 hover:text-white transition-colors"
+                            title={staff.status === "ACTIVE" ? "Vô hiệu hóa tài khoản" : "Kích hoạt tài khoản"}
+                            className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                              staff.status === "ACTIVE"
+                                ? "border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20"
+                                : "border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"
+                            }`}
                           >
                             {staff.status === "ACTIVE" ? (
-                              <>
-                                <Lock className="size-3.5 text-zinc-400" />
-                                <span>Vô hiệu hoá</span>
-                              </>
+                              <Lock className="w-3.5 h-3.5" />
                             ) : (
-                              <>
-                                <Unlock className="size-3.5 text-zinc-400" />
-                                <span>Kích hoạt</span>
-                              </>
+                              <Unlock className="w-3.5 h-3.5" />
                             )}
                           </button>
                         </div>
@@ -430,8 +405,8 @@ export default function AdminStaffPage() {
           </div>
         )}
 
-        {/* Footer Phân Trang nằm bên trong chân Card */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1e293b] p-4 text-xs text-zinc-400 bg-[#0c1424]">
+        {/* Footer Phân Trang */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1a2438] p-4 text-xs text-zinc-400 bg-[#0c1424]/80">
           <p>
             Hiển thị {staffList.length} / {totalCount} bản ghi
           </p>
@@ -440,7 +415,7 @@ export default function AdminStaffPage() {
             <button
               onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
               disabled={currentPage <= 1}
-              className="px-3 py-1 rounded-md border border-[#1e293b] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-1 rounded-lg border border-[#1a2b4b] bg-[#121c32] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Trước
             </button>
@@ -450,7 +425,7 @@ export default function AdminStaffPage() {
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage >= totalPages}
-              className="px-3 py-1 rounded-md border border-[#1e293b] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-1 rounded-lg border border-[#1a2b4b] bg-[#121c32] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Sau
             </button>
@@ -480,7 +455,6 @@ export default function AdminStaffPage() {
         }}
         onSuccess={handleSaveStaff}
         staffToEdit={staffToEdit}
-        getAccessToken={getAccessToken}
         showToast={{
           success: (title, desc) => toast.success(title, desc),
           error: (title, desc) => toast.error(title, desc),
