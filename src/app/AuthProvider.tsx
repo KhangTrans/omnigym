@@ -79,6 +79,11 @@ export async function refreshTokens(): Promise<string | null> {
     try {
       const refreshToken = localStorage.getItem("omnigym_refresh_token");
       if (!refreshToken) {
+        localStorage.removeItem("omnigym_token");
+        localStorage.removeItem("omnigym_user");
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("omnigym:auth_expired"));
+        }
         return null;
       }
 
@@ -89,6 +94,13 @@ export async function refreshTokens(): Promise<string | null> {
       });
 
       if (!res.ok) {
+        // Refresh token không hợp lệ hoặc đã hết hạn -> xóa session & thông báo auth expired
+        localStorage.removeItem("omnigym_token");
+        localStorage.removeItem("omnigym_refresh_token");
+        localStorage.removeItem("omnigym_user");
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("omnigym:auth_expired"));
+        }
         return null;
       }
 
@@ -144,10 +156,24 @@ export async function authFetch(
 
   // Nếu nhận mã 401 Unauthorized -> âm thầm thử refresh token và gửi lại request 1 lần
   if (res.status === 401) {
-    const newToken = await refreshTokens();
+    // Kiểm tra xem token trong localStorage có vừa được request song song khác làm mới chưa
+    const latestToken =
+      typeof window !== "undefined"
+        ? localStorage.getItem("omnigym_token")
+        : null;
+
+    let newToken: string | null = null;
+    if (latestToken && latestToken !== token) {
+      // Đã có request song song làm mới thành công -> dùng luôn latestToken
+      newToken = latestToken;
+    } else {
+      newToken = await refreshTokens();
+    }
+
     if (newToken) {
-      headers.set("Authorization", `Bearer ${newToken}`);
-      res = await fetch(input, { ...init, headers });
+      const retryHeaders = new Headers(init?.headers);
+      retryHeaders.set("Authorization", `Bearer ${newToken}`);
+      res = await fetch(input, { ...init, headers: retryHeaders });
     }
   }
 
@@ -159,7 +185,7 @@ interface AuthContextType {
   isSignedIn: boolean;
   loading: boolean;
   login: (userData: User, accessToken: string, refreshToken: string) => void;
-  logout: () => void;
+  logout: (options?: { isExpired?: boolean } | boolean | React.MouseEvent) => void;
   getAccessToken: () => string | null;
   updateUser: (partialUser: Partial<User>) => void;
   authFetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
@@ -174,6 +200,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
+  const logout = useCallback((options?: { isExpired?: boolean } | boolean | React.MouseEvent) => {
+    const isExpired =
+      typeof options === "boolean"
+        ? options
+        : options && typeof options === "object" && "isExpired" in options
+        ? Boolean((options as { isExpired?: boolean }).isExpired)
+        : false;
+
+    localStorage.removeItem("omnigym_user");
+    localStorage.removeItem("omnigym_token");
+    localStorage.removeItem("omnigym_refresh_token");
+    setUser(null);
+    setIsSignedIn(false);
+    router.push(isExpired ? "/login?session_expired=true" : "/login");
+  }, [router]);
+
+  // Lắng nghe sự kiện phiên đăng nhập hết hạn từ api-client hoặc refreshTokens
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      logout(true);
+    };
+    window.addEventListener("omnigym:auth_expired", handleAuthExpired);
+    return () => {
+      window.removeEventListener("omnigym:auth_expired", handleAuthExpired);
+    };
+  }, [logout]);
+
   useEffect(() => {
     // Đọc trạng thái từ localStorage khi khởi động
     const storedUser = localStorage.getItem("omnigym_user");
@@ -181,7 +234,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (storedUser && storedToken) {
       try {
-        setUser(JSON.parse(storedUser));
+        const parsedUser = JSON.parse(storedUser);
+        const exp = parseJwtExp(storedToken);
+
+        // Nếu access token đã hết hạn khi mở trang, chủ động refresh ngay lập tức
+        if (exp && exp * 1000 <= Date.now()) {
+          refreshTokens().then((newToken) => {
+            if (newToken) {
+              setUser(parsedUser);
+              setIsSignedIn(true);
+            } else {
+              logout(true);
+            }
+            setLoading(false);
+          });
+          return;
+        }
+
+        setUser(parsedUser);
         setIsSignedIn(true);
       } catch (e) {
         console.error("Lỗi parse thông tin user từ localStorage", e);
@@ -191,7 +261,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     }
     setLoading(false);
-  }, []);
+  }, [logout]);
 
   const login = (userData: User, accessToken: string, refreshToken: string) => {
     localStorage.setItem("omnigym_user", JSON.stringify(userData));
@@ -200,15 +270,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(userData);
     setIsSignedIn(true);
   };
-
-  const logout = useCallback(() => {
-    localStorage.removeItem("omnigym_user");
-    localStorage.removeItem("omnigym_token");
-    localStorage.removeItem("omnigym_refresh_token");
-    setUser(null);
-    setIsSignedIn(false);
-    router.push("/login");
-  }, [router]);
 
   const updateUser = useCallback((partialUser: Partial<User>) => {
     setUser((prev) => {
@@ -245,10 +306,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (newToken) {
           scheduleNextRefresh();
         } else {
-          const refToken = localStorage.getItem("omnigym_refresh_token");
-          if (!refToken) {
-            logout();
-          }
+          logout(true);
         }
       }, delay);
     };
@@ -266,6 +324,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             refreshTokens().then((newToken) => {
               if (newToken) {
                 scheduleNextRefresh();
+              } else {
+                logout(true);
               }
             });
           }

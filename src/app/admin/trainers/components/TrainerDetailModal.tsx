@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   X,
   Award,
@@ -782,6 +783,17 @@ export default function TrainerDetailModal({
                     <span>Chấp Nhận</span>
                   </button>
                 </>
+              )}
+
+              {trainer && (
+                <Link
+                  href={`/admin/schedule?trainerId=${trainer.id}`}
+                  className="px-4 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  title="Xem thời khóa biểu và mật độ ca dạy của HLV này (UC-55.5)"
+                >
+                  <CalendarDays className="w-4 h-4" />
+                  <span>Xem Lịch Dạy (UC-55.5)</span>
+                </Link>
               )}
 
               <button

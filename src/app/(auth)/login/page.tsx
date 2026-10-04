@@ -24,6 +24,15 @@ export default function LoginPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("session_expired") === "true") {
+        setErrorMsg("Phiên đăng nhập của bạn đã hết hạn. Vui lòng đăng nhập lại để tiếp tục làm việc.");
+      }
+    }
+  }, []);
+
   // Xu ly xac thuc Token Google
   const handleGoogleAuthToken = async (idOrAccessToken: string) => {
     if (!idOrAccessToken) return;

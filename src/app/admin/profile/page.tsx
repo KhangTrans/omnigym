@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
-import { api } from "@/lib/api-client";
+import { api, ApiError } from "@/lib/api-client";
 import {
   User,
   Phone,
@@ -46,21 +46,45 @@ export default function StaffAdminProfilePage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
-  // Profile Form state
+  // Profile Form state (với fallback từ AuthContext nếu chưa tải xong dữ liệu backend)
   const [profile, setProfile] = useState<StaffProfileData>({
-    id: "",
-    email: "",
-    phone: "",
-    fullName: "",
-    avatarUrl: "",
-    role: "STAFF",
+    id: user ? String(user.id) : "",
+    email: user?.email || "",
+    phone: user?.phone || user?.phoneNumber || "",
+    fullName: user?.fullName || "",
+    avatarUrl: user?.avatarUrl || "",
+    role: user?.role || "STAFF",
     status: "ACTIVE",
-    staffCode: "",
-    managerCode: "",
+    staffCode: user?.staffCode || "",
+    managerCode: user?.managerCode || "",
   });
 
   // Saved Profile info displayed on banner
-  const [savedProfile, setSavedProfile] = useState<{ fullName: string; phone: string }>({ fullName: "", phone: "" });
+  const [savedProfile, setSavedProfile] = useState<{ fullName: string; phone: string }>({
+    fullName: user?.fullName || "",
+    phone: user?.phone || user?.phoneNumber || "",
+  });
+
+  // Đồng bộ fallback khi AuthContext cập nhật user
+  useEffect(() => {
+    if (user && !profile.id) {
+      setProfile((prev) => ({
+        ...prev,
+        id: String(user.id),
+        email: prev.email || user.email || "",
+        fullName: prev.fullName || user.fullName || "",
+        phone: prev.phone || user.phone || user.phoneNumber || "",
+        avatarUrl: prev.avatarUrl || user.avatarUrl || "",
+        role: user.role || prev.role,
+        staffCode: user.staffCode || prev.staffCode,
+        managerCode: user.managerCode || prev.managerCode,
+      }));
+      setSavedProfile((prev) => ({
+        fullName: prev.fullName || user.fullName || "",
+        phone: prev.phone || user.phone || user.phoneNumber || "",
+      }));
+    }
+  }, [user]);
 
   // Avatar Modal State
   const [showAvatarModal, setShowAvatarModal] = useState(false);
@@ -108,6 +132,11 @@ export default function StaffAdminProfilePage() {
           setErrorMessage("Không thể tải thông tin hồ sơ nhân viên.");
         }
       } catch (err: unknown) {
+        if (err instanceof ApiError && err.status === 401) {
+          // Phiên đăng nhập đã hết hạn, api-client đã phát event omnigym:auth_expired
+          setErrorMessage("Phiên đăng nhập đã hết hạn. Đang chuyển hướng về trang đăng nhập...");
+          return;
+        }
         setErrorMessage(
           err instanceof Error
             ? err.message
