@@ -63,7 +63,12 @@ export async function request<T = any>(
     : await response.text().catch(() => "");
 
   if (!response.ok) {
-    if (response.status === 401 && typeof window !== "undefined") {
+    if (
+      response.status === 401 &&
+      typeof window !== "undefined" &&
+      !window.location.pathname.startsWith("/login") &&
+      !url.includes("/api/auth/login")
+    ) {
       // Khi authFetch đã cố refresh nhưng vẫn nhận mã 401 -> phiên đăng nhập hết hạn hoàn toàn
       localStorage.removeItem("omnigym_token");
       localStorage.removeItem("omnigym_refresh_token");

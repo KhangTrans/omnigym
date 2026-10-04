@@ -72,7 +72,9 @@ export default function AdminLayout({
   useEffect(() => {
     if (!loading) {
       if (!isSignedIn) {
-        router.push("/login");
+        if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+          router.push("/login");
+        }
       } else {
         const role = (user?.role || "").toUpperCase();
         const roles = (user?.roles || []).map((r) => r.toUpperCase());

@@ -79,11 +79,6 @@ export async function refreshTokens(): Promise<string | null> {
     try {
       const refreshToken = localStorage.getItem("omnigym_refresh_token");
       if (!refreshToken) {
-        localStorage.removeItem("omnigym_token");
-        localStorage.removeItem("omnigym_user");
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent("omnigym:auth_expired"));
-        }
         return null;
       }
 
@@ -94,11 +89,11 @@ export async function refreshTokens(): Promise<string | null> {
       });
 
       if (!res.ok) {
-        // Refresh token không hợp lệ hoặc đã hết hạn -> xóa session & thông báo auth expired
+        // Refresh token không hợp lệ hoặc đã hết hạn -> xóa session & thông báo auth expired (nếu không ở sẵn trang login)
         localStorage.removeItem("omnigym_token");
         localStorage.removeItem("omnigym_refresh_token");
         localStorage.removeItem("omnigym_user");
-        if (typeof window !== "undefined") {
+        if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
           window.dispatchEvent(new CustomEvent("omnigym:auth_expired"));
         }
         return null;
@@ -213,6 +208,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem("omnigym_refresh_token");
     setUser(null);
     setIsSignedIn(false);
+
+    if (typeof window !== "undefined" && window.location.pathname.startsWith("/login")) {
+      return; // Đã đang ở trang login, không điều hướng lặp lại
+    }
+
     router.push(isExpired ? "/login?session_expired=true" : "/login");
   }, [router]);
 
@@ -244,7 +244,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               setUser(parsedUser);
               setIsSignedIn(true);
             } else {
-              logout(true);
+              localStorage.removeItem("omnigym_user");
+              localStorage.removeItem("omnigym_token");
+              localStorage.removeItem("omnigym_refresh_token");
+              setUser(null);
+              setIsSignedIn(false);
+              if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+                router.push("/login?session_expired=true");
+              }
             }
             setLoading(false);
           });
@@ -261,7 +268,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     }
     setLoading(false);
-  }, [logout]);
+  }, [logout, router]);
 
   const login = (userData: User, accessToken: string, refreshToken: string) => {
     localStorage.setItem("omnigym_user", JSON.stringify(userData));
