@@ -12,13 +12,14 @@ import {
   MapPin,
 } from "lucide-react";
 import { Facility } from "../types";
+import { api } from "@/lib/api-client";
 
 interface FacilityDeleteModalProps {
   facility: Facility | null;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (deletedId: string) => void;
-  getAccessToken: () => Promise<string | null>;
+  getAccessToken?: () => Promise<string | null> | string | null;
   showToast: {
     success: (title: string, desc?: string) => void;
     error: (title: string, desc?: string) => void;
@@ -42,23 +43,8 @@ export default function FacilityDeleteModal({
     try {
       setIsDeleting(true);
       setErrorMessage(null);
-      const token = await getAccessToken();
 
-      const res = await fetch(`/api/facilities/${facility.id}`, {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(
-          data.message || "Xóa thiết bị thất bại. Vui lòng thử lại sau."
-        );
-      }
+      await api.delete(`/api/facilities/${facility.id}`);
 
       showToast.success(
         "Xóa thiết bị thành công",

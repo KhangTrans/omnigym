@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
-import { useAuth } from "@/app/AuthProvider";
+import { api } from "@/lib/api-client";
 import { ButtonLink, Field, OPage, Panel } from "@/components/ops/kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,7 +22,6 @@ import {
 
 export function TrainerProfileEdit() {
   const router = useRouter();
-  const { getAccessToken } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -49,28 +48,17 @@ export function TrainerProfileEdit() {
     async function loadProfile() {
       try {
         setLoading(true);
-        const token = getAccessToken();
-        const headers: HeadersInit = { "Content-Type": "application/json" };
-        if (token) headers["Authorization"] = `Bearer ${token}`;
-
-        const res = await fetch("/api/trainers/profile", {
-          method: "GET",
-          headers,
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          setFullName(data.fullName || "");
-          setPhone(data.phone || "");
-          setEmail(data.email || "");
-          setExperienceYears(data.experienceYears ?? 0);
-          setSpecialization(data.specialization || "");
-          setBio(data.bio || "");
-          setIdentityNumber(data.identityNumber || "");
-          setIdentityCardFront(data.identityCardFront || "");
-          setIdentityCardBack(data.identityCardBack || "");
-          setAvatarUrl(data.avatarUrl || "");
-        }
+        const data = await api.get<any>("/api/trainers/profile");
+        setFullName(data.fullName || "");
+        setPhone(data.phone || "");
+        setEmail(data.email || "");
+        setExperienceYears(data.experienceYears ?? 0);
+        setSpecialization(data.specialization || "");
+        setBio(data.bio || "");
+        setIdentityNumber(data.identityNumber || "");
+        setIdentityCardFront(data.identityCardFront || "");
+        setIdentityCardBack(data.identityCardBack || "");
+        setAvatarUrl(data.avatarUrl || "");
       } catch (err: any) {
         toast.error("Không thể tải thông tin hồ sơ hiện tại.");
       } finally {
@@ -79,7 +67,7 @@ export function TrainerProfileEdit() {
     }
 
     loadProfile();
-  }, [getAccessToken]);
+  }, []);
 
   // Upload file helper
   const uploadImage = async (file: File, folder: string): Promise<string> => {
@@ -90,16 +78,10 @@ export function TrainerProfileEdit() {
       reader.readAsDataURL(file);
     });
 
-    const res = await fetch("/api/trainers/upload", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ file: base64, folder }),
+    const data = await api.post<{ url: string }>("/api/trainers/upload", {
+      file: base64,
+      folder,
     });
-
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.message || "Tải ảnh lên hệ thống thất bại.");
-    }
     return data.url;
   };
 
@@ -129,26 +111,13 @@ export function TrainerProfileEdit() {
 
     setSubmitting(true);
     try {
-      const token = getAccessToken();
-      const headers: HeadersInit = { "Content-Type": "application/json" };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
-      const res = await fetch("/api/trainers/profile", {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify({
-          fullName: fullName.trim(),
-          phone: phone.trim() || undefined,
-          specialization: specialization.trim() || undefined,
-          bio: bio.trim() || undefined,
-          avatarUrl: avatarUrl || undefined,
-        }),
+      await api.patch("/api/trainers/profile", {
+        fullName: fullName.trim(),
+        phone: phone.trim() || undefined,
+        specialization: specialization.trim() || undefined,
+        bio: bio.trim() || undefined,
+        avatarUrl: avatarUrl || undefined,
       });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || "Cập nhật hồ sơ thất bại.");
-      }
 
       toast.success(
         "Hồ sơ đã được lưu thành công! Quản trị viên sẽ tiến hành thẩm định thông tin mới."

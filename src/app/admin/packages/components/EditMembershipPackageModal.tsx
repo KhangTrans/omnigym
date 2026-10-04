@@ -12,13 +12,14 @@ import {
   Sparkles,
 } from "lucide-react";
 import { MembershipPackage } from "../types";
+import { api } from "@/lib/api-client";
 
 interface EditMembershipPackageModalProps {
   packageId: string | null;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (updatedPackage: MembershipPackage) => void;
-  getAccessToken: () => string | null;
+  getAccessToken?: () => string | null;
   showToast: {
     success: (title: string, desc?: string) => void;
     error: (title: string, desc?: string) => void;
@@ -79,25 +80,11 @@ export default function EditMembershipPackageModal({
         setIsLoadingGymInfo(true);
         setFormError(null);
 
-        const token = getAccessToken();
-
         // Chạy song song fetch detail gói và fetch gym info
-        const [pkgRes, gymRes] = await Promise.all([
-          fetch(`/api/packages/membership/${packageId}`, {
-            headers: {
-              "Content-Type": "application/json",
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
-          }),
-          fetch("/api/gym-info"),
+        const [pkgJson, gymJson] = await Promise.all([
+          api.get(`/api/packages/membership/${packageId}`),
+          api.get("/api/gym-info"),
         ]);
-
-        const pkgJson = await pkgRes.json();
-        const gymJson = await gymRes.json();
-
-        if (!pkgRes.ok) {
-          throw new Error(pkgJson.message || "Không thể tải thông tin gói hội viên.");
-        }
 
         const pkg = pkgJson.data;
         setName(pkg.name || "");
@@ -116,7 +103,7 @@ export default function EditMembershipPackageModal({
 
         // Xử lý danh sách tiện ích từ gym-info (chỉ lấy enabled === true)
         let gymBenefits: string[] = [];
-        if (gymRes.ok && gymJson.data?.amenities && Array.isArray(gymJson.data.amenities)) {
+        if (gymJson?.data?.amenities && Array.isArray(gymJson.data.amenities)) {
           gymBenefits = gymJson.data.amenities
             .filter((item: any) => {
               if (typeof item === "object" && item !== null) {
@@ -136,7 +123,7 @@ export default function EditMembershipPackageModal({
 
         // Xử lý danh sách phân khu tập từ gym-info
         let gymZones: string[] = [];
-        if (gymRes.ok && gymJson.data?.workoutZones && Array.isArray(gymJson.data.workoutZones)) {
+        if (gymJson?.data?.workoutZones && Array.isArray(gymJson.data.workoutZones)) {
           gymZones = gymJson.data.workoutZones
             .map((item: any) => (typeof item === "string" ? item : item?.name || item?.title))
             .filter(Boolean);
@@ -198,7 +185,6 @@ export default function EditMembershipPackageModal({
 
     try {
       setIsSubmitting(true);
-      const token = getAccessToken();
 
       const payload = {
         name: trimmedName,
@@ -211,20 +197,7 @@ export default function EditMembershipPackageModal({
         facilityPrivileges: selectedPrivileges.length > 0 ? selectedPrivileges : undefined,
       };
 
-      const res = await fetch(`/api/packages/membership/${packageId}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || "Cập nhật gói hội viên thất bại.");
-      }
+      const data = await api.put(`/api/packages/membership/${packageId}`, payload);
 
       showToast.success(
         "Cập nhật thành công",

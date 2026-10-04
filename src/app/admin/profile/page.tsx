@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
+import { api } from "@/lib/api-client";
 import {
   User,
   Phone,
@@ -35,7 +36,7 @@ interface StaffProfileData {
 }
 
 export default function StaffAdminProfilePage() {
-  const { getAccessToken, user, updateUser } = useAuth();
+  const { user, updateUser } = useAuth();
   const { toast } = useToast();
 
   const [activeTab, setActiveTab] = useState<"info" | "security">("info");
@@ -82,40 +83,26 @@ export default function StaffAdminProfilePage() {
       setIsLoading(true);
       setErrorMessage("");
       try {
-        const token = getAccessToken();
-        if (!token) {
-          setIsLoading(false);
-          return;
-        }
-
-        const res = await fetch("/api/auth/profile", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          if (data.profile) {
-            const p = data.profile;
-            const fetchedFullName = p.fullName || "";
-            const fetchedPhone = p.phone || "";
-            setSavedProfile({ fullName: fetchedFullName, phone: fetchedPhone });
-            setProfile({
-              id: p.id || "",
-              email: p.email || "",
-              phone: fetchedPhone,
-              fullName: fetchedFullName,
-              avatarUrl: p.avatarUrl || "",
-              role: p.role || user?.role || "STAFF",
-              status: p.status || "ACTIVE",
-              staffCode: p.staffCode || "",
-              managerCode: p.managerCode || "",
-              createdAt: p.createdAt || "",
-            });
-            if (p.avatarUrl) {
-              setSelectedAvatarPreview(p.avatarUrl);
-            }
+        const data = await api.get<any>("/api/auth/profile");
+        if (data?.profile) {
+          const p = data.profile;
+          const fetchedFullName = p.fullName || "";
+          const fetchedPhone = p.phone || "";
+          setSavedProfile({ fullName: fetchedFullName, phone: fetchedPhone });
+          setProfile({
+            id: p.id || "",
+            email: p.email || "",
+            phone: fetchedPhone,
+            fullName: fetchedFullName,
+            avatarUrl: p.avatarUrl || "",
+            role: p.role || user?.role || "STAFF",
+            status: p.status || "ACTIVE",
+            staffCode: p.staffCode || "",
+            managerCode: p.managerCode || "",
+            createdAt: p.createdAt || "",
+          });
+          if (p.avatarUrl) {
+            setSelectedAvatarPreview(p.avatarUrl);
           }
         } else {
           setErrorMessage("Không thể tải thông tin hồ sơ nhân viên.");
@@ -132,7 +119,7 @@ export default function StaffAdminProfilePage() {
     }
 
     fetchProfileData();
-  }, [getAccessToken, user?.role]);
+  }, [user?.role]);
 
   // Handle Save Personal Info
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -142,31 +129,10 @@ export default function StaffAdminProfilePage() {
     setIsSaving(true);
 
     try {
-      const token = getAccessToken();
-      const res = await fetch("/api/auth/profile", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          fullName: profile.fullName.trim(),
-          phone: profile.phone.trim(),
-        }),
+      await api.put("/api/auth/profile", {
+        fullName: profile.fullName.trim(),
+        phone: profile.phone.trim(),
       });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        const msg = Array.isArray(data.message)
-          ? data.message.join(", ")
-          : data.message ||
-            data.error ||
-            "Cập nhật hồ sơ thất bại. Vui lòng kiểm tra lại.";
-        setErrorMessage(msg);
-        toast.error("Cập nhật thất bại", msg);
-        return;
-      }
 
       setSuccessMessage("Đã cập nhật thông tin hồ sơ nhân viên thành công!");
       toast.success("Thành công", "Thông tin hồ sơ nhân viên đã được cập nhật.");
@@ -215,29 +181,9 @@ export default function StaffAdminProfilePage() {
 
     setIsUploadingAvatar(true);
     try {
-      const token = getAccessToken();
-      const res = await fetch("/api/auth/profile/avatar", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          avatar: selectedAvatarPreview,
-        }),
+      const data = await api.post("/api/auth/profile/avatar", {
+        avatar: selectedAvatarPreview,
       });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        const msg = Array.isArray(data.message)
-          ? data.message.join(", ")
-          : data.message ||
-            data.error ||
-            "Tải ảnh đại diện lên thất bại. Vui lòng thử lại.";
-        alert(msg);
-        return;
-      }
 
       const newUrl = data.avatarUrl || selectedAvatarPreview;
       setProfile((prev) => ({ ...prev, avatarUrl: newUrl }));
@@ -273,30 +219,10 @@ export default function StaffAdminProfilePage() {
 
     setIsChangingPassword(true);
     try {
-      const token = getAccessToken();
-      const res = await fetch("/api/auth/change-password", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          currentPassword,
-          newPassword,
-        }),
+      await api.post("/api/auth/change-password", {
+        currentPassword,
+        newPassword,
       });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        const msg = Array.isArray(data.message)
-          ? data.message.join(", ")
-          : data.message ||
-            data.error ||
-            "Đổi mật khẩu thất bại. Vui lòng kiểm tra lại mật khẩu hiện tại.";
-        setPasswordError(msg);
-        return;
-      }
 
       setPasswordSuccess("Đổi mật khẩu tài khoản thành công!");
       toast.success("Thành công", "Mật khẩu đã được thay đổi an toàn.");

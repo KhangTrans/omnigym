@@ -9,6 +9,7 @@ import {
 import { ButtonLink, OPage, Panel } from "@/components/ops/kit";
 import { useId } from "../useId";
 import { useAuth } from "@/app/AuthProvider";
+import { api } from "@/lib/api-client";
 import { useToast } from "@/components/ToastProvider";
 import {
   ExerciseVideoPlayer,
@@ -45,7 +46,7 @@ const EX = { label: "Danh sách bài tập", to: "/trainer/exercises" };
 
 export function TrainerExerciseDetail() {
   const id = useId();
-  const { user, getAccessToken } = useAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
 
   const [exercise, setExercise] = useState<ExerciseDetailData | null>(null);
@@ -55,18 +56,7 @@ export function TrainerExerciseDetail() {
     if (!id) return;
     setIsLoading(true);
     try {
-      const token = await getAccessToken();
-      const res = await fetch(`/api/exercises/${id}`, {
-        headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-      });
-
-      if (!res.ok) {
-        throw new Error("Không thể tải thông tin chi tiết bài tập.");
-      }
-
-      const data = await res.json();
+      const data = await api.get<ExerciseDetailData>(`/api/exercises/${id}`);
       setExercise(data);
     } catch (err: unknown) {
       const message =
@@ -75,7 +65,7 @@ export function TrainerExerciseDetail() {
     } finally {
       setIsLoading(false);
     }
-  }, [id, getAccessToken, toast]);
+  }, [id, toast]);
 
   useEffect(() => {
     fetchDetail();

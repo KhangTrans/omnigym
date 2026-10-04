@@ -4,12 +4,13 @@ import React, { useState, useEffect } from "react";
 import { X, Loader2 } from "lucide-react";
 import { Manager } from "../types";
 import ProvinceSelect from "@/components/ProvinceSelect";
+import { api } from "@/lib/api-client";
 
 interface CreateManagerModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (newManager: Manager) => void;
-  getAccessToken: () => string | null;
+  getAccessToken?: () => string | null;
   showToast: {
     success: (title: string, message?: string) => void;
     error: (title: string, message?: string) => void;
@@ -129,7 +130,6 @@ export default function CreateManagerModal({
 
     try {
       setIsSubmitting(true);
-      const token = getAccessToken();
 
       const payload = {
         fullName: formData.fullName.trim(),
@@ -140,20 +140,7 @@ export default function CreateManagerModal({
         hometown: formData.hometown.trim(),
       };
 
-      const res = await fetch("/api/managers", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const result = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        throw new Error(result.message || "Tạo tài khoản quản lý thất bại.");
-      }
+      const result = await api.post("/api/managers", payload);
 
       showToast.success(
         "Tạo tài khoản quản lý thành công",

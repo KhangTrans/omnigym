@@ -19,12 +19,13 @@ import {
   Dumbbell,
 } from "lucide-react";
 import { TrainerPackage, TrainerTier } from "../types";
+import { api } from "@/lib/api-client";
 
 interface TrainerPackageDetailModalProps {
   packageId: string | null;
   isOpen: boolean;
   onClose: () => void;
-  getAccessToken: () => string | null;
+  getAccessToken?: () => string | null;
 }
 
 export default function TrainerPackageDetailModal({
@@ -48,20 +49,8 @@ export default function TrainerPackageDetailModal({
       try {
         setIsLoading(true);
         setErrorMsg(null);
-        const token = getAccessToken();
 
-        const res = await fetch(`/api/packages/trainer/${packageId}`, {
-          headers: {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-        });
-
-        const result = await res.json();
-        if (!res.ok) {
-          throw new Error(result.message || "Không thể tải chi tiết gói tập huấn luyện viên.");
-        }
-
+        const result = await api.get(`/api/packages/trainer/${packageId}`);
         setPackageDetail(result.data);
       } catch (err: any) {
         setErrorMsg(err.message || "Đã xảy ra lỗi khi lấy thông tin chi tiết.");
@@ -71,7 +60,7 @@ export default function TrainerPackageDetailModal({
     };
 
     fetchDetail();
-  }, [isOpen, packageId, getAccessToken]);
+  }, [isOpen, packageId]);
 
   if (!isOpen) return null;
 

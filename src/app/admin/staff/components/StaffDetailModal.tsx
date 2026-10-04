@@ -121,7 +121,7 @@ export default function StaffDetailModal({
                   Ngày sinh
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
-                  {formatDate(staff.dob)}
+                  {staff.dob ? formatDate(staff.dob) : "Chưa cập nhật"}
                 </div>
               </div>
 

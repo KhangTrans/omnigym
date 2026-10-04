@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useAuth } from "@/app/AuthProvider";
+import { api } from "@/lib/api-client";
 import {
   Avatar,
   InfoList,
@@ -69,7 +69,6 @@ interface TrainerProfileData {
 }
 
 export function TrainerProfile() {
-  const { user, getAccessToken } = useAuth();
   const [profile, setProfile] = useState<TrainerProfileData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -91,38 +90,17 @@ export function TrainerProfile() {
     try {
       setLoading(true);
       setError(null);
-
-      const token = getAccessToken();
-      const headers: HeadersInit = {
-        "Content-Type": "application/json",
-      };
-      if (token) {
-        headers["Authorization"] = `Bearer ${token}`;
-      }
-
-      const res = await fetch("/api/trainers/profile", {
-        method: "GET",
-        headers,
-      });
-
-      if (res.ok) {
-        const data: TrainerProfileData = await res.json();
-        setProfile(data);
-      } else {
-        const errData = await res.json().catch(() => ({}));
-        const errMsg =
-          errData.message ||
-          (res.status === 401
-            ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
-            : res.status === 404
-            ? "Không tìm thấy thông tin hồ sơ huấn luyện viên trong hệ thống."
-            : "Không thể tải dữ liệu hồ sơ huấn luyện viên từ máy chủ.");
-        setError(errMsg);
-      }
-    } catch (err: unknown) {
-      setError(
-        (err as Error)?.message || "Không thể tải dữ liệu hồ sơ huấn luyện viên."
-      );
+      const data = await api.get<TrainerProfileData>("/api/trainers/profile");
+      setProfile(data);
+    } catch (err: any) {
+      const errMsg =
+        err.message ||
+        (err.status === 401
+          ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+          : err.status === 404
+          ? "Không tìm thấy thông tin hồ sơ huấn luyện viên trong hệ thống."
+          : "Không thể tải dữ liệu hồ sơ huấn luyện viên từ máy chủ.");
+      setError(errMsg);
     } finally {
       setLoading(false);
     }
@@ -130,26 +108,13 @@ export function TrainerProfile() {
 
   useEffect(() => {
     fetchTrainerProfile();
-  }, [getAccessToken, user]);
+  }, []);
 
   // Nộp lại hồ sơ xét duyệt
   const handleResubmit = async () => {
     setIsResubmitting(true);
     try {
-      const token = getAccessToken();
-      const headers: HeadersInit = { "Content-Type": "application/json" };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
-      const res = await fetch("/api/trainers/resubmit", {
-        method: "POST",
-        headers,
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || "Gửi lại hồ sơ không thành công.");
-      }
-
+      const data = await api.post<{ message?: string }>("/api/trainers/resubmit");
       toast.success(
         data.message ||
           "Đã gửi lại hồ sơ thành công! Quản trị viên sẽ tiến hành thẩm định lại."

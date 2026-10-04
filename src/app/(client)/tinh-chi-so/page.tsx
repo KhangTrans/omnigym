@@ -21,6 +21,7 @@ import {
   BookmarkCheck,
 } from "lucide-react";
 import { useAuth } from "../../AuthProvider";
+import { api } from "@/lib/api-client";
 
 type ActivityLevelType =
   | "sedentary"
@@ -58,7 +59,7 @@ interface FitnessResponse {
 }
 
 export default function CalculateFitnessPage() {
-  const { isSignedIn, getAccessToken } = useAuth();
+  const { isSignedIn } = useAuth();
 
   // Form State
   const [gender, setGender] = useState<"male" | "female">("male");
@@ -137,25 +138,14 @@ export default function CalculateFitnessPage() {
     setHasSaved(false);
 
     try {
-      const response = await fetch("/api/fitness/calculate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          gender,
-          age: numAge,
-          heightCm: numHeight,
-          weightKg: numWeight,
-          activityLevel,
-          saveToProfile: false,
-        }),
+      const data = await api.post<FitnessResponse>("/api/fitness/calculate", {
+        gender,
+        age: numAge,
+        heightCm: numHeight,
+        weightKg: numWeight,
+        activityLevel,
+        saveToProfile: false,
       });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Không thể thực hiện tính toán. Vui lòng thử lại.");
-      }
 
       setResult(data);
       // Cuộn mượt xuống vùng hiển thị kết quả trên thiết bị di động
@@ -185,31 +175,18 @@ export default function CalculateFitnessPage() {
     setFormError(null);
 
     try {
-      const token = getAccessToken();
       const numAge = Number(age);
       const numHeight = Number(heightCm);
       const numWeight = Number(weightKg);
 
-      const response = await fetch("/api/fitness/calculate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          gender,
-          age: numAge,
-          heightCm: numHeight,
-          weightKg: numWeight,
-          activityLevel,
-          saveToProfile: true,
-        }),
+      const data = await api.post<FitnessResponse>("/api/fitness/calculate", {
+        gender,
+        age: numAge,
+        heightCm: numHeight,
+        weightKg: numWeight,
+        activityLevel,
+        saveToProfile: true,
       });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Lưu hồ sơ không thành công.");
-      }
 
       setResult(data);
       if (data.savedToProfile) {

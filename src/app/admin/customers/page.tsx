@@ -13,8 +13,8 @@ import {
   Unlock,
   AlertCircle,
 } from "lucide-react";
-import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
+import { api } from "@/lib/api-client";
 import {
   Customer,
   AccountStatus,
@@ -27,7 +27,6 @@ import ViewLockReasonModal from "./components/ViewLockReasonModal";
 
 export default function AdminCustomersPage() {
   const { toast } = useToast();
-  const { getAccessToken } = useAuth();
 
   // State danh sách khách hàng & loading
   const [customerList, setCustomerList] = useState<Customer[]>([]);
@@ -70,35 +69,26 @@ export default function AdminCustomersPage() {
     async (silent = false) => {
       try {
         if (!silent) setIsFetching(true);
-        const token = getAccessToken();
 
-        const params = new URLSearchParams();
-        if (debouncedSearch.trim()) params.append("search", debouncedSearch.trim());
-        if (statusFilter !== "ALL") params.append("status", statusFilter);
-        params.append("page", currentPage.toString());
-        params.append("limit", limit.toString());
-
-        const res = await fetch(`/api/customers?${params.toString()}`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        const result = await api.get("/api/customers", {
+          params: {
+            search: debouncedSearch.trim() || undefined,
+            status: statusFilter !== "ALL" ? statusFilter : undefined,
+            page: currentPage,
+            limit,
           },
         });
 
-        if (res.ok) {
-          const result = await res.json();
-          if (result.data && Array.isArray(result.data)) {
-            setCustomerList(result.data);
-            if (result.meta) {
-              setTotalPages(result.meta.totalPages || 1);
-              setTotalCount(result.meta.total || 0);
-            }
-            if (result.summaryStats) {
-              setSummaryStats(result.summaryStats);
-            }
-            return;
+        if (result?.data && Array.isArray(result.data)) {
+          setCustomerList(result.data);
+          if (result.meta) {
+            setTotalPages(result.meta.totalPages || 1);
+            setTotalCount(result.meta.total || 0);
           }
+          if (result.summaryStats) {
+            setSummaryStats(result.summaryStats);
+          }
+          return;
         }
 
         setCustomerList([]);
@@ -113,7 +103,7 @@ export default function AdminCustomersPage() {
         if (!silent) setIsFetching(false);
       }
     },
-    [debouncedSearch, statusFilter, currentPage, limit, getAccessToken]
+    [debouncedSearch, statusFilter, currentPage, limit]
   );
 
   useEffect(() => {
@@ -168,22 +158,10 @@ export default function AdminCustomersPage() {
     }));
 
     try {
-      const token = getAccessToken();
-      const res = await fetch(`/api/customers/${targetCustomer.cus_id}/status`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          status: newStatus,
-          reason: reason || undefined,
-        }),
+      await api.put(`/api/customers/${targetCustomer.cus_id}/status`, {
+        status: newStatus,
+        reason: reason || undefined,
       });
-
-      if (!res.ok) {
-        throw new Error("Không thể cập nhật trạng thái tài khoản");
-      }
 
       toast.success(
         newStatus === "LOCKED"
@@ -266,41 +244,42 @@ export default function AdminCustomersPage() {
         </div>
       </div>
 
-      {/* Main DataTable Card */}
-      <div className="rounded-xl border border-[#1e293b] bg-[#0c1424] overflow-hidden shadow-sm">
-        {/* Toolbar Header (Tìm kiếm + Dropdown lọc Trạng thái) */}
-        <div className="flex flex-wrap items-center gap-3 border-b border-[#1e293b] p-4 bg-[#0c1424]">
-          {/* Ô Tìm kiếm */}
-          <div className="relative min-w-56 flex-1">
-            <Search
-              size={15}
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-500"
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm theo mã khách hàng, họ tên, email, số điện thoại..."
-              className="w-full pl-9 pr-3 py-2 bg-[#121c32]/80 border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500/50"
-            />
-          </div>
-
-          {/* Lọc Trạng thái */}
-          <div className="w-48">
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full px-3 py-2 bg-[#121c32]/80 border border-[#1e293b] rounded-lg text-sm text-zinc-200 focus:outline-none focus:border-emerald-500/50 cursor-pointer"
-            >
-              <option value="ALL" className="bg-[#121c32]">Trạng thái: Tất cả</option>
-              <option value="ACTIVE" className="bg-[#121c32]">Đang hoạt động</option>
-              <option value="LOCKED" className="bg-[#121c32]">Đã khóa</option>
-            </select>
-          </div>
+      {/* Toolbar Filter & Search Bar */}
+      <div className="p-4 rounded-2xl border border-[#1a2438] bg-[#0c1424]/70 backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
+        {/* Ô Tìm kiếm */}
+        <div className="relative w-full sm:w-80">
+          <Search
+            size={15}
+            className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-zinc-500"
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Tìm theo mã, họ tên, email, số điện thoại..."
+            className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl pl-10 pr-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+          />
         </div>
+
+        {/* Lọc Trạng thái */}
+        <div className="w-full sm:w-48">
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer"
+          >
+            <option value="ALL" className="bg-[#121c32]">Trạng thái: Tất cả</option>
+            <option value="ACTIVE" className="bg-[#121c32]">Đang hoạt động</option>
+            <option value="LOCKED" className="bg-[#121c32]">Đã khóa</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Main DataTable Card */}
+      <div className="rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 overflow-hidden shadow-xl">
 
         {/* Bảng Dữ Liệu */}
         {isInitialLoading ? (
@@ -331,18 +310,18 @@ export default function AdminCustomersPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
+            <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#1e293b] text-zinc-400 text-xs">
-                  <th className="px-4 py-3.5 font-medium">Khách hàng</th>
-                  <th className="px-4 py-3.5 font-medium">Giới tính & Ngày sinh</th>
-                  <th className="px-4 py-3.5 font-medium">Địa chỉ</th>
-                  <th className="px-4 py-3.5 font-medium">Ngày tham gia</th>
-                  <th className="px-4 py-3.5 font-medium">Trạng thái</th>
-                  <th className="px-4 py-3.5 text-right font-medium">Thao tác</th>
+                <tr className="border-b border-[#1a2438] bg-[#121c32]/80 text-zinc-400 text-[11px] uppercase tracking-wider font-bold">
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[240px]">Khách hàng</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[140px]">Giới tính & Ngày sinh</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[180px]">Địa chỉ</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[130px]">Ngày tham gia</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[160px]">Trạng thái</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap text-right min-w-[100px]">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1e293b]">
+              <tbody className="divide-y divide-[#1a2438]">
                 {customerList.map((customer) => {
                   const statusMeta = ACCOUNT_STATUS_CONFIG[customer.status];
                   const initials = customer.fullName
@@ -355,35 +334,35 @@ export default function AdminCustomersPage() {
                   return (
                     <tr
                       key={customer.cus_id}
-                      className="hover:bg-[#121c32]/50 transition-colors text-zinc-200 group"
+                      className="hover:bg-[#121c32]/40 transition-colors group text-zinc-200"
                     >
                       {/* Cột 1: Thông tin khách hàng */}
-                      <td className="px-4 py-3">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-3">
                           {customer.avatarUrl ? (
                             <img
                               src={customer.avatarUrl}
                               alt={customer.fullName}
-                              className="w-10 h-10 rounded-full object-cover border border-[#1e293b]"
+                              className="w-10 h-10 rounded-lg object-cover bg-black/40 border border-[#1e293b] shrink-0"
                             />
                           ) : (
-                            <div className="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">
+                            <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0">
                               {initials}
                             </div>
                           )}
-                          <div>
-                            <div className="font-semibold text-white flex items-center gap-2">
-                              <span>{customer.fullName}</span>
+                          <div className="min-w-0">
+                            <div className="font-bold text-white flex items-center gap-2">
+                              <span className="truncate max-w-[180px]">{customer.fullName}</span>
                               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#1e293b] text-zinc-400">
                                 {customer.customerCode}
                               </span>
                             </div>
-                            <div className="text-xs text-zinc-400 flex items-center gap-2 mt-0.5">
-                              <span>{customer.email}</span>
+                            <div className="text-[10px] text-zinc-500 font-mono flex items-center gap-1.5 mt-0.5">
+                              <span className="truncate max-w-[140px]">{customer.email}</span>
                               {customer.phone && (
                                 <>
                                   <span>•</span>
-                                  <span className="font-mono">{customer.phone}</span>
+                                  <span className="text-zinc-400">{customer.phone}</span>
                                 </>
                               )}
                             </div>
@@ -392,8 +371,8 @@ export default function AdminCustomersPage() {
                       </td>
 
                       {/* Cột 2: Giới tính & Ngày sinh */}
-                      <td className="px-4 py-3 text-xs text-zinc-300">
-                        <div className="space-y-1">
+                      <td className="py-3.5 px-4 text-xs text-zinc-300 whitespace-nowrap">
+                        <div className="space-y-0.5">
                           <span
                             className={`inline-block font-medium ${
                               GENDER_CONFIG[customer.gender]?.color || "text-zinc-400"
@@ -401,70 +380,74 @@ export default function AdminCustomersPage() {
                           >
                             {GENDER_CONFIG[customer.gender]?.label || customer.gender}
                           </span>
-                          <div className="text-zinc-500">
+                          <div className="text-[11px] text-zinc-500">
                             {customer.dob ? formatDate(customer.dob) : "Chưa cập nhật"}
                           </div>
                         </div>
                       </td>
 
                       {/* Cột 3: Địa chỉ */}
-                      <td className="px-4 py-3 text-xs text-zinc-300">
-                        <span className="truncate max-w-xs block">
+                      <td className="py-3.5 px-4 text-xs text-zinc-300 whitespace-nowrap">
+                        <span className="truncate max-w-xs block text-[11px]">
                           {customer.address || "—"}
                         </span>
                       </td>
 
                       {/* Cột 4: Ngày tham gia */}
-                      <td className="px-4 py-3 text-xs text-zinc-400">
+                      <td className="py-3.5 px-4 text-xs text-zinc-400 whitespace-nowrap">
                         {formatDate(customer.createdAt)}
                       </td>
 
                       {/* Cột 5: Trạng thái & Nút xem lý do nếu bị khóa */}
-                      <td className="px-4 py-3">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusMeta?.badge}`}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap shadow-sm ${statusMeta?.badge}`}
                           >
-                            <span className={`w-1.5 h-1.5 rounded-full ${statusMeta?.dot}`} />
-                            {statusMeta?.label}
+                            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusMeta?.dot}`} />
+                            <span>{statusMeta?.label}</span>
                           </span>
                           {customer.status === "LOCKED" && customer.lockReason && (
                             <button
+                              type="button"
                               onClick={() => {
                                 setCustomerToViewReason(customer);
                                 setIsReasonModalOpen(true);
                               }}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-[11px] font-semibold text-rose-400 border border-rose-500/30 transition-colors"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-[10px] font-semibold text-rose-400 border border-rose-500/30 transition-colors cursor-pointer"
                               title="Bấm để xem lý do chi tiết"
                             >
                               <AlertCircle className="w-3 h-3 text-rose-400" />
-                              <span>Xem lý do</span>
+                              <span>Lý do</span>
                             </button>
                           )}
                         </div>
                       </td>
 
-                      {/* Cột 6: Thao tác (Khóa / Mở khóa tài khoản UC-60.2) */}
-                      <td className="px-4 py-3 text-right">
-                        <button
-                          onClick={() => handleOpenToggleStatus(customer)}
-                          className={`p-1.5 rounded-lg transition-colors ${
-                            customer.status === "ACTIVE"
-                              ? "text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10"
-                              : "text-emerald-400 hover:bg-emerald-500/10"
-                          }`}
-                          title={
-                            customer.status === "ACTIVE"
-                              ? "Khóa tài khoản"
-                              : "Mở khóa tài khoản"
-                          }
-                        >
-                          {customer.status === "ACTIVE" ? (
-                            <Lock className="w-4 h-4" />
-                          ) : (
-                            <Unlock className="w-4 h-4" />
-                          )}
-                        </button>
+                      {/* Cột 6: Thao tác */}
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenToggleStatus(customer)}
+                            className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                              customer.status === "ACTIVE"
+                                ? "border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20"
+                                : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20"
+                            }`}
+                            title={
+                              customer.status === "ACTIVE"
+                                ? "Khóa tài khoản"
+                                : "Mở khóa tài khoản"
+                            }
+                          >
+                            {customer.status === "ACTIVE" ? (
+                              <Lock className="w-3.5 h-3.5" />
+                            ) : (
+                              <Unlock className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -474,37 +457,32 @@ export default function AdminCustomersPage() {
           </div>
         )}
 
-        {/* Phân trang (Pagination) */}
-        {!isInitialLoading && totalPages > 1 && (
-          <div className="flex items-center justify-between px-4 py-3 border-t border-[#1e293b] bg-[#0c1424] text-xs text-zinc-400">
-            <div>
-              Hiển thị <span className="text-white font-medium">{(currentPage - 1) * limit + 1}</span> -{" "}
-              <span className="text-white font-medium">
-                {Math.min(currentPage * limit, totalCount)}
-              </span>{" "}
-              trên tổng số <span className="text-white font-medium">{totalCount}</span> khách hàng
-            </div>
-            <div className="flex items-center gap-1">
-              <button
-                disabled={currentPage <= 1 || isFetching}
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="p-1.5 rounded-lg border border-[#1e293b] hover:bg-[#121c32] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <span className="px-2.5 py-1 text-white font-medium">
-                {currentPage} / {totalPages}
-              </span>
-              <button
-                disabled={currentPage >= totalPages || isFetching}
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="p-1.5 rounded-lg border border-[#1e293b] hover:bg-[#121c32] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+        {/* Footer Phân trang */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1a2438] p-4 text-xs text-zinc-400 bg-[#0c1424]/80">
+          <p>
+            Hiển thị {customerList.length} / {totalCount} bản ghi
+          </p>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+              disabled={currentPage <= 1 || isFetching}
+              className="px-3 py-1 rounded-lg border border-[#1a2b4b] bg-[#121c32] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              Trước
+            </button>
+            <span className="px-1 text-zinc-300">
+              Trang {currentPage} / {totalPages}
+            </span>
+            <button
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={currentPage >= totalPages || isFetching}
+              className="px-3 py-1 rounded-lg border border-[#1a2b4b] bg-[#121c32] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              Sau
+            </button>
           </div>
-        )}
+        </div>
       </div>
 
       {/* Modal xác nhận Khóa / Mở khóa tài khoản (UC-60.2) */}

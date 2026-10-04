@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { Plus, Video, RefreshCw, Search, Layers, CheckCircle2 } from "lucide-react";
 import { ButtonLink, OPage, TextLink } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
-import { useAuth } from "@/app/AuthProvider";
+import { api } from "@/lib/api-client";
 import { useToast } from "@/components/ToastProvider";
 import {
   Select,
@@ -64,7 +64,6 @@ const LEVEL_OPTIONS = [
 ];
 
 export function TrainerExercises() {
-  const { getAccessToken } = useAuth();
   const { toast } = useToast();
 
   const [exercises, setExercises] = useState<ExerciseItem[]>([]);
@@ -91,18 +90,13 @@ export function TrainerExercises() {
     async function loadData() {
       setIsLoading(true);
       try {
-        const token = await getAccessToken();
-        const res = await fetch("/api/exercises?limit=100", {
-          headers: {
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-        });
+        const json = await api.get<{
+          data: ExerciseItem[];
+          total: number;
+          standardCount?: number;
+          withVideoCount?: number;
+        }>("/api/exercises", { params: { limit: 100 } });
 
-        if (!res.ok) {
-          throw new Error("Không thể tải danh sách bài tập từ hệ thống.");
-        }
-
-        const json = await res.json();
         if (!ignore) {
           setExercises(json.data || []);
           setTotalCount(json.total || 0);
@@ -135,7 +129,7 @@ export function TrainerExercises() {
     return () => {
       ignore = true;
     };
-  }, [getAccessToken, refreshKey, toast]);
+  }, [refreshKey, toast]);
 
   const filteredExercises = useMemo(() => {
     return exercises.filter((e) => {

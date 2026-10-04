@@ -10,8 +10,8 @@ import {
   Loader2,
   Inbox,
 } from "lucide-react";
-import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
+import { api } from "@/lib/api-client";
 import {
   ExerciseVideoPlayer,
   ExerciseTechnicalGuidance,
@@ -34,7 +34,6 @@ export default function AdminExerciseDetailPage() {
   const rawId = (params?.id as string) || undefined;
   const id = rawId ? decodeURIComponent(rawId).replace(/^\$/, "") : undefined;
 
-  const { getAccessToken } = useAuth();
   const { toast } = useToast();
 
   const [exercise, setExercise] = useState<ExerciseDetailData | null>(null);
@@ -46,18 +45,7 @@ export default function AdminExerciseDetailPage() {
     async function loadData() {
       if (!id) return;
       try {
-        const token = await getAccessToken();
-        const res = await fetch(`/api/exercises/${id}`, {
-          headers: {
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-        });
-
-        if (!res.ok) {
-          throw new Error("Không tìm thấy thông tin bài tập trong kho dữ liệu hệ thống.");
-        }
-
-        const data = await res.json();
+        const data = await api.get(`/api/exercises/${id}`);
         if (ignore) return;
         setExercise(data);
       } catch (err: unknown) {
@@ -77,7 +65,7 @@ export default function AdminExerciseDetailPage() {
     return () => {
       ignore = true;
     };
-  }, [id, getAccessToken, toast]);
+  }, [id, toast]);
 
   if (isLoading) {
     return (
