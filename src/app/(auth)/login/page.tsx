@@ -8,15 +8,16 @@ import { useAuth, getRedirectPathByRole } from "../../AuthProvider";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
-  const { login, isSignedIn, user } = useAuth();
+  const { login, isSignedIn, user, loading: authLoading } = useAuth();
   const router = useRouter();
   const tokenClientRef = useRef<any>(null);
+  const gsiInitializedRef = useRef<boolean>(false);
 
   useEffect(() => {
-    if (isSignedIn && user) {
+    if (!authLoading && isSignedIn && user) {
       router.push(getRedirectPathByRole(user));
     }
-  }, [isSignedIn, user, router]);
+  }, [authLoading, isSignedIn, user, router]);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -73,6 +74,7 @@ export default function LoginPage() {
     const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
 
     const initGoogleGIS = () => {
+      if (gsiInitializedRef.current) return;
       if (typeof window !== "undefined" && (window as any).google?.accounts) {
         // 1. Khoi tao GIS One-Tap voi use_fedcm_for_prompt: false de tranh loi FedCM
         try {
@@ -87,6 +89,7 @@ export default function LoginPage() {
             cancel_on_tap_outside: true,
             use_fedcm_for_prompt: false,
           });
+          gsiInitializedRef.current = true;
         } catch (e) {
           console.warn("GSI init warning", e);
         }
