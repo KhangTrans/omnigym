@@ -79,73 +79,104 @@ export default function AdminLayout({
     membershipTier?: string;
   } | null>(null);
 
-  const menuItems = [
+  interface MenuGroup {
+    title: string;
+    items: {
+      name: string;
+      href: string;
+      icon: React.ReactNode;
+    }[];
+  }
+
+  const menuGroups: MenuGroup[] = [
     {
-      name: "Trang Quản Trị",
-      href: "/admin/dashboard",
-      icon: <LayoutDashboard className="w-4 h-4" />,
+      title: "Tổng quan & Hội viên",
+      items: [
+        {
+          name: "Trang Quản Trị",
+          href: "/admin/dashboard",
+          icon: <LayoutDashboard className="w-4 h-4" />,
+        },
+        {
+          name: "Quản Lý Khách Hàng",
+          href: "/admin/customers",
+          icon: <Users2 className="w-4 h-4" />,
+        },
+        {
+          name: "Gói Tập & Dịch Vụ",
+          href: "/admin/packages",
+          icon: <CreditCard className="w-4 h-4" />,
+        },
+      ],
     },
     {
-      name: "Quản Lý Khách Hàng",
-      href: "/admin/customers",
-      icon: <Users2 className="w-4 h-4" />,
+      title: "Huấn luyện viên (PT)",
+      items: [
+        {
+          name: "Quản Lý Huấn Luyện Viên",
+          href: "/admin/trainers",
+          icon: <Award className="w-4 h-4" />,
+        },
+        {
+          name: "Lịch Dạy Huấn Luyện Viên",
+          href: "/admin/schedule",
+          icon: <CalendarRange className="w-4 h-4" />,
+        },
+        {
+          name: "Kho Bài Tập Hệ Thống",
+          href: "/admin/exercises",
+          icon: <Flame className="w-4 h-4" />,
+        },
+      ],
     },
     {
-      name: "Quản Lý Nhân Viên",
-      href: "/admin/staff",
-      icon: <UserCheck className="w-4 h-4" />,
+      title: "Tài chính & Vận hành",
+      items: [
+        {
+          name: "Doanh Thu & Hoa Hồng",
+          href: "/admin/billing",
+          icon: <CircleDollarSign className="w-4 h-4" />,
+        },
+        {
+          name: "Cơ Sở Vật Chất & Thiết Bị",
+          href: "/admin/facilities",
+          icon: <Dumbbell className="w-4 h-4" />,
+        },
+        {
+          name: "Kiểm Duyệt Blog & Đánh Giá",
+          href: "/admin/blog-reviews",
+          icon: <BookOpen className="w-4 h-4" />,
+        },
+      ],
     },
     {
-      name: "Danh Sách Quản Lý",
-      href: "/admin/managers",
-      icon: <ShieldCheck className="w-4 h-4" />,
-    },
-    {
-      name: "Quản Lý Huấn Luyện Viên",
-      href: "/admin/trainers",
-      icon: <Award className="w-4 h-4" />,
-    },
-    {
-      name: "Gói Tập & Dịch Vụ",
-      href: "/admin/packages",
-      icon: <CreditCard className="w-4 h-4" />,
-    },
-    {
-      name: "Lịch Dạy Huấn Luyện Viên",
-      href: "/admin/schedule",
-      icon: <CalendarRange className="w-4 h-4" />,
-    },
-    {
-      name: "Doanh Thu & Hoa Hồng",
-      href: "/admin/billing",
-      icon: <CircleDollarSign className="w-4 h-4" />,
-    },
-    {
-      name: "Kiểm Duyệt Blog & Đánh Giá",
-      href: "/admin/blog-reviews",
-      icon: <BookOpen className="w-4 h-4" />,
-    },
-    {
-      name: "Cơ Sở Vật Chất & Thiết Bị",
-      href: "/admin/facilities",
-      icon: <Dumbbell className="w-4 h-4" />,
-    },
-    {
-      name: "Kho Bài Tập Hệ Thống",
-      href: "/admin/exercises",
-      icon: <Flame className="w-4 h-4" />,
-    },
-    {
-      name: "Cài Đặt Hệ Thống",
-      href: "/admin/settings",
-      icon: <Settings className="w-4 h-4" />,
-    },
-    {
-      name: "Hồ Sơ Cá Nhân",
-      href: "/admin/profile",
-      icon: <User className="w-4 h-4" />,
+      title: "Quản trị & Hệ thống",
+      items: [
+        {
+          name: "Quản Lý Nhân Viên",
+          href: "/admin/staff",
+          icon: <UserCheck className="w-4 h-4" />,
+        },
+        {
+          name: "Danh Sách Quản Lý",
+          href: "/admin/managers",
+          icon: <ShieldCheck className="w-4 h-4" />,
+        },
+        {
+          name: "Cài Đặt Hệ Thống",
+          href: "/admin/settings",
+          icon: <Settings className="w-4 h-4" />,
+        },
+        {
+          name: "Hồ Sơ Cá Nhân",
+          href: "/admin/profile",
+          icon: <User className="w-4 h-4" />,
+        },
+      ],
     },
   ];
+
+  const menuItems = menuGroups.flatMap((g) => g.items);
 
   const handleQuickCheckinSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -215,27 +246,39 @@ export default function AdminLayout({
         </div>
 
         {/* Sidebar Nav Items */}
-        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
-          <span className="px-3 text-[9px] font-bold text-zinc-500 uppercase tracking-widest block mb-2">QUẢN TRỊ HỆ THỐNG</span>
-          {menuItems.map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-3.5 px-3.5 py-3 text-xs font-bold rounded-xl transition-all duration-200 group relative ${
-                  isActive
-                    ? "bg-emerald-500/10 text-emerald-400 border-l-4 border-emerald-500"
-                    : "text-zinc-400 hover:bg-zinc-800/25 hover:text-white"
-                }`}
-              >
-                <span className={`${isActive ? "text-emerald-400" : "text-zinc-500 group-hover:text-zinc-300"}`}>
-                  {item.icon}
-                </span>
-                {item.name}
-              </Link>
-            );
-          })}
+        <nav className="flex-1 p-3.5 space-y-4 overflow-y-auto">
+          {menuGroups.map((group) => (
+            <div key={group.title} className="space-y-1">
+              <span className="px-3 text-[9.5px] font-black text-zinc-500 uppercase tracking-wider block">
+                {group.title}
+              </span>
+              {group.items.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`flex items-center gap-3 px-3 py-2 text-xs font-bold rounded-xl transition-all duration-200 group relative ${
+                      isActive
+                        ? "bg-emerald-500/10 text-emerald-400 border-l-4 border-emerald-500"
+                        : "text-zinc-400 hover:bg-zinc-800/25 hover:text-white"
+                    }`}
+                  >
+                    <span
+                      className={`${
+                        isActive
+                          ? "text-emerald-400"
+                          : "text-zinc-500 group-hover:text-zinc-300"
+                      }`}
+                    >
+                      {item.icon}
+                    </span>
+                    <span className="truncate">{item.name}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         {/* Sidebar Footer Account Details */}
@@ -286,25 +329,40 @@ export default function AdminLayout({
             ✕
           </button>
         </div>
-        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
-          {menuItems.map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setIsSidebarOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-3 text-xs font-bold rounded-xl transition-all ${
-                  isActive
-                    ? "bg-emerald-500/10 text-emerald-400 border-l-4 border-emerald-500"
-                    : "text-zinc-400 hover:bg-zinc-850 hover:text-white"
-                }`}
-              >
-                <span>{item.icon}</span>
-                {item.name}
-              </Link>
-            );
-          })}
+        <nav className="flex-1 p-4 space-y-4 overflow-y-auto">
+          {menuGroups.map((group) => (
+            <div key={group.title} className="space-y-1">
+              <span className="px-3 text-[9.5px] font-black text-zinc-500 uppercase tracking-wider block">
+                {group.title}
+              </span>
+              {group.items.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsSidebarOpen(false)}
+                    className={`flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold rounded-xl transition-all ${
+                      isActive
+                        ? "bg-emerald-500/10 text-emerald-400 border-l-4 border-emerald-500"
+                        : "text-zinc-400 hover:bg-zinc-850 hover:text-white"
+                    }`}
+                  >
+                    <span
+                      className={`${
+                        isActive
+                          ? "text-emerald-400"
+                          : "text-zinc-500"
+                      }`}
+                    >
+                      {item.icon}
+                    </span>
+                    <span className="truncate">{item.name}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
       </aside>
 
