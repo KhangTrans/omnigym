@@ -111,7 +111,7 @@ export default function AdminLayout({
       icon: <CreditCard className="w-4 h-4" />,
     },
     {
-      name: "Lịch Tập & Điểm Danh",
+      name: "Lịch Dạy Huấn Luyện Viên",
       href: "/admin/schedule",
       icon: <CalendarRange className="w-4 h-4" />,
     },
