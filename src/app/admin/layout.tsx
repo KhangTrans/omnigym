@@ -28,6 +28,8 @@ import {
   ShieldCheck,
   Flame,
   Award,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -39,6 +41,32 @@ export default function AdminLayout({
   const router = useRouter();
   const { user, isSignedIn, loading, logout } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  // Sidebar Collapse state (Desktop)
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("omnigym_admin_sidebar_collapsed");
+      if (saved === "true") {
+        setIsCollapsed(true);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleSidebarCollapse = () => {
+    setIsCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("omnigym_admin_sidebar_collapsed", String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
 
   // Kiểm tra phân quyền truy cập Admin & Staff
   useEffect(() => {
@@ -230,37 +258,83 @@ export default function AdminLayout({
   return (
     <div className="flex min-h-screen bg-[#0f172a] text-zinc-100 font-sans selection:bg-emerald-500/20 selection:text-emerald-400">
 
-      {/* SIDEBAR CONTAINER (Width 260px) */}
-      <aside className="w-64 border-r border-zinc-800/40 bg-[#0b1120] hidden lg:flex flex-col z-20 sticky top-0 h-screen">
+      {/* SIDEBAR CONTAINER (Desktop) */}
+      <aside
+        className={`border-r border-zinc-800/40 bg-[#0b1120] hidden lg:flex flex-col z-20 sticky top-0 h-screen transition-all duration-300 ease-in-out ${
+          isCollapsed ? "w-20" : "w-64"
+        }`}
+      >
         {/* Brand Header */}
-        <div className="h-[72px] flex items-center px-6 border-b border-zinc-800/40 gap-3">
-          <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center text-zinc-950 shadow-md shadow-emerald-500/25 bg-black shrink-0">
-            <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
-          </div>
-          <div>
-            <h1 className="font-black text-base text-white tracking-widest flex items-center gap-1">
-              OMNIGYM
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            </h1>
-          </div>
+        <div
+          className={`h-[72px] flex items-center border-b border-zinc-800/40 transition-all ${
+            isCollapsed ? "justify-center px-2" : "justify-between px-5"
+          }`}
+        >
+          <Link
+            href="/admin/dashboard"
+            className="flex items-center gap-3 overflow-hidden group cursor-pointer"
+            title="OMNIGYM Admin"
+          >
+            <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center text-zinc-950 shadow-md shadow-emerald-500/25 bg-black shrink-0">
+              <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
+            </div>
+            {!isCollapsed && (
+              <h1 className="font-black text-base text-white tracking-widest flex items-center gap-1">
+                OMNIGYM
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              </h1>
+            )}
+          </Link>
+
+          {!isCollapsed && (
+            <button
+              onClick={toggleSidebarCollapse}
+              title="Thu gọn thanh menu"
+              className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/60 transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
+        {/* Quick expand button when collapsed */}
+        {isCollapsed && (
+          <div className="pt-2 px-2 flex justify-center">
+            <button
+              onClick={toggleSidebarCollapse}
+              title="Mở rộng thanh menu"
+              className="w-full py-1.5 flex items-center justify-center rounded-lg bg-zinc-900/60 hover:bg-zinc-800 text-zinc-400 hover:text-emerald-400 transition-colors cursor-pointer border border-zinc-800/60"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
         {/* Sidebar Nav Items */}
-        <nav className="flex-1 p-3.5 space-y-4 overflow-y-auto">
-          {menuGroups.map((group) => (
+        <nav className={`flex-1 overflow-y-auto ${isCollapsed ? "p-2 space-y-3" : "p-3.5 space-y-4"}`}>
+          {menuGroups.map((group, gIdx) => (
             <div key={group.title} className="space-y-1">
-              <span className="px-3 text-[9.5px] font-black text-zinc-500 uppercase tracking-wider block">
-                {group.title}
-              </span>
+              {!isCollapsed ? (
+                <span className="px-3 text-[9.5px] font-black text-zinc-500 uppercase tracking-wider block">
+                  {group.title}
+                </span>
+              ) : (
+                gIdx > 0 && <div className="border-t border-zinc-800/60 my-2 mx-1" />
+              )}
               {group.items.map((item) => {
                 const isActive = pathname === item.href;
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-3 px-3 py-2 text-xs font-bold rounded-xl transition-all duration-200 group relative ${
+                    title={isCollapsed ? item.name : undefined}
+                    className={`flex items-center text-xs font-bold rounded-xl transition-all duration-200 group relative ${
+                      isCollapsed ? "justify-center p-2.5" : "gap-3 px-3 py-2"
+                    } ${
                       isActive
-                        ? "bg-emerald-500/10 text-emerald-400 border-l-4 border-emerald-500"
+                        ? isCollapsed
+                          ? "bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/40 shadow-sm"
+                          : "bg-emerald-500/10 text-emerald-400 border-l-4 border-emerald-500"
                         : "text-zinc-400 hover:bg-zinc-800/25 hover:text-white"
                     }`}
                   >
@@ -273,7 +347,7 @@ export default function AdminLayout({
                     >
                       {item.icon}
                     </span>
-                    <span className="truncate">{item.name}</span>
+                    {!isCollapsed && <span className="truncate">{item.name}</span>}
                   </Link>
                 );
               })}
@@ -282,15 +356,31 @@ export default function AdminLayout({
         </nav>
 
         {/* Sidebar Footer Account Details */}
-        <div className="p-4 border-t border-zinc-850 bg-[#070b14]/50 flex items-center justify-between gap-3">
-          <Link href="/admin/profile" className="flex items-center gap-2.5 overflow-hidden group hover:opacity-90 transition-opacity">
+        <div
+          className={`border-t border-zinc-850 bg-[#070b14]/50 flex items-center transition-all ${
+            isCollapsed
+              ? "flex-col p-2.5 gap-2 justify-center"
+              : "p-4 justify-between gap-3"
+          }`}
+        >
+          <Link
+            href="/admin/profile"
+            title={`${displayName} (${displayRole})`}
+            className="flex items-center gap-2.5 overflow-hidden group hover:opacity-90 transition-opacity"
+          >
             <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-xs font-extrabold text-emerald-400 shrink-0 group-hover:border-emerald-500/50">
               {initials}
             </div>
-            <div className="text-left overflow-hidden">
-              <p className="text-xs font-black text-white truncate group-hover:text-emerald-400 transition-colors">{displayName}</p>
-              <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider">{displayRole}</p>
-            </div>
+            {!isCollapsed && (
+              <div className="text-left overflow-hidden">
+                <p className="text-xs font-black text-white truncate group-hover:text-emerald-400 transition-colors">
+                  {displayName}
+                </p>
+                <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider">
+                  {displayRole}
+                </p>
+              </div>
+            )}
           </Link>
           <button
             onClick={logout}
@@ -372,11 +462,21 @@ export default function AdminLayout({
         {/* TOP HEADER (Height 72px) */}
         <header className="h-[72px] border-b border-zinc-800/40 bg-[#0b1120]/95 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-10">
           <div className="flex items-center gap-4">
+            {/* Mobile menu trigger */}
             <button
               onClick={() => setIsSidebarOpen(true)}
-              className="p-2 -ml-2 rounded-lg text-zinc-550 hover:bg-zinc-800/30 lg:hidden flex items-center justify-center"
+              className="p-2 -ml-2 rounded-lg text-zinc-400 hover:bg-zinc-800/30 lg:hidden flex items-center justify-center cursor-pointer"
             >
               <Menu className="w-5 h-5" />
+            </button>
+
+            {/* Desktop Collapse Toggle */}
+            <button
+              onClick={toggleSidebarCollapse}
+              title={isCollapsed ? "Mở rộng thanh menu (Expand)" : "Thu gọn thanh menu (Collapse)"}
+              className="p-2 -ml-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/50 hidden lg:flex items-center justify-center cursor-pointer transition-colors"
+            >
+              <Menu className="w-4 h-4" />
             </button>
 
             {/* Title & Branch Dropdown */}
