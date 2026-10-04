@@ -74,8 +74,9 @@ export default function LoginPage() {
     const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
 
     const initGoogleGIS = () => {
-      if (gsiInitializedRef.current) return;
-      if (typeof window !== "undefined" && (window as any).google?.accounts) {
+      if (typeof window === "undefined") return;
+      if ((window as any).__omnigym_gsi_initialized || gsiInitializedRef.current) return;
+      if ((window as any).google?.accounts) {
         // 1. Khoi tao GIS One-Tap voi use_fedcm_for_prompt: false de tranh loi FedCM
         try {
           (window as any).google.accounts.id.initialize({
@@ -90,6 +91,7 @@ export default function LoginPage() {
             use_fedcm_for_prompt: false,
           });
           gsiInitializedRef.current = true;
+          (window as any).__omnigym_gsi_initialized = true;
         } catch (e) {
           console.warn("GSI init warning", e);
         }
