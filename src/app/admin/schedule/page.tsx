@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import {
   CalendarDays,
   ListTodo,
@@ -19,6 +19,7 @@ import {
   RefreshCw,
   Award
 } from "lucide-react";
+import TrainerScheduleView from "./components/TrainerScheduleView";
 
 // Mock data structures
 interface WorkoutClass {
@@ -191,9 +192,11 @@ export default function AdminSchedulePage() {
         <div>
           <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
             <CalendarDays className="w-7 h-7 text-emerald-400" />
-            Lịch Dạy PT & Điểm Danh Vào Cổng
+            Thời Khóa Biểu & Mật Độ Huấn Luyện Viên
           </h1>
-          <p className="text-xs text-zinc-400 mt-1">Hệ thống theo dõi ca dạy cá nhân và nhật ký check-in thời gian thực</p>
+          <p className="text-xs text-zinc-400 mt-1">
+            UC-55.5: Theo dõi thời khóa biểu dạy học, mật độ ca cao điểm và giám sát tải trọng đội ngũ PT
+          </p>
         </div>
         
         {/* Header Action Buttons */}
@@ -202,7 +205,7 @@ export default function AdminSchedulePage() {
             onClick={() => setIsManualCheckinOpen(true)}
             className="px-4 py-2.5 bg-zinc-900 border border-zinc-800 hover:bg-zinc-850 hover:text-white text-zinc-300 font-bold text-xs rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
           >
-            <Clock className="w-4 h-4 text-emerald-500" /> + Điểm Danh Thủ Công
+            <Clock className="w-4 h-4 text-emerald-500" /> + Điểm Danh Vào Cổng
           </button>
           <button
             onClick={() => setIsNewClassOpen(true)}
@@ -215,32 +218,32 @@ export default function AdminSchedulePage() {
 
       {/* TAB CONTROL BAR */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800/60 pb-4">
-        <div className="flex gap-2.5">
+        <div className="flex gap-2.5 flex-wrap">
           <button
             onClick={() => setActiveTab("calendar")}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
               activeTab === "calendar"
-                ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
+                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 ring-1 ring-emerald-500/20"
                 : "bg-zinc-900 border-zinc-800/40 text-zinc-400 hover:text-zinc-200"
             }`}
           >
-            📅 Lịch Dạy Theo Giờ
+            📅 Lịch Dạy HLV & Mật Độ Ca (UC-55.5)
           </button>
           <button
             onClick={() => setActiveTab("log")}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
               activeTab === "log"
-                ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
+                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 ring-1 ring-emerald-500/20"
                 : "bg-zinc-900 border-zinc-800/40 text-zinc-400 hover:text-zinc-200"
             }`}
           >
-            📋 Nhật Ký Điểm Danh (Real-time)
+            📋 Nhật Ký Điểm Danh Cổng
           </button>
           <button
             onClick={() => setActiveTab("churn")}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5 ${
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all border flex items-center gap-1.5 cursor-pointer ${
               activeTab === "churn"
-                ? "bg-red-500/10 border-red-500/20 text-red-400"
+                ? "bg-red-500/10 border-red-500/30 text-red-400 ring-1 ring-red-500/20"
                 : "bg-zinc-900 border-zinc-800/40 text-zinc-400 hover:text-zinc-200"
             }`}
           >
@@ -248,76 +251,33 @@ export default function AdminSchedulePage() {
           </button>
         </div>
 
-        {/* Filters */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1 px-3 py-2 bg-[#0c101d] border border-zinc-800 rounded-xl">
-            <Calendar className="w-3.5 h-3.5 text-emerald-500" />
-            <input
-              type="date"
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              className="bg-transparent border-none text-[10px] text-white focus:outline-none font-bold"
-            />
-          </div>
-
-          {activeTab === "calendar" && (
+        {/* Filters for non-calendar tabs */}
+        {activeTab !== "calendar" && (
+          <div className="flex items-center gap-3">
             <div className="flex items-center gap-1 px-3 py-2 bg-[#0c101d] border border-zinc-800 rounded-xl">
-              <User className="w-3.5 h-3.5 text-emerald-500" />
-              <select
-                value={ptFilter}
-                onChange={(e) => setPtFilter(e.target.value)}
-                className="bg-transparent border-none text-[10px] text-white focus:outline-none font-bold cursor-pointer"
-              >
-                <option value="Tất cả PT" className="bg-[#1e293b]">Tất cả PT</option>
-                <option value="Lê Văn Tiến" className="bg-[#1e293b]">Lê Văn Tiến</option>
-                <option value="Nguyễn Thị Mai" className="bg-[#1e293b]">Nguyễn Thị Mai</option>
-                <option value="Phạm Quốc Bảo" className="bg-[#1e293b]">Phạm Quốc Bảo</option>
-                <option value="Hoàng Thanh Hà" className="bg-[#1e293b]">Hoàng Thanh Hà</option>
-              </select>
+              <Calendar className="w-3.5 h-3.5 text-emerald-500" />
+              <input
+                type="date"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="bg-transparent border-none text-[10px] text-white focus:outline-none font-bold"
+              />
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
-      {/* TAB 1: CALENDAR TIMELINE */}
+      {/* TAB 1: CALENDAR TIMELINE (UC-55.5) */}
       {activeTab === "calendar" && (
-        <div className="bg-[#1e293b] border border-zinc-850 rounded-2xl p-6 shadow-md text-left space-y-4">
-          <div className="flex justify-between items-center pb-2 border-b border-zinc-800/60">
-            <h3 className="text-xs font-black text-white uppercase tracking-widest">Khung giờ huấn luyện ({selectedDate})</h3>
-            <div className="flex gap-4 text-[9px] font-bold">
-              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-blue-500/20 border border-blue-500/40" /> Sắp diễn ra</span>
-              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-emerald-500/20 border border-emerald-500/40" /> Đã hoàn thành</span>
-              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded bg-red-500/20 border border-red-500/40" /> Vắng mặt</span>
+        <Suspense
+          fallback={
+            <div className="p-12 text-center text-zinc-400 bg-[#131b2e] rounded-2xl border border-zinc-800">
+              Đang tải dữ liệu thời khóa biểu HLV...
             </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
-            {filteredClasses.map((c) => {
-              const statusColors = 
-                c.status === "Đã hoàn thành" ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400" :
-                c.status === "Vắng mặt" ? "bg-red-500/10 border-red-500/20 text-red-400" :
-                "bg-blue-500/10 border-blue-500/20 text-blue-400";
-              
-              return (
-                <div
-                  key={c.id}
-                  onClick={() => setSelectedClass(c)}
-                  className={`border rounded-xl p-4 cursor-pointer hover:scale-[1.01] hover:shadow-lg transition-all ${statusColors}`}
-                >
-                  <div className="flex justify-between items-start">
-                    <span className="px-2 py-0.5 bg-black/30 rounded text-[9px] font-extrabold tracking-wider">{c.timeSlot}</span>
-                    <span className="text-[9px] font-bold uppercase">{c.status}</span>
-                  </div>
-                  <div className="mt-3.5 space-y-1">
-                    <h4 className="text-xs font-black text-white">{c.memberName}</h4>
-                    <p className="text-[10px] text-zinc-400 font-semibold">HLV: {c.ptName}</p>
-                    <p className="text-[9px] text-zinc-500 italic">Môn: {c.subject} ({c.branch})</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+          }
+        >
+          <TrainerScheduleView />
+        </Suspense>
       )}
 
       {/* TAB 2: LIVE CHECK-IN LOG */}

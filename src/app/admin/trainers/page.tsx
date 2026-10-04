@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import Link from "next/link";
 import {
   Award,
   Search,
@@ -19,6 +20,7 @@ import {
   ChevronDown,
   XCircle,
   Eye,
+  CalendarDays,
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
@@ -199,6 +201,13 @@ export default function AdminTrainersPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Link
+            href="/admin/schedule"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm"
+          >
+            <CalendarDays className="w-3.5 h-3.5" />
+            Thời Khóa Biểu & Mật Độ Ca (UC-55.5)
+          </Link>
           <button
             onClick={handleRefresh}
             disabled={isRefreshing || isLoading}
@@ -387,9 +396,16 @@ export default function AdminTrainersPage() {
                       )}
                     </td>
 
-                    {/* Thao tác xem chi tiết */}
+                    {/* Thao tác xem chi tiết & thời khóa biểu */}
                     <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
+                        <Link
+                          href={`/admin/schedule?trainerId=${pt.id}`}
+                          className="p-1.5 rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 transition-all cursor-pointer"
+                          title="Xem thời khóa biểu & ca dạy (UC-55.5)"
+                        >
+                          <CalendarDays className="w-3.5 h-3.5" />
+                        </Link>
                         <button
                           type="button"
                           onClick={() => handleViewDetail(pt.id)}
