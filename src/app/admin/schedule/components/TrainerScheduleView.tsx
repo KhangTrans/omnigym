@@ -22,6 +22,8 @@ import {
   Eye,
   Inbox,
   Loader2,
+  History,
+  Sparkles,
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
@@ -34,6 +36,7 @@ import ScheduleKpiCards from "./ScheduleKpiCards";
 import ScheduleHeatmap from "./ScheduleHeatmap";
 import TrainerWorkloadList from "./TrainerWorkloadList";
 import SessionDetailModal from "./SessionDetailModal";
+import SlotSessionsModal from "./SlotSessionsModal";
 
 export default function TrainerScheduleView() {
   const { toast } = useToast();
@@ -92,10 +95,52 @@ export default function TrainerScheduleView() {
   const [highlightDate, setHighlightDate] = useState<string | null>(null);
   const [highlightSlot, setHighlightSlot] = useState<string | null>(null);
 
+  // Slot sessions modal
+  const [isSlotModalOpen, setIsSlotModalOpen] = useState(false);
+  const [slotModalDate, setSlotModalDate] = useState<string | null>(null);
+  const [slotModalTime, setSlotModalTime] = useState<string | null>(null);
+  const [slotModalSessions, setSlotModalSessions] = useState<TrainerScheduleItem[]>([]);
+
+  // Timing filter tab: ALL | UPCOMING | PAST
+  const [timingFilter, setTimingFilter] = useState<"ALL" | "UPCOMING" | "PAST">("ALL");
+
   // Data state
   const [data, setData] = useState<AdminTrainerScheduleResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // Helper date key matching local timezone
+  const getLocalDateKey = (dInput: string | Date) => {
+    const d = new Date(dInput);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0");
+    const date = String(d.getDate()).padStart(2, "0");
+    return `${year}-${month}-${date}`;
+  };
+
+  // Check if session has occurred or completed
+  const isSessionInPast = (session: TrainerScheduleItem) => {
+    try {
+      const end = new Date(session.endTime).getTime();
+      return end < Date.now() || session.status === "COMPLETED";
+    } catch {
+      return false;
+    }
+  };
+
+  const isSessionInSlot = (
+    sess: TrainerScheduleItem,
+    date: string,
+    timeSlot: string
+  ) => {
+    const sessDate = getLocalDateKey(sess.startTime);
+    if (sessDate !== date) return false;
+    const hour = new Date(sess.startTime).getHours();
+    const [startH, endH] = timeSlot
+      .split(" - ")
+      .map((s) => parseInt(s.split(":")[0], 10));
+    return hour >= startH && hour < endH;
+  };
 
   // Debounce search
   useEffect(() => {
@@ -202,35 +247,88 @@ export default function TrainerScheduleView() {
     fetchSchedules();
   };
 
-  // Heatmap slot click handler: filter/inspect sessions
+  // Heatmap slot click handler: filter/inspect sessions & open popup modal
   const handleSelectHeatmapSlot = (date: string, timeSlot: string) => {
     if (highlightDate === date && highlightSlot === timeSlot) {
       setHighlightDate(null);
       setHighlightSlot(null);
-    } else {
-      setHighlightDate(date);
-      setHighlightSlot(timeSlot);
+      return;
+    }
+
+    setHighlightDate(date);
+    setHighlightSlot(timeSlot);
+
+    // Find all sessions in this slot
+    const matching = (data?.sessions || []).filter((s) =>
+      isSessionInSlot(s, date, timeSlot)
+    );
+
+    // If there are sessions in this slot, open the SlotSessionsModal immediately!
+    if (matching.length > 0) {
+      setSlotModalDate(date);
+      setSlotModalTime(timeSlot);
+      setSlotModalSessions(matching);
+      setIsSlotModalOpen(true);
+    }
+
+    // Smooth scroll down to the master session list
+    const el = document.getElementById("sessions-section");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
-  // Filter sessions based on heatmap selection if any
+  // Compute counts for timing filter tabs based on currently selected heatmap slot
+  const timingCounts = useMemo(() => {
+    if (!data?.sessions) return { all: 0, upcoming: 0, past: 0 };
+    let list = data.sessions;
+    if (highlightDate || highlightSlot) {
+      list = list.filter((sess) => {
+        if (highlightDate && getLocalDateKey(sess.startTime) !== highlightDate)
+          return false;
+        if (highlightSlot) {
+          const hour = new Date(sess.startTime).getHours();
+          const [startH, endH] = highlightSlot
+            .split(" - ")
+            .map((s) => parseInt(s.split(":")[0], 10));
+          if (hour < startH || hour >= endH) return false;
+        }
+        return true;
+      });
+    }
+    const upcoming = list.filter((s) => !isSessionInPast(s)).length;
+    const past = list.filter((s) => isSessionInPast(s)).length;
+    return { all: list.length, upcoming, past };
+  }, [data?.sessions, highlightDate, highlightSlot]);
+
+  // Filter sessions based on heatmap selection and timing filter
   const displayedSessions = useMemo(() => {
     if (!data?.sessions) return [];
-    if (!highlightDate && !highlightSlot) return data.sessions;
+    let list = data.sessions;
 
-    return data.sessions.filter((sess) => {
-      const sessDate = sess.startTime.split("T")[0];
-      if (highlightDate && sessDate !== highlightDate) return false;
-      if (highlightSlot) {
-        const hour = new Date(sess.startTime).getHours();
-        const [startH, endH] = highlightSlot
-          .split(" - ")
-          .map((s) => parseInt(s.split(":")[0], 10));
-        if (hour < startH || hour >= endH) return false;
-      }
-      return true;
-    });
-  }, [data?.sessions, highlightDate, highlightSlot]);
+    if (highlightDate || highlightSlot) {
+      list = list.filter((sess) => {
+        if (highlightDate && getLocalDateKey(sess.startTime) !== highlightDate)
+          return false;
+        if (highlightSlot) {
+          const hour = new Date(sess.startTime).getHours();
+          const [startH, endH] = highlightSlot
+            .split(" - ")
+            .map((s) => parseInt(s.split(":")[0], 10));
+          if (hour < startH || hour >= endH) return false;
+        }
+        return true;
+      });
+    }
+
+    if (timingFilter === "UPCOMING") {
+      list = list.filter((s) => !isSessionInPast(s));
+    } else if (timingFilter === "PAST") {
+      list = list.filter((s) => isSessionInPast(s));
+    }
+
+    return list;
+  }, [data?.sessions, highlightDate, highlightSlot, timingFilter]);
 
   const formatSessionTime = (startTime: string, endTime: string) => {
     try {
@@ -520,7 +618,10 @@ export default function TrainerScheduleView() {
       )}
 
       {/* 6. MASTER SESSIONS LIST SECTION */}
-      <div className="bg-[#131b2e] border border-zinc-800/80 rounded-2xl overflow-hidden shadow-sm text-left">
+      <div
+        id="sessions-section"
+        className="bg-[#131b2e] border border-zinc-800/80 rounded-2xl overflow-hidden shadow-sm text-left"
+      >
         {/* Section Header */}
         <div className="p-4 border-b border-zinc-800/80 bg-zinc-950/20 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -542,15 +643,51 @@ export default function TrainerScheduleView() {
             </div>
           </div>
 
-          {/* Reset Heatmap filter & View mode toggles */}
-          <div className="flex items-center gap-2">
+          {/* Timing Tabs & View mode toggles */}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Timing filter tabs */}
+            <div className="flex items-center gap-1 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 text-xs">
+              <button
+                onClick={() => setTimingFilter("ALL")}
+                className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                  timingFilter === "ALL"
+                    ? "bg-zinc-800 text-white shadow-sm"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+              >
+                Tất cả ({timingCounts.all})
+              </button>
+              <button
+                onClick={() => setTimingFilter("UPCOMING")}
+                className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  timingFilter === "UPCOMING"
+                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-sm"
+                    : "text-zinc-400 hover:text-emerald-400"
+                }`}
+              >
+                <Sparkles className="w-3 h-3 text-emerald-400" />
+                <span>Sắp tới ({timingCounts.upcoming})</span>
+              </button>
+              <button
+                onClick={() => setTimingFilter("PAST")}
+                className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  timingFilter === "PAST"
+                    ? "bg-zinc-800 text-zinc-300 border border-zinc-700 shadow-sm"
+                    : "text-zinc-400 hover:text-zinc-300"
+                }`}
+              >
+                <History className="w-3 h-3 text-zinc-400" />
+                <span>Đã qua ({timingCounts.past})</span>
+              </button>
+            </div>
+
             {(highlightDate || highlightSlot) && (
               <button
                 onClick={() => {
                   setHighlightDate(null);
                   setHighlightSlot(null);
                 }}
-                className="text-xs font-bold text-amber-400 hover:text-amber-300 underline cursor-pointer mr-2"
+                className="text-xs font-bold text-amber-400 hover:text-amber-300 underline cursor-pointer px-1"
               >
                 Xóa lọc khung giờ
               </button>
@@ -608,18 +745,40 @@ export default function TrainerScheduleView() {
                 sess.endTime
               );
               const badge = getStatusBadge(sess.status);
+              const isPast = isSessionInPast(sess);
 
               return (
                 <div
                   key={sess.sessionId}
                   onClick={() => setSelectedSession(sess)}
-                  className="bg-zinc-900/60 border border-zinc-800/80 hover:border-emerald-500/40 rounded-2xl p-4 transition-all hover:scale-[1.01] hover:shadow-lg cursor-pointer space-y-3"
+                  className={`border rounded-2xl p-4 transition-all hover:scale-[1.01] hover:shadow-lg cursor-pointer space-y-3 ${
+                    isPast
+                      ? "bg-zinc-950/40 border-zinc-800/60 opacity-80 hover:opacity-100 hover:border-zinc-700"
+                      : "bg-zinc-900/60 border-zinc-800/80 hover:border-emerald-500/40 shadow-sm"
+                  }`}
                 >
                   {/* Top: Time & Status */}
                   <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-1 bg-zinc-950/80 rounded-lg text-[10px] font-black tracking-wider text-emerald-400 border border-zinc-800">
-                      {dateStr} • {timeStr}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-black tracking-wider border ${
+                          isPast
+                            ? "bg-zinc-900 text-zinc-400 border-zinc-800"
+                            : "bg-zinc-950/80 text-emerald-400 border-zinc-800"
+                        }`}
+                      >
+                        {dateStr} • {timeStr}
+                      </span>
+                      {isPast ? (
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-zinc-800/80 text-zinc-400 border border-zinc-700/80">
+                          Đã qua
+                        </span>
+                      ) : (
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                          Sắp tới
+                        </span>
+                      )}
+                    </div>
                     <span
                       className={`text-[9px] font-black px-2 py-0.5 rounded-lg border uppercase ${badge.bg}`}
                     >
@@ -696,15 +855,33 @@ export default function TrainerScheduleView() {
                     sess.endTime
                   );
                   const badge = getStatusBadge(sess.status);
+                  const isPast = isSessionInPast(sess);
 
                   return (
                     <tr
                       key={sess.sessionId}
                       onClick={() => setSelectedSession(sess)}
-                      className="hover:bg-zinc-900/40 transition-colors cursor-pointer"
+                      className={`transition-colors cursor-pointer ${
+                        isPast
+                          ? "opacity-75 hover:opacity-100 hover:bg-zinc-900/30 bg-zinc-950/20"
+                          : "hover:bg-zinc-900/40"
+                      }`}
                     >
                       <td className="p-3.5 font-bold text-white whitespace-nowrap">
-                        <div className="text-emerald-400">{timeStr}</div>
+                        <div className="flex items-center gap-1.5">
+                          <span className={isPast ? "text-zinc-400" : "text-emerald-400 font-black"}>
+                            {timeStr}
+                          </span>
+                          {isPast ? (
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">
+                              Đã qua
+                            </span>
+                          ) : (
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                              Sắp tới
+                            </span>
+                          )}
+                        </div>
                         <div className="text-[10px] text-zinc-400">{dateStr}</div>
                       </td>
                       <td className="p-3.5">
@@ -755,7 +932,20 @@ export default function TrainerScheduleView() {
         )}
       </div>
 
-      {/* 7. SESSION DETAIL MODAL */}
+      {/* 7. SLOT SESSIONS POPUP MODAL (When clicking a slot in Heatmap) */}
+      <SlotSessionsModal
+        isOpen={isSlotModalOpen}
+        onClose={() => setIsSlotModalOpen(false)}
+        date={slotModalDate}
+        timeSlot={slotModalTime}
+        sessions={slotModalSessions}
+        onViewSessionDetail={(sess) => {
+          setIsSlotModalOpen(false);
+          setSelectedSession(sess);
+        }}
+      />
+
+      {/* 8. SESSION DETAIL MODAL */}
       <SessionDetailModal
         session={selectedSession}
         onClose={() => setSelectedSession(null)}

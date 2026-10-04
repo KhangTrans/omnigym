@@ -68,20 +68,48 @@ export default function ScheduleHeatmap({
     return Object.values(datesMap).sort((a, b) => a.date.localeCompare(b.date));
   }, [heatmap]);
 
-  const getDensityColor = (count: number, level: string) => {
-    if (count === 0) {
-      return "bg-zinc-900/60 border-zinc-800/60 text-zinc-600 hover:border-zinc-700";
+  const isSlotInPast = (dateStr: string, timeSlot: string) => {
+    try {
+      const [startH, endH] = timeSlot
+        .split(" - ")
+        .map((s) => parseInt(s.split(":")[0], 10));
+      const [year, month, day] = dateStr.split("-").map(Number);
+      const slotEndTime = new Date(year, month - 1, day, endH, 0, 0, 0);
+      return slotEndTime.getTime() < Date.now();
+    } catch {
+      return false;
     }
+  };
+
+  const isTodayDate = (dateStr: string) => {
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    return dateStr === today;
+  };
+
+  const getDensityColor = (count: number, level: string, isPast: boolean) => {
+    if (count === 0) {
+      return isPast
+        ? "bg-zinc-950/40 border-zinc-900/60 text-zinc-700 hover:border-zinc-800"
+        : "bg-zinc-900/60 border-zinc-800/60 text-zinc-600 hover:border-zinc-700";
+    }
+
+    if (isPast) {
+      // Đã qua: Màu xám/slate trầm hơn rõ rệt để nhận biết ca đã hoàn thành / kết thúc
+      return "bg-slate-800/40 border-slate-700/70 text-slate-300 opacity-80 hover:opacity-100 hover:border-slate-500 hover:bg-slate-800/60 shadow-inner";
+    }
+
+    // Sắp tới: Màu sáng tươi rực rỡ
     switch (level) {
       case "PEAK":
-        return "bg-rose-500/25 border-rose-500/50 text-rose-300 hover:bg-rose-500/35 font-black";
+        return "bg-rose-500/25 border-rose-500/60 text-rose-300 hover:bg-rose-500/40 font-black ring-1 ring-rose-500/30";
       case "HIGH":
-        return "bg-amber-500/20 border-amber-500/40 text-amber-300 hover:bg-amber-500/30 font-bold";
+        return "bg-amber-500/20 border-amber-500/50 text-amber-300 hover:bg-amber-500/35 font-bold ring-1 ring-amber-500/30";
       case "MEDIUM":
-        return "bg-blue-500/15 border-blue-500/30 text-blue-300 hover:bg-blue-500/25 font-bold";
+        return "bg-blue-500/20 border-blue-500/50 text-blue-300 hover:bg-blue-500/30 font-bold ring-1 ring-blue-500/30";
       case "LOW":
       default:
-        return "bg-emerald-500/10 border-emerald-500/25 text-emerald-400 hover:bg-emerald-500/20";
+        return "bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25 ring-1 ring-emerald-500/30";
     }
   };
 
@@ -111,34 +139,34 @@ export default function ScheduleHeatmap({
               Bản Đồ Nhiệt Mật Độ Ca Dạy (Hourly Heatmap)
             </h3>
             <p className="text-[11px] text-zinc-400">
-              Trực quan hóa tần suất ca tập theo khung giờ 2 tiếng để theo dõi giờ cao điểm và tải trọng phòng tập
+              Nhấp vào ô ca tập để xem chi tiết các ca • Các ca đã qua thời gian được làm mờ riêng biệt
             </p>
           </div>
         </div>
 
         {/* Legend & Toggle */}
         <div className="flex items-center gap-3">
-          <div className="hidden lg:flex items-center gap-2 text-[10px] font-semibold text-zinc-400">
+          <div className="hidden lg:flex items-center gap-2.5 text-[10px] font-semibold text-zinc-400">
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded bg-zinc-800 border border-zinc-700 inline-block" /> 0 ca
+              <span className="w-2.5 h-2.5 rounded bg-slate-800 border border-slate-600 inline-block" /> Ca đã qua
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded bg-emerald-500/20 border border-emerald-500/40 inline-block" /> 1-2 ca (Thấp)
+              <span className="w-2.5 h-2.5 rounded bg-emerald-500/25 border border-emerald-500/50 inline-block" /> 1-2 ca (Sắp tới)
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded bg-blue-500/20 border border-blue-500/40 inline-block" /> 3-5 ca (Vừa)
+              <span className="w-2.5 h-2.5 rounded bg-blue-500/25 border border-blue-500/50 inline-block" /> 3-5 ca
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded bg-amber-500/30 border border-amber-500/50 inline-block" /> 6-8 ca (Cao)
+              <span className="w-2.5 h-2.5 rounded bg-amber-500/30 border border-amber-500/60 inline-block" /> 6-8 ca
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded bg-rose-500/40 border border-rose-500/60 inline-block" /> ≥9 ca (Đỉnh điểm)
+              <span className="w-2.5 h-2.5 rounded bg-rose-500/40 border border-rose-500/70 inline-block" /> ≥9 ca (Đỉnh)
             </span>
           </div>
 
           <button
             onClick={() => setIsExpanded(!isExpanded)}
-            className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white transition-colors"
+            className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
             title={isExpanded ? "Thu gọn bản đồ nhiệt" : "Mở rộng bản đồ nhiệt"}
           >
             {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -157,24 +185,48 @@ export default function ScheduleHeatmap({
                   <th className="p-2 text-[11px] font-bold text-zinc-400 text-left w-32 border-b border-zinc-800/80">
                     Khung Giờ
                   </th>
-                  {groupedData.map((d) => (
-                    <th
-                      key={d.date}
-                      className="p-2 border-b border-zinc-800/80"
-                    >
-                      <div className="flex flex-col items-center">
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase">
-                          {DOW_LABELS[d.dayOfWeek]}
-                        </span>
-                        <span className="text-xs font-black text-white">
-                          {formatDateDisplay(d.date)}
-                        </span>
-                        <span className="text-[9px] text-emerald-400 font-semibold mt-0.5">
-                          {d.totalDaySessions} ca
-                        </span>
-                      </div>
-                    </th>
-                  ))}
+                  {groupedData.map((d) => {
+                    const isToday = isTodayDate(d.date);
+                    return (
+                      <th
+                        key={d.date}
+                        className={`p-2 border-b transition-colors ${
+                          isToday
+                            ? "border-emerald-500/50 bg-emerald-500/10 rounded-t-xl"
+                            : "border-zinc-800/80"
+                        }`}
+                      >
+                        <div className="flex flex-col items-center gap-0.5">
+                          {isToday && (
+                            <span className="px-1.5 py-0.5 rounded-full bg-emerald-500 text-zinc-950 text-[8px] font-black uppercase tracking-wider mb-0.5">
+                              Hôm nay
+                            </span>
+                          )}
+                          <span
+                            className={`text-[10px] font-bold uppercase ${
+                              isToday ? "text-emerald-400 font-black" : "text-zinc-400"
+                            }`}
+                          >
+                            {DOW_LABELS[d.dayOfWeek]}
+                          </span>
+                          <span
+                            className={`text-xs font-black ${
+                              isToday ? "text-white" : "text-zinc-200"
+                            }`}
+                          >
+                            {formatDateDisplay(d.date)}
+                          </span>
+                          <span
+                            className={`text-[9px] font-semibold ${
+                              isToday ? "text-emerald-300 font-bold" : "text-emerald-400/80"
+                            }`}
+                          >
+                            {d.totalDaySessions} ca
+                          </span>
+                        </div>
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-850">
@@ -188,6 +240,7 @@ export default function ScheduleHeatmap({
                       const count = slot?.sessionCount || 0;
                       const trainerCount = slot?.trainerCount || 0;
                       const level = slot?.densityLevel || "LOW";
+                      const isPast = isSlotInPast(d.date, timeSlot);
                       const isSelected =
                         selectedDate === d.date && selectedTimeSlot === timeSlot;
 
@@ -198,30 +251,51 @@ export default function ScheduleHeatmap({
                             onClick={() => onSelectSlot && onSelectSlot(d.date, timeSlot)}
                             className={`w-full py-2 px-1.5 rounded-xl border text-center transition-all cursor-pointer relative group flex flex-col items-center justify-center gap-0.5 ${getDensityColor(
                               count,
-                              level
+                              level,
+                              isPast
                             )} ${isSelected ? "ring-2 ring-emerald-400 scale-[1.03]" : ""}`}
                           >
-                            <span className="text-xs font-black">
+                            <span className="text-xs font-black flex items-center gap-1">
                               {count > 0 ? `${count} ca` : "—"}
                             </span>
                             {count > 0 && (
-                              <span className="text-[9px] opacity-80 flex items-center gap-0.5">
-                                <Users className="w-2.5 h-2.5" /> {trainerCount} HLV
-                              </span>
+                              <div className="flex items-center gap-1 flex-wrap justify-center">
+                                <span className="text-[9px] opacity-80 flex items-center gap-0.5">
+                                  <Users className="w-2.5 h-2.5" /> {trainerCount} HLV
+                                </span>
+                                {isPast ? (
+                                  <span className="text-[8px] font-bold px-1 py-0.2 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">
+                                    Đã qua
+                                  </span>
+                                ) : (
+                                  <span className="text-[8px] font-black px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                                    Sắp tới
+                                  </span>
+                                )}
+                              </div>
                             )}
 
                             {/* Tooltip on hover */}
                             <div className="absolute bottom-full mb-1.5 hidden group-hover:flex flex-col items-center z-30 pointer-events-none">
-                              <div className="bg-zinc-900 text-white border border-zinc-700 px-2.5 py-1.5 rounded-lg shadow-xl text-[10px] whitespace-nowrap text-left">
-                                <div className="font-bold text-emerald-400">
-                                  {DOW_LABELS[d.dayOfWeek]}, {d.date}
+                              <div className="bg-zinc-900 text-white border border-zinc-700 px-2.5 py-1.5 rounded-lg shadow-xl text-[10px] whitespace-nowrap text-left space-y-0.5">
+                                <div className="font-bold text-emerald-400 flex items-center justify-between gap-2">
+                                  <span>{DOW_LABELS[d.dayOfWeek]}, {d.date}</span>
+                                  <span
+                                    className={`text-[8px] px-1 py-0.5 rounded font-black ${
+                                      isPast
+                                        ? "bg-zinc-800 text-zinc-400"
+                                        : "bg-emerald-500/20 text-emerald-300"
+                                    }`}
+                                  >
+                                    {isPast ? "Đã diễn ra" : "Chưa diễn ra"}
+                                  </span>
                                 </div>
                                 <div className="text-zinc-300">Khung giờ: {timeSlot}</div>
-                                <div className="text-zinc-200 font-semibold mt-0.5">
-                                  {count} ca tập ({trainerCount} HLV dạy)
+                                <div className="text-zinc-200 font-semibold">
+                                  {count} ca tập ({trainerCount} HLV phụ trách)
                                 </div>
-                                <div className="text-[9px] text-zinc-400 italic">
-                                  Nhấp để xem các ca tập này
+                                <div className="text-[9px] text-emerald-400 font-bold underline pt-0.5">
+                                  👉 Nhấp để mở xem chi tiết các ca này
                                 </div>
                               </div>
                             </div>
