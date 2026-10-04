@@ -24,6 +24,11 @@ interface SlotSessionsModalProps {
   onViewSessionDetail: (session: TrainerScheduleItem) => void;
 }
 
+const cleanTrainerName = (fullName: string) => {
+  if (!fullName) return "";
+  return fullName.replace(/^HLV\s+/i, "").trim();
+};
+
 export default function SlotSessionsModal({
   isOpen,
   onClose,
@@ -201,7 +206,7 @@ export default function SlotSessionsModal({
                       </div>
                       <div>
                         <div className="text-xs font-black text-white">
-                          HLV {sess.trainer.fullName}
+                          HLV {cleanTrainerName(sess.trainer.fullName)}
                         </div>
                         <div className="text-[10px] text-zinc-400 line-clamp-1">
                           {sess.trainer.specialization || "HLV Thể hình"}

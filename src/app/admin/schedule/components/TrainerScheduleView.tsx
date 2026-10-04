@@ -109,6 +109,32 @@ export default function TrainerScheduleView() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
+  // Retain all trainers list so dropdown never loses items when a trainer is selected
+  const [cachedTrainers, setCachedTrainers] = useState<
+    Array<{ trainerId: string; fullName: string; sessionCount: number }>
+  >([]);
+
+  // Helper to ensure clean trainer name (no duplicate "HLV HLV ...")
+  const cleanTrainerName = (fullName: string) => {
+    if (!fullName) return "";
+    return fullName.replace(/^HLV\s+/i, "").trim();
+  };
+
+  useEffect(() => {
+    if (data?.trainerWorkloads && data.trainerWorkloads.length > 0) {
+      setCachedTrainers((prev) => {
+        if (data.trainerWorkloads.length >= prev.length) {
+          return data.trainerWorkloads.map((tw) => ({
+            trainerId: tw.trainerId,
+            fullName: tw.fullName,
+            sessionCount: tw.sessionCount,
+          }));
+        }
+        return prev;
+      });
+    }
+  }, [data?.trainerWorkloads]);
+
   // Helper date key matching local timezone
   const getLocalDateKey = (dInput: string | Date) => {
     const d = new Date(dInput);
@@ -491,13 +517,16 @@ export default function TrainerScheduleView() {
               <option value="ALL" className="bg-[#131b2e]">
                 Tất cả Huấn Luyện Viên
               </option>
-              {data?.trainerWorkloads.map((tw) => (
+              {(cachedTrainers.length > 0
+                ? cachedTrainers
+                : data?.trainerWorkloads || []
+              ).map((tw) => (
                 <option
                   key={tw.trainerId}
                   value={tw.trainerId}
                   className="bg-[#131b2e]"
                 >
-                  HLV {tw.fullName} ({tw.sessionCount} ca)
+                  HLV {cleanTrainerName(tw.fullName)} ({tw.sessionCount} ca)
                 </option>
               ))}
             </select>
@@ -581,7 +610,7 @@ export default function TrainerScheduleView() {
                 {data.dayOffs
                   .map(
                     (d) =>
-                      `HLV ${d.trainerName}${
+                      `HLV ${cleanTrainerName(d.trainerName)}${
                         d.offDate ? ` (${d.offDate.split("T")[0]})` : ""
                       }${d.reason ? `: ${d.reason}` : ""}`
                   )
@@ -806,7 +835,7 @@ export default function TrainerScheduleView() {
                         </div>
                         <div>
                           <div className="text-xs font-black text-white">
-                            {sess.trainer.fullName}
+                            HLV {cleanTrainerName(sess.trainer.fullName)}
                           </div>
                           <div className="text-[9px] text-zinc-400">Huấn luyện viên</div>
                         </div>
@@ -885,7 +914,7 @@ export default function TrainerScheduleView() {
                         <div className="text-[10px] text-zinc-400">{dateStr}</div>
                       </td>
                       <td className="p-3.5">
-                        <div className="font-black text-white">{sess.trainer.fullName}</div>
+                        <div className="font-black text-white">HLV {cleanTrainerName(sess.trainer.fullName)}</div>
                         <div className="text-[10px] text-zinc-400">
                           {sess.trainer.specialization || "PT"}
                         </div>

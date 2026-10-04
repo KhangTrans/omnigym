@@ -10,6 +10,11 @@ interface TrainerWorkloadListProps {
   onSelectTrainer: (trainerId: string | null) => void;
 }
 
+const cleanTrainerName = (fullName: string) => {
+  if (!fullName) return "";
+  return fullName.replace(/^HLV\s+/i, "").trim();
+};
+
 export default function TrainerWorkloadList({
   workloads,
   selectedTrainerId,
@@ -83,7 +88,7 @@ export default function TrainerWorkloadList({
                   </div>
                   <div>
                     <h4 className="text-xs font-black text-white hover:text-purple-300 transition-colors">
-                      {w.fullName}
+                      HLV {cleanTrainerName(w.fullName)}
                     </h4>
                     <p className="text-[10px] text-zinc-400 line-clamp-1">
                       {w.specialization || "HLV Thể hình cá nhân"}
