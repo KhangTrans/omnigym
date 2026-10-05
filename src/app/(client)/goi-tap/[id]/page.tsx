@@ -145,6 +145,7 @@ export default function PackageDetailPage({
     setCheckoutError(null);
 
     try {
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
       const res = await api.post<{
         statusCode: number;
         message: string;
@@ -153,7 +154,11 @@ export default function PackageDetailPage({
           orderCode: number;
           transactionId: string;
         };
-      }>("/api/payments/checkout-membership", { packageId });
+      }>("/api/payments/checkout-membership", {
+        packageId,
+        returnUrl: `${origin}/payment/success`,
+        cancelUrl: `${origin}/payment/cancel`,
+      });
 
       if (res?.data?.checkoutUrl) {
         window.location.href = res.data.checkoutUrl;
