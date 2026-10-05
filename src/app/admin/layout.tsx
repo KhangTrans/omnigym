@@ -197,11 +197,7 @@ export default function AdminLayout({
           href: "/admin/settings",
           icon: <Settings className="w-4 h-4" />,
         },
-        {
-          name: "Hồ Sơ Cá Nhân",
-          href: "/admin/profile",
-          icon: <User className="w-4 h-4" />,
-        },
+
       ],
     },
   ];
