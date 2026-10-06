@@ -1,89 +1,222 @@
 "use client";
 
-import React from "react";
-import { Plus } from "lucide-react";
+import React, { useEffect, useState, useMemo } from "react";
+import { RefreshCw } from "lucide-react";
 
-import { ButtonLink, OPage, TextLink } from "@/components/ops/kit";
+import { OPage, TextLink } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatDate } from "@/lib/format";
 
-// Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/trainer/lesson-plans)
+// Dữ liệu mẫu làm fallback nếu chưa kết nối hoặc phiên đăng nhập chưa có
 import {
   LESSON_PLANS,
-  findCustomer,
   type LessonPlan,
 } from "@/lib/mock/trainer";
 
+export interface UiLessonPlanItem {
+  id: string;
+  name: string;
+  customerId?: string;
+  customerName: string;
+  customerCode?: string;
+  avatarUrl?: string | null;
+  goal: string;
+  weeks: number;
+  version: number;
+  updated: string;
+  status: "active" | "draft" | "archived" | "completed";
+  daysPerWeek?: number;
+}
+
 export function TrainerLessonPlans() {
-  const cols: Column<LessonPlan>[] = [
-    {
-      key: "name",
-      header: "Tên giáo án",
-      sortable: true,
-      value: (p) => p.name,
-      cell: (p) => (
-        <TextLink to="/trainer/lesson-plans/$id" params={{ id: p.id }}>
-          {p.name}
-        </TextLink>
-      ),
-    },
-    {
-      key: "c",
-      header: "Học viên",
-      sortable: true,
-      value: (p) => findCustomer(p.customerId).name,
-    },
-    { key: "goal", header: "Mục tiêu", value: (p) => p.goal },
-    {
-      key: "w",
-      header: "Thời lượng",
-      sortable: true,
-      value: (p) => p.weeks,
-      cell: (p) => `${p.weeks} tuần`,
-    },
-    { key: "v", header: "Phiên bản", cell: (p) => `v${p.version}` },
-    {
-      key: "u",
-      header: "Cập nhật",
-      sortable: true,
-      value: (p) => p.updated,
-      cell: (p) => formatDate(p.updated),
-    },
-    {
-      key: "s",
-      header: "Trạng thái",
-      cell: (p) => (
-        <StatusBadge
-          status={p.status === "active" ? "active" : p.status}
-          label={p.status === "active" ? "Đang áp dụng" : undefined}
-        />
-      ),
-    },
-  ];
+  const [plans, setPlans] = useState<UiLessonPlanItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function fetchLessonPlans() {
+      try {
+        setLoading(true);
+        const res = await fetch("/api/workout-plans/my-plans", {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
+
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.data && Array.isArray(json.data) && json.data.length > 0) {
+            const mapped: UiLessonPlanItem[] = json.data.map((item: any) => ({
+              id: item.id,
+              name: item.planName || "Giáo án tập luyện",
+              customerId: item.customer?.id || "",
+              customerName: item.customer?.fullName || "Chưa gán học viên",
+              customerCode: item.customer?.customerCode || "",
+              avatarUrl: item.customer?.avatarUrl || null,
+              goal: item.goal || "Chưa xác định",
+              weeks: item.durationWeeks || 4,
+              version: item.version || 1,
+              updated: item.updatedAt || new Date().toISOString(),
+              status:
+                item.status === "ACTIVE"
+                  ? "active"
+                  : item.status === "DRAFT"
+                    ? "draft"
+                    : "archived",
+              daysPerWeek: item.daysPerWeek || 3,
+            }));
+
+            if (isMounted) {
+              setPlans(mapped);
+              setLoading(false);
+              return;
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Không thể tải danh sách giáo án từ API, dùng dữ liệu mẫu", err);
+      }
+
+      // Fallback an toàn sang LESSON_PLANS mẫu
+      if (isMounted) {
+        const fallbackMapped: UiLessonPlanItem[] = LESSON_PLANS.map((p) => {
+          const c = findCustomer(p.customerId);
+          return {
+            id: p.id,
+            name: p.name,
+            customerId: p.customerId,
+            customerName: c?.name || "Học viên",
+            goal: p.goal,
+            weeks: p.weeks,
+            version: p.version,
+            updated: p.updated,
+            status: p.status === "completed" ? "archived" : (p.status as any),
+            daysPerWeek: p.days?.length || 3,
+          };
+        });
+        setPlans(fallbackMapped);
+        setLoading(false);
+      }
+    }
+
+    fetchLessonPlans();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [refreshTrigger]);
+
+  const cols = useMemo<Column<UiLessonPlanItem>[]>(
+    () => [
+      {
+        key: "name",
+        header: "Tên giáo án",
+        sortable: true,
+        value: (p) => p.name,
+        cell: (p) => (
+          <TextLink to="/trainer/lesson-plans/$id" params={{ id: p.id }}>
+            <span className="font-semibold text-white hover:text-emerald-400 transition-colors">
+              {p.name}
+            </span>
+          </TextLink>
+        ),
+      },
+      {
+        key: "goal",
+        header: "Mục tiêu",
+        value: (p) => p.goal,
+        cell: (p) => <span className="text-zinc-200">{p.goal}</span>,
+      },
+      {
+        key: "duration",
+        header: "Thời lượng",
+        sortable: true,
+        value: (p) => p.weeks,
+        cell: (p) => (
+          <span className="text-zinc-300 font-medium">
+            {p.weeks} tuần
+            {p.daysPerWeek ? ` · ${p.daysPerWeek} buổi/tuần` : ""}
+          </span>
+        ),
+      },
+      {
+        key: "version",
+        header: "Phiên bản",
+        cell: (p) => <span className="text-zinc-400">v{p.version}</span>,
+      },
+      {
+        key: "updated",
+        header: "Cập nhật",
+        sortable: true,
+        value: (p) => p.updated,
+        cell: (p) => (
+          <span className="text-zinc-400 text-xs">
+            {formatDate(p.updated)}
+          </span>
+        ),
+      },
+      {
+        key: "status",
+        header: "Trạng thái",
+        cell: (p) => {
+          let label = "Đang áp dụng";
+          let badgeStatus: "active" | "draft" | "expired" = "active";
+          if (p.status === "draft") {
+            label = "Bản nháp";
+            badgeStatus = "draft";
+          } else if (p.status === "archived" || p.status === "completed") {
+            label = "Lưu trữ";
+            badgeStatus = "expired";
+          }
+          return (
+            <StatusBadge
+              status={badgeStatus}
+              label={label}
+              className="w-32 justify-center"
+            />
+          );
+        },
+      },
+    ],
+    [],
+  );
 
   return (
     <OPage
       area="trainer"
       title="Danh sách giáo án"
       actions={
-        <ButtonLink to="/trainer/lesson-plans/create">
-          <Plus className="size-4" /> Tạo giáo án
-        </ButtonLink>
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={() => setRefreshTrigger((prev) => prev + 1)}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white bg-zinc-800/80 hover:bg-zinc-700/80 border border-zinc-700/60 rounded-lg transition-colors disabled:opacity-50"
+            title="Làm mới danh sách"
+          >
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`}
+            />
+            <span>Làm mới</span>
+          </button>
+        </div>
       }
     >
       <DataTable
-        data={LESSON_PLANS}
+        data={plans}
         columns={cols}
-        searchPlaceholder="Tìm giáo án, học viên..."
+        loading={loading}
+        searchPlaceholder="Tìm giáo án theo tên, mục tiêu..."
         filters={[
           {
-            key: "s",
+            key: "status",
             label: "Trạng thái",
             options: [
               { label: "Đang áp dụng", value: "active" },
               { label: "Bản nháp", value: "draft" },
-              { label: "Hoàn thành", value: "completed" },
+              { label: "Lưu trữ", value: "archived" },
             ],
             match: (p, v) => p.status === v,
           },
