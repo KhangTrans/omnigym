@@ -482,7 +482,7 @@ export default function ClientLayout({
       <CheckInQrModal
         isOpen={isQrModalOpen}
         onClose={() => setIsQrModalOpen(false)}
-        onOpenHistory={() => router.push("/profile")}
+        onOpenHistory={() => router.push("/check-in-history")}
       />
     </div>
   );
