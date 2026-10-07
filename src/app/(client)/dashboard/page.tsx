@@ -74,6 +74,14 @@ export default function ClientDashboardPage() {
 
   const isOpen = isGymOpenNow();
 
+  // Ảnh nền phòng gym: Lấy từ gallery/workoutZones của cơ sở hoặc ảnh chất lượng cao mặc định
+  const gymBgImage =
+    gymData?.gallery?.[1]?.url ||
+    gymData?.gallery?.[0]?.url ||
+    gymData?.workoutZones?.[1]?.image ||
+    gymData?.workoutZones?.[0]?.image ||
+    "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=1600&auto=format&fit=crop&q=80";
+
   // Dữ liệu hiển thị từ API với fallback an toàn
   const gymInfo = {
     name: gymData?.name || "OmniGym Fitness & Yoga Center",
@@ -102,11 +110,12 @@ export default function ClientDashboardPage() {
   const activeAmenities = Array.isArray(gymData?.amenities)
     ? gymData.amenities.filter((a: any) => a.enabled !== false).slice(0, 6)
     : [
-        { name: "Xông hơi đá muối", icon: "flame" },
-        { name: "Khăn tập miễn phí", icon: "sparkles" },
-        { name: "Protein Bar", icon: "coffee" },
-        { name: "InBody 770 Test", icon: "heartPulse" },
-        { name: "Bãi đỗ ô tô", icon: "car" },
+        { name: "Khu tạ tự do (Free Weights)", icon: "dumbbell" },
+        { name: "Khu Cardio Panoramic", icon: "flame" },
+        { name: "Xông hơi Đá muối Himalaya & Khô/Ướt", icon: "flame" },
+        { name: "Máy đo chỉ số InBody 770 cao cấp", icon: "heartPulse" },
+        { name: "Tủ Locker FaceID & Mã PIN thông minh", icon: "lock" },
+        { name: "Bãi đỗ xe ô tô & xe máy miễn phí", icon: "car" },
       ];
 
   const renderAmenityIcon = (iconName?: string) => {
@@ -172,140 +181,157 @@ export default function ClientDashboardPage() {
           <CheckInQrCard />
         </div>
 
-        {/* Right Column: GYM CENTER INFO OVERVIEW (Hiển thị đầy đủ thông tin phòng tập từ CSDL) */}
-        <div className="glass-panel p-5 sm:p-6 rounded-2xl xl:col-span-7 2xl:col-span-8 flex flex-col justify-between space-y-5 bg-[#0d1527] border border-[#1a2438] w-full shadow-xl">
-          {/* Header Thông tin phòng tập */}
-          <div className="flex flex-wrap justify-between items-center border-b border-zinc-800/60 pb-4 gap-2">
-            <div className="flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-emerald-400" />
-              <h3 className="font-extrabold text-sm sm:text-base text-white tracking-wide uppercase">
-                Thông tin phòng tập OmniGym
-              </h3>
-              <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Trực tiếp
+        {/* Right Column: GYM CENTER INFO OVERVIEW với Nền Ảnh Gym Sang Trọng */}
+        <div className="relative rounded-2xl xl:col-span-7 2xl:col-span-8 overflow-hidden border border-[#1a2438] shadow-2xl flex flex-col justify-between group min-h-[380px]">
+          {/* Lớp hình ảnh nền phòng gym sắc nét với hiệu ứng zoom nhẹ khi hover */}
+          <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+            <img
+              src={gymBgImage}
+              alt="OmniGym Facility Background"
+              className="w-full h-full object-cover object-center scale-105 group-hover:scale-110 transition-transform duration-700 filter brightness-[0.55] contrast-[1.1]"
+            />
+            {/* Lớp gradient tối cao cấp bảo vệ độ sắc nét của chữ */}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#070b13] via-[#070b13]/85 to-[#070b13]/70 backdrop-blur-[1px]" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#070b13]/95 via-[#070b13]/80 to-emerald-950/30" />
+            {/* Đốm sáng xanh ngọc nhẹ */}
+            <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+          </div>
+
+          {/* Nội dung bên trên lớp nền (z-10) */}
+          <div className="relative z-10 p-5 sm:p-6 flex flex-col justify-between space-y-4 sm:space-y-5 h-full">
+            {/* Header Thông tin phòng tập */}
+            <div className="flex flex-wrap justify-between items-center border-b border-white/10 pb-4 gap-2">
+              <div className="flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-emerald-400" />
+                <h3 className="font-extrabold text-sm sm:text-base text-white tracking-wide uppercase drop-shadow-sm">
+                  Thông tin phòng tập OmniGym
+                </h3>
+                <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                  Trực tiếp
+                </span>
+              </div>
+              <Link
+                href="/phong-gym"
+                className="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500 hover:text-zinc-950 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold transition-all flex items-center gap-1 shrink-0 backdrop-blur-md"
+              >
+                <span>Xem chi tiết</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {/* Chi tiết phòng tập */}
+            <div className="space-y-4">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                <div className="flex gap-3 items-start min-w-0 flex-1">
+                  <div className="p-2.5 rounded-2xl bg-[#0a101f]/90 border border-white/10 text-emerald-400 shrink-0 backdrop-blur-md shadow-md">
+                    <MapPin className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h4 className="font-extrabold text-base sm:text-lg text-white hover:text-emerald-400 transition-colors truncate drop-shadow-md">
+                      {gymInfo.name}
+                    </h4>
+                    <p className="text-xs text-zinc-300 mt-0.5 line-clamp-2 drop-shadow-sm">
+                      {gymInfo.address}
+                    </p>
+                    <p className="text-[11px] text-emerald-400 font-medium italic mt-0.5 drop-shadow-sm">
+                      &ldquo;{gymInfo.slogan}&rdquo;
+                    </p>
+                  </div>
+                </div>
+
+                {/* Badges trạng thái & đánh giá */}
+                <div className="flex items-center gap-2 shrink-0 self-start md:self-center">
+                  <span
+                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase border backdrop-blur-md shadow-sm ${
+                      isOpen
+                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+                        : "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                    }`}
+                  >
+                    <Zap className="w-3 h-3 fill-current" /> {gymInfo.status}
+                  </span>
+                  <span className="text-xs font-black text-amber-400 flex items-center gap-1 bg-amber-500/20 px-2.5 py-1 rounded-full border border-amber-500/40 backdrop-blur-md shadow-sm">
+                    <Star className="w-3 h-3 fill-amber-400 stroke-none" />{" "}
+                    {gymInfo.rating}
+                  </span>
+                </div>
+              </div>
+
+              {/* Live stats - 3 cột thông số trực quan với kính mờ cao cấp */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <div className="p-3 bg-[#070b13]/85 backdrop-blur-md border border-white/10 rounded-xl space-y-1 hover:border-emerald-500/30 transition-all shadow-md">
+                  <span className="text-[10px] text-zinc-400 font-bold uppercase flex items-center gap-1">
+                    <Clock className="w-3 h-3 text-emerald-400" /> Giờ mở cửa:
+                  </span>
+                  <p className="font-mono font-bold text-xs text-white">
+                    T2 - T6: {gymInfo.weekdayHours}
+                  </p>
+                  <p className="font-mono text-[10px] text-zinc-400">
+                    T7 - CN: {gymInfo.weekendHours}
+                  </p>
+                </div>
+
+                <div className="p-3 bg-[#070b13]/85 backdrop-blur-md border border-white/10 rounded-xl space-y-1 hover:border-emerald-500/30 transition-all shadow-md">
+                  <span className="text-[10px] text-zinc-400 font-bold uppercase flex items-center gap-1">
+                    <Users className="w-3 h-3 text-emerald-400" /> Sức chứa:
+                  </span>
+                  <p className="font-mono font-bold text-xs text-emerald-400">
+                    {gymInfo.occupancy} / {gymInfo.maxCapacity} người
+                  </p>
+                  <p className="text-[10px] text-zinc-400">
+                    Mật độ hiện tại ~24% (Thoáng)
+                  </p>
+                </div>
+
+                <div className="p-3 bg-[#070b13]/85 backdrop-blur-md border border-white/10 rounded-xl space-y-1 hover:border-emerald-500/30 transition-all shadow-md">
+                  <span className="text-[10px] text-zinc-400 font-bold uppercase flex items-center gap-1">
+                    <Building2 className="w-3 h-3 text-emerald-400" /> Diện tích sàn:
+                  </span>
+                  <p className="font-bold text-xs text-white">
+                    {gymInfo.totalArea}
+                  </p>
+                  <p className="text-[10px] text-zinc-400 truncate">
+                    Tiêu chuẩn Olympic Gym
+                  </p>
+                </div>
+              </div>
+
+              {/* Thông tin liên hệ nhanh: Hotline & Email */}
+              <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-zinc-300">
+                <a
+                  href={`tel:${gymInfo.hotline.replace(/\s+/g, "")}`}
+                  className="flex items-center gap-1.5 hover:text-emerald-400 transition-colors drop-shadow-sm"
+                >
+                  <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Hotline: <strong className="text-white">{gymInfo.hotline}</strong></span>
+                </a>
+                <span className="text-zinc-600 hidden sm:inline">•</span>
+                <a
+                  href={`mailto:${gymInfo.email}`}
+                  className="flex items-center gap-1.5 hover:text-emerald-400 transition-colors truncate drop-shadow-sm"
+                >
+                  <Mail className="w-3.5 h-3.5 text-emerald-400" />
+                  <span className="truncate">{gymInfo.email}</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Danh mục tiện ích thực tế từ cơ sở dữ liệu */}
+            <div className="pt-3 border-t border-white/10 space-y-2">
+              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block drop-shadow-sm">
+                Tiện ích nổi bật tại cơ sở:
               </span>
-            </div>
-            <Link
-              href="/phong-gym"
-              className="px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500 hover:text-zinc-950 text-emerald-400 border border-emerald-500/20 rounded-xl text-xs font-bold transition-all flex items-center gap-1 shrink-0"
-            >
-              <span>Xem chi tiết</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          {/* Chi tiết phòng tập */}
-          <div className="space-y-4">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-              <div className="flex gap-3 items-start min-w-0 flex-1">
-                <div className="p-2.5 rounded-2xl bg-zinc-900/80 border border-zinc-800 text-emerald-400 shrink-0">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <h4 className="font-extrabold text-base sm:text-lg text-white hover:text-emerald-400 transition-colors truncate">
-                    {gymInfo.name}
-                  </h4>
-                  <p className="text-xs text-zinc-400 mt-0.5 line-clamp-2">
-                    {gymInfo.address}
-                  </p>
-                  <p className="text-[11px] text-emerald-400/80 font-medium italic mt-0.5">
-                    &ldquo;{gymInfo.slogan}&rdquo;
-                  </p>
-                </div>
+              <div className="flex flex-wrap gap-2">
+                {activeAmenities.map((item: any, idx: number) => (
+                  <span
+                    key={idx}
+                    className="px-2.5 py-1 bg-[#070b13]/85 backdrop-blur-md border border-white/10 rounded-lg text-[10px] text-zinc-200 flex items-center gap-1.5 hover:border-emerald-500/40 transition-colors shadow-sm"
+                  >
+                    {renderAmenityIcon(item.icon)}
+                    <span>{item.name}</span>
+                  </span>
+                ))}
               </div>
-
-              {/* Badges trạng thái & đánh giá */}
-              <div className="flex items-center gap-2 shrink-0 self-start md:self-center">
-                <span
-                  className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase border ${
-                    isOpen
-                      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                      : "bg-amber-500/10 text-amber-400 border-amber-500/30"
-                  }`}
-                >
-                  <Zap className="w-3 h-3 fill-current" /> {gymInfo.status}
-                </span>
-                <span className="text-xs font-black text-amber-400 flex items-center gap-1 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">
-                  <Star className="w-3 h-3 fill-amber-400 stroke-none" />{" "}
-                  {gymInfo.rating}
-                </span>
-              </div>
-            </div>
-
-            {/* Live stats - 3 cột thông số trực quan */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-              <div className="p-3 bg-[#070b13] border border-zinc-800/80 rounded-xl space-y-1">
-                <span className="text-[10px] text-zinc-500 font-bold uppercase flex items-center gap-1">
-                  <Clock className="w-3 h-3 text-emerald-400" /> Giờ mở cửa:
-                </span>
-                <p className="font-mono font-bold text-xs text-white">
-                  T2 - T6: {gymInfo.weekdayHours}
-                </p>
-                <p className="font-mono text-[10px] text-zinc-400">
-                  T7 - CN: {gymInfo.weekendHours}
-                </p>
-              </div>
-
-              <div className="p-3 bg-[#070b13] border border-zinc-800/80 rounded-xl space-y-1">
-                <span className="text-[10px] text-zinc-500 font-bold uppercase flex items-center gap-1">
-                  <Users className="w-3 h-3 text-emerald-400" /> Sức chứa:
-                </span>
-                <p className="font-mono font-bold text-xs text-emerald-400">
-                  {gymInfo.occupancy} / {gymInfo.maxCapacity} người
-                </p>
-                <p className="text-[10px] text-zinc-400">
-                  Mật độ hiện tại ~24% (Thoáng)
-                </p>
-              </div>
-
-              <div className="p-3 bg-[#070b13] border border-zinc-800/80 rounded-xl space-y-1">
-                <span className="text-[10px] text-zinc-500 font-bold uppercase flex items-center gap-1">
-                  <Building2 className="w-3 h-3 text-emerald-400" /> Diện tích sàn:
-                </span>
-                <p className="font-bold text-xs text-white">
-                  {gymInfo.totalArea}
-                </p>
-                <p className="text-[10px] text-zinc-400 truncate">
-                  Tiêu chuẩn Olympic Gym
-                </p>
-              </div>
-            </div>
-
-            {/* Thông tin liên hệ nhanh: Hotline & Email */}
-            <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-zinc-400">
-              <a
-                href={`tel:${gymInfo.hotline.replace(/\s+/g, "")}`}
-                className="flex items-center gap-1.5 hover:text-emerald-400 transition-colors"
-              >
-                <Phone className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Hotline: <strong className="text-white">{gymInfo.hotline}</strong></span>
-              </a>
-              <span className="text-zinc-700 hidden sm:inline">•</span>
-              <a
-                href={`mailto:${gymInfo.email}`}
-                className="flex items-center gap-1.5 hover:text-emerald-400 transition-colors truncate"
-              >
-                <Mail className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="truncate">{gymInfo.email}</span>
-              </a>
-            </div>
-          </div>
-
-          {/* Danh mục tiện ích thực tế từ cơ sở dữ liệu */}
-          <div className="pt-3 border-t border-zinc-800/40 space-y-2">
-            <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block">
-              Tiện ích nổi bật tại cơ sở:
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {activeAmenities.map((item: any, idx: number) => (
-                <span
-                  key={idx}
-                  className="px-2.5 py-1 bg-[#070b13] border border-zinc-800/90 rounded-lg text-[10px] text-zinc-300 flex items-center gap-1.5 hover:border-emerald-500/30 transition-colors"
-                >
-                  {renderAmenityIcon(item.icon)}
-                  <span>{item.name}</span>
-                </span>
-              ))}
             </div>
           </div>
         </div>
@@ -333,7 +359,7 @@ export default function ClientDashboardPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {coachesList.map((coach: any, index: number) => (
               <div
                 key={coach.id || index}
