@@ -551,17 +551,17 @@ export default function CheckInHistoryTab({
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <div className="overflow-x-auto w-full">
+            <table className="w-full text-left border-collapse min-w-[880px]">
               <thead>
                 <tr className="bg-[#090f1d] text-[11px] font-extrabold uppercase tracking-wider text-zinc-400 border-b border-[#1b2742]">
-                  <th className="py-3 px-4">Ngày Tập</th>
-                  <th className="py-3 px-4">Giờ Vào (In)</th>
-                  <th className="py-3 px-4">Giờ Ra (Out)</th>
-                  <th className="py-3 px-4">Thời Lượng</th>
-                  <th className="py-3 px-4">Cổng Check-in / Quầy</th>
-                  <th className="py-3 px-4">Phương Thức</th>
-                  <th className="py-3 px-4 text-right">Trạng Thái</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[170px]">Ngày Tập</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[110px]">Giờ Vào (In)</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[140px]">Giờ Ra (Out)</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[100px]">Thời Lượng</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[210px]">Cổng Check-in / Quầy</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[110px]">Phương Thức</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[110px] text-right">Trạng Thái</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#172238] text-xs">
@@ -579,23 +579,23 @@ export default function CheckInHistoryTab({
                       className="hover:bg-[#0c1424] transition-colors"
                     >
                       {/* Ngày tập */}
-                      <td className="py-3.5 px-4 font-medium text-white">
+                      <td className="py-3.5 px-4 whitespace-nowrap font-medium text-white">
                         <div className="flex items-center gap-2.5">
                           <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                             <Calendar className="w-4 h-4" />
                           </div>
                           <div>
                             <div className="flex items-center gap-1.5">
-                              <p className="font-bold text-white">
+                              <p className="font-bold text-white whitespace-nowrap">
                                 {checkInTimeFormatted.dateStr}
                               </p>
                               {checkInTimeFormatted.isToday && (
-                                <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                                <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 whitespace-nowrap">
                                   Hôm nay
                                 </span>
                               )}
                             </div>
-                            <p className="text-[11px] text-zinc-400 mt-0.5">
+                            <p className="text-[11px] text-zinc-400 mt-0.5 whitespace-nowrap">
                               {checkInTimeFormatted.dayOfWeek}
                             </p>
                           </div>
@@ -603,93 +603,97 @@ export default function CheckInHistoryTab({
                       </td>
 
                       {/* Giờ vào */}
-                      <td className="py-3.5 px-4 font-mono font-bold text-emerald-400">
-                        <span className="flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-emerald-500/80" />
+                      <td className="py-3.5 px-4 whitespace-nowrap font-mono font-bold text-emerald-400">
+                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                          <Clock className="w-3.5 h-3.5 text-emerald-500/80 shrink-0" />
                           {checkInTimeFormatted.timeStr}
                         </span>
                       </td>
 
                       {/* Giờ ra */}
-                      <td className="py-3.5 px-4 font-mono text-zinc-300">
+                      <td className="py-3.5 px-4 whitespace-nowrap font-mono text-zinc-300">
                         {checkOutTimeFormatted ? (
-                          <span className="flex items-center gap-1.5 text-zinc-200 font-bold">
-                            <Clock className="w-3.5 h-3.5 text-zinc-500" />
+                          <span className="inline-flex items-center gap-1.5 text-zinc-200 font-bold whitespace-nowrap">
+                            <Clock className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                             {checkOutTimeFormatted.timeStr}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] text-blue-300 bg-blue-500/10 border border-blue-500/20 font-sans">
-                            <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium text-blue-300 bg-blue-500/10 border border-blue-500/20 font-sans whitespace-nowrap">
+                            <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse shrink-0" />
                             Đang tập luyện
                           </span>
                         )}
                       </td>
 
                       {/* Thời lượng */}
-                      <td className="py-3.5 px-4 font-mono text-zinc-300">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-[#090f1d] border border-zinc-800 text-[11px] text-zinc-200 font-semibold">
+                      <td className="py-3.5 px-4 whitespace-nowrap font-mono text-zinc-300">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-[#090f1d] border border-zinc-800 text-[11px] text-zinc-200 font-semibold whitespace-nowrap">
                           {formatDuration(log.durationMinutes)}
                         </span>
                       </td>
 
-                      {/* Cổng Check-in / Quầy (Đã loại bỏ lỗi lặp tên nhân viên) */}
-                      <td className="py-3.5 px-4 text-zinc-300">
-                        <div className="flex flex-col">
-                          <span className="font-semibold text-white flex items-center gap-1.5">
-                            <DoorOpen className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                            {log.gateName}
-                          </span>
-                          {log.staffName ? (
-                            <span className="text-[11px] text-zinc-400 mt-0.5">
-                              Tiếp nhận: {log.staffName}
+                      {/* Cổng Check-in / Quầy */}
+                      <td className="py-3.5 px-4 whitespace-nowrap text-zinc-300">
+                        <div className="flex items-center gap-2">
+                          <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                            <DoorOpen className="w-3.5 h-3.5" />
+                          </div>
+                          <div className="flex flex-col">
+                            <span className="font-semibold text-white whitespace-nowrap">
+                              {log.gateName}
                             </span>
-                          ) : (
-                            <span className="text-[10px] text-zinc-500 mt-0.5">
-                              Cổng tự động nhận diện
-                            </span>
-                          )}
+                            {log.staffName ? (
+                              <span className="text-[11px] text-zinc-400 mt-0.5 whitespace-nowrap">
+                                Tiếp nhận: {log.staffName}
+                              </span>
+                            ) : (
+                              <span className="text-[10px] text-zinc-500 mt-0.5 whitespace-nowrap">
+                                Cổng tự động nhận diện
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </td>
 
                       {/* Phương thức quét */}
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         {log.method === "QR" && (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                            <QrCode className="w-3.5 h-3.5" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">
+                            <QrCode className="w-3.5 h-3.5 shrink-0" />
                             <span>QR Code</span>
                           </span>
                         )}
                         {log.method === "FACE" && (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-purple-500/10 text-purple-400 border border-purple-500/30">
-                            <ScanFace className="w-3.5 h-3.5" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-purple-500/10 text-purple-400 border border-purple-500/30 whitespace-nowrap">
+                            <ScanFace className="w-3.5 h-3.5 shrink-0" />
                             <span>Face ID</span>
                           </span>
                         )}
                         {log.method === "MANUAL" && (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-blue-500/10 text-blue-400 border border-blue-500/30">
-                            <UserCheck className="w-3.5 h-3.5" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-blue-500/10 text-blue-400 border border-blue-500/30 whitespace-nowrap">
+                            <UserCheck className="w-3.5 h-3.5 shrink-0" />
                             <span>Thủ Công</span>
                           </span>
                         )}
                         {log.method !== "QR" &&
                           log.method !== "FACE" &&
                           log.method !== "MANUAL" && (
-                            <span className="text-zinc-400 text-xs">
+                            <span className="text-zinc-400 text-xs whitespace-nowrap">
                               {log.method}
                             </span>
                           )}
                       </td>
 
                       {/* Trạng thái hợp lệ */}
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3.5 px-4 whitespace-nowrap text-right">
                         {log.status === "SUCCESS" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-950/60 text-emerald-300 border border-emerald-500/40">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-950/60 text-emerald-300 border border-emerald-500/40 whitespace-nowrap">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                             <span>Hợp lệ</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-950/60 text-red-300 border border-red-500/40">
-                            <AlertCircle className="w-3.5 h-3.5 text-red-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-950/60 text-red-300 border border-red-500/40 whitespace-nowrap">
+                            <AlertCircle className="w-3.5 h-3.5 text-red-400 shrink-0" />
                             <span>Không hợp lệ</span>
                           </span>
                         )}
