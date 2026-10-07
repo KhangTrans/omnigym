@@ -21,55 +21,7 @@ import {
   Share2,
   Sparkles
 } from "lucide-react";
-
-// Custom Mock QR Code SVG Component with centered OMNIGYM lightning brand logo
-const MockQRCode = () => (
-  <div className="relative p-3 bg-white rounded-2xl shadow-inner inline-block">
-    <svg className="w-36 h-36" viewBox="0 0 100 100">
-      {/* Outer corner finders */}
-      <rect x="2" y="2" width="22" height="22" fill="none" stroke="black" strokeWidth="3" />
-      <rect x="6" y="6" width="14" height="14" fill="black" />
-      
-      <rect x="76" y="2" width="22" height="22" fill="none" stroke="black" strokeWidth="3" />
-      <rect x="80" y="6" width="14" height="14" fill="black" />
-      
-      <rect x="2" y="76" width="22" height="22" fill="none" stroke="black" strokeWidth="3" />
-      <rect x="6" y="80" width="14" height="14" fill="black" />
-      
-      {/* QR code mock pixel layout pattern */}
-      <rect x="30" y="2" width="4" height="4" fill="black" />
-      <rect x="38" y="2" width="8" height="4" fill="black" />
-      <rect x="50" y="6" width="4" height="4" fill="black" />
-      <rect x="58" y="2" width="12" height="4" fill="black" />
-      <rect x="30" y="10" width="12" height="4" fill="black" />
-      <rect x="46" y="14" width="8" height="4" fill="black" />
-      <rect x="58" y="10" width="4" height="12" fill="black" />
-      
-      <rect x="2" y="30" width="4" height="8" fill="black" />
-      <rect x="10" y="38" width="8" height="4" fill="black" />
-      <rect x="30" y="30" width="16" height="12" fill="black" />
-      <rect x="50" y="30" width="4" height="4" fill="black" />
-      <rect x="58" y="30" width="12" height="4" fill="black" />
-      <rect x="74" y="30" width="4" height="12" fill="black" />
-      
-      <rect x="30" y="50" width="8" height="4" fill="black" />
-      <rect x="42" y="58" width="12" height="12" fill="black" />
-      <rect x="58" y="50" width="4" height="8" fill="black" />
-      <rect x="74" y="50" width="4" height="4" fill="black" />
-      
-      <rect x="30" y="76" width="8" height="8" fill="black" />
-      <rect x="42" y="76" width="4" height="12" fill="black" />
-      <rect x="50" y="84" width="20" height="4" fill="black" />
-      <rect x="76" y="76" width="4" height="4" fill="black" />
-      <rect x="84" y="80" width="12" height="8" fill="black" />
-      <rect x="80" y="92" width="8" height="4" fill="black" />
-      
-      {/* Central Brand Badge */}
-      <rect x="38" y="38" width="24" height="24" rx="5" fill="white" stroke="#10B981" strokeWidth="2" />
-      <path d="M50 42 L43 51 L48 51 L47 58 L57 49 L52 49 Z" fill="#10B981" />
-    </svg>
-  </div>
-);
+import CheckInQrCard from "@/components/customer/CheckInQrCard";
 
 export default function ClientDashboardPage() {
   const gymInfo = {
@@ -121,25 +73,9 @@ export default function ClientDashboardPage() {
       {/* Top section: Check-in QR & Gym Center Info */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        {/* Left Column: CHECK-IN ID CARD */}
-        <div className="glass-panel p-6 rounded-2xl flex flex-col justify-between items-center text-center space-y-4 bg-[#0d1527] border border-[#1a2438] relative overflow-hidden">
-          <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none select-none">
-            <Zap className="w-32 h-32 fill-emerald-500 stroke-none" />
-          </div>
-          
-          <div className="w-full flex justify-between items-center text-zinc-550 text-[10px] font-extrabold uppercase tracking-widest px-2">
-            <span className="flex items-center gap-1"><Smartphone className="w-3 h-3 text-zinc-500" /> Check-in ID</span>
-            <Wifi className="w-3.5 h-3.5 text-zinc-500" />
-          </div>
-
-          <div className="my-auto py-2">
-            <MockQRCode />
-          </div>
-
-          <div className="space-y-1">
-            <h3 className="text-xl font-black text-white tracking-widest font-mono">D0492-9182</h3>
-            <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">Quét mã tại quầy lễ tân để bắt đầu</p>
-          </div>
+        {/* Left Column: DYNAMIC CHECK-IN QR CARD (UC-21, BR-031, BR-033) */}
+        <div className="w-full">
+          <CheckInQrCard />
         </div>
 
         {/* Right Columns: GYM CENTER INFO OVERVIEW */}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../AuthProvider";
@@ -19,7 +19,9 @@ import {
   LogOut,
   MessageSquare,
   Activity,
+  QrCode,
 } from "lucide-react";
+import CheckInQrModal from "@/components/customer/CheckInQrModal";
 
 export default function ClientLayout({
   children,
@@ -29,6 +31,7 @@ export default function ClientLayout({
   const pathname = usePathname();
   const router = useRouter();
   const { user, isSignedIn, loading, logout } = useAuth();
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
 
   const role = (user?.role || "").toUpperCase();
   const roles = (user?.roles || []).map((r) => r.toUpperCase());
@@ -105,6 +108,11 @@ export default function ClientLayout({
           name: "Gói tập",
           href: "/goi-tap",
           icon: <ShoppingBag className="w-4 h-4" />,
+        },
+        {
+          name: "Mã Check-in QR",
+          href: "/check-in",
+          icon: <QrCode className="w-4 h-4 text-emerald-400" />,
         },
         {
           name: "Kiến thức",
@@ -279,6 +287,18 @@ export default function ClientLayout({
               <Bell className="w-4 h-4" />
             </button>
 
+            {/* Dynamic QR Check-in button (UC-21) */}
+            {isSignedIn && (
+              <button
+                onClick={() => setIsQrModalOpen(true)}
+                className="flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-500/25 transition-all cursor-pointer border border-emerald-400/30"
+                title="Mở mã QR Check-in vào phòng tập (UC-21)"
+              >
+                <QrCode className="w-3.5 h-3.5 text-white" />
+                <span className="hidden sm:inline">MÃ CHECK-IN</span>
+              </button>
+            )}
+
             {/* Set schedule green button */}
             <Link
               href="/luyen-tap"
@@ -358,6 +378,13 @@ export default function ClientLayout({
           );
         })}
       </div>
+
+      {/* Dynamic QR Check-in Modal (UC-21, BR-031, BR-033) */}
+      <CheckInQrModal
+        isOpen={isQrModalOpen}
+        onClose={() => setIsQrModalOpen(false)}
+        onOpenHistory={() => router.push("/check-in")}
+      />
     </div>
   );
 }
