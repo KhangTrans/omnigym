@@ -63,9 +63,9 @@ export default function CheckInPage() {
   }, [activeTab]);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 animate-fade-in text-zinc-300">
+    <div className="max-w-4xl mx-auto space-y-5 sm:space-y-6 animate-fade-in text-zinc-300 w-full">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#17223b] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4 border-b border-[#17223b] pb-4 sm:pb-5">
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
@@ -76,67 +76,70 @@ export default function CheckInPage() {
               Kiểm Soát Ra Vào
             </span>
           </div>
-          <h1 className="text-2xl font-black text-white tracking-tight mt-1">
+          <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight mt-1">
             Check-in Vào Phòng Tập
           </h1>
-          <p className="text-xs text-zinc-400 mt-1">
+          <p className="text-xs text-zinc-400 mt-0.5 line-clamp-2">
             Xuất trình mã QR thành viên tại cổng quét tự động hoặc quầy lễ tân để vào phòng tập.
           </p>
         </div>
 
-        {/* Tab Navigation Buttons */}
-        <div className="flex items-center bg-[#0a101f] p-1 rounded-xl border border-[#1b2742]">
+        {/* Tab Navigation Buttons - Responsive co giãn theo màn hình */}
+        <div className="flex items-center bg-[#0a101f] p-1 rounded-xl border border-[#1b2742] w-full sm:w-auto justify-between sm:justify-start gap-1">
           <button
             onClick={() => setActiveTab("qr")}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial ${
               activeTab === "qr"
                 ? "bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20"
                 : "text-zinc-400 hover:text-white"
             }`}
           >
-            <QrCode className="w-3.5 h-3.5" />
-            <span>Mã QR Vào Cửa</span>
+            <QrCode className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">Mã QR Vào Cửa</span>
+            <span className="sm:hidden text-[11px]">Mã QR</span>
           </button>
 
           <button
             onClick={() => setActiveTab("history")}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial ${
               activeTab === "history"
                 ? "bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20"
                 : "text-zinc-400 hover:text-white"
             }`}
           >
-            <History className="w-3.5 h-3.5" />
-            <span>Lịch Sử Ra Vào</span>
+            <History className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">Lịch Sử Ra Vào</span>
+            <span className="sm:hidden text-[11px]">Lịch Sử</span>
           </button>
 
           <button
             onClick={() => setActiveTab("rules")}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial ${
               activeTab === "rules"
                 ? "bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20"
                 : "text-zinc-400 hover:text-white"
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Nội Quy Vào Cửa</span>
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">Nội Quy Vào Cửa</span>
+            <span className="sm:hidden text-[11px]">Nội Quy</span>
           </button>
         </div>
       </div>
 
       {/* TAB 1: MÃ QR CHECK-IN */}
       {activeTab === "qr" && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
           {/* Cột Trái: Thẻ mã QR */}
-          <div className="md:col-span-2">
+          <div className="lg:col-span-2 w-full">
             <CheckInQrCard onOpenHistory={() => setActiveTab("history")} />
           </div>
 
           {/* Cột Phải: Hướng dẫn nhanh & Lưu ý an toàn */}
-          <div className="space-y-4">
-            <div className="p-5 rounded-2xl bg-[#0a101f] border border-[#17223b] space-y-3.5">
+          <div className="space-y-4 w-full">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#0a101f] border border-[#17223b] space-y-3">
               <h3 className="text-xs font-extrabold text-white uppercase tracking-wider flex items-center gap-2">
-                <Smartphone className="w-4 h-4 text-emerald-400" />
+                <Smartphone className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>Quy trình vào cửa</span>
               </h3>
 
@@ -169,9 +172,9 @@ export default function CheckInPage() {
             </div>
 
             {/* Thẻ Lưu ý an toàn */}
-            <div className="p-5 rounded-2xl bg-[#0e172a]/60 border border-emerald-500/20 space-y-2.5">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#0e172a]/60 border border-emerald-500/20 space-y-2.5">
               <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold">
-                <ShieldCheck className="w-4 h-4" />
+                <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>Lưu ý an toàn hội viên</span>
               </div>
               <ul className="text-[11px] text-zinc-400 space-y-2 list-disc list-inside">
@@ -189,10 +192,10 @@ export default function CheckInPage() {
 
       {/* TAB 2: LỊCH SỬ CHECK-IN */}
       {activeTab === "history" && (
-        <div className="p-6 rounded-2xl bg-[#0a101f] border border-[#17223b] space-y-4">
+        <div className="p-4 sm:p-6 rounded-2xl bg-[#0a101f] border border-[#17223b] space-y-4">
           <div className="flex items-center justify-between border-b border-[#17223b] pb-3">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <History className="w-4 h-4 text-emerald-400" />
+              <History className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>Nhật Ký Check-in Gần Đây</span>
             </h3>
             <button
@@ -241,30 +244,30 @@ export default function CheckInPage() {
                 return (
                   <div
                     key={log.chkId}
-                    className="py-3.5 flex items-center justify-between hover:bg-[#0e1629]/40 px-2 rounded-xl transition-colors"
+                    className="py-3 flex sm:py-3.5 items-center justify-between hover:bg-[#0e1629]/40 px-2 rounded-xl transition-colors gap-2"
                   >
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
-                        <CheckCircle2 className="w-4 h-4" />
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                        <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <p className="text-xs font-bold text-white">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 sm:gap-2">
+                          <p className="text-xs font-bold text-white truncate">
                             Check-in Thành Công
                           </p>
-                          <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                          <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
                             {log.method}
                           </span>
                         </div>
-                        <p className="text-[10px] text-zinc-400 mt-0.5">
+                        <p className="text-[10px] text-zinc-400 mt-0.5 truncate">
                           {log.staffName
-                            ? `Tiếp nhận bởi: ${log.staffName}`
+                            ? `Tiếp nhận: ${log.staffName}`
                             : "Cổng tự động Turnstile"}
                         </p>
                       </div>
                     </div>
 
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <p className="text-xs font-mono font-bold text-emerald-400">
                         {formattedTime}
                       </p>
@@ -280,10 +283,10 @@ export default function CheckInPage() {
 
       {/* TAB 3: NỘI QUY VÀO CỬA */}
       {activeTab === "rules" && (
-        <div className="p-6 rounded-2xl bg-[#0a101f] border border-[#17223b] space-y-5">
+        <div className="p-4 sm:p-6 rounded-2xl bg-[#0a101f] border border-[#17223b] space-y-5">
           <div className="border-b border-[#17223b] pb-3">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>Nội Quy Ra Vào Phòng Tập</span>
             </h3>
             <p className="text-xs text-zinc-400 mt-1">
@@ -291,9 +294,9 @@ export default function CheckInPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
             {/* Thẻ 1: Mã hội viên */}
-            <div className="p-4 rounded-xl bg-[#0e1629] border border-emerald-500/30 space-y-2">
+            <div className="p-3.5 sm:p-4 rounded-xl bg-[#0e1629] border border-emerald-500/30 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
                   Mã Hội Viên
@@ -311,7 +314,7 @@ export default function CheckInPage() {
             </div>
 
             {/* Thẻ 2: Giãn cách */}
-            <div className="p-4 rounded-xl bg-[#0e1629] border border-amber-500/30 space-y-2">
+            <div className="p-3.5 sm:p-4 rounded-xl bg-[#0e1629] border border-amber-500/30 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="px-2 py-0.5 rounded text-[10px] font-black bg-amber-500/20 text-amber-400 border border-amber-500/40">
                   Giãn Cách
@@ -329,7 +332,7 @@ export default function CheckInPage() {
             </div>
 
             {/* Thẻ 3: Điều kiện gói tập */}
-            <div className="p-4 rounded-xl bg-[#0e1629] border border-zinc-700/50 space-y-2">
+            <div className="p-3.5 sm:p-4 rounded-xl bg-[#0e1629] border border-zinc-700/50 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="px-2 py-0.5 rounded text-[10px] font-black bg-zinc-800 text-zinc-300 border border-zinc-700">
                   Gói Tập
@@ -347,7 +350,7 @@ export default function CheckInPage() {
             </div>
 
             {/* Thẻ 4: Tủ đồ cá nhân */}
-            <div className="p-4 rounded-xl bg-[#0e1629] border border-zinc-700/50 space-y-2">
+            <div className="p-3.5 sm:p-4 rounded-xl bg-[#0e1629] border border-zinc-700/50 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="px-2 py-0.5 rounded text-[10px] font-black bg-zinc-800 text-zinc-300 border border-zinc-700">
                   Tủ Đồ
