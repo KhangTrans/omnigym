@@ -6,7 +6,7 @@ async function handleRequest(
   paramsPromise: Promise<{ path: string[] }>
 ) {
   const { path } = await paramsPromise;
-  const endpoint = `/check-in/${path.join("/")}${request.nextUrl.search}`;
+  const endpoint = `/api/check-in/${path.join("/")}${request.nextUrl.search}`;
   return proxyToBackend(endpoint, request, request.method);
 }
 

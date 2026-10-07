@@ -33,15 +33,16 @@ export default function CheckInPage() {
   const [historyLogs, setHistoryLogs] = useState<CheckInLog[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
 
-  const backendUrl =
-    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
+  const rawBackendUrl =
+    (process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000").replace(/\/+$/, "");
+  const backendApiUrl = rawBackendUrl.endsWith("/api") ? rawBackendUrl : `${rawBackendUrl}/api`;
 
   // Lấy lịch sử check-in (UC-22)
   const fetchHistory = async () => {
     if (!isSignedIn) return;
     setLoadingHistory(true);
     try {
-      const res = await authFetch(`${backendUrl}/check-in/history?limit=30`);
+      const res = await authFetch(`${backendApiUrl}/check-in/history?limit=30`);
       if (res.ok) {
         const data = await res.json();
         setHistoryLogs(data);
