@@ -4,14 +4,8 @@ import React, { useState, useEffect } from "react";
 import {
   QrCode,
   History,
-  ShieldAlert,
-  Clock,
-  CheckCircle2,
-  Calendar,
-  AlertCircle,
-  Sparkles,
-  ArrowRight,
   ShieldCheck,
+  CheckCircle2,
   Smartphone,
   RefreshCw,
 } from "lucide-react";
@@ -28,22 +22,30 @@ interface CheckInLog {
 }
 
 export default function CheckInPage() {
-  const { isSignedIn, user } = useAuth();
+  const { isSignedIn } = useAuth();
   const [activeTab, setActiveTab] = useState<"qr" | "history" | "rules">("qr");
   const [historyLogs, setHistoryLogs] = useState<CheckInLog[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
 
-  const rawBackendUrl =
-    (process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000").replace(/\/+$/, "");
-  const backendApiUrl = rawBackendUrl.endsWith("/api") ? rawBackendUrl : `${rawBackendUrl}/api`;
+  const rawBackendUrl = (
+    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000"
+  ).replace(/\/+$/, "");
+  const backendApiUrl = rawBackendUrl.endsWith("/api")
+    ? rawBackendUrl
+    : `${rawBackendUrl}/api`;
 
-  // Lấy lịch sử check-in (UC-22)
+  // Lấy lịch sử check-in
   const fetchHistory = async () => {
     if (!isSignedIn) return;
     setLoadingHistory(true);
     try {
-      const res = await authFetch(`${backendApiUrl}/check-in/history?limit=30`);
-      if (res.ok) {
+      let res: Response | null = null;
+      try {
+        res = await authFetch("/api/check-in/history?limit=30");
+      } catch {
+        res = await authFetch(`${backendApiUrl}/check-in/history?limit=30`);
+      }
+      if (res && res.ok) {
         const data = await res.json();
         setHistoryLogs(data);
       }
@@ -67,7 +69,7 @@ export default function CheckInPage() {
         <div>
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              UC-21 & UC-22
+              Hội Viên OmniGym
             </span>
             <span className="text-zinc-500 text-xs font-semibold">•</span>
             <span className="text-xs text-zinc-400 font-medium">
@@ -78,7 +80,7 @@ export default function CheckInPage() {
             Check-in Vào Phòng Tập
           </h1>
           <p className="text-xs text-zinc-400 mt-1">
-            Hệ thống mã QR động bảo mật HMAC (BR-031) và chống quét hộ (BR-033).
+            Xuất trình mã QR thành viên tại cổng quét tự động hoặc quầy lễ tân để vào phòng tập.
           </p>
         </div>
 
@@ -105,7 +107,7 @@ export default function CheckInPage() {
             }`}
           >
             <History className="w-3.5 h-3.5" />
-            <span>Lịch Sử (UC-22)</span>
+            <span>Lịch Sử Ra Vào</span>
           </button>
 
           <button
@@ -117,15 +119,15 @@ export default function CheckInPage() {
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Quy Định BR</span>
+            <span>Nội Quy Vào Cửa</span>
           </button>
         </div>
       </div>
 
-      {/* TAB 1: MÃ QR CHECK-IN (UC-21) */}
+      {/* TAB 1: MÃ QR CHECK-IN */}
       {activeTab === "qr" && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Cột Trái: Thẻ mã QR Động */}
+          {/* Cột Trái: Thẻ mã QR */}
           <div className="md:col-span-2">
             <CheckInQrCard onOpenHistory={() => setActiveTab("history")} />
           </div>
@@ -143,14 +145,14 @@ export default function CheckInPage() {
                   <span className="w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">
                     1
                   </span>
-                  <p>Mở ứng dụng OmniGym và chọn tab Mã Check-in.</p>
+                  <p>Mở ứng dụng OmniGym và chọn mục Mã Check-in.</p>
                 </div>
                 <div className="flex gap-2.5 items-start">
                   <span className="w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">
                     2
                   </span>
                   <p>
-                    Hướng màn hình có mã QR trước mắt đọc turnstile hoặc đưa cho
+                    Hướng màn hình có mã QR trước mắt đọc cổng turnstile hoặc đưa cho
                     nhân viên lễ tân quét.
                   </p>
                 </div>
@@ -159,27 +161,25 @@ export default function CheckInPage() {
                     3
                   </span>
                   <p>
-                    Cổng turnstile tự động mở khóa kèm đèn xanh báo hiệu thành
+                    Cổng tự động mở khóa kèm đèn xanh báo hiệu xác thực thành
                     công.
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Thẻ Quy tắc chống gian lận */}
+            {/* Thẻ Lưu ý an toàn */}
             <div className="p-5 rounded-2xl bg-[#0e172a]/60 border border-emerald-500/20 space-y-2.5">
               <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold">
                 <ShieldCheck className="w-4 h-4" />
-                <span>Bảo mật chống gian lận</span>
+                <span>Lưu ý an toàn hội viên</span>
               </div>
               <ul className="text-[11px] text-zinc-400 space-y-2 list-disc list-inside">
                 <li>
-                  <strong>BR-031:</strong> Mã tự động đổi mới sau mỗi 45 giây.
-                  Không thể dùng ảnh chụp màn hình gửi cho người khác.
+                  Mã QR thành viên gắn liền với gói tập đã mua. Vui lòng không chia sẻ cho người khác.
                 </li>
                 <li>
-                  <strong>BR-033:</strong> Sau mỗi lần quét, hệ thống áp dụng
-                  thời gian giãn cách 5 phút chống quét hộ.
+                  Sau mỗi lượt check-in, hệ thống áp dụng thời gian giãn cách 5 phút giữa 2 lần quét để đảm bảo an ninh phòng tập.
                 </li>
               </ul>
             </div>
@@ -187,13 +187,13 @@ export default function CheckInPage() {
         </div>
       )}
 
-      {/* TAB 2: LỊCH SỬ CHECK-IN (UC-22) */}
+      {/* TAB 2: LỊCH SỬ CHECK-IN */}
       {activeTab === "history" && (
         <div className="p-6 rounded-2xl bg-[#0a101f] border border-[#17223b] space-y-4">
           <div className="flex items-center justify-between border-b border-[#17223b] pb-3">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <History className="w-4 h-4 text-emerald-400" />
-              <span>Nhật Ký Check-in Gần Đây (UC-22)</span>
+              <span>Nhật Ký Check-in Gần Đây</span>
             </h3>
             <button
               onClick={fetchHistory}
@@ -278,95 +278,89 @@ export default function CheckInPage() {
         </div>
       )}
 
-      {/* TAB 3: QUY ĐỊNH NGHIỆP VỤ (BUSINESS RULES) */}
+      {/* TAB 3: NỘI QUY VÀO CỬA */}
       {activeTab === "rules" && (
         <div className="p-6 rounded-2xl bg-[#0a101f] border border-[#17223b] space-y-5">
           <div className="border-b border-[#17223b] pb-3">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-emerald-400" />
-              <span>Quy Định Nghiệp Vụ Kiểm Soát Ra Vào (Business Rules)</span>
+              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <span>Nội Quy Ra Vào Phòng Tập</span>
             </h3>
             <p className="text-xs text-zinc-400 mt-1">
-              Trích lục từ tài liệu đặc tả nghiệp vụ Hệ thống Quản trị Phòng Gym OmniGym.
+              Thông tin hướng dẫn và quy định vào cửa dành cho hội viên OmniGym.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* BR-031 */}
+            {/* Thẻ 1: Mã hội viên */}
             <div className="p-4 rounded-xl bg-[#0e1629] border border-emerald-500/30 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
-                  BR-031
+                  Mã Hội Viên
                 </span>
                 <span className="text-[10px] text-zinc-400 font-semibold">
-                  Mã QR Động HMAC
+                  Mã QR Vào Cửa
                 </span>
               </div>
               <h4 className="text-xs font-bold text-white">
-                Tự động đổi mới mỗi 45 giây
+                Mã cố định theo gói thành viên
               </h4>
               <p className="text-[11px] text-zinc-300 leading-relaxed">
-                Mã QR vào cửa của hội viên tự động đổi mới mỗi 45 giây sử dụng mã
-                hóa HMAC theo thời gian để phòng tránh gian lận sao chép mã và
-                chia sẻ ảnh chụp màn hình cho người khác mượn thẻ.
+                Mã QR vào cửa gắn liền với gói tập của hội viên, giúp thực hiện thủ tục vào phòng tập nhanh chóng và bảo mật.
               </p>
             </div>
 
-            {/* BR-033 */}
+            {/* Thẻ 2: Giãn cách */}
             <div className="p-4 rounded-xl bg-[#0e1629] border border-amber-500/30 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="px-2 py-0.5 rounded text-[10px] font-black bg-amber-500/20 text-amber-400 border border-amber-500/40">
-                  BR-033
+                  Giãn Cách
                 </span>
                 <span className="text-[10px] text-zinc-400 font-semibold">
-                  Cooldown Chống Quét Hộ
+                  Thời Gian Chờ 5 Phút
                 </span>
               </div>
               <h4 className="text-xs font-bold text-white">
-                Giãn cách quét mã tối thiểu 5 phút
+                Khoảng cách giữa hai lần check-in
               </h4>
               <p className="text-[11px] text-zinc-300 leading-relaxed">
-                Hai lần quét mã liên tiếp của cùng một tài khoản tại phòng gym
-                phải cách nhau tối thiểu 5 phút để tránh việc quét hộ người khác
-                cùng đi vào.
+                Hai lần quét mã liên tiếp của cùng một tài khoản tại phòng gym phải cách nhau tối thiểu 5 phút để đảm bảo an ninh phòng tập.
               </p>
             </div>
 
-            {/* BR-032 */}
+            {/* Thẻ 3: Điều kiện gói tập */}
             <div className="p-4 rounded-xl bg-[#0e1629] border border-zinc-700/50 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="px-2 py-0.5 rounded text-[10px] font-black bg-zinc-800 text-zinc-300 border border-zinc-700">
-                  BR-032
+                  Gói Tập
                 </span>
                 <span className="text-[10px] text-zinc-400 font-semibold">
-                  Điều Kiện Gói Tập
+                  Hiệu Lực Thẻ
                 </span>
               </div>
               <h4 className="text-xs font-bold text-white">
-                Hiệu lực thẻ hội viên
+                Điều kiện mở cổng vào tập
               </h4>
               <p className="text-[11px] text-zinc-300 leading-relaxed">
-                Cửa kiểm soát ra vào chỉ mở khi hội viên sở hữu gói tập còn hạn và
-                đúng khung giờ được phép tập theo quyền lợi thẻ.
+                Cổng kiểm soát ra vào chỉ mở khi hội viên sở hữu gói tập còn hạn và đúng khung giờ được phép tập theo quyền lợi thẻ.
               </p>
             </div>
 
-            {/* BR-070 */}
+            {/* Thẻ 4: Tủ đồ cá nhân */}
             <div className="p-4 rounded-xl bg-[#0e1629] border border-zinc-700/50 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="px-2 py-0.5 rounded text-[10px] font-black bg-zinc-800 text-zinc-300 border border-zinc-700">
-                  BR-070
+                  Tủ Đồ
                 </span>
                 <span className="text-[10px] text-zinc-400 font-semibold">
-                  Tủ Đồ Locker
+                  Locker Thông Minh
                 </span>
               </div>
               <h4 className="text-xs font-bold text-white">
-                Tự động gán & giải phóng
+                Tự động cấp phát và giải phóng
               </h4>
               <p className="text-[11px] text-zinc-300 leading-relaxed">
-                Tủ đồ thông minh được gán trực tiếp theo phiên check-in của hội
-                viên và tự động giải phóng khi hội viên check-out ra về.
+                Tủ đồ thông minh được gán trực tiếp theo phiên check-in của hội viên và tự động giải phóng khi hội viên check-out ra về.
               </p>
             </div>
           </div>

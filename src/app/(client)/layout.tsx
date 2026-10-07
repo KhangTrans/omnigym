@@ -292,7 +292,7 @@ export default function ClientLayout({
               <button
                 onClick={() => setIsQrModalOpen(true)}
                 className="flex items-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-500/25 transition-all cursor-pointer border border-emerald-400/30"
-                title="Mở mã QR Check-in vào phòng tập (UC-21)"
+                title="Mở mã QR Check-in vào phòng tập"
               >
                 <QrCode className="w-3.5 h-3.5 text-white" />
                 <span className="hidden sm:inline">MÃ CHECK-IN</span>

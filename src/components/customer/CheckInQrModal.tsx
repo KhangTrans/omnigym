@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { X, QrCode, ShieldCheck } from "lucide-react";
+import { X, QrCode } from "lucide-react";
 import CheckInQrCard from "./CheckInQrCard";
 
 interface CheckInQrModalProps {
@@ -42,10 +42,10 @@ export default function CheckInQrModal({
             </div>
             <div>
               <h3 className="text-sm font-black text-white tracking-wide uppercase">
-                Mã Check-in Vào Cửa (UC-21)
+                Mã Check-in Vào Cửa
               </h3>
               <p className="text-[10px] text-zinc-400">
-                Tự động đổi mới mỗi 45s (BR-031) • Cooldown 5 phút (BR-033)
+                Thẻ hội viên điện tử • Xuất trình tại cổng quét
               </p>
             </div>
           </div>
@@ -59,7 +59,7 @@ export default function CheckInQrModal({
           </button>
         </div>
 
-        {/* Dynamic QR Card Body */}
+        {/* QR Card Body */}
         <CheckInQrCard
           onOpenHistory={() => {
             onClose();
