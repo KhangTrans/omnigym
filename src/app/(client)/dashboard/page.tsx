@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { latestArticles } from "../kien-thuc/articlesData";
 import {
   Zap,
@@ -27,6 +28,7 @@ import {
 import CheckInQrCard from "@/components/customer/CheckInQrCard";
 
 export default function ClientDashboardPage() {
+  const router = useRouter();
   const [gymData, setGymData] = useState<any>(null);
   const [loadingGym, setLoadingGym] = useState(true);
 
@@ -178,7 +180,9 @@ export default function ClientDashboardPage() {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch w-full">
         {/* Left Column: CHECK-IN QR CARD */}
         <div className="w-full xl:col-span-5 2xl:col-span-4 flex">
-          <CheckInQrCard />
+          <CheckInQrCard
+            onOpenHistory={() => router.push("/check-in-history")}
+          />
         </div>
 
         {/* Right Column: GYM CENTER INFO OVERVIEW với Nền Ảnh Gym Sang Trọng */}

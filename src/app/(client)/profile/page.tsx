@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   User,
   Shield,
@@ -15,6 +16,7 @@ import {
   Menu,
   Loader2,
   Calculator,
+  History,
 } from "lucide-react";
 import { useAuth } from "../../AuthProvider";
 import { api } from "@/lib/api-client";
@@ -24,6 +26,7 @@ import PersonalInfoTab from "./components/PersonalInfoTab";
 import SecurityTab from "./components/SecurityTab";
 import NotificationsTab from "./components/NotificationsTab";
 import MembershipTab from "./components/MembershipTab";
+import CheckInHistoryTab from "./components/CheckInHistoryTab";
 import AvatarModal from "./components/AvatarModal";
 import TwoFactorModal from "./components/TwoFactorModal";
 
@@ -38,10 +41,29 @@ export default function ProfilePage() {
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileError, setProfileError] = useState("");
 
-  // Navigation tabs: 'personal' | 'security' | 'notifications' | 'membership'
+  const searchParams = useSearchParams();
+
+  // Navigation tabs: 'personal' | 'security' | 'notifications' | 'membership' | 'check-in-history'
   const [activeTab, setActiveTab] = useState<
-    "personal" | "security" | "notifications" | "membership"
+    "personal" | "security" | "notifications" | "membership" | "check-in-history"
   >("personal");
+
+  useEffect(() => {
+    const tabParam = searchParams.get("tab");
+    if (
+      tabParam === "check-in" ||
+      tabParam === "check-in-history" ||
+      tabParam === "history"
+    ) {
+      setActiveTab("check-in-history");
+    } else if (tabParam === "membership") {
+      setActiveTab("membership");
+    } else if (tabParam === "security") {
+      setActiveTab("security");
+    } else if (tabParam === "notifications") {
+      setActiveTab("notifications");
+    }
+  }, [searchParams]);
 
   // Latest Body Metrics state (Fitness metrics integration)
   const [latestBodyMetric, setLatestBodyMetric] = useState<LatestBodyMetric | null>(null);
@@ -374,6 +396,20 @@ export default function ProfilePage() {
             </button>
           )}
 
+          {userRole === "member" && (
+            <button
+              onClick={() => setActiveTab("check-in-history")}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                activeTab === "check-in-history"
+                  ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/10"
+                  : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/30"
+              }`}
+            >
+              <History className="w-4 h-4 shrink-0" />
+              Lịch Sử Điểm Danh
+            </button>
+          )}
+
           <Link
             href="/tinh-chi-so"
             className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-emerald-400 hover:bg-zinc-800/30 transition-all cursor-pointer"
@@ -428,6 +464,14 @@ export default function ProfilePage() {
                 <CreditCard className="w-4.5 h-4.5 text-emerald-400" />
                 <span className="text-xs font-bold text-white">
                   Thẻ Thành Viên
+                </span>
+              </>
+            )}
+            {activeTab === "check-in-history" && (
+              <>
+                <History className="w-4.5 h-4.5 text-emerald-400" />
+                <span className="text-xs font-bold text-white">
+                  Lịch Sử Điểm Danh
                 </span>
               </>
             )}
@@ -524,6 +568,23 @@ export default function ProfilePage() {
                   </button>
                 )}
 
+                {userRole === "member" && (
+                  <button
+                    onClick={() => {
+                      setActiveTab("check-in-history");
+                      setIsMobileNavOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      activeTab === "check-in-history"
+                        ? "bg-emerald-500 text-white"
+                        : "text-zinc-400 hover:bg-zinc-800/30"
+                    }`}
+                  >
+                    <History className="w-4 h-4 shrink-0" />
+                    Lịch Sử Điểm Danh
+                  </button>
+                )}
+
                 <div className="border-t border-zinc-800/60 my-2 pt-2" />
 
                 <button
@@ -591,6 +652,14 @@ export default function ProfilePage() {
               fullName={savedProfile.fullName || personalInfo.fullName}
               activePackage={activePackage}
               onToast={triggerToast}
+            />
+          )}
+
+          {/* TAB 5: CHECK-IN HISTORY (MEMBER ONLY) */}
+          {userRole === "member" && activeTab === "check-in-history" && (
+            <CheckInHistoryTab
+              onToast={triggerToast}
+              onOpenQrModal={() => setActiveTab("membership")}
             />
           )}
         </div>
