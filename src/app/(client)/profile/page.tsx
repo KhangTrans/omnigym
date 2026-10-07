@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import QRCode from "qrcode";
 import {
   User,
   Shield,
@@ -154,6 +155,62 @@ export default function ProfilePage() {
 
   // OTP 2FA Setup State
   const [otp2fa, setOtp2fa] = useState(["", "", "", "", "", ""]);
+
+  // Thẻ thành viên điện tử & Mã QR Check-in thật
+  const [checkInQrData, setCheckInQrData] = useState<any>(null);
+  const [qrCodeUrl, setQrCodeUrl] = useState<string>("");
+  const [isLoadingQr, setIsLoadingQr] = useState<boolean>(false);
+
+  // Tải dữ liệu QR thẻ thành viên từ backend
+  useEffect(() => {
+    async function fetchCheckInQr() {
+      if (userRole !== "member") return;
+      setIsLoadingQr(true);
+      try {
+        const res = await api.get<any>("/api/check-in/dynamic-qr");
+        if (res) {
+          setCheckInQrData(res);
+          if (res.qrCodeDataUrl) {
+            setQrCodeUrl(res.qrCodeDataUrl);
+          }
+        }
+      } catch (err) {
+        console.warn("Lỗi tải thông tin mã QR thẻ thành viên:", err);
+      } finally {
+        setIsLoadingQr(false);
+      }
+    }
+
+    if (activeTab === "membership") {
+      fetchCheckInQr();
+    }
+  }, [activeTab, userRole]);
+
+  // Sinh mã QR dự phòng phía client từ customerCode nếu chưa có ảnh
+  useEffect(() => {
+    async function generateFallback() {
+      const code =
+        checkInQrData?.customer?.customerCode ||
+        user?.customerCode ||
+        (user as any)?.code ||
+        "CUS-924169";
+      if (code && !qrCodeUrl) {
+        try {
+          const url = await QRCode.toDataURL(code, {
+            width: 320,
+            margin: 2,
+            color: { dark: "#051329", light: "#FFFFFF" },
+          });
+          setQrCodeUrl(url);
+        } catch {
+          // ignore
+        }
+      }
+    }
+    if (activeTab === "membership") {
+      generateFallback();
+    }
+  }, [checkInQrData, user, qrCodeUrl, activeTab]);
 
   // Toast auto-hide
   useEffect(() => {
@@ -1790,34 +1847,40 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="flex flex-col md:flex-row items-center justify-around gap-6 py-4">
-                  <div className="w-80 h-48 rounded-2xl bg-gradient-to-br from-zinc-900 via-slate-800 to-[#0c2417] p-5 relative border border-emerald-500/20 shadow-2xl flex flex-col justify-between overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
+                  {/* THẺ THÀNH VIÊN ĐIỆN TỬ */}
+                  <div className="w-full max-w-sm sm:w-84 h-52 rounded-2xl bg-gradient-to-br from-zinc-950 via-slate-900 to-[#0c2417] p-5 relative border border-emerald-500/30 shadow-2xl flex flex-col justify-between overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
                     <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#22c55e_1px,transparent_1px)] [background-size:12px_12px]" />
                     <div className="absolute top-0 -left-full w-full h-full bg-gradient-to-r from-transparent via-white/5 to-transparent skew-x-12 group-hover:left-full transition-all duration-1000 ease-out" />
 
-                    <div className="flex justify-between items-start">
+                    <div className="flex justify-between items-start relative z-10">
                       <div className="text-left">
-                        <p className="text-[10px] font-black tracking-widest text-emerald-400 uppercase">
+                        <p className="text-xs font-black tracking-widest text-emerald-400 uppercase">
                           OMNIGYM
                         </p>
-                        <p className="text-[7px] text-zinc-500 uppercase tracking-widest mt-0.5">
+                        <p className="text-[8px] text-zinc-400 uppercase tracking-widest mt-0.5">
                           HỆ THỐNG PHÒNG TẬP CAO CẤP
                         </p>
                       </div>
-                      <div className="w-7 h-7 bg-emerald-500/10 rounded-lg flex items-center justify-center border border-emerald-500/20">
+                      <div className="w-8 h-8 bg-emerald-500/15 rounded-lg flex items-center justify-center border border-emerald-500/30 shadow-sm">
                         <QrCode className="w-4 h-4 text-emerald-400" />
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between my-2">
+                    <div className="flex items-center justify-between my-2 relative z-10">
                       <div className="space-y-0.5 text-left">
-                        <p className="text-[8px] text-zinc-500 font-bold uppercase tracking-widest">
+                        <p className="text-[8px] text-zinc-400 font-bold uppercase tracking-widest">
                           Mã số thẻ
                         </p>
-                        <p className="text-sm font-black tracking-widest text-zinc-200">
-                          OG-2026-8812
+                        <p className="text-sm sm:text-base font-black tracking-wider text-emerald-300 font-mono">
+                          {checkInQrData?.customer?.customerCode || user?.customerCode || "CUS-924169"}
                         </p>
+                        {checkInQrData?.activePackage?.packageName && (
+                          <p className="text-[10px] text-zinc-300 font-bold truncate max-w-[200px]">
+                            {checkInQrData.activePackage.packageName}
+                          </p>
+                        )}
                       </div>
-                      <div className="text-emerald-500 animate-pulse text-xs flex items-center gap-1">
+                      <div className="text-emerald-500 animate-pulse text-xs flex items-center gap-1 shrink-0">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                         <span className="text-[7px] font-bold uppercase tracking-widest">
                           NFC Active
@@ -1825,44 +1888,49 @@ export default function ProfilePage() {
                       </div>
                     </div>
 
-                    <div className="flex justify-between items-end border-t border-zinc-800/80 pt-2.5">
+                    <div className="flex justify-between items-end border-t border-zinc-800/80 pt-2.5 relative z-10">
                       <div className="text-left">
-                        <p className="text-[7px] text-zinc-500 uppercase tracking-widest">
+                        <p className="text-[7px] text-zinc-400 uppercase tracking-widest">
                           Chủ thẻ
                         </p>
-                        <p className="text-xs font-bold text-white uppercase">
-                          {personalInfo.fullName}
+                        <p className="text-xs font-bold text-white uppercase truncate max-w-[160px]">
+                          {checkInQrData?.customer?.fullName || personalInfo.fullName || user?.fullName || "Hội viên"}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-[7px] text-zinc-500 uppercase tracking-widest">
+                        <p className="text-[7px] text-zinc-400 uppercase tracking-widest">
                           Ngày hết hạn
                         </p>
-                        <p className="text-[10px] font-black text-emerald-400">
-                          07/10/2026
+                        <p className="text-[10px] sm:text-[11px] font-black text-emerald-400 font-mono">
+                          {checkInQrData?.activePackage?.endDate
+                            ? new Date(checkInQrData.activePackage.endDate).toLocaleDateString("vi-VN")
+                            : "31/12/2026"}
                         </p>
                       </div>
                     </div>
                   </div>
 
+                  {/* KHỐI QR CODE CHECK-IN THẬT */}
                   <div className="text-center space-y-3">
-                    <div className="w-32 h-32 bg-white p-3 rounded-2xl shadow-xl flex items-center justify-center mx-auto border-4 border-zinc-800">
-                      <svg
-                        className="w-full h-full text-slate-900"
-                        viewBox="0 0 100 100"
-                      >
-                        <path
-                          fill="currentColor"
-                          d="M10 10h30v30H10zm5 5v20h20V15zm45-5h30v30H60zm5 5v20h20V15zM10 60h30v30H10zm5 5v20h20V65zm50 0h10v10H60zm10 10h10v10H70zm10-10h10v10H80zm0 20h10v10H80zm-10 0h10v10H70zm-10-10h10v10H60zm20-20h10v10H80zm-10 0h10v10H70zm-10 0h10v10H60z"
+                    <div className="w-36 h-36 sm:w-40 sm:h-40 bg-white p-3 rounded-2xl shadow-xl flex items-center justify-center mx-auto border-4 border-zinc-800 relative group">
+                      {qrCodeUrl ? (
+                        <img
+                          src={qrCodeUrl}
+                          alt="Check-in QR Code"
+                          className="w-full h-full object-contain rounded-lg select-none pointer-events-none"
                         />
-                      </svg>
+                      ) : isLoadingQr ? (
+                        <div className="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <QrCode className="w-16 h-16 text-zinc-400" />
+                      )}
                     </div>
                     <div>
                       <p className="text-xs font-bold text-white">
                         QR Code Check-in
                       </p>
                       <p className="text-[10px] text-zinc-400 mt-0.5">
-                        Tự động đổi mã sau mỗi 60 giây
+                        Mã QR cố định vào cửa
                       </p>
                     </div>
                   </div>
