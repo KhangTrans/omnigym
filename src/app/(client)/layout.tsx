@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../AuthProvider";
@@ -19,7 +19,13 @@ import {
   LogOut,
   MessageSquare,
   Activity,
+  QrCode,
+  Menu,
+  X,
+  ChevronRight,
+  ShieldCheck,
 } from "lucide-react";
+import CheckInQrModal from "@/components/customer/CheckInQrModal";
 
 export default function ClientLayout({
   children,
@@ -29,6 +35,8 @@ export default function ClientLayout({
   const pathname = usePathname();
   const router = useRouter();
   const { user, isSignedIn, loading, logout } = useAuth();
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const role = (user?.role || "").toUpperCase();
   const roles = (user?.roles || []).map((r) => r.toUpperCase());
@@ -42,6 +50,11 @@ export default function ClientLayout({
     roles.includes("MANAGER") ||
     roles.includes("STAFF");
   const isTrainer = role === "TRAINER" || roles.includes("TRAINER");
+
+  // Đóng mobile menu khi chuyển trang
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
 
   // Điều hướng tự động: Tài khoản Huấn luyện viên hoặc Quản trị vào đúng không gian chuyên trách
   useEffect(() => {
@@ -83,7 +96,7 @@ export default function ClientLayout({
 
   const menuGroups = [
     {
-      title: "Học viên (Client)",
+      title: "Hội Viên",
       items: [
         { name: "Trang chủ", href: "/", icon: <Home className="w-4 h-4" /> },
         {
@@ -135,6 +148,7 @@ export default function ClientLayout({
     },
   ];
 
+  // Thanh điều hướng đáy di động (5 nút công thái học chuẩn mobile, trung tâm là Mã QR)
   const bottomNavItems = [
     { name: "Trang chủ", href: "/", icon: <Home className="w-4.5 h-4.5" /> },
     {
@@ -143,24 +157,19 @@ export default function ClientLayout({
       icon: <Dumbbell className="w-4.5 h-4.5" />,
     },
     {
-      name: "Phòng tập",
-      href: "/phong-gym",
-      icon: <MapPin className="w-4.5 h-4.5" />,
-    },
-    {
-      name: "Góc AI",
-      href: "/tro-ly-ai",
-      icon: <Bot className="w-5.5 h-5.5 text-zinc-950" />,
+      name: "Mã Check-in",
+      href: "#checkin-modal",
+      icon: <QrCode className="w-5.5 h-5.5 text-zinc-950" />,
       isSpecial: true,
+      onClick: () => setIsQrModalOpen(true),
     },
-    { name: "HLV", href: "/huan-luyen-vien", icon: <Users className="w-4.5 h-4.5" /> },
     {
       name: "Gói tập",
       href: "/goi-tap",
       icon: <ShoppingBag className="w-4.5 h-4.5" />,
     },
     {
-      name: "Cá nhân",
+      name: "Hồ sơ",
       href: "/profile",
       icon: <User className="w-4.5 h-4.5" />,
     },
@@ -168,9 +177,9 @@ export default function ClientLayout({
 
   return (
     <div className="flex min-h-screen bg-[#070b13] text-zinc-100 font-sans transition-colors duration-200">
-      {/* Sidebar - Desktop */}
+      {/* Sidebar - Desktop (>= 1024px) */}
       <aside className="w-64 border-r border-[#17223b]/85 bg-[#060913] hidden lg:flex flex-col z-40 sticky top-0 h-screen">
-        <div className="h-20 flex items-center px-6 border-b border-[#17223b]/85 gap-3">
+        <div className="h-16 sm:h-20 flex items-center px-6 border-b border-[#17223b]/85 gap-3">
           <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center text-zinc-950 shadow-md shadow-emerald-500/25 bg-black">
             <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
           </div>
@@ -251,26 +260,115 @@ export default function ClientLayout({
         )}
       </aside>
 
+      {/* Mobile & Tablet Drawer Menu */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
+            onClick={() => setIsMobileMenuOpen(false)}
+          />
+          <div className="fixed inset-y-0 left-0 w-72 max-w-[80vw] bg-[#070b13] border-r border-[#17223b] p-4 flex flex-col z-50 shadow-2xl animate-fade-in">
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between pb-4 border-b border-[#17223b]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg overflow-hidden bg-black flex items-center justify-center">
+                  <img src="/logo.png" alt="Logo" className="w-full h-full object-cover" />
+                </div>
+                <span className="font-black text-white text-base tracking-wider">OMNIGYM</span>
+              </div>
+              <button
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="p-1.5 text-zinc-400 hover:text-white rounded-lg"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Drawer Navigation Links */}
+            <nav className="flex-1 overflow-y-auto py-3 space-y-1">
+              {menuGroups[0].items.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                      isActive
+                        ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                        : "text-zinc-400 hover:bg-[#0e1628] hover:text-white"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className={isActive ? "text-emerald-400" : "text-zinc-500"}>
+                        {item.icon}
+                      </span>
+                      <span>{item.name}</span>
+                    </div>
+                    {isActive && <ChevronRight className="w-3.5 h-3.5 text-emerald-400" />}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Drawer User Card */}
+            {isSignedIn && (
+              <div className="pt-3 border-t border-[#17223b] flex items-center justify-between">
+                <Link
+                  href="/profile"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 min-w-0 flex-1"
+                >
+                  <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center text-xs shrink-0">
+                    {user?.fullName?.slice(0, 2).toUpperCase() || "OG"}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-white truncate">{user?.fullName}</p>
+                    <p className="text-[10px] text-zinc-400 font-mono truncate">{user?.customerCode || "CUS"}</p>
+                  </div>
+                </Link>
+                <button
+                  onClick={logout}
+                  className="p-2 text-zinc-400 hover:text-rose-400"
+                  title="Đăng xuất"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Main Content Container */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-20 border-b border-[#17223b]/85 bg-[#060913]/95 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-30">
-          <div className="flex items-center gap-4">
-            <div>
-              <h2 className="text-sm font-extrabold text-white flex items-center gap-1">
-                Chào buổi sáng, {user?.fullName || "Bạn"}!{" "}
+        <header className="h-16 sm:h-20 border-b border-[#17223b]/85 bg-[#060913]/95 backdrop-blur-md flex items-center justify-between px-3 sm:px-6 sticky top-0 z-30">
+          <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
+            {/* Hamburger Button for Mobile & Tablet */}
+            <button
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="lg:hidden p-2 text-zinc-400 hover:text-white bg-[#0e1422] border border-[#17223b] rounded-xl flex items-center justify-center shrink-0 cursor-pointer"
+              title="Menu điều hướng"
+            >
+              <Menu className="w-4 h-4 sm:w-5 sm:h-5 text-zinc-300" />
+            </button>
+
+            <div className="min-w-0">
+              <h2 className="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1 truncate">
+                <span>Chào {user?.fullName?.split(" ").slice(-1)[0] || "Bạn"}!</span>{" "}
                 <span className="text-amber-500">👋</span>
               </h2>
-              <p className="text-[10px] text-zinc-450 font-bold uppercase tracking-wider mt-0.5">
+              <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mt-0.5 hidden sm:block truncate">
                 Hôm nay là ngày tập Chân & Mông. Sẵn sàng chưa?
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            {/* Search Box */}
-            <div className="hidden md:flex items-center gap-2 px-3 py-1.5 border border-[#17223b]/85 rounded-lg bg-zinc-900/50 text-xs text-zinc-400 w-48">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Search Box - Desktop only */}
+            <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 border border-[#17223b]/85 rounded-lg bg-zinc-900/50 text-xs text-zinc-400 w-44">
               <Search className="w-3.5 h-3.5" />
-              <span>Tìm kiếm nhanh...</span>
+              <span>Tìm kiếm...</span>
             </div>
 
             {/* Notification Bell */}
@@ -279,85 +377,113 @@ export default function ClientLayout({
               <Bell className="w-4 h-4" />
             </button>
 
-            {/* Set schedule green button */}
+            {/* Dynamic QR Check-in button - Responsive */}
+            {isSignedIn && (
+              <button
+                onClick={() => setIsQrModalOpen(true)}
+                className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-500/25 transition-all cursor-pointer border border-emerald-400/30"
+                title="Mở mã QR Check-in vào phòng tập"
+              >
+                <QrCode className="w-3.5 h-3.5 text-white shrink-0" />
+                <span className="text-[11px] sm:text-xs">MÃ QR</span>
+              </button>
+            )}
+
+            {/* Set schedule green button - Tablet & Desktop */}
             <Link
               href="/luyen-tap"
-              className="hidden sm:flex items-center gap-1.5 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-500/20 transition-all"
+              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-500/20 transition-all shrink-0"
             >
-              <span>+</span> ĐẶT LỊCH TẬP
+              <span>+</span> <span className="hidden lg:inline">ĐẶT LỊCH TẬP</span><span className="lg:hidden">LỊCH TẬP</span>
             </Link>
 
-            {/* User Profile */}
-            <div className="flex items-center gap-3 pl-3 border-l border-[#17223b]/85">
+            {/* User Profile Avatar */}
+            <div className="flex items-center pl-1 sm:pl-2 border-l border-[#17223b]/85">
               {!isSignedIn ? (
-                <div className="flex items-center gap-2">
-                  <Link href="/login" className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl transition-all">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <Link href="/login" className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl transition-all">
                     Đăng nhập
                   </Link>
-                  <Link href="/register" className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">
+                  <Link href="/register" className="hidden sm:inline-block px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">
                     Đăng ký
                   </Link>
                 </div>
               ) : (
-                <div className="flex items-center gap-3">
-                  <Link href="/profile" className="shrink-0 block">
-                    <div className="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xs font-black text-emerald-400">
-                      {user?.fullName?.slice(0, 2).toUpperCase() || "OG"}
-                    </div>
-                  </Link>
-                  <Link href="/profile" className="hidden md:block text-left hover:opacity-80 transition-opacity">
-                    <p className="text-xs font-semibold text-zinc-200">
+                <Link href="/profile" className="flex items-center gap-2 group">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xs font-black text-emerald-400 shrink-0">
+                    {user?.fullName?.slice(0, 2).toUpperCase() || "OG"}
+                  </div>
+                  <div className="hidden lg:block text-left">
+                    <p className="text-xs font-semibold text-zinc-200 group-hover:text-emerald-400 transition-colors truncate max-w-[100px]">
                       {user?.fullName || "Khách"}
                     </p>
-                    <p className="text-[10px] text-emerald-400 uppercase font-bold tracking-wider">
+                    <p className="text-[9px] text-emerald-400 uppercase font-bold tracking-wider">
                       {roleLabel}
                     </p>
-                  </Link>
-                </div>
+                  </div>
+                </Link>
               )}
             </div>
           </div>
         </header>
 
-        <main className="flex-1 p-6 lg:p-8 overflow-y-scroll pb-24 lg:pb-8">
+        {/* Main Content Area - Thích ứng padding cho Mobile, Tablet & Desktop */}
+        <main className="flex-1 p-3.5 sm:p-5 lg:p-8 overflow-y-auto pb-24 lg:pb-8 max-w-full">
           {children}
         </main>
       </div>
 
-      {/* Sticky Bottom Tab Bar - Mobile only */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#070b13] border-t border-zinc-800/40 z-30 flex justify-around items-center px-2 pb-safe shadow-lg">
-        {bottomNavItems.map((item) => {
+      {/* Sticky Bottom Tab Bar - Mobile only (Công thái học, QR ở chính giữa) */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#070b13]/95 backdrop-blur-md border-t border-zinc-800/60 z-30 flex justify-around items-center px-1 pb-safe shadow-2xl">
+        {bottomNavItems.map((item, idx) => {
           const isActive = pathname === item.href;
+          if (item.isSpecial) {
+            return (
+              <button
+                key={idx}
+                onClick={item.onClick}
+                className="flex flex-col items-center justify-center flex-1 h-full py-1 text-center relative -top-3 cursor-pointer"
+                title="Mở mã QR check-in"
+              >
+                <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/40 transform active:scale-95 transition-transform border-4 border-[#070b13]">
+                  {item.icon}
+                </div>
+                <span className="text-[10px] mt-0.5 tracking-tight font-black text-emerald-400">
+                  {item.name}
+                </span>
+              </button>
+            );
+          }
+
           return (
             <Link
               key={item.href}
               href={item.href}
               className={`flex flex-col items-center justify-center flex-1 h-full py-1 text-center transition-all ${
-                item.isSpecial
-                  ? "relative -top-3"
-                  : isActive
+                isActive
                   ? "text-emerald-400 font-bold"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
-              {item.isSpecial ? (
-                <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-emerald-400 to-cyan-400 flex items-center justify-center shadow-lg shadow-emerald-500/30 transform active:scale-95 transition-transform border-4 border-[#070b13]">
-                  {item.icon}
-                </div>
-              ) : (
-                <span
-                  className={`${isActive ? "text-emerald-400 scale-110" : "text-zinc-555"} transition-transform`}
-                >
-                  {item.icon}
-                </span>
-              )}
-              <span className={`text-[10px] mt-1 tracking-tight ${item.isSpecial ? "font-bold text-emerald-400" : "font-medium"}`}>
+              <span
+                className={`${isActive ? "text-emerald-400 scale-110" : "text-zinc-500"} transition-transform`}
+              >
+                {item.icon}
+              </span>
+              <span className={`text-[10px] mt-1 tracking-tight ${isActive ? "font-bold text-emerald-400" : "font-medium"}`}>
                 {item.name}
               </span>
             </Link>
           );
         })}
       </div>
+
+      {/* Dynamic QR Check-in Modal */}
+      <CheckInQrModal
+        isOpen={isQrModalOpen}
+        onClose={() => setIsQrModalOpen(false)}
+        onOpenHistory={() => router.push("/profile")}
+      />
     </div>
   );
 }
