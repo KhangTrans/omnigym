@@ -100,11 +100,6 @@ export default function ClientLayout({
       items: [
         { name: "Trang chủ", href: "/", icon: <Home className="w-4 h-4" /> },
         {
-          name: "Mã Check-in QR",
-          href: "/check-in",
-          icon: <QrCode className="w-4 h-4 text-emerald-400" />,
-        },
-        {
           name: "Luyện tập",
           href: "/luyen-tap",
           icon: <Dumbbell className="w-4 h-4" />,
@@ -487,7 +482,7 @@ export default function ClientLayout({
       <CheckInQrModal
         isOpen={isQrModalOpen}
         onClose={() => setIsQrModalOpen(false)}
-        onOpenHistory={() => router.push("/check-in")}
+        onOpenHistory={() => router.push("/profile")}
       />
     </div>
   );

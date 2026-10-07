@@ -31,6 +31,7 @@ interface CooldownInfo {
   remainingSeconds: number;
   lastCheckInTime: string | null;
   message: string;
+  todayCheckedIn?: boolean;
 }
 
 interface CheckInQrData {
@@ -61,9 +62,6 @@ export default function CheckInQrCard({
   const [fallbackQrUrl, setFallbackQrUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Cooldown: 5 phút cooldown timer khi vừa check-in
-  const [cooldownSec, setCooldownSec] = useState<number>(0);
 
   // Live clock
   const [liveTime, setLiveTime] = useState<string>("");
@@ -146,12 +144,6 @@ export default function CheckInQrCard({
       if (res && res.ok) {
         const data: CheckInQrData = await res.json();
         setQrData(data);
-
-        if (!data.cooldown.canCheckIn && data.cooldown.remainingSeconds > 0) {
-          setCooldownSec(data.cooldown.remainingSeconds);
-        } else {
-          setCooldownSec(0);
-        }
       } else if (res && !res.ok) {
         const errData = await res.json().catch(() => ({}));
         if (!fallbackQrUrl) {
@@ -173,28 +165,6 @@ export default function CheckInQrCard({
   useEffect(() => {
     fetchQr();
   }, [fetchQr]);
-
-  // Cooldown timer đếm lùi
-  useEffect(() => {
-    if (cooldownSec <= 0) return;
-
-    const timer = setInterval(() => {
-      setCooldownSec((prev) => {
-        if (prev <= 1) {
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [cooldownSec]);
-
-  const formatCooldown = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
-  };
 
   if (!isSignedIn) {
     return (
@@ -383,32 +353,35 @@ export default function CheckInQrCard({
         </div>
       )}
 
-      {/* THÔNG BÁO COOLDOWN GIÃN CÁCH QUÉT MÃ 5 PHÚT */}
-      {cooldownSec > 0 ? (
-        <div className="w-full p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-left space-y-1.5 animate-pulse">
-          <div className="flex items-center justify-between text-amber-400 text-xs font-bold">
-            <span className="flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 shrink-0" /> Thời gian chờ giữa 2 lần vào cửa
-            </span>
-            <span className="font-mono text-sm bg-amber-500/20 px-2 py-0.5 rounded-lg border border-amber-500/40 text-amber-300">
-              {formatCooldown(cooldownSec)}
-            </span>
-          </div>
-          <p className="text-[10px] text-amber-200/80 leading-relaxed">
-            Mã vừa được check-in thành công. Hai lần quét liên tiếp của cùng một tài khoản tại phòng tập phải cách nhau tối thiểu 5 phút để tránh quét hộ người khác.
-          </p>
-        </div>
-      ) : hasActivePackage ? (
-        <div className="w-full p-2.5 rounded-xl bg-emerald-950/20 border border-emerald-500/30 text-left flex items-center gap-2.5">
-          <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0" />
-          <div className="overflow-hidden min-w-0 flex-1">
-            <p className="text-xs font-bold text-emerald-300">Sẵn sàng Check-in</p>
-            <p className="text-[10px] text-zinc-400 truncate">
-              Đưa mã trước máy quét camera tại quầy lễ tân hoặc cổng tự động
+      {/* TRẠNG THÁI CHECK-IN TRONG NGÀY (QUY ĐỊNH 1 LẦN/NGÀY) */}
+      {hasActivePackage && (
+        qrData?.cooldown?.todayCheckedIn ? (
+          <div className="w-full p-3 rounded-xl bg-blue-950/30 border border-blue-500/30 text-left space-y-1">
+            <div className="flex items-center justify-between text-blue-400 text-xs font-bold">
+              <span className="flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                Đã điểm danh vào tập hôm nay
+              </span>
+              <span className="text-[10px] bg-blue-500/20 px-2 py-0.5 rounded-lg border border-blue-500/30 text-blue-300 font-semibold">
+                1/1 lượt
+              </span>
+            </div>
+            <p className="text-[11px] text-zinc-300 leading-relaxed">
+              {qrData.cooldown.message || "Hội viên đã điểm danh hôm nay. Mỗi tài khoản chỉ được phép check-in 1 lần mỗi ngày."}
             </p>
           </div>
-        </div>
-      ) : null}
+        ) : (
+          <div className="w-full p-2.5 rounded-xl bg-emerald-950/20 border border-emerald-500/30 text-left flex items-center gap-2.5">
+            <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0" />
+            <div className="overflow-hidden min-w-0 flex-1">
+              <p className="text-xs font-bold text-emerald-300">Sẵn sàng Check-in hôm nay</p>
+              <p className="text-[10px] text-zinc-400 truncate">
+                Đưa mã trước máy quét camera tại quầy lễ tân hoặc cổng tự động (1 lượt/ngày)
+              </p>
+            </div>
+          </div>
+        )
+      )}
 
       {/* Footer hướng dẫn */}
       <div className="w-full flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-500 pt-1">

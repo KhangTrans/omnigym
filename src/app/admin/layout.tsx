@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../AuthProvider";
+import { api, ApiError } from "@/lib/api-client";
 import {
   LayoutDashboard,
   Users2,
@@ -128,6 +129,11 @@ export default function AdminLayout({
           icon: <LayoutDashboard className="w-4 h-4" />,
         },
         {
+          name: "Quét Mã Check-in",
+          href: "/admin/check-in",
+          icon: <QrCode className="w-4 h-4 text-emerald-400" />,
+        },
+        {
           name: "Quản Lý Khách Hàng",
           href: "/admin/customers",
           icon: <Users2 className="w-4 h-4" />,
@@ -208,24 +214,39 @@ export default function AdminLayout({
 
   const menuItems = menuGroups.flatMap((g) => g.items);
 
-  const handleQuickCheckinSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!checkinInput.trim()) return;
+  const [isCheckinSubmitting, setIsCheckinSubmitting] = useState(false);
 
-    // Simulated check-in logic
-    const input = checkinInput.trim().toUpperCase();
-    if (input === "OG-2026-8812" || input === "0344539514" || input === "0344 539 514" || input.includes("KHANG")) {
+  const handleQuickCheckinSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!checkinInput.trim() || isCheckinSubmitting) return;
+
+    try {
+      setIsCheckinSubmitting(true);
+      const res = await api.post<any>("/api/check-in/verify", {
+        qrPayload: checkinInput.trim(),
+      });
+
       setCheckinResult({
         status: "success",
-        message: "Điểm danh vào cổng thành công!",
-        memberName: "Trần Duy Khang",
-        membershipTier: "Hội Viên VIP (Hạn dùng: 45 ngày)",
+        message: res.message || "Điểm danh vào cổng thành công!",
+        memberName: res.customer?.fullName,
+        membershipTier: res.packageInfo
+          ? `${res.packageInfo.packageName} (Còn ${res.packageInfo.remainingDays} ngày)`
+          : "Hội viên có gói tập hợp lệ",
       });
-    } else {
+    } catch (err: unknown) {
+      let msg = "Không tìm thấy thông tin hoặc từ chối điểm danh.";
+      if (err instanceof ApiError) {
+        msg = err.message;
+      } else if (err instanceof Error) {
+        msg = err.message;
+      }
       setCheckinResult({
         status: "error",
-        message: "Không tìm thấy mã số thẻ hoặc SĐT này trên hệ thống!",
+        message: msg,
       });
+    } finally {
+      setIsCheckinSubmitting(false);
     }
   };
 
@@ -569,30 +590,69 @@ export default function AdminLayout({
                       type="text"
                       required
                       autoFocus
-                      placeholder="VD: OG-2026-8812 hoặc 0344539514"
+                      placeholder="VD: CUS-2026-001 hoặc 0901234571"
                       value={checkinInput}
                       onChange={(e) => setCheckinInput(e.target.value)}
+                      disabled={isCheckinSubmitting}
                       className="w-full px-4 py-3 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none focus:ring-0 transition-colors"
                     />
                   </div>
 
-                  <div className="p-4 bg-[#0c101d] rounded-xl border border-zinc-800/80 text-[10px] text-zinc-450 leading-relaxed text-center space-y-1">
-                    <p className="font-bold text-zinc-400">💡 Gợi ý thử nghiệm nhanh:</p>
-                    <p>Nhập mã <code className="text-emerald-400 font-extrabold select-all">OG-2026-8812</code> hoặc SĐT <code className="text-emerald-400 font-extrabold select-all">0344539514</code> để xem trạng thái điểm danh thành công.</p>
+                  <div className="p-4 bg-[#0c101d] rounded-xl border border-zinc-800/80 text-[10px] text-zinc-400 leading-relaxed space-y-1.5">
+                    <p className="font-bold text-zinc-300">💡 Gợi ý thử nghiệm nhanh:</p>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setCheckinInput("CUS-231781")}
+                        className="px-2 py-0.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-mono rounded border border-emerald-500/30"
+                        title="Khang CT: Có gói thành viên hợp lệ"
+                      >
+                        CUS-231781 (Có gói Hội Viên)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCheckinInput("CUS-924169")}
+                        className="px-2 py-0.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 font-mono rounded border border-amber-500/30"
+                        title="Trần Dũy Khang: Chỉ có gói PT, chưa có gói Hội Viên"
+                      >
+                        CUS-924169 (Chỉ có gói PT)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCheckinInput("CUS-779706")}
+                        className="px-2 py-0.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 font-mono rounded border border-red-500/30"
+                        title="BeoMin: Tài khoản bị khóa"
+                      >
+                        CUS-779706 (Tài khoản khóa)
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 text-center">
+                    <Link
+                      href="/admin/check-in"
+                      onClick={() => setIsCheckinOpen(false)}
+                      className="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 hover:underline flex items-center justify-center gap-1"
+                    >
+                      <QrCode className="w-3.5 h-3.5" />
+                      Mở màn hình Quầy Lễ Tân / Quét Camera toàn diện &rarr;
+                    </Link>
                   </div>
 
                   <div className="flex justify-end gap-3 pt-3 border-t border-zinc-850">
                     <button
                       type="button"
                       onClick={() => setIsCheckinOpen(false)}
-                      className="px-4 py-2.5 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 font-bold text-xs rounded-xl transition-colors"
+                      className="px-4 py-2.5 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 font-bold text-xs rounded-xl transition-colors cursor-pointer"
                     >
                       Đóng
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/10 transition-colors"
+                      disabled={isCheckinSubmitting || !checkinInput.trim()}
+                      className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/10 transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
+                      {isCheckinSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                       Điểm Danh
                     </button>
                   </div>
