@@ -4,12 +4,10 @@ import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
   QrCode,
-  RefreshCw,
   ShieldCheck,
   Clock,
   AlertTriangle,
   CheckCircle2,
-  Sparkles,
   Smartphone,
   Wifi,
   DoorOpen,
@@ -35,14 +33,10 @@ interface CooldownInfo {
   message: string;
 }
 
-interface DynamicQrData {
+interface CheckInQrData {
   qrPayload: string;
   qrCodeDataUrl: string;
-  fixedQrCodeDataUrl: string;
-  fixedCustomerCode: string;
-  expiresAt: number;
-  expiresInSeconds: number;
-  refreshInterval: number;
+  isStatic: boolean;
   customer: {
     customerId: string;
     customerCode: string;
@@ -63,16 +57,9 @@ export default function CheckInQrCard({
   onOpenHistory,
 }: CheckInQrCardProps) {
   const { isSignedIn, user } = useAuth();
-  const [qrData, setQrData] = useState<DynamicQrData | null>(null);
+  const [qrData, setQrData] = useState<CheckInQrData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Chế độ hiển thị: "dynamic" (Mã động 45s - BR-031) hoặc "fixed" (Mã thẻ cố định theo gói thành viên)
-  const [qrMode, setQrMode] = useState<"dynamic" | "fixed">("dynamic");
-
-  // BR-031 Countdown: 45s auto-refresh
-  const [countdown, setCountdown] = useState<number>(45);
 
   // BR-033 Cooldown: 5 phút cooldown timer
   const [cooldownSec, setCooldownSec] = useState<number>(0);
@@ -84,12 +71,14 @@ export default function CheckInQrCard({
     message: string;
   } | null>(null);
 
-  // Live clock for anti-screenshot watermark
+  // Live clock
   const [liveTime, setLiveTime] = useState<string>("");
 
   // Helper sinh đúng chuẩn URL API có tiền tố /api
   const getApiUrl = useCallback((path: string) => {
-    const raw = (process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000").replace(/\/+$/, "");
+    const raw = (
+      process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000"
+    ).replace(/\/+$/, "");
     const prefix = raw.endsWith("/api") ? "" : "/api";
     const cleanPath = path.startsWith("/") ? path : `/${path}`;
     return `${raw}${prefix}${cleanPath}`;
@@ -112,67 +101,42 @@ export default function CheckInQrCard({
     return () => clearInterval(interval);
   }, []);
 
-  // Fetch QR từ Backend
-  const fetchQr = useCallback(
-    async (isManual = false) => {
-      if (!isSignedIn) {
-        setLoading(false);
-        return;
+  // Fetch QR cố định từ Backend
+  const fetchQr = useCallback(async () => {
+    if (!isSignedIn) {
+      setLoading(false);
+      return;
+    }
+
+    setError(null);
+
+    try {
+      const url = getApiUrl("/check-in/dynamic-qr");
+      const res = await authFetch(url);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `Lỗi tải mã QR (${res.status})`);
       }
 
-      if (isManual) setRefreshing(true);
-      setError(null);
+      const data: CheckInQrData = await res.json();
+      setQrData(data);
 
-      try {
-        const url = getApiUrl("/check-in/dynamic-qr");
-        const res = await authFetch(url);
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          throw new Error(errData.message || `Lỗi tải mã QR (${res.status})`);
-        }
-
-        const data: DynamicQrData = await res.json();
-        setQrData(data);
-        setCountdown(data.expiresInSeconds || 45);
-
-        if (!data.cooldown.canCheckIn && data.cooldown.remainingSeconds > 0) {
-          setCooldownSec(data.cooldown.remainingSeconds);
-        } else {
-          setCooldownSec(0);
-        }
-      } catch (err: any) {
-        console.error("Lỗi lấy mã QR:", err);
-        setError(err.message || "Đã xảy ra lỗi khi tạo mã QR");
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
+      if (!data.cooldown.canCheckIn && data.cooldown.remainingSeconds > 0) {
+        setCooldownSec(data.cooldown.remainingSeconds);
+      } else {
+        setCooldownSec(0);
       }
-    },
-    [getApiUrl, isSignedIn]
-  );
+    } catch (err: any) {
+      console.error("Lỗi lấy mã QR:", err);
+      setError(err.message || "Đã xảy ra lỗi khi tạo mã QR");
+    } finally {
+      setLoading(false);
+    }
+  }, [getApiUrl, isSignedIn]);
 
-  // Khởi tạo
   useEffect(() => {
     fetchQr();
   }, [fetchQr]);
-
-  // BR-031: Countdown timer 45s cho chế độ động
-  useEffect(() => {
-    if (!qrData || loading || qrMode !== "dynamic") return;
-
-    const timer = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          // Hết 45s -> Tự động sinh mã mới (BR-031)
-          fetchQr();
-          return 45;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [qrData, loading, qrMode, fetchQr]);
 
   // BR-033: Cooldown timer đếm lùi
   useEffect(() => {
@@ -196,19 +160,15 @@ export default function CheckInQrCard({
     setSimulating(true);
     setSimulationResult(null);
 
-    // Gửi mã động nếu đang ở tab dynamic, hoặc gửi mã thẻ cố định nếu ở tab fixed
-    const payloadToSend =
-      qrMode === "dynamic" ? qrData.qrPayload : qrData.fixedCustomerCode;
-
     try {
       const url = getApiUrl("/check-in/verify");
       const res = await authFetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          qrPayload: payloadToSend,
+          qrPayload: qrData.qrPayload,
           gateId: "GATE-SIMULATOR-01",
-          notes: `Quét thử tại cổng (${qrMode === "dynamic" ? "Mã động BR-031" : "Mã cố định gói thành viên"})`,
+          notes: "Mô phỏng máy quét tại cổng",
         }),
       });
 
@@ -225,7 +185,6 @@ export default function CheckInQrCard({
         });
         // Kích hoạt ngay 5 phút cooldown (BR-033)
         setCooldownSec(300);
-        // Refresh lại dữ liệu
         fetchQr();
       }
     } catch (err: any) {
@@ -243,9 +202,6 @@ export default function CheckInQrCard({
     const s = seconds % 60;
     return `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
   };
-
-  const progressRatio = Math.max(0, Math.min(1, countdown / 45));
-  const strokeDashoffset = 100 - progressRatio * 100;
 
   if (!isSignedIn) {
     return (
@@ -286,7 +242,7 @@ export default function CheckInQrCard({
       <div className="w-full flex justify-between items-center text-zinc-400 text-[11px] font-extrabold uppercase tracking-wider px-1">
         <span className="flex items-center gap-1.5 text-emerald-400">
           <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Mã Hội Viên (UC-21)</span>
+          <span>MÃ HỘI VIÊN (UC-21)</span>
         </span>
         <span className="flex items-center gap-1 text-[10px] text-zinc-400 bg-zinc-800/80 px-2 py-0.5 rounded-full border border-zinc-700/60 font-mono">
           <Wifi className="w-3 h-3 text-emerald-400 animate-pulse" />
@@ -294,7 +250,7 @@ export default function CheckInQrCard({
         </span>
       </div>
 
-      {/* Thông tin hội viên & gói tập gắn liền */}
+      {/* Thông tin hội viên & gói tập cố định */}
       <div className="w-full bg-[#0d162b]/90 border border-[#1b2742] rounded-xl p-3 flex items-center justify-between text-left">
         <div className="flex items-center gap-2.5 overflow-hidden">
           <div className="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xs font-black text-emerald-400 shrink-0">
@@ -307,7 +263,7 @@ export default function CheckInQrCard({
               {qrData?.customer.fullName || user?.fullName || "Hội viên OmniGym"}
             </h4>
             <div className="flex items-center gap-1 mt-0.5">
-              <span className="text-[10px] text-zinc-400">Mã cố định:</span>
+              <span className="text-[10px] text-zinc-400">Mã hội viên:</span>
               <span className="text-[11px] text-emerald-400 font-mono font-bold tracking-wider">
                 {qrData?.customer.customerCode || user?.customerCode || "CUS-2026"}
               </span>
@@ -319,12 +275,12 @@ export default function CheckInQrCard({
         <div className="text-right shrink-0">
           {hasActivePackage ? (
             <div>
-              <span className="inline-block px-2 py-0.5 rounded text-[9px] font-black uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                {qrData?.activePackage?.packageName}
+              <span className="inline-block px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                {qrData?.activePackage?.packageName || "GÓI TẬP GYM"}
               </span>
               {qrData?.activePackage?.remainingDays !== null &&
                 qrData?.activePackage?.remainingDays !== undefined && (
-                  <p className="text-[9px] text-zinc-400 mt-0.5">
+                  <p className="text-[9px] text-zinc-400 mt-1">
                     Còn {qrData.activePackage.remainingDays} ngày (Hết hạn {qrData.activePackage.endDate})
                   </p>
                 )}
@@ -345,161 +301,73 @@ export default function CheckInQrCard({
         </div>
       </div>
 
-      {/* Tabs chuyển đổi giữa Mã Động HMAC (BR-031) và Mã Cố Định Gói Thành Viên */}
-      <div className="w-full grid grid-cols-2 p-1 bg-[#070c17] rounded-xl border border-[#17223b] gap-1">
-        <button
-          onClick={() => setQrMode("dynamic")}
-          className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-            qrMode === "dynamic"
-              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm"
-              : "text-zinc-400 hover:text-zinc-200"
-          }`}
-        >
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Mã Động 45s (BR-031)</span>
-        </button>
-
-        <button
-          onClick={() => setQrMode("fixed")}
-          className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-            qrMode === "fixed"
-              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm"
-              : "text-zinc-400 hover:text-zinc-200"
-          }`}
-        >
-          <CreditCard className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Mã Thẻ Cố Định</span>
-        </button>
-      </div>
-
-      {/* KHUNG MÃ QR CODE */}
+      {/* KHUNG MÃ QR CỐ ĐỊNH THEO GÓI THÀNH VIÊN (BR-031) */}
       <div className="relative my-auto py-1 flex flex-col items-center">
         {loading ? (
           <div className="w-48 h-48 sm:w-52 sm:h-52 bg-zinc-900/60 rounded-2xl flex flex-col items-center justify-center gap-3 border border-zinc-800">
             <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-            <p className="text-[11px] text-zinc-400 font-medium">Đang tạo mã QR...</p>
+            <p className="text-[11px] text-zinc-400 font-medium">Đang tải mã QR hội viên...</p>
           </div>
         ) : error ? (
           <div className="w-48 h-48 sm:w-52 sm:h-52 bg-red-950/20 border border-red-800/40 rounded-2xl flex flex-col items-center justify-center p-4 text-center">
             <AlertTriangle className="w-8 h-8 text-red-400 mb-2" />
             <p className="text-xs text-red-300 font-semibold mb-3">{error}</p>
             <button
-              onClick={() => fetchQr(true)}
-              className="px-3 py-1 bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs rounded-lg border border-red-500/40"
+              onClick={() => fetchQr()}
+              className="px-3 py-1 bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs rounded-lg border border-red-500/40 cursor-pointer"
             >
               Thử lại
             </button>
           </div>
         ) : (
           <div className="relative p-3 bg-white rounded-2xl shadow-2xl shadow-emerald-500/10 inline-block border-2 border-emerald-500/40 group">
-            {/* Ảnh mã QR hiển thị theo chế độ đã chọn */}
+            {/* Ảnh mã QR cố định theo customerCode */}
             <img
-              src={
-                qrMode === "dynamic"
-                  ? qrData?.qrCodeDataUrl
-                  : qrData?.fixedQrCodeDataUrl || qrData?.qrCodeDataUrl
-              }
-              alt="Check-in QR Code"
-              className="w-44 h-44 sm:w-48 sm:h-48 object-contain rounded-lg select-none pointer-events-none"
+              src={qrData?.qrCodeDataUrl}
+              alt="Member Check-in QR"
+              className="w-48 h-48 sm:w-52 sm:h-52 object-contain rounded-lg select-none pointer-events-none"
             />
-
-            {/* Tia quét laser chuyển động cho mã động */}
-            {qrMode === "dynamic" && (
-              <div className="absolute inset-x-2 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_8px_#10b981] animate-laser pointer-events-none" />
-            )}
 
             {/* Dấu bản quyền watermark chìm */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-10">
-              <span className="text-[24px] font-black text-black tracking-widest rotate-[-30deg]">
-                {qrMode === "dynamic" ? "OMNIGYM DYNAMIC" : "OMNIGYM MEMBER"}
+              <span className="text-[26px] font-black text-black tracking-widest rotate-[-30deg]">
+                OMNIGYM MEMBER
               </span>
             </div>
           </div>
         )}
 
-        {/* BR-031 Countdown Ring nếu ở chế độ động */}
-        {qrMode === "dynamic" ? (
-          <div className="mt-3 w-full flex items-center justify-between px-2 gap-3">
-            <div className="flex items-center gap-2">
-              <div className="relative w-8 h-8 flex items-center justify-center">
-                <svg className="w-8 h-8 -rotate-90" viewBox="0 0 36 36">
-                  <path
-                    className="text-zinc-800"
-                    strokeWidth="3"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                  <path
-                    className={
-                      countdown > 15
-                        ? "text-emerald-400"
-                        : countdown > 5
-                        ? "text-amber-400"
-                        : "text-rose-400 animate-pulse"
-                    }
-                    strokeDasharray="100, 100"
-                    strokeDashoffset={strokeDashoffset}
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                    stroke="currentColor"
-                    fill="none"
-                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                  />
-                </svg>
-                <span className="absolute text-[10px] font-black text-white font-mono">
-                  {countdown}s
-                </span>
-              </div>
-              <div className="text-left">
-                <p className="text-[10px] font-bold text-zinc-300">
-                  Đổi mới sau {countdown}s
-                </p>
-                <p className="text-[9px] text-zinc-500 font-semibold">
-                  Mã hóa HMAC (BR-031)
-                </p>
-              </div>
-            </div>
-
-            {/* Nút bấm làm mới thủ công */}
-            <button
-              onClick={() => fetchQr(true)}
-              disabled={refreshing}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#141e33] hover:bg-[#1c2a47] text-zinc-300 hover:text-emerald-400 border border-[#223254] rounded-xl text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50"
-              title="Đổi mã ngay"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${refreshing ? "animate-spin text-emerald-400" : ""}`}
-              />
-              <span>{refreshing ? "Đang đổi..." : "Làm mới"}</span>
-            </button>
+        {/* Chú thích BR-031: Mã cố định không tự động đổi mới */}
+        <div className="mt-3 w-full flex items-center justify-between px-2 text-left">
+          <div>
+            <p className="text-xs font-mono font-bold text-white tracking-widest">
+              {qrData?.customer.customerCode || user?.customerCode || "CUS-2026"}
+            </p>
+            <p className="text-[10px] text-zinc-400 mt-0.5">
+              Mã QR cố định theo gói thành viên • Không tự động đổi mới (BR-031)
+            </p>
           </div>
-        ) : (
-          <div className="mt-3 w-full flex items-center justify-between px-2 text-left">
-            <div>
-              <p className="text-[10px] font-bold text-emerald-400">
-                Mã cố định: {qrData?.customer.customerCode}
-              </p>
-              <p className="text-[9px] text-zinc-400">
-                Gắn liền với gói: {qrData?.activePackage?.packageName || "Gói thành viên"}
-              </p>
-            </div>
-            <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              Định Danh Cố Định
-            </span>
-          </div>
-        )}
+          <span className="px-2.5 py-1 rounded-lg text-[9px] font-extrabold uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+            Thẻ Cố Định
+          </span>
+        </div>
       </div>
 
       {/* CẢNH BÁO NẾU CHƯA CÓ GÓI TẬP (BR-032) */}
       {!hasActivePackage && (
-        <div className="w-full p-2.5 rounded-xl bg-amber-950/30 border border-amber-500/30 text-left text-xs space-y-1">
-          <p className="font-bold text-amber-300 flex items-center gap-1">
-            <Lock className="w-3.5 h-3.5" /> Chưa kích hoạt gói thành viên (BR-032)
+        <div className="w-full p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-left text-xs space-y-1">
+          <p className="font-bold text-amber-300 flex items-center gap-1.5">
+            <Lock className="w-4 h-4" /> Chưa kích hoạt gói thành viên (BR-032)
           </p>
-          <p className="text-[10px] text-amber-200/80">
+          <p className="text-[11px] text-amber-200/80">
             Theo quy định <strong>BR-032</strong>, cửa turnstile chỉ mở khi bạn sở hữu gói tập còn hiệu lực.
           </p>
+          <Link
+            href="/goi-tap"
+            className="inline-block mt-1 text-xs text-emerald-400 hover:underline font-bold"
+          >
+            Đăng ký gói tập ngay &rarr;
+          </Link>
         </div>
       )}
 
@@ -515,7 +383,7 @@ export default function CheckInQrCard({
             </span>
           </div>
           <p className="text-[10px] text-amber-200/80 leading-relaxed">
-            Mã vừa được check-in thành công. Theo quy định <strong>BR-033</strong>, hai lần quét liên tiếp của cùng một tài khoản phải cách nhau tối thiểu 5 phút để tránh quét hộ người khác.
+            Mã vừa được check-in thành công. Theo quy định <strong>BR-033</strong>, hai lần quét liên tiếp của cùng một tài khoản tại phòng gym phải cách nhau tối thiểu 5 phút để tránh quét hộ người khác.
           </p>
         </div>
       ) : hasActivePackage ? (
@@ -535,13 +403,13 @@ export default function CheckInQrCard({
         <button
           onClick={handleSimulateScan}
           disabled={simulating || loading}
-          className="w-full py-2 bg-gradient-to-r from-emerald-600/30 via-teal-600/30 to-emerald-600/30 hover:from-emerald-600/50 hover:to-teal-600/50 border border-emerald-500/40 rounded-xl text-emerald-300 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm disabled:opacity-50"
+          className="w-full py-2.5 bg-gradient-to-r from-emerald-600/30 via-teal-600/30 to-emerald-600/30 hover:from-emerald-600/50 hover:to-teal-600/50 border border-emerald-500/40 rounded-xl text-emerald-300 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm disabled:opacity-50"
         >
           <DoorOpen className="w-4 h-4 text-emerald-400" />
           <span>
             {simulating
               ? "Đang gửi tín hiệu mở cổng..."
-              : `Mô phỏng máy quét tại cổng (${qrMode === "dynamic" ? "Quét mã động" : "Quét mã cố định"})`}
+              : "Mô phỏng máy quét tại cổng (Test Turnstile)"}
           </span>
         </button>
 
@@ -577,7 +445,7 @@ export default function CheckInQrCard({
       {/* Footer chú thích quy định nghiệp vụ */}
       <div className="w-full flex items-center justify-between text-[10px] text-zinc-500 pt-1">
         <span className="flex items-center gap-1">
-          <Info className="w-3 h-3 text-zinc-400" /> Quy định BR-031, BR-032 & BR-033
+          <Info className="w-3 h-3 text-zinc-400" /> Quy định BR-031 & BR-033
         </span>
         {onOpenHistory && (
           <button
