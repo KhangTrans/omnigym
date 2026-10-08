@@ -17,6 +17,7 @@ import {
   Loader2,
   Calculator,
   History,
+  Receipt,
 } from "lucide-react";
 import { useAuth } from "../../AuthProvider";
 import { api } from "@/lib/api-client";
@@ -408,6 +409,16 @@ export default function ProfilePage() {
               <History className="w-4 h-4 shrink-0" />
               Lịch Sử Điểm Danh
             </button>
+          )}
+
+          {userRole === "member" && (
+            <Link
+              href="/lich-su-giao-dich"
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-emerald-400 hover:bg-zinc-800/30 transition-all cursor-pointer"
+            >
+              <Receipt className="w-4 h-4 shrink-0 text-emerald-400" />
+              Lịch Sử Mua Gói & Giao Dịch
+            </Link>
           )}
 
           <Link

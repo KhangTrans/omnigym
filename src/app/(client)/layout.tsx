@@ -24,6 +24,7 @@ import {
   X,
   ChevronRight,
   ShieldCheck,
+  Receipt,
 } from "lucide-react";
 import CheckInQrModal from "@/components/customer/CheckInQrModal";
 
@@ -118,6 +119,11 @@ export default function ClientLayout({
           name: "Gói tập",
           href: "/goi-tap",
           icon: <ShoppingBag className="w-4 h-4" />,
+        },
+        {
+          name: "Gói đã mua & Giao dịch",
+          href: "/lich-su-giao-dich",
+          icon: <Receipt className="w-4 h-4" />,
         },
         {
           name: "Kiến thức",
