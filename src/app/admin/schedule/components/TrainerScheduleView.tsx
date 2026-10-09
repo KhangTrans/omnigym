@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
+import useSWR from "swr";
 import {
   CalendarDays,
   Search,
@@ -90,11 +91,31 @@ export default function TrainerScheduleView() {
 
   // Timing filter tab: ALL | UPCOMING | PAST
   const [timingFilter, setTimingFilter] = useState<"ALL" | "UPCOMING" | "PAST">("ALL");
-
-  // Data state
-  const [data, setData] = useState<AdminTrainerScheduleResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // SWR Cache cho thời khóa biểu HLV
+  const swrKey = [
+    "/api/trainers/admin/schedules",
+    {
+      startDate,
+      endDate,
+      trainerId: selectedTrainerId || undefined,
+      status: statusFilter !== "ALL" ? statusFilter : undefined,
+      timeSlot: timeSlotFilter !== "ALL" ? timeSlotFilter : undefined,
+      search: debouncedSearch.trim() || undefined,
+    },
+  ];
+
+  const { data, isLoading, mutate } = useSWR<AdminTrainerScheduleResponse>(swrKey);
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await mutate();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   // Retain all trainers list so dropdown never loses items when a trainer is selected
   const [cachedTrainers, setCachedTrainers] = useState<
@@ -221,51 +242,7 @@ export default function TrainerScheduleView() {
     setEndDate(format(currEnd));
   };
 
-  // Main fetch function
-  const fetchSchedules = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const params: Record<string, string | undefined> = {
-        startDate,
-        endDate,
-        trainerId: selectedTrainerId || undefined,
-        status: statusFilter !== "ALL" ? statusFilter : undefined,
-        timeSlot: timeSlotFilter !== "ALL" ? timeSlotFilter : undefined,
-        search: debouncedSearch.trim() || undefined,
-      };
 
-      const res = await api.get<AdminTrainerScheduleResponse>(
-        "/api/trainers/admin/schedules",
-        { params }
-      );
-      setData(res);
-    } catch (error: any) {
-      toast.error(
-        "Lỗi tải thời khóa biểu",
-        error.message || "Không thể tải dữ liệu lịch dạy của HLV."
-      );
-    } finally {
-      setIsLoading(false);
-      setIsRefreshing(false);
-    }
-  }, [
-    startDate,
-    endDate,
-    selectedTrainerId,
-    statusFilter,
-    timeSlotFilter,
-    debouncedSearch,
-    toast,
-  ]);
-
-  useEffect(() => {
-    fetchSchedules();
-  }, [fetchSchedules]);
-
-  const handleRefresh = () => {
-    setIsRefreshing(true);
-    fetchSchedules();
-  };
 
   // Filter sessions based on timing filter (UPCOMING / PAST / ALL)
   const displayedSessions = useMemo(() => {

@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import useSWR from "swr";
 import {
   Award,
   Search,
@@ -44,11 +45,6 @@ interface AdminTrainerItem {
 export default function AdminTrainersPage() {
   const { toast } = useToast();
 
-  // State dữ liệu
-  const [trainers, setTrainers] = useState<AdminTrainerItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
   // Modal Chi Tiết HLV (UC-55.4)
   const [selectedTrainer, setSelectedTrainer] = useState<TrainerDetailData | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -62,8 +58,7 @@ export default function AdminTrainersPage() {
   const filterRef = useRef<HTMLDivElement>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [limit] = useState(10);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalItems, setTotalItems] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Debounce tìm kiếm
   useEffect(() => {
@@ -90,43 +85,30 @@ export default function AdminTrainersPage() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // Gọi API lấy danh sách HLV
-  const fetchTrainers = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const data = await api.get("/api/trainers/admin", {
-        params: {
-          search: debouncedSearch.trim() || undefined,
-          approvalStatus: approvalFilter !== "ALL" ? approvalFilter : undefined,
-          page: currentPage,
-          limit,
-        },
-      });
+  // Sử dụng SWR để cache danh sách HLV
+  const swrKey = [
+    "/api/trainers/admin",
+    {
+      search: debouncedSearch.trim() || undefined,
+      approvalStatus: approvalFilter !== "ALL" ? approvalFilter : undefined,
+      page: currentPage,
+      limit,
+    },
+  ];
 
-      setTrainers(data.trainers || []);
-      if (data.pagination) {
-        setTotalPages(data.pagination.totalPages || 1);
-        setTotalItems(data.pagination.totalItems || 0);
-      }
-    } catch (err: any) {
-      console.error("Lỗi khi tải danh sách huấn luyện viên:", err);
-      toast.error(
-        "Lỗi tải dữ liệu",
-        err.message || "Không thể tải danh sách huấn luyện viên từ máy chủ."
-      );
+  const { data, isLoading, mutate } = useSWR(swrKey);
+
+  const trainers: AdminTrainerItem[] = data?.trainers || [];
+  const totalPages: number = data?.pagination?.totalPages || 1;
+  const totalItems: number = data?.pagination?.totalItems || 0;
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      await mutate();
     } finally {
-      setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, [debouncedSearch, approvalFilter, currentPage, limit, toast]);
-
-  useEffect(() => {
-    fetchTrainers();
-  }, [fetchTrainers]);
-
-  const handleRefresh = () => {
-    setIsRefreshing(true);
-    fetchTrainers();
   };
 
   // Mở modal và nạp chi tiết HLV (UC-55.4)
@@ -460,7 +442,7 @@ export default function AdminTrainersPage() {
         isOpen={isDetailModalOpen}
         onClose={() => setIsDetailModalOpen(false)}
         isLoading={isDetailLoading}
-        onActionSuccess={fetchTrainers}
+        onActionSuccess={() => mutate()}
       />
     </div>
   );

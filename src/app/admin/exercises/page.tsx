@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import useSWR from "swr";
 import {
   Flame,
   Plus,
@@ -80,8 +81,6 @@ const LEVEL_OPTIONS = [
 export default function AdminExercisesPage() {
   const { toast } = useToast();
 
-  const [exercises, setExercises] = useState<ExerciseItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
 
   // Filters & Search & Pagination
@@ -90,66 +89,38 @@ export default function AdminExercisesPage() {
   const [selectedEquipment, setSelectedEquipment] = useState("Tất cả");
   const [selectedLevel, setSelectedLevel] = useState("Tất cả");
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-  const [standardCount, setStandardCount] = useState(0);
-  const [withVideoCount, setWithVideoCount] = useState(0);
-  const [refreshKey, setRefreshKey] = useState(0);
 
-  const fetchExercises = useCallback(() => {
-    setRefreshKey((prev) => prev + 1);
-  }, []);
+  // SWR Cache cho kho bài tập
+  const swrKey = [
+    "/api/exercises",
+    {
+      search: search.trim() || undefined,
+      muscle_group: selectedMuscle !== "Tất cả" ? selectedMuscle : undefined,
+      equipment: selectedEquipment !== "Tất cả" ? selectedEquipment : undefined,
+      level: selectedLevel !== "Tất cả" ? selectedLevel : undefined,
+      isCustom: "false",
+      page: currentPage,
+      limit: "12",
+    },
+  ];
 
-  useEffect(() => {
-    let ignore = false;
+  const { data: json, isLoading, mutate } = useSWR(swrKey);
 
-    async function loadData() {
-      setIsLoading(true);
-      try {
-        const json = await api.get("/api/exercises", {
-          params: {
-            search: search.trim() || undefined,
-            muscle_group: selectedMuscle !== "Tất cả" ? selectedMuscle : undefined,
-            equipment: selectedEquipment !== "Tất cả" ? selectedEquipment : undefined,
-            level: selectedLevel !== "Tất cả" ? selectedLevel : undefined,
-            isCustom: "false",
-            page: currentPage,
-            limit: "12",
-          },
-        });
-        if (!ignore) {
-          setExercises(json.data || []);
-          setTotalCount(json.total || 0);
-          setStandardCount(
-            json.standardCount !== undefined
-              ? json.standardCount
-              : (json.data || []).filter((e: ExerciseItem) => !e.isCustom).length
-          );
-          setWithVideoCount(
-            json.withVideoCount !== undefined
-              ? json.withVideoCount
-              : (json.data || []).filter((e: ExerciseItem) => !!e.videoUrl).length
-          );
-          setTotalPages(json.totalPages || 1);
-        }
-      } catch (err: unknown) {
-        if (!ignore) {
-          const message = err instanceof Error ? err.message : "Đã xảy ra lỗi khi tải dữ liệu.";
-          toast.error("Lỗi tải dữ liệu", message);
-        }
-      } finally {
-        if (!ignore) {
-          setIsLoading(false);
-        }
-      }
-    }
+  const exercises: ExerciseItem[] = json?.data || [];
+  const totalCount: number = json?.total || 0;
+  const standardCount: number =
+    json?.standardCount !== undefined
+      ? json.standardCount
+      : (json?.data || []).filter((e: ExerciseItem) => !e.isCustom).length;
+  const withVideoCount: number =
+    json?.withVideoCount !== undefined
+      ? json.withVideoCount
+      : (json?.data || []).filter((e: ExerciseItem) => !!e.videoUrl).length;
+  const totalPages: number = json?.totalPages || 1;
 
-    loadData();
-
-    return () => {
-      ignore = true;
-    };
-  }, [search, selectedMuscle, selectedEquipment, selectedLevel, currentPage, refreshKey, toast]);
+  const fetchExercises = () => {
+    mutate();
+  };
 
   return (
     <div className="space-y-6 pb-12">

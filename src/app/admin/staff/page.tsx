@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import useSWR from "swr";
 import {
   Plus,
   Search,
@@ -24,18 +25,11 @@ import StaffDetailModal from "./components/StaffDetailModal";
 export default function AdminStaffPage() {
   const { toast } = useToast();
 
-  // State danh sách nhân viên & loading
-  const [staffList, setStaffList] = useState<Staff[]>([]);
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
-  const [isFetching, setIsFetching] = useState(false);
-
   // Filters & Search & Pagination
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
   const limit = 8;
 
   // Modals state
@@ -57,49 +51,26 @@ export default function AdminStaffPage() {
     return () => clearTimeout(handler);
   }, [search]);
 
-  // Fetch staff list from Backend API
-  const fetchStaffList = useCallback(
-    async (silent = false) => {
-      try {
-        if (!silent) setIsFetching(true);
-
-        const result = await api.get("/api/staff", {
-          params: {
-            search: debouncedSearch.trim() || undefined,
-            status: statusFilter !== "ALL" ? statusFilter : undefined,
-            page: currentPage,
-            limit,
-          },
-        });
-
-        if (result?.data && Array.isArray(result.data)) {
-          setStaffList(result.data);
-          if (result.meta) {
-            setTotalPages(result.meta.totalPages || 1);
-            setTotalCount(result.meta.total || 0);
-          }
-          return;
-        }
-
-        // Nếu API trả về lỗi hoặc không có dữ liệu
-        setStaffList([]);
-        setTotalCount(0);
-        setTotalPages(1);
-      } catch (err) {
-        setStaffList([]);
-        setTotalCount(0);
-        setTotalPages(1);
-      } finally {
-        setIsInitialLoading(false);
-        if (!silent) setIsFetching(false);
-      }
+  // SWR Cache cho danh sách nhân viên
+  const swrKey = [
+    "/api/staff",
+    {
+      search: debouncedSearch.trim() || undefined,
+      status: statusFilter !== "ALL" ? statusFilter : undefined,
+      page: currentPage,
+      limit,
     },
-    [debouncedSearch, statusFilter, currentPage, limit]
-  );
+  ];
 
-  useEffect(() => {
-    fetchStaffList();
-  }, [fetchStaffList]);
+  const { data: result, isLoading: isInitialLoading, isValidating: isFetching, mutate } = useSWR(swrKey);
+
+  const staffList: Staff[] = result?.data && Array.isArray(result.data) ? result.data : [];
+  const totalPages: number = result?.meta?.totalPages || 1;
+  const totalCount: number = result?.meta?.total || 0;
+
+  const fetchStaffList = () => {
+    mutate();
+  };
 
   // Helpers
   const formatDate = (dateStr?: string | Date) => {
@@ -143,13 +114,6 @@ export default function AdminStaffPage() {
     setIsStatusModalOpen(false);
     setStaffToToggle(null);
 
-    // 2. Cập nhật lạc quan (Optimistic Update) trên giao diện tức thì
-    setStaffList((prev) =>
-      prev.map((item) =>
-        item.staff_id === targetStaff.staff_id ? { ...item, status: newStatus } : item
-      )
-    );
-
     try {
       await api.put(`/api/staff/${targetStaff.staff_id}`, { status: newStatus });
 
@@ -158,27 +122,14 @@ export default function AdminStaffPage() {
           ? `Đã vô hiệu hoá tài khoản ${targetStaff.fullName}.`
           : `Đã kích hoạt lại tài khoản ${targetStaff.fullName}.`
       );
+      await mutate();
     } catch (err: any) {
-      // Hoàn tác về trạng thái cũ nếu server báo lỗi
-      setStaffList((prev) =>
-        prev.map((item) =>
-          item.staff_id === targetStaff.staff_id ? { ...item, status: prevStatus } : item
-        )
-      );
       toast.error("Thao tác thất bại", err.message);
     }
   };
 
-  const handleSaveStaff = (staffData: Staff, isEdit: boolean) => {
-    if (isEdit) {
-      setStaffList((prev) =>
-        prev.map((item) => (item.staff_id === staffData.staff_id ? staffData : item))
-      );
-    } else {
-      setStaffList((prev) => [staffData, ...prev]);
-      setTotalCount((c) => c + 1);
-      fetchStaffList(true);
-    }
+  const handleSaveStaff = (_staffData: Staff, _isEdit: boolean) => {
+    mutate();
     setIsFormOpen(false);
     setStaffToEdit(null);
   };
