@@ -103,7 +103,7 @@ export default function PurchaseHistoryPage() {
         const invoiceCodeMatch = pkg.latestInvoice?.invoiceCode?.toLowerCase().includes(q);
         const packageNameMatch = pkg.packageName?.toLowerCase().includes(q);
         const trainerNameMatch = pkg.trainer?.fullName?.toLowerCase().includes(q);
-        const statusMatch = pkg.displayStatusText?.toLowerCase().includes(q);
+        const statusMatch = pkg.status?.toLowerCase().includes(q);
         return Boolean(invoiceCodeMatch || packageNameMatch || trainerNameMatch || statusMatch);
       });
     }

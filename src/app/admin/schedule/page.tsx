@@ -12,10 +12,10 @@ export default function AdminSchedulePage() {
         <div>
           <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
             <CalendarDays className="w-7 h-7 text-emerald-400" />
-            Thời Khóa Biểu & Mật Độ Ca Dạy Huấn Luyện Viên
+            Thời Khóa Biểu & Lịch Dạy Huấn Luyện Viên
           </h1>
           <p className="text-xs text-zinc-400 mt-1">
-            UC-55.5: Theo dõi thời khóa biểu dạy học, bản đồ nhiệt ca cao điểm và giám sát khối lượng công việc của đội ngũ PT
+            Theo dõi thời khóa biểu hàng tuần và ca dạy của đội ngũ Huấn luyện viên (PT)
           </p>
         </div>
       </div>

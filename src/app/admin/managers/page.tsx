@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
+import useSWR from "swr";
 import {
   Plus,
   Search,
@@ -23,11 +24,6 @@ import ManagerDetailModal from "./components/ManagerDetailModal";
 export default function AdminManagersPage() {
   const { toast } = useToast();
 
-  // State danh sách quản lý & loading
-  const [managerList, setManagerList] = useState<Manager[]>([]);
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
-  const [isFetching, setIsFetching] = useState(false);
-
   // Modal Create, Update & Detail Manager
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isUpdateOpen, setIsUpdateOpen] = useState(false);
@@ -39,8 +35,6 @@ export default function AdminManagersPage() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
   const limit = 8;
 
   // Debounce search input
@@ -52,55 +46,25 @@ export default function AdminManagersPage() {
     return () => clearTimeout(handler);
   }, [search]);
 
-  // Fetch managers from Backend API
-  const fetchManagerList = useCallback(
-    async (silent = false) => {
-      try {
-        if (!silent) setIsFetching(true);
-
-        const result = await api.get("/api/managers", {
-          params: {
-            search: debouncedSearch.trim() || undefined,
-            page: currentPage,
-            limit,
-          },
-        });
-
-        if (result?.data && Array.isArray(result.data)) {
-          setManagerList(result.data);
-          if (result.meta) {
-            setTotalPages(result.meta.totalPages || 1);
-            setTotalCount(result.meta.total || 0);
-          }
-          return;
-        }
-
-        setManagerList([]);
-        setTotalCount(0);
-        setTotalPages(1);
-      } catch (err: any) {
-        console.error("Lỗi kết nối API quản lý:", err);
-        if (err.status === 403) {
-          toast.error("Không có quyền truy cập", "Tài khoản hiện tại không có quyền truy cập danh sách quản lý.");
-        } else if (err.status === 401) {
-          toast.error("Hết phiên đăng nhập", "Vui lòng đăng nhập lại.");
-        } else {
-          toast.error("Lỗi tải dữ liệu", err.message || "Không thể tải danh sách quản lý.");
-        }
-        setManagerList([]);
-        setTotalCount(0);
-        setTotalPages(1);
-      } finally {
-        setIsInitialLoading(false);
-        if (!silent) setIsFetching(false);
-      }
+  // SWR Cache cho danh sách quản lý
+  const swrKey = [
+    "/api/managers",
+    {
+      search: debouncedSearch.trim() || undefined,
+      page: currentPage,
+      limit,
     },
-    [debouncedSearch, currentPage, limit, toast]
-  );
+  ];
 
-  useEffect(() => {
-    fetchManagerList();
-  }, [fetchManagerList]);
+  const { data: result, isLoading: isInitialLoading, isValidating: isFetching, mutate } = useSWR(swrKey);
+
+  const managerList: Manager[] = result?.data && Array.isArray(result.data) ? result.data : [];
+  const totalPages: number = result?.meta?.totalPages || 1;
+  const totalCount: number = result?.meta?.total || 0;
+
+  const fetchManagerList = () => {
+    mutate();
+  };
 
   // Format date helper
   const formatDate = (dateStr?: string | Date) => {
@@ -353,7 +317,7 @@ export default function AdminManagersPage() {
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         onSuccess={() => {
-          fetchManagerList(true);
+          mutate();
         }}
         showToast={toast}
       />
@@ -366,11 +330,8 @@ export default function AdminManagersPage() {
           setSelectedManagerToEdit(null);
         }}
         managerToEdit={selectedManagerToEdit}
-        onSuccess={(updatedMgr) => {
-          setManagerList((prev) =>
-            prev.map((m) => (m.mgr_id === updatedMgr.mgr_id ? updatedMgr : m))
-          );
-          fetchManagerList(true);
+        onSuccess={() => {
+          mutate();
         }}
         showToast={toast}
       />

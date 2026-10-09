@@ -44,7 +44,7 @@ export default function QrCameraScanner({
             setCameras(devices);
             // Ưu tiên camera sau (back / environment) nếu có, hoặc camera đầu tiên
             const backCam = devices.find(
-              (d) =>
+              (d: any) =>
                 d.label.toLowerCase().includes("back") ||
                 d.label.toLowerCase().includes("rear") ||
                 d.label.toLowerCase().includes("environment")
@@ -118,13 +118,13 @@ export default function QrCameraScanner({
           camId,
           {
             fps: 12,
-            qrbox: (viewfinderWidth, viewfinderHeight) => {
+            qrbox: (viewfinderWidth: number, viewfinderHeight: number) => {
               const edgeSize = Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.72);
               return { width: edgeSize, height: edgeSize };
             },
             aspectRatio: 1.0,
           },
-          (decodedText) => {
+          (decodedText: string) => {
             const now = Date.now();
             // Chống quét trùng lặp cùng một mã trong vòng 15 giây
             if (
