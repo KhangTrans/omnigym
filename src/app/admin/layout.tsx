@@ -110,13 +110,16 @@ export default function AdminLayout({
     membershipTier?: string;
   } | null>(null);
 
+  interface MenuItem {
+    name: string;
+    href: string;
+    icon: React.ReactNode;
+    roles?: string[];
+  }
+
   interface MenuGroup {
     title: string;
-    items: {
-      name: string;
-      href: string;
-      icon: React.ReactNode;
-    }[];
+    items: MenuItem[];
   }
 
   const menuGroups: MenuGroup[] = [
@@ -152,11 +155,13 @@ export default function AdminLayout({
           name: "Quản Lý Huấn Luyện Viên",
           href: "/admin/trainers",
           icon: <Award className="w-4 h-4" />,
+          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Lịch Dạy Huấn Luyện Viên",
           href: "/admin/schedule",
           icon: <CalendarRange className="w-4 h-4" />,
+          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Kho Bài Tập Hệ Thống",
@@ -172,6 +177,7 @@ export default function AdminLayout({
           name: "Doanh Thu & Hoa Hồng",
           href: "/admin/billing",
           icon: <CircleDollarSign className="w-4 h-4" />,
+          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Cơ Sở Vật Chất & Thiết Bị",
@@ -192,23 +198,39 @@ export default function AdminLayout({
           name: "Quản Lý Nhân Viên",
           href: "/admin/staff",
           icon: <UserCheck className="w-4 h-4" />,
+          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Danh Sách Quản Lý",
           href: "/admin/managers",
           icon: <ShieldCheck className="w-4 h-4" />,
+          roles: ["ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Cài Đặt Hệ Thống",
           href: "/admin/settings",
           icon: <Settings className="w-4 h-4" />,
+          roles: ["ADMIN", "SYSTEM_ADMIN"],
         },
-
       ],
     },
   ];
 
-  const menuItems = menuGroups.flatMap((g) => g.items);
+  const userRole = (user?.role || "").toUpperCase();
+  const userRoles = (user?.roles || []).map((r) => r.toUpperCase());
+  const allUserRoles = Array.from(new Set([userRole, ...userRoles]));
+
+  const filteredMenuGroups = menuGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => {
+        if (!item.roles || item.roles.length === 0) return true;
+        return item.roles.some((r) => allUserRoles.includes(r));
+      }),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  const menuItems = filteredMenuGroups.flatMap((g) => g.items);
 
   const [isCheckinSubmitting, setIsCheckinSubmitting] = useState(false);
 
@@ -331,7 +353,7 @@ export default function AdminLayout({
 
         {/* Sidebar Nav Items */}
         <nav className={`flex-1 overflow-y-auto ${isCollapsed ? "p-2 space-y-3" : "p-3.5 space-y-4"}`}>
-          {menuGroups.map((group, gIdx) => (
+          {filteredMenuGroups.map((group, gIdx) => (
             <div key={group.title} className="space-y-1">
               {!isCollapsed ? (
                 <span className="px-3 text-[9.5px] font-black text-zinc-500 uppercase tracking-wider block">
@@ -439,7 +461,7 @@ export default function AdminLayout({
           </button>
         </div>
         <nav className="flex-1 p-4 space-y-4 overflow-y-auto">
-          {menuGroups.map((group) => (
+          {filteredMenuGroups.map((group) => (
             <div key={group.title} className="space-y-1">
               <span className="px-3 text-[9.5px] font-black text-zinc-500 uppercase tracking-wider block">
                 {group.title}
