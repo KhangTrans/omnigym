@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { mutate } from "swr";
 
 export interface User {
   id: string | number;
@@ -211,11 +212,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setIsSignedIn(false);
 
+    // Xóa toàn bộ bộ nhớ đệm SWR để tránh rò rỉ dữ liệu giữa các tài khoản khác nhau
+    if (typeof window !== "undefined") {
+      try {
+        mutate(() => true, undefined, { revalidate: false });
+      } catch {
+        // ignore
+      }
+    }
+
     if (typeof window !== "undefined" && window.location.pathname.startsWith("/login")) {
       return; // Đã đang ở trang login, không điều hướng lặp lại
     }
 
     router.push(isExpired ? "/login?session_expired=true" : "/login");
+    router.refresh();
   }, [router]);
 
   // Lắng nghe sự kiện phiên đăng nhập hết hạn từ api-client hoặc refreshTokens
@@ -285,6 +296,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("omnigym_refresh_token", refreshToken);
     setUser(userData);
     setIsSignedIn(true);
+
+    // Xóa bộ nhớ đệm SWR từ phiên người dùng cũ để nạp mới hoàn toàn
+    if (typeof window !== "undefined") {
+      try {
+        mutate(() => true, undefined, { revalidate: false });
+      } catch {
+        // ignore
+      }
+    }
   };
 
   const updateUser = useCallback((partialUser: Partial<User>) => {

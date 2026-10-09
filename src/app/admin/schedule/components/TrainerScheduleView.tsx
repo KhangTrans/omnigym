@@ -25,7 +25,9 @@ import {
   Loader2,
   History,
   Sparkles,
+  ShieldAlert,
 } from "lucide-react";
+import Link from "next/link";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
 import {
@@ -106,7 +108,7 @@ export default function TrainerScheduleView() {
     },
   ];
 
-  const { data, isLoading, mutate } = useSWR<AdminTrainerScheduleResponse>(swrKey);
+  const { data, isLoading, error, mutate } = useSWR<AdminTrainerScheduleResponse>(swrKey);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -129,6 +131,10 @@ export default function TrainerScheduleView() {
   };
 
   useEffect(() => {
+    if (error) {
+      setCachedTrainers([]);
+      return;
+    }
     if (data?.trainerWorkloads && data.trainerWorkloads.length > 0) {
       setCachedTrainers((prev) => {
         if (data.trainerWorkloads.length >= prev.length) {
@@ -141,7 +147,7 @@ export default function TrainerScheduleView() {
         return prev;
       });
     }
-  }, [data?.trainerWorkloads]);
+  }, [data?.trainerWorkloads, error]);
 
   // Helper date key matching local timezone
   const getLocalDateKey = (dInput: string | Date) => {
@@ -244,9 +250,21 @@ export default function TrainerScheduleView() {
 
 
 
+  // Check if error is 403 Forbidden (Unauthorized access)
+  const isForbidden = useMemo(() => {
+    if (!error) return false;
+    const status =
+      error?.status ||
+      (error as any)?.statusCode ||
+      (error as any)?.response?.status;
+    if (status === 403) return true;
+    const msg = (error?.message || "").toLowerCase();
+    return msg.includes("không có quyền") || msg.includes("forbidden");
+  }, [error]);
+
   // Filter sessions based on timing filter (UPCOMING / PAST / ALL)
   const displayedSessions = useMemo(() => {
-    if (!data?.sessions) return [];
+    if (error || !data?.sessions) return [];
     let list = data.sessions;
 
     if (timingFilter === "UPCOMING") {
@@ -256,20 +274,20 @@ export default function TrainerScheduleView() {
     }
 
     return list;
-  }, [data?.sessions, timingFilter]);
+  }, [data?.sessions, timingFilter, error]);
 
   // Compute counts for timing filter tabs
   const timingCounts = useMemo(() => {
-    if (!data?.sessions) return { all: 0, upcoming: 0, past: 0 };
+    if (error || !data?.sessions) return { all: 0, upcoming: 0, past: 0 };
     const list = data.sessions;
     const upcoming = list.filter((s) => !isSessionInPast(s)).length;
     const past = list.filter((s) => isSessionInPast(s)).length;
     return { all: list.length, upcoming, past };
-  }, [data?.sessions]);
+  }, [data?.sessions, error]);
 
   // Build DaySchedule array for WeeklyCalendarView
   const calendarDays = useMemo(() => {
-    if (!startDate || !endDate) return [];
+    if (error || !startDate || !endDate) return [];
     const days: DaySchedule[] = [];
     const [sy, sm, sd] = startDate.split("-").map(Number);
     const [ey, em, ed] = endDate.split("-").map(Number);
@@ -307,7 +325,7 @@ export default function TrainerScheduleView() {
         );
 
       // Day-offs on this day
-      const dayOffs = (data?.dayOffs || []).filter((off) => {
+      const dayOffs = (error ? [] : data?.dayOffs || []).filter((off) => {
         if (!off.offDate) return false;
         return getLocalDateKey(off.offDate) === dateKey;
       });
@@ -406,6 +424,38 @@ export default function TrainerScheduleView() {
       return `${startDate} - ${endDate}`;
     }
   }, [startDate, endDate]);
+
+  if (isForbidden) {
+    return (
+      <div className="bg-[#131b2e] border border-red-500/30 rounded-2xl p-10 sm:p-14 text-center text-zinc-100 flex flex-col items-center justify-center gap-4 max-w-xl mx-auto my-12 animate-fade-in shadow-2xl">
+        <div className="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400">
+          <ShieldAlert className="w-8 h-8" />
+        </div>
+        <div className="space-y-2">
+          <h3 className="text-lg font-black text-white">Bạn không có quyền truy cập trang này</h3>
+          <p className="text-xs text-zinc-400 leading-relaxed max-w-md">
+            {error?.response?.data?.message ||
+              error?.message ||
+              "Chức năng tra cứu thời khóa biểu & lịch dạy của Huấn luyện viên chỉ dành cho Quản lý (Manager) và Quản trị viên (Admin)."}
+          </p>
+        </div>
+        <div className="flex items-center gap-3 pt-3">
+          <Link
+            href="/admin/dashboard"
+            className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold rounded-xl transition cursor-pointer"
+          >
+            Về Trang Quản Trị
+          </Link>
+          <button
+            onClick={() => mutate()}
+            className="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 text-xs font-black rounded-xl transition cursor-pointer"
+          >
+            Thử lại
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 text-zinc-100">
@@ -637,8 +687,33 @@ export default function TrainerScheduleView() {
         </div>
       </div>
 
+      {/* ERROR BANNER IF FETCH FAILS */}
+      {error && (
+        <div className="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 flex items-center justify-between gap-3 text-rose-300">
+          <div className="flex items-center gap-3">
+            <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0" />
+            <div>
+              <p className="text-sm font-bold text-rose-300">
+                Không thể tải dữ liệu thời khóa biểu
+              </p>
+              <p className="text-xs text-rose-400/90">
+                {error?.response?.data?.message ||
+                  error?.message ||
+                  "Đã xảy ra lỗi khi kết nối tới máy chủ hoặc không đủ quyền hạn."}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => mutate()}
+            className="px-3 py-1.5 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition cursor-pointer"
+          >
+            Thử lại
+          </button>
+        </div>
+      )}
+
       {/* 2. TRAINER DAY-OFF ALERT (IF ANY IN SELECTED PERIOD) */}
-      {data?.dayOffs && data.dayOffs.length > 0 && (
+      {!error && data?.dayOffs && data.dayOffs.length > 0 && (
         <div className="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
           <div className="flex items-center gap-3">
             <div className="w-7 h-7 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
