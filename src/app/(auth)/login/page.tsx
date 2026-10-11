@@ -62,6 +62,7 @@ export default function LoginPage() {
       // Chuyen huong theo vai tro (Admin/Staff -> /admin/dashboard, Trainer -> /trainer/dashboard, Khach -> /)
       const targetPath = getRedirectPathByRole(data.user);
       router.push(targetPath);
+      router.refresh();
     } catch (err: any) {
       setErrorMsg(err.message || "Đã xảy ra lỗi khi đăng nhập bằng tài khoản Google.");
     } finally {
@@ -173,6 +174,7 @@ export default function LoginPage() {
       // Chuyen huong theo vai tro (Admin/Staff -> /admin/dashboard, Trainer -> /trainer/dashboard, Khach -> /)
       const targetPath = getRedirectPathByRole(data.user);
       router.push(targetPath);
+      router.refresh();
     } catch (err: any) {
       setErrorMsg(err.message || "Đã xảy ra lỗi kết nối tới máy chủ.");
     } finally {

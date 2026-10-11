@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../AuthProvider";
+import { api, ApiError } from "@/lib/api-client";
 import {
   LayoutDashboard,
   Users2,
@@ -109,13 +110,16 @@ export default function AdminLayout({
     membershipTier?: string;
   } | null>(null);
 
+  interface MenuItem {
+    name: string;
+    href: string;
+    icon: React.ReactNode;
+    roles?: string[];
+  }
+
   interface MenuGroup {
     title: string;
-    items: {
-      name: string;
-      href: string;
-      icon: React.ReactNode;
-    }[];
+    items: MenuItem[];
   }
 
   const menuGroups: MenuGroup[] = [
@@ -126,6 +130,11 @@ export default function AdminLayout({
           name: "Trang Quản Trị",
           href: "/admin/dashboard",
           icon: <LayoutDashboard className="w-4 h-4" />,
+        },
+        {
+          name: "Quét Mã Check-in",
+          href: "/admin/check-in",
+          icon: <QrCode className="w-4 h-4 text-emerald-400" />,
         },
         {
           name: "Quản Lý Khách Hàng",
@@ -146,11 +155,13 @@ export default function AdminLayout({
           name: "Quản Lý Huấn Luyện Viên",
           href: "/admin/trainers",
           icon: <Award className="w-4 h-4" />,
+          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Lịch Dạy Huấn Luyện Viên",
           href: "/admin/schedule",
           icon: <CalendarRange className="w-4 h-4" />,
+          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Kho Bài Tập Hệ Thống",
@@ -166,6 +177,7 @@ export default function AdminLayout({
           name: "Doanh Thu & Hoa Hồng",
           href: "/admin/billing",
           icon: <CircleDollarSign className="w-4 h-4" />,
+          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Cơ Sở Vật Chất & Thiết Bị",
@@ -186,46 +198,73 @@ export default function AdminLayout({
           name: "Quản Lý Nhân Viên",
           href: "/admin/staff",
           icon: <UserCheck className="w-4 h-4" />,
+          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Danh Sách Quản Lý",
           href: "/admin/managers",
           icon: <ShieldCheck className="w-4 h-4" />,
+          roles: ["ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Cài Đặt Hệ Thống",
           href: "/admin/settings",
           icon: <Settings className="w-4 h-4" />,
-        },
-        {
-          name: "Hồ Sơ Cá Nhân",
-          href: "/admin/profile",
-          icon: <User className="w-4 h-4" />,
+          roles: ["ADMIN", "SYSTEM_ADMIN"],
         },
       ],
     },
   ];
 
-  const menuItems = menuGroups.flatMap((g) => g.items);
+  const userRole = (user?.role || "").toUpperCase();
+  const userRoles = (user?.roles || []).map((r) => r.toUpperCase());
+  const allUserRoles = Array.from(new Set([userRole, ...userRoles]));
 
-  const handleQuickCheckinSubmit = (e: React.FormEvent) => {
+  const filteredMenuGroups = menuGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => {
+        if (!item.roles || item.roles.length === 0) return true;
+        return item.roles.some((r) => allUserRoles.includes(r));
+      }),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  const menuItems = filteredMenuGroups.flatMap((g) => g.items);
+
+  const [isCheckinSubmitting, setIsCheckinSubmitting] = useState(false);
+
+  const handleQuickCheckinSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!checkinInput.trim()) return;
+    if (!checkinInput.trim() || isCheckinSubmitting) return;
 
-    // Simulated check-in logic
-    const input = checkinInput.trim().toUpperCase();
-    if (input === "OG-2026-8812" || input === "0344539514" || input === "0344 539 514" || input.includes("KHANG")) {
+    try {
+      setIsCheckinSubmitting(true);
+      const res = await api.post<any>("/api/check-in/verify", {
+        qrPayload: checkinInput.trim(),
+      });
+
       setCheckinResult({
         status: "success",
-        message: "Điểm danh vào cổng thành công!",
-        memberName: "Trần Duy Khang",
-        membershipTier: "Hội Viên VIP (Hạn dùng: 45 ngày)",
+        message: res.message || "Điểm danh vào cổng thành công!",
+        memberName: res.customer?.fullName,
+        membershipTier: res.packageInfo
+          ? `${res.packageInfo.packageName} (Còn ${res.packageInfo.remainingDays} ngày)`
+          : "Hội viên có gói tập hợp lệ",
       });
-    } else {
+    } catch (err: unknown) {
+      let msg = "Không tìm thấy thông tin hoặc từ chối điểm danh.";
+      if (err instanceof ApiError) {
+        msg = err.message;
+      } else if (err instanceof Error) {
+        msg = err.message;
+      }
       setCheckinResult({
         status: "error",
-        message: "Không tìm thấy mã số thẻ hoặc SĐT này trên hệ thống!",
+        message: msg,
       });
+    } finally {
+      setIsCheckinSubmitting(false);
     }
   };
 
@@ -314,7 +353,7 @@ export default function AdminLayout({
 
         {/* Sidebar Nav Items */}
         <nav className={`flex-1 overflow-y-auto ${isCollapsed ? "p-2 space-y-3" : "p-3.5 space-y-4"}`}>
-          {menuGroups.map((group, gIdx) => (
+          {filteredMenuGroups.map((group, gIdx) => (
             <div key={group.title} className="space-y-1">
               {!isCollapsed ? (
                 <span className="px-3 text-[9.5px] font-black text-zinc-500 uppercase tracking-wider block">
@@ -422,7 +461,7 @@ export default function AdminLayout({
           </button>
         </div>
         <nav className="flex-1 p-4 space-y-4 overflow-y-auto">
-          {menuGroups.map((group) => (
+          {filteredMenuGroups.map((group) => (
             <div key={group.title} className="space-y-1">
               <span className="px-3 text-[9.5px] font-black text-zinc-500 uppercase tracking-wider block">
                 {group.title}
@@ -569,30 +608,69 @@ export default function AdminLayout({
                       type="text"
                       required
                       autoFocus
-                      placeholder="VD: OG-2026-8812 hoặc 0344539514"
+                      placeholder="VD: CUS-2026-001 hoặc 0901234571"
                       value={checkinInput}
                       onChange={(e) => setCheckinInput(e.target.value)}
+                      disabled={isCheckinSubmitting}
                       className="w-full px-4 py-3 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none focus:ring-0 transition-colors"
                     />
                   </div>
 
-                  <div className="p-4 bg-[#0c101d] rounded-xl border border-zinc-800/80 text-[10px] text-zinc-450 leading-relaxed text-center space-y-1">
-                    <p className="font-bold text-zinc-400">💡 Gợi ý thử nghiệm nhanh:</p>
-                    <p>Nhập mã <code className="text-emerald-400 font-extrabold select-all">OG-2026-8812</code> hoặc SĐT <code className="text-emerald-400 font-extrabold select-all">0344539514</code> để xem trạng thái điểm danh thành công.</p>
+                  <div className="p-4 bg-[#0c101d] rounded-xl border border-zinc-800/80 text-[10px] text-zinc-400 leading-relaxed space-y-1.5">
+                    <p className="font-bold text-zinc-300">💡 Gợi ý thử nghiệm nhanh:</p>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setCheckinInput("CUS-231781")}
+                        className="px-2 py-0.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-mono rounded border border-emerald-500/30"
+                        title="Khang CT: Có gói thành viên hợp lệ"
+                      >
+                        CUS-231781 (Có gói Hội Viên)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCheckinInput("CUS-924169")}
+                        className="px-2 py-0.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 font-mono rounded border border-amber-500/30"
+                        title="Trần Dũy Khang: Chỉ có gói PT, chưa có gói Hội Viên"
+                      >
+                        CUS-924169 (Chỉ có gói PT)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCheckinInput("CUS-779706")}
+                        className="px-2 py-0.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 font-mono rounded border border-red-500/30"
+                        title="BeoMin: Tài khoản bị khóa"
+                      >
+                        CUS-779706 (Tài khoản khóa)
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 text-center">
+                    <Link
+                      href="/admin/check-in"
+                      onClick={() => setIsCheckinOpen(false)}
+                      className="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 hover:underline flex items-center justify-center gap-1"
+                    >
+                      <QrCode className="w-3.5 h-3.5" />
+                      Mở màn hình Quầy Lễ Tân / Quét Camera toàn diện &rarr;
+                    </Link>
                   </div>
 
                   <div className="flex justify-end gap-3 pt-3 border-t border-zinc-850">
                     <button
                       type="button"
                       onClick={() => setIsCheckinOpen(false)}
-                      className="px-4 py-2.5 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 font-bold text-xs rounded-xl transition-colors"
+                      className="px-4 py-2.5 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 font-bold text-xs rounded-xl transition-colors cursor-pointer"
                     >
                       Đóng
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/10 transition-colors"
+                      disabled={isCheckinSubmitting || !checkinInput.trim()}
+                      className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/10 transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
+                      {isCheckinSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                       Điểm Danh
                     </button>
                   </div>

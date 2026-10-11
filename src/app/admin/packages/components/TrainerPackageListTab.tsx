@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect } from "react";
+import useSWR from "swr";
 import {
   Search,
   ChevronDown,
@@ -27,8 +28,7 @@ export default function TrainerPackageListTab({
   onOpenEdit,
   refreshTrigger,
 }: TrainerPackageListTabProps) {
-  const [packages, setPackages] = useState<TrainerPackage[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+
 
   // Filters & Pagination
   const [search, setSearch] = useState("");
@@ -36,11 +36,7 @@ export default function TrainerPackageListTab({
   const [tierFilter, setTierFilter] = useState<TrainerTier | "ALL_TIERS">("ALL_TIERS");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "true" | "false">("ALL");
   const [currentPage, setCurrentPage] = useState(1);
-  const [limit] = useState(10);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-
-  const abortControllerRef = useRef<AbortController | null>(null);
+  const limit = 10;
 
   // Debounce search input
   useEffect(() => {
@@ -56,53 +52,30 @@ export default function TrainerPackageListTab({
     return () => clearTimeout(handler);
   }, [search]);
 
-  // Fetch trainer packages (UC-49.1)
-  const fetchTrainerPackages = useCallback(async () => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
+  // SWR Cache cho danh sách gói PT
+  const swrKey = [
+    "/api/packages/trainer",
+    {
+      search: debouncedSearch.trim() || undefined,
+      trainerTier: tierFilter !== "ALL_TIERS" ? tierFilter : undefined,
+      isActive: statusFilter !== "ALL" ? statusFilter : undefined,
+      page: currentPage,
+      limit,
+    },
+  ];
 
-    try {
-      setIsLoading(true);
+  const { data: result, isLoading, mutate } = useSWR(swrKey);
 
-      const result = await api.get("/api/packages/trainer", {
-        signal: controller.signal,
-        params: {
-          search: debouncedSearch.trim() || undefined,
-          trainerTier: tierFilter !== "ALL_TIERS" ? tierFilter : undefined,
-          isActive: statusFilter !== "ALL" ? statusFilter : undefined,
-          page: currentPage,
-          limit,
-        },
-      });
-
-      setPackages(result.data || []);
-      if (result.pagination) {
-        setTotalPages(result.pagination.totalPages || 1);
-        setTotalCount(result.pagination.totalItems || 0);
-      } else {
-        setTotalCount(result.data?.length || 0);
-      }
-    } catch (err: any) {
-      if (err.name === "AbortError") return;
-      console.error("Lỗi tải danh sách gói PT:", err);
-    } finally {
-      if (!controller.signal.aborted) {
-        setIsLoading(false);
-      }
-    }
-  }, [debouncedSearch, tierFilter, statusFilter, currentPage, limit]);
-
+  // Tự động làm mới khi component cha có trigger
   useEffect(() => {
-    fetchTrainerPackages();
-    return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    };
-  }, [fetchTrainerPackages, refreshTrigger]);
+    if (refreshTrigger && refreshTrigger > 0) {
+      mutate();
+    }
+  }, [refreshTrigger, mutate]);
+
+  const packages: TrainerPackage[] = result?.data || [];
+  const totalPages: number = result?.pagination?.totalPages || 1;
+  const totalCount: number = result?.pagination?.totalItems ?? (result?.data?.length || 0);
 
   // Format price formatted with dots: 600.000
   const formatPrice = (price: string | number) => {
