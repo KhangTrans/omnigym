@@ -7,10 +7,12 @@ import { OPage, TextLink } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatDate } from "@/lib/format";
+import { api } from "@/lib/api-client";
 
 // Dữ liệu mẫu làm fallback nếu chưa kết nối hoặc phiên đăng nhập chưa có
 import {
   LESSON_PLANS,
+  findCustomer,
   type LessonPlan,
 } from "@/lib/mock/trainer";
 
@@ -40,40 +42,33 @@ export function TrainerLessonPlans() {
     async function fetchLessonPlans() {
       try {
         setLoading(true);
-        const res = await fetch("/api/workout-plans/my-plans", {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
+        const json = await api.get<any>("/api/workout-plans/my-plans");
 
-        if (res.ok) {
-          const json = await res.json();
-          if (json?.data && Array.isArray(json.data) && json.data.length > 0) {
-            const mapped: UiLessonPlanItem[] = json.data.map((item: any) => ({
-              id: item.id,
-              name: item.planName || "Giáo án tập luyện",
-              customerId: item.customer?.id || "",
-              customerName: item.customer?.fullName || "Chưa gán học viên",
-              customerCode: item.customer?.customerCode || "",
-              avatarUrl: item.customer?.avatarUrl || null,
-              goal: item.goal || "Chưa xác định",
-              weeks: item.durationWeeks || 4,
-              version: item.version || 1,
-              updated: item.updatedAt || new Date().toISOString(),
-              status:
-                item.status === "ACTIVE"
-                  ? "active"
-                  : item.status === "DRAFT"
-                    ? "draft"
-                    : "archived",
-              daysPerWeek: item.daysPerWeek || 3,
-            }));
+        if (json?.data && Array.isArray(json.data) && json.data.length > 0) {
+          const mapped: UiLessonPlanItem[] = json.data.map((item: any) => ({
+            id: item.id,
+            name: item.planName || "Giáo án tập luyện",
+            customerId: item.customer?.id || "",
+            customerName: item.customer?.fullName || "Chưa gán học viên",
+            customerCode: item.customer?.customerCode || "",
+            avatarUrl: item.customer?.avatarUrl || null,
+            goal: item.goal || "Chưa xác định",
+            weeks: item.durationWeeks || 4,
+            version: item.version || 1,
+            updated: item.updatedAt || new Date().toISOString(),
+            status:
+              item.status === "ACTIVE"
+                ? "active"
+                : item.status === "DRAFT"
+                  ? "draft"
+                  : "archived",
+            daysPerWeek: item.daysPerWeek || 3,
+          }));
 
-            if (isMounted) {
-              setPlans(mapped);
-              setLoading(false);
-              return;
-            }
+          if (isMounted) {
+            setPlans(mapped);
+            setLoading(false);
+            return;
           }
         }
       } catch (err) {
