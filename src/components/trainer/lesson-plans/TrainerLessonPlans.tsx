@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
-import { RefreshCw, Plus } from "lucide-react";
+import { RefreshCw, Plus, Eye } from "lucide-react";
 
 import { OPage, TextLink, ButtonLink } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
@@ -154,6 +154,24 @@ export function TrainerLessonPlans() {
             />
           );
         },
+      },
+      {
+        key: "actions",
+        header: "Thao tác",
+        className: "text-right",
+        cell: (p) => (
+          <div className="flex items-center justify-end gap-1.5">
+            <TextLink to="/trainer/lesson-plans/$id" params={{ id: p.id }}>
+              <span
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 rounded-md transition-colors cursor-pointer"
+                title="Xem chi tiết giáo án"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Xem</span>
+              </span>
+            </TextLink>
+          </div>
+        ),
       },
     ],
     [],

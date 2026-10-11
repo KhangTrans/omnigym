@@ -438,7 +438,7 @@ export function PlanBuilder({
                 return (
                   <li
                     key={i}
-                    className="grid grid-cols-2 items-end gap-2.5 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3 sm:grid-cols-[1fr_80px_90px_90px_auto]"
+                    className="grid grid-cols-2 items-end gap-2 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3 sm:grid-cols-[1fr_65px_75px_75px_75px_auto]"
                   >
                     <div className="col-span-2 sm:col-span-1">
                       <p className="text-xs font-bold text-white">
@@ -449,7 +449,7 @@ export function PlanBuilder({
                       </span>
                     </div>
 
-                    <Field label="Hiệp (Sets)">
+                    <Field label="Hiệp">
                       <Input
                         type="number"
                         min={1}
@@ -471,7 +471,7 @@ export function PlanBuilder({
                     <Field label="Lần (Reps)">
                       <Input
                         value={it.reps}
-                        placeholder="VD: 10-12"
+                        placeholder="10-12"
                         onChange={(e) =>
                           update((d) => ({
                             ...d,
@@ -483,10 +483,36 @@ export function PlanBuilder({
                       />
                     </Field>
 
-                    <Field label="Nghỉ (Nghỉ)">
+                    <Field label="Mức tạ (kg)">
+                      <Input
+                        type="number"
+                        min={0}
+                        step={0.5}
+                        placeholder="Tự do"
+                        value={it.weight ?? ""}
+                        onChange={(e) =>
+                          update((d) => ({
+                            ...d,
+                            items: d.items.map((x, j) =>
+                              j === i
+                                ? {
+                                    ...x,
+                                    weight:
+                                      e.target.value === ""
+                                        ? undefined
+                                        : Number(e.target.value),
+                                  }
+                                : x
+                            ),
+                          }))
+                        }
+                      />
+                    </Field>
+
+                    <Field label="Nghỉ (s)">
                       <Input
                         value={it.rest}
-                        placeholder="VD: 60s"
+                        placeholder="60s"
                         onChange={(e) =>
                           update((d) => ({
                             ...d,
@@ -592,6 +618,7 @@ export function PlanBuilder({
                               exerciseId: e.id,
                               sets: 3,
                               reps: "10-12",
+                              weight: 20,
                               rest: "60 giây",
                             },
                           ],
