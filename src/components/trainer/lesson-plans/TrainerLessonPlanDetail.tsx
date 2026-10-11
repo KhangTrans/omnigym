@@ -12,7 +12,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { useId } from "../useId";
 
-// Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/trainer/lesson-plans/[id])
+// Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/workout-plans/[id])
 import {
   findCustomer,
   findExercise,

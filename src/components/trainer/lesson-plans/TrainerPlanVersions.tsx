@@ -7,7 +7,7 @@ import { ButtonLink, OPage, Panel, Timeline } from "@/components/ops/kit";
 import { Button } from "@/components/ui/button";
 import { useId } from "../useId";
 
-// Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/trainer/lesson-plans/[id]/versions)
+// Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/workout-plans/[id]/versions)
 import { PLAN_VERSIONS, findPlan } from "@/lib/mock/trainer";
 
 export function TrainerPlanVersions() {

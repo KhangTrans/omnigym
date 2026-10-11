@@ -1,5 +1,5 @@
 import { proxyToBackend } from "@/lib/api-proxy";
 
 export async function GET(request: Request) {
-  return proxyToBackend("/api/workout-plans/my-plans", request, "GET");
+  return proxyToBackend("/api/workout-plans/my-customers", request, "GET");
 }

@@ -1,20 +1,13 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Plus } from "lucide-react";
 
-import { OPage, TextLink } from "@/components/ops/kit";
+import { OPage, TextLink, ButtonLink } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatDate } from "@/lib/format";
 import { api } from "@/lib/api-client";
-
-// Dữ liệu mẫu làm fallback nếu chưa kết nối hoặc phiên đăng nhập chưa có
-import {
-  LESSON_PLANS,
-  findCustomer,
-  type LessonPlan,
-} from "@/lib/mock/trainer";
 
 export interface UiLessonPlanItem {
   id: string;
@@ -44,7 +37,7 @@ export function TrainerLessonPlans() {
         setLoading(true);
         const json = await api.get<any>("/api/workout-plans/my-plans");
 
-        if (json?.data && Array.isArray(json.data) && json.data.length > 0) {
+        if (json?.data && Array.isArray(json.data)) {
           const mapped: UiLessonPlanItem[] = json.data.map((item: any) => ({
             id: item.id,
             name: item.planName || "Giáo án tập luyện",
@@ -70,30 +63,17 @@ export function TrainerLessonPlans() {
             setLoading(false);
             return;
           }
+        } else if (isMounted) {
+          setPlans([]);
+          setLoading(false);
+          return;
         }
       } catch (err) {
-        console.warn("Không thể tải danh sách giáo án từ API, dùng dữ liệu mẫu", err);
-      }
-
-      // Fallback an toàn sang LESSON_PLANS mẫu
-      if (isMounted) {
-        const fallbackMapped: UiLessonPlanItem[] = LESSON_PLANS.map((p) => {
-          const c = findCustomer(p.customerId);
-          return {
-            id: p.id,
-            name: p.name,
-            customerId: p.customerId,
-            customerName: c?.name || "Học viên",
-            goal: p.goal,
-            weeks: p.weeks,
-            version: p.version,
-            updated: p.updated,
-            status: p.status === "completed" ? "archived" : (p.status as any),
-            daysPerWeek: p.days?.length || 3,
-          };
-        });
-        setPlans(fallbackMapped);
-        setLoading(false);
+        console.error("Lỗi khi tải danh sách giáo án từ database:", err);
+        if (isMounted) {
+          setPlans([]);
+          setLoading(false);
+        }
       }
     }
 
@@ -196,6 +176,10 @@ export function TrainerLessonPlans() {
             />
             <span>Làm mới</span>
           </button>
+          <ButtonLink to="/trainer/lesson-plans/create">
+            <Plus className="w-3.5 h-3.5 mr-1" />
+            <span>Tạo giáo án</span>
+          </ButtonLink>
         </div>
       }
     >
