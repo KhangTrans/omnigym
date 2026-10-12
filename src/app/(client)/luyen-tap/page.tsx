@@ -1,20 +1,28 @@
 "use client";
 
 import React, { useState } from "react";
-import { 
-  Dumbbell, 
-  Calendar, 
-  Clock, 
-  Play, 
-  CheckCircle, 
-  ChevronRight, 
-  Sparkles, 
-  User, 
+import Link from "next/link";
+import {
+  Dumbbell,
+  Calendar,
+  Clock,
+  Play,
+  CheckCircle,
+  ChevronRight,
+  Sparkles,
+  User,
   Award,
   ArrowRight,
   TrendingUp,
-  MessageSquare
+  MessageSquare,
+  Video,
+  Loader2,
 } from "lucide-react";
+import { api } from "@/lib/api-client";
+import {
+  ExerciseItem,
+  ExerciseDetailModal,
+} from "@/components/client/exercises";
 
 interface WorkoutSession {
   id: string;
@@ -37,6 +45,55 @@ interface WorkoutSession {
 export default function ClientWorkoutsPage() {
   const [selectedSessionId, setSelectedSessionId] = useState<string>("1");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Modal xem kỹ thuật bài tập
+  const [guideExercise, setGuideExercise] = useState<ExerciseItem | null>(null);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [activeGuideName, setActiveGuideName] = useState<string | null>(null);
+
+  const handleOpenExerciseGuide = async (
+    name: string,
+    category: string,
+    note: string
+  ) => {
+    setActiveGuideName(name);
+    try {
+      const res = await api.get<{ data: ExerciseItem[] }>("/api/exercises", {
+        params: { search: name, limit: 1 },
+      });
+      if (res.data && res.data.length > 0) {
+        setGuideExercise(res.data[0]);
+      } else {
+        setGuideExercise({
+          id: "temp",
+          name,
+          muscle_group: category,
+          equipment: null,
+          level: "Mới bắt đầu",
+          videoUrl: null,
+          instruction: note,
+          isCustom: false,
+          acc_id: null,
+        });
+      }
+      setIsGuideOpen(true);
+    } catch {
+      setGuideExercise({
+        id: "temp",
+        name,
+        muscle_group: category,
+        equipment: null,
+        level: "Mới bắt đầu",
+        videoUrl: null,
+        instruction: note,
+        isCustom: false,
+        acc_id: null,
+      });
+      setIsGuideOpen(true);
+    } finally {
+      setActiveGuideName(null);
+    }
+  };
 
   const showToast = (message: string) => {
     setToastMessage(message);
@@ -206,6 +263,27 @@ export default function ClientWorkoutsPage() {
             </div>
           </div>
 
+          {/* Quick link to Exercise library */}
+          <Link
+            href="/bai-tap"
+            className="flex items-center justify-between p-4 rounded-2xl bg-[#0c1424] hover:bg-[#121c32] border border-[#1a2438] hover:border-emerald-500/40 transition group"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                <Video className="w-4 h-4" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors">
+                  Thư viện bài tập & Video
+                </h4>
+                <p className="text-[10px] text-zinc-400">
+                  Xem kỹ thuật chuẩn, nhịp thở & lỗi sai
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
+          </Link>
+
           {/* Sessions List */}
           <div className="space-y-3">
             <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-widest pl-1">Lịch tập tuần này</h3>
@@ -304,6 +382,23 @@ export default function ClientWorkoutsPage() {
                           </span>
                         </div>
                         <p className="text-xs text-zinc-400 leading-relaxed pr-6">{ex.note}</p>
+                        <div className="pt-1.5 flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleOpenExerciseGuide(ex.name, ex.category, ex.note)
+                            }
+                            disabled={activeGuideName === ex.name}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 transition cursor-pointer"
+                          >
+                            {activeGuideName === ex.name ? (
+                              <Loader2 className="w-3 h-3 animate-spin text-emerald-400" />
+                            ) : (
+                              <Video className="w-3 h-3" />
+                            )}
+                            <span>Xem video & kỹ thuật</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -338,6 +433,23 @@ export default function ClientWorkoutsPage() {
         {/* Mobile Content Scroll */}
         <div className="flex-1 px-5 py-4 space-y-5 pb-28">
           
+          {/* Quick link to Exercise library on mobile */}
+          <Link
+            href="/bai-tap"
+            className="flex items-center justify-between p-3.5 rounded-2xl bg-[#0c1424] border border-[#1a2438] hover:border-emerald-500/40 transition"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                <Video className="w-4 h-4" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-white">Thư viện bài tập & Video</h4>
+                <p className="text-[10px] text-zinc-400">Xem video thị phạm, nhịp thở & tư thế</p>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-zinc-500" />
+          </Link>
+
           {/* Day list navigation tabs */}
           <div className="flex gap-2 overflow-x-auto pb-1 select-none">
             {sessions.map((s) => (
@@ -411,6 +523,24 @@ export default function ClientWorkoutsPage() {
                   {ex.note}
                 </p>
 
+                <div className="pt-1 flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleOpenExerciseGuide(ex.name, ex.category, ex.note)
+                    }
+                    disabled={activeGuideName === ex.name}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition cursor-pointer"
+                  >
+                    {activeGuideName === ex.name ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
+                    ) : (
+                      <Video className="w-3.5 h-3.5" />
+                    )}
+                    <span>Xem video & kỹ thuật</span>
+                  </button>
+                </div>
+
                 <div className="flex justify-between items-center text-xs pt-1 border-t border-zinc-800/40">
                   <span className="text-zinc-500">Mục tiêu:</span>
                   <span className="font-bold text-white">{ex.setsReps}</span>
@@ -425,7 +555,7 @@ export default function ClientWorkoutsPage() {
 
           {/* Floating start play training button */}
           {!selectedSession.completed && (
-            <button 
+            <button
               onClick={() => showToast("Bắt đầu bài tập thôi nào!")}
               className="w-full py-4 bg-gradient-to-r from-emerald-500 to-cyan-500 text-zinc-950 font-black text-sm rounded-2xl shadow-lg shadow-emerald-500/20 active:scale-98 transition-all flex items-center justify-center gap-2"
             >
@@ -437,6 +567,13 @@ export default function ClientWorkoutsPage() {
         </div>
 
       </div>
+
+      {/* Modal xem chi tiết kỹ thuật bài tập */}
+      <ExerciseDetailModal
+        exercise={guideExercise}
+        isOpen={isGuideOpen}
+        onClose={() => setIsGuideOpen(false)}
+      />
 
     </div>
   );
