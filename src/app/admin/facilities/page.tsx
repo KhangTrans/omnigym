@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import useSWR from "swr";
 import {
   Dumbbell,
   Plus,
@@ -31,6 +32,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
+import { api } from "@/lib/api-client";
 import {
   Facility,
   FacilityStats,
@@ -100,33 +102,22 @@ export default function AdminFacilitiesPage() {
 
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
-  // Fetch facilities list (silent = true prevents full page loading flash)
-  const fetchFacilities = useCallback(async (silent = false) => {
-    // Abort previous in-flight request if user rapidly changed filters or on React StrictMode remount
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
+  // SWR Cache cho danh sách thiết bị
+  const swrKey = [
+    "/api/facilities",
+    {
+      search: debouncedSearch.trim() || undefined,
+      category: categoryFilter !== "ALL" ? categoryFilter : undefined,
+      status: statusFilter !== "ALL" ? statusFilter : undefined,
+      page: currentPage,
+      limit,
+    },
+  ];
 
-    try {
-      if (!silent) setIsLoading(true);
-      const params = new URLSearchParams();
-      if (debouncedSearch.trim()) params.append("search", debouncedSearch.trim());
-      if (categoryFilter !== "ALL") params.append("category", categoryFilter);
-      if (statusFilter !== "ALL") params.append("status", statusFilter);
-      params.append("page", currentPage.toString());
-      params.append("limit", limit.toString());
+  const { data: result, mutate } = useSWR(swrKey);
 
-      const res = await fetch(`/api/facilities?${params.toString()}`, {
-        signal: controller.signal,
-      });
-      const result = await res.json();
-
-      if (!res.ok) {
-        throw new Error(result.message || "Không thể tải danh sách thiết bị");
-      }
-
+  useEffect(() => {
+    if (result) {
       setFacilities(result.data || []);
       if (result.meta) {
         setTotalPages(result.meta.totalPages || 1);
@@ -135,24 +126,13 @@ export default function AdminFacilitiesPage() {
           setStats(result.meta.stats);
         }
       }
-    } catch (err: any) {
-      if (err.name === "AbortError") return; // Handled cancellation gracefully
-      toastRef.current.error("Lỗi kết nối", err.message);
-    } finally {
-      if (!silent && !controller.signal.aborted) {
-        setIsLoading(false);
-      }
+      setIsLoading(false);
     }
-  }, [debouncedSearch, categoryFilter, statusFilter, currentPage, limit]);
+  }, [result]);
 
-  useEffect(() => {
-    fetchFacilities();
-    return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    };
-  }, [fetchFacilities]);
+  const fetchFacilities = () => {
+    mutate();
+  };
 
   // UC-56.4: Update Gym Facility (Manager) - Instant in-place optimistic status toggle without page reload
   const handleQuickToggleStatus = async (item: Facility) => {
@@ -173,25 +153,14 @@ export default function AdminFacilitiesPage() {
 
     try {
       setTogglingId(item.id);
-      const token = await getAccessToken();
 
-      const res = await fetch(`/api/facilities/${item.id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          status: nextStatus,
-          maintenanceNotes:
-            nextStatus === "MAINT"
-              ? "Chuyển sang trạng thái bảo trì kỹ thuật bởi Quản lý."
-              : `Đã hoàn tất bảo dưỡng kỹ thuật định kỳ (${new Date().toLocaleDateString("vi-VN")}).`,
-        }),
+      const data = await api.put(`/api/facilities/${item.id}`, {
+        status: nextStatus,
+        maintenanceNotes:
+          nextStatus === "MAINT"
+            ? "Chuyển sang trạng thái bảo trì kỹ thuật bởi Quản lý."
+            : `Đã hoàn tất bảo dưỡng kỹ thuật định kỳ (${new Date().toLocaleDateString("vi-VN")}).`,
       });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message);
 
       toast.success(
         nextStatus === "AVAILABLE"
@@ -201,7 +170,7 @@ export default function AdminFacilitiesPage() {
       );
 
       // Cập nhật tại chỗ (In-place update) ĐÚNG thiết bị này, TUYỆT ĐỐI KHÔNG load lại danh sách
-      if (data.data) {
+      if (data?.data) {
         setFacilities((prev) =>
           prev.map((f) => (f.id === item.id ? { ...f, ...data.data } : f))
         );
@@ -462,13 +431,13 @@ export default function AdminFacilitiesPage() {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-[#1a2438] bg-[#121c32]/80 text-zinc-400 text-[11px] uppercase tracking-wider font-bold">
-                  <th className="py-3.5 px-4">Thiết Bị / Tiện Ích</th>
-                  <th className="py-3.5 px-4">Phân Loại</th>
-                  <th className="py-3.5 px-4">Số Sê-ri / Hãng</th>
-                  <th className="py-3.5 px-4">Vị Trí</th>
-                  <th className="py-3.5 px-4">Trạng Thái</th>
-                  <th className="py-3.5 px-4">Bảo Trì Tiếp Theo</th>
-                  <th className="py-3.5 px-4 text-right">Thao Tác</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[260px]">Thiết Bị / Tiện Ích</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[140px]">Phân Loại</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">Số Sê-ri / Hãng</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">Vị Trí</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[190px]">Trạng Thái</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">Bảo Trì Tiếp Theo</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap text-right min-w-[150px]">Thao Tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#1a2438]">
@@ -485,7 +454,7 @@ export default function AdminFacilitiesPage() {
                       className="hover:bg-[#121c32]/40 transition-colors group"
                     >
                       {/* Name & Photo */}
-                      <td className="py-3 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-3">
                           <img
                             src={
@@ -518,52 +487,52 @@ export default function AdminFacilitiesPage() {
                       </td>
 
                       {/* Category */}
-                      <td className="py-3 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <span
-                          className={`inline-block px-2 py-0.5 rounded text-[11px] font-semibold border ${catMeta.badgeBg} ${catMeta.color}`}
+                          className={`inline-block px-2.5 py-1 rounded-md text-[11px] font-semibold border whitespace-nowrap ${catMeta.badgeBg} ${catMeta.color}`}
                         >
                           {catMeta.label}
                         </span>
                       </td>
 
                       {/* Serial Number & Manufacturer */}
-                      <td className="py-3 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <p className="font-mono text-zinc-300 font-medium text-[11px]">
                           {item.serialNumber || "-"}
                         </p>
-                        <p className="text-[10px] text-zinc-500 truncate max-w-[120px]">
+                        <p className="text-[10px] text-zinc-500 truncate max-w-[130px]">
                           {item.manufacturer || "Chưa rõ"}
                         </p>
                       </td>
 
                       {/* Location */}
-                      <td className="py-3 px-4">
-                        <span className="text-zinc-300 flex items-center gap-1 text-[11px]">
-                          <MapPin className="w-3 h-3 text-emerald-400 shrink-0" />
-                          <span className="truncate max-w-[130px]">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <span className="text-zinc-300 flex items-center gap-1.5 text-[11px]">
+                          <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          <span className="truncate max-w-[140px]">
                             {item.location || "Toàn phòng"}
                           </span>
                         </span>
                       </td>
 
                       {/* Status */}
-                      <td className="py-3 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${statMeta.badge}`}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap shadow-sm ${statMeta.badge}`}
                         >
-                          <span className={`w-1.5 h-1.5 rounded-full ${statMeta.dot}`} />
-                          {statMeta.label}
+                          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statMeta.dot}`} />
+                          <span>{statMeta.label}</span>
                         </span>
                       </td>
 
                       {/* Next Maintenance */}
-                      <td className="py-3 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <p className="font-medium text-white text-[11px]">
                           {formatDate(item.nextMaintenanceDate)}
                         </p>
                         {daysToMaint !== null && (
                           <span
-                            className={`text-[10px] font-semibold ${
+                            className={`text-[10px] font-semibold block mt-0.5 ${
                               daysToMaint < 0
                                 ? "text-rose-400"
                                 : daysToMaint <= 14
@@ -579,7 +548,7 @@ export default function AdminFacilitiesPage() {
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           {/* Quick Toggle Status */}
                           <button
@@ -606,11 +575,12 @@ export default function AdminFacilitiesPage() {
 
                           {/* View Detail */}
                           <button
+                            type="button"
                             onClick={() => {
                               setSelectedFacilityForDetail(item);
                               setIsDetailOpen(true);
                             }}
-                            className="p-1.5 rounded-lg bg-[#121c32] hover:bg-[#1a2b4b] text-sky-400 border border-[#1a2b4b] transition-colors"
+                            className="p-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition-all"
                             title="Xem chi tiết"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -618,11 +588,12 @@ export default function AdminFacilitiesPage() {
 
                           {/* Edit */}
                           <button
+                            type="button"
                             onClick={() => {
                               setFacilityToEdit(item);
                               setIsFormOpen(true);
                             }}
-                            className="p-1.5 rounded-lg bg-[#121c32] hover:bg-[#1a2b4b] text-emerald-400 border border-[#1a2b4b] transition-colors"
+                            className="p-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-all"
                             title="Chỉnh sửa"
                           >
                             <Edit className="w-3.5 h-3.5" />
@@ -630,11 +601,12 @@ export default function AdminFacilitiesPage() {
 
                           {/* Delete */}
                           <button
+                            type="button"
                             onClick={() => {
                               setFacilityToDelete(item);
                               setIsDeleteOpen(true);
                             }}
-                            className="p-1.5 rounded-lg bg-[#121c32] hover:bg-rose-500/10 text-rose-400 border border-[#1a2b4b] hover:border-rose-500/30 transition-colors"
+                            className="p-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-all"
                             title="Xóa thiết bị"
                           >
                             <Trash2 className="w-3.5 h-3.5" />

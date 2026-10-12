@@ -4,6 +4,7 @@ import { useEffect, useState, use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/app/AuthProvider";
+import { api } from "@/lib/api-client";
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,6 +20,7 @@ import {
   HelpCircle,
   BadgeCheck,
   UserCheck,
+  Loader2,
 } from "lucide-react";
 
 interface PolicyItem {
@@ -62,6 +64,8 @@ export default function PackageDetailPage({
   const [error, setError] = useState<string | null>(null);
   const [isNotFound, setIsNotFound] = useState(false);
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   const fetchPackageDetail = async () => {
     setLoading(true);
@@ -127,7 +131,49 @@ export default function PackageDetailPage({
     if (!isSignedIn) {
       router.push(`/login?redirect=/goi-tap/${packageId}`);
     } else {
+      setCheckoutError(null);
       setShowCheckoutModal(true);
+    }
+  };
+
+  const handleProceedToPayment = async () => {
+    if (!isSignedIn) {
+      router.push(`/login?redirect=/goi-tap/${packageId}`);
+      return;
+    }
+
+    setIsCheckingOut(true);
+    setCheckoutError(null);
+
+    try {
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      const res = await api.post<{
+        statusCode: number;
+        message: string;
+        data: {
+          checkoutUrl: string;
+          orderCode: number;
+          transactionId: string;
+        };
+      }>("/api/payments/checkout-membership", {
+        packageId,
+        returnUrl: `${origin}/payment/success`,
+        cancelUrl: `${origin}/payment/cancel`,
+      });
+
+      if (res?.data?.checkoutUrl) {
+        window.location.href = res.data.checkoutUrl;
+      } else {
+        throw new Error(res?.message || "Không thể tạo liên kết thanh toán");
+      }
+    } catch (err: unknown) {
+      console.error("Lỗi khi tiến hành thanh toán:", err);
+      const message = err instanceof Error ? err.message : "Đã xảy ra lỗi";
+      setCheckoutError(
+        message ||
+          "Đã xảy ra lỗi khi tạo liên kết thanh toán PayOS. Vui lòng thử lại sau."
+      );
+      setIsCheckingOut(false);
     }
   };
 
@@ -584,7 +630,7 @@ export default function PackageDetailPage({
         </div>
       </div>
 
-      {/* MODAL MUA GÓI TẬP */}
+      {/* MODAL MUA GÓI TẬP (UC-18) */}
       {showCheckoutModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-[#0d1527] border border-[#1a2438] rounded-3xl max-w-md w-full p-6 space-y-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
@@ -593,8 +639,11 @@ export default function PackageDetailPage({
                 {isPT ? "Xác nhận đăng ký gói PT 1-kèm-1" : "Xác nhận đăng ký gói tập"}
               </h3>
               <button
-                onClick={() => setShowCheckoutModal(false)}
-                className="text-zinc-500 hover:text-white text-lg font-bold cursor-pointer"
+                onClick={() => {
+                  if (!isCheckingOut) setShowCheckoutModal(false);
+                }}
+                disabled={isCheckingOut}
+                className="text-zinc-500 hover:text-white text-lg font-bold disabled:opacity-50 cursor-pointer"
               >
                 ✕
               </button>
@@ -623,6 +672,13 @@ export default function PackageDetailPage({
               </div>
             </div>
 
+            {checkoutError && (
+              <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-400 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{checkoutError}</span>
+              </div>
+            )}
+
             <div
               className={`p-3.5 rounded-xl border text-xs leading-relaxed ${
                 isPT
@@ -630,28 +686,34 @@ export default function PackageDetailPage({
                   : "bg-emerald-500/10 border-emerald-500/20 text-emerald-300"
               }`}
             >
-              Tính năng thanh toán trực tuyến bảo mật qua cổng PayOS / VNPay sẽ kích hoạt ngay khi bạn bấm xác nhận.
+              Thanh toán trực tuyến quét mã VietQR tự động qua cổng <strong>PayOS</strong>. Gói tập sẽ được kích hoạt ngay khi giao dịch hoàn tất.
             </div>
 
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setShowCheckoutModal(false)}
-                className="flex-1 py-3 rounded-xl border border-zinc-800 text-xs font-bold text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-all cursor-pointer"
+                disabled={isCheckingOut}
+                className="flex-1 py-3 rounded-xl border border-zinc-800 text-xs font-bold text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-all disabled:opacity-50 cursor-pointer"
               >
                 Đóng
               </button>
               <button
-                onClick={() => {
-                  alert("Chuyển tiếp đến cổng thanh toán...");
-                  setShowCheckoutModal(false);
-                }}
-                className={`flex-1 py-3 rounded-xl text-xs font-black transition-all shadow-lg cursor-pointer ${
+                onClick={handleProceedToPayment}
+                disabled={isCheckingOut}
+                className={`flex-1 py-3 rounded-xl text-xs font-black transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer ${
                   isPT
                     ? "bg-teal-400 hover:bg-teal-300 text-zinc-950 shadow-teal-500/20"
                     : "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20"
                 }`}
               >
-                Tiến hành thanh toán
+                {isCheckingOut ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Đang kết nối...</span>
+                  </>
+                ) : (
+                  <span>Tiến hành thanh toán</span>
+                )}
               </button>
             </div>
           </div>

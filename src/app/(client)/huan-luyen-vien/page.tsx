@@ -1,346 +1,397 @@
 "use client";
 
-import React, { useState } from "react";
-import { 
-  Star, 
-  Calendar, 
-  Search, 
-  Award, 
-  Users, 
-  Zap, 
-  CheckCircle2, 
-  ChevronRight,
-  MessageSquare 
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Star,
+  Search,
+  Award,
+  CheckCircle2,
+  Calendar,
+  MessageSquare,
+  ArrowRight,
+  RefreshCw,
+  AlertCircle,
+  Sparkles,
+  SlidersHorizontal,
+  Users,
+  UserPlus,
 } from "lucide-react";
 
-export default function CoachesPage() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeFilter, setActiveFilter] = useState("all");
-  const [selectedCoach, setSelectedCoach] = useState<any | null>(null);
+export interface VerifiedCertificate {
+  name: string;
+  issuingOrg: string;
+}
 
-  const coaches = [
-    {
-      id: "c1",
-      name: "Coach Minh Tú",
-      role: "MASTER PT • TĂNG CƠ",
-      rating: "4.9",
-      reviewsCount: 120,
-      exp: "8 năm kinh nghiệm",
-      avatarBg: "from-amber-500/20 to-orange-600/30",
-      avatarInitials: "MT",
-      description: "Chuyên gia thiết kế giáo án tăng cơ, phục hồi chuyển động khớp và lập chế độ dinh dưỡng thể hình nâng cao. Anh đã giúp hơn 500 học viên thay đổi thể hình thành công.",
-      certs: ["NASM Certified Personal Trainer", "IFBB Bodybuilding Coach", "Chuyên gia Dinh dưỡng Thể hình"],
-      specs: ["Tăng cơ", "Phục hồi", "Dinh dưỡng"],
-      tag: "muscle",
-      ratingBreakdown: { r5: 90, r4: 7, r3: 2, r2: 1, r1: 0 },
-      reviewsList: [
-        { user: "Lê Minh Quân", rating: 5, comment: "Coach Tú kèm rất sát, sửa tư thế squat rất chi tiết và có tâm. Buổi tập lúc nào cũng chất lượng." },
-        { user: "Hồng Hạnh", rating: 5, comment: "Nhờ giáo án tăng cơ của anh Tú mà mình đã đạt được cân nặng mục tiêu sau 3 tháng." },
-      ]
-    },
-    {
-      id: "c2",
-      name: "Coach Lan Anh",
-      role: "WELLNESS • YOGA",
-      rating: "5.0",
-      reviewsCount: 88,
-      exp: "6 năm kinh nghiệm",
-      avatarBg: "from-pink-500/20 to-rose-600/30",
-      avatarInitials: "LA",
-      description: "Huấn luyện viên Yoga Hatha & Vinyasa quốc tế. Tập trung cải thiện độ dẻo dai toàn thân, điều hòa hơi thở và giải tỏa căng thẳng tâm trí.",
-      certs: ["RYT-500 Yoga Alliance", "Pilates Master Trainer", "Trị liệu tâm lý hành vi"],
-      specs: ["Yoga", "Dẻo dai", "Thiền"],
-      tag: "yoga",
-      ratingBreakdown: { r5: 95, r4: 4, r3: 1, r2: 0, r1: 0 },
-      reviewsList: [
-        { user: "Bích Phượng", rating: 5, comment: "Cô Lan Anh dạy Yoga nhẹ nhàng, dễ chịu, giải tỏa căng thẳng sau giờ làm việc rất tốt." },
-        { user: "Mai Vy", rating: 5, comment: "Lớp Pilates sửa dáng của cô siêu thích, mình tập 2 tháng thấy hết đau lưng hẳn." },
-      ]
-    },
-    {
-      id: "c3",
-      name: "Coach Quốc Bảo",
-      role: "SENIOR • GIẢM MỠ",
-      rating: "4.8",
-      reviewsCount: 156,
-      exp: "10 năm kinh nghiệm",
-      avatarBg: "from-blue-500/20 to-cyan-600/30",
-      avatarInitials: "QB",
-      description: "Chuyên gia giảm béo cấp tốc thông qua các giáo án cường độ cao HIIT/Tabata, cải thiện sức bền tim mạch và thiết kế thói quen sinh hoạt lành mạnh.",
-      certs: ["ACE Certified Health Coach", "HIIT Performance Trainer", "Trọng tài thể hình quốc gia"],
-      specs: ["Giảm mỡ", "HIIT", "Tabata"],
-      tag: "fatloss",
-      ratingBreakdown: { r5: 82, r4: 12, r3: 4, r2: 2, r1: 0 },
-      reviewsList: [
-        { user: "Đức Trung", rating: 5, comment: "Giáo án HIIT của Bảo đốt mỡ khủng khiếp, mệt nhưng hiệu quả giảm cân rất rõ rệt." },
-        { user: "Thanh Tùng", rating: 5, comment: "Bảo rất chuyên nghiệp, đúng giờ và nghiêm khắc trong tập luyện. Khuyên các bạn nên chọn Bảo." },
-      ]
-    },
+export interface TrainerItem {
+  id: string;
+  fullName: string;
+  avatarUrl: string | null;
+  specialization: string;
+  experienceYears: number;
+  ratingAvg: number;
+  totalReviews: number;
+  bio: string | null;
+  verifiedCertificates: VerifiedCertificate[];
+}
+
+export default function CoachesPage() {
+  const router = useRouter();
+  const [trainers, setTrainers] = useState<TrainerItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Bộ lọc và tìm kiếm tương tác
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeSpecialization, setActiveSpecialization] = useState("all");
+  const [sortBy, setSortBy] = useState<"rating" | "experience_years">("rating");
+
+  // Danh mục chuyên môn chuẩn
+  const specializationFilters = [
+    { id: "all", label: "Tất cả chuyên môn" },
+    { id: "Tăng Cơ", label: "Tăng Cơ & Sức Mạnh" },
+    { id: "Giảm Mỡ", label: "Giảm Mỡ & Siết Nét" },
+    { id: "Pilates", label: "Pilates & Vóc Dáng Nữ" },
+    { id: "Yoga", label: "Yoga & Phục Hồi" },
+    { id: "Kickboxing", label: "Kickboxing & HIIT" },
+    { id: "Powerlifting", label: "Powerlifting" },
   ];
 
-  const filteredCoaches = coaches.filter((coach) => {
-    const matchesSearch = coach.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                          coach.role.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesFilter = activeFilter === "all" || coach.tag === activeFilter;
-    return matchesSearch && matchesFilter;
-  });
+  const fetchTrainers = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams();
+      if (searchQuery.trim()) {
+        params.append("search", searchQuery.trim());
+      }
+      if (activeSpecialization !== "all") {
+        params.append("specialization", activeSpecialization);
+      }
+      params.append("sortBy", sortBy);
+      params.append("sortOrder", "desc");
+
+      const res = await fetch(`/api/trainers?${params.toString()}`, {
+        cache: "no-store",
+      });
+
+      if (!res.ok) {
+        throw new Error(`Máy chủ phản hồi mã lỗi ${res.status}`);
+      }
+
+      const data: TrainerItem[] = await res.json();
+      setTrainers(data);
+    } catch (err: any) {
+      console.error("Lỗi khi tải danh sách huấn luyện viên:", err.message);
+      setError("Không thể tải danh sách huấn luyện viên từ máy chủ.");
+      setTrainers([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Tự động gọi API khi filter/sort thay đổi hoặc debounce tìm kiếm
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchTrainers();
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery, activeSpecialization, sortBy]);
+
+  // Tạo avatar viết tắt nếu không có ảnh
+  const getInitials = (name: string) => {
+    const parts = name.trim().split(" ");
+    if (parts.length >= 2) {
+      return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  };
 
   return (
-    <div className="space-y-8 animate-fade-in text-zinc-300 max-w-5xl mx-auto pb-12 relative">
-      
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-zinc-800/40 pb-5">
+    <div className="space-y-8 animate-fade-in text-zinc-300 max-w-6xl mx-auto pb-16 relative">
+      {/* 1. Header Banner */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-zinc-800/60 pb-6">
         <div>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight">Đội ngũ Huấn luyện viên</h1>
-          <p className="text-sm text-zinc-400 mt-1">Đạt chứng chỉ quốc tế, đồng hành cùng bạn đạt mục tiêu hình thể tối ưu</p>
+          <div className="flex items-center gap-2 text-xs font-black uppercase text-emerald-400 tracking-wider mb-1">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Đội Ngũ Huấn Luyện Viên Cá Nhân Chuyên Nghiệp</span>
+          </div>
+          <h1 className="text-3xl font-black text-white tracking-tight leading-tight">
+            Chuyên Gia Đồng Hành Cùng Mục Tiêu Hình Thể
+          </h1>
+          <p className="text-xs text-zinc-400 mt-1 max-w-2xl leading-relaxed">
+            100% Huấn luyện viên (PT) tại OmniGym đều đạt chứng chỉ thể hình quốc tế (NASM, ACE, CSCS, ISSA),
+            được phê duyệt bằng cấp chính thức và dày dặn kinh nghiệm thực chiến.
+          </p>
         </div>
-        
-        {/* Search */}
-        <div className="relative w-full sm:w-64">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Tìm kiếm PT..."
-            className="w-full pl-9 pr-4 py-2 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
-          />
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-550" />
+
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          {/* Recruitment CTA Button (UC-11) */}
+          <Link
+            href="/dang-ky-pt"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition shrink-0 shadow-sm"
+          >
+            <UserPlus className="w-3.5 h-3.5" /> Ứng tuyển HLV
+          </Link>
+
+          {/* Thanh tìm kiếm nhanh */}
+          <div className="relative w-full md:w-72">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Tìm kiếm theo tên HLV, chuyên môn..."
+              className="w-full pl-9 pr-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white placeholder:text-zinc-500 focus:outline-none transition-colors shadow-inner"
+            />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500" />
+          </div>
         </div>
       </div>
 
-      {/* Tabs Filters */}
-      <div className="flex gap-2 pb-1 overflow-x-auto">
-        {["all", "muscle", "yoga", "fatloss"].map((filter) => (
-          <button 
-            key={filter}
-            onClick={() => setActiveFilter(filter)}
-            className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all border uppercase tracking-wider ${
-              activeFilter === filter
-                ? "bg-emerald-500 text-zinc-950 border-emerald-500"
-                : "bg-[#0d1527] text-zinc-450 border-[#1a2438] hover:text-zinc-200"
+      {/* 2. Recruitment CTA Banner (UC-11) */}
+      <div className="rounded-2xl p-6 sm:p-8 bg-gradient-to-r from-emerald-950/40 via-zinc-900/60 to-teal-950/30 border border-emerald-500/20 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
+        <div className="space-y-2 text-center sm:text-left">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <Sparkles className="w-3 h-3" /> Cơ hội nghề nghiệp Huấn luyện viên
+          </div>
+          <h3 className="text-xl font-bold text-white">Bạn là Huấn luyện viên thể hình tài năng?</h3>
+          <p className="text-xs sm:text-sm text-zinc-400 max-w-xl">
+            Gia nhập cộng đồng OmniGym để phát triển thương hiệu cá nhân, tiếp cận hàng nghìn học viên tiềm năng và nhận chế độ thu nhập hấp dẫn.
+          </p>
+        </div>
+        <Link
+          href="/dang-ky-pt"
+          className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition shrink-0 shadow-lg shadow-emerald-600/20 flex items-center gap-2"
+        >
+          <UserPlus className="w-4 h-4" /> Đăng ký gia nhập ngay
+        </Link>
+      </div>
+
+      {/* 3. Thanh lọc chuyên môn & Sắp xếp */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        {/* Nút lọc chuyên môn */}
+        <div className="flex gap-2 overflow-x-auto pb-1 max-w-full no-scrollbar">
+          {specializationFilters.map((filter) => {
+            const isActive = activeSpecialization === filter.id;
+            return (
+              <button
+                key={filter.id}
+                onClick={() => setActiveSpecialization(filter.id)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap ${
+                  isActive
+                    ? "bg-emerald-500 text-zinc-950 border-emerald-500 shadow-md shadow-emerald-500/20"
+                    : "bg-[#0d1527] text-zinc-400 border-[#1a2438] hover:text-zinc-200 hover:border-zinc-700"
+                }`}
+              >
+                {filter.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Sắp xếp */}
+        <div className="flex items-center gap-2 shrink-0 text-xs">
+          <span className="text-zinc-500 flex items-center gap-1 font-semibold">
+            <SlidersHorizontal className="w-3.5 h-3.5" /> Sắp xếp:
+          </span>
+          <button
+            onClick={() => setSortBy("rating")}
+            className={`px-3 py-1.5 rounded-xl font-bold transition-all border ${
+              sortBy === "rating"
+                ? "bg-[#101c30] text-emerald-400 border-emerald-500/40"
+                : "bg-[#070b13] text-zinc-400 border-zinc-800 hover:text-white"
             }`}
           >
-            {filter === "all" ? "Tất cả" : filter === "muscle" ? "Tăng cơ" : filter === "yoga" ? "Yoga" : "Giảm mỡ"}
+            Đánh giá sao cao nhất
           </button>
-        ))}
-      </div>
-
-      {/* Coaches List Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {filteredCoaches.map((coach, index) => (
-          <div 
-            key={index}
-            className="group relative rounded-2xl overflow-hidden border border-[#1a2438] bg-[#0d1527] p-5 flex flex-col justify-between space-y-5 hover:border-emerald-500/20 transition-all duration-300 shadow-lg"
+          <button
+            onClick={() => setSortBy("experience_years")}
+            className={`px-3 py-1.5 rounded-xl font-bold transition-all border ${
+              sortBy === "experience_years"
+                ? "bg-[#101c30] text-emerald-400 border-emerald-500/40"
+                : "bg-[#070b13] text-zinc-400 border-zinc-800 hover:text-white"
+            }`}
           >
-            
-            {/* Top avatar box */}
-            <div className="space-y-4">
-              <div className="relative h-44 rounded-xl overflow-hidden bg-gradient-to-tr from-[#0e1628] to-[#172545] flex items-center justify-center border border-zinc-800/30">
-                <div className={`w-20 h-20 rounded-full bg-gradient-to-tr ${coach.avatarBg} flex items-center justify-center text-white text-2xl font-black shadow-md ring-4 ring-white/5`}>
-                  {coach.avatarInitials}
-                </div>
-                <div className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-black/60 backdrop-blur-md rounded-full text-[10px] font-black text-amber-400 flex items-center gap-1 border border-zinc-850">
-                  <Star className="w-2.5 h-2.5 fill-amber-400 stroke-amber-400" /> {coach.rating} ({coach.reviewsCount})
-                </div>
-                <div className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full text-[9px] font-extrabold uppercase flex items-center gap-0.5">
-                  <CheckCircle2 className="w-2.5 h-2.5 fill-zinc-950" /> Verified
-                </div>
-              </div>
-
-              {/* PT details */}
-              <div className="space-y-1">
-                <h3 className="text-base font-black text-white group-hover:text-emerald-400 transition-colors leading-tight">
-                  {coach.name}
-                </h3>
-                <p className="text-[10px] text-emerald-500 font-extrabold uppercase tracking-wider">
-                  {coach.role}
-                </p>
-                <p className="text-xs text-zinc-500 font-medium pt-0.5">{coach.exp}</p>
-              </div>
-
-              {/* Description */}
-              <p className="text-xs text-zinc-400 leading-relaxed min-h-[50px] line-clamp-3">
-                {coach.description}
-              </p>
-            </div>
-
-            {/* Specialties & Booking & Details */}
-            <div className="space-y-4 border-t border-zinc-800/40 pt-4">
-              <div className="flex flex-wrap gap-1">
-                {coach.specs.map((spec, specIdx) => (
-                  <span 
-                    key={specIdx}
-                    className="px-2.5 py-0.5 bg-[#070b13] border border-[#1a2438] text-[9px] text-zinc-400 font-bold rounded-md"
-                  >
-                    {spec}
-                  </span>
-                ))}
-              </div>
-
-              {/* Booking & Details */}
-              <div className="flex gap-2">
-                <button 
-                  onClick={() => setSelectedCoach(coach)}
-                  className="flex-1 py-2 bg-zinc-900 border border-zinc-800 hover:border-zinc-750 text-xs font-bold text-zinc-200 hover:text-white rounded-xl transition-all"
-                >
-                  Chi tiết
-                </button>
-                <a
-                  href={`/tin-nhan?coach=${coach.id}`}
-                  className="px-3.5 py-2 bg-zinc-900 border border-zinc-800 hover:border-zinc-750 text-zinc-300 hover:text-white rounded-xl flex items-center justify-center transition-all"
-                  title="Nhắn tin trò chuyện"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                </a>
-                <button className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 rounded-xl flex items-center justify-center shadow-md shadow-emerald-500/20 transition-all">
-                  <Calendar className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-          </div>
-        ))}
+            Kinh nghiệm nhiều nhất
+          </button>
+        </div>
       </div>
 
-      {/* Dynamic Coach Detail Drawer */}
-      {selectedCoach && (
-        <div className="fixed inset-0 z-50 flex justify-end">
-          {/* Overlay backdrop */}
-          <div 
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => setSelectedCoach(null)}
-          />
-          
-          {/* Drawer container */}
-          <div className="relative w-full max-w-lg bg-[#070b13] border-l border-[#1a2438] h-full shadow-2xl flex flex-col justify-between z-10 animate-slide-in-right overflow-y-auto">
-            
-            {/* Header */}
-            <div className="p-6 border-b border-zinc-850 flex justify-between items-center bg-[#0d1527]">
-              <div className="flex items-center gap-3">
-                <div className={`w-12 h-12 rounded-full bg-gradient-to-tr ${selectedCoach.avatarBg} flex items-center justify-center text-white text-base font-black shadow-md`}>
-                  {selectedCoach.avatarInitials}
-                </div>
-                <div>
-                  <h2 className="text-base font-black text-white leading-tight">{selectedCoach.name}</h2>
-                  <p className="text-[9px] text-emerald-400 font-extrabold uppercase mt-0.5 tracking-wider">{selectedCoach.role}</p>
-                </div>
-              </div>
-              <button 
-                onClick={() => setSelectedCoach(null)}
-                className="p-2 rounded-lg bg-zinc-900/60 border border-zinc-800 text-zinc-400 hover:text-white"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Content Body */}
-            <div className="flex-1 p-6 space-y-6 overflow-y-auto">
-              
-              {/* Bio description */}
-              <div className="space-y-2">
-                <h4 className="text-xs font-bold text-zinc-550 uppercase tracking-wider">Tiểu sử & Kinh nghiệm</h4>
-                <p className="text-xs text-zinc-355 leading-relaxed bg-[#0d1527] p-4 rounded-xl border border-[#1a2438]">{selectedCoach.description}</p>
-              </div>
-
-              {/* Certifications list */}
-              <div className="space-y-3 bg-[#0d1527] p-4 rounded-xl border border-[#1a2438]">
-                <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-wider">Chứng chỉ chuyên môn</h4>
-                <div className="space-y-2">
-                  {selectedCoach.certs.map((cert: string, key: number) => (
-                    <div key={key} className="flex items-center gap-2 text-xs text-zinc-300">
-                      <Award className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span>{cert}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Rating Summary progress bar */}
-              <div className="space-y-4 bg-[#0d1527] p-4 rounded-xl border border-[#1a2438]">
-                <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-wider">Đánh giá chung của Học viên</h4>
-                
-                <div className="flex items-center gap-4">
-                  <div className="text-center">
-                    <span className="text-3xl font-black text-white font-mono">{selectedCoach.rating}</span>
-                    <div className="flex justify-center text-amber-400 mt-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} className="w-3 h-3 fill-amber-400 stroke-none" />
-                      ))}
-                    </div>
-                    <span className="text-[10px] text-zinc-500 mt-1 block font-medium">{selectedCoach.reviewsCount} nhận xét</span>
-                  </div>
-
-                  <div className="flex-1 space-y-1.5 text-[10px] text-zinc-400">
-                    <div className="flex items-center gap-2">
-                      <span className="w-8">5 sao</span>
-                      <div className="flex-1 h-1.5 bg-zinc-900 rounded-full overflow-hidden">
-                        <div className="h-full bg-emerald-500" style={{ width: `${selectedCoach.ratingBreakdown.r5}%` }} />
-                      </div>
-                      <span className="w-6 text-right">{selectedCoach.ratingBreakdown.r5}%</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-8">4 sao</span>
-                      <div className="flex-1 h-1.5 bg-zinc-900 rounded-full overflow-hidden">
-                        <div className="h-full bg-emerald-500/80" style={{ width: `${selectedCoach.ratingBreakdown.r4}%` }} />
-                      </div>
-                      <span className="w-6 text-right">{selectedCoach.ratingBreakdown.r4}%</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="w-8">3 sao</span>
-                      <div className="flex-1 h-1.5 bg-zinc-900 rounded-full overflow-hidden">
-                        <div className="h-full bg-emerald-500/60" style={{ width: `${selectedCoach.ratingBreakdown.r3}%` }} />
-                      </div>
-                      <span className="w-6 text-right">{selectedCoach.ratingBreakdown.r3}%</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Reviews List */}
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-zinc-500 uppercase tracking-wider">Nhận xét từ Học viên thực tế</h4>
-                
-                <div className="space-y-3">
-                  {selectedCoach.reviewsList.map((rev: any, key: number) => (
-                    <div key={key} className="p-3.5 rounded-xl border border-[#1a2438] bg-[#0d1527] space-y-2 text-xs">
-                      <div className="flex justify-between items-center">
-                        <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-full bg-zinc-800 flex items-center justify-center font-bold text-[9px] text-zinc-300">
-                            {rev.user[0]}
-                          </div>
-                          <span className="font-bold text-zinc-200">{rev.user}</span>
-                        </div>
-                        <div className="flex text-amber-400">
-                          {[...Array(rev.rating)].map((_, i) => (
-                            <Star key={i} className="w-2.5 h-2.5 fill-amber-400 stroke-none" />
-                          ))}
-                        </div>
-                      </div>
-                      <p className="text-zinc-400 leading-relaxed">{rev.comment}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-            </div>
-
-            {/* Book schedule action footer */}
-            <div className="p-4 bg-[#0d1527] border-t border-zinc-850 flex gap-3">
-              <a
-                href={`/tin-nhan?coach=${selectedCoach.id}`}
-                className="flex-1 py-3 bg-zinc-900 border border-zinc-800 hover:border-zinc-700/60 text-zinc-200 hover:text-white font-bold rounded-xl text-xs uppercase tracking-widest text-center transition-all flex items-center justify-center gap-1.5"
-              >
-                Trò chuyện
-              </a>
-              <button className="flex-[2] py-3 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black rounded-xl text-xs uppercase tracking-widest transition-all">
-                Đăng ký tập với HLV
-              </button>
-            </div>
-
+      {/* 4. Lỗi mạng (EX-02) */}
+      {error && (
+        <div className="flex items-center justify-between p-4 rounded-2xl border border-red-500/20 bg-red-500/10 text-red-300 text-xs">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <span>{error}</span>
           </div>
+          <button
+            onClick={fetchTrainers}
+            className="px-3 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-200 font-bold flex items-center gap-1 transition-all"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Thử lại
+          </button>
         </div>
       )}
 
+      {/* 5. Skeleton Loading */}
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div
+              key={i}
+              className="rounded-2xl border border-zinc-800 bg-[#0d1527] p-5 space-y-4 animate-pulse"
+            >
+              <div className="h-48 bg-zinc-800/80 rounded-xl" />
+              <div className="h-4 bg-zinc-800 rounded w-2/3" />
+              <div className="h-3 bg-zinc-800 rounded w-1/2" />
+              <div className="h-16 bg-zinc-800/60 rounded" />
+              <div className="h-10 bg-zinc-800/80 rounded-xl" />
+            </div>
+          ))}
+        </div>
+      ) : trainers.length === 0 ? (
+        /* 6. Empty State (EX-01) */
+        <div className="max-w-md mx-auto py-16 px-4 text-center space-y-4">
+          <div className="w-16 h-16 rounded-2xl bg-zinc-800/80 border border-zinc-700/60 text-zinc-400 flex items-center justify-center mx-auto shadow-lg">
+            <Users className="w-8 h-8" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-lg font-black text-white">Không tìm thấy huấn luyện viên phù hợp</h3>
+            <p className="text-xs text-zinc-400 leading-relaxed">
+              Không có Huấn luyện viên nào khớp với từ khóa tìm kiếm hoặc bộ lọc hiện tại.
+              Vui lòng thử lại với từ khóa khác.
+            </p>
+          </div>
+          <button
+            onClick={() => {
+              setSearchQuery("");
+              setActiveSpecialization("all");
+            }}
+            className="px-4 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-bold text-xs hover:bg-emerald-600 transition-all shadow-md shadow-emerald-500/20"
+          >
+            Đặt lại bộ lọc
+          </button>
+        </div>
+      ) : (
+        /* 7. Danh sách Huấn luyện viên Grid (Dữ liệu thật 100% từ Database) */
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {trainers.map((coach) => (
+            <div
+              key={coach.id}
+              onClick={() => {
+                router.push(`/huan-luyen-vien/${coach.id}`);
+              }}
+              className="group relative rounded-2xl overflow-hidden border border-[#1a2438] bg-[#0d1527] p-5 flex flex-col justify-between space-y-5 hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-500/10 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+            >
+              <div className="space-y-4">
+                {/* Khung ảnh đại diện */}
+                <div className="relative h-52 rounded-xl overflow-hidden bg-gradient-to-tr from-[#0e1628] to-[#172545] border border-zinc-800/40 flex items-center justify-center">
+                  {coach.avatarUrl ? (
+                    <img
+                      src={coach.avatarUrl}
+                      alt={coach.fullName}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-emerald-500/20 to-teal-600/30 flex items-center justify-center text-white text-2xl font-black shadow-md ring-4 ring-white/5">
+                      {getInitials(coach.fullName)}
+                    </div>
+                  )}
+
+                  {/* Gradient overlay nhẹ chân ảnh */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#070b13] via-transparent to-transparent opacity-80" />
+
+                  {/* Đánh giá sao (Rating Badge) */}
+                  <div className="absolute top-2.5 left-2.5 px-2.5 py-1 bg-black/70 backdrop-blur-md rounded-full text-[10px] font-black text-amber-400 flex items-center gap-1 border border-zinc-800 shadow-md">
+                    <Star className="w-3 h-3 fill-amber-400 stroke-amber-400" />
+                    <span>{coach.ratingAvg.toFixed(1)}</span>
+                    <span className="text-zinc-500 font-normal">({coach.totalReviews})</span>
+                  </div>
+
+                  {/* Huy hiệu xác thực bằng cấp chuẩn BR-009 */}
+                  <div className="absolute top-2.5 right-2.5 px-2.5 py-1 bg-emerald-500/20 backdrop-blur-md text-emerald-400 border border-emerald-500/30 rounded-full text-[10px] font-black uppercase flex items-center gap-1 shadow-md">
+                    <CheckCircle2 className="w-3 h-3 fill-emerald-500 text-zinc-950" />
+                    <span>Đã duyệt bằng cấp</span>
+                  </div>
+
+                  {/* Thâm niên kinh nghiệm */}
+                  <div className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-zinc-900/80 backdrop-blur-sm border border-zinc-800 text-[10px] font-bold text-zinc-300">
+                    {coach.experienceYears} năm kinh nghiệm
+                  </div>
+                </div>
+
+                {/* Thông tin HLV */}
+                <div className="space-y-1.5">
+                  <h3 className="text-base font-black text-white group-hover:text-emerald-400 transition-colors leading-tight">
+                    {coach.fullName}
+                  </h3>
+                  <p className="text-[11px] text-emerald-400 font-black uppercase tracking-wider line-clamp-1">
+                    {coach.specialization}
+                  </p>
+                </div>
+
+                {/* Tiểu sử tóm tắt */}
+                <p className="text-xs text-zinc-400 leading-relaxed min-h-[48px] line-clamp-3">
+                  {coach.bio ||
+                    "Huấn luyện viên tận tâm, thiết kế lộ trình tập luyện cá nhân hóa theo thể trạng và mục tiêu của từng học viên."}
+                </p>
+
+                {/* Danh sách chứng chỉ nổi bật (tối đa 2 chứng chỉ) */}
+                <div className="space-y-1.5 pt-2 border-t border-zinc-800/60">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 flex items-center gap-1">
+                    <Award className="w-3 h-3 text-emerald-400" />
+                    <span>Chứng chỉ chuyên môn ({coach.verifiedCertificates.length})</span>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    {coach.verifiedCertificates.slice(0, 2).map((cert, certIdx) => (
+                      <div
+                        key={certIdx}
+                        className="text-[11px] text-zinc-300 truncate flex items-center gap-1.5 bg-[#070b13]/60 px-2 py-1 rounded-lg border border-zinc-800/80"
+                        title={`${cert.name} - ${cert.issuingOrg}`}
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                        <span className="truncate">{cert.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Nút thao tác tương tác */}
+              <div className="flex items-center gap-2 pt-3 border-t border-zinc-800/60">
+                <Link
+                  href={`/huan-luyen-vien/${coach.id}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="flex-1 py-2.5 bg-[#070b13] border border-zinc-800 hover:border-emerald-500/40 text-xs font-bold text-zinc-200 hover:text-white rounded-xl transition-all flex items-center justify-center gap-1"
+                >
+                  <span>Xem hồ sơ</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+
+                <Link
+                  href={`/tin-nhan?coach=${coach.id}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="p-2.5 bg-[#070b13] border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-emerald-400 rounded-xl flex items-center justify-center transition-all"
+                  title="Nhắn tin tư vấn"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                </Link>
+
+                <Link
+                  href={`/luyen-tap?trainerId=${coach.id}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="p-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 rounded-xl flex items-center justify-center shadow-md shadow-emerald-500/20 transition-all"
+                  title="Đặt lịch tập cùng HLV"
+                >
+                  <Calendar className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

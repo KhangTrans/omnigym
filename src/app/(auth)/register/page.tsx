@@ -1,9 +1,9 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
+import { Eye, EyeOff, AlertCircle, CheckCircle, Loader2, Dumbbell } from "lucide-react";
 import { useAuth, getRedirectPathByRole } from "../../AuthProvider";
 
 export default function RegisterPage() {
@@ -195,6 +195,22 @@ export default function RegisterPage() {
     }
   };
 
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    const pastedData = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (!pastedData) return;
+
+    const newOtp = [...otp];
+    for (let i = 0; i < 6; i++) {
+      newOtp[i] = pastedData[i] || "";
+    }
+    setOtp(newOtp);
+
+    const targetIdx = Math.min(pastedData.length, 5);
+    const targetInput = document.getElementById(`otp-input-${targetIdx}`);
+    targetInput?.focus();
+  };
+
   const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Backspace" && !otp[index] && index > 0) {
       const prevInput = document.getElementById(`otp-input-${index - 1}`);
@@ -315,6 +331,7 @@ export default function RegisterPage() {
                 value={digit}
                 onChange={(e) => handleOtpChange(idx, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(idx, e)}
+                onPaste={handlePaste}
                 className="w-11 h-13 sm:w-12 sm:h-14 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500 rounded-xl text-center text-xl font-bold text-white focus:outline-none transition-all"
                 disabled={loading}
               />
@@ -549,6 +566,25 @@ export default function RegisterPage() {
           Đăng Ký Ngay
         </button>
       </form>
+
+      {/* Banner đăng ký Huấn luyện viên */}
+      <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="size-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <Dumbbell className="size-4.5 text-emerald-400" />
+          </div>
+          <div className="text-left">
+            <p className="text-xs font-bold text-white">Bạn là Huấn luyện viên?</p>
+            <p className="text-[10px] text-zinc-400 mt-0.5">Ứng tuyển gia nhập đội ngũ PT OmniGym</p>
+          </div>
+        </div>
+        <Link
+          href="/dang-ky-pt"
+          className="px-3.5 py-1.5 bg-emerald-500/15 border border-emerald-500/30 hover:bg-emerald-500 hover:text-black text-emerald-400 text-xs font-bold rounded-lg transition-all shrink-0 cursor-pointer"
+        >
+          Đăng ký ngay
+        </Link>
+      </div>
     </div>
   );
 }

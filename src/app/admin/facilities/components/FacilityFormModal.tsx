@@ -22,13 +22,14 @@ import {
   Trash2,
 } from "lucide-react";
 import { Facility, FacilityCategory, FacilityStatus } from "../types";
+import { api } from "@/lib/api-client";
 
 interface FacilityFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (updatedFacility: Facility, isEdit: boolean) => void;
   facilityToEdit?: Facility | null;
-  getAccessToken: () => string | null | Promise<string | null>;
+  getAccessToken?: () => Promise<string | null> | string | null;
   showToast: {
     success: (title: string, desc?: string) => void;
     error: (title: string, desc?: string) => void;
@@ -129,20 +130,7 @@ export default function FacilityFormModal({
       setIsUploadingImage(true);
       setUploadProgressText("Đang tải ảnh thiết bị lên Cloudinary...");
       try {
-        const token = await getAccessToken();
-        const res = await fetch("/api/facilities/upload", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          },
-          body: JSON.stringify({ image: base64Data }),
-        });
-
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.message || "Tải ảnh lên Cloudinary thất bại.");
-        }
+        const data = await api.post("/api/facilities/upload", { image: base64Data });
 
         const cloudUrl = data.data?.url || data.url;
         if (cloudUrl) {
@@ -172,20 +160,7 @@ export default function FacilityFormModal({
     setIsUploadingImage(true);
     setUploadProgressText("Đang đồng bộ ảnh từ URL lên Cloudinary...");
     try {
-      const token = await getAccessToken();
-      const res = await fetch("/api/facilities/upload", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ image: imageUrl }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.message || "Đồng bộ ảnh lên Cloudinary thất bại.");
-      }
+      const data = await api.post("/api/facilities/upload", { image: imageUrl });
 
       const cloudUrl = data.data?.url || data.url;
       if (cloudUrl) {
@@ -283,7 +258,6 @@ export default function FacilityFormModal({
 
     try {
       setIsSubmitting(true);
-      const token = await getAccessToken();
 
       const payload = {
         name: name.trim(),
@@ -302,31 +276,9 @@ export default function FacilityFormModal({
         description: description.trim() || undefined,
       };
 
-      const url = isEdit
-        ? `/api/facilities/${facilityToEdit.id}`
-        : `/api/facilities`;
-
-      const method = isEdit ? "PUT" : "POST";
-
-      const res = await fetch(url, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(
-          data.message ||
-            (isEdit
-              ? "Cập nhật thiết bị thất bại"
-              : "Thêm mới thiết bị thất bại")
-        );
-      }
+      const data = isEdit
+        ? await api.put(`/api/facilities/${facilityToEdit.id}`, payload)
+        : await api.post("/api/facilities", payload);
 
       showToast.success(
         isEdit

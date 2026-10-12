@@ -20,6 +20,8 @@ import {
   Star,
   Users,
   X,
+  Clock,
+  User as UserIcon,
 } from "lucide-react";
 
 const TRAINER_NAV_GROUPS = [
@@ -50,7 +52,7 @@ const TRAINER_NAV_GROUPS = [
   {
     title: "Hồ sơ",
     items: [
-      { label: "Chứng chỉ", to: "/trainer/certificates", icon: BadgeCheck },
+      { label: "Hồ sơ của tôi", to: "/trainer/profile", icon: BadgeCheck },
       { label: "Đánh giá về tôi", to: "/trainer/reviews", icon: Star },
     ],
   },
@@ -78,7 +80,9 @@ export default function TrainerLayout({
   useEffect(() => {
     if (!loading) {
       if (!isSignedIn) {
-        router.push("/login");
+        if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+          router.push("/login");
+        }
       } else {
         const role = (user?.role || "").toUpperCase();
         const roles = (user?.roles || []).map((r) => r.toUpperCase());
@@ -93,10 +97,25 @@ export default function TrainerLayout({
 
         if (!isTrainer && !isAdmin) {
           router.push("/");
+          return;
+        }
+
+        // Nếu HLV đang chờ duyệt (PENDING) hoặc REJECTED:
+        // Chỉ được xem hồ sơ của mình (/trainer/profile), KHÔNG được vào Dashboard hay các tính năng quản lý
+        const approvalStatus = (user?.approvalStatus || "").toUpperCase();
+        const isApproved = approvalStatus === "APPROVED";
+        const isPendingTrainer = isTrainer && !isAdmin && !isApproved;
+
+        if (isPendingTrainer) {
+          const allowedPaths = ["/trainer/profile", "/trainer/profile/edit"];
+          if (!allowedPaths.includes(pathname)) {
+            router.replace("/trainer/profile");
+            return;
+          }
         }
       }
     }
-  }, [loading, isSignedIn, user, router]);
+  }, [loading, isSignedIn, user, router, pathname]);
 
   if (loading || !isSignedIn) {
     return (
@@ -111,8 +130,36 @@ export default function TrainerLayout({
     );
   }
 
+  const role = (user?.role || "").toUpperCase();
+  const roles = (user?.roles || []).map((r) => r.toUpperCase());
+  const isTrainer = role === "TRAINER" || roles.includes("TRAINER");
+  const isAdmin =
+    role === "ADMIN" ||
+    role === "SYSTEM_ADMIN" ||
+    role === "MANAGER" ||
+    roles.includes("ADMIN") ||
+    roles.includes("SYSTEM_ADMIN") ||
+    roles.includes("MANAGER");
+  const approvalStatus = (user?.approvalStatus || "").toUpperCase();
+  const isPendingTrainer = isTrainer && !isAdmin && approvalStatus !== "APPROVED";
+
+  const navGroups = isPendingTrainer
+    ? [
+        {
+          title: "Hồ sơ của tôi",
+          items: [
+            { label: "Hồ sơ huấn luyện viên", to: "/trainer/profile", icon: UserIcon },
+          ],
+        },
+      ]
+    : TRAINER_NAV_GROUPS;
+
+  const mobileBottomNav = isPendingTrainer
+    ? [{ label: "Hồ sơ", to: "/trainer/profile", icon: UserIcon }]
+    : TRAINER_MOBILE_BOTTOM_NAV;
+
   const displayName = user?.fullName || "Huấn luyện viên";
-  const displayRole = "Hồ Sơ Của Tôi";
+  const displayRole = isPendingTrainer ? "Hồ Sơ Chờ Duyệt" : "Hồ Sơ Của Tôi";
   const initials =
     displayName
       .split(" ")
@@ -135,7 +182,7 @@ export default function TrainerLayout({
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col border-r border-[#17223b]/85 bg-[#060913] lg:flex z-30">
         {/* Brand logo */}
         <div className="flex h-16 items-center border-b border-[#17223b]/85 px-6 gap-3">
-          <Link href="/trainer/dashboard" className="flex items-center gap-3">
+          <Link href={isPendingTrainer ? "/trainer/profile" : "/trainer/dashboard"} className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-black shadow-md shadow-emerald-500/20">
               <img
                 src="/logo.png"
@@ -151,8 +198,20 @@ export default function TrainerLayout({
 
         {/* Sidebar Nav */}
         <div className="flex-1 overflow-y-auto px-4 py-6 space-y-6">
+          {isPendingTrainer && (
+            <div className="p-3 bg-amber-500/10 border border-amber-500/25 rounded-xl text-xs text-amber-300">
+              <div className="font-bold flex items-center gap-1.5 text-amber-400 mb-1">
+                <Clock size={14} className="shrink-0" />
+                <span>Hồ sơ đang chờ duyệt</span>
+              </div>
+              <p className="text-[11px] text-zinc-400 leading-relaxed">
+                Quản trị viên đang thẩm định hồ sơ của bạn. Các tính năng quản lý học viên và Dashboard sẽ tự động mở sau khi được duyệt.
+              </p>
+            </div>
+          )}
+
           <nav className="flex flex-col gap-6">
-            {TRAINER_NAV_GROUPS.map((group) => (
+            {navGroups.map((group) => (
               <div key={group.title}>
                 <p className="px-3 pb-2 text-[11px] font-bold tracking-wider text-zinc-500 uppercase">
                   {group.title}
@@ -279,7 +338,11 @@ export default function TrainerLayout({
         }`}
       >
         <div className="flex h-16 items-center justify-between border-b border-[#17223b]/85 px-6">
-          <div className="flex items-center gap-3">
+          <Link
+            href={isPendingTrainer ? "/trainer/profile" : "/trainer/dashboard"}
+            onClick={() => setMobileOpen(false)}
+            className="flex items-center gap-3"
+          >
             <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-black">
               <img
                 src="/logo.png"
@@ -290,7 +353,7 @@ export default function TrainerLayout({
             <span className="font-black text-base text-white tracking-wider">
               OMNIGYM
             </span>
-          </div>
+          </Link>
           <button
             onClick={() => setMobileOpen(false)}
             className="p-1 text-zinc-400 hover:text-white text-lg"
@@ -299,7 +362,19 @@ export default function TrainerLayout({
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-5 space-y-5">
-          {TRAINER_NAV_GROUPS.map((group) => (
+          {isPendingTrainer && (
+            <div className="p-3 bg-amber-500/10 border border-amber-500/25 rounded-xl text-xs text-amber-300">
+              <div className="font-bold flex items-center gap-1.5 text-amber-400 mb-1">
+                <Clock size={14} className="shrink-0" />
+                <span>Hồ sơ đang chờ duyệt</span>
+              </div>
+              <p className="text-[11px] text-zinc-400 leading-relaxed">
+                Quản trị viên đang thẩm định hồ sơ của bạn. Các tính năng quản lý học viên và Dashboard sẽ tự động mở sau khi được duyệt.
+              </p>
+            </div>
+          )}
+
+          {navGroups.map((group) => (
             <div key={group.title}>
               <p className="px-3 pb-2 text-[10px] font-bold tracking-wider text-zinc-500 uppercase">
                 {group.title}
@@ -338,7 +413,7 @@ export default function TrainerLayout({
 
       {/* Mobile Sticky Bottom Bar */}
       <nav className="fixed right-0 bottom-0 left-0 z-30 flex h-14 items-center justify-around border-t border-[#17223b]/85 bg-[#060913]/95 backdrop-blur-md lg:hidden">
-        {TRAINER_MOBILE_BOTTOM_NAV.map((item) => {
+        {mobileBottomNav.map((item) => {
           const active = isItemActive(item.to);
           const Icon = item.icon;
           return (
