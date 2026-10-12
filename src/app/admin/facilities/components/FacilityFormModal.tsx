@@ -28,7 +28,7 @@ interface FacilityFormModalProps {
   onClose: () => void;
   onSuccess: (updatedFacility: Facility, isEdit: boolean) => void;
   facilityToEdit?: Facility | null;
-  getAccessToken: () => Promise<string | null>;
+  getAccessToken: () => string | null | Promise<string | null>;
   showToast: {
     success: (title: string, desc?: string) => void;
     error: (title: string, desc?: string) => void;

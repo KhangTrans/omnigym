@@ -18,7 +18,7 @@ interface FacilityDeleteModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (deletedId: string) => void;
-  getAccessToken: () => Promise<string | null>;
+  getAccessToken: () => string | null | Promise<string | null>;
   showToast: {
     success: (title: string, desc?: string) => void;
     error: (title: string, desc?: string) => void;
