@@ -1,11 +1,23 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { Plus, Video, RefreshCw, Search, Layers, CheckCircle2 } from "lucide-react";
-import { ButtonLink, OPage, TextLink } from "@/components/ops/kit";
+import Link from "next/link";
+import {
+  Plus,
+  Video,
+  RefreshCw,
+  Search,
+  Layers,
+  CheckCircle2,
+  Eye,
+  Pencil,
+  UserCheck,
+} from "lucide-react";
+import { ButtonLink, OPage } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
 import { api } from "@/lib/api-client";
 import { useToast } from "@/components/ToastProvider";
+import { useAuth } from "@/app/AuthProvider";
 import {
   Select,
   SelectContent,
@@ -63,14 +75,20 @@ const LEVEL_OPTIONS = [
   "Nâng cao",
 ];
 
+type ExerciseTabScope = "all" | "system" | "custom";
+
 export function TrainerExercises() {
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const [exercises, setExercises] = useState<ExerciseItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
   const [standardCount, setStandardCount] = useState(0);
   const [withVideoCount, setWithVideoCount] = useState(0);
+
+  // Tabs phân loại phạm vi: 'all' | 'system' | 'custom'
+  const [activeTab, setActiveTab] = useState<ExerciseTabScope>("all");
 
   // Filters & Search
   const [search, setSearch] = useState("");
@@ -131,8 +149,17 @@ export function TrainerExercises() {
     };
   }, [refreshKey, toast]);
 
+  // Đếm số lượng theo từng Tab
+  const customCount = useMemo(() => {
+    return exercises.filter((e) => e.isCustom).length;
+  }, [exercises]);
+
   const filteredExercises = useMemo(() => {
     return exercises.filter((e) => {
+      // 0. Scope Tab Filter
+      if (activeTab === "system" && e.isCustom) return false;
+      if (activeTab === "custom" && !e.isCustom) return false;
+
       // 1. Search name or instruction
       if (search.trim()) {
         const q = search.trim().toLowerCase();
@@ -167,7 +194,7 @@ export function TrainerExercises() {
 
       return true;
     });
-  }, [exercises, search, selectedMuscle, selectedEquipment, selectedLevel]);
+  }, [exercises, activeTab, search, selectedMuscle, selectedEquipment, selectedLevel]);
 
   const cols: Column<ExerciseItem>[] = [
     {
@@ -175,18 +202,42 @@ export function TrainerExercises() {
       header: "Tên bài tập",
       sortable: true,
       value: (e) => e.name,
-      cell: (e) => (
-        <div className="min-w-[240px]">
-          <TextLink to={`/trainer/exercises/${e.id}`}>
-            {e.name}
-          </TextLink>
-          {e.instruction && (
-            <p className="text-[11px] text-zinc-500 line-clamp-1 mt-0.5 max-w-md">
-              {e.instruction}
-            </p>
-          )}
-        </div>
-      ),
+      cell: (e) => {
+        const isOwner =
+          e.isCustom && (user ? String(user.id) === String(e.acc_id) : true);
+
+        return (
+          <div className="min-w-[240px]">
+            <div className="flex items-center gap-2">
+              <Link
+                href={`/trainer/exercises/${e.id}`}
+                className="font-medium text-xs text-zinc-100 hover:text-emerald-400 transition"
+              >
+                {e.name}
+              </Link>
+
+              {/* Badge phân loại bài tập */}
+              {e.isCustom ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20 whitespace-nowrap">
+                  <UserCheck className="w-3 h-3" />
+                  Của tôi
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 whitespace-nowrap">
+                  <CheckCircle2 className="w-3 h-3" />
+                  Hệ thống
+                </span>
+              )}
+            </div>
+
+            {e.instruction && (
+              <p className="text-[11px] text-zinc-500 line-clamp-1 mt-0.5 max-w-md">
+                {e.instruction}
+              </p>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: "muscle_group",
@@ -257,12 +308,35 @@ export function TrainerExercises() {
     {
       key: "actions",
       header: "Thao tác",
-      className: "w-32 whitespace-nowrap text-right",
-      cell: (e) => (
-        <TextLink to={`/trainer/exercises/${e.id}`}>
-          Chi tiết
-        </TextLink>
-      ),
+      className: "w-28 whitespace-nowrap text-right",
+      cell: (e) => {
+        const canEdit =
+          e.isCustom && (user ? String(user.id) === String(e.acc_id) : true);
+
+        return (
+          <div className="flex items-center justify-end gap-1.5">
+            {/* Icon Xem Chi Tiết */}
+            <Link
+              href={`/trainer/exercises/${e.id}`}
+              className="p-1.5 rounded-lg border border-[#1a2438] bg-[#121c32]/60 hover:bg-emerald-500/10 hover:border-emerald-500/40 text-zinc-400 hover:text-emerald-400 transition"
+              title="Xem chi tiết bài tập"
+            >
+              <Eye className="w-4 h-4" />
+            </Link>
+
+            {/* Icon Chỉnh Sửa (Chỉ hiển thị nếu là bài tùy chỉnh của HLV) */}
+            {canEdit && (
+              <Link
+                href={`/trainer/exercises/${e.id}/edit`}
+                className="p-1.5 rounded-lg border border-[#1a2438] bg-[#121c32]/60 hover:bg-blue-500/10 hover:border-blue-500/40 text-zinc-400 hover:text-blue-400 transition"
+                title="Chỉnh sửa bài tập"
+              >
+                <Pencil className="w-4 h-4" />
+              </Link>
+            )}
+          </div>
+        );
+      },
     },
   ];
 
@@ -303,7 +377,7 @@ export function TrainerExercises() {
 
           <div className="p-4 rounded-xl border border-[#1a2438] bg-[#0c1424]/60 backdrop-blur">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-zinc-400">Bài tập chuẩn chung</span>
+              <span className="text-xs font-medium text-zinc-400">Bài tập chuẩn hệ thống</span>
               <span className="p-1.5 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20">
                 <CheckCircle2 className="w-4 h-4" />
               </span>
@@ -316,19 +390,87 @@ export function TrainerExercises() {
 
           <div className="p-4 rounded-xl border border-[#1a2438] bg-[#0c1424]/60 backdrop-blur">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-zinc-400">Có video thị phạm</span>
+              <span className="text-xs font-medium text-zinc-400">Bài tập của tôi</span>
               <span className="p-1.5 rounded-md bg-purple-500/10 text-purple-400 border border-purple-500/20">
-                <Video className="w-4 h-4" />
+                <UserCheck className="w-4 h-4" />
               </span>
             </div>
             <div className="mt-2 text-2xl font-bold text-purple-400">
-              {withVideoCount}
+              {customCount}
             </div>
-            <p className="mt-1 text-xs text-zinc-500">Đã tích hợp video CDN chất lượng cao</p>
+            <p className="mt-1 text-xs text-zinc-500">Bài tập tùy chỉnh do bạn tự tạo</p>
           </div>
         </div>
 
-        {/* Filter and Search Bar (matching Admin style) */}
+        {/* Thanh Tabs phân loại phạm vi (Scope Tabs) */}
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#0c1424]/80 border border-[#1a2438] w-fit">
+          <button
+            type="button"
+            onClick={() => setActiveTab("all")}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-2 ${
+              activeTab === "all"
+                ? "bg-emerald-500 text-zinc-950 shadow"
+                : "text-zinc-400 hover:text-zinc-200 hover:bg-[#121c32]"
+            }`}
+          >
+            <span>Tất cả bài tập</span>
+            <span
+              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                activeTab === "all"
+                  ? "bg-zinc-950/20 text-zinc-950"
+                  : "bg-zinc-800 text-zinc-300"
+              }`}
+            >
+              {totalCount}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("system")}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-2 ${
+              activeTab === "system"
+                ? "bg-blue-500 text-white shadow"
+                : "text-zinc-400 hover:text-zinc-200 hover:bg-[#121c32]"
+            }`}
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>Thư viện hệ thống</span>
+            <span
+              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                activeTab === "system"
+                  ? "bg-white/20 text-white"
+                  : "bg-zinc-800 text-zinc-300"
+              }`}
+            >
+              {standardCount}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("custom")}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-2 ${
+              activeTab === "custom"
+                ? "bg-purple-600 text-white shadow"
+                : "text-zinc-400 hover:text-zinc-200 hover:bg-[#121c32]"
+            }`}
+          >
+            <UserCheck className="w-3.5 h-3.5" />
+            <span>Bài tập của tôi</span>
+            <span
+              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+                activeTab === "custom"
+                  ? "bg-white/20 text-white"
+                  : "bg-zinc-800 text-zinc-300"
+              }`}
+            >
+              {customCount}
+            </span>
+          </button>
+        </div>
+
+        {/* Filter and Search Bar */}
         <div className="p-4 rounded-xl border border-[#1a2438] bg-[#0c1424]/60 space-y-4">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
