@@ -4,11 +4,9 @@ import { useState, useEffect, useCallback } from "react";
 import {
   Loader2,
   ArrowLeft,
-  Edit,
 } from "lucide-react";
 import { ButtonLink, OPage, Panel } from "@/components/ops/kit";
 import { useId } from "../useId";
-import { useAuth } from "@/app/AuthProvider";
 import { api } from "@/lib/api-client";
 import { useToast } from "@/components/ToastProvider";
 import {
@@ -46,7 +44,6 @@ const EX = { label: "Danh sách bài tập", to: "/trainer/exercises" };
 
 export function TrainerExerciseDetail() {
   const id = useId();
-  const { user } = useAuth();
   const { toast } = useToast();
 
   const [exercise, setExercise] = useState<ExerciseDetailData | null>(null);
@@ -103,11 +100,6 @@ export function TrainerExerciseDetail() {
     );
   }
 
-  // Quyền chỉnh sửa: Chỉ hiển thị nếu bài tập là tùy chỉnh (isCustom = true) và do chính Trainer đó khởi tạo
-  const canEdit =
-    exercise.isCustom &&
-    (user ? String(user.id) === String(exercise.acc_id) : true);
-
   const exerciseLevel = exercise.level?.trim() || "Mới bắt đầu";
 
   return (
@@ -121,12 +113,6 @@ export function TrainerExerciseDetail() {
             <ArrowLeft className="w-4 h-4 mr-1" />
             Quay lại danh sách
           </ButtonLink>
-          {canEdit && (
-            <ButtonLink to="/trainer/exercises/$id/edit" params={{ id: exercise.id }}>
-              <Edit className="w-3.5 h-3.5 mr-1" />
-              Chỉnh sửa bài tập
-            </ButtonLink>
-          )}
         </div>
       }
     >
