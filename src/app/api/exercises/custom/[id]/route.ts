@@ -7,3 +7,12 @@ export async function PATCH(
   const { id } = await params;
   return proxyToBackend(`/api/exercises/custom/${id}`, request, "PATCH");
 }
+
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  return proxyToBackend(`/api/exercises/custom/${id}`, request, "DELETE");
+}
+

@@ -11,13 +11,25 @@ import {
   CheckCircle2,
   Eye,
   Pencil,
+  Trash2,
   UserCheck,
+  Loader2,
+  AlertTriangle,
 } from "lucide-react";
 import { ButtonLink, OPage } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
 import { api } from "@/lib/api-client";
 import { useToast } from "@/components/ToastProvider";
 import { useAuth } from "@/app/AuthProvider";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -85,7 +97,6 @@ export function TrainerExercises() {
   const [isLoading, setIsLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
   const [standardCount, setStandardCount] = useState(0);
-  const [withVideoCount, setWithVideoCount] = useState(0);
 
   // Tabs phân loại phạm vi: 'all' | 'system' | 'custom'
   const [activeTab, setActiveTab] = useState<ExerciseTabScope>("all");
@@ -97,6 +108,29 @@ export function TrainerExercises() {
   const [selectedLevel, setSelectedLevel] = useState("Tất cả");
 
   const [refreshKey, setRefreshKey] = useState(0);
+
+  // Quản lý trạng thái xóa bài tập tùy chỉnh (UC-45.5)
+  const [deletingExercise, setDeletingExercise] = useState<ExerciseItem | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleDeleteExercise = async () => {
+    if (!deletingExercise) return;
+    setIsDeleting(true);
+    try {
+      await api.delete(`/api/exercises/custom/${deletingExercise.id}`);
+      toast.success("Thành công", "Xóa bài tập tùy chỉnh thành công.");
+      setDeletingExercise(null);
+      fetchExercises();
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Đã xảy ra lỗi khi xóa bài tập tùy chỉnh.";
+      toast.error("Lỗi khi xóa bài tập", message);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const fetchExercises = useCallback(() => {
     setRefreshKey((prev) => prev + 1);
@@ -122,11 +156,6 @@ export function TrainerExercises() {
             json.standardCount !== undefined
               ? json.standardCount
               : (json.data || []).filter((e: ExerciseItem) => !e.isCustom).length
-          );
-          setWithVideoCount(
-            json.withVideoCount !== undefined
-              ? json.withVideoCount
-              : (json.data || []).filter((e: ExerciseItem) => !!e.videoUrl).length
           );
         }
       } catch (err: unknown) {
@@ -203,9 +232,6 @@ export function TrainerExercises() {
       sortable: true,
       value: (e) => e.name,
       cell: (e) => {
-        const isOwner =
-          e.isCustom && (user ? String(user.id) === String(e.acc_id) : true);
-
         return (
           <div className="min-w-[240px]">
             <div className="flex items-center gap-2">
@@ -308,7 +334,7 @@ export function TrainerExercises() {
     {
       key: "actions",
       header: "Thao tác",
-      className: "w-28 whitespace-nowrap text-right",
+      className: "w-32 whitespace-nowrap text-right",
       cell: (e) => {
         const canEdit =
           e.isCustom && (user ? String(user.id) === String(e.acc_id) : true);
@@ -333,6 +359,18 @@ export function TrainerExercises() {
               >
                 <Pencil className="w-4 h-4" />
               </Link>
+            )}
+
+            {/* Icon Xóa Bài Tập (Chỉ hiển thị nếu là bài tùy chỉnh của HLV - UC-45.5) */}
+            {canEdit && (
+              <button
+                type="button"
+                onClick={() => setDeletingExercise(e)}
+                className="p-1.5 rounded-lg border border-[#1a2438] bg-[#121c32]/60 hover:bg-rose-500/10 hover:border-rose-500/40 text-zinc-400 hover:text-rose-400 transition"
+                title="Xóa bài tập tùy chỉnh"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
             )}
           </div>
         );
@@ -555,6 +593,65 @@ export function TrainerExercises() {
           emptyDescription="Không tìm thấy bài tập nào phù hợp với điều kiện tìm kiếm. Vui lòng thử lại với từ khóa hoặc bộ lọc khác."
         />
       </div>
+
+      {/* Modal Xác nhận xóa bài tập tùy chỉnh (UC-45.5) */}
+      <Dialog
+        open={!!deletingExercise}
+        onOpenChange={(open) => {
+          if (!open && !isDeleting) {
+            setDeletingExercise(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 mb-2 sm:mx-0">
+              <AlertTriangle className="h-6 w-6" />
+            </div>
+            <DialogTitle className="text-base font-semibold text-zinc-100">
+              Xác nhận xóa bài tập tùy chỉnh
+            </DialogTitle>
+            <DialogDescription className="text-xs text-zinc-400 mt-1 leading-relaxed">
+              Bạn có chắc chắn muốn xóa bài tập{" "}
+              <span className="font-semibold text-zinc-200">
+                &ldquo;{deletingExercise?.name}&rdquo;
+              </span>{" "}
+              khỏi danh mục cá nhân không? Hành động này không thể hoàn tác.
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="mt-4 flex gap-2 sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isDeleting}
+              onClick={() => setDeletingExercise(null)}
+              className="text-xs"
+            >
+              Hủy
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={isDeleting}
+              onClick={handleDeleteExercise}
+              className="text-xs flex items-center gap-1.5"
+            >
+              {isDeleting ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Đang xóa...
+                </>
+              ) : (
+                <>
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Xác nhận xóa
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </OPage>
   );
 }
