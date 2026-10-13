@@ -18,6 +18,7 @@ import {
   Calculator,
   History,
   Receipt,
+  CalendarCheck,
 } from "lucide-react";
 import { useAuth } from "../../AuthProvider";
 import { api } from "@/lib/api-client";
@@ -28,6 +29,7 @@ import SecurityTab from "./components/SecurityTab";
 import NotificationsTab from "./components/NotificationsTab";
 import MembershipTab from "./components/MembershipTab";
 import CheckInHistoryTab from "./components/CheckInHistoryTab";
+import AvailabilityTab from "./components/AvailabilityTab";
 import AvatarModal from "./components/AvatarModal";
 import TwoFactorModal from "./components/TwoFactorModal";
 
@@ -44,9 +46,9 @@ export default function ProfilePage() {
 
   const searchParams = useSearchParams();
 
-  // Navigation tabs: 'personal' | 'security' | 'notifications' | 'membership' | 'check-in-history'
+  // Navigation tabs: 'personal' | 'security' | 'notifications' | 'membership' | 'check-in-history' | 'availability'
   const [activeTab, setActiveTab] = useState<
-    "personal" | "security" | "notifications" | "membership" | "check-in-history"
+    "personal" | "security" | "notifications" | "membership" | "check-in-history" | "availability"
   >("personal");
 
   useEffect(() => {
@@ -59,6 +61,8 @@ export default function ProfilePage() {
       setActiveTab("check-in-history");
     } else if (tabParam === "membership") {
       setActiveTab("membership");
+    } else if (tabParam === "availability" || tabParam === "schedule") {
+      setActiveTab("availability");
     } else if (tabParam === "security") {
       setActiveTab("security");
     } else if (tabParam === "notifications") {
@@ -399,6 +403,20 @@ export default function ProfilePage() {
 
           {userRole === "member" && (
             <button
+              onClick={() => setActiveTab("availability")}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                activeTab === "availability"
+                  ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/10"
+                  : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/30"
+              }`}
+            >
+              <CalendarCheck className="w-4 h-4 shrink-0" />
+              Lịch Rảnh & Giờ Tập (PT)
+            </button>
+          )}
+
+          {userRole === "member" && (
+            <button
               onClick={() => setActiveTab("check-in-history")}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeTab === "check-in-history"
@@ -475,6 +493,14 @@ export default function ProfilePage() {
                 <CreditCard className="w-4.5 h-4.5 text-emerald-400" />
                 <span className="text-xs font-bold text-white">
                   Thẻ Thành Viên
+                </span>
+              </>
+            )}
+            {activeTab === "availability" && (
+              <>
+                <CalendarCheck className="w-4.5 h-4.5 text-emerald-400" />
+                <span className="text-xs font-bold text-white">
+                  Lịch Rảnh & Giờ Tập (PT)
                 </span>
               </>
             )}
@@ -582,6 +608,23 @@ export default function ProfilePage() {
                 {userRole === "member" && (
                   <button
                     onClick={() => {
+                      setActiveTab("availability");
+                      setIsMobileNavOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      activeTab === "availability"
+                        ? "bg-emerald-500 text-white"
+                        : "text-zinc-400 hover:bg-zinc-800/30"
+                    }`}
+                  >
+                    <CalendarCheck className="w-4 h-4 shrink-0" />
+                    Lịch Rảnh & Giờ Tập (PT)
+                  </button>
+                )}
+
+                {userRole === "member" && (
+                  <button
+                    onClick={() => {
                       setActiveTab("check-in-history");
                       setIsMobileNavOpen(false);
                     }}
@@ -672,6 +715,11 @@ export default function ProfilePage() {
               onToast={triggerToast}
               onOpenQrModal={() => setActiveTab("membership")}
             />
+          )}
+
+          {/* TAB 6: MEMBER AVAILABILITY (MEMBER ONLY) - UC-14.2 */}
+          {userRole === "member" && activeTab === "availability" && (
+            <AvailabilityTab onToast={triggerToast} />
           )}
         </div>
       </div>
