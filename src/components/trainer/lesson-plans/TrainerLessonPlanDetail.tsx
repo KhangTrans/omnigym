@@ -10,6 +10,7 @@ import {
   Dumbbell,
   ExternalLink,
   Info,
+  Pencil,
   Sparkles,
   Target,
   User,
@@ -206,9 +207,19 @@ export function TrainerLessonPlanDetail() {
       parent={PLANS_PARENT}
       actions={
         <div className="flex items-center gap-2">
+          {plan.status !== "ARCHIVED" && (
+            <ButtonLink
+              variant="outline"
+              to="/trainer/lesson-plans/$id/edit"
+              params={{ id: plan.id }}
+            >
+              <Pencil className="w-3.5 h-3.5 mr-1" />
+              <span>Chỉnh sửa giáo án</span>
+            </ButtonLink>
+          )}
           <ButtonLink to="/trainer/lesson-plans">
             <ArrowLeft className="w-3.5 h-3.5 mr-1" />
-            <span>Quay lại danh sách giáo án</span>
+            <span>Quay lại danh sách</span>
           </ButtonLink>
         </div>
       }

@@ -74,6 +74,22 @@ export function PlanBuilder({
   const [customersList, setCustomersList] = useState<CustomerOption[]>([]);
   const [loadingData, setLoadingData] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState<{
+    planName?: string;
+    goal?: string;
+    durationWeeks?: string;
+  }>({});
+
+  // Đồng bộ dữ liệu ban đầu khi ở chế độ chỉnh sửa (mode === "edit")
+  useEffect(() => {
+    if (initial) {
+      if (initial.name !== undefined) setPlanName(initial.name);
+      if (initial.customerId !== undefined) setCustomerId(initial.customerId);
+      if (initial.goal !== undefined) setGoal(initial.goal);
+      if (initial.weeks !== undefined) setDurationWeeks(initial.weeks);
+      if (initial.days && initial.days.length > 0) setDays(initial.days);
+    }
+  }, [initial]);
 
   // Tải danh mục bài tập và học viên từ API
   useEffect(() => {
@@ -165,24 +181,37 @@ export function PlanBuilder({
 
   // Xử lý gửi biểu mẫu tạo giáo án (UC-41.3)
   const handleSubmitPlan = async (targetStatus: "DRAFT" | "ACTIVE") => {
+    const newErrors: {
+      planName?: string;
+      goal?: string;
+      durationWeeks?: string;
+    } = {};
+
     // 1. Kiểm tra tên giáo án
     if (!planName || !planName.trim()) {
-      toast.error("Vui lòng nhập tên giáo án.");
-      return;
+      newErrors.planName = "Vui lòng nhập tên giáo án.";
     }
 
     // 2. Kiểm tra mục tiêu rèn luyện
     if (!goal || !goal.trim()) {
-      toast.error("Vui lòng nhập mục tiêu rèn luyện của giáo án.");
-      return;
+      newErrors.goal = "Vui lòng nhập mục tiêu rèn luyện của giáo án.";
     }
 
     // 3. Kiểm tra thời lượng số tuần
     const weeks = Number(durationWeeks);
     if (!weeks || isNaN(weeks) || weeks < 1 || weeks > 52) {
-      toast.error("Thời lượng giáo án phải từ 1 đến 52 tuần.");
+      newErrors.durationWeeks = "Thời lượng giáo án phải từ 1 đến 52 tuần.";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      const firstError =
+        newErrors.planName || newErrors.goal || newErrors.durationWeeks;
+      toast.error(firstError || "Vui lòng kiểm tra lại các trường thông tin bắt buộc.");
       return;
     }
+
+    setErrors({});
 
     // 4. Thu thập và kiểm tra chi tiết các bài tập trong từng buổi
     const allDetails: Array<{
@@ -275,23 +304,33 @@ export function PlanBuilder({
         payload.customerId = customerId.trim();
       }
 
-      if (initial?.id) {
-        payload.parentPlanId = initial.id;
-      }
-
-      await api.post<any>("/api/workout-plans", payload);
-
-      if (targetStatus === "ACTIVE") {
+      if (mode === "edit" && initial?.id) {
+        // UC-41.4: Cập nhật giáo án (áp dụng BR-046 và BR-047)
+        const updateRes = await api.put<any>(`/api/workout-plans/${initial.id}`, payload);
         toast.success(
-          "Kích hoạt giáo án rèn luyện mới thành công! Toàn bộ giáo án cũ của học viên đã được chuyển sang lưu trữ (BR-047)."
+          updateRes?.message ||
+            "Cập nhật giáo án rèn luyện thành công!"
         );
       } else {
-        toast.success("Đã lưu bản nháp giáo án vào danh mục của bạn (UC-41.3).");
+        // UC-41.3: Tạo giáo án mới
+        if (initial?.id) {
+          payload.parentPlanId = initial.id;
+        }
+
+        await api.post<any>("/api/workout-plans", payload);
+
+        if (targetStatus === "ACTIVE") {
+          toast.success(
+            "Kích hoạt giáo án rèn luyện mới thành công! Toàn bộ giáo án cũ của học viên đã được chuyển sang lưu trữ (BR-047)."
+          );
+        } else {
+          toast.success("Đã lưu bản nháp giáo án vào danh mục của bạn (UC-41.3).");
+        }
       }
 
       router.push("/trainer/lesson-plans");
     } catch (err: any) {
-      console.error("Lỗi khi tạo giáo án:", err);
+      console.error("Lỗi khi lưu giáo án:", err);
       let msg = "Không thể lưu giáo án. Vui lòng kiểm tra lại thông tin.";
       if (err?.data?.message) {
         msg = Array.isArray(err.data.message)
@@ -313,10 +352,23 @@ export function PlanBuilder({
           <Field label="Tên giáo án *">
             <Input
               value={planName}
-              onChange={(e) => setPlanName(e.target.value)}
+              onChange={(e) => {
+                setPlanName(e.target.value);
+                if (errors.planName) {
+                  setErrors((prev) => ({ ...prev, planName: undefined }));
+                }
+              }}
               placeholder="VD: Tăng cơ bắp & Giảm mỡ 8 tuần"
-              required
+              className={cn(
+                errors.planName &&
+                  "border-rose-500 focus-visible:ring-rose-500 bg-rose-500/5"
+              )}
             />
+            {errors.planName && (
+              <p className="text-[11px] text-rose-400 font-medium mt-1">
+                {errors.planName}
+              </p>
+            )}
           </Field>
           <Field label="Học viên chỉ định">
             <select
@@ -337,10 +389,23 @@ export function PlanBuilder({
           <Field label="Mục tiêu thể hình *">
             <Input
               value={goal}
-              onChange={(e) => setGoal(e.target.value)}
+              onChange={(e) => {
+                setGoal(e.target.value);
+                if (errors.goal) {
+                  setErrors((prev) => ({ ...prev, goal: undefined }));
+                }
+              }}
               placeholder="VD: Tăng 2kg cơ, giảm 3% mỡ"
-              required
+              className={cn(
+                errors.goal &&
+                  "border-rose-500 focus-visible:ring-rose-500 bg-rose-500/5"
+              )}
             />
+            {errors.goal && (
+              <p className="text-[11px] text-rose-400 font-medium mt-1">
+                {errors.goal}
+              </p>
+            )}
           </Field>
           <Field label="Thời lượng (số tuần)">
             <Input
@@ -348,8 +413,22 @@ export function PlanBuilder({
               min={1}
               max={52}
               value={durationWeeks}
-              onChange={(e) => setDurationWeeks(Number(e.target.value))}
+              onChange={(e) => {
+                setDurationWeeks(Number(e.target.value));
+                if (errors.durationWeeks) {
+                  setErrors((prev) => ({ ...prev, durationWeeks: undefined }));
+                }
+              }}
+              className={cn(
+                errors.durationWeeks &&
+                  "border-rose-500 focus-visible:ring-rose-500 bg-rose-500/5"
+              )}
             />
+            {errors.durationWeeks && (
+              <p className="text-[11px] text-rose-400 font-medium mt-1">
+                {errors.durationWeeks}
+              </p>
+            )}
           </Field>
         </div>
       </Panel>

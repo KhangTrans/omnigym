@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
-import { RefreshCw, Plus, Eye } from "lucide-react";
+import { RefreshCw, Plus, Eye, Pencil } from "lucide-react";
 
 import { OPage, TextLink, ButtonLink } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
@@ -158,18 +158,32 @@ export function TrainerLessonPlans() {
       {
         key: "actions",
         header: "Thao tác",
-        className: "text-right",
+        className: "text-right w-28 min-w-[110px]",
         cell: (p) => (
           <div className="flex items-center justify-end gap-1.5">
             <TextLink to="/trainer/lesson-plans/$id" params={{ id: p.id }}>
               <span
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 rounded-md transition-colors cursor-pointer"
+                className="w-8 h-8 flex items-center justify-center rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition-all cursor-pointer"
                 title="Xem chi tiết giáo án"
               >
-                <Eye className="w-3.5 h-3.5" />
-                <span>Xem</span>
+                <Eye className="w-4 h-4" />
               </span>
             </TextLink>
+            {p.status !== "archived" ? (
+              <TextLink
+                to="/trainer/lesson-plans/$id/edit"
+                params={{ id: p.id }}
+              >
+                <span
+                  className="w-8 h-8 flex items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-all cursor-pointer"
+                  title="Chỉnh sửa giáo án"
+                >
+                  <Pencil className="w-4 h-4" />
+                </span>
+              </TextLink>
+            ) : (
+              <div className="w-8 h-8" />
+            )}
           </div>
         ),
       },
