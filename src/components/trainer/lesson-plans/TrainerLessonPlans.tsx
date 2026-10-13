@@ -18,7 +18,6 @@ export interface UiLessonPlanItem {
   avatarUrl?: string | null;
   goal: string;
   weeks: number;
-  version: number;
   updated: string;
   status: "active" | "draft" | "archived" | "completed";
   daysPerWeek?: number;
@@ -100,6 +99,27 @@ export function TrainerLessonPlans() {
         ),
       },
       {
+        key: "target",
+        header: "Áp dụng cho",
+        cell: (p) =>
+          p.customerId ? (
+            <div className="flex flex-col">
+              <span className="font-medium text-emerald-400 text-xs">
+                {p.customerName}
+              </span>
+              {p.customerCode && (
+                <span className="text-[11px] text-zinc-400">
+                  {p.customerCode}
+                </span>
+              )}
+            </div>
+          ) : (
+            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+              Giáo án mẫu
+            </span>
+          ),
+      },
+      {
         key: "goal",
         header: "Mục tiêu",
         value: (p) => p.goal,
@@ -116,11 +136,6 @@ export function TrainerLessonPlans() {
             {p.daysPerWeek ? ` · ${p.daysPerWeek} buổi/tuần` : ""}
           </span>
         ),
-      },
-      {
-        key: "version",
-        header: "Phiên bản",
-        cell: (p) => <span className="text-zinc-400">v{p.version}</span>,
       },
       {
         key: "updated",

@@ -59,7 +59,6 @@ interface LessonPlanDetailData {
   planName: string;
   goal: string;
   durationWeeks: number;
-  version: number;
   isAiGenerated: boolean;
   status: "ACTIVE" | "DRAFT" | "ARCHIVED";
   parentPlanId?: string | null;
@@ -268,14 +267,6 @@ export function TrainerLessonPlanDetail() {
                     {plan.durationWeeks} tuần · {activeDayNums.length} buổi tập/tuần
                   </span>
                 </div>
-              ),
-            },
-            {
-              label: "Phiên bản giáo án",
-              value: (
-                <span className="font-mono text-zinc-300 font-semibold bg-zinc-800/60 px-2 py-0.5 rounded">
-                  v{plan.version}
-                </span>
               ),
             },
             {

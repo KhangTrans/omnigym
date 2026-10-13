@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Plus, Trash2, Loader2, Dumbbell, CheckCircle2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, Trash2, Loader2, Dumbbell, CheckCircle2, FileText, UserCheck } from "lucide-react";
 import { toast } from "@/lib/toast";
 
 import { ButtonLink, Field, Panel } from "@/components/ops/kit";
@@ -45,6 +45,8 @@ interface CustomerOption {
   name: string;
   code?: string;
   avatarUrl?: string | null;
+  hasActivePlan?: boolean;
+  currentPlanName?: string | null;
 }
 
 export function PlanBuilder({
@@ -59,6 +61,9 @@ export function PlanBuilder({
   // Form states
   const [planName, setPlanName] = useState(initial?.name || "");
   const [customerId, setCustomerId] = useState(initial?.customerId || "");
+  const [creationType, setCreationType] = useState<"template" | "customer">(
+    initial?.customerId ? "customer" : "template"
+  );
   const [goal, setGoal] = useState(initial?.goal || "");
   const [durationWeeks, setDurationWeeks] = useState(initial?.weeks || 4);
 
@@ -78,6 +83,7 @@ export function PlanBuilder({
     planName?: string;
     goal?: string;
     durationWeeks?: string;
+    customerId?: string;
   }>({});
 
   // Đồng bộ dữ liệu ban đầu khi ở chế độ chỉnh sửa (mode === "edit")
@@ -121,6 +127,8 @@ export function PlanBuilder({
               name: c.fullName || c.name,
               code: c.customerCode,
               avatarUrl: c.avatarUrl,
+              hasActivePlan: c.hasActivePlan,
+              currentPlanName: c.currentPlanName,
             }));
             setCustomersList(mappedCus);
           }
@@ -185,6 +193,7 @@ export function PlanBuilder({
       planName?: string;
       goal?: string;
       durationWeeks?: string;
+      customerId?: string;
     } = {};
 
     // 1. Kiểm tra tên giáo án
@@ -203,10 +212,18 @@ export function PlanBuilder({
       newErrors.durationWeeks = "Thời lượng giáo án phải từ 1 đến 52 tuần.";
     }
 
+    // 4. Nếu chọn tạo cho học viên, bắt buộc phải chọn học viên
+    if (mode === "create" && creationType === "customer" && (!customerId || !customerId.trim())) {
+      newErrors.customerId = "Vui lòng chọn học viên cần gán giáo án.";
+    }
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       const firstError =
-        newErrors.planName || newErrors.goal || newErrors.durationWeeks;
+        newErrors.planName ||
+        newErrors.customerId ||
+        newErrors.goal ||
+        newErrors.durationWeeks;
       toast.error(firstError || "Vui lòng kiểm tra lại các trường thông tin bắt buộc.");
       return;
     }
@@ -299,32 +316,39 @@ export function PlanBuilder({
         details: allDetails,
       };
 
-      // Chỉ gửi customerId nếu có chọn học viên cụ thể (không gửi chuỗi rỗng)
       if (customerId && customerId.trim() !== "") {
         payload.customerId = customerId.trim();
       }
 
       if (mode === "edit" && initial?.id) {
-        // UC-41.4: Cập nhật giáo án (áp dụng BR-046 và BR-047)
+        // UC-41.5: Cập nhật giáo án
         const updateRes = await api.put<any>(`/api/workout-plans/${initial.id}`, payload);
         toast.success(
           updateRes?.message ||
             "Cập nhật giáo án rèn luyện thành công!"
         );
       } else {
-        // UC-41.3: Tạo giáo án mới
+        // UC-41.3: Tạo giáo án (Khung mẫu hoặc Gán trực tiếp cho học viên)
         if (initial?.id) {
           payload.parentPlanId = initial.id;
         }
 
-        await api.post<any>("/api/workout-plans", payload);
+        const createRes = await api.post<any>("/api/workout-plans", payload);
 
-        if (targetStatus === "ACTIVE") {
+        if (createRes?.message) {
+          toast.success(createRes.message);
+        } else if (customerId) {
           toast.success(
-            "Kích hoạt giáo án rèn luyện mới thành công! Toàn bộ giáo án cũ của học viên đã được chuyển sang lưu trữ (BR-047)."
+            targetStatus === "ACTIVE"
+              ? "Kích hoạt giáo án thành công cho học viên!"
+              : "Lưu bản nháp giáo án cho học viên thành công!"
           );
         } else {
-          toast.success("Đã lưu bản nháp giáo án vào danh mục của bạn (UC-41.3).");
+          toast.success(
+            targetStatus === "ACTIVE"
+              ? "Tạo giáo án mẫu thành công!"
+              : "Đã lưu giáo án mẫu vào kho tài liệu của bạn."
+          );
         }
       }
 
@@ -347,8 +371,113 @@ export function PlanBuilder({
 
   return (
     <div className="space-y-6">
-      <Panel title="Thông tin chung giáo án">
-        <div className="grid gap-4 md:grid-cols-4">
+      {/* Cụm tùy chọn hình thức tạo giáo án (Chỉ hiển thị khi Tạo mới) */}
+      {mode === "create" && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div
+            onClick={() => {
+              setCreationType("template");
+              setCustomerId("");
+              if (errors.customerId) {
+                setErrors((prev) => ({ ...prev, customerId: undefined }));
+              }
+            }}
+            className={cn(
+              "flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition-all duration-200",
+              creationType === "template"
+                ? "border-emerald-500/60 bg-emerald-500/10 shadow-sm shadow-emerald-950/30"
+                : "border-zinc-800 bg-zinc-900/40 hover:border-zinc-700 hover:bg-zinc-900/60"
+            )}
+          >
+            <div
+              className={cn(
+                "flex size-10 shrink-0 items-center justify-center rounded-lg border",
+                creationType === "template"
+                  ? "border-emerald-500/40 bg-emerald-500/20 text-emerald-400"
+                  : "border-zinc-800 bg-zinc-800/60 text-zinc-400"
+              )}
+            >
+              <FileText className="size-5" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-white">
+                  Tạo giáo án mẫu
+                </span>
+                {creationType === "template" && (
+                  <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-medium text-emerald-400 border border-emerald-500/30">
+                    Đang chọn
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-xs text-zinc-400 leading-relaxed">
+                Lưu vào kho giáo án mẫu của Trainer để dùng chung hoặc áp dụng cho học viên sau.
+              </p>
+            </div>
+          </div>
+
+          <div
+            onClick={() => {
+              setCreationType("customer");
+              if (errors.customerId) {
+                setErrors((prev) => ({ ...prev, customerId: undefined }));
+              }
+            }}
+            className={cn(
+              "flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition-all duration-200",
+              creationType === "customer"
+                ? "border-emerald-500/60 bg-emerald-500/10 shadow-sm shadow-emerald-950/30"
+                : "border-zinc-800 bg-zinc-900/40 hover:border-zinc-700 hover:bg-zinc-900/60"
+            )}
+          >
+            <div
+              className={cn(
+                "flex size-10 shrink-0 items-center justify-center rounded-lg border",
+                creationType === "customer"
+                  ? "border-emerald-500/40 bg-emerald-500/20 text-emerald-400"
+                  : "border-zinc-800 bg-zinc-800/60 text-zinc-400"
+              )}
+            >
+              <UserCheck className="size-5" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-white">
+                  Tạo cho học viên
+                </span>
+                {creationType === "customer" && (
+                  <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-medium text-emerald-400 border border-emerald-500/30">
+                    Đang chọn
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-xs text-zinc-400 leading-relaxed">
+                Chỉ định học viên cụ thể và kích hoạt áp dụng ngay vào chương trình tập luyện.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <Panel
+        title={
+          mode === "create"
+            ? creationType === "template"
+              ? "Thông tin giáo án mẫu (Dùng chung)"
+              : "Thông tin giáo án cho học viên"
+            : "Thông tin chung giáo án"
+        }
+      >
+        <div
+          className={cn(
+            "grid gap-4",
+            mode === "create"
+              ? creationType === "customer"
+                ? "md:grid-cols-4"
+                : "md:grid-cols-3"
+              : "md:grid-cols-4"
+          )}
+        >
           <Field label="Tên giáo án *">
             <Input
               value={planName}
@@ -370,22 +499,60 @@ export function PlanBuilder({
               </p>
             )}
           </Field>
-          <Field label="Học viên chỉ định">
-            <select
-              value={customerId}
-              onChange={(e) => setCustomerId(e.target.value)}
-              className="h-9 w-full rounded-md border border-zinc-800 bg-[#070b13] px-3 text-xs text-zinc-200 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-            >
-              <option value="" className="bg-[#0c1424]">
-                -- Khung mẫu (Không gán học viên) --
-              </option>
-              {customersList.map((c) => (
-                <option key={c.id} value={c.id} className="bg-[#0c1424]">
-                  {c.name} {c.code ? `(${c.code})` : ""}
+
+          {/* Ô chọn học viên khi mode === "create" và chọn option "Tạo cho học viên" */}
+          {mode === "create" && creationType === "customer" && (
+            <Field label="Chọn học viên *">
+              <select
+                value={customerId}
+                onChange={(e) => {
+                  setCustomerId(e.target.value);
+                  if (errors.customerId) {
+                    setErrors((prev) => ({ ...prev, customerId: undefined }));
+                  }
+                }}
+                className={cn(
+                  "h-9 w-full rounded-md border border-zinc-800 bg-[#070b13] px-3 text-xs text-zinc-200 outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500",
+                  errors.customerId &&
+                    "border-rose-500 bg-rose-500/5 text-rose-300"
+                )}
+              >
+                <option value="" className="bg-[#0c1424] text-zinc-400">
+                  -- Chọn học viên áp dụng --
                 </option>
-              ))}
-            </select>
-          </Field>
+                {customersList.map((c) => (
+                  <option key={c.id} value={c.id} className="bg-[#0c1424]">
+                    {c.name} {c.code ? `(${c.code})` : ""}{" "}
+                    {c.hasActivePlan ? `[Đang tập: ${c.currentPlanName || "Có giáo án"}]` : "[Chưa có giáo án]"}
+                  </option>
+                ))}
+              </select>
+              {errors.customerId && (
+                <p className="text-[11px] text-rose-400 font-medium mt-1">
+                  {errors.customerId}
+                </p>
+              )}
+            </Field>
+          )}
+
+          {mode === "edit" && (
+            <Field label="Học viên áp dụng">
+              <select
+                value={customerId}
+                disabled
+                className="h-9 w-full rounded-md border border-zinc-800 bg-[#070b13] px-3 text-xs text-zinc-400 cursor-not-allowed opacity-80"
+              >
+                <option value="" className="bg-[#0c1424]">
+                  -- Giáo án mẫu (Dùng chung) --
+                </option>
+                {customersList.map((c) => (
+                  <option key={c.id} value={c.id} className="bg-[#0c1424]">
+                    {c.name} {c.code ? `(${c.code})` : ""}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
           <Field label="Mục tiêu thể hình *">
             <Input
               value={goal}
@@ -721,32 +888,67 @@ export function PlanBuilder({
         </ButtonLink>
 
         <div className="flex items-center gap-3">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isSubmitting}
-            onClick={() => handleSubmitPlan("DRAFT")}
-            className="border-zinc-700 hover:bg-zinc-800"
-          >
-            {isSubmitting ? (
-              <Loader2 className="size-4 animate-spin mr-1.5" />
-            ) : null}
-            <span>Lưu bản nháp</span>
-          </Button>
-
-          <Button
-            type="button"
-            disabled={isSubmitting}
-            onClick={() => handleSubmitPlan("ACTIVE")}
-            className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium shadow-lg shadow-emerald-900/20"
-          >
-            {isSubmitting ? (
-              <Loader2 className="size-4 animate-spin mr-1.5" />
+          {mode === "create" ? (
+            creationType === "template" ? (
+              <Button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => handleSubmitPlan("DRAFT")}
+                className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium shadow-lg shadow-emerald-900/20"
+              >
+                {isSubmitting ? (
+                  <Loader2 className="size-4 animate-spin mr-1.5" />
+                ) : (
+                  <FileText className="size-4 mr-1.5" />
+                )}
+                <span>Lưu giáo án mẫu</span>
+              </Button>
             ) : (
-              <CheckCircle2 className="size-4 mr-1.5" />
-            )}
-            <span>Kích hoạt giáo án</span>
-          </Button>
+              <Button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => handleSubmitPlan("ACTIVE")}
+                className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium shadow-lg shadow-emerald-900/20"
+              >
+                {isSubmitting ? (
+                  <Loader2 className="size-4 animate-spin mr-1.5" />
+                ) : (
+                  <UserCheck className="size-4 mr-1.5" />
+                )}
+                <span>Tạo giáo án cho học viên</span>
+              </Button>
+            )
+          ) : (
+            // Chế độ chỉnh sửa (mode === "edit"): Cho phép lưu nháp hoặc cập nhật áp dụng
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSubmitting}
+                onClick={() => handleSubmitPlan("DRAFT")}
+                className="border-zinc-700 hover:bg-zinc-800"
+              >
+                {isSubmitting ? (
+                  <Loader2 className="size-4 animate-spin mr-1.5" />
+                ) : null}
+                <span>Lưu bản nháp</span>
+              </Button>
+
+              <Button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => handleSubmitPlan("ACTIVE")}
+                className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium shadow-lg shadow-emerald-900/20"
+              >
+                {isSubmitting ? (
+                  <Loader2 className="size-4 animate-spin mr-1.5" />
+                ) : (
+                  <CheckCircle2 className="size-4 mr-1.5" />
+                )}
+                <span>Cập nhật giáo án</span>
+              </Button>
+            </>
+          )}
         </div>
       </div>
     </div>
