@@ -47,7 +47,7 @@ export default function PackageFilterTabs({
       label: "Gói luyện PT",
       icon: UserCheck,
       count: ptCount,
-      colorActive: "bg-teal-400 text-zinc-950 border-teal-400 shadow-teal-500/20",
+      colorActive: "bg-emerald-500 text-zinc-950 border-emerald-500 shadow-emerald-500/20",
     },
   ];
 
