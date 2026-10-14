@@ -1,13 +1,15 @@
 "use client";
 
 import React from "react";
-import { Briefcase } from "lucide-react";
+import { Briefcase, ChevronDown } from "lucide-react";
+
+export type TrainerTier = "JUNIOR" | "SENIOR" | "MASTER";
 
 interface ProfessionalSectionProps {
   specialization: string;
   setSpecialization: (val: string) => void;
-  experienceYears: number | "";
-  setExperienceYears: (val: number | "") => void;
+  trainerTier: TrainerTier;
+  setTrainerTier: (val: TrainerTier) => void;
   bio: string;
   setBio: (val: string) => void;
 }
@@ -15,8 +17,8 @@ interface ProfessionalSectionProps {
 export function ProfessionalSection({
   specialization,
   setSpecialization,
-  experienceYears,
-  setExperienceYears,
+  trainerTier,
+  setTrainerTier,
   bio,
   setBio,
 }: ProfessionalSectionProps) {
@@ -29,10 +31,10 @@ export function ProfessionalSection({
           </div>
           <div>
             <h3 className="text-base sm:text-lg font-bold text-white">
-              3. Chuyên môn & Kinh nghiệm làm việc
+              3. Chuyên môn & Cấp bậc Huấn luyện viên
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Giới thiệu thế mạnh và kinh nghiệm đào tạo của bạn
+              Chọn cấp bậc chuyên môn và giới thiệu thế mạnh đào tạo của bạn
             </p>
           </div>
         </div>
@@ -53,21 +55,28 @@ export function ProfessionalSection({
 
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-              Số năm kinh nghiệm làm HLV (năm)
+              Cấp bậc Huấn luyện viên
             </label>
-            <input
-              type="number"
-              min="0"
-              max="40"
-              value={experienceYears}
-              onChange={(e) =>
-                setExperienceYears(
-                  e.target.value === "" ? "" : Number(e.target.value)
-                )
-              }
-              placeholder="1"
-              className="w-full px-4 py-2.5 sm:py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
-            />
+            <div className="relative">
+              <select
+                value={trainerTier}
+                onChange={(e) => setTrainerTier(e.target.value as TrainerTier)}
+                className="w-full appearance-none px-4 py-2.5 sm:py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-base sm:text-sm text-zinc-100 focus:outline-none focus:border-emerald-500 transition cursor-pointer pr-10"
+              >
+                <option value="JUNIOR" className="bg-zinc-900 text-zinc-100 py-2">
+                  Junior (dưới 2 năm)
+                </option>
+                <option value="SENIOR" className="bg-zinc-900 text-zinc-100 py-2">
+                  Senior (2-5 năm)
+                </option>
+                <option value="MASTER" className="bg-zinc-900 text-zinc-100 py-2">
+                  Master (trên 5 năm)
+                </option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-zinc-400">
+                <ChevronDown className="w-4 h-4" />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -88,7 +97,7 @@ export function ProfessionalSection({
       <div className="p-3 sm:p-3.5 rounded-xl bg-zinc-950/50 border border-zinc-800 text-xs text-zinc-400 flex items-start gap-2.5 mt-auto">
         <span className="text-emerald-400 font-bold shrink-0">💡</span>
         <span className="leading-relaxed">
-          Thông tin giới thiệu chi tiết sẽ giúp học viên tin tưởng và tăng tỷ lệ nhận kèm cặp cá nhân sau khi hồ sơ được phê duyệt.
+          Cấp bậc HLV sẽ quyết định gói tập PT tương ứng trên hệ thống và mức thù lao/hoa hồng sau khi hồ sơ được phê duyệt.
         </span>
       </div>
     </div>
