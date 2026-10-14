@@ -1,79 +1,115 @@
 "use client";
 
 import React from "react";
+import useSWR from "swr";
+import { Users, RefreshCw } from "lucide-react";
+
 import { Avatar, OPage, TextLink } from "@/components/ops/kit";
-import { ProgressBar } from "@/components/customer/common";
 import { DataTable, type Column } from "@/components/shared/DataTable";
-import { StatusBadge } from "@/components/shared/StatusBadge";
+import { ErrorState } from "@/components/shared/states";
 import { formatDate } from "@/lib/format";
+import { Button } from "@/components/ui/button";
 
-// Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/trainer/customers)
-import { CUSTOMERS, type Customer } from "@/lib/mock/trainer";
-
-const kg = (n: number) => `${n.toFixed(1).replace(".", ",")} kg`;
+import type { MyTrainerCustomer } from "./types";
+import { CustomerProgressCell } from "./CustomerProgressCell";
+import { CustomerStatusBadge } from "./CustomerStatusBadge";
 
 export function TrainerCustomers() {
-  const cols: Column<Customer>[] = [
+  const {
+    data: customers = [],
+    error,
+    isLoading,
+    isValidating,
+    mutate,
+  } = useSWR<MyTrainerCustomer[]>("/api/trainers/me/customers");
+
+  const cols: Column<MyTrainerCustomer>[] = [
     {
-      key: "n",
+      key: "customer",
       header: "Học viên",
       sortable: true,
-      value: (c) => c.name,
+      value: (c) => c.fullName,
       cell: (c) => (
-        <span className="flex items-center gap-2">
-          <Avatar name={c.name} className="size-8 text-xs" />
-          <TextLink to="/trainer/customers/$id" params={{ id: c.id }}>
-            {c.name}
-          </TextLink>
-        </span>
-      ),
-    },
-    { key: "g", header: "Mục tiêu", value: (c) => c.goal },
-    { key: "p", header: "Gói", value: (c) => c.package },
-    {
-      key: "s",
-      header: "Tiến độ gói",
-      sortable: true,
-      value: (c) => c.sessionsDone / c.sessionsTotal,
-      cell: (c) => (
-        <div className="w-32">
-          <p className="text-xs">
-            {c.sessionsDone}/{c.sessionsTotal} buổi
-          </p>
-          <ProgressBar
-            value={(c.sessionsDone / c.sessionsTotal) * 100}
-            className="mt-1"
-          />
+        <div className="flex items-center gap-3">
+          <Avatar name={c.fullName} className="size-8 text-xs shrink-0" />
+          <div className="flex flex-col">
+            <TextLink to="/trainer/customers/$id" params={{ id: c.customerId }}>
+              {c.fullName}
+            </TextLink>
+            <span className="text-[11px] font-mono text-zinc-400">
+              {c.customerCode}
+            </span>
+          </div>
         </div>
       ),
     },
     {
-      key: "w",
+      key: "package",
+      header: "Gói tập",
+      value: (c) => c.packageName,
+      cell: (c) => (
+        <span className="font-medium text-zinc-200">
+          {c.packageName}
+        </span>
+      ),
+    },
+    {
+      key: "progress",
+      header: "Tiến độ",
+      sortable: true,
+      value: (c) => c.progressPercentage,
+      cell: (c) => (
+        <CustomerProgressCell
+          completedSessions={c.completedSessions}
+          totalSessions={c.totalSessions}
+          progressPercentage={c.progressPercentage}
+        />
+      ),
+    },
+    {
+      key: "duration",
+      header: "Thời hạn",
+      sortable: true,
+      value: (c) => c.startDate,
+      cell: (c) => (
+        <div className="text-xs text-zinc-300">
+          <span>{formatDate(c.startDate)}</span>
+          <span className="mx-1 text-zinc-500">➔</span>
+          <span>{formatDate(c.endDate)}</span>
+        </div>
+      ),
+    },
+    {
+      key: "weight",
       header: "Cân nặng",
       sortable: true,
-      value: (c) => c.weight,
-      cell: (c) => kg(c.weight),
+      value: (c) => c.latestWeight ?? 0,
+      cell: (c) => (
+        <span className="text-xs text-zinc-300">
+          {c.latestWeight != null
+            ? `${c.latestWeight.toFixed(1).replace(".", ",")} kg`
+            : "Chưa ghi nhận"}
+        </span>
+      ),
     },
     {
-      key: "l",
+      key: "lastSession",
       header: "Buổi gần nhất",
       sortable: true,
-      value: (c) => c.lastSession,
-      cell: (c) => formatDate(c.lastSession),
+      value: (c) => c.lastSessionDate || "",
+      cell: (c) => (
+        <span className="text-xs text-zinc-300">
+          {c.lastSessionDate ? formatDate(c.lastSessionDate) : "Chưa có buổi tập"}
+        </span>
+      ),
     },
     {
-      key: "st",
+      key: "status",
       header: "Trạng thái",
       cell: (c) => (
-        <StatusBadge
+        <CustomerStatusBadge
           status={c.status}
-          label={
-            c.status === "warning"
-              ? "Chững tiến độ"
-              : c.status === "expired"
-              ? "Hết gói"
-              : undefined
-          }
+          remainingSessions={c.remainingSessions}
         />
       ),
     },
@@ -83,25 +119,51 @@ export function TrainerCustomers() {
     <OPage
       area="trainer"
       title="Danh sách học viên"
-      description={`${CUSTOMERS.length} học viên đang được bạn hướng dẫn.`}
+      description={`${customers.length} học viên đang được bạn hướng dẫn.`}
+      actions={
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => mutate()}
+          disabled={isLoading || isValidating}
+          className="border-[#1a2438] bg-[#0c1424] text-zinc-300 hover:bg-zinc-800 hover:text-white"
+        >
+          <RefreshCw
+            className={`mr-1.5 size-3.5 ${isValidating ? "animate-spin" : ""}`}
+          />
+          Làm mới
+        </Button>
+      }
     >
-      <DataTable
-        data={CUSTOMERS}
-        columns={cols}
-        searchPlaceholder="Tìm học viên..."
-        filters={[
-          {
-            key: "st",
-            label: "Trạng thái",
-            options: [
-              { label: "Đang hoạt động", value: "active" },
-              { label: "Chững tiến độ", value: "warning" },
-              { label: "Hết gói", value: "expired" },
-            ],
-            match: (c, v) => c.status === v,
-          },
-        ]}
-      />
+      {error ? (
+        <ErrorState
+          title="Không thể tải danh sách học viên"
+          description="Đã xảy ra lỗi khi kết nối tới máy chủ. Vui lòng kiểm tra lại kết nối mạng và thử lại."
+          onRetry={() => mutate()}
+        />
+      ) : (
+        <DataTable
+          data={customers}
+          columns={cols}
+          loading={isLoading}
+          searchPlaceholder="Tìm kiếm theo tên hoặc mã học viên..."
+          emptyTitle="Chưa có học viên nào được phân công"
+          emptyDescription="Hiện tại bạn chưa có hợp đồng huấn luyện viên cá nhân nào đang phụ trách."
+          filters={[
+            {
+              key: "st",
+              label: "Trạng thái",
+              options: [
+                { label: "Đang hoạt động", value: "ACTIVE" },
+                { label: "Hết hạn", value: "EXPIRED" },
+                { label: "Chờ kích hoạt", value: "PENDING" },
+                { label: "Đã hủy", value: "CANCELLED" },
+              ],
+              match: (c, v) => c.status === v,
+            },
+          ]}
+        />
+      )}
     </OPage>
   );
 }

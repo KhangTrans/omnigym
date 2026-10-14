@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect } from "react";
+import useSWR from "swr";
 import {
   Search,
   ChevronRight,
@@ -28,23 +29,11 @@ import ViewLockReasonModal from "./components/ViewLockReasonModal";
 export default function AdminCustomersPage() {
   const { toast } = useToast();
 
-  // State danh sách khách hàng & loading
-  const [customerList, setCustomerList] = useState<Customer[]>([]);
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
-  const [isFetching, setIsFetching] = useState(false);
-
   // Filters & Search & Pagination
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-  const [summaryStats, setSummaryStats] = useState<CustomerStats>({
-    total: 0,
-    active: 0,
-    locked: 0,
-  });
   const limit = 8;
 
   // Modal Khóa / Mở khóa tài khoản (UC-60.2)
@@ -64,51 +53,27 @@ export default function AdminCustomersPage() {
     return () => clearTimeout(handler);
   }, [search]);
 
-  // Fetch danh sách khách hàng từ Backend
-  const fetchCustomerList = useCallback(
-    async (silent = false) => {
-      try {
-        if (!silent) setIsFetching(true);
-
-        const result = await api.get("/api/customers", {
-          params: {
-            search: debouncedSearch.trim() || undefined,
-            status: statusFilter !== "ALL" ? statusFilter : undefined,
-            page: currentPage,
-            limit,
-          },
-        });
-
-        if (result?.data && Array.isArray(result.data)) {
-          setCustomerList(result.data);
-          if (result.meta) {
-            setTotalPages(result.meta.totalPages || 1);
-            setTotalCount(result.meta.total || 0);
-          }
-          if (result.summaryStats) {
-            setSummaryStats(result.summaryStats);
-          }
-          return;
-        }
-
-        setCustomerList([]);
-        setTotalCount(0);
-        setTotalPages(1);
-      } catch (err) {
-        setCustomerList([]);
-        setTotalCount(0);
-        setTotalPages(1);
-      } finally {
-        setIsInitialLoading(false);
-        if (!silent) setIsFetching(false);
-      }
+  // SWR Cache cho danh sách khách hàng
+  const swrKey = [
+    "/api/customers",
+    {
+      search: debouncedSearch.trim() || undefined,
+      status: statusFilter !== "ALL" ? statusFilter : undefined,
+      page: currentPage,
+      limit,
     },
-    [debouncedSearch, statusFilter, currentPage, limit]
-  );
+  ];
 
-  useEffect(() => {
-    fetchCustomerList();
-  }, [fetchCustomerList]);
+  const { data: result, isLoading: isInitialLoading, isValidating: isFetching, mutate } = useSWR(swrKey);
+
+  const customerList: Customer[] = result?.data && Array.isArray(result.data) ? result.data : [];
+  const totalPages: number = result?.meta?.totalPages || 1;
+  const totalCount: number = result?.meta?.total || 0;
+  const summaryStats: CustomerStats = result?.summaryStats || {
+    total: 0,
+    active: 0,
+    locked: 0,
+  };
 
   // Helpers
   const formatDate = (dateStr?: string | Date | null) => {
@@ -139,24 +104,6 @@ export default function AdminCustomersPage() {
     setIsStatusModalOpen(false);
     setCustomerToToggle(null);
 
-    // 2. Cập nhật lạc quan (Optimistic Update) giao diện tức thì
-    setCustomerList((prev) =>
-      prev.map((item) =>
-        item.cus_id === targetCustomer.cus_id
-          ? {
-              ...item,
-              status: newStatus,
-              lockReason: newStatus === "LOCKED" ? reason || "Vi phạm điều khoản / chính sách hệ thống" : null,
-            }
-          : item
-      )
-    );
-    setSummaryStats((prev) => ({
-      ...prev,
-      active: newStatus === "ACTIVE" ? prev.active + 1 : Math.max(0, prev.active - 1),
-      locked: newStatus === "LOCKED" ? prev.locked + 1 : Math.max(0, prev.locked - 1),
-    }));
-
     try {
       await api.put(`/api/customers/${targetCustomer.cus_id}/status`, {
         status: newStatus,
@@ -169,22 +116,9 @@ export default function AdminCustomersPage() {
           : `Đã mở khóa tài khoản khách hàng ${targetCustomer.fullName}.`
       );
 
-      // Đồng bộ lại chỉ số từ máy chủ
-      fetchCustomerList(true);
+      // Đồng bộ lại danh sách từ máy chủ
+      await mutate();
     } catch (err: any) {
-      // Hoàn tác lại nếu có lỗi
-      setCustomerList((prev) =>
-        prev.map((item) =>
-          item.cus_id === targetCustomer.cus_id
-            ? { ...item, status: prevStatus, lockReason: prevLockReason }
-            : item
-        )
-      );
-      setSummaryStats((prev) => ({
-        ...prev,
-        active: prevStatus === "ACTIVE" ? prev.active + 1 : Math.max(0, prev.active - 1),
-        locked: prevStatus === "LOCKED" ? prev.locked + 1 : Math.max(0, prev.locked - 1),
-      }));
       toast.error("Thao tác thất bại", err.message);
     }
   };

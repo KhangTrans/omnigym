@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { mutate } from "swr";
 
 export interface User {
   id: string | number;
@@ -89,12 +90,14 @@ export async function refreshTokens(): Promise<string | null> {
       });
 
       if (!res.ok) {
-        // Refresh token không hợp lệ hoặc đã hết hạn -> xóa session & thông báo auth expired (nếu không ở sẵn trang login)
-        localStorage.removeItem("omnigym_token");
-        localStorage.removeItem("omnigym_refresh_token");
-        localStorage.removeItem("omnigym_user");
-        if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
-          window.dispatchEvent(new CustomEvent("omnigym:auth_expired"));
+        // Chỉ khi mã 401 hoặc 403: Refresh token không hợp lệ hoặc đã hết hạn -> xóa session & thông báo auth expired
+        if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem("omnigym_token");
+          localStorage.removeItem("omnigym_refresh_token");
+          localStorage.removeItem("omnigym_user");
+          if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+            window.dispatchEvent(new CustomEvent("omnigym:auth_expired"));
+          }
         }
         return null;
       }
@@ -209,11 +212,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setIsSignedIn(false);
 
+    // Xóa toàn bộ bộ nhớ đệm SWR để tránh rò rỉ dữ liệu giữa các tài khoản khác nhau
+    if (typeof window !== "undefined") {
+      try {
+        mutate(() => true, undefined, { revalidate: false });
+      } catch {
+        // ignore
+      }
+    }
+
     if (typeof window !== "undefined" && window.location.pathname.startsWith("/login")) {
       return; // Đã đang ở trang login, không điều hướng lặp lại
     }
 
     router.push(isExpired ? "/login?session_expired=true" : "/login");
+    router.refresh();
   }, [router]);
 
   // Lắng nghe sự kiện phiên đăng nhập hết hạn từ api-client hoặc refreshTokens
@@ -244,13 +257,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               setUser(parsedUser);
               setIsSignedIn(true);
             } else {
-              localStorage.removeItem("omnigym_user");
-              localStorage.removeItem("omnigym_token");
-              localStorage.removeItem("omnigym_refresh_token");
-              setUser(null);
-              setIsSignedIn(false);
-              if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
-                router.push("/login?session_expired=true");
+              // Chỉ logout nếu refresh token thực sự bị từ chối 401/403 (đã bị xóa khỏi localStorage)
+              const hasRefreshToken = localStorage.getItem("omnigym_refresh_token");
+              if (!hasRefreshToken) {
+                localStorage.removeItem("omnigym_user");
+                localStorage.removeItem("omnigym_token");
+                setUser(null);
+                setIsSignedIn(false);
+                if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+                  router.push("/login?session_expired=true");
+                }
+              } else {
+                // Backend có thể đang khởi động lại -> vẫn giữ phiên để request tiếp theo tự retry refresh
+                setUser(parsedUser);
+                setIsSignedIn(true);
               }
             }
             setLoading(false);
@@ -276,6 +296,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("omnigym_refresh_token", refreshToken);
     setUser(userData);
     setIsSignedIn(true);
+
+    // Xóa bộ nhớ đệm SWR từ phiên người dùng cũ để nạp mới hoàn toàn
+    if (typeof window !== "undefined") {
+      try {
+        mutate(() => true, undefined, { revalidate: false });
+      } catch {
+        // ignore
+      }
+    }
   };
 
   const updateUser = useCallback((partialUser: Partial<User>) => {
@@ -313,7 +342,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (newToken) {
           scheduleNextRefresh();
         } else {
-          logout(true);
+          // Chỉ logout nếu refresh token thực sự bị từ chối 401/403
+          const hasRefreshToken = localStorage.getItem("omnigym_refresh_token");
+          if (!hasRefreshToken) {
+            logout(true);
+          } else {
+            // Server có thể đang khởi động lại hoặc mạng tạm gián đoạn -> thử lại sau 15 giây
+            timer = setTimeout(scheduleNextRefresh, 15000);
+          }
         }
       }, delay);
     };
@@ -332,7 +368,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               if (newToken) {
                 scheduleNextRefresh();
               } else {
-                logout(true);
+                const hasRefreshToken = localStorage.getItem("omnigym_refresh_token");
+                if (!hasRefreshToken) {
+                  logout(true);
+                }
               }
             });
           }

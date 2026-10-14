@@ -19,6 +19,7 @@ import {
   ChevronRight,
   HelpCircle,
   BadgeCheck,
+  UserCheck,
   Loader2,
 } from "lucide-react";
 
@@ -28,8 +29,7 @@ interface PolicyItem {
 }
 
 /**
- * UC-04: View Package Detail (Public - Guest & Customer)
- * Dữ liệu chi tiết gói tập lấy 100% từ Database do Admin quản trị
+ * Model chi tiết gói tập lấy 100% từ Database do Admin quản trị
  */
 interface PackageDetail {
   id: string;
@@ -47,7 +47,7 @@ interface PackageDetail {
 }
 
 /**
- * Giao diện hiển thị chi tiết gói tập (PackageDetailPage - UC-04)
+ * Giao diện hiển thị chi tiết gói tập (PackageDetailPage - Hỗ trợ cả Membership & PT)
  */
 export default function PackageDetailPage({
   params,
@@ -89,9 +89,10 @@ export default function PackageDetailPage({
 
       const data: PackageDetail = await res.json();
       setPkg(data);
-    } catch (err: any) {
-      console.error("Lỗi khi tải thông tin gói tập:", err.message);
-      setError("Không thể tải thông tin chi tiết gói thẻ hội viên từ máy chủ.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Đã xảy ra lỗi";
+      console.error("Lỗi khi tải thông tin gói tập:", message);
+      setError("Không thể tải thông tin chi tiết gói tập từ máy chủ.");
     } finally {
       setLoading(false);
     }
@@ -165,10 +166,11 @@ export default function PackageDetailPage({
       } else {
         throw new Error(res?.message || "Không thể tạo liên kết thanh toán");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Lỗi khi tiến hành thanh toán:", err);
+      const message = err instanceof Error ? err.message : "Đã xảy ra lỗi";
       setCheckoutError(
-        err?.message ||
+        message ||
           "Đã xảy ra lỗi khi tạo liên kết thanh toán PayOS. Vui lòng thử lại sau."
       );
       setIsCheckingOut(false);
@@ -193,7 +195,7 @@ export default function PackageDetailPage({
     );
   }
 
-  // 2. Trạng thái Không tìm thấy (EX-01)
+  // 2. Trạng thái Không tìm thấy
   if (isNotFound) {
     return (
       <div className="max-w-2xl mx-auto py-16 px-4 text-center space-y-6">
@@ -201,9 +203,9 @@ export default function PackageDetailPage({
           <AlertCircle className="w-8 h-8" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-2xl font-black text-white">Gói thẻ không tồn tại hoặc đã ngừng phát hành</h2>
+          <h2 className="text-2xl font-black text-white">Gói tập không tồn tại hoặc đã ngừng phát hành</h2>
           <p className="text-sm text-zinc-400 max-w-md mx-auto">
-            Gói thẻ hội viên bạn đang tìm kiếm có thể đã kết thúc thời gian mở bán hoặc đường dẫn không chính xác.
+            Gói dịch vụ bạn đang tìm kiếm có thể đã kết thúc thời gian mở bán hoặc đường dẫn không chính xác.
           </p>
         </div>
         <div className="pt-2">
@@ -219,7 +221,7 @@ export default function PackageDetailPage({
     );
   }
 
-  // 3. Trạng thái Lỗi kết nối (EX-02)
+  // 3. Trạng thái Lỗi kết nối
   if (error || !pkg) {
     return (
       <div className="max-w-2xl mx-auto py-16 px-4 text-center space-y-6">
@@ -233,7 +235,7 @@ export default function PackageDetailPage({
         <div className="flex items-center justify-center gap-3 pt-2">
           <button
             onClick={fetchPackageDetail}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 text-zinc-950 font-bold text-sm hover:bg-emerald-600 transition-all"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 text-zinc-950 font-bold text-sm hover:bg-emerald-600 transition-all cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
             <span>Thử lại</span>
@@ -249,12 +251,13 @@ export default function PackageDetailPage({
     );
   }
 
-  const isGold = pkg.durationDays >= 365;
+  const isPT = pkg.type === "PT";
+  const isGold = !isPT && pkg.durationDays >= 365;
   const rawBenefits = Array.isArray(pkg.benefits) ? pkg.benefits : [];
   const rawPrivileges = Array.isArray(pkg.facilityPrivileges) ? pkg.facilityPrivileges : [];
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto pb-20">
+    <div className="space-y-8 max-w-6xl mx-auto pb-20 text-zinc-300">
       {/* 1. THANH ĐIỀU HƯỚNG BREADCRUMB */}
       <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
         <div className="flex items-center gap-2 text-xs font-semibold text-zinc-400">
@@ -274,7 +277,7 @@ export default function PackageDetailPage({
           className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-400 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Quay lại Gói tập</span>
+          <span>Quay lại danh mục</span>
         </Link>
       </div>
 
@@ -285,22 +288,45 @@ export default function PackageDetailPage({
           {/* Header Card */}
           <div
             className={`relative rounded-3xl border p-6 md:p-8 space-y-6 shadow-2xl overflow-hidden ${
-              isGold
-                ? "bg-linear-to-b from-[#101c30] via-[#090f1d] to-[#070b13] border-emerald-500/40 ring-1 ring-emerald-500/20"
-                : "bg-linear-to-b from-[#0d1527] to-[#070b13] border-[#1a2438]"
+              isPT
+                ? "bg-linear-to-b from-[#0c222e] via-[#091823] to-[#070b13] border-teal-500/40 ring-1 ring-teal-500/20"
+                : isGold
+                  ? "bg-linear-to-b from-[#101c30] via-[#090f1d] to-[#070b13] border-emerald-500/40 ring-1 ring-emerald-500/20"
+                  : "bg-linear-to-b from-[#0d1527] to-[#070b13] border-[#1a2438]"
             }`}
           >
             {/* Background Glow */}
-            <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/5 rounded-full blur-3xl pointer-events-none" />
+            <div
+              className={`absolute top-0 right-0 w-80 h-80 rounded-full blur-3xl pointer-events-none ${
+                isPT ? "bg-teal-500/10" : "bg-emerald-500/5"
+              }`}
+            />
 
             <div className="relative space-y-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-full text-[11px] font-black tracking-wider uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-                  <BadgeCheck className="w-3.5 h-3.5" /> Thẻ Hội Viên Chính Thức
-                </span>
-                <span className="px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase bg-zinc-800/80 text-zinc-300 border border-zinc-700/50">
-                  {pkg.durationDisplay || `${pkg.durationDays} ngày`}
-                </span>
+                {isPT ? (
+                  <>
+                    <span className="px-3 py-1 rounded-full text-[11px] font-black tracking-wider uppercase bg-teal-500/10 text-teal-300 border border-teal-500/20 flex items-center gap-1.5">
+                      <UserCheck className="w-3.5 h-3.5 text-teal-400" />
+                      Gói Luyện Tập PT 1-kèm-1
+                    </span>
+                    <span className="px-3 py-1 rounded-full text-[11px] font-black tracking-wide uppercase bg-teal-500/15 text-teal-300 border border-teal-500/30">
+                      {pkg.totalSessions} Buổi Tập
+                    </span>
+                    <span className="px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase bg-zinc-800/80 text-zinc-300 border border-zinc-700/50">
+                      {pkg.durationDisplay || `${pkg.durationDays} ngày`}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="px-3 py-1 rounded-full text-[11px] font-black tracking-wider uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                      <BadgeCheck className="w-3.5 h-3.5" /> Thẻ Hội Viên Chính Thức
+                    </span>
+                    <span className="px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase bg-zinc-800/80 text-zinc-300 border border-zinc-700/50">
+                      {pkg.durationDisplay || `${pkg.durationDays} ngày`}
+                    </span>
+                  </>
+                )}
               </div>
 
               <div>
@@ -314,53 +340,87 @@ export default function PackageDetailPage({
                 )}
               </div>
 
-              {/* Thông số nhanh */}
+              {/* Thông số nhanh 4 thẻ */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-zinc-800/80">
-                <div className="p-3 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-1">
+                <div className="p-3.5 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-1">
                   <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
-                    <Clock className="w-3.5 h-3.5 text-emerald-400" />
+                    <Clock className={`w-3.5 h-3.5 ${isPT ? "text-teal-400" : "text-emerald-400"}`} />
                     <span>Thời hạn</span>
                   </div>
-                  <div className="text-sm font-black text-white">{pkg.durationDisplay}</div>
+                  <div className="text-sm font-black text-white">
+                    {pkg.durationDisplay || `${pkg.durationDays} ngày`}
+                  </div>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-1">
+                <div className="p-3.5 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-1">
                   <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Số buổi</span>
+                    {isPT ? (
+                      <UserCheck className="w-3.5 h-3.5 text-teal-400" />
+                    ) : (
+                      <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                    )}
+                    <span>{isPT ? "Số buổi tập" : "Số buổi"}</span>
                   </div>
-                  <div className="text-sm font-black text-white">Không giới hạn</div>
+                  <div className="text-sm font-black text-white">
+                    {isPT ? `${pkg.totalSessions} buổi 1-1` : "Không giới hạn"}
+                  </div>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-1">
+                <div className="p-3.5 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-1">
                   <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
-                    <Calendar className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Giờ mở cửa</span>
+                    {isPT ? (
+                      <Dumbbell className="w-3.5 h-3.5 text-teal-400" />
+                    ) : (
+                      <Calendar className="w-3.5 h-3.5 text-emerald-400" />
+                    )}
+                    <span>{isPT ? "Hình thức" : "Giờ mở cửa"}</span>
                   </div>
-                  <div className="text-sm font-black text-white">05:30 - 22:00</div>
+                  <div className="text-sm font-black text-white">
+                    {isPT ? "Kèm riêng 1-1" : "05:30 - 22:00"}
+                  </div>
                 </div>
 
-                <div className="p-3 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-1">
+                <div className="p-3.5 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-1">
                   <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
-                    <BadgeCheck className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Điểm danh</span>
+                    {isPT ? (
+                      <Calendar className="w-3.5 h-3.5 text-teal-400" />
+                    ) : (
+                      <BadgeCheck className="w-3.5 h-3.5 text-emerald-400" />
+                    )}
+                    <span>{isPT ? "Đặt lịch hẹn" : "Điểm danh"}</span>
                   </div>
-                  <div className="text-sm font-black text-white">FaceID & QR</div>
+                  <div className="text-sm font-black text-white">
+                    {isPT ? "Linh hoạt theo HLV" : "FaceID & QR"}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Khối Đặc Quyền Hội Viên (100% từ Database - Không có thì ẩn) */}
+          {/* Khối Đặc Quyền Luyện Tập / Hội Viên (100% từ Database) */}
           {rawBenefits.length > 0 && (
             <div className="rounded-3xl border border-[#1a2438] bg-[#0d1527] p-6 md:p-8 space-y-5 shadow-xl">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                    isPT
+                      ? "bg-teal-500/10 border border-teal-500/20 text-teal-400"
+                      : "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
+                  }`}
+                >
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-black text-white">Đặc Quyền Hội Viên Dành Riêng Cho Bạn</h2>
-                  <p className="text-xs text-zinc-400">Trải nghiệm tiện nghi theo cấu hình quyền lợi của gói</p>
+                  <h2 className="text-lg font-black text-white">
+                    {isPT
+                      ? "Đặc Quyền Luyện Tập Cùng Huấn Luyện Viên Cá Nhân"
+                      : "Đặc Quyền Hội Viên Dành Riêng Cho Bạn"}
+                  </h2>
+                  <p className="text-xs text-zinc-400">
+                    {isPT
+                      ? "Giáo án và sự đồng hành chuyên sâu trong suốt quá trình tập luyện"
+                      : "Trải nghiệm tiện nghi theo cấu hình quyền lợi của gói"}
+                  </p>
                 </div>
               </div>
 
@@ -370,7 +430,11 @@ export default function PackageDetailPage({
                     key={idx}
                     className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#070b13]/70 border border-zinc-800/70 text-xs text-zinc-300 leading-relaxed"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    <CheckCircle2
+                      className={`w-4 h-4 shrink-0 mt-0.5 ${
+                        isPT ? "text-teal-400" : "text-emerald-400"
+                      }`}
+                    />
                     <span>{benefit}</span>
                   </div>
                 ))}
@@ -378,16 +442,22 @@ export default function PackageDetailPage({
             </div>
           )}
 
-          {/* Khối Cơ sở vật chất & Phân khu tập luyện (100% từ Database - Không có thì ẩn) */}
+          {/* Khối Cơ sở vật chất & Phân khu tập luyện (100% từ Database) */}
           {rawPrivileges.length > 0 && (
             <div className="rounded-3xl border border-[#1a2438] bg-[#0d1527] p-6 md:p-8 space-y-5 shadow-xl">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                    isPT
+                      ? "bg-teal-500/10 border border-teal-500/20 text-teal-400"
+                      : "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
+                  }`}
+                >
                   <Dumbbell className="w-5 h-5" />
                 </div>
                 <div>
                   <h2 className="text-lg font-black text-white">Không Gian & Phân Khu Được Phép Vào</h2>
-                  <p className="text-xs text-zinc-400">Khu vực trang thiết bị tập luyện áp dụng cho gói thẻ này</p>
+                  <p className="text-xs text-zinc-400">Khu vực trang thiết bị tập luyện áp dụng cho gói dịch vụ này</p>
                 </div>
               </div>
 
@@ -397,7 +467,13 @@ export default function PackageDetailPage({
                     key={idx}
                     className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#070b13]/50 border border-zinc-800/60 text-xs text-zinc-300"
                   >
-                    <div className="w-5 h-5 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 font-mono text-[10px] font-bold">
+                    <div
+                      className={`w-5 h-5 rounded-lg flex items-center justify-center shrink-0 mt-0.5 font-mono text-[10px] font-bold ${
+                        isPT
+                          ? "bg-teal-500/10 text-teal-400"
+                          : "bg-emerald-500/10 text-emerald-400"
+                      }`}
+                    >
                       {idx + 1}
                     </div>
                     <span className="leading-relaxed">{facility}</span>
@@ -411,12 +487,22 @@ export default function PackageDetailPage({
           {pkg.termsAndPolicies && pkg.termsAndPolicies.length > 0 && (
             <div className="rounded-3xl border border-[#1a2438] bg-[#0d1527] p-6 md:p-8 space-y-5 shadow-xl">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center ${
+                    isPT
+                      ? "bg-teal-500/10 border border-teal-500/20 text-teal-400"
+                      : "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
+                  }`}
+                >
                   <HelpCircle className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-black text-white">Chính Sách & Quy Định Sử Dụng</h2>
-                  <p className="text-xs text-zinc-400">Minh bạch điều khoản để đảm bảo quyền lợi tốt nhất cho hội viên</p>
+                  <h2 className="text-lg font-black text-white">
+                    {isPT ? "Chính Sách & Quy Định Luyện Tập PT" : "Chính Sách & Quy Định Sử Dụng"}
+                  </h2>
+                  <p className="text-xs text-zinc-400">
+                    Minh bạch điều khoản để đảm bảo quyền lợi tốt nhất cho học viên
+                  </p>
                 </div>
               </div>
 
@@ -426,8 +512,16 @@ export default function PackageDetailPage({
                     key={idx}
                     className="p-4 rounded-2xl bg-[#070b13]/60 border border-zinc-800/70 space-y-1.5"
                   >
-                    <h3 className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    <h3
+                      className={`text-xs font-bold flex items-center gap-1.5 ${
+                        isPT ? "text-teal-400" : "text-emerald-400"
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          isPT ? "bg-teal-400" : "bg-emerald-400"
+                        }`}
+                      />
                       {policy.title}
                     </h3>
                     <p className="text-xs text-zinc-400 leading-relaxed pl-3">{policy.content}</p>
@@ -442,8 +536,12 @@ export default function PackageDetailPage({
         <div className="lg:col-span-1 lg:sticky lg:top-24 space-y-5">
           <div className="rounded-3xl border border-[#1a2438] bg-[#0d1527] p-6 md:p-7 space-y-6 shadow-2xl">
             <div className="space-y-1 pb-4 border-b border-zinc-800/80">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                Bảng giá niêm yết chính thức
+              <div
+                className={`text-[10px] font-bold uppercase tracking-wider ${
+                  isPT ? "text-teal-400" : "text-emerald-400"
+                }`}
+              >
+                {isPT ? "Bảng giá dịch vụ PT kèm 1-1" : "Bảng giá niêm yết chính thức"}
               </div>
               <div className="text-base font-black text-white leading-tight">{pkg.name}</div>
             </div>
@@ -456,38 +554,76 @@ export default function PackageDetailPage({
                   <div className="text-[10px] text-zinc-500">Đã bao gồm toàn bộ dịch vụ niêm yết</div>
                 </div>
               </div>
+
+              {isPT && pkg.totalSessions > 0 && (
+                <div className="flex items-center justify-between p-3 rounded-xl bg-teal-500/10 border border-teal-500/20 text-xs">
+                  <span className="text-zinc-400">Đơn giá tương đương:</span>
+                  <span className="font-mono font-black text-teal-300">
+                    {formatVND(Math.round(pkg.price / pkg.totalSessions))}/buổi
+                  </span>
+                </div>
+              )}
             </div>
 
             <button
               onClick={handleActionClick}
-              className="w-full py-4 rounded-2xl font-black text-sm tracking-wide transition-all duration-200 flex items-center justify-center gap-2 shadow-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20 active:scale-[0.98]"
+              className={`w-full py-4 rounded-2xl font-black text-sm tracking-wide transition-all duration-200 flex items-center justify-center gap-2 shadow-xl cursor-pointer active:scale-[0.98] ${
+                isPT
+                  ? "bg-teal-400 hover:bg-teal-300 text-zinc-950 shadow-teal-500/20"
+                  : isGold
+                    ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20"
+                    : "bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/10"
+              }`}
             >
-              <span>Đăng ký mua gói ngay</span>
+              <span>{isPT ? "Đăng ký gói PT ngay" : "Đăng ký mua gói ngay"}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
             <div className="space-y-2.5 pt-2 border-t border-zinc-800/80 text-xs text-zinc-400">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>Kích hoạt tự động khi điểm danh lần đầu</span>
+                <CheckCircle2
+                  className={`w-3.5 h-3.5 shrink-0 ${isPT ? "text-teal-400" : "text-emerald-400"}`}
+                />
+                <span>
+                  {isPT
+                    ? "Kích hoạt hợp đồng từ buổi tập đầu tiên"
+                    : "Kích hoạt tự động khi điểm danh lần đầu"}
+                </span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>Hỗ trợ bảo lưu linh hoạt theo kỳ hạn</span>
+                <CheckCircle2
+                  className={`w-3.5 h-3.5 shrink-0 ${isPT ? "text-teal-400" : "text-emerald-400"}`}
+                />
+                <span>
+                  {isPT
+                    ? "Hỗ trợ bảo lưu số buổi linh hoạt đến 30 ngày"
+                    : "Hỗ trợ bảo lưu linh hoạt theo kỳ hạn"}
+                </span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <CheckCircle2
+                  className={`w-3.5 h-3.5 shrink-0 ${isPT ? "text-teal-400" : "text-emerald-400"}`}
+                />
                 <span>Thanh toán bảo mật trực tuyến qua PayOS & VNPay</span>
               </div>
             </div>
 
             <div className="p-4 rounded-2xl bg-[#070b13] border border-[#17223b] flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+              <div
+                className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                  isPT
+                    ? "bg-teal-500/10 text-teal-400"
+                    : "bg-emerald-500/10 text-emerald-400"
+                }`}
+              >
                 <Phone className="w-4 h-4" />
               </div>
               <div>
                 <div className="text-[11px] font-bold text-white">Cần tư vấn trực tiếp?</div>
-                <div className="text-[11px] text-zinc-400">Liên hệ lễ tân phòng gym: <strong className="text-emerald-400">1900 8888</strong></div>
+                <div className="text-[11px] text-zinc-400">
+                  Liên hệ lễ tân phòng gym:{" "}
+                  <strong className={isPT ? "text-teal-400" : "text-emerald-400"}>1900 8888</strong>
+                </div>
               </div>
             </div>
           </div>
@@ -499,13 +635,15 @@ export default function PackageDetailPage({
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-[#0d1527] border border-[#1a2438] rounded-3xl max-w-md w-full p-6 space-y-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
-              <h3 className="text-lg font-black text-white">Xác nhận đăng ký gói tập</h3>
+              <h3 className="text-lg font-black text-white">
+                {isPT ? "Xác nhận đăng ký gói PT 1-kèm-1" : "Xác nhận đăng ký gói tập"}
+              </h3>
               <button
                 onClick={() => {
                   if (!isCheckingOut) setShowCheckoutModal(false);
                 }}
                 disabled={isCheckingOut}
-                className="text-zinc-500 hover:text-white text-lg font-bold disabled:opacity-50"
+                className="text-zinc-500 hover:text-white text-lg font-bold disabled:opacity-50 cursor-pointer"
               >
                 ✕
               </button>
@@ -516,9 +654,17 @@ export default function PackageDetailPage({
                 <span className="text-zinc-400">Gói đăng ký:</span>
                 <span className="font-bold text-white text-right">{pkg.name}</span>
               </div>
+              {isPT && (
+                <div className="flex justify-between text-xs">
+                  <span className="text-zinc-400">Số buổi tập kèm:</span>
+                  <span className="font-bold text-teal-400">{pkg.totalSessions} buổi kèm 1-1</span>
+                </div>
+              )}
               <div className="flex justify-between text-xs">
                 <span className="text-zinc-400">Thời hạn sử dụng:</span>
-                <span className="font-bold text-emerald-400">{pkg.durationDisplay}</span>
+                <span className={`font-bold ${isPT ? "text-teal-400" : "text-emerald-400"}`}>
+                  {pkg.durationDisplay || `${pkg.durationDays} ngày`}
+                </span>
               </div>
               <div className="flex justify-between text-xs pt-2 border-t border-zinc-800">
                 <span className="text-zinc-300 font-bold">Thành tiền:</span>
@@ -533,7 +679,13 @@ export default function PackageDetailPage({
               </div>
             )}
 
-            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 leading-relaxed">
+            <div
+              className={`p-3.5 rounded-xl border text-xs leading-relaxed ${
+                isPT
+                  ? "bg-teal-500/10 border-teal-500/20 text-teal-300"
+                  : "bg-emerald-500/10 border-emerald-500/20 text-emerald-300"
+              }`}
+            >
               Thanh toán trực tuyến quét mã VietQR tự động qua cổng <strong>PayOS</strong>. Gói tập sẽ được kích hoạt ngay khi giao dịch hoàn tất.
             </div>
 
@@ -541,14 +693,18 @@ export default function PackageDetailPage({
               <button
                 onClick={() => setShowCheckoutModal(false)}
                 disabled={isCheckingOut}
-                className="flex-1 py-3 rounded-xl border border-zinc-800 text-xs font-bold text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-all disabled:opacity-50"
+                className="flex-1 py-3 rounded-xl border border-zinc-800 text-xs font-bold text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-all disabled:opacity-50 cursor-pointer"
               >
                 Đóng
               </button>
               <button
                 onClick={handleProceedToPayment}
                 disabled={isCheckingOut}
-                className="flex-1 py-3 rounded-xl bg-emerald-500 text-zinc-950 text-xs font-black hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                className={`flex-1 py-3 rounded-xl text-xs font-black transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer ${
+                  isPT
+                    ? "bg-teal-400 hover:bg-teal-300 text-zinc-950 shadow-teal-500/20"
+                    : "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20"
+                }`}
               >
                 {isCheckingOut ? (
                   <>

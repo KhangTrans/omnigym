@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect } from "react";
+import useSWR from "swr";
 import {
   Search,
   ChevronDown,
@@ -33,8 +34,6 @@ export default function AdminPackagesPage() {
   const [activeTab, setActiveTab] = useState<"membership" | "trainer">("membership");
 
   // State cho Tab Membership
-  const [packages, setPackages] = useState<MembershipPackage[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -54,11 +53,7 @@ export default function AdminPackagesPage() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "true" | "false">("ALL");
   const [currentPage, setCurrentPage] = useState(1);
-  const [limit] = useState(10);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-
-  const abortControllerRef = useRef<AbortController | null>(null);
+  const limit = 10;
 
   // Debounce search input cho membership
   useEffect(() => {
@@ -74,54 +69,24 @@ export default function AdminPackagesPage() {
     return () => clearTimeout(handler);
   }, [search]);
 
-  // Fetch membership package list (UC-53.1)
-  const fetchPackages = useCallback(async () => {
-    if (activeTab !== "membership") return;
-
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-
-    try {
-      setIsLoading(true);
-
-      const result = await api.get("/api/packages/membership", {
-        signal: controller.signal,
-        params: {
+  // SWR Cache cho danh sách gói tập hội viên
+  const swrKey = activeTab === "membership"
+    ? [
+        "/api/packages/membership",
+        {
           search: debouncedSearch.trim() || undefined,
           isActive: statusFilter !== "ALL" ? statusFilter : undefined,
           page: currentPage,
           limit,
         },
-      });
+      ]
+    : null;
 
-      setPackages(result.data || []);
-      if (result.pagination) {
-        setTotalPages(result.pagination.totalPages || 1);
-        setTotalCount(result.pagination.totalItems || 0);
-      } else {
-        setTotalCount(result.data?.length || 0);
-      }
-    } catch (err: any) {
-      if (err.name === "AbortError") return;
-      console.error("Lỗi tải danh sách gói:", err);
-    } finally {
-      if (!controller.signal.aborted) {
-        setIsLoading(false);
-      }
-    }
-  }, [activeTab, debouncedSearch, statusFilter, currentPage, limit]);
+  const { data: result, isLoading, mutate: mutateMembership } = useSWR(swrKey);
 
-  useEffect(() => {
-    fetchPackages();
-    return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    };
-  }, [fetchPackages]);
+  const packages: MembershipPackage[] = result?.data || [];
+  const totalPages: number = result?.pagination?.totalPages || 1;
+  const totalCount: number = result?.pagination?.totalItems ?? (result?.data?.length || 0);
 
   // Format price formatted with dots: 600.000
   const formatPrice = (price: string | number) => {
@@ -494,7 +459,7 @@ export default function AdminPackagesPage() {
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onSuccess={() => {
-          fetchPackages();
+          mutateMembership();
         }}
         getAccessToken={getAccessToken}
         showToast={toast}
@@ -520,7 +485,7 @@ export default function AdminPackagesPage() {
           setEditPackageId(null);
         }}
         onSuccess={() => {
-          fetchPackages();
+          mutateMembership();
         }}
         getAccessToken={getAccessToken}
         showToast={toast}

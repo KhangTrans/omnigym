@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import useSWR from "swr";
 import {
   Dumbbell,
   Plus,
@@ -101,29 +102,22 @@ export default function AdminFacilitiesPage() {
 
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
-  // Fetch facilities list (silent = true prevents full page loading flash)
-  const fetchFacilities = useCallback(async (silent = false) => {
-    // Abort previous in-flight request if user rapidly changed filters or on React StrictMode remount
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
+  // SWR Cache cho danh sách thiết bị
+  const swrKey = [
+    "/api/facilities",
+    {
+      search: debouncedSearch.trim() || undefined,
+      category: categoryFilter !== "ALL" ? categoryFilter : undefined,
+      status: statusFilter !== "ALL" ? statusFilter : undefined,
+      page: currentPage,
+      limit,
+    },
+  ];
 
-    try {
-      if (!silent) setIsLoading(true);
+  const { data: result, mutate } = useSWR(swrKey);
 
-      const result = await api.get("/api/facilities", {
-        signal: controller.signal,
-        params: {
-          search: debouncedSearch.trim() || undefined,
-          category: categoryFilter !== "ALL" ? categoryFilter : undefined,
-          status: statusFilter !== "ALL" ? statusFilter : undefined,
-          page: currentPage,
-          limit,
-        },
-      });
-
+  useEffect(() => {
+    if (result) {
       setFacilities(result.data || []);
       if (result.meta) {
         setTotalPages(result.meta.totalPages || 1);
@@ -132,24 +126,13 @@ export default function AdminFacilitiesPage() {
           setStats(result.meta.stats);
         }
       }
-    } catch (err: any) {
-      if (err.name === "AbortError") return; // Handled cancellation gracefully
-      toastRef.current.error("Lỗi kết nối", err.message);
-    } finally {
-      if (!silent && !controller.signal.aborted) {
-        setIsLoading(false);
-      }
+      setIsLoading(false);
     }
-  }, [debouncedSearch, categoryFilter, statusFilter, currentPage, limit]);
+  }, [result]);
 
-  useEffect(() => {
-    fetchFacilities();
-    return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
-    };
-  }, [fetchFacilities]);
+  const fetchFacilities = () => {
+    mutate();
+  };
 
   // UC-56.4: Update Gym Facility (Manager) - Instant in-place optimistic status toggle without page reload
   const handleQuickToggleStatus = async (item: Facility) => {
