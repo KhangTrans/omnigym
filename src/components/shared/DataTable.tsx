@@ -56,6 +56,8 @@ export function DataTable<T extends { id: string | number }>({
   emptyDescription,
   toolbarExtra,
   className,
+  hideToolbar = false,
+  hidePagination = false,
 }: {
   data: T[];
   columns: Column<T>[];
@@ -68,6 +70,8 @@ export function DataTable<T extends { id: string | number }>({
   emptyDescription?: string;
   toolbarExtra?: ReactNode;
   className?: string;
+  hideToolbar?: boolean;
+  hidePagination?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(null);
@@ -111,7 +115,7 @@ export function DataTable<T extends { id: string | number }>({
 
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
   const currentPage = Math.min(page, totalPages);
-  const pageRows = rows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const pageRows = hidePagination ? rows : rows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   function toggleSort(key: string) {
     setSort((prev) =>
@@ -123,47 +127,49 @@ export function DataTable<T extends { id: string | number }>({
 
   return (
     <div className={cn("card-surface overflow-hidden bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl backdrop-blur-sm", className)}>
-      <div className="flex flex-wrap items-center gap-3 border-b border-[#1a2438] p-4">
-        <div className="relative min-w-56 flex-1">
-          <Search
-            size={15}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-500"
-          />
-          <Input
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-            placeholder={searchPlaceholder}
-            className="pl-9"
-          />
-        </div>
-        {(filters ?? []).map((filter) => (
-          <div key={filter.key} className="w-48">
-            <Select
-              value={filterValues[filter.key] ?? "all"}
-              onValueChange={(value) => {
-                setFilterValues((prev) => ({ ...prev, [filter.key]: value }));
+      {!hideToolbar && (
+        <div className="flex flex-wrap items-center gap-3 border-b border-[#1a2438] p-4">
+          <div className="relative min-w-56 flex-1">
+            <Search
+              size={15}
+              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-500"
+            />
+            <Input
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
                 setPage(1);
               }}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder={filter.label} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{filter.label}: Tất cả</SelectItem>
-                {filter.options.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              placeholder={searchPlaceholder}
+              className="pl-9"
+            />
           </div>
-        ))}
-        {toolbarExtra}
-      </div>
+          {(filters ?? []).map((filter) => (
+            <div key={filter.key} className="w-52">
+              <Select
+                value={filterValues[filter.key] ?? "all"}
+                onValueChange={(value) => {
+                  setFilterValues((prev) => ({ ...prev, [filter.key]: value }));
+                  setPage(1);
+                }}
+              >
+                <SelectTrigger className="bg-[#0c1424] border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                  <SelectValue placeholder={filter.label} />
+                </SelectTrigger>
+                <SelectContent className="max-h-80 overflow-y-auto">
+                  <SelectItem value="all">{filter.label}: Tất cả</SelectItem>
+                  {filter.options.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          ))}
+          {toolbarExtra}
+        </div>
+      )}
 
       {loading ? (
         <LoadingState />
@@ -251,32 +257,34 @@ export function DataTable<T extends { id: string | number }>({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1a2438] p-4 text-xs text-zinc-400">
-        <p>
-          Hiển thị <span className="font-semibold text-zinc-200">{pageRows.length}</span> / {rows.length} bản ghi
-        </p>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage <= 1}
-            onClick={() => setPage(currentPage - 1)}
-          >
-            Trước
-          </Button>
-          <span className="px-2 font-medium text-zinc-300">
-            Trang {currentPage} / {totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage >= totalPages}
-            onClick={() => setPage(currentPage + 1)}
-          >
-            Sau
-          </Button>
+      {!hidePagination && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1a2438] p-4 text-xs text-zinc-400">
+          <p>
+            Hiển thị <span className="font-semibold text-zinc-200">{pageRows.length}</span> / {rows.length} bản ghi
+          </p>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={currentPage <= 1}
+              onClick={() => setPage(currentPage - 1)}
+            >
+              Trước
+            </Button>
+            <span className="px-2 font-medium text-zinc-300">
+              Trang {currentPage} / {totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={currentPage >= totalPages}
+              onClick={() => setPage(currentPage + 1)}
+            >
+              Sau
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

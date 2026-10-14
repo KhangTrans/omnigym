@@ -52,7 +52,7 @@ const TRAINER_NAV_GROUPS = [
   {
     title: "Hồ sơ",
     items: [
-      { label: "Chứng chỉ", to: "/trainer/certificates", icon: BadgeCheck },
+      { label: "Hồ sơ của tôi", to: "/trainer/profile", icon: BadgeCheck },
       { label: "Đánh giá về tôi", to: "/trainer/reviews", icon: Star },
     ],
   },
@@ -80,7 +80,9 @@ export default function TrainerLayout({
   useEffect(() => {
     if (!loading) {
       if (!isSignedIn) {
-        router.push("/login");
+        if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+          router.push("/login");
+        }
       } else {
         const role = (user?.role || "").toUpperCase();
         const roles = (user?.roles || []).map((r) => r.toUpperCase());

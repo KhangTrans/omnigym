@@ -1,13 +1,14 @@
 "use client";
 
 import React from "react";
-import { ShieldCheck, Loader2, Send } from "lucide-react";
+import { ShieldCheck, Loader2, Send, ChevronLeft } from "lucide-react";
 
 interface TermsAndSubmitSectionProps {
   agreeTerms: boolean;
   setAgreeTerms: (val: boolean) => void;
   loading: boolean;
   isUploadingAny: boolean;
+  onBack?: () => void;
 }
 
 export function TermsAndSubmitSection({
@@ -15,6 +16,7 @@ export function TermsAndSubmitSection({
   setAgreeTerms,
   loading,
   isUploadingAny,
+  onBack,
 }: TermsAndSubmitSectionProps) {
   return (
     <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl sm:rounded-2xl p-4 sm:p-6 backdrop-blur-md">
@@ -33,7 +35,7 @@ export function TermsAndSubmitSection({
         </span>
       </label>
 
-      <div className="mt-5 sm:mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-4 border-t border-zinc-800">
+      <div className="mt-5 sm:mt-6 pt-4 border-t border-zinc-800 space-y-4">
         <p className="text-xs text-zinc-400 flex items-start sm:items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
           <span>
@@ -42,23 +44,37 @@ export function TermsAndSubmitSection({
           </span>
         </p>
 
-        <button
-          type="submit"
-          disabled={loading || isUploadingAny}
-          className="w-full sm:w-auto px-8 py-3.5 sm:py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-semibold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed shrink-0 cursor-pointer"
-        >
-          {loading ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-              <span>Đang gửi hồ sơ...</span>
-            </>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          {onBack ? (
+            <button
+              type="button"
+              onClick={onBack}
+              className="px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" /> Quay lại Bước 3
+            </button>
           ) : (
-            <>
-              <Send className="w-4 h-4 shrink-0" />
-              <span>Nộp Hồ Sơ Đăng Ký</span>
-            </>
+            <div />
           )}
-        </button>
+
+          <button
+            type="submit"
+            disabled={loading || isUploadingAny}
+            className="w-full sm:w-auto px-8 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed shrink-0 cursor-pointer ml-auto"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                <span>Đang gửi hồ sơ...</span>
+              </>
+            ) : (
+              <>
+                <Send className="w-4 h-4 shrink-0" />
+                <span>Nộp Hồ Sơ Đăng Ký</span>
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );

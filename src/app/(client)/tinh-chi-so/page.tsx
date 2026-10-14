@@ -21,6 +21,7 @@ import {
   BookmarkCheck,
 } from "lucide-react";
 import { useAuth } from "../../AuthProvider";
+import { api } from "@/lib/api-client";
 
 type ActivityLevelType =
   | "sedentary"
@@ -58,7 +59,7 @@ interface FitnessResponse {
 }
 
 export default function CalculateFitnessPage() {
-  const { isSignedIn, getAccessToken } = useAuth();
+  const { isSignedIn } = useAuth();
 
   // Đọc trước cache từ phiên hoạt động để giao diện hiển thị tức thì (0ms), không bị khựng load
   const getCachedMetrics = () => {
@@ -102,61 +103,61 @@ export default function CalculateFitnessPage() {
   useEffect(() => {
     async function loadUserProfile() {
       if (!isSignedIn) return;
-      const token = getAccessToken();
-      if (!token) return;
 
       try {
-        const res = await fetch("/api/auth/profile", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const p = data.profile;
-          if (p) {
-            // Giới tính
-            if (p.gender === "FEMALE") {
-              setGender("female");
-            } else if (p.gender === "MALE") {
-              setGender("male");
-            }
-
-            // Tính tuổi từ ngày sinh (dob)
-            let ageVal = "";
-            if (p.dob) {
-              const birthYear = new Date(p.dob).getFullYear();
-              const currentYear = new Date().getFullYear();
-              ageVal = String(Math.max(10, currentYear - birthYear));
-              setAge(ageVal);
-            }
-
-            // Chiều cao và cân nặng từ hồ sơ gần nhất
-            let hVal = "";
-            let wVal = "";
-            if (p.latestBodyMetric) {
-              if (p.latestBodyMetric.heightCm) {
-                hVal = String(p.latestBodyMetric.heightCm);
-                setHeightCm(hVal);
-              }
-              if (p.latestBodyMetric.weightKg) {
-                wVal = String(p.latestBodyMetric.weightKg);
-                setWeightKg(wVal);
-              }
-            }
-
-            try {
-              localStorage.setItem(
-                "omnigym_body_metrics",
-                JSON.stringify({
-                  gender: p.gender,
-                  age: ageVal,
-                  height: hVal,
-                  weight: wVal,
-                })
-              );
-            } catch {}
+        const data = await api.get<{
+          profile?: {
+            gender?: string;
+            dob?: string;
+            latestBodyMetric?: {
+              heightCm?: number;
+              weightKg?: number;
+            };
+          };
+        }>("/api/auth/profile");
+        const p = data?.profile;
+        if (p) {
+          // Giới tính
+          if (p.gender === "FEMALE") {
+            setGender("female");
+          } else if (p.gender === "MALE") {
+            setGender("male");
           }
+
+          // Tính tuổi từ ngày sinh (dob)
+          let ageVal = "";
+          if (p.dob) {
+            const birthYear = new Date(p.dob).getFullYear();
+            const currentYear = new Date().getFullYear();
+            ageVal = String(Math.max(10, currentYear - birthYear));
+            setAge(ageVal);
+          }
+
+          // Chiều cao và cân nặng từ hồ sơ gần nhất
+          let hVal = "";
+          let wVal = "";
+          if (p.latestBodyMetric) {
+            if (p.latestBodyMetric.heightCm) {
+              hVal = String(p.latestBodyMetric.heightCm);
+              setHeightCm(hVal);
+            }
+            if (p.latestBodyMetric.weightKg) {
+              wVal = String(p.latestBodyMetric.weightKg);
+              setWeightKg(wVal);
+            }
+          }
+
+          try {
+            localStorage.setItem(
+              "omnigym_body_metrics",
+              JSON.stringify({
+                gender: p.gender,
+                age: ageVal,
+                height: hVal,
+                weight: wVal,
+              })
+            );
+          } catch {}
         }
       } catch (err) {
         console.error("Lỗi khi tải thông tin hồ sơ cho trang tính chỉ số:", err);
@@ -164,7 +165,7 @@ export default function CalculateFitnessPage() {
     }
 
     loadUserProfile();
-  }, [isSignedIn, getAccessToken]);
+  }, [isSignedIn]);
 
   // Danh mục mức độ vận động
   const activityOptions = [
@@ -226,59 +227,16 @@ export default function CalculateFitnessPage() {
     setIsCalculating(true);
     setHasSaved(false);
 
-    const shouldSave = isSignedIn && autoSaveToProfile;
-    let token = shouldSave ? getAccessToken() : undefined;
-
-    // Làm mới token trước nếu cần
-    if (shouldSave) {
-      const storedRefreshToken = localStorage.getItem("omnigym_refresh_token");
-      if (storedRefreshToken) {
-        try {
-          const refreshRes = await fetch("/api/auth/refresh", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ refreshToken: storedRefreshToken }),
-          });
-          if (refreshRes.ok) {
-            const refreshData = await refreshRes.json();
-            if (refreshData.accessToken) {
-              token = refreshData.accessToken;
-              localStorage.setItem("omnigym_token", refreshData.accessToken);
-              if (refreshData.refreshToken) {
-                localStorage.setItem(
-                  "omnigym_refresh_token",
-                  refreshData.refreshToken
-                );
-              }
-            }
-          }
-        } catch {
-          // Bỏ qua lỗi refresh và tiếp tục thử
-        }
-      }
-    }
-
     try {
-      const response = await fetch("/api/fitness/calculate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          gender,
-          age: numAge,
-          heightCm: numHeight,
-          weightKg: numWeight,
-          activityLevel,
-          saveToProfile: shouldSave,
-        }),
+      const shouldSave = isSignedIn && autoSaveToProfile;
+      const data = await api.post<FitnessResponse>("/api/fitness/calculate", {
+        gender,
+        age: numAge,
+        heightCm: numHeight,
+        weightKg: numWeight,
+        activityLevel,
+        saveToProfile: shouldSave,
       });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Không thể thực hiện tính toán. Vui lòng thử lại.");
-      }
 
       setResult(data);
       if (data.savedToProfile) {
@@ -314,59 +272,18 @@ export default function CalculateFitnessPage() {
     setFormError(null);
 
     try {
-      let token = getAccessToken();
-
-      // Kiểm tra và thử làm mới Token nếu có refreshToken để tránh token hết hạn sau 10 phút
-      const storedRefreshToken = localStorage.getItem("omnigym_refresh_token");
-      if (storedRefreshToken) {
-        try {
-          const refreshRes = await fetch("/api/auth/refresh", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ refreshToken: storedRefreshToken }),
-          });
-          if (refreshRes.ok) {
-            const refreshData = await refreshRes.json();
-            if (refreshData.accessToken) {
-              token = refreshData.accessToken;
-              localStorage.setItem("omnigym_token", refreshData.accessToken);
-              if (refreshData.refreshToken) {
-                localStorage.setItem(
-                  "omnigym_refresh_token",
-                  refreshData.refreshToken
-                );
-              }
-            }
-          }
-        } catch {
-          // Bỏ qua lỗi refresh và tiếp tục thử với token hiện tại
-        }
-      }
-
       const numAge = Number(age);
       const numHeight = Number(heightCm);
       const numWeight = Number(weightKg);
 
-      const response = await fetch("/api/fitness/calculate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          gender,
-          age: numAge,
-          heightCm: numHeight,
-          weightKg: numWeight,
-          activityLevel,
-          saveToProfile: true,
-        }),
+      const data = await api.post<FitnessResponse>("/api/fitness/calculate", {
+        gender,
+        age: numAge,
+        heightCm: numHeight,
+        weightKg: numWeight,
+        activityLevel,
+        saveToProfile: true,
       });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.message || "Lưu hồ sơ không thành công.");
-      }
 
       setResult(data);
       if (data.savedToProfile) {

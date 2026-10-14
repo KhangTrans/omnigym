@@ -30,6 +30,7 @@ export interface TrainerItem {
   avatarUrl: string | null;
   specialization: string;
   experienceYears: number;
+  trainerTier?: string;
   ratingAvg: number;
   totalReviews: number;
   bio: string | null;
@@ -45,7 +46,7 @@ export default function CoachesPage() {
   // Bộ lọc và tìm kiếm tương tác
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSpecialization, setActiveSpecialization] = useState("all");
-  const [sortBy, setSortBy] = useState<"rating" | "experience_years">("rating");
+  const [sortBy, setSortBy] = useState<"rating" | "experience_years" | "tier">("rating");
 
   // Danh mục chuyên môn chuẩn
   const specializationFilters = [
@@ -151,7 +152,7 @@ export default function CoachesPage() {
       </div>
 
       {/* 2. Recruitment CTA Banner (UC-11) */}
-      <div className="rounded-2xl p-6 sm:p-8 bg-gradient-to-r from-emerald-950/40 via-zinc-900/60 to-teal-950/30 border border-emerald-500/20 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
+      <div className="rounded-2xl p-6 sm:p-8 bg-gradient-to-r from-emerald-950/40 via-zinc-900/60 to-emerald-950/30 border border-emerald-500/20 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl">
         <div className="space-y-2 text-center sm:text-left">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
             <Sparkles className="w-3 h-3" /> Cơ hội nghề nghiệp Huấn luyện viên
@@ -214,7 +215,7 @@ export default function CoachesPage() {
                 : "bg-[#070b13] text-zinc-400 border-zinc-800 hover:text-white"
             }`}
           >
-            Kinh nghiệm nhiều nhất
+            Cấp bậc cao nhất
           </button>
         </div>
       </div>
@@ -295,7 +296,7 @@ export default function CoachesPage() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-emerald-500/20 to-teal-600/30 flex items-center justify-center text-white text-2xl font-black shadow-md ring-4 ring-white/5">
+                    <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-emerald-500/20 to-emerald-600/30 flex items-center justify-center text-white text-2xl font-black shadow-md ring-4 ring-white/5">
                       {getInitials(coach.fullName)}
                     </div>
                   )}
@@ -315,19 +316,23 @@ export default function CoachesPage() {
                     <CheckCircle2 className="w-3 h-3 fill-emerald-500 text-zinc-950" />
                     <span>Đã duyệt bằng cấp</span>
                   </div>
-
-                  {/* Thâm niên kinh nghiệm */}
-                  <div className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-zinc-900/80 backdrop-blur-sm border border-zinc-800 text-[10px] font-bold text-zinc-300">
-                    {coach.experienceYears} năm kinh nghiệm
-                  </div>
                 </div>
 
                 {/* Thông tin HLV */}
                 <div className="space-y-1.5">
-                  <h3 className="text-base font-black text-white group-hover:text-emerald-400 transition-colors leading-tight">
-                    {coach.fullName}
-                  </h3>
-                  <p className="text-[11px] text-emerald-400 font-black uppercase tracking-wider line-clamp-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base font-black text-white group-hover:text-emerald-400 transition-colors leading-tight">
+                      {coach.fullName}
+                    </h3>
+                    <span className="text-xs font-bold text-emerald-400 shrink-0">
+                      {coach.trainerTier === "MASTER"
+                        ? "Master"
+                        : coach.trainerTier === "SENIOR"
+                        ? "Senior"
+                        : "Junior"}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-zinc-400 font-semibold uppercase tracking-wider line-clamp-1">
                     {coach.specialization}
                   </p>
                 </div>
@@ -380,7 +385,7 @@ export default function CoachesPage() {
                 </Link>
 
                 <Link
-                  href={`/luyen-tap?trainerId=${coach.id}`}
+                  href={`/huan-luyen-vien/${coach.id}#pt-packages`}
                   onClick={(e) => e.stopPropagation()}
                   className="p-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 rounded-xl flex items-center justify-center shadow-md shadow-emerald-500/20 transition-all"
                   title="Đặt lịch tập cùng HLV"

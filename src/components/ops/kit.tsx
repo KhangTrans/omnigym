@@ -46,7 +46,11 @@ export function resolveHref(to: string, params?: Record<string, string>): string
   if (!params) return to;
   let res = to;
   for (const [k, v] of Object.entries(params)) {
-    res = res.replace(`${k}`, v).replace(`[${k}]`, v);
+    res = res
+      .replace(`${k}`, v)
+      .replace(`:${k}`, v)
+      .replace(`[${k}]`, v)
+      .replace(`${k}`, v);
   }
   return res;
 }
@@ -529,15 +533,17 @@ export function ButtonLink({
   params,
   children,
   variant = "default",
+  className,
 }: {
   to: string;
   params?: Record<string, string>;
   children: ReactNode;
   variant?: "default" | "outline" | "ghost";
+  className?: string;
 }) {
   const href = resolveHref(to, params);
   return (
-    <Button asChild variant={variant}>
+    <Button asChild variant={variant} className={className}>
       <Link href={href}>{children}</Link>
     </Button>
   );
