@@ -57,6 +57,7 @@ interface TrainerDetail {
   avatarUrl?: string | null;
   specialization: string;
   experienceYears: number;
+  trainerTier?: string;
   bio: string | null;
   approvalStatus: string;
   ratingAvg: number;
@@ -278,9 +279,6 @@ export default function TrainerDetailPage({
               <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Đã kiểm duyệt bằng cấp
               </span>
-              <span className="px-3 py-1 rounded-full text-[11px] font-bold text-zinc-300 bg-zinc-800/80 border border-zinc-700/50">
-                {trainer.experienceYears} năm kinh nghiệm
-              </span>
             </div>
 
             <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight leading-tight">
@@ -325,11 +323,15 @@ export default function TrainerDetailPage({
 
               <div className="p-3 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-0.5">
                 <div className="flex items-center justify-center md:justify-start gap-1 text-[11px] text-zinc-400">
-                  <Clock className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Kinh nghiệm</span>
+                  <Award className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Cấp bậc HLV</span>
                 </div>
                 <div className="text-base font-black text-white">
-                  {trainer.experienceYears} <span className="text-xs text-zinc-500">năm</span>
+                  {trainer.trainerTier === "MASTER"
+                    ? "Master"
+                    : trainer.trainerTier === "SENIOR"
+                    ? "Senior"
+                    : "Junior"}
                 </div>
               </div>
             </div>
