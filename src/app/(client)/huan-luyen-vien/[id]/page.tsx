@@ -2,6 +2,10 @@
 
 import { useEffect, useState, use } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/app/AuthProvider";
+import { api } from "@/lib/api-client";
+import { toast } from "@/lib/toast";
 import {
   ArrowLeft,
   Star,
@@ -19,6 +23,7 @@ import {
   Phone,
   Mail,
   UserCheck,
+  Loader2,
 } from "lucide-react";
 
 interface Certificate {
@@ -78,10 +83,65 @@ export default function TrainerDetailPage({
   const resolvedParams = use(params);
   const trainerId = resolvedParams.id;
 
+  const router = useRouter();
+  const { isSignedIn } = useAuth();
   const [trainer, setTrainer] = useState<TrainerDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isNotFound, setIsNotFound] = useState(false);
+  const [selectedPackageForConfirm, setSelectedPackageForConfirm] = useState<PackageItem | null>(null);
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+
+  const scrollToPackages = () => {
+    const el = document.getElementById("pt-packages");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  const handleSelectPackage = (pkg: PackageItem) => {
+    setCheckoutError(null);
+    setSelectedPackageForConfirm(pkg);
+  };
+
+  const handleConfirmCheckout = async () => {
+    if (!selectedPackageForConfirm) return;
+    if (!isSignedIn) {
+      router.push(`/login?redirect=${encodeURIComponent(`/huan-luyen-vien/${trainerId}#pt-packages`)}`);
+      return;
+    }
+    setIsCheckingOut(true);
+    setCheckoutError(null);
+
+    try {
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      const res = await api.post<{
+        statusCode: number;
+        message: string;
+        data: {
+          checkoutUrl: string;
+          orderCode: number;
+          transactionId: string;
+        };
+      }>("/api/payments/checkout-membership", {
+        packageId: selectedPackageForConfirm.id,
+        trainerId,
+        returnUrl: `${origin}/payment/success`,
+        cancelUrl: `${origin}/payment/cancel`,
+      });
+
+      if (res?.data?.checkoutUrl) {
+        window.location.href = res.data.checkoutUrl;
+      } else {
+        throw new Error(res?.message || "Không thể tạo liên kết thanh toán");
+      }
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Đã xảy ra lỗi khi tạo liên kết thanh toán";
+      setCheckoutError(message);
+      setIsCheckingOut(false);
+    }
+  };
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -130,7 +190,13 @@ export default function TrainerDetailPage({
 
   useEffect(() => {
     if (!loading) {
-      scrollToTop();
+      if (typeof window !== "undefined" && window.location.hash === "#pt-packages") {
+        setTimeout(() => {
+          scrollToPackages();
+        }, 150);
+      } else {
+        scrollToTop();
+      }
     }
   }, [loading]);
 
@@ -264,7 +330,7 @@ export default function TrainerDetailPage({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-emerald-500/20 to-teal-600/30 text-white text-4xl font-black">
+              <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-emerald-500/20 to-emerald-600/30 text-white text-4xl font-black">
                 {getInitials(trainer.fullName)}
               </div>
             )}
@@ -402,7 +468,10 @@ export default function TrainerDetailPage({
           </div>
 
           {/* Các gói huấn luyện PT mở bán */}
-          <div className="rounded-3xl border border-[#1a2438] bg-[#0d1527] p-6 md:p-8 space-y-5 shadow-xl">
+          <div
+            id="pt-packages"
+            className="rounded-3xl border border-[#1a2438] bg-[#0d1527] p-6 md:p-8 space-y-5 shadow-xl scroll-mt-24"
+          >
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
                 <Dumbbell className="w-5 h-5" />
@@ -416,31 +485,54 @@ export default function TrainerDetailPage({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              {trainer.packages.map((pkg) => (
-                <div
-                  key={pkg.id}
-                  className="p-5 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-3 flex flex-col justify-between hover:border-emerald-500/30 transition-all shadow-md"
-                >
-                  <div className="space-y-1.5">
-                    <div className="text-[10px] font-bold uppercase text-emerald-400 tracking-wider">
-                      {pkg.totalSessions} buổi • {pkg.durationDays} ngày
-                    </div>
-                    <h3 className="text-sm font-black text-white leading-tight">{pkg.name}</h3>
-                  </div>
-
-                  <div className="pt-2 border-t border-zinc-800/80 flex items-baseline justify-between">
-                    <span className="text-lg font-black text-white font-mono">
-                      {formatVND(pkg.price)}
-                    </span>
-                    <Link
-                      href={`/luyen-tap?trainerId=${trainer.id}&packageId=${pkg.id}`}
-                      className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 text-xs font-black transition-all shadow-sm shadow-emerald-500/20"
-                    >
-                      Chọn gói
-                    </Link>
-                  </div>
+              {trainer.packages.length === 0 ? (
+                <div className="col-span-full p-6 text-center text-xs text-zinc-500 bg-[#070b13]/40 rounded-2xl border border-zinc-800/60">
+                  Huấn luyện viên hiện chưa mở bán gói tập kèm riêng. Vui lòng quay lại sau.
                 </div>
-              ))}
+              ) : (
+                trainer.packages.map((pkg) => (
+                  <div
+                    key={pkg.id}
+                    className="p-5 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-4 flex flex-col justify-between hover:border-emerald-500/30 transition-all shadow-md"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="text-[10px] font-bold uppercase text-emerald-400 tracking-wider">
+                        {pkg.totalSessions} buổi • {pkg.durationDays} ngày
+                      </div>
+                      <h3 className="text-sm font-black text-white leading-tight min-h-10 line-clamp-2">
+                        {pkg.name}
+                      </h3>
+                    </div>
+
+                    <div className="pt-3 border-t border-zinc-800/80 space-y-3">
+                      <div className="flex items-baseline justify-between">
+                        <span className="text-xs text-zinc-400">Giá trọn gói:</span>
+                        <span className="text-lg font-black text-white font-mono">
+                          {formatVND(pkg.price)}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/goi-tap/${pkg.id}?trainerId=${trainer.id}`}
+                          className="flex-1 py-2 rounded-xl border border-zinc-800 bg-[#0c1220] hover:border-emerald-500/40 text-zinc-300 hover:text-white text-xs font-bold text-center transition-all flex items-center justify-center gap-1"
+                        >
+                          <span>Xem chi tiết</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </Link>
+
+                        <button
+                          type="button"
+                          onClick={() => handleSelectPackage(pkg)}
+                          className="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 text-xs font-black transition-all shadow-sm shadow-emerald-500/20 text-center flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <span>Chọn gói</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
 
@@ -532,13 +624,14 @@ export default function TrainerDetailPage({
 
             {/* Nút hành động */}
             <div className="space-y-3">
-              <Link
-                href={`/luyen-tap?trainerId=${trainer.id}`}
-                className="w-full py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-sm transition-all flex items-center justify-center gap-2 text-center shadow-lg shadow-emerald-500/20"
+              <button
+                type="button"
+                onClick={scrollToPackages}
+                className="w-full py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-sm transition-all flex items-center justify-center gap-2 text-center shadow-lg shadow-emerald-500/20 cursor-pointer active:scale-[0.98]"
               >
                 <Calendar className="w-4 h-4" />
                 <span>Đặt lịch tập kèm 1:1</span>
-              </Link>
+              </button>
 
               <Link
                 href={`/tin-nhan?coach=${trainer.id}`}
@@ -580,6 +673,91 @@ export default function TrainerDetailPage({
           </div>
         </div>
       </div>
+
+      {/* POPUP XÁC NHẬN ĐĂNG KÝ GÓI PT 1-KÈM-1 */}
+      {selectedPackageForConfirm && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#0d1527] border border-[#1a2438] rounded-3xl max-w-md w-full p-6 space-y-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
+              <h3 className="text-lg font-black text-white">
+                Xác nhận đăng ký gói PT 1-kèm-1
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isCheckingOut) setSelectedPackageForConfirm(null);
+                }}
+                disabled={isCheckingOut}
+                className="text-zinc-500 hover:text-white text-lg font-bold disabled:opacity-50 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 bg-[#070b13] p-4 rounded-2xl border border-zinc-800/80">
+              <div className="flex justify-between text-xs">
+                <span className="text-zinc-400">Gói đăng ký:</span>
+                <span className="font-bold text-white text-right">{selectedPackageForConfirm.name}</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-zinc-400">Huấn luyện viên:</span>
+                <span className="font-bold text-emerald-400">{trainer.fullName}</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-zinc-400">Số buổi tập kèm:</span>
+                <span className="font-bold text-emerald-400">{selectedPackageForConfirm.totalSessions} buổi kèm 1-1</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-zinc-400">Thời hạn sử dụng:</span>
+                <span className="font-bold text-emerald-400">
+                  {selectedPackageForConfirm.durationDays} ngày
+                </span>
+              </div>
+              <div className="flex justify-between text-xs pt-2 border-t border-zinc-800">
+                <span className="text-zinc-300 font-bold">Thành tiền:</span>
+                <span className="font-black text-white font-mono text-base">{formatVND(selectedPackageForConfirm.price)}</span>
+              </div>
+            </div>
+
+            {checkoutError && (
+              <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-400 flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{checkoutError}</span>
+              </div>
+            )}
+
+            <div className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-xs text-emerald-300 leading-relaxed">
+              Thanh toán trực tuyến quét mã VietQR tự động qua cổng <strong>PayOS</strong>. Gói tập sẽ được kích hoạt ngay khi giao dịch hoàn tất.
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setSelectedPackageForConfirm(null)}
+                disabled={isCheckingOut}
+                className="flex-1 py-3 rounded-xl border border-zinc-800 text-xs font-bold text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-all disabled:opacity-50 cursor-pointer"
+              >
+                Đóng
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmCheckout}
+                disabled={isCheckingOut}
+                className="flex-1 py-3 rounded-xl text-xs font-black transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20"
+              >
+                {isCheckingOut ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Đang kết nối...</span>
+                  </>
+                ) : (
+                  <span>Tiến hành thanh toán</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

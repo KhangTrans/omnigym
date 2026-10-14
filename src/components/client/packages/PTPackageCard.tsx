@@ -7,9 +7,10 @@ import { PackageItem } from "@/app/(client)/goi-tap/page";
 interface PTPackageCardProps {
   pkg: PackageItem;
   formatVND: (amount: number) => string;
+  onSelect?: (pkg: PackageItem) => void;
 }
 
-export default function PTPackageCard({ pkg, formatVND }: PTPackageCardProps) {
+export default function PTPackageCard({ pkg, formatVND, onSelect }: PTPackageCardProps) {
   const isVip = pkg.totalSessions >= 24;
   const rawBenefits = Array.isArray(pkg.benefits) ? pkg.benefits : [];
   const displayedBenefits = rawBenefits.slice(0, 4);
@@ -19,13 +20,13 @@ export default function PTPackageCard({ pkg, formatVND }: PTPackageCardProps) {
     <div
       className={`relative rounded-3xl border p-6 md:p-7 flex flex-col justify-between space-y-6 transition-all duration-300 shadow-xl ${
         isVip
-          ? "bg-linear-to-b from-[#0c222e] via-[#091823] to-[#070b13] border-teal-500/40 ring-1 ring-teal-500/20 shadow-teal-950/20"
-          : "bg-[#0d1527] border-[#1a2438] hover:border-teal-500/30"
+          ? "bg-linear-to-b from-[#101c30] via-[#090f1d] to-[#070b13] border-emerald-500/40 ring-1 ring-emerald-500/20 shadow-emerald-950/20"
+          : "bg-[#0d1527] border-[#1a2438] hover:border-emerald-500/30"
       }`}
     >
       {/* Popular / VIP badge */}
       {isVip && (
-        <span className="absolute -top-3 right-6 px-3 py-1 bg-teal-400 text-zinc-950 text-[10px] font-black uppercase tracking-wider rounded-full shadow-lg flex items-center gap-1">
+        <span className="absolute -top-3 right-6 px-3 py-1 bg-emerald-500 text-zinc-950 text-[10px] font-black uppercase tracking-wider rounded-full shadow-lg flex items-center gap-1">
           <Sparkles className="w-3 h-3 fill-zinc-950" />
           {pkg.totalSessions >= 36 ? "Toàn diện VIP" : "Lộ trình phổ biến"}
         </span>
@@ -34,18 +35,18 @@ export default function PTPackageCard({ pkg, formatVND }: PTPackageCardProps) {
       <div className="space-y-5 flex-1">
         {/* Header card */}
         <div>
-          <div className="flex items-center justify-between text-[11px] font-bold text-teal-400 uppercase tracking-wider mb-2">
+          <div className="flex items-center justify-between text-[11px] font-bold text-emerald-400 uppercase tracking-wider mb-2">
             <span className="flex items-center gap-1.5">
               <UserCheck className="w-3.5 h-3.5" />
               Kèm riêng 1-1
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-300 font-extrabold text-[10px]">
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 font-extrabold text-[10px]">
               {pkg.totalSessions} buổi ({pkg.durationDisplay || `${pkg.durationDays} ngày`})
             </span>
           </div>
 
           <Link href={`/goi-tap/${pkg.id}`} className="group block">
-            <h3 className="text-lg font-black text-white leading-tight min-h-12 line-clamp-2 group-hover:text-teal-300 transition-colors">
+            <h3 className="text-lg font-black text-white leading-tight min-h-12 line-clamp-2 group-hover:text-emerald-300 transition-colors">
               {pkg.name}
             </h3>
           </Link>
@@ -71,7 +72,7 @@ export default function PTPackageCard({ pkg, formatVND }: PTPackageCardProps) {
           </div>
           <div className="text-[11px] text-zinc-400 flex items-center gap-1.5">
             <span>Đơn giá tương đương:</span>
-            <span className="font-mono font-bold text-teal-400">
+            <span className="font-mono font-bold text-emerald-400">
               {pkg.totalSessions > 0
                 ? `${formatVND(Math.round(pkg.price / pkg.totalSessions))}/buổi`
                 : "Trọn gói"}
@@ -84,7 +85,7 @@ export default function PTPackageCard({ pkg, formatVND }: PTPackageCardProps) {
           {displayedBenefits.length > 0 ? (
             displayedBenefits.map((benefit, idx) => (
               <div key={idx} className="flex items-start gap-2.5 text-xs text-zinc-300">
-                <Check className="w-4 h-4 text-teal-400 shrink-0 mt-0.5" />
+                <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <span className="line-clamp-1 leading-snug">{benefit}</span>
               </div>
             ))
@@ -102,7 +103,7 @@ export default function PTPackageCard({ pkg, formatVND }: PTPackageCardProps) {
             {remainingCount > 0 ? (
               <Link
                 href={`/goi-tap/${pkg.id}`}
-                className="text-[11px] font-semibold text-teal-400 hover:text-teal-300 transition-colors flex items-center gap-1"
+                className="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1"
               >
                 <span>+ xem thêm {remainingCount} quyền lợi khác</span>
                 <ChevronRight className="w-3 h-3" />
@@ -115,23 +116,38 @@ export default function PTPackageCard({ pkg, formatVND }: PTPackageCardProps) {
           <div className="flex items-center gap-2">
             <Link
               href={`/goi-tap/${pkg.id}`}
-              className="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 text-center bg-[#070b13] border border-[#1a2438] hover:border-teal-500/50 text-zinc-300 hover:text-white"
+              className="flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 text-center bg-[#070b13] border border-[#1a2438] hover:border-emerald-500/50 text-zinc-300 hover:text-white"
             >
               <span>Xem chi tiết</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </Link>
 
-            <Link
-              href={`/goi-tap/${pkg.id}`}
-              className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 text-center ${
-                isVip
-                  ? "bg-teal-400 hover:bg-teal-300 text-zinc-950 font-extrabold shadow-lg shadow-teal-500/20"
-                  : "bg-teal-500 hover:bg-teal-400 text-zinc-950 font-bold shadow-md shadow-teal-500/10"
-              }`}
-            >
-              <span>Đăng ký ngay</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            {onSelect ? (
+              <button
+                type="button"
+                onClick={() => onSelect(pkg)}
+                className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 text-center cursor-pointer ${
+                  isVip
+                    ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-extrabold shadow-lg shadow-emerald-500/20"
+                    : "bg-emerald-600 hover:bg-emerald-500 text-zinc-950 font-bold shadow-md shadow-emerald-500/10"
+                }`}
+              >
+                <span>Đăng ký ngay</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <Link
+                href={`/goi-tap/${pkg.id}`}
+                className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1 text-center ${
+                  isVip
+                    ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-extrabold shadow-lg shadow-emerald-500/20"
+                    : "bg-emerald-600 hover:bg-emerald-500 text-zinc-950 font-bold shadow-md shadow-emerald-500/10"
+                }`}
+              >
+                <span>Đăng ký ngay</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            )}
           </div>
         </div>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   ChevronRight,
   Receipt,
@@ -11,6 +11,7 @@ import {
   AlertCircle,
   RefreshCw,
   ChevronLeft,
+  Eye,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import { DataTable, Column } from "@/components/shared/DataTable";
@@ -23,6 +24,7 @@ import {
   PaymentFilterBar,
   PaymentFilters,
 } from "@/components/admin/payments/PaymentFilterBar";
+import { PaymentDetailModal } from "@/components/admin/payments/PaymentDetailModal";
 
 export interface PaymentTransactionItem {
   id: string; // Map từ pay_id để tương thích DataTable
@@ -69,6 +71,20 @@ export default function AdminPaymentListPage() {
     endDate: "",
   });
 
+  // State quản lý Modal xem chi tiết hóa đơn (UC-50.2)
+  const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(null);
+  const [isDetailModalOpen, setIsDetailModalOpen] = useState<boolean>(false);
+
+  const handleOpenDetail = (id: string) => {
+    setSelectedTransactionId(id);
+    setIsDetailModalOpen(true);
+  };
+
+  const handleCloseDetail = () => {
+    setIsDetailModalOpen(false);
+    setSelectedTransactionId(null);
+  };
+
   // Gọi API lấy danh sách giao dịch
   const fetchTransactions = useCallback(
     async (currentPage = pagination.page, currentFilters = filters) => {
@@ -98,7 +114,7 @@ export default function AdminPaymentListPage() {
         }
 
         const res = await api.get<{
-          data: any[];
+          data: PaymentTransactionItem[];
           pagination: { total: number; page: number; limit: number; totalPages: number };
           summary: PaymentSummaryData;
         }>("/api/payments/transactions", { params: queryParams });
@@ -122,7 +138,7 @@ export default function AdminPaymentListPage() {
             setSummary(res.summary);
           }
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Lỗi khi tải danh sách giao dịch thanh toán:", err);
         setError(
           err instanceof ApiError
@@ -138,7 +154,55 @@ export default function AdminPaymentListPage() {
 
   // Tải dữ liệu ban đầu
   useEffect(() => {
-    fetchTransactions(1, filters);
+    let ignore = false;
+    const init = async () => {
+      try {
+        const queryParams: Record<string, string | number> = {
+          page: 1,
+          limit: 10,
+        };
+        const res = await api.get<{
+          data: PaymentTransactionItem[];
+          pagination: { total: number; page: number; limit: number; totalPages: number };
+          summary: PaymentSummaryData;
+        }>("/api/payments/transactions", { params: queryParams });
+
+        if (!ignore && res) {
+          const formatted = (res.data || []).map((item) => ({
+            ...item,
+            id: item.pay_id,
+          }));
+          setData(formatted);
+          if (res.pagination) {
+            setPagination({
+              page: res.pagination.page,
+              limit: res.pagination.limit,
+              total: res.pagination.total,
+              totalPages: res.pagination.totalPages,
+            });
+          }
+          if (res.summary) {
+            setSummary(res.summary);
+          }
+        }
+      } catch (err: unknown) {
+        if (!ignore) {
+          setError(
+            err instanceof ApiError
+              ? err.message
+              : "Không thể kết nối đến máy chủ. Vui lòng thử lại sau."
+          );
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
+    init();
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   const handleFilterChange = (updated: Partial<PaymentFilters>) => {
@@ -265,11 +329,16 @@ export default function AdminPaymentListPage() {
       value: (row) => row.invoice_code,
       cell: (row) => (
         <div className="space-y-1">
-          <span className="inline-block font-mono text-xs font-semibold text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2 py-0.5 rounded">
-            {row.invoice_code}
-          </span>
+          <button
+            type="button"
+            onClick={() => handleOpenDetail(row.pay_id)}
+            className="inline-block font-mono text-xs font-semibold text-emerald-400 bg-emerald-950/40 hover:bg-emerald-900/60 hover:text-emerald-300 border border-emerald-800/40 hover:border-emerald-600/60 px-2 py-0.5 rounded transition-all cursor-pointer text-left group"
+            title="Nhấn để xem chi tiết hóa đơn"
+          >
+            <span className="group-hover:underline">{row.invoice_code}</span>
+          </button>
           {row.transaction_ref && (
-            <p className="text-[11px] text-zinc-500 truncate max-w-[140px]" title={row.transaction_ref}>
+            <p className="text-[11px] text-zinc-500 truncate max-w-35" title={row.transaction_ref}>
               Ref: {row.transaction_ref}
             </p>
           )}
@@ -346,6 +415,26 @@ export default function AdminPaymentListPage() {
       header: "Trạng thái",
       value: (row) => row.status,
       cell: (row) => renderStatusBadge(row.status),
+    },
+    {
+      key: "actions",
+      header: "Thao tác",
+      className: "text-right",
+      cell: (row) => (
+        <div className="flex items-center justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => handleOpenDetail(row.pay_id)}
+            className="h-7 px-2.5 text-xs gap-1.5 bg-[#121c32] hover:bg-emerald-500/10 text-zinc-300 hover:text-emerald-400 border border-[#1e293b] hover:border-emerald-500/30 transition-all rounded-lg"
+            title="Xem chi tiết hóa đơn"
+          >
+            <Eye size={13} />
+            <span>Chi tiết</span>
+          </Button>
+        </div>
+      ),
     },
   ];
 
@@ -480,6 +569,13 @@ export default function AdminPaymentListPage() {
           </div>
         )}
       </div>
+
+      {/* Modal xem chi tiết hóa đơn giao dịch thanh toán (UC-50.2) */}
+      <PaymentDetailModal
+        isOpen={isDetailModalOpen}
+        transactionId={selectedTransactionId}
+        onClose={handleCloseDetail}
+      />
     </div>
   );
 }
