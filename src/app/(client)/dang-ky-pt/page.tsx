@@ -19,7 +19,7 @@ import { CertificateItem } from "./components/types";
 import { RegistrationSuccessCard } from "./components/RegistrationSuccessCard";
 import { PersonalInfoSection } from "./components/PersonalInfoSection";
 import { IdentitySection } from "./components/IdentitySection";
-import { ProfessionalSection } from "./components/ProfessionalSection";
+import { ProfessionalSection, TrainerTier } from "./components/ProfessionalSection";
 import { CertificatesSection } from "./components/CertificatesSection";
 
 export default function RegisterTrainerPage() {
@@ -62,7 +62,7 @@ export default function RegisterTrainerPage() {
 
   // Professional background
   const [specialization, setSpecialization] = useState("");
-  const [experienceYears, setExperienceYears] = useState<number | "">(1);
+  const [trainerTier, setTrainerTier] = useState<TrainerTier>("JUNIOR");
   const [bio, setBio] = useState("");
 
   // Certificates list (Bắt buộc tối thiểu 1 chứng chỉ)
@@ -559,8 +559,9 @@ export default function RegisterTrainerPage() {
         identity_card_front: identityCardFront.trim(),
         identity_card_back: identityCardBack.trim(),
         specialization: specialization.trim() || undefined,
+        trainer_tier: trainerTier,
         experience_years:
-          experienceYears !== "" ? Number(experienceYears) : undefined,
+          trainerTier === "MASTER" ? 7 : trainerTier === "SENIOR" ? 3 : 1,
         bio: bio.trim() || undefined,
         certificates: certificates.map((c) => ({
           certificate_name: c.certificate_name.trim(),
@@ -965,8 +966,8 @@ export default function RegisterTrainerPage() {
                 <ProfessionalSection
                   specialization={specialization}
                   setSpecialization={setSpecialization}
-                  experienceYears={experienceYears}
-                  setExperienceYears={setExperienceYears}
+                  trainerTier={trainerTier}
+                  setTrainerTier={setTrainerTier}
                   bio={bio}
                   setBio={setBio}
                 />

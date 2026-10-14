@@ -30,6 +30,7 @@ export interface TrainerItem {
   avatarUrl: string | null;
   specialization: string;
   experienceYears: number;
+  trainerTier?: string;
   ratingAvg: number;
   totalReviews: number;
   bio: string | null;
@@ -45,7 +46,7 @@ export default function CoachesPage() {
   // Bộ lọc và tìm kiếm tương tác
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSpecialization, setActiveSpecialization] = useState("all");
-  const [sortBy, setSortBy] = useState<"rating" | "experience_years">("rating");
+  const [sortBy, setSortBy] = useState<"rating" | "experience_years" | "tier">("rating");
 
   // Danh mục chuyên môn chuẩn
   const specializationFilters = [
@@ -214,7 +215,7 @@ export default function CoachesPage() {
                 : "bg-[#070b13] text-zinc-400 border-zinc-800 hover:text-white"
             }`}
           >
-            Kinh nghiệm nhiều nhất
+            Cấp bậc cao nhất
           </button>
         </div>
       </div>
@@ -315,19 +316,23 @@ export default function CoachesPage() {
                     <CheckCircle2 className="w-3 h-3 fill-emerald-500 text-zinc-950" />
                     <span>Đã duyệt bằng cấp</span>
                   </div>
-
-                  {/* Thâm niên kinh nghiệm */}
-                  <div className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-zinc-900/80 backdrop-blur-sm border border-zinc-800 text-[10px] font-bold text-zinc-300">
-                    {coach.experienceYears} năm kinh nghiệm
-                  </div>
                 </div>
 
                 {/* Thông tin HLV */}
                 <div className="space-y-1.5">
-                  <h3 className="text-base font-black text-white group-hover:text-emerald-400 transition-colors leading-tight">
-                    {coach.fullName}
-                  </h3>
-                  <p className="text-[11px] text-emerald-400 font-black uppercase tracking-wider line-clamp-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base font-black text-white group-hover:text-emerald-400 transition-colors leading-tight">
+                      {coach.fullName}
+                    </h3>
+                    <span className="text-xs font-bold text-emerald-400 shrink-0">
+                      {coach.trainerTier === "MASTER"
+                        ? "Master"
+                        : coach.trainerTier === "SENIOR"
+                        ? "Senior"
+                        : "Junior"}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-zinc-400 font-semibold uppercase tracking-wider line-clamp-1">
                     {coach.specialization}
                   </p>
                 </div>
