@@ -57,6 +57,7 @@ export function DataTable<T extends { id: string | number }>({
   toolbarExtra,
   className,
   hideToolbar = false,
+  hidePagination = false,
 }: {
   data: T[];
   columns: Column<T>[];
@@ -70,6 +71,7 @@ export function DataTable<T extends { id: string | number }>({
   toolbarExtra?: ReactNode;
   className?: string;
   hideToolbar?: boolean;
+  hidePagination?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(null);
@@ -113,7 +115,7 @@ export function DataTable<T extends { id: string | number }>({
 
   const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
   const currentPage = Math.min(page, totalPages);
-  const pageRows = rows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const pageRows = hidePagination ? rows : rows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   function toggleSort(key: string) {
     setSort((prev) =>
@@ -255,32 +257,34 @@ export function DataTable<T extends { id: string | number }>({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1a2438] p-4 text-xs text-zinc-400">
-        <p>
-          Hiển thị <span className="font-semibold text-zinc-200">{pageRows.length}</span> / {rows.length} bản ghi
-        </p>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage <= 1}
-            onClick={() => setPage(currentPage - 1)}
-          >
-            Trước
-          </Button>
-          <span className="px-2 font-medium text-zinc-300">
-            Trang {currentPage} / {totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={currentPage >= totalPages}
-            onClick={() => setPage(currentPage + 1)}
-          >
-            Sau
-          </Button>
+      {!hidePagination && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1a2438] p-4 text-xs text-zinc-400">
+          <p>
+            Hiển thị <span className="font-semibold text-zinc-200">{pageRows.length}</span> / {rows.length} bản ghi
+          </p>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={currentPage <= 1}
+              onClick={() => setPage(currentPage - 1)}
+            >
+              Trước
+            </Button>
+            <span className="px-2 font-medium text-zinc-300">
+              Trang {currentPage} / {totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={currentPage >= totalPages}
+              onClick={() => setPage(currentPage + 1)}
+            >
+              Sau
+            </Button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

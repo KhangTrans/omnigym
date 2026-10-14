@@ -59,6 +59,7 @@ interface TrainerProfileData {
   identityCardBack?: string | null;
   specialization?: string | null;
   experienceYears: number;
+  trainerTier?: string | null;
   bio?: string | null;
   approvalStatus: string;
   ratingAvg: number;
@@ -662,8 +663,13 @@ export function TrainerProfile() {
                   ),
                 },
                 {
-                  label: "Kinh nghiệm",
-                  value: `${data.experienceYears} năm thực tế`,
+                  label: "Cấp bậc HLV",
+                  value:
+                    data.trainerTier === "MASTER"
+                      ? "Master"
+                      : data.trainerTier === "SENIOR"
+                      ? "Senior"
+                      : "Junior",
                 },
                 {
                   label: "Ngày nộp hồ sơ",

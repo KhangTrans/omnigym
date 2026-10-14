@@ -30,7 +30,7 @@ export function TrainerProfileEdit() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [experienceYears, setExperienceYears] = useState<number>(0);
+  const [trainerTier, setTrainerTier] = useState<string>("JUNIOR");
   const [specialization, setSpecialization] = useState("");
   const [bio, setBio] = useState("");
   const [identityNumber, setIdentityNumber] = useState("");
@@ -52,7 +52,7 @@ export function TrainerProfileEdit() {
         setFullName(data.fullName || "");
         setPhone(data.phone || "");
         setEmail(data.email || "");
-        setExperienceYears(data.experienceYears ?? 0);
+        setTrainerTier(data.trainerTier || "JUNIOR");
         setSpecialization(data.specialization || "");
         setBio(data.bio || "");
         setIdentityNumber(data.identityNumber || "");
@@ -294,14 +294,19 @@ export function TrainerProfileEdit() {
                 </Field>
 
                 <Field
-                  label="Số năm kinh nghiệm thực tế"
-                  hint="Cố định theo hồ sơ ứng tuyển ban đầu"
+                  label="Cấp bậc Huấn luyện viên"
+                  hint="Cố định theo hồ sơ ứng tuyển & thẩm định"
                 >
                   <Input
-                    type="number"
                     disabled
-                    value={experienceYears}
-                    className="opacity-70 cursor-not-allowed bg-zinc-950/40"
+                    value={
+                      trainerTier === "MASTER"
+                        ? "Master"
+                        : trainerTier === "SENIOR"
+                        ? "Senior"
+                        : "Junior"
+                    }
+                    className="opacity-70 cursor-not-allowed bg-zinc-950/40 font-semibold text-zinc-100"
                   />
                 </Field>
               </div>
