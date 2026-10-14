@@ -40,9 +40,16 @@ export default function PTPackageCard({ pkg, formatVND, onSelect }: PTPackageCar
               <UserCheck className="w-3.5 h-3.5" />
               Kèm riêng 1-1
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 font-extrabold text-[10px]">
-              {pkg.totalSessions} buổi ({pkg.durationDisplay || `${pkg.durationDays} ngày`})
-            </span>
+            <div className="flex items-center gap-1.5">
+              {pkg.trainerTier && pkg.trainerTier !== "ALL" && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400 font-extrabold text-[10px]">
+                  {pkg.trainerTier === "MASTER" ? "Master Coach" : pkg.trainerTier === "SENIOR" ? "Senior Coach" : "Junior Coach"}
+                </span>
+              )}
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 font-extrabold text-[10px]">
+                {pkg.totalSessions} buổi ({pkg.durationDisplay || `${pkg.durationDays} ngày`})
+              </span>
+            </div>
           </div>
 
           <Link href={`/goi-tap/${pkg.id}`} className="group block">
