@@ -1,33 +1,26 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  Coffee,
   Dumbbell,
-  ExternalLink,
+  FileText,
   Info,
+  Layers,
   Pencil,
-  Sparkles,
+  Repeat,
   Target,
-  User,
+  Timer,
   Video,
-  X,
+  Weight,
 } from "lucide-react";
 
 import {
   ButtonLink,
-  InfoList,
   OPage,
   Panel,
-  TextLink,
 } from "@/components/ops/kit";
-import { StatusBadge } from "@/components/shared/StatusBadge";
 import { EmptyState, LoadingState } from "@/components/shared/states";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -79,22 +72,11 @@ interface LessonPlanDetailData {
 
 const PLANS_PARENT = { label: "Danh sách giáo án", to: "/trainer/lesson-plans" };
 
-const ALL_DAYS: Array<{ num: number; label: string }> = [
-  { num: 2, label: "Thứ 2" },
-  { num: 3, label: "Thứ 3" },
-  { num: 4, label: "Thứ 4" },
-  { num: 5, label: "Thứ 5" },
-  { num: 6, label: "Thứ 6" },
-  { num: 7, label: "Thứ 7" },
-  { num: 8, label: "Chủ nhật" },
-];
-
 export function TrainerLessonPlanDetail() {
   const id = useId();
   const [plan, setPlan] = useState<LessonPlanDetailData | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<"full_week" | "workout_only">("full_week");
   const [selectedExercise, setSelectedExercise] = useState<ExerciseDetail | null>(null);
 
   useEffect(() => {
@@ -110,7 +92,7 @@ export function TrainerLessonPlanDetail() {
       try {
         setLoading(true);
         setErrorMsg(null);
-        const res = await api.get<any>(`/api/workout-plans/${id}`);
+        const res = await api.get<{ data?: LessonPlanDetailData }>(`/api/workout-plans/${id}`);
 
         if (isMounted) {
           if (res?.data) {
@@ -119,13 +101,11 @@ export function TrainerLessonPlanDetail() {
             setErrorMsg("Không nhận được dữ liệu chi tiết giáo án từ hệ thống.");
           }
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Lỗi khi tải chi tiết giáo án từ database:", err);
         if (isMounted) {
-          setErrorMsg(
-            err?.message ||
-              "Không thể tải chi tiết giáo án. Vui lòng kiểm tra lại quyền truy cập hoặc kết nối mạng."
-          );
+          const message = err instanceof Error ? err.message : "Không thể tải chi tiết giáo án. Vui lòng kiểm tra lại quyền truy cập hoặc kết nối mạng.";
+          setErrorMsg(message);
         }
       } finally {
         if (isMounted) {
@@ -173,38 +153,6 @@ export function TrainerLessonPlanDetail() {
     );
   }
 
-  // Nhóm các bài tập theo ngày trong tuần (dayOfWeek: 2..8)
-  const groupedDays = plan.details.reduce<Record<number, ExerciseDetail[]>>(
-    (acc, curr) => {
-      if (!acc[curr.dayOfWeek]) {
-        acc[curr.dayOfWeek] = [];
-      }
-      acc[curr.dayOfWeek]!.push(curr);
-      return acc;
-    },
-    {}
-  );
-
-  const activeDayNums = Object.keys(groupedDays)
-    .map(Number)
-    .sort((a, b) => a - b);
-
-  // Danh sách các ngày cần hiển thị dựa theo viewMode
-  const daysToDisplay =
-    viewMode === "full_week"
-      ? ALL_DAYS
-      : ALL_DAYS.filter((d) => (groupedDays[d.num]?.length ?? 0) > 0);
-
-  let statusBadgeType: "active" | "draft" | "expired" = "active";
-  let statusText = "Đang áp dụng";
-  if (plan.status === "DRAFT") {
-    statusBadgeType = "draft";
-    statusText = "Bản nháp";
-  } else if (plan.status === "ARCHIVED") {
-    statusBadgeType = "expired";
-    statusText = "Đã lưu trữ";
-  }
-
   return (
     <OPage
       area="trainer"
@@ -230,64 +178,38 @@ export function TrainerLessonPlanDetail() {
       }
     >
       {/* Khối Thông tin tổng quan */}
-      <Panel title="Thông tin tổng quan giáo án">
-        <InfoList
-          items={[
-            {
-              label: "Phân loại",
-              value: plan.customer ? (
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-zinc-400">Áp dụng cho:</span>
-                  <TextLink
-                    to="/trainer/customers/$id"
-                    params={{ id: plan.customer.id }}
-                  >
-                    <span className="font-semibold text-emerald-400 hover:underline">
-                      {plan.customer.fullName}
-                    </span>
-                  </TextLink>
-                  <span className="text-xs text-zinc-400 bg-zinc-800/80 px-2 py-0.5 rounded">
-                    {plan.customer.customerCode}
-                  </span>
-                </div>
-              ) : (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                  Khung giáo án mẫu
-                </span>
-              ),
-            },
-            {
-              label: "Mục tiêu rèn luyện",
-              value: (
-                <div className="flex items-center gap-1.5 text-zinc-200">
-                  <Target className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span>{plan.goal}</span>
-                </div>
-              ),
-            },
-            {
-              label: "Quy mô giáo án",
-              value: (
-                <div className="flex items-center gap-1.5 text-zinc-300">
-                  <Dumbbell className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span>
-                    {plan.details.length} bài tập chuyên đề
-                  </span>
-                </div>
-              ),
-            },
-            {
-              label: "Trạng thái giáo án",
-              value: (
-                <StatusBadge
-                  status={statusBadgeType}
-                  label={statusText}
-                  className="w-32 justify-center"
-                />
-              ),
-            },
-          ]}
-        />
+      <Panel title="Thông tin giáo án">
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          {/* Tên giáo án */}
+          <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-4 flex items-center gap-3.5 hover:border-zinc-700/80 transition-all shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+              <FileText className="w-5 h-5 text-emerald-400" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
+                Tên giáo án
+              </span>
+              <p className="text-sm font-bold text-white mt-0.5 truncate" title={plan.planName}>
+                {plan.planName}
+              </p>
+            </div>
+          </div>
+
+          {/* Mục tiêu rèn luyện */}
+          <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-4 flex items-center gap-3.5 hover:border-zinc-700/80 transition-all shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+              <Target className="w-5 h-5 text-emerald-400" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
+                Mục tiêu rèn luyện
+              </span>
+              <p className="text-sm font-bold text-white mt-0.5 truncate" title={plan.goal}>
+                {plan.goal}
+              </p>
+            </div>
+          </div>
+        </div>
       </Panel>
 
       {/* Danh sách bài tập trong giáo án */}
@@ -390,102 +312,120 @@ export function TrainerLessonPlanDetail() {
           if (!open) setSelectedExercise(null);
         }}
       >
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto bg-zinc-950 border-zinc-800 text-white p-6 shadow-2xl">
-          <DialogHeader className="border-b border-zinc-800/80 pb-4">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <DialogTitle className="text-lg font-bold text-white flex items-center gap-2">
-                  <Dumbbell className="w-5 h-5 text-emerald-400 shrink-0" />
-                  <span>{selectedExercise?.exercise.name}</span>
-                </DialogTitle>
-                <div className="flex items-center gap-2 mt-2 flex-wrap text-xs">
-                  <span className="text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full font-medium">
-                    Nhóm cơ: {selectedExercise?.exercise.muscleGroup}
+        <DialogContent className="w-[95vw] max-w-6xl max-h-[90vh] overflow-hidden bg-zinc-950 border-zinc-800 text-white p-5 sm:p-6 shadow-2xl flex flex-col">
+          <DialogHeader className="shrink-0 border-b border-zinc-800/80 pb-3.5 pr-10">
+            <div>
+              <DialogTitle className="text-xl font-bold text-white flex items-center gap-2.5">
+                <Dumbbell className="w-5 h-5 text-emerald-400 shrink-0" />
+                <span>{selectedExercise?.exercise.name}</span>
+              </DialogTitle>
+              <div className="flex items-center gap-2 mt-2 flex-wrap text-xs">
+                <span className="text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full font-medium">
+                  Nhóm cơ: {selectedExercise?.exercise.muscleGroup}
+                </span>
+                {selectedExercise?.exercise.equipment ? (
+                  <span className="text-zinc-300 bg-zinc-800/80 px-2.5 py-0.5 rounded-full">
+                    Dụng cụ: {selectedExercise.exercise.equipment}
                   </span>
-                  {selectedExercise?.exercise.equipment ? (
-                    <span className="text-zinc-300 bg-zinc-800/80 px-2.5 py-0.5 rounded-full">
-                      Dụng cụ: {selectedExercise.exercise.equipment}
-                    </span>
-                  ) : null}
-                  {selectedExercise?.exercise.level ? (
-                    <span className="text-sky-300 bg-sky-500/10 border border-sky-500/20 px-2.5 py-0.5 rounded-full">
-                      Cấp độ: {selectedExercise.exercise.level}
-                    </span>
-                  ) : null}
-                </div>
+                ) : null}
+                {selectedExercise?.exercise.level ? (
+                  <span className="text-sky-300 bg-sky-500/10 border border-sky-500/20 px-2.5 py-0.5 rounded-full">
+                    Cấp độ: {selectedExercise.exercise.level}
+                  </span>
+                ) : null}
               </div>
-
-              {selectedExercise ? (
-                <TextLink
-                  to="/trainer/exercises/$id"
-                  params={{ id: selectedExercise.exercise.id }}
-                >
-                  <span
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-lg transition-colors cursor-pointer"
-                    title="Xem trang chi tiết bài tập đầy đủ"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Trang bài tập</span>
-                  </span>
-                </TextLink>
-              ) : null}
             </div>
-
-            {/* Thông số áp dụng trong giáo án này */}
-            {selectedExercise ? (
-              <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 rounded-xl bg-zinc-900/60 border border-zinc-800/80 text-xs text-zinc-300">
-                <div>
-                  <span className="text-[10px] text-zinc-500 block">Số hiệp (Sets)</span>
-                  <span className="font-semibold text-white">{selectedExercise.targetSets} hiệp</span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-zinc-500 block">Số lần lặp (Reps)</span>
-                  <span className="font-semibold text-white">{selectedExercise.targetReps}</span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-zinc-500 block">Mức tạ mục tiêu</span>
-                  <span className="font-semibold text-white">
-                    {selectedExercise.targetWeightKg !== null &&
-                    selectedExercise.targetWeightKg !== undefined &&
-                    selectedExercise.targetWeightKg > 0
-                      ? `${selectedExercise.targetWeightKg} kg`
-                      : "Tạ tự do"}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-zinc-500 block">Thời gian nghỉ</span>
-                  <span className="font-semibold text-white">{selectedExercise.restSeconds || 60} giây</span>
-                </div>
-              </div>
-            ) : null}
           </DialogHeader>
 
-          <div className="mt-4 space-y-6">
-            {/* 1. Video thị phạm chuyển động */}
-            <div>
-              <div className="flex items-center gap-2 mb-2">
+          <div className="mt-4 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-6 items-start overflow-hidden pb-1">
+            {/* Cột trái: Video thị phạm & Thông số bài tập (Căn chuẩn cùng chiều ngang) */}
+            <div className="flex flex-col space-y-2 min-w-0">
+              <div className="flex items-center gap-2">
                 <Video className="w-4 h-4 text-emerald-400" />
                 <h4 className="text-sm font-semibold text-zinc-200">
                   Video thị phạm động tác
                 </h4>
               </div>
-              <ExerciseVideoPlayer
-                videoUrl={selectedExercise?.exercise.videoUrl}
-                exerciseName={selectedExercise?.exercise.name || "Bài tập"}
-              />
+
+              <div className="w-full max-w-140 mx-auto space-y-2.5">
+                <ExerciseVideoPlayer
+                  videoUrl={selectedExercise?.exercise.videoUrl}
+                  exerciseName={selectedExercise?.exercise.name || "Bài tập"}
+                />
+
+                {/* Thông số áp dụng trong giáo án: chiều ngang khớp chuẩn 100% với video */}
+                {selectedExercise ? (
+                  <div className="grid grid-cols-4 gap-2 w-full">
+                    <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-2.5 flex flex-col items-center justify-center text-center hover:border-zinc-700/80 transition-all shadow-sm">
+                      <div className="w-6 h-6 rounded-md bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-1 shrink-0">
+                        <Layers className="w-3.5 h-3.5" />
+                      </div>
+                      <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block">
+                        Hiệp
+                      </span>
+                      <span className="text-sm font-bold text-white mt-0.5">
+                        {selectedExercise.targetSets}
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-2.5 flex flex-col items-center justify-center text-center hover:border-zinc-700/80 transition-all shadow-sm">
+                      <div className="w-6 h-6 rounded-md bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-1 shrink-0">
+                        <Repeat className="w-3.5 h-3.5" />
+                      </div>
+                      <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block">
+                        Lần lặp
+                      </span>
+                      <span className="text-sm font-bold text-white mt-0.5">
+                        {selectedExercise.targetReps}
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-2.5 flex flex-col items-center justify-center text-center hover:border-zinc-700/80 transition-all shadow-sm">
+                      <div className="w-6 h-6 rounded-md bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-1 shrink-0">
+                        <Weight className="w-3.5 h-3.5" />
+                      </div>
+                      <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block">
+                        Mức tạ
+                      </span>
+                      <span className="text-sm font-bold text-white mt-0.5 truncate max-w-full">
+                        {selectedExercise.targetWeightKg !== null &&
+                        selectedExercise.targetWeightKg !== undefined &&
+                        selectedExercise.targetWeightKg > 0
+                          ? `${selectedExercise.targetWeightKg} kg`
+                          : "Tự do"}
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-2.5 flex flex-col items-center justify-center text-center hover:border-zinc-700/80 transition-all shadow-sm">
+                      <div className="w-6 h-6 rounded-md bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-1 shrink-0">
+                        <Timer className="w-3.5 h-3.5" />
+                      </div>
+                      <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block">
+                        Nghỉ
+                      </span>
+                      <span className="text-sm font-bold text-white mt-0.5">
+                        {selectedExercise.restSeconds || 60}s
+                      </span>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
             </div>
 
-            {/* 2. Hướng dẫn kỹ thuật chuyển động chuyên sâu */}
-            <div>
-              <div className="flex items-center gap-2 mb-3">
+            {/* Cột phải: Hướng dẫn kỹ thuật chuyển động chuyên sâu */}
+            <div className="flex flex-col min-h-0 h-full overflow-hidden space-y-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <Info className="w-4 h-4 text-emerald-400" />
                 <h4 className="text-sm font-semibold text-zinc-200">
                   Hướng dẫn kỹ thuật & Lưu ý an toàn
                 </h4>
               </div>
-              <ExerciseTechnicalGuidance
-                instruction={selectedExercise?.exercise.instruction}
-              />
+              <div className="flex-1 min-h-0">
+                <ExerciseTechnicalGuidance
+                  instruction={selectedExercise?.exercise.instruction}
+                  variant="tabs"
+                />
+              </div>
             </div>
           </div>
         </DialogContent>
