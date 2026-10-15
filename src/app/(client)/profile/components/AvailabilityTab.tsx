@@ -4,19 +4,20 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   Calendar,
-  Clock,
-  Plus,
-  Trash2,
-  AlertCircle,
   CheckCircle2,
   Loader2,
-  Info,
-  Sparkles,
-  HelpCircle,
   ShieldAlert,
-  HeartPulse,
   X,
   ArrowRight,
+  Sparkles,
+  Sun,
+  Sunrise,
+  Moon,
+  Copy,
+  LayoutGrid,
+  CalendarDays,
+  Check,
+  AlertCircle,
 } from "lucide-react";
 import { api } from "@/lib/api-client";
 
@@ -29,29 +30,82 @@ export interface AvailabilitySlot {
   note?: string;
 }
 
-const DAY_OPTIONS = [
-  { value: 2, label: "Thứ 2" },
-  { value: 3, label: "Thứ 3" },
-  { value: 4, label: "Thứ 4" },
-  { value: 5, label: "Thứ 5" },
-  { value: 6, label: "Thứ 6" },
-  { value: 7, label: "Thứ 7" },
-  { value: 8, label: "Chủ nhật" },
+export const DAYS_OF_WEEK = [
+  { value: 2, label: "Thứ 2", short: "T2", full: "Thứ Hai" },
+  { value: 3, label: "Thứ 3", short: "T3", full: "Thứ Ba" },
+  { value: 4, label: "Thứ 4", short: "T4", full: "Thứ Tư" },
+  { value: 5, label: "Thứ 5", short: "T5", full: "Thứ Năm" },
+  { value: 6, label: "Thứ 6", short: "T6", full: "Thứ Sáu" },
+  { value: 7, label: "Thứ 7", short: "T7", full: "Thứ Bảy" },
+  { value: 8, label: "Chủ nhật", short: "CN", full: "Chủ Nhật" },
 ];
 
-// Các mốc thời gian phổ biến (mỗi 30 phút từ 05:30 đến 22:00)
-const TIME_OPTIONS: string[] = [];
-for (let h = 5; h <= 22; h++) {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  if (h === 5) {
-    TIME_OPTIONS.push("05:30");
-  } else if (h === 22) {
-    TIME_OPTIONS.push("22:00");
-  } else {
-    TIME_OPTIONS.push(`${pad(h)}:00`);
-    TIME_OPTIONS.push(`${pad(h)}:30`);
-  }
-}
+export const STANDARD_SLOTS = [
+  {
+    id: 1,
+    name: "Slot 1",
+    startTime: "05:00",
+    endTime: "06:30",
+    period: "morning",
+    periodLabel: "Buổi Sáng",
+  },
+  {
+    id: 2,
+    name: "Slot 2",
+    startTime: "07:00",
+    endTime: "08:30",
+    period: "morning",
+    periodLabel: "Buổi Sáng",
+  },
+  {
+    id: 3,
+    name: "Slot 3",
+    startTime: "09:00",
+    endTime: "10:30",
+    period: "morning",
+    periodLabel: "Buổi Sáng",
+  },
+  {
+    id: 4,
+    name: "Slot 4",
+    startTime: "11:00",
+    endTime: "12:30",
+    period: "afternoon",
+    periodLabel: "Trưa & Chiều",
+  },
+  {
+    id: 5,
+    name: "Slot 5",
+    startTime: "13:00",
+    endTime: "14:30",
+    period: "afternoon",
+    periodLabel: "Trưa & Chiều",
+  },
+  {
+    id: 6,
+    name: "Slot 6",
+    startTime: "15:00",
+    endTime: "16:30",
+    period: "afternoon",
+    periodLabel: "Trưa & Chiều",
+  },
+  {
+    id: 7,
+    name: "Slot 7",
+    startTime: "17:00",
+    endTime: "18:30",
+    period: "evening",
+    periodLabel: "Buổi Tối",
+  },
+  {
+    id: 8,
+    name: "Slot 8",
+    startTime: "19:00",
+    endTime: "20:30",
+    period: "evening",
+    periodLabel: "Buổi Tối",
+  },
+];
 
 interface AvailabilityTabProps {
   onToast: (msg: string) => void;
@@ -66,7 +120,13 @@ export default function AvailabilityTab({
   const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [errorMsg, setErrorMsg] = useState("");
+
+  // Chế độ xem: "day" (chi tiết từng ngày) hoặc "week" (toàn bộ tuần)
+  const [viewMode, setViewMode] = useState<"day" | "week">("day");
+  // Ngày đang được chọn trong chế độ "day" (2 = Thứ 2 đến 8 = Chủ nhật)
+  const [selectedDay, setSelectedDay] = useState<number>(2);
 
   // Precondition & Gatekeeper State
   const [isAssessmentCompleted, setIsAssessmentCompleted] = useState<boolean>(
@@ -75,12 +135,6 @@ export default function AvailabilityTab({
   const [checkingAssessment, setCheckingAssessment] = useState(true);
   const [showGatekeeperModal, setShowGatekeeperModal] = useState(false);
 
-  // Form thêm slot mới
-  const [newDay, setNewDay] = useState<number>(2);
-  const [newStartTime, setNewStartTime] = useState<string>("18:00");
-  const [newEndTime, setNewEndTime] = useState<string>("19:30");
-  const [newNote, setNewNote] = useState<string>("");
-
   // Đồng bộ prop hasCompletedAssessment
   useEffect(() => {
     if (hasCompletedAssessment !== undefined) {
@@ -88,7 +142,7 @@ export default function AvailabilityTab({
     }
   }, [hasCompletedAssessment]);
 
-  // Kiểm tra trạng thái khảo sát từ API để luôn đảm bảo dữ liệu mới nhất
+  // Kiểm tra trạng thái khảo sát từ API
   useEffect(() => {
     let isMounted = true;
 
@@ -112,38 +166,23 @@ export default function AvailabilityTab({
     };
   }, []);
 
-  // Khóa cuộn trang khi Gatekeeper Modal mở
-  useEffect(() => {
-    if (showGatekeeperModal) {
-      const originalOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = originalOverflow || "unset";
-      };
-    }
-  }, [showGatekeeperModal]);
-
-  // Tải danh sách lịch rảnh từ database
+  // Tải danh sách lịch rảnh từ server
   useEffect(() => {
     let isMounted = true;
 
     async function fetchAvailability() {
       try {
         setLoading(true);
-        setErrorMsg("");
         const res = await api.get<any>(
           "/api/customer-availabilities/my-availability"
         );
-        if (isMounted && res?.data && Array.isArray(res.data)) {
+        if (isMounted && res?.data) {
           setSlots(res.data);
         }
       } catch (err: any) {
-        console.error("Lỗi khi tải lịch rảnh hội viên:", err);
+        console.error("Lỗi khi tải lịch rảnh của hội viên:", err);
         if (isMounted) {
-          setErrorMsg(
-            err?.message ||
-              "Không thể tải lịch trình khả dụng. Vui lòng thử lại sau."
-          );
+          setErrorMsg("Không thể tải thông tin lịch rảnh từ máy chủ.");
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -157,82 +196,28 @@ export default function AvailabilityTab({
     };
   }, []);
 
-  // Chuyển đổi "HH:mm" thành số phút để so sánh
-  const timeToMinutes = (t: string) => {
-    const [h, m] = t.split(":").map(Number);
-    return (h || 0) * 60 + (m || 0);
+  // Kiểm tra xem slot có đang được chọn hay không
+  const isSlotSelected = (dayOfWeek: number, startTime: string, endTime: string) => {
+    return slots.some(
+      (s) =>
+        s.dayOfWeek === dayOfWeek &&
+        s.startTime === startTime &&
+        s.endTime === endTime
+    );
   };
 
-  // Xử lý thêm 1 slot và tự động lưu ngay vào hệ thống
-  const handleAddSlot = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // Đồng bộ danh sách slot lên server (Optimistic Update: Phản hồi giao diện 0ms tức thì)
+  const saveSlotsToServer = async (newSlots: AvailabilitySlot[], message: string) => {
+    // 1. Cập nhật state giao diện ngay lập tức (0ms delay) để người dùng không phải chờ đợi
+    setSlots(newSlots);
+    setSyncStatus("saving");
     setErrorMsg("");
-
-    // Kiểm tra điều kiện tiên quyết: Bắt buộc hoàn tất Khảo sát thể trạng ban đầu
-    if (!isAssessmentCompleted) {
-      setShowGatekeeperModal(true);
-      return;
-    }
-
-    // Tối đa 3 slot
-    if (slots.length >= 3) {
-      setErrorMsg(
-        "Bạn chỉ được thiết lập tối đa 3 khung giờ rảnh ưu tiên trong tuần."
-      );
-      return;
-    }
-
-    const startMin = timeToMinutes(newStartTime);
-    const endMin = timeToMinutes(newEndTime);
-
-    if (startMin >= endMin) {
-      setErrorMsg("Thời gian bắt đầu phải trước thời gian kết thúc.");
-      return;
-    }
-
-    if (endMin - startMin < 30) {
-      setErrorMsg("Mỗi khung giờ rảnh phải kéo dài tối thiểu 30 phút.");
-      return;
-    }
-
-    // Kiểm tra trùng lặp với slot cùng ngày hiện có
-    const overlap = slots.find((s) => {
-      if (s.dayOfWeek !== newDay) return false;
-      const sStart = timeToMinutes(s.startTime);
-      const sEnd = timeToMinutes(s.endTime);
-      return !(endMin <= sStart || startMin >= sEnd);
-    });
-
-    if (overlap) {
-      const dayLabel =
-        DAY_OPTIONS.find((d) => d.value === newDay)?.label || `Thứ ${newDay}`;
-      setErrorMsg(
-        `Khung giờ này bị trùng lặp với một khung giờ đã có trong ngày ${dayLabel} (${overlap.startTime} - ${overlap.endTime}).`
-      );
-      return;
-    }
-
-    const dayName =
-      DAY_OPTIONS.find((d) => d.value === newDay)?.label || `Thứ ${newDay}`;
-    const addedSlot: AvailabilitySlot = {
-      dayOfWeek: newDay,
-      dayLabel: dayName,
-      startTime: newStartTime,
-      endTime: newEndTime,
-      note: newNote.trim() || undefined,
-    };
-
-    const updatedSlots = [...slots, addedSlot].sort((a, b) => {
-      if (a.dayOfWeek === b.dayOfWeek) {
-        return timeToMinutes(a.startTime) - timeToMinutes(b.startTime);
-      }
-      return a.dayOfWeek - b.dayOfWeek;
-    });
 
     try {
       setSaving(true);
+
       const payload = {
-        slots: updatedSlots.map((s) => ({
+        slots: newSlots.map((s) => ({
           dayOfWeek: s.dayOfWeek,
           startTime: s.startTime,
           endTime: s.endTime,
@@ -247,14 +232,16 @@ export default function AvailabilityTab({
 
       if (res?.data && Array.isArray(res.data)) {
         setSlots(res.data);
-      } else {
-        setSlots(updatedSlots);
       }
 
-      setNewNote("");
-      onToast(`Đã lưu khung giờ rảnh ${dayName} (${newStartTime} - ${newEndTime}) vào hệ thống!`);
+      setSyncStatus("saved");
+      onToast(message);
+      setTimeout(() => {
+        setSyncStatus("idle");
+      }, 1500);
     } catch (err: any) {
-      console.error("Lỗi khi lưu khung giờ rảnh:", err);
+      console.error("Lỗi khi lưu lịch rảnh:", err);
+      setSyncStatus("idle");
       let msg = "Không thể lưu khung giờ rảnh. Vui lòng thử lại.";
       if (err?.data?.message) {
         msg = Array.isArray(err.data.message)
@@ -269,48 +256,165 @@ export default function AvailabilityTab({
     }
   };
 
-  // Xóa slot và tự động đồng bộ ngay vào hệ thống
-  const handleRemoveSlot = async (index: number) => {
-    const updatedSlots = slots.filter((_, idx) => idx !== index);
-    setErrorMsg("");
+  // Bật/tắt 1 slot
+  const handleToggleSlot = async (
+    dayOfWeek: number,
+    slotDef: { id: number; name: string; startTime: string; endTime: string }
+  ) => {
+    if (!isAssessmentCompleted) {
+      setShowGatekeeperModal(true);
+      return;
+    }
 
-    try {
-      setSaving(true);
-      const payload = {
-        slots: updatedSlots.map((s) => ({
-          dayOfWeek: s.dayOfWeek,
-          startTime: s.startTime,
-          endTime: s.endTime,
-          note: s.note || undefined,
-        })),
+    const dayObj = DAYS_OF_WEEK.find((d) => d.value === dayOfWeek);
+    const dayLabel = dayObj?.label || `Thứ ${dayOfWeek}`;
+
+    const exists = slots.find(
+      (s) =>
+        s.dayOfWeek === dayOfWeek &&
+        s.startTime === slotDef.startTime &&
+        s.endTime === slotDef.endTime
+    );
+
+    let updatedSlots: AvailabilitySlot[];
+    let toastMessage = "";
+
+    if (exists) {
+      updatedSlots = slots.filter(
+        (s) =>
+          !(
+            s.dayOfWeek === dayOfWeek &&
+            s.startTime === slotDef.startTime &&
+            s.endTime === slotDef.endTime
+          )
+      );
+      toastMessage = `Đã bỏ chọn ${slotDef.name} (${slotDef.startTime} – ${slotDef.endTime}) ngày ${dayLabel}`;
+    } else {
+      const newSlot: AvailabilitySlot = {
+        dayOfWeek,
+        dayLabel,
+        startTime: slotDef.startTime,
+        endTime: slotDef.endTime,
       };
 
-      const res = await api.put<any>(
-        "/api/customer-availabilities/my-availability",
-        payload
-      );
-
-      if (res?.data && Array.isArray(res.data)) {
-        setSlots(res.data);
-      } else {
-        setSlots(updatedSlots);
-      }
-
-      onToast("Đã xóa khung giờ rảnh khỏi hệ thống.");
-    } catch (err: any) {
-      console.error("Lỗi khi xóa khung giờ rảnh:", err);
-      let msg = "Không thể cập nhật sau khi xóa. Vui lòng thử lại.";
-      if (err?.data?.message) {
-        msg = Array.isArray(err.data.message)
-          ? err.data.message.join(", ")
-          : err.data.message;
-      } else if (err?.message) {
-        msg = err.message;
-      }
-      setErrorMsg(msg);
-    } finally {
-      setSaving(false);
+      updatedSlots = [...slots, newSlot].sort((a, b) => {
+        if (a.dayOfWeek === b.dayOfWeek) {
+          return a.startTime.localeCompare(b.startTime);
+        }
+        return a.dayOfWeek - b.dayOfWeek;
+      });
+      toastMessage = `Đã chọn ${slotDef.name} (${slotDef.startTime} – ${slotDef.endTime}) ngày ${dayLabel}`;
     }
+
+    await saveSlotsToServer(updatedSlots, toastMessage);
+  };
+
+  // Chọn toàn bộ 8 slot trong ngày hiện tại
+  const handleSelectAllForDay = async (dayOfWeek: number) => {
+    if (!isAssessmentCompleted) {
+      setShowGatekeeperModal(true);
+      return;
+    }
+
+    const dayObj = DAYS_OF_WEEK.find((d) => d.value === dayOfWeek);
+    const dayLabel = dayObj?.label || `Thứ ${dayOfWeek}`;
+
+    const otherSlots = slots.filter((s) => s.dayOfWeek !== dayOfWeek);
+    const newDaySlots: AvailabilitySlot[] = STANDARD_SLOTS.map((s) => ({
+      dayOfWeek,
+      dayLabel,
+      startTime: s.startTime,
+      endTime: s.endTime,
+    }));
+
+    const updatedSlots = [...otherSlots, ...newDaySlots].sort((a, b) => {
+      if (a.dayOfWeek === b.dayOfWeek) {
+        return a.startTime.localeCompare(b.startTime);
+      }
+      return a.dayOfWeek - b.dayOfWeek;
+    });
+
+    await saveSlotsToServer(
+      updatedSlots,
+      `Đã chọn toàn bộ 8 khung giờ ngày ${dayLabel}!`
+    );
+  };
+
+  // Xóa toàn bộ slot của ngày hiện tại
+  const handleClearForDay = async (dayOfWeek: number) => {
+    const dayObj = DAYS_OF_WEEK.find((d) => d.value === dayOfWeek);
+    const dayLabel = dayObj?.label || `Thứ ${dayOfWeek}`;
+
+    const updatedSlots = slots.filter((s) => s.dayOfWeek !== dayOfWeek);
+    await saveSlotsToServer(
+      updatedSlots,
+      `Đã xóa lịch rảnh ngày ${dayLabel}`
+    );
+  };
+
+  // Sao chép các slot của ngày hiện tại áp dụng cho tất cả các ngày khác trong tuần
+  const handleApplyCurrentDayToAllDays = async (sourceDayOfWeek: number) => {
+    if (!isAssessmentCompleted) {
+      setShowGatekeeperModal(true);
+      return;
+    }
+
+    const sourceDaySlots = slots.filter((s) => s.dayOfWeek === sourceDayOfWeek);
+    if (sourceDaySlots.length === 0) {
+      onToast("Ngày này hiện chưa có khung giờ rảnh nào để sao chép.");
+      return;
+    }
+
+    const dayObj = DAYS_OF_WEEK.find((d) => d.value === sourceDayOfWeek);
+    const dayLabel = dayObj?.label || `Thứ ${sourceDayOfWeek}`;
+
+    const newAllSlots: AvailabilitySlot[] = [];
+    for (const d of DAYS_OF_WEEK) {
+      for (const slot of sourceDaySlots) {
+        newAllSlots.push({
+          dayOfWeek: d.value,
+          dayLabel: d.label,
+          startTime: slot.startTime,
+          endTime: slot.endTime,
+        });
+      }
+    }
+
+    await saveSlotsToServer(
+      newAllSlots,
+      `Đã áp dụng các khung giờ rảnh của ${dayLabel} cho tất cả các ngày trong tuần!`
+    );
+  };
+
+  // Đăng ký toàn bộ 56 slot full tuần
+  const handleSelectFullWeek = async () => {
+    if (!isAssessmentCompleted) {
+      setShowGatekeeperModal(true);
+      return;
+    }
+
+    const fullSlots: AvailabilitySlot[] = [];
+    for (const d of DAYS_OF_WEEK) {
+      for (const s of STANDARD_SLOTS) {
+        fullSlots.push({
+          dayOfWeek: d.value,
+          dayLabel: d.label,
+          startTime: s.startTime,
+          endTime: s.endTime,
+        });
+      }
+    }
+
+    await saveSlotsToServer(
+      fullSlots,
+      "Đã đăng ký rảnh toàn bộ các khung giờ trong tuần (56 slot)!"
+    );
+  };
+
+  // Xóa toàn bộ
+  const handleClearAll = async () => {
+    if (slots.length === 0) return;
+    await saveSlotsToServer([], "Đã xóa toàn bộ lịch rảnh trong tuần.");
   };
 
   if (loading) {
@@ -318,15 +422,24 @@ export default function AvailabilityTab({
       <div className="flex flex-col items-center justify-center min-h-[350px] text-zinc-400">
         <Loader2 className="w-7 h-7 text-emerald-500 animate-spin mb-3" />
         <p className="text-xs font-semibold uppercase tracking-wider">
-          Đang tải thông tin lịch rảnh của bạn...
+          Đang tải lịch rảnh của bạn...
         </p>
       </div>
     );
   }
 
+  const currentDayObj =
+    DAYS_OF_WEEK.find((d) => d.value === selectedDay) || DAYS_OF_WEEK[0];
+  const currentDaySlots = slots.filter((s) => s.dayOfWeek === selectedDay);
+
+  // Nhóm slot theo 3 buổi: Sáng, Trưa/Chiều, Tối
+  const morningSlots = STANDARD_SLOTS.filter((s) => s.period === "morning");
+  const afternoonSlots = STANDARD_SLOTS.filter((s) => s.period === "afternoon");
+  const eveningSlots = STANDARD_SLOTS.filter((s) => s.period === "evening");
+
   return (
-    <div className="space-y-6">
-      {/* Hiển thị lỗi nếu có */}
+    <div className="space-y-5">
+      {/* Thông báo lỗi nếu có */}
       {errorMsg && (
         <div className="flex items-start gap-2.5 p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 text-xs">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -334,19 +447,19 @@ export default function AvailabilityTab({
         </div>
       )}
 
-      {/* Banner nhắc nhở an toàn y tế nếu chưa hoàn tất khảo sát */}
+      {/* Banner nhắc nhở khảo sát thể trạng nếu chưa làm */}
       {!isAssessmentCompleted && !checkingAssessment && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-950/30 via-[#0c101d] to-[#070b13] border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm animate-fade-in">
+        <div className="p-4 rounded-2xl bg-amber-950/20 border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm animate-fade-in">
           <div className="flex items-start gap-3">
-            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0 mt-0.5">
+            <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0 mt-0.5">
               <ShieldAlert className="w-5 h-5" />
             </div>
             <div className="space-y-1">
-              <h4 className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-2">
-                <span>Yêu cầu an toàn thể chất trước khi đặt lịch</span>
+              <h4 className="text-xs font-bold text-amber-300 uppercase tracking-wider">
+                Yêu cầu an toàn thể chất trước khi hẹn lịch
               </h4>
               <p className="text-xs text-zinc-300 leading-relaxed max-w-xl">
-                Huấn luyện viên cần nắm rõ tiền sử bệnh lý, chấn thương xương khớp và mục tiêu thể hình của bạn để xây dựng giáo án an toàn và loại trừ các động tác nguy hiểm.
+                Vui lòng hoàn thành khảo sát sức khỏe để Huấn luyện viên nắm rõ thể trạng và thiết kế lộ trình an toàn nhất cho bạn.
               </p>
             </div>
           </div>
@@ -356,7 +469,7 @@ export default function AvailabilityTab({
               const returnUrl = encodeURIComponent("/profile?tab=availability");
               router.push(`/khao-sat-suc-khoe?returnUrl=${returnUrl}`);
             }}
-            className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition shrink-0 flex items-center gap-1.5 shadow-md shadow-amber-500/10 cursor-pointer w-full sm:w-auto justify-center"
+            className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition shrink-0 flex items-center gap-1.5 shadow-md shadow-amber-500/10 cursor-pointer w-full sm:w-auto justify-center"
           >
             <span>Làm khảo sát ngay</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -364,255 +477,544 @@ export default function AvailabilityTab({
         </div>
       )}
 
-      {/* Danh sách các khung giờ rảnh hiện tại */}
-      <div className="bg-[#1e293b] border border-zinc-800/60 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-        <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-emerald-400" />
-            <h3 className="text-sm font-bold text-white">
-              Khung Giờ Rảnh Đã Thiết Lập
-            </h3>
-          </div>
-          <span
-            className={`text-xs px-2.5 py-0.5 rounded-full font-semibold border ${
-              slots.length >= 3
-                ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
-                : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-            }`}
-          >
-            Đã chọn: {slots.length} / 3 khung giờ
-          </span>
-        </div>
-
-        {slots.length === 0 ? (
-          <div className="py-8 text-center text-xs text-zinc-400 space-y-1">
-            <Clock className="w-8 h-8 text-zinc-600 mx-auto mb-2" />
-            <p className="font-semibold text-zinc-300">
-              Bạn chưa thiết lập khung giờ rảnh nào trong tuần.
-            </p>
-            <p className="text-[11px] text-zinc-500">
-              Hãy thêm khung giờ rảnh bên dưới để nhận được gợi ý lịch tập tốt nhất.
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {slots.map((slot, index) => {
-              const dayObj = DAY_OPTIONS.find((d) => d.value === slot.dayOfWeek);
-              return (
-                <div
-                  key={index}
-                  className="rounded-xl border border-zinc-800 bg-[#0f172a] p-3.5 flex flex-col justify-between hover:border-zinc-700 transition-colors"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-emerald-400 uppercase tracking-wide">
-                        {slot.dayLabel || dayObj?.label || `Thứ ${slot.dayOfWeek}`}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveSlot(index)}
-                        className="text-zinc-500 hover:text-rose-400 p-1 rounded-md hover:bg-zinc-800 transition-colors"
-                        title="Xóa khung giờ này"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 text-sm font-semibold text-white">
-                      <Clock className="w-3.5 h-3.5 text-zinc-400" />
-                      <span>
-                        {slot.startTime} – {slot.endTime}
-                      </span>
-                    </div>
-
-                    {slot.note ? (
-                      <p className="text-[11px] text-zinc-400 italic line-clamp-2">
-                        &ldquo;{slot.note}&rdquo;
-                      </p>
-                    ) : (
-                      <p className="text-[10px] text-zinc-600">Không có ghi chú</p>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Form thêm khung giờ mới */}
-      <div className="bg-[#1e293b] border border-zinc-800/60 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-        <div className="flex items-center gap-2 border-b border-zinc-800/80 pb-3">
-          <Plus className="w-4 h-4 text-emerald-400" />
-          <h3 className="text-sm font-bold text-white">
-            Thêm Khung Giờ Rảnh Mới (Tối Đa 3)
-          </h3>
-        </div>
-
-        <form onSubmit={handleAddSlot} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-3">
-            {/* Thứ trong tuần */}
-            <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                Ngày trong tuần *
-              </label>
-              <select
-                value={newDay}
-                onChange={(e) => setNewDay(Number(e.target.value))}
-                disabled={slots.length >= 3}
-                className="w-full h-10 px-3 rounded-xl bg-[#0f172a] border border-zinc-800 text-xs text-white outline-none focus:border-emerald-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {DAY_OPTIONS.map((d) => (
-                  <option key={d.value} value={d.value} className="bg-[#0f172a]">
-                    {d.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Giờ bắt đầu */}
-            <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                Giờ bắt đầu *
-              </label>
-              <select
-                value={newStartTime}
-                onChange={(e) => setNewStartTime(e.target.value)}
-                disabled={slots.length >= 3}
-                className="w-full h-10 px-3 rounded-xl bg-[#0f172a] border border-zinc-800 text-xs text-white outline-none focus:border-emerald-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {TIME_OPTIONS.map((t) => (
-                  <option key={t} value={t} className="bg-[#0f172a]">
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Giờ kết thúc */}
-            <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                Giờ kết thúc *
-              </label>
-              <select
-                value={newEndTime}
-                onChange={(e) => setNewEndTime(e.target.value)}
-                disabled={slots.length >= 3}
-                className="w-full h-10 px-3 rounded-xl bg-[#0f172a] border border-zinc-800 text-xs text-white outline-none focus:border-emerald-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {TIME_OPTIONS.map((t) => (
-                  <option key={t} value={t} className="bg-[#0f172a]">
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* Ghi chú */}
+      {/* THANH ĐIỀU KHIỂN CHÍNH (Header & Quick Actions) */}
+      <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        {/* HÀNG 1: TIÊU ĐỀ & CHUYỂN ĐỔI CHẾ ĐỘ XEM */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-              Ghi chú thêm (tùy chọn)
-            </label>
-            <input
-              type="text"
-              value={newNote}
-              onChange={(e) => setNewNote(e.target.value)}
-              disabled={slots.length >= 3}
-              placeholder="VD: Tan làm lúc 17h30, có thể đến phòng tập từ 18h..."
-              maxLength={255}
-              className="w-full h-10 px-3 rounded-xl bg-[#0f172a] border border-zinc-800 text-xs text-white placeholder-zinc-500 outline-none focus:border-emerald-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            />
+            <div className="flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-emerald-400" />
+              <h3 className="text-sm font-bold text-white">
+                Lịch Rảnh Ghép Lịch Tập HLV
+              </h3>
+            </div>
+            <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+              Chọn khung giờ rảnh để ghép lịch tối ưu với HLV. Ca tập chuẩn{" "}
+              <span className="text-zinc-200 font-semibold">90 phút</span> (nghỉ
+              30 phút giữa ca), có thể chọn từng slot hoặc cả tuần.
+            </p>
           </div>
 
-          <div className="flex items-center justify-between pt-2">
-            <span className="text-[11px] text-zinc-400">
-              * Hệ thống sẽ tự động lưu và cập nhật lịch trình ngay khi nhấn thêm.
-            </span>
+          {/* Chuyển đổi Chế độ xem: Theo Ngày / Toàn Tuần */}
+          <div className="flex items-center self-start sm:self-auto bg-[#0f172a] p-1 rounded-xl border border-zinc-800 shrink-0">
             <button
-              type="submit"
-              disabled={slots.length >= 3 || saving}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-bold transition-all shadow-lg shadow-emerald-950/40 hover:shadow-emerald-900/50 disabled:opacity-50 disabled:cursor-not-allowed border border-emerald-500/30 cursor-pointer"
+              type="button"
+              onClick={() => setViewMode("day")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                viewMode === "day"
+                  ? "bg-emerald-500 text-zinc-950 shadow-sm"
+                  : "text-zinc-400 hover:text-white"
+              }`}
             >
-              {saving ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Plus className="w-4 h-4" />
-              )}
-              <span>Thêm vào danh sách</span>
+              <CalendarDays className="w-3.5 h-3.5" />
+              <span>Theo Ngày</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("week")}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                viewMode === "week"
+                  ? "bg-emerald-500 text-zinc-950 shadow-sm"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>Toàn Tuần</span>
             </button>
           </div>
-        </form>
+        </div>
+
+        {/* HÀNG 2: THỐNG KÊ SLOT & CÁC NÚT THAO TÁC */}
+        <div className="pt-3 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-3">
+          {/* Trái: Badge thống kê + trạng thái đồng bộ */}
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0f172a] border border-zinc-800 text-xs font-semibold text-emerald-400">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>
+                Đã chọn: <strong className="text-white font-mono text-sm">{slots.length}</strong> / 56 slot
+              </span>
+            </div>
+
+            {syncStatus === "saving" && (
+              <span className="flex items-center gap-1.5 text-[11px] text-zinc-400 animate-pulse">
+                <Loader2 className="w-3 h-3 animate-spin text-emerald-400" />
+                Đang lưu...
+              </span>
+            )}
+            {syncStatus === "saved" && (
+              <span className="flex items-center gap-1 text-[11px] text-emerald-400">
+                <CheckCircle2 className="w-3 h-3" />
+                Đã lưu vào hệ thống
+              </span>
+            )}
+          </div>
+
+          {/* Phải: Cụm nút thao tác (Chọn Cả Tuần, Xóa tất cả) */}
+          <div className="flex items-center gap-2">
+            {slots.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearAll}
+                className="px-3.5 py-1.5 rounded-xl bg-zinc-800/90 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-400 border border-zinc-700 hover:border-rose-500/30 text-xs font-semibold transition cursor-pointer"
+              >
+                Xóa tất cả
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={handleSelectFullWeek}
+              disabled={slots.length === 56}
+              className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-sm shadow-emerald-950/20"
+            >
+              Chọn Cả Tuần
+            </button>
+          </div>
+        </div>
       </div>
+
+      {/* THANH CHỌN 7 NGÀY TRONG TUẦN (Day Selector Pills) */}
+      <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+        {DAYS_OF_WEEK.map((d) => {
+          const count = slots.filter((s) => s.dayOfWeek === d.value).length;
+          const isSelected = selectedDay === d.value && viewMode === "day";
+          const hasSlots = count > 0;
+
+          return (
+            <button
+              key={d.value}
+              type="button"
+              onClick={() => {
+                setSelectedDay(d.value);
+                setViewMode("day");
+              }}
+              className={`p-2 sm:p-3 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-between min-h-[64px] sm:min-h-[72px] ${
+                isSelected
+                  ? "bg-emerald-500/15 border-emerald-500 text-white shadow-md ring-2 ring-emerald-500/20"
+                  : hasSlots
+                  ? "bg-[#1e293b] border-emerald-500/30 hover:border-emerald-500/50 text-zinc-200"
+                  : "bg-[#1e293b]/70 border-zinc-800 hover:border-zinc-700 text-zinc-400"
+              }`}
+            >
+              <span
+                className={`text-xs sm:text-sm font-black ${
+                  isSelected ? "text-emerald-400" : "text-zinc-200"
+                }`}
+              >
+                {d.label}
+              </span>
+              <div className="mt-1">
+                {count === 8 ? (
+                  <span className="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                    Full
+                  </span>
+                ) : count > 0 ? (
+                  <span className="text-[10px] font-bold text-emerald-400">
+                    {count}/8
+                  </span>
+                ) : (
+                  <span className="text-[10px] text-zinc-500">Trống</span>
+                )}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* CHẾ ĐỘ 1: XEM THEO NGÀY (THOÁNG ĐÃNG, RÕ RÀNG, CHIA THEO SÁNG - CHIỀU - TỐI) */}
+      {viewMode === "day" && (
+        <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-5 sm:p-6 shadow-sm space-y-6">
+          {/* Tiêu đề ngày & Nút chọn nhanh của ngày */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-zinc-800 gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-black text-sm">
+                {currentDayObj.short}
+              </div>
+              <div>
+                <h4 className="text-base font-black text-white flex items-center gap-2">
+                  <span>{currentDayObj.full}</span>
+                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#0f172a] border border-zinc-800 text-zinc-400">
+                    {currentDaySlots.length}/8 slot đã chọn
+                  </span>
+                </h4>
+                <p className="text-[11px] text-zinc-400 mt-0.5">
+                  Nhấp vào từng khung giờ bên dưới để bật/tắt lịch rảnh của bạn trong ngày này.
+                </p>
+              </div>
+            </div>
+
+            {/* Các nút thao tác ngày */}
+            <div className="flex items-center gap-2 shrink-0">
+              {currentDaySlots.length < 8 ? (
+                <button
+                  type="button"
+                  onClick={() => handleSelectAllForDay(selectedDay)}
+                  disabled={saving}
+                  className="px-3.5 py-2 rounded-xl bg-[#0f172a] hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 border border-zinc-800 hover:border-emerald-500/40 text-xs font-semibold whitespace-nowrap transition cursor-pointer"
+                >
+                  Chọn cả ngày
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleClearForDay(selectedDay)}
+                  disabled={saving}
+                  className="px-3.5 py-2 rounded-xl bg-[#0f172a] hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 border border-zinc-800 hover:border-rose-500/40 text-xs font-semibold whitespace-nowrap transition cursor-pointer"
+                >
+                  Bỏ chọn ngày này
+                </button>
+              )}
+
+              {currentDaySlots.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => handleApplyCurrentDayToAllDays(selectedDay)}
+                  disabled={saving}
+                  className="px-3.5 py-2 rounded-xl bg-[#0f172a] hover:bg-blue-500/20 text-blue-400 hover:text-blue-300 border border-zinc-800 hover:border-blue-500/40 text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer"
+                  title="Sao chép khung giờ ngày này cho tất cả các ngày khác trong tuần"
+                >
+                  <Copy className="w-3.5 h-3.5 shrink-0" />
+                  <span>Áp dụng cả tuần</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* NHÓM 1: BUỔI SÁNG (Slot 1, 2, 3) */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-amber-400 uppercase tracking-wider">
+              <Sunrise className="w-4 h-4" />
+              <span>Buổi Sáng (05:00 – 10:30)</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {morningSlots.map((slot) => {
+                const selected = isSlotSelected(selectedDay, slot.startTime, slot.endTime);
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    onClick={() => handleToggleSlot(selectedDay, slot)}
+                    disabled={saving}
+                    className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
+                      selected
+                        ? "bg-emerald-500/15 border-emerald-500 text-white shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-500/30"
+                        : "bg-[#0f172a] border-zinc-800/90 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black tracking-wide text-zinc-300 group-hover:text-white">
+                        {slot.name}
+                      </span>
+                      <div
+                        className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
+                          selected
+                            ? "bg-emerald-500 text-zinc-950"
+                            : "bg-zinc-800 text-zinc-500 group-hover:text-zinc-300"
+                        }`}
+                      >
+                        {selected ? (
+                          <Check className="w-3.5 h-3.5 stroke-[3]" />
+                        ) : (
+                          <span className="text-xs font-bold">+</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5">
+                      <p
+                        className={`text-lg font-black tracking-tight font-mono ${
+                          selected ? "text-emerald-400" : "text-white"
+                        }`}
+                      >
+                        {slot.startTime} – {slot.endTime}
+                      </p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-[11px] text-zinc-500">90 phút</span>
+                        <span className="text-zinc-700">•</span>
+                        <span
+                          className={`text-[11px] font-bold ${
+                            selected ? "text-emerald-400" : "text-zinc-500"
+                          }`}
+                        >
+                          {selected ? "Đang rảnh" : "Không rảnh"}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* NHÓM 2: TRƯA & CHIỀU (Slot 4, 5, 6) */}
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-orange-400 uppercase tracking-wider">
+              <Sun className="w-4 h-4" />
+              <span>Buổi Trưa & Chiều (11:00 – 16:30)</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {afternoonSlots.map((slot) => {
+                const selected = isSlotSelected(selectedDay, slot.startTime, slot.endTime);
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    onClick={() => handleToggleSlot(selectedDay, slot)}
+                    disabled={saving}
+                    className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
+                      selected
+                        ? "bg-emerald-500/15 border-emerald-500 text-white shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-500/30"
+                        : "bg-[#0f172a] border-zinc-800/90 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black tracking-wide text-zinc-300 group-hover:text-white">
+                        {slot.name}
+                      </span>
+                      <div
+                        className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
+                          selected
+                            ? "bg-emerald-500 text-zinc-950"
+                            : "bg-zinc-800 text-zinc-500 group-hover:text-zinc-300"
+                        }`}
+                      >
+                        {selected ? (
+                          <Check className="w-3.5 h-3.5 stroke-[3]" />
+                        ) : (
+                          <span className="text-xs font-bold">+</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5">
+                      <p
+                        className={`text-lg font-black tracking-tight font-mono ${
+                          selected ? "text-emerald-400" : "text-white"
+                        }`}
+                      >
+                        {slot.startTime} – {slot.endTime}
+                      </p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-[11px] text-zinc-500">90 phút</span>
+                        <span className="text-zinc-700">•</span>
+                        <span
+                          className={`text-[11px] font-bold ${
+                            selected ? "text-emerald-400" : "text-zinc-500"
+                          }`}
+                        >
+                          {selected ? "Đang rảnh" : "Không rảnh"}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* NHÓM 3: BUỔI TỐI (Slot 7, 8) */}
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-indigo-400 uppercase tracking-wider">
+              <Moon className="w-4 h-4" />
+              <span>Buổi Tối (17:00 – 20:30)</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {eveningSlots.map((slot) => {
+                const selected = isSlotSelected(selectedDay, slot.startTime, slot.endTime);
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    onClick={() => handleToggleSlot(selectedDay, slot)}
+                    disabled={saving}
+                    className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
+                      selected
+                        ? "bg-emerald-500/15 border-emerald-500 text-white shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-500/30"
+                        : "bg-[#0f172a] border-zinc-800/90 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black tracking-wide text-zinc-300 group-hover:text-white">
+                        {slot.name}
+                      </span>
+                      <div
+                        className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
+                          selected
+                            ? "bg-emerald-500 text-zinc-950"
+                            : "bg-zinc-800 text-zinc-500 group-hover:text-zinc-300"
+                        }`}
+                      >
+                        {selected ? (
+                          <Check className="w-3.5 h-3.5 stroke-[3]" />
+                        ) : (
+                          <span className="text-xs font-bold">+</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5">
+                      <p
+                        className={`text-lg font-black tracking-tight font-mono ${
+                          selected ? "text-emerald-400" : "text-white"
+                        }`}
+                      >
+                        {slot.startTime} – {slot.endTime}
+                      </p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-[11px] text-zinc-500">90 phút</span>
+                        <span className="text-zinc-700">•</span>
+                        <span
+                          className={`text-[11px] font-bold ${
+                            selected ? "text-emerald-400" : "text-zinc-500"
+                          }`}
+                        >
+                          {selected ? "Đang rảnh" : "Không rảnh"}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CHẾ ĐỘ 2: BẢNG TỔNG QUAN TOÀN TUẦN (GRID TỐI GIẢN, KHÔNG BỪA BỘN) */}
+      {viewMode === "week" && (
+        <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl overflow-hidden shadow-sm">
+          <div className="p-4 border-b border-zinc-800 flex items-center justify-between">
+            <h4 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+              <LayoutGrid className="w-4 h-4 text-emerald-400" />
+              <span>Ma Trận Lịch Rảnh 7 Ngày Trong Tuần</span>
+            </h4>
+            <span className="text-[11px] text-zinc-400">
+              Nhấp trực tiếp vào ô để Bật / Tắt khung giờ rảnh
+            </span>
+          </div>
+
+          <div className="overflow-x-auto w-full">
+            <table className="w-full text-center border-collapse">
+              <thead>
+                <tr className="border-b border-zinc-800 bg-[#121c32] text-xs text-zinc-400 font-bold uppercase">
+                  <th className="py-3 px-3 text-left w-32 pl-4">Khung Giờ</th>
+                  {DAYS_OF_WEEK.map((d) => {
+                    const daySlotsCount = slots.filter((s) => s.dayOfWeek === d.value).length;
+                    return (
+                      <th key={d.value} className="py-3 px-2 min-w-[85px]">
+                        <div className="flex flex-col items-center">
+                          <span className="text-white font-extrabold text-xs">{d.short}</span>
+                          <span
+                            className={`text-[10px] mt-0.5 ${
+                              daySlotsCount > 0 ? "text-emerald-400 font-bold" : "text-zinc-500"
+                            }`}
+                          >
+                            {daySlotsCount}/8
+                          </span>
+                        </div>
+                      </th>
+                    );
+                  })}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-800/60 text-xs">
+                {STANDARD_SLOTS.map((slotDef) => (
+                  <tr key={slotDef.id} className="hover:bg-[#142036]/50 transition-colors">
+                    <td className="py-2 px-3 text-left pl-4 bg-[#0f172a]/40 border-r border-zinc-800/50">
+                      <p className="font-bold text-white text-xs">{slotDef.name}</p>
+                      <p className="text-[10px] text-zinc-400 font-mono">
+                        {slotDef.startTime} – {slotDef.endTime}
+                      </p>
+                    </td>
+
+                    {DAYS_OF_WEEK.map((day) => {
+                      const selected = isSlotSelected(day.value, slotDef.startTime, slotDef.endTime);
+                      return (
+                        <td key={day.value} className="py-1.5 px-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleSlot(day.value, slotDef)}
+                            disabled={saving}
+                            className={`w-full py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border flex items-center justify-center gap-1 ${
+                              selected
+                                ? "bg-emerald-500/20 border-emerald-500/60 text-emerald-300 shadow-sm"
+                                : "bg-[#0f172a] hover:bg-zinc-800/70 border-zinc-800 text-zinc-500 hover:text-zinc-300"
+                            }`}
+                          >
+                            {selected ? (
+                              <>
+                                <Check className="w-3 h-3 text-emerald-400 stroke-[3]" />
+                                <span className="text-[11px]">Rảnh</span>
+                              </>
+                            ) : (
+                              <span className="text-[11px] font-normal opacity-40">—</span>
+                            )}
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* GATEKEEPER MODAL - CẢNH BÁO AN TOÀN Y TẾ THỂ THAO */}
       {showGatekeeperModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Backdrop */}
           <div
             className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
             onClick={() => setShowGatekeeperModal(false)}
           />
 
-          {/* Modal Content */}
           <div className="relative w-full max-w-lg rounded-2xl border border-amber-500/30 bg-[#0c1424] text-zinc-100 shadow-2xl overflow-hidden animate-scale-up">
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#1a2438] px-6 py-4 bg-[#0a101f]">
+            <div className="p-5 bg-gradient-to-r from-amber-500/20 via-transparent to-transparent border-b border-zinc-800 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                  <ShieldAlert className="h-5 w-5" />
+                <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400">
+                  <ShieldAlert className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-white">
-                    Yêu Cầu An Toàn Thể Chất
+                    Yêu Cầu Hoàn Thành Khảo Sát Thể Trạng
                   </h3>
-                  <p className="text-[11px] text-zinc-400">
-                    Bắt buộc trước khi đặt lịch cùng Huấn luyện viên
+                  <p className="text-[11px] text-zinc-400 mt-0.5">
+                    Tiêu chuẩn an toàn y tế thể thao bắt buộc
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setShowGatekeeperModal(false)}
-                className="rounded-lg p-1 text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-200 cursor-pointer"
-                title="Đóng modal"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition"
               >
-                <X className="h-4 w-4" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Body */}
-            <div className="p-6 space-y-4">
-              <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-amber-400 uppercase tracking-wider">
-                  <HeartPulse className="h-4 w-4" />
-                  <span>Vì sao cần khảo sát trước khi tập?</span>
-                </div>
-                <p className="text-xs leading-relaxed text-zinc-300">
-                  Theo tiêu chuẩn an toàn y tế thể thao, Huấn luyện viên cá nhân (PT) bắt buộc phải nắm rõ <strong>tiền sử bệnh lý (tim mạch, huyết áp), chấn thương xương khớp và tình trạng cột sống</strong> của bạn.
-                </p>
-                <p className="text-xs leading-relaxed text-zinc-400">
-                  Thông tin này giúp Huấn luyện viên thiết kế giáo án phù hợp với thể trạng của bạn, đồng thời chủ động loại trừ các bài tập dồn lực nguy hiểm có nguy cơ gây tái phát chấn thương.
-                </p>
+            <div className="p-5 space-y-4 text-xs text-zinc-300 leading-relaxed">
+              <p>
+                Hệ thống nhận thấy bạn <strong>chưa hoàn thành bảng khảo sát thể trạng ban đầu</strong>.
+              </p>
+              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 space-y-1.5">
+                <p className="font-bold">Lợi ích khi hoàn thành khảo sát:</p>
+                <ul className="list-disc list-inside space-y-1 text-[11px] text-amber-200/90">
+                  <li>HLV biết chính xác tiền sử tim mạch, huyết áp hoặc chấn thương cột sống, khớp gối.</li>
+                  <li>Loại trừ triệt để các bài tập chống chỉ định nguy hiểm.</li>
+                  <li>Thiết kế giáo án tập luyện chuẩn xác theo mục tiêu cá nhân.</li>
+                </ul>
               </div>
-
-              <div className="rounded-xl border border-zinc-800 bg-[#070b13] p-3.5 text-xs text-zinc-400 space-y-1.5">
-                <div className="flex items-center gap-2 text-zinc-300 font-semibold">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Nhanh chóng & Tiện lợi</span>
-                </div>
-                <p className="text-[11px] leading-relaxed">
-                  Bài khảo sát chỉ mất khoảng <strong>2 phút</strong> để hoàn thành. Sau khi gửi, hệ thống sẽ tự động đưa bạn trở lại trang này để tiếp tục lưu khung giờ rảnh.
-                </p>
-              </div>
+              <p className="text-zinc-400 text-[11px]">
+                Khảo sát chỉ mất khoảng 2 phút để hoàn thành. Bạn có muốn thực hiện ngay bây giờ không?
+              </p>
             </div>
 
-            {/* Footer Action Buttons */}
-            <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 border-t border-[#1a2438] px-6 py-4 bg-[#0a101f]">
+            <div className="p-4 bg-[#0a0f1d] border-t border-zinc-800 flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowGatekeeperModal(false)}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-zinc-700 hover:border-zinc-600 bg-transparent text-xs font-semibold text-zinc-300 hover:text-white transition cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-zinc-800 transition"
               >
                 Để sau
               </button>
@@ -623,10 +1025,10 @@ export default function AvailabilityTab({
                   const returnUrl = encodeURIComponent("/profile?tab=availability");
                   router.push(`/khao-sat-suc-khoe?returnUrl=${returnUrl}`);
                 }}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/40 cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-bold text-zinc-950 bg-amber-500 hover:bg-amber-400 transition flex items-center gap-1.5 shadow-md shadow-amber-500/20"
               >
-                <span>Làm khảo sát ngay (Khoảng 2 phút)</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <span>Làm khảo sát ngay</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
