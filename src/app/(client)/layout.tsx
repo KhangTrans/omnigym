@@ -25,6 +25,7 @@ import {
   ChevronRight,
   ShieldCheck,
   Receipt,
+  Video,
 } from "lucide-react";
 import CheckInQrModal from "@/components/customer/CheckInQrModal";
 
@@ -104,6 +105,11 @@ export default function ClientLayout({
           name: "Luyện tập",
           href: "/luyen-tap",
           icon: <Dumbbell className="w-4 h-4" />,
+        },
+        {
+          name: "Kho bài tập",
+          href: "/bai-tap",
+          icon: <Video className="w-4 h-4" />,
         },
         {
           name: "Thông tin phòng tập",

@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Loader2, Inbox } from "lucide-react";
+import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
 import {
@@ -12,11 +13,31 @@ import {
 } from "../../components/EditExerciseForm";
 
 export default function AdminExerciseEditPage() {
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const params = useParams();
   const rawId = (params?.id as string) || undefined;
   const id = rawId ? decodeURIComponent(rawId).replace(/^\$/, "") : undefined;
 
   const { toast } = useToast();
+
+  // Kiểm tra quyền cập nhật bài tập
+  useEffect(() => {
+    if (!authLoading && user) {
+      const role = (user.role || "").toUpperCase();
+      const roles = (user.roles || []).map((r) => r.toUpperCase());
+      const allRoles = Array.from(new Set([role, ...roles]));
+      const isAllowed =
+        allRoles.includes("MANAGER") ||
+        allRoles.includes("ADMIN") ||
+        allRoles.includes("SYSTEM_ADMIN");
+
+      if (!isAllowed) {
+        toast.error("Từ chối truy cập", "Bạn không có quyền chỉnh sửa bài tập.");
+        router.replace("/admin/dashboard");
+      }
+    }
+  }, [authLoading, user, router, toast]);
 
   const [exercise, setExercise] = useState<ExerciseDetailResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
