@@ -24,7 +24,6 @@ import {
   X,
   CreditCard,
   Check,
-  ExternalLink,
   Loader2,
   Info,
 } from "lucide-react";
@@ -996,14 +995,17 @@ export default function TrainerDetailPage({
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              <Link
-                href="/profile?tab=availability"
-                target="_blank"
-                className="py-3 px-4 rounded-xl border border-zinc-700 bg-zinc-800/80 hover:bg-zinc-800 text-zinc-200 hover:text-white font-bold text-xs text-center transition-all flex items-center justify-center gap-1.5"
+              <button
+                type="button"
+                onClick={() => {
+                  setShowLowCompatibilityModal(false);
+                  router.push("/profile?tab=availability");
+                }}
+                className="py-3 px-4 rounded-xl border border-zinc-700 bg-zinc-800/80 hover:bg-zinc-800 text-zinc-200 hover:text-white font-bold text-xs text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <span>Cập nhật lịch rảnh</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
               <button
                 onClick={() => {
                   setShowLowCompatibilityModal(false);
