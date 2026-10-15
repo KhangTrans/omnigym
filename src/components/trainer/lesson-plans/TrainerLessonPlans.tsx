@@ -5,7 +5,6 @@ import { RefreshCw, Plus, Eye, Pencil } from "lucide-react";
 
 import { OPage, TextLink, ButtonLink } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
-import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatDate } from "@/lib/format";
 import { api } from "@/lib/api-client";
 
@@ -101,27 +100,6 @@ export function TrainerLessonPlans() {
         ),
       },
       {
-        key: "target",
-        header: "Áp dụng cho",
-        cell: (p) =>
-          p.customerId ? (
-            <div className="flex flex-col">
-              <span className="font-medium text-emerald-400 text-xs">
-                {p.customerName}
-              </span>
-              {p.customerCode && (
-                <span className="text-[11px] text-zinc-400">
-                  {p.customerCode}
-                </span>
-              )}
-            </div>
-          ) : (
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-              Giáo án mẫu
-            </span>
-          ),
-      },
-      {
         key: "exercisesCount",
         header: "Số bài tập",
         sortable: true,
@@ -150,31 +128,9 @@ export function TrainerLessonPlans() {
         ),
       },
       {
-        key: "status",
-        header: "Trạng thái",
-        cell: (p) => {
-          let label = "Đang áp dụng";
-          let badgeStatus: "active" | "draft" | "expired" = "active";
-          if (p.status === "draft") {
-            label = "Bản nháp";
-            badgeStatus = "draft";
-          } else if (p.status === "archived" || p.status === "completed") {
-            label = "Lưu trữ";
-            badgeStatus = "expired";
-          }
-          return (
-            <StatusBadge
-              status={badgeStatus}
-              label={label}
-              className="w-32 justify-center"
-            />
-          );
-        },
-      },
-      {
         key: "actions",
         header: "Thao tác",
-        className: "text-right w-28 min-w-[110px]",
+        className: "text-right w-36 min-w-[140px] pr-6",
         cell: (p) => (
           <div className="flex items-center justify-end gap-1.5">
             <TextLink to="/trainer/lesson-plans/$id" params={{ id: p.id }}>
@@ -185,21 +141,17 @@ export function TrainerLessonPlans() {
                 <Eye className="w-4 h-4" />
               </span>
             </TextLink>
-            {p.status !== "archived" ? (
-              <TextLink
-                to="/trainer/lesson-plans/$id/edit"
-                params={{ id: p.id }}
+            <TextLink
+              to="/trainer/lesson-plans/$id/edit"
+              params={{ id: p.id }}
+            >
+              <span
+                className="w-8 h-8 flex items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-all cursor-pointer"
+                title="Chỉnh sửa giáo án"
               >
-                <span
-                  className="w-8 h-8 flex items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-all cursor-pointer"
-                  title="Chỉnh sửa giáo án"
-                >
-                  <Pencil className="w-4 h-4" />
-                </span>
-              </TextLink>
-            ) : (
-              <div className="w-8 h-8" />
-            )}
+                <Pencil className="w-4 h-4" />
+              </span>
+            </TextLink>
           </div>
         ),
       },
@@ -236,18 +188,6 @@ export function TrainerLessonPlans() {
         columns={cols}
         loading={loading}
         searchPlaceholder="Tìm giáo án theo tên, mục tiêu..."
-        filters={[
-          {
-            key: "status",
-            label: "Trạng thái",
-            options: [
-              { label: "Đang áp dụng", value: "active" },
-              { label: "Bản nháp", value: "draft" },
-              { label: "Lưu trữ", value: "archived" },
-            ],
-            match: (p, v) => p.status === v,
-          },
-        ]}
       />
     </OPage>
   );

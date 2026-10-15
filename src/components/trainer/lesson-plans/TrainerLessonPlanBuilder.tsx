@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   FileText,
   Search,
-  Sparkles,
   UserCheck,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
@@ -34,7 +33,6 @@ export interface PlanExerciseItem {
 export interface LessonPlanInitial {
   id?: string;
   name?: string;
-  customerId?: string;
   goal?: string;
   muscleGroup?: string;
   items?: PlanExerciseItem[];
@@ -57,13 +55,12 @@ interface ExerciseOption {
 
 const MUSCLE_GROUPS = [
   "Ngực",
-  "Lưng - Xô",
-  "Chân - Mông",
+  "Lưng",
+  "Bụng",
+  "Chân",
   "Vai",
-  "Tay (Trước & Sau)",
-  "Bụng - Core",
-  "Toàn thân",
-  "Cardio & Thể lực",
+  "Tay trước",
+  "Tay sau",
 ];
 
 export function PlanBuilder({
@@ -101,21 +98,6 @@ export function PlanBuilder({
     planName?: string;
     goal?: string;
   }>({});
-
-  // Đồng bộ khi edit mode
-  useEffect(() => {
-    if (initial) {
-      if (initial.name !== undefined) setPlanName(initial.name);
-      if (initial.goal !== undefined) setGoal(initial.goal);
-      if (initial.muscleGroup !== undefined) setMuscleGroup(initial.muscleGroup);
-      const loadedItems = initial.items && initial.items.length > 0
-        ? initial.items
-        : initial.days
-        ? initial.days.flatMap((d) => d.items || [])
-        : [];
-      if (loadedItems.length > 0) setItems(loadedItems);
-    }
-  }, [initial]);
 
   // Tải danh mục bài tập từ API
   useEffect(() => {

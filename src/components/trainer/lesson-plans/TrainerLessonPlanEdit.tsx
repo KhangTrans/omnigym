@@ -57,7 +57,6 @@ export function TrainerLessonPlanEdit() {
             setInitialData({
               id: plan.id,
               name: plan.planName,
-              customerId: plan.customer?.id || "",
               goal: plan.goal,
               items,
             });
@@ -132,7 +131,7 @@ export function TrainerLessonPlanEdit() {
           : `${planInfo?.name} · Đang ở trạng thái Bản nháp (DRAFT). Bạn có thể chỉnh sửa và cập nhật trực tiếp.`
       }
     >
-      <PlanBuilder mode="edit" initial={initialData} />
+      <PlanBuilder key={initialData.id} mode="edit" initial={initialData} />
     </OPage>
   );
 }

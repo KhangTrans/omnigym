@@ -234,9 +234,10 @@ export function TrainerLessonPlanDetail() {
         <InfoList
           items={[
             {
-              label: "Học viên chỉ định",
+              label: "Phân loại",
               value: plan.customer ? (
                 <div className="flex items-center gap-2">
+                  <span className="text-xs text-zinc-400">Áp dụng cho:</span>
                   <TextLink
                     to="/trainer/customers/$id"
                     params={{ id: plan.customer.id }}
@@ -250,8 +251,8 @@ export function TrainerLessonPlanDetail() {
                   </span>
                 </div>
               ) : (
-                <span className="text-zinc-400 italic">
-                  Khung mẫu chung (Chưa gán học viên cụ thể)
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                  Khung giáo án mẫu
                 </span>
               ),
             },
