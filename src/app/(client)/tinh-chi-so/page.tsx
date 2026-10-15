@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Activity,
@@ -61,13 +61,35 @@ interface FitnessResponse {
 export default function CalculateFitnessPage() {
   const { isSignedIn } = useAuth();
 
-  // Form State
-  const [gender, setGender] = useState<"male" | "female">("male");
-  const [age, setAge] = useState<string>("25");
-  const [heightCm, setHeightCm] = useState<string>("170");
-  const [weightKg, setWeightKg] = useState<string>("65");
+  // Đọc trước cache từ phiên hoạt động để giao diện hiển thị tức thì (0ms), không bị khựng load
+  const getCachedMetrics = () => {
+    if (typeof window !== "undefined") {
+      try {
+        const raw = localStorage.getItem("omnigym_body_metrics");
+        if (raw) return JSON.parse(raw);
+      } catch {}
+    }
+    return null;
+  };
+
+  const initialMetrics = getCachedMetrics();
+
+  // Form State - Nạp tức thì từ cache nếu có, hoặc để trống cho khách vãng lai
+  const [gender, setGender] = useState<"male" | "female">(
+    initialMetrics?.gender === "FEMALE" ? "female" : "male"
+  );
+  const [age, setAge] = useState<string>(
+    initialMetrics?.age ? String(initialMetrics.age) : ""
+  );
+  const [heightCm, setHeightCm] = useState<string>(
+    initialMetrics?.height ? String(initialMetrics.height) : ""
+  );
+  const [weightKg, setWeightKg] = useState<string>(
+    initialMetrics?.weight ? String(initialMetrics.weight) : ""
+  );
   const [activityLevel, setActivityLevel] =
     useState<ActivityLevelType>("moderately_active");
+  const [autoSaveToProfile, setAutoSaveToProfile] = useState<boolean>(true);
 
   // Request & Response State
   const [isCalculating, setIsCalculating] = useState<boolean>(false);
@@ -76,6 +98,74 @@ export default function CalculateFitnessPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
   const [result, setResult] = useState<FitnessResponse | null>(null);
+
+  // Tự động tải số liệu hiện tại của chính tài khoản đang đăng nhập
+  useEffect(() => {
+    async function loadUserProfile() {
+      if (!isSignedIn) return;
+
+      try {
+        const data = await api.get<{
+          profile?: {
+            gender?: string;
+            dob?: string;
+            latestBodyMetric?: {
+              heightCm?: number;
+              weightKg?: number;
+            };
+          };
+        }>("/api/auth/profile");
+        const p = data?.profile;
+        if (p) {
+          // Giới tính
+          if (p.gender === "FEMALE") {
+            setGender("female");
+          } else if (p.gender === "MALE") {
+            setGender("male");
+          }
+
+          // Tính tuổi từ ngày sinh (dob)
+          let ageVal = "";
+          if (p.dob) {
+            const birthYear = new Date(p.dob).getFullYear();
+            const currentYear = new Date().getFullYear();
+            ageVal = String(Math.max(10, currentYear - birthYear));
+            setAge(ageVal);
+          }
+
+          // Chiều cao và cân nặng từ hồ sơ gần nhất
+          let hVal = "";
+          let wVal = "";
+          if (p.latestBodyMetric) {
+            if (p.latestBodyMetric.heightCm) {
+              hVal = String(p.latestBodyMetric.heightCm);
+              setHeightCm(hVal);
+            }
+            if (p.latestBodyMetric.weightKg) {
+              wVal = String(p.latestBodyMetric.weightKg);
+              setWeightKg(wVal);
+            }
+          }
+
+          try {
+            localStorage.setItem(
+              "omnigym_body_metrics",
+              JSON.stringify({
+                gender: p.gender,
+                age: ageVal,
+                height: hVal,
+                weight: wVal,
+              })
+            );
+          } catch {}
+        }
+      } catch (err) {
+        console.error("Lỗi khi tải thông tin hồ sơ cho trang tính chỉ số:", err);
+      }
+    }
+
+    loadUserProfile();
+  }, [isSignedIn]);
 
   // Danh mục mức độ vận động
   const activityOptions = [
@@ -116,9 +206,9 @@ export default function CalculateFitnessPage() {
     if (e) e.preventDefault();
     setFormError(null);
 
-    const numAge = Number(age);
-    const numHeight = Number(heightCm);
-    const numWeight = Number(weightKg);
+    const numAge = Number(String(age).trim());
+    const numHeight = Number(String(heightCm).replace(",", ".").trim());
+    const numWeight = Number(String(weightKg).replace(",", ".").trim());
 
     // Kiểm tra tính hợp lệ của dữ liệu đầu vào
     if (!age || isNaN(numAge) || numAge < 10 || numAge > 120) {
@@ -138,16 +228,23 @@ export default function CalculateFitnessPage() {
     setHasSaved(false);
 
     try {
+      const shouldSave = isSignedIn && autoSaveToProfile;
       const data = await api.post<FitnessResponse>("/api/fitness/calculate", {
         gender,
         age: numAge,
         heightCm: numHeight,
         weightKg: numWeight,
         activityLevel,
-        saveToProfile: false,
+        saveToProfile: shouldSave,
       });
 
       setResult(data);
+      if (data.savedToProfile) {
+        setHasSaved(true);
+        setSuccessToast("Đã tính toán và tự động cập nhật số đo mới vào hồ sơ cá nhân!");
+        setTimeout(() => setSuccessToast(null), 4000);
+      }
+
       // Cuộn mượt xuống vùng hiển thị kết quả trên thiết bị di động
       setTimeout(() => {
         const resultSection = document.getElementById("ket-qua-tinh-toan");
@@ -299,9 +396,25 @@ export default function CalculateFitnessPage() {
               </div>
               <div>
                 <h2 className="text-base font-bold text-white">Thông Số Cơ Thể</h2>
-                <p className="text-xs text-zinc-400">Nhập số chỉ số cơ thể để tính toán</p>
+                <p className="text-xs text-zinc-400">
+                  {isSignedIn
+                    ? "Đồng bộ từ hồ sơ của bạn"
+                    : "Nhập số chỉ số cơ thể để tính toán"}
+                </p>
               </div>
             </div>
+            {isSignedIn && (
+              <label className="flex items-center gap-1.5 cursor-pointer select-none text-[11px] text-zinc-400 hover:text-emerald-400 bg-[#070b13] px-2.5 py-1.5 rounded-lg border border-zinc-800 transition shrink-0">
+                <input
+                  type="checkbox"
+                  checked={autoSaveToProfile}
+                  onChange={(e) => setAutoSaveToProfile(e.target.checked)}
+                  className="w-3.5 h-3.5 accent-emerald-500 rounded"
+                />
+                <span className="hidden sm:inline">Tự động cập nhật hồ sơ</span>
+                <span className="sm:hidden">Lưu hồ sơ</span>
+              </label>
+            )}
           </div>
 
           <form onSubmit={handleCalculate} className="space-y-5">
@@ -353,11 +466,11 @@ export default function CalculateFitnessPage() {
                     value={age}
                     onChange={(e) => setAge(e.target.value)}
                     className="w-full px-4 py-2.5 bg-[#070b13] border border-zinc-800 focus:border-emerald-500/60 rounded-xl text-sm font-semibold text-white focus:outline-none transition"
-                    placeholder="25"
+                    placeholder="VD: 25"
                     required
                   />
                   <span className="absolute right-3 top-2.5 text-xs text-zinc-500 font-medium">
-                    
+
                   </span>
                 </div>
               </div>
@@ -370,16 +483,17 @@ export default function CalculateFitnessPage() {
                 <div className="relative">
                   <input
                     type="number"
+                    step="any"
                     min={50}
                     max={250}
                     value={heightCm}
                     onChange={(e) => setHeightCm(e.target.value)}
                     className="w-full px-4 py-2.5 bg-[#070b13] border border-zinc-800 focus:border-emerald-500/60 rounded-xl text-sm font-semibold text-white focus:outline-none transition"
-                    placeholder="170"
+                    placeholder="VD: 170"
                     required
                   />
                   <span className="absolute right-3 top-2.5 text-xs text-zinc-500 font-medium">
-                    
+
                   </span>
                 </div>
               </div>
@@ -392,16 +506,17 @@ export default function CalculateFitnessPage() {
                 <div className="relative">
                   <input
                     type="number"
+                    step="any"
                     min={20}
                     max={300}
                     value={weightKg}
                     onChange={(e) => setWeightKg(e.target.value)}
                     className="w-full px-4 py-2.5 bg-[#070b13] border border-zinc-800 focus:border-emerald-500/60 rounded-xl text-sm font-semibold text-white focus:outline-none transition"
-                    placeholder="65"
+                    placeholder="VD: 65"
                     required
                   />
                   <span className="absolute right-3 top-2.5 text-xs text-zinc-500 font-medium">
-                    
+
                   </span>
                 </div>
               </div>
@@ -487,7 +602,11 @@ export default function CalculateFitnessPage() {
               ) : (
                 <>
                   <Zap className="w-4 h-4" />
-                  <span>Tính Toán Chỉ Số Thể Lực</span>
+                  <span>
+                    {isSignedIn && autoSaveToProfile
+                      ? "Tính Toán & Cập Nhật Hồ Sơ"
+                      : "Tính Toán Chỉ Số Thể Lực"}
+                  </span>
                 </>
               )}
             </button>

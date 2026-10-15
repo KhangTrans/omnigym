@@ -317,7 +317,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Lấy access token hiện tại
-  const getAccessToken = () => localStorage.getItem("omnigym_token");
+  const getAccessToken = useCallback(() => localStorage.getItem("omnigym_token"), []);
 
   // Quản lý chu kỳ làm mới token thông minh dựa trên exp của JWT
   useEffect(() => {

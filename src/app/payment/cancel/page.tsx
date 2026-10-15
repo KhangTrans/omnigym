@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import {
   XCircle,
   ArrowLeft,
@@ -15,6 +15,27 @@ import {
 function PaymentCancelContent() {
   const searchParams = useSearchParams();
   const orderCode = searchParams.get("orderCode");
+
+  // Tự động đồng bộ trạng thái đơn hàng bị hủy về Backend
+  useEffect(() => {
+    if (!orderCode) return;
+    let isMounted = true;
+    fetch(`/api/payments/status/${orderCode}`, { cache: "no-store" })
+      .then(async (res) => {
+        if (!isMounted) return;
+        if (!res.ok) {
+          console.warn("Không thể đồng bộ trạng thái đơn hủy:", res.status);
+        }
+      })
+      .catch((err) => {
+        if (!isMounted) return;
+        console.warn("Lỗi khi đồng bộ trạng thái đơn hủy:", err);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [orderCode]);
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">

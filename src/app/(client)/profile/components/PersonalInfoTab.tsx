@@ -21,6 +21,8 @@ interface PersonalInfoTabProps {
   isLoadingProfile: boolean;
   isSavingProfile: boolean;
   profileError: string;
+  hasCompletedAssessment?: boolean;
+  onOpenAssessmentModal?: () => void;
   onSave: (e: React.FormEvent) => Promise<void>;
   onCancel: () => void;
 }
@@ -33,9 +35,21 @@ export default function PersonalInfoTab({
   isLoadingProfile,
   isSavingProfile,
   profileError,
+  hasCompletedAssessment = false,
+  onOpenAssessmentModal,
   onSave,
   onCancel,
 }: PersonalInfoTabProps) {
+  // Chuẩn hóa mapping giá trị cũ hoặc mã sang mã 5 mục tiêu chuẩn
+  const normalizeGoal = (val?: string) => {
+    if (!val) return "Muscle Hypertrophy";
+    if (val === "Fat Loss" || val === "Giảm mỡ & Thon gọn" || val === "Giảm cân cấp tốc") return "Fat Loss";
+    if (val === "Muscle Hypertrophy" || val === "Tăng cơ & Cải thiện vóc dáng" || val === "Tăng cơ giảm mỡ" || val === "Tăng cân tăng cơ") return "Muscle Hypertrophy";
+    if (val === "Strength" || val === "Phát triển sức mạnh") return "Strength";
+    if (val === "Endurance" || val === "Sức bền & Tim mạch") return "Endurance";
+    if (val === "Rehabilitation" || val === "Phục hồi & Cải thiện tư thế" || val === "Duy trì vóc dáng") return "Rehabilitation";
+    return val;
+  };
   return (
     <div className="bg-[#1e293b] border border-zinc-800/40 rounded-2xl p-4 sm:p-6 space-y-6 shadow-md">
       <div>
@@ -178,13 +192,40 @@ export default function PersonalInfoTab({
             <div className="border-t border-zinc-800/80 my-4" />
             <div className="space-y-4">
               {/* Tiêu đề & Nút thao tác nhanh */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-emerald-400" />
-                  <h4 className="text-xs font-extrabold text-emerald-400 uppercase tracking-wider">
-                    Hồ sơ thể trạng
-                  </h4>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-emerald-400" />
+                    <h4 className="text-xs font-extrabold text-emerald-400 uppercase tracking-wider">
+                      Hồ sơ thể trạng
+                    </h4>
+                  </div>
+
+                  {/* Badge trạng thái khảo sát */}
+                  {hasCompletedAssessment ? (
+                    <button
+                      type="button"
+                      onClick={onOpenAssessmentModal}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold transition cursor-pointer"
+                      title="Bấm để xem tóm tắt hồ sơ thể trạng"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      <span>Đã khảo sát thể trạng</span>
+                      <span className="text-[9px] underline opacity-80">(Xem chi tiết)</span>
+                    </button>
+                  ) : (
+                    <Link
+                      href="/khao-sat-suc-khoe"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] font-bold transition"
+                      title="Bấm để thực hiện khảo sát thể trạng ban đầu"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                      <span>Chưa khảo sát thể trạng</span>
+                      <span className="text-[9px] underline opacity-80">(Khảo sát ngay →)</span>
+                    </Link>
+                  )}
                 </div>
+
                 <div>
                   <Link
                     href="/tinh-chi-so"
@@ -408,13 +449,13 @@ export default function PersonalInfoTab({
                   />
                 </div>
 
-                {/* Goal */}
+                {/* Goal - Đồng bộ 100% với 5 mục tiêu chuẩn hóa khoa học */}
                 <div className="space-y-1.5">
                   <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
                     Mục tiêu luyện tập
                   </label>
                   <select
-                    value={personalInfo.fitnessGoal}
+                    value={normalizeGoal(personalInfo.fitnessGoal)}
                     onChange={(e) =>
                       setPersonalInfo({
                         ...personalInfo,
@@ -423,17 +464,20 @@ export default function PersonalInfoTab({
                     }
                     className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
                   >
-                    <option value="Tăng cơ giảm mỡ">
-                      Tăng cơ giảm mỡ
+                    <option value="Fat Loss">
+                      Giảm mỡ & Thon gọn (Fat Loss)
                     </option>
-                    <option value="Giảm cân cấp tốc">
-                      Giảm cân cấp tốc
+                    <option value="Muscle Hypertrophy">
+                      Tăng cơ & Cải thiện vóc dáng (Muscle Hypertrophy)
                     </option>
-                    <option value="Tăng cân tăng cơ">
-                      Tăng cân tăng cơ
+                    <option value="Strength">
+                      Phát triển sức mạnh (Strength)
                     </option>
-                    <option value="Duy trì vóc dáng">
-                      Duy trì vóc dáng
+                    <option value="Endurance">
+                      Sức bền & Tim mạch (Endurance)
+                    </option>
+                    <option value="Rehabilitation">
+                      Phục hồi & Cải thiện tư thế (Rehabilitation)
                     </option>
                   </select>
                 </div>

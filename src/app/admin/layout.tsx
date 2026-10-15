@@ -31,6 +31,7 @@ import {
   Award,
   ChevronLeft,
   ChevronRight,
+  Receipt,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -167,12 +168,19 @@ export default function AdminLayout({
           name: "Kho Bài Tập Hệ Thống",
           href: "/admin/exercises",
           icon: <Flame className="w-4 h-4" />,
+          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
       ],
     },
     {
       title: "Tài chính & Vận hành",
       items: [
+        {
+          name: "Danh Sách Thanh Toán",
+          href: "/admin/payments",
+          icon: <Receipt className="w-4 h-4" />,
+          roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
+        },
         {
           name: "Doanh Thu & Hoa Hồng",
           href: "/admin/billing",

@@ -16,6 +16,7 @@ import {
   Inbox,
 } from "lucide-react";
 import PTPackageCard from "@/components/client/packages/PTPackageCard";
+import SelectTrainerModal from "@/components/client/packages/SelectTrainerModal";
 import PackageFilterTabs, {
   PackageTabType,
 } from "@/components/client/packages/PackageFilterTabs";
@@ -35,6 +36,7 @@ export interface PackageItem {
   description?: string;
   benefits?: string[];
   facilityPrivileges?: string[];
+  trainerTier?: string;
 }
 
 /**
@@ -46,6 +48,7 @@ export default function PackageListPage() {
   const [ptPackages, setPtPackages] = useState<PackageItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedPTPackage, setSelectedPTPackage] = useState<PackageItem | null>(null);
 
   // Hàm làm mới lại danh sách theo yêu cầu của người dùng
   const handleRefresh = async () => {
@@ -181,7 +184,7 @@ export default function PackageListPage() {
           </div>
           <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-tight">
             Nâng tầm vóc dáng cùng <br className="hidden md:inline" />
-            <span className="bg-linear-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-emerald-400 to-emerald-500 bg-clip-text text-transparent">
               Đặc quyền hội viên cao cấp
             </span>
           </h1>
@@ -190,7 +193,7 @@ export default function PackageListPage() {
             bạn bứt phá giới hạn nhanh chóng.
           </p>
         </div>
-        <div className="relative w-36 h-36 md:w-44 md:h-44 bg-linear-to-tr from-emerald-500/20 to-teal-500/10 rounded-full flex items-center justify-center border border-[#1a2438] shadow-inner shrink-0">
+        <div className="relative w-36 h-36 md:w-44 md:h-44 bg-linear-to-tr from-emerald-500/20 to-emerald-600/10 rounded-full flex items-center justify-center border border-[#1a2438] shadow-inner shrink-0">
           <Sparkles className="absolute w-6 h-6 text-emerald-400 top-2 right-2 animate-pulse" />
           <ShoppingBag className="w-16 h-16 text-emerald-400" />
         </div>
@@ -438,7 +441,7 @@ export default function PackageListPage() {
           <div className="flex justify-between items-center">
             <div>
               <h2 className="text-xl font-black text-white flex items-center gap-2">
-                <UserCheck className="w-5 h-5 text-teal-400" />
+                <UserCheck className="w-5 h-5 text-emerald-400" />
                 Gói Tập Huấn Luyện Viên Cá Nhân (PT 1-kèm-1)
               </h2>
               <p className="text-xs text-zinc-500 mt-1">
@@ -450,7 +453,7 @@ export default function PackageListPage() {
               title="Làm mới danh sách gói PT"
               className="p-2 rounded-xl border border-zinc-800 bg-[#070b13] text-zinc-400 hover:text-white transition-colors cursor-pointer"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-teal-400" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-emerald-400" : ""}`} />
             </button>
           </div>
 
@@ -476,12 +479,20 @@ export default function PackageListPage() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {ptPackages.map((pkg) => (
-                <PTPackageCard key={pkg.id} pkg={pkg} formatVND={formatVND} />
+                <PTPackageCard key={pkg.id} pkg={pkg} formatVND={formatVND} onSelect={(p) => setSelectedPTPackage(p)} />
               ))}
             </div>
           )}
         </div>
       )}
+
+      {/* Modal Chọn Huấn luyện viên cho Gói PT */}
+      <SelectTrainerModal
+        isOpen={!!selectedPTPackage}
+        onClose={() => setSelectedPTPackage(null)}
+        packageItem={selectedPTPackage}
+        formatVND={formatVND}
+      />
     </div>
   );
 }

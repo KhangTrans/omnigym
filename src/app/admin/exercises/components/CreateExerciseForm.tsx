@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/app/AuthProvider";
 import {
   ArrowLeft,
   Flame,
@@ -42,7 +43,26 @@ const LEVELS = ["Mới bắt đầu", "Trung bình", "Nâng cao"];
 
 export function CreateExerciseForm() {
   const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
+
+  // Kiểm tra phân quyền: Chỉ Manager/Admin mới được tạo bài tập chuẩn
+  useEffect(() => {
+    if (!authLoading && user) {
+      const role = (user.role || "").toUpperCase();
+      const roles = (user.roles || []).map((r) => r.toUpperCase());
+      const allRoles = Array.from(new Set([role, ...roles]));
+      const isAllowed =
+        allRoles.includes("MANAGER") ||
+        allRoles.includes("ADMIN") ||
+        allRoles.includes("SYSTEM_ADMIN");
+
+      if (!isAllowed) {
+        toast.error("Từ chối truy cập", "Bạn không có quyền khai báo bài tập mới.");
+        router.replace("/admin/dashboard");
+      }
+    }
+  }, [authLoading, user, router, toast]);
 
   // Form State
   const [name, setName] = useState("");

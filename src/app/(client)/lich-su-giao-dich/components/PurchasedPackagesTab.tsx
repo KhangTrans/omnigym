@@ -1,12 +1,11 @@
 "use client";
 
-import React from "react";
+import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  Calendar,
   Clock,
   Dumbbell,
-  Receipt,
   CheckCircle2,
   AlertCircle,
   XCircle,
@@ -18,17 +17,69 @@ import {
   Loader2,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { api } from "@/lib/api-client";
 import { PurchasedPackageItem } from "../types";
 
 interface PurchasedPackagesTabProps {
   packages: PurchasedPackageItem[];
   isLoading: boolean;
+  onRefresh?: () => void;
+}
+
+interface OrderStatusResult {
+  orderCode: number;
+  status: string;
+  checkoutUrl?: string | null;
 }
 
 export default function PurchasedPackagesTab({
   packages,
   isLoading,
+  onRefresh,
 }: PurchasedPackagesTabProps) {
+  const router = useRouter();
+  const [loadingOrderCode, setLoadingOrderCode] = useState<number | null>(null);
+
+  const handlePayNow = async (item: PurchasedPackageItem) => {
+    const invoice = item.latestInvoice;
+    if (!invoice?.orderCode) return;
+
+    setLoadingOrderCode(invoice.orderCode);
+    try {
+      // 1. Kiểm tra trạng thái đơn hàng thời gian thực từ API
+      const res = await api.get<{ data: OrderStatusResult }>(`/api/payments/status/${invoice.orderCode}`);
+      const statusData = res?.data;
+
+      if (statusData?.status === "PAID") {
+        toast.success("Đơn hàng này đã được thanh toán thành công!");
+        router.push(`/payment/success?orderCode=${invoice.orderCode}`);
+        return;
+      }
+
+      if (statusData?.status === "CANCELLED") {
+        toast.warning("Đơn hàng này đã bị hủy trên cổng PayOS.");
+        if (onRefresh) onRefresh();
+        return;
+      }
+
+      // 2. Nếu đơn còn hiệu lực PENDING, chuyển hướng tới PayOS checkoutUrl
+      const targetUrl =
+        statusData?.checkoutUrl ||
+        invoice.checkoutUrl ||
+        (invoice.transactionRef ? `https://pay.payos.vn/web/${invoice.transactionRef}` : null);
+
+      if (targetUrl) {
+        window.location.assign(targetUrl);
+      } else {
+        toast.error("Không tìm thấy liên kết thanh toán. Vui lòng đặt lại gói.");
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Đã xảy ra lỗi kiểm tra thanh toán";
+      toast.error(msg);
+    } finally {
+      setLoadingOrderCode(null);
+    }
+  };
   const formatVND = (val: number) => {
     return new Intl.NumberFormat("vi-VN", {
       style: "currency",
@@ -128,10 +179,10 @@ export default function PurchasedPackagesTab({
             {packages.map((item) => {
               const isPT = item.packageType === "PT";
               const invoice = item.latestInvoice;
-              const isPaid = invoice?.paymentStatus === "PAID";
-              const isPending = item.status === "PENDING" || invoice?.paymentStatus === "PENDING";
-              const isCancelled = item.status === "CANCELLED";
-              const isExpired = item.isExpired || item.status === "EXPIRED";
+              const isCancelled = item.status === "CANCELLED" || invoice?.paymentStatus === "CANCELLED";
+              const isPaid = !isCancelled && (invoice?.paymentStatus === "PAID" || item.status === "ACTIVE");
+              const isPending = !isCancelled && !isPaid && (item.status === "PENDING" || invoice?.paymentStatus === "PENDING");
+              const isExpired = !isCancelled && (item.isExpired || item.status === "EXPIRED");
 
               return (
                 <tr
@@ -284,17 +335,31 @@ export default function PurchasedPackagesTab({
                   {/* Cột 7: Thao Tác */}
                   <td className="p-4 align-top text-center">
                     {isPending && invoice?.orderCode ? (
-                      <Link
-                        href={`/payment/checkout?orderCode=${invoice.orderCode}`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-zinc-950 text-[11px] font-black transition-colors"
+                      <button
+                        type="button"
+                        onClick={() => handlePayNow(item)}
+                        disabled={loadingOrderCode === invoice.orderCode}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-zinc-950 text-[11px] font-black transition-colors cursor-pointer shadow-sm"
                       >
-                        <CreditCard className="w-3 h-3" />
+                        {loadingOrderCode === invoice.orderCode ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <CreditCard className="w-3 h-3" />
+                        )}
                         <span>Thanh toán</span>
+                      </button>
+                    ) : isCancelled ? (
+                      <Link
+                        href={isPT && item.trainer ? `/huan-luyen-vien/${item.trainer.id}` : `/goi-tap`}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-emerald-400 hover:text-emerald-300 text-[11px] font-bold border border-zinc-700 transition-colors"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Mua lại</span>
                       </Link>
                     ) : (isExpired || item.isExpiringSoon) ? (
                       <Link
                         href="/goi-tap"
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-750 text-emerald-400 hover:text-emerald-300 text-[11px] font-bold border border-zinc-700 transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-emerald-400 hover:text-emerald-300 text-[11px] font-bold border border-zinc-700 transition-colors"
                       >
                         <RotateCcw className="w-3 h-3" />
                         <span>Gia hạn</span>

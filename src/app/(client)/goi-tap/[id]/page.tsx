@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useEffect, useState, use, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import SelectTrainerModal from "@/components/client/packages/SelectTrainerModal";
 import { useAuth } from "@/app/AuthProvider";
 import { api } from "@/lib/api-client";
 import {
@@ -39,6 +40,7 @@ interface PackageDetail {
   durationDays: number;
   totalSessions: number;
   isActive: boolean;
+  trainerTier?: string;
   durationDisplay?: string;
   description?: string;
   benefits?: string[];
@@ -49,14 +51,14 @@ interface PackageDetail {
 /**
  * Giao diện hiển thị chi tiết gói tập (PackageDetailPage - Hỗ trợ cả Membership & PT)
  */
-export default function PackageDetailPage({
-  params,
+function PackageDetailContent({
+  packageId,
 }: {
-  params: Promise<{ id: string }>;
+  packageId: string;
 }) {
-  const resolvedParams = use(params);
-  const packageId = resolvedParams.id;
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const trainerId = searchParams.get("trainerId");
   const { isSignedIn } = useAuth();
 
   const [pkg, setPkg] = useState<PackageDetail | null>(null);
@@ -64,8 +66,23 @@ export default function PackageDetailPage({
   const [error, setError] = useState<string | null>(null);
   const [isNotFound, setIsNotFound] = useState(false);
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
+  const [showSelectTrainerModal, setShowSelectTrainerModal] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [designatedTrainer, setDesignatedTrainer] = useState<{ id: string; fullName: string; trainerTier?: string } | null>(null);
+
+  useEffect(() => {
+    if (trainerId) {
+      fetch(`/api/trainers/${trainerId}`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data) setDesignatedTrainer(data);
+        })
+        .catch(() => {});
+    } else {
+      setDesignatedTrainer(null);
+    }
+  }, [trainerId]);
 
   const fetchPackageDetail = async () => {
     setLoading(true);
@@ -128,8 +145,16 @@ export default function PackageDetailPage({
   };
 
   const handleActionClick = () => {
+    if (pkg?.type === "PT" && !trainerId) {
+      setShowSelectTrainerModal(true);
+      return;
+    }
+
     if (!isSignedIn) {
-      router.push(`/login?redirect=/goi-tap/${packageId}`);
+      const redirectUrl = trainerId
+        ? `/goi-tap/${packageId}?trainerId=${trainerId}`
+        : `/goi-tap/${packageId}`;
+      router.push(`/login?redirect=${encodeURIComponent(redirectUrl)}`);
     } else {
       setCheckoutError(null);
       setShowCheckoutModal(true);
@@ -157,6 +182,7 @@ export default function PackageDetailPage({
         };
       }>("/api/payments/checkout-membership", {
         packageId,
+        trainerId: trainerId || undefined,
         returnUrl: `${origin}/payment/success`,
         cancelUrl: `${origin}/payment/cancel`,
       });
@@ -289,7 +315,7 @@ export default function PackageDetailPage({
           <div
             className={`relative rounded-3xl border p-6 md:p-8 space-y-6 shadow-2xl overflow-hidden ${
               isPT
-                ? "bg-linear-to-b from-[#0c222e] via-[#091823] to-[#070b13] border-teal-500/40 ring-1 ring-teal-500/20"
+                ? "bg-linear-to-b from-[#101c30] via-[#090f1d] to-[#070b13] border-emerald-500/40 ring-1 ring-emerald-500/20"
                 : isGold
                   ? "bg-linear-to-b from-[#101c30] via-[#090f1d] to-[#070b13] border-emerald-500/40 ring-1 ring-emerald-500/20"
                   : "bg-linear-to-b from-[#0d1527] to-[#070b13] border-[#1a2438]"
@@ -298,7 +324,7 @@ export default function PackageDetailPage({
             {/* Background Glow */}
             <div
               className={`absolute top-0 right-0 w-80 h-80 rounded-full blur-3xl pointer-events-none ${
-                isPT ? "bg-teal-500/10" : "bg-emerald-500/5"
+                isPT ? "bg-emerald-500/10" : "bg-emerald-500/5"
               }`}
             />
 
@@ -306,11 +332,11 @@ export default function PackageDetailPage({
               <div className="flex flex-wrap items-center gap-2">
                 {isPT ? (
                   <>
-                    <span className="px-3 py-1 rounded-full text-[11px] font-black tracking-wider uppercase bg-teal-500/10 text-teal-300 border border-teal-500/20 flex items-center gap-1.5">
-                      <UserCheck className="w-3.5 h-3.5 text-teal-400" />
+                    <span className="px-3 py-1 rounded-full text-[11px] font-black tracking-wider uppercase bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 flex items-center gap-1.5">
+                      <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
                       Gói Luyện Tập PT 1-kèm-1
                     </span>
-                    <span className="px-3 py-1 rounded-full text-[11px] font-black tracking-wide uppercase bg-teal-500/15 text-teal-300 border border-teal-500/30">
+                    <span className="px-3 py-1 rounded-full text-[11px] font-black tracking-wide uppercase bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                       {pkg.totalSessions} Buổi Tập
                     </span>
                     <span className="px-3 py-1 rounded-full text-[11px] font-bold tracking-wide uppercase bg-zinc-800/80 text-zinc-300 border border-zinc-700/50">
@@ -344,7 +370,7 @@ export default function PackageDetailPage({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-zinc-800/80">
                 <div className="p-3.5 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-1">
                   <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
-                    <Clock className={`w-3.5 h-3.5 ${isPT ? "text-teal-400" : "text-emerald-400"}`} />
+                    <Clock className={`w-3.5 h-3.5 ${isPT ? "text-emerald-400" : "text-emerald-400"}`} />
                     <span>Thời hạn</span>
                   </div>
                   <div className="text-sm font-black text-white">
@@ -355,7 +381,7 @@ export default function PackageDetailPage({
                 <div className="p-3.5 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-1">
                   <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
                     {isPT ? (
-                      <UserCheck className="w-3.5 h-3.5 text-teal-400" />
+                      <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
                     ) : (
                       <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
                     )}
@@ -369,7 +395,7 @@ export default function PackageDetailPage({
                 <div className="p-3.5 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-1">
                   <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
                     {isPT ? (
-                      <Dumbbell className="w-3.5 h-3.5 text-teal-400" />
+                      <Dumbbell className="w-3.5 h-3.5 text-emerald-400" />
                     ) : (
                       <Calendar className="w-3.5 h-3.5 text-emerald-400" />
                     )}
@@ -383,7 +409,7 @@ export default function PackageDetailPage({
                 <div className="p-3.5 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 space-y-1">
                   <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
                     {isPT ? (
-                      <Calendar className="w-3.5 h-3.5 text-teal-400" />
+                      <Calendar className="w-3.5 h-3.5 text-emerald-400" />
                     ) : (
                       <BadgeCheck className="w-3.5 h-3.5 text-emerald-400" />
                     )}
@@ -404,7 +430,7 @@ export default function PackageDetailPage({
                 <div
                   className={`w-9 h-9 rounded-xl flex items-center justify-center ${
                     isPT
-                      ? "bg-teal-500/10 border border-teal-500/20 text-teal-400"
+                      ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
                       : "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
                   }`}
                 >
@@ -432,7 +458,7 @@ export default function PackageDetailPage({
                   >
                     <CheckCircle2
                       className={`w-4 h-4 shrink-0 mt-0.5 ${
-                        isPT ? "text-teal-400" : "text-emerald-400"
+                        isPT ? "text-emerald-400" : "text-emerald-400"
                       }`}
                     />
                     <span>{benefit}</span>
@@ -449,7 +475,7 @@ export default function PackageDetailPage({
                 <div
                   className={`w-9 h-9 rounded-xl flex items-center justify-center ${
                     isPT
-                      ? "bg-teal-500/10 border border-teal-500/20 text-teal-400"
+                      ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
                       : "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
                   }`}
                 >
@@ -470,7 +496,7 @@ export default function PackageDetailPage({
                     <div
                       className={`w-5 h-5 rounded-lg flex items-center justify-center shrink-0 mt-0.5 font-mono text-[10px] font-bold ${
                         isPT
-                          ? "bg-teal-500/10 text-teal-400"
+                          ? "bg-emerald-500/10 text-emerald-400"
                           : "bg-emerald-500/10 text-emerald-400"
                       }`}
                     >
@@ -490,7 +516,7 @@ export default function PackageDetailPage({
                 <div
                   className={`w-9 h-9 rounded-xl flex items-center justify-center ${
                     isPT
-                      ? "bg-teal-500/10 border border-teal-500/20 text-teal-400"
+                      ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
                       : "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
                   }`}
                 >
@@ -514,12 +540,12 @@ export default function PackageDetailPage({
                   >
                     <h3
                       className={`text-xs font-bold flex items-center gap-1.5 ${
-                        isPT ? "text-teal-400" : "text-emerald-400"
+                        isPT ? "text-emerald-400" : "text-emerald-400"
                       }`}
                     >
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
-                          isPT ? "bg-teal-400" : "bg-emerald-400"
+                          isPT ? "bg-emerald-500" : "bg-emerald-400"
                         }`}
                       />
                       {policy.title}
@@ -538,7 +564,7 @@ export default function PackageDetailPage({
             <div className="space-y-1 pb-4 border-b border-zinc-800/80">
               <div
                 className={`text-[10px] font-bold uppercase tracking-wider ${
-                  isPT ? "text-teal-400" : "text-emerald-400"
+                  isPT ? "text-emerald-400" : "text-emerald-400"
                 }`}
               >
                 {isPT ? "Bảng giá dịch vụ PT kèm 1-1" : "Bảng giá niêm yết chính thức"}
@@ -556,33 +582,51 @@ export default function PackageDetailPage({
               </div>
 
               {isPT && pkg.totalSessions > 0 && (
-                <div className="flex items-center justify-between p-3 rounded-xl bg-teal-500/10 border border-teal-500/20 text-xs">
+                <div className="flex items-center justify-between p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs">
                   <span className="text-zinc-400">Đơn giá tương đương:</span>
-                  <span className="font-mono font-black text-teal-300">
+                  <span className="font-mono font-black text-emerald-300">
                     {formatVND(Math.round(pkg.price / pkg.totalSessions))}/buổi
                   </span>
                 </div>
               )}
             </div>
 
+            {isPT && designatedTrainer && (
+              <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 space-y-1.5">
+                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  <span className="flex items-center gap-1">
+                    <UserCheck className="w-3.5 h-3.5" /> HLV hướng dẫn
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowSelectTrainerModal(true)}
+                    className="text-zinc-400 hover:text-white underline cursor-pointer"
+                  >
+                    Đổi HLV
+                  </button>
+                </div>
+                <div className="text-sm font-black text-white">{designatedTrainer.fullName}</div>
+              </div>
+            )}
+
             <button
               onClick={handleActionClick}
               className={`w-full py-4 rounded-2xl font-black text-sm tracking-wide transition-all duration-200 flex items-center justify-center gap-2 shadow-xl cursor-pointer active:scale-[0.98] ${
                 isPT
-                  ? "bg-teal-400 hover:bg-teal-300 text-zinc-950 shadow-teal-500/20"
+                  ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20"
                   : isGold
                     ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20"
                     : "bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/10"
               }`}
             >
-              <span>{isPT ? "Đăng ký gói PT ngay" : "Đăng ký mua gói ngay"}</span>
+              <span>{isPT && !trainerId ? "Chọn Huấn Luyện Viên & Đăng Ký" : isPT ? "Đăng ký gói PT ngay" : "Đăng ký mua gói ngay"}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
             <div className="space-y-2.5 pt-2 border-t border-zinc-800/80 text-xs text-zinc-400">
               <div className="flex items-center gap-2">
                 <CheckCircle2
-                  className={`w-3.5 h-3.5 shrink-0 ${isPT ? "text-teal-400" : "text-emerald-400"}`}
+                  className={`w-3.5 h-3.5 shrink-0 ${isPT ? "text-emerald-400" : "text-emerald-400"}`}
                 />
                 <span>
                   {isPT
@@ -592,7 +636,7 @@ export default function PackageDetailPage({
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2
-                  className={`w-3.5 h-3.5 shrink-0 ${isPT ? "text-teal-400" : "text-emerald-400"}`}
+                  className={`w-3.5 h-3.5 shrink-0 ${isPT ? "text-emerald-400" : "text-emerald-400"}`}
                 />
                 <span>
                   {isPT
@@ -602,7 +646,7 @@ export default function PackageDetailPage({
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2
-                  className={`w-3.5 h-3.5 shrink-0 ${isPT ? "text-teal-400" : "text-emerald-400"}`}
+                  className={`w-3.5 h-3.5 shrink-0 ${isPT ? "text-emerald-400" : "text-emerald-400"}`}
                 />
                 <span>Thanh toán bảo mật trực tuyến qua PayOS & VNPay</span>
               </div>
@@ -612,7 +656,7 @@ export default function PackageDetailPage({
               <div
                 className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                   isPT
-                    ? "bg-teal-500/10 text-teal-400"
+                    ? "bg-emerald-500/10 text-emerald-400"
                     : "bg-emerald-500/10 text-emerald-400"
                 }`}
               >
@@ -622,7 +666,7 @@ export default function PackageDetailPage({
                 <div className="text-[11px] font-bold text-white">Cần tư vấn trực tiếp?</div>
                 <div className="text-[11px] text-zinc-400">
                   Liên hệ lễ tân phòng gym:{" "}
-                  <strong className={isPT ? "text-teal-400" : "text-emerald-400"}>1900 8888</strong>
+                  <strong className={isPT ? "text-emerald-400" : "text-emerald-400"}>1900 8888</strong>
                 </div>
               </div>
             </div>
@@ -657,12 +701,18 @@ export default function PackageDetailPage({
               {isPT && (
                 <div className="flex justify-between text-xs">
                   <span className="text-zinc-400">Số buổi tập kèm:</span>
-                  <span className="font-bold text-teal-400">{pkg.totalSessions} buổi kèm 1-1</span>
+                  <span className="font-bold text-emerald-400">{pkg.totalSessions} buổi kèm 1-1</span>
+                </div>
+              )}
+              {trainerId && (
+                <div className="flex justify-between text-xs">
+                  <span className="text-zinc-400">Huấn luyện viên:</span>
+                  <span className="font-bold text-emerald-400">Kèm riêng theo chỉ định</span>
                 </div>
               )}
               <div className="flex justify-between text-xs">
                 <span className="text-zinc-400">Thời hạn sử dụng:</span>
-                <span className={`font-bold ${isPT ? "text-teal-400" : "text-emerald-400"}`}>
+                <span className={`font-bold ${isPT ? "text-emerald-400" : "text-emerald-400"}`}>
                   {pkg.durationDisplay || `${pkg.durationDays} ngày`}
                 </span>
               </div>
@@ -679,14 +729,25 @@ export default function PackageDetailPage({
               </div>
             )}
 
-            <div
-              className={`p-3.5 rounded-xl border text-xs leading-relaxed ${
-                isPT
-                  ? "bg-teal-500/10 border-teal-500/20 text-teal-300"
-                  : "bg-emerald-500/10 border-emerald-500/20 text-emerald-300"
-              }`}
-            >
-              Thanh toán trực tuyến quét mã VietQR tự động qua cổng <strong>PayOS</strong>. Gói tập sẽ được kích hoạt ngay khi giao dịch hoàn tất.
+            <div className="space-y-2.5">
+              <div
+                className={`p-3.5 rounded-xl border text-xs leading-relaxed ${
+                  isPT
+                    ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-300"
+                    : "bg-emerald-500/10 border-emerald-500/20 text-emerald-300"
+                }`}
+              >
+                Thanh toán trực tuyến quét mã VietQR tự động qua cổng <strong>PayOS</strong>. Gói tập sẽ được kích hoạt ngay khi giao dịch hoàn tất.
+              </div>
+
+              {isPT && (
+                <div className="p-3 rounded-xl border border-amber-500/25 bg-amber-500/5 text-[11px] text-amber-300/90 leading-relaxed flex items-start gap-2">
+                  <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Lưu ý an toàn thể chất:</strong> Sau khi thanh toán, bạn cần hoàn tất bản khảo sát thể trạng (khoảng 2 phút) để Huấn luyện viên nắm rõ tiền sử chấn thương và kích hoạt quyền đặt lịch tập luyện.
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="flex items-center gap-3">
@@ -702,7 +763,7 @@ export default function PackageDetailPage({
                 disabled={isCheckingOut}
                 className={`flex-1 py-3 rounded-xl text-xs font-black transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer ${
                   isPT
-                    ? "bg-teal-400 hover:bg-teal-300 text-zinc-950 shadow-teal-500/20"
+                    ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20"
                     : "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20"
                 }`}
               >
@@ -719,6 +780,33 @@ export default function PackageDetailPage({
           </div>
         </div>
       )}
+
+      {/* Modal Chọn HLV khi mua gói PT */}
+      <SelectTrainerModal
+        isOpen={showSelectTrainerModal}
+        onClose={() => setShowSelectTrainerModal(false)}
+        packageItem={pkg}
+        formatVND={formatVND}
+      />
     </div>
+  );
+}
+
+export default function PackageDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const resolvedParams = use(params);
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[60vh] flex items-center justify-center">
+          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+        </div>
+      }
+    >
+      <PackageDetailContent packageId={resolvedParams.id} />
+    </Suspense>
   );
 }

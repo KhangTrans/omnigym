@@ -18,6 +18,7 @@ import {
   XCircle,
   Eye,
   CalendarDays,
+  Crown,
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { useAuth } from "@/app/AuthProvider";
@@ -37,6 +38,7 @@ interface AdminTrainerItem {
   avatarUrl: string | null;
   specialization: string;
   experienceYears: number;
+  trainerTier?: string;
   ratingAvg: number;
   approvalStatus: "APPROVED" | "PENDING" | "REJECTED" | string;
   verifiedCertificatesCount: number;
@@ -62,12 +64,15 @@ export default function AdminTrainersPage() {
   );
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
 
-  // Bộ lọc theo trạng thái duyệt hồ sơ duy nhất như yêu cầu
+  // Bộ lọc theo trạng thái duyệt hồ sơ và cấp bậc
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [approvalFilter, setApprovalFilter] = useState("ALL");
+  const [tierFilter, setTierFilter] = useState("ALL");
   const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
+  const [isTierDropdownOpen, setIsTierDropdownOpen] = useState(false);
   const filterRef = useRef<HTMLDivElement>(null);
+  const tierFilterRef = useRef<HTMLDivElement>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [limit] = useState(10);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -95,6 +100,12 @@ export default function AdminTrainersPage() {
       ) {
         setIsFilterDropdownOpen(false);
       }
+      if (
+        tierFilterRef.current &&
+        !tierFilterRef.current.contains(event.target as Node)
+      ) {
+        setIsTierDropdownOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -106,6 +117,7 @@ export default function AdminTrainersPage() {
     {
       search: debouncedSearch.trim() || undefined,
       approvalStatus: approvalFilter !== "ALL" ? approvalFilter : undefined,
+      trainerTier: tierFilter !== "ALL" ? tierFilter : undefined,
       page: currentPage,
       limit,
     },
@@ -120,9 +132,10 @@ export default function AdminTrainersPage() {
   const handleRefresh = async () => {
     setIsRefreshing(true);
     try {
-      await mutate();
-      if (currentTab === "pending_certs") {
-        await fetchPendingCerts();
+      if (isManager) {
+        await Promise.all([mutate(), fetchPendingCerts()]);
+      } else {
+        await mutate();
       }
     } catch (err: unknown) {
       const error = err as { message?: string };
@@ -176,11 +189,13 @@ export default function AdminTrainersPage() {
     }
   }, [toast]);
 
+  // Với Manager: Luôn nạp danh sách chứng chỉ chờ duyệt ngay khi vào trang để hiển thị badge số lượng tức thì
+  // và tự động cập nhật lại khi người dùng chuyển qua tab pending_certs
   useEffect(() => {
-    if (currentTab === "pending_certs") {
+    if (isManager) {
       fetchPendingCerts();
     }
-  }, [currentTab, fetchPendingCerts]);
+  }, [currentTab, fetchPendingCerts, isManager]);
 
   const filterOptions = [
     {
@@ -209,9 +224,40 @@ export default function AdminTrainersPage() {
     },
   ];
 
+  const tierFilterOptions = [
+    {
+      value: "ALL",
+      label: "Tất cả cấp bậc",
+      color: "text-zinc-200",
+      icon: <Users className="w-3.5 h-3.5 text-zinc-400 shrink-0" />,
+    },
+    {
+      value: "MASTER",
+      label: "Master",
+      color: "text-purple-300",
+      icon: <Crown className="w-3.5 h-3.5 text-purple-400 shrink-0" />,
+    },
+    {
+      value: "SENIOR",
+      label: "Senior",
+      color: "text-blue-300",
+      icon: <Award className="w-3.5 h-3.5 text-blue-400 shrink-0" />,
+    },
+    {
+      value: "JUNIOR",
+      label: "Junior",
+      color: "text-emerald-300",
+      icon: <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />,
+    },
+  ];
+
   const currentFilterOption =
     filterOptions.find((opt) => opt.value === approvalFilter) ||
     filterOptions[0];
+
+  const currentTierOption =
+    tierFilterOptions.find((opt) => opt.value === tierFilter) ||
+    tierFilterOptions[0];
 
   // Helper render initials avatar
   const getInitials = (name: string) => {
@@ -239,13 +285,6 @@ export default function AdminTrainersPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Link
-            href="/admin/schedule"
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm"
-          >
-            <CalendarDays className="w-3.5 h-3.5" />
-            Thời Khóa Biểu & Mật Độ Ca (UC-55.5)
-          </Link>
           <button
             onClick={handleRefresh}
             disabled={isRefreshing || isLoading}
@@ -259,42 +298,44 @@ export default function AdminTrainersPage() {
         </div>
       </div>
 
-      {/* Tabs Chuyển Đổi Danh Sách HLV và Duyệt Chứng Chỉ Bổ Sung (UC-55.2) */}
-      <div className="flex items-center gap-2 border-b border-zinc-800">
-        <button
-          type="button"
-          onClick={() => setCurrentTab("trainers")}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
-            currentTab === "trainers"
-              ? "border-emerald-500 text-emerald-400"
-              : "border-transparent text-zinc-400 hover:text-white"
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          <span>Danh Sách Huấn Luyện Viên</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setCurrentTab("pending_certs")}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
-            currentTab === "pending_certs"
-              ? "border-emerald-500 text-emerald-400"
-              : "border-transparent text-zinc-400 hover:text-white"
-          }`}
-        >
-          <Award className="w-4 h-4" />
-          <span>Duyệt Chứng Chỉ Bổ Sung</span>
-          {pendingCerts.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold">
-              {pendingCerts.length}
-            </span>
-          )}
-        </button>
-      </div>
+      {/* Tabs Chuyển Đổi Danh Sách HLV và Duyệt Chứng Chỉ Bổ Sung (Chỉ hiển thị cho Manager theo UC-55.2) */}
+      {isManager && (
+        <div className="flex items-center gap-2 border-b border-zinc-800">
+          <button
+            type="button"
+            onClick={() => setCurrentTab("trainers")}
+            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+              currentTab === "trainers"
+                ? "border-emerald-500 text-emerald-400"
+                : "border-transparent text-zinc-400 hover:text-white"
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>Danh Sách Huấn Luyện Viên</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setCurrentTab("pending_certs")}
+            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+              currentTab === "pending_certs"
+                ? "border-emerald-500 text-emerald-400"
+                : "border-transparent text-zinc-400 hover:text-white"
+            }`}
+          >
+            <Award className="w-4 h-4" />
+            <span>Duyệt Chứng Chỉ Bổ Sung</span>
+            {pendingCerts.length > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold">
+                {pendingCerts.length}
+              </span>
+            )}
+          </button>
+        </div>
+      )}
 
       {!isManager || currentTab === "trainers" ? (
         <>
-          {/* 2. Toolbar Tìm Kiếm & Duy Nhất Bộ Lọc Duyệt Hồ Sơ */}
+          {/* 2. Toolbar Tìm Kiếm & Bộ Lọc Duyệt Hồ Sơ, Cấp Bậc */}
           <div className="bg-[#1e293b]/80 border border-zinc-800/80 rounded-2xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             {/* Input Tìm kiếm */}
             <div className="relative flex-1">
@@ -308,12 +349,73 @@ export default function AdminTrainersPage() {
               />
             </div>
 
+            {/* Custom Dropdown Lọc Cấp bậc (Level) */}
+            <div className="relative w-full sm:w-48" ref={tierFilterRef}>
+              <button
+                type="button"
+                onClick={() => setIsTierDropdownOpen((prev) => !prev)}
+                className="w-full flex items-center gap-2 bg-[#0c101d] border border-zinc-800 hover:border-zinc-700 rounded-xl px-3 py-2 text-xs font-medium text-white transition-all cursor-pointer shadow-sm justify-between"
+              >
+                <div className="flex items-center gap-2 truncate">
+                  {currentTierOption.icon}
+                  <span
+                    className={`font-semibold ${currentTierOption.color} truncate`}
+                  >
+                    {currentTierOption.label}
+                  </span>
+                </div>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
+                    isTierDropdownOpen ? "rotate-180 text-emerald-400" : ""
+                  }`}
+                />
+              </button>
+
+              {/* Menu Dropdown Popup Cấp bậc */}
+              {isTierDropdownOpen && (
+                <div className="absolute left-0 right-0 top-full mt-1.5 w-full bg-[#162032] border border-zinc-700/80 rounded-xl shadow-2xl overflow-hidden z-50 animate-scale-in py-1">
+                  <div className="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400 border-b border-zinc-800/80">
+                    Cấp bậc Huấn luyện viên
+                  </div>
+                  {tierFilterOptions.map((opt) => {
+                    const isSelected = opt.value === tierFilter;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => {
+                          setTierFilter(opt.value);
+                          setCurrentPage(1);
+                          setIsTierDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-3.5 py-2.5 text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
+                          isSelected
+                            ? "bg-emerald-500/15 text-white"
+                            : "text-zinc-300 hover:bg-slate-800/80 hover:text-white"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 truncate">
+                          {opt.icon}
+                          <span className={`${opt.color} truncate`}>
+                            {opt.label}
+                          </span>
+                        </div>
+                        {isSelected && (
+                          <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 ml-1.5" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
             {/* Custom Dropdown Lọc Trạng thái Duyệt hồ sơ thiết kế giao diện chuẩn đẹp */}
-            <div className="relative w-full sm:w-56" ref={filterRef}>
+            <div className="relative w-full sm:w-48" ref={filterRef}>
               <button
                 type="button"
                 onClick={() => setIsFilterDropdownOpen((prev) => !prev)}
-                className="w-full flex items-center gap-2.5 bg-[#0c101d] border border-zinc-800 hover:border-zinc-700 rounded-xl px-3.5 py-2 text-xs font-medium text-white transition-all cursor-pointer shadow-sm justify-between"
+                className="w-full flex items-center gap-2 bg-[#0c101d] border border-zinc-800 hover:border-zinc-700 rounded-xl px-3 py-2 text-xs font-medium text-white transition-all cursor-pointer shadow-sm justify-between"
               >
                 <div className="flex items-center gap-2 truncate">
                   {currentFilterOption.icon}
@@ -376,22 +478,25 @@ export default function AdminTrainersPage() {
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-[#1a2438] bg-[#121c32]/80 text-zinc-400 text-[11px] uppercase tracking-wider font-bold">
-                    <th className="py-3.5 px-4 whitespace-nowrap min-w-[240px]">
+                    <th className="py-3 px-3.5 whitespace-nowrap">
                       Huấn luyện viên
                     </th>
-                    <th className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">
+                    <th className="py-3 px-2.5 whitespace-nowrap text-center">
+                      Cấp bậc
+                    </th>
+                    <th className="py-3 px-2.5 whitespace-nowrap">
                       Chuyên môn
                     </th>
-                    <th className="py-3.5 px-4 whitespace-nowrap text-center min-w-[120px]">
+                    <th className="py-3 px-2 whitespace-nowrap text-center">
                       Kinh nghiệm
                     </th>
-                    <th className="py-3.5 px-4 whitespace-nowrap text-center min-w-[110px]">
+                    <th className="py-3 px-2 whitespace-nowrap text-center">
                       Đánh giá
                     </th>
-                    <th className="py-3.5 px-4 whitespace-nowrap text-center min-w-[160px]">
-                      Trạng thái hồ sơ
+                    <th className="py-3 px-2.5 whitespace-nowrap text-center">
+                      Trạng thái
                     </th>
-                    <th className="py-3.5 px-4 whitespace-nowrap text-right min-w-[100px]">
+                    <th className="py-3 px-3.5 whitespace-nowrap text-right">
                       Thao tác
                     </th>
                   </tr>
@@ -400,7 +505,7 @@ export default function AdminTrainersPage() {
                   {isLoading ? (
                     <tr>
                       <td
-                        colSpan={6}
+                        colSpan={7}
                         className="py-16 text-center text-zinc-400"
                       >
                         <div className="flex flex-col items-center justify-center gap-2">
@@ -414,7 +519,7 @@ export default function AdminTrainersPage() {
                   ) : trainers.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={6}
+                        colSpan={7}
                         className="py-16 text-center text-zinc-500"
                       >
                         <div className="flex flex-col items-center justify-center gap-2">
@@ -432,33 +537,33 @@ export default function AdminTrainersPage() {
                         className="hover:bg-[#121c32]/40 transition-colors group"
                       >
                         {/* HLV Info */}
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-3 px-3.5 whitespace-nowrap">
                           <div className="flex items-center gap-3">
                             {pt.avatarUrl ? (
                               <img
                                 src={pt.avatarUrl}
                                 alt={pt.fullName}
-                                className="w-10 h-10 rounded-lg object-cover bg-black/40 border border-[#1e293b] shrink-0"
+                                className="w-9 h-9 rounded-lg object-cover bg-black/40 border border-[#1e293b] shrink-0"
                               />
                             ) : (
-                              <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center text-xs shrink-0">
+                              <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center text-xs shrink-0">
                                 {getInitials(pt.fullName)}
                               </div>
                             )}
                             <div className="min-w-0">
                               <p
                                 onClick={() => handleViewDetail(pt.id)}
-                                className="font-bold text-white hover:text-emerald-400 cursor-pointer transition-colors truncate max-w-xs"
+                                className="font-bold text-white hover:text-emerald-400 cursor-pointer transition-colors truncate max-w-[170px]"
                                 title={pt.fullName}
                               >
                                 {pt.fullName}
                               </p>
-                              <div className="flex items-center gap-2 text-[10px] text-zinc-500 font-mono mt-0.5">
+                              <div className="flex items-center gap-1.5 text-[10px] text-zinc-500 font-mono mt-0.5">
                                 <span className="text-zinc-400">
                                   {pt.phone}
                                 </span>
                                 <span>•</span>
-                                <span className="truncate max-w-[140px]">
+                                <span className="truncate max-w-[130px]" title={pt.email}>
                                   {pt.email}
                                 </span>
                               </div>
@@ -466,20 +571,43 @@ export default function AdminTrainersPage() {
                           </div>
                         </td>
 
+                        {/* Cấp bậc (Level) */}
+                        <td className="py-3 px-2.5 text-center whitespace-nowrap">
+                          {pt.trainerTier === "MASTER" ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border bg-purple-500/15 border-purple-500/35 text-purple-300 whitespace-nowrap shadow-sm">
+                              <Crown className="w-3 h-3 text-purple-400 fill-purple-400/30 shrink-0" />
+                              <span>Master</span>
+                            </span>
+                          ) : pt.trainerTier === "SENIOR" ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-blue-500/15 border-blue-500/35 text-blue-300 whitespace-nowrap shadow-sm">
+                              <Award className="w-3 h-3 text-blue-400 shrink-0" />
+                              <span>Senior</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-emerald-500/15 border-emerald-500/35 text-emerald-300 whitespace-nowrap shadow-sm">
+                              <Sparkles className="w-3 h-3 text-emerald-400 shrink-0" />
+                              <span>Junior</span>
+                            </span>
+                          )}
+                        </td>
+
                         {/* Specialization */}
-                        <td className="py-3.5 px-4 font-medium text-zinc-200 whitespace-nowrap">
-                          <span className="inline-block px-2.5 py-1 rounded-md text-[11px] font-semibold border bg-indigo-500/10 text-indigo-400 border-indigo-500/20 whitespace-nowrap">
+                        <td className="py-3 px-2.5 font-medium text-zinc-200 whitespace-nowrap">
+                          <span
+                            className="inline-block max-w-[170px] truncate px-2.5 py-0.5 rounded-md text-[11px] font-semibold border bg-indigo-500/10 text-indigo-400 border-indigo-500/20 align-middle"
+                            title={pt.specialization}
+                          >
                             {pt.specialization}
                           </span>
                         </td>
 
                         {/* Experience */}
-                        <td className="py-3.5 px-4 text-zinc-300 font-semibold text-center whitespace-nowrap">
+                        <td className="py-3 px-2 text-zinc-300 font-semibold text-center whitespace-nowrap">
                           {pt.experienceYears} năm
                         </td>
 
                         {/* Rating */}
-                        <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                        <td className="py-3 px-2 text-center whitespace-nowrap">
                           <div className="inline-flex items-center gap-1 text-emerald-400 font-extrabold">
                             <Star className="w-3.5 h-3.5 fill-emerald-500 text-emerald-500" />
                             <span>{pt.ratingAvg}</span>
@@ -487,27 +615,27 @@ export default function AdminTrainersPage() {
                         </td>
 
                         {/* Trạng thái duyệt hồ sơ */}
-                        <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                        <td className="py-3 px-2.5 text-center whitespace-nowrap">
                           {pt.approvalStatus === "APPROVED" ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 whitespace-nowrap shadow-sm">
-                              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 whitespace-nowrap shadow-sm">
+                              <ShieldCheck className="w-3 h-3 shrink-0" />
                               <span>Đã duyệt</span>
                             </span>
                           ) : pt.approvalStatus === "PENDING" ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-amber-500/10 border-amber-500/30 text-amber-400 whitespace-nowrap shadow-sm">
-                              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border bg-amber-500/10 border-amber-500/30 text-amber-400 whitespace-nowrap shadow-sm">
+                              <Sparkles className="w-3 h-3 shrink-0" />
                               <span>Chờ duyệt</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-rose-500/10 border-rose-500/30 text-rose-400 whitespace-nowrap shadow-sm">
-                              <XCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border bg-rose-500/10 border-rose-500/30 text-rose-400 whitespace-nowrap shadow-sm">
+                              <XCircle className="w-3 h-3 shrink-0" />
                               <span>Từ chối</span>
                             </span>
                           )}
                         </td>
 
                         {/* Thao tác xem chi tiết & thời khóa biểu */}
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <td className="py-3 px-3.5 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-1.5">
                             <Link
                               href={`/admin/schedule?trainerId=${pt.id}`}
