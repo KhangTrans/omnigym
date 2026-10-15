@@ -2,9 +2,9 @@
 
 import React from "react";
 import useSWR from "swr";
-import { Users, RefreshCw } from "lucide-react";
+import { RefreshCw, Sparkles } from "lucide-react";
 
-import { Avatar, OPage, TextLink } from "@/components/ops/kit";
+import { Avatar, ButtonLink, OPage, TextLink } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
 import { ErrorState } from "@/components/shared/states";
 import { formatDate } from "@/lib/format";
@@ -111,6 +111,23 @@ export function TrainerCustomers() {
           status={c.status}
           remainingSessions={c.remainingSessions}
         />
+      ),
+    },
+    {
+      key: "actions",
+      header: "Thao tác",
+      cell: (c) => (
+        <div className="flex items-center gap-1.5">
+          <ButtonLink
+            to="/trainer/customers/$id/ai-plan"
+            params={{ id: c.customerId }}
+            variant="outline"
+            className="h-7 px-2 border-cyan-500/30 bg-cyan-950/20 text-cyan-300 hover:bg-cyan-500/20 hover:text-cyan-200 text-xs flex items-center gap-1"
+          >
+            <Sparkles className="size-3 text-cyan-400" />
+            <span>AI Plan</span>
+          </ButtonLink>
+        </div>
       ),
     },
   ];
