@@ -19,6 +19,7 @@ import {
   History,
   Receipt,
   CalendarCheck,
+  HeartPulse,
 } from "lucide-react";
 import { useAuth } from "../../AuthProvider";
 import { api } from "@/lib/api-client";
@@ -32,6 +33,7 @@ import CheckInHistoryTab from "./components/CheckInHistoryTab";
 import AvailabilityTab from "./components/AvailabilityTab";
 import AvatarModal from "./components/AvatarModal";
 import TwoFactorModal from "./components/TwoFactorModal";
+import AssessmentDetailModal from "./components/AssessmentDetailModal";
 
 export default function ProfilePage() {
   const { user, logout, updateUser } = useAuth();
@@ -79,6 +81,9 @@ export default function ProfilePage() {
   // Modals & Navigation state
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   const [showTwoFactorModal, setShowTwoFactorModal] = useState(false);
+  const [showAssessmentModal, setShowAssessmentModal] = useState(false);
+  const [assessmentData, setAssessmentData] = useState<any>(null);
+  const [hasCompletedAssessment, setHasCompletedAssessment] = useState(false);
   const [successToast, setSuccessToast] = useState("");
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
@@ -98,7 +103,7 @@ export default function ProfilePage() {
     address: "",
     height: "175",
     weight: "72",
-    fitnessGoal: "Tăng cơ giảm mỡ",
+    fitnessGoal: "Muscle Hypertrophy",
     staffCode: "",
     specialization: "Tăng cơ cơ bản, Giảm mỡ chuyên sâu, Siết cơ chuẩn thi đấu",
     certificates: "NASM-CPT (Certified Personal Trainer), ACE Group Fitness Instructor",
@@ -204,6 +209,25 @@ export default function ProfilePage() {
                     prev?.totalCheckIns ??
                     0,
                 }));
+              }
+            } catch {
+              // Bỏ qua lỗi phụ trợ
+            }
+
+            // Đồng bộ trạng thái khảo sát thể trạng ban đầu & mục tiêu thể hình
+            try {
+              const assessRes = await api.get<any>("/api/customers/me/assessment");
+              if (assessRes?.data) {
+                setAssessmentData(assessRes.data.assessment);
+                setHasCompletedAssessment(Boolean(assessRes.data.isCompleted));
+                // Nếu hội viên đã có khảo sát thể trạng, ưu tiên điền mục tiêu tương ứng vào trường này
+                const surveyGoal = assessRes.data.assessment?.fitnessGoals?.primaryGoal;
+                if (surveyGoal) {
+                  setPersonalInfo((prev) => ({
+                    ...prev,
+                    fitnessGoal: surveyGoal,
+                  }));
+                }
               }
             } catch {
               // Bỏ qua lỗi phụ trợ
@@ -538,6 +562,16 @@ export default function ProfilePage() {
             </Link>
           )}
 
+          {userRole === "member" && (
+            <Link
+              href="/khao-sat-suc-khoe"
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-emerald-400 hover:bg-zinc-800/30 transition-all cursor-pointer"
+            >
+              <HeartPulse className="w-4 h-4 shrink-0 text-emerald-400" />
+              Khảo Sát Thể Trạng Ban Đầu
+            </Link>
+          )}
+
           <Link
             href="/tinh-chi-so"
             className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-emerald-400 hover:bg-zinc-800/30 transition-all cursor-pointer"
@@ -738,6 +772,17 @@ export default function ProfilePage() {
                   </button>
                 )}
 
+                {userRole === "member" && (
+                  <Link
+                    href="/khao-sat-suc-khoe"
+                    onClick={() => setIsMobileNavOpen(false)}
+                    className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-emerald-400 hover:bg-zinc-800/30 transition-all cursor-pointer"
+                  >
+                    <HeartPulse className="w-4 h-4 shrink-0 text-emerald-400" />
+                    Khảo Sát Thể Trạng Ban Đầu
+                  </Link>
+                )}
+
                 <div className="border-t border-zinc-800/60 my-2 pt-2" />
 
                 <button
@@ -764,6 +809,8 @@ export default function ProfilePage() {
               isLoadingProfile={isLoadingProfile}
               isSavingProfile={isSavingProfile}
               profileError={profileError}
+              hasCompletedAssessment={hasCompletedAssessment}
+              onOpenAssessmentModal={() => setShowAssessmentModal(true)}
               onSave={handleSavePersonalInfo}
               onCancel={() => triggerToast("Hành động bị hủy bỏ")}
             />
@@ -818,7 +865,10 @@ export default function ProfilePage() {
 
           {/* TAB 6: MEMBER AVAILABILITY (MEMBER ONLY) - UC-14.2 */}
           {userRole === "member" && activeTab === "availability" && (
-            <AvailabilityTab onToast={triggerToast} />
+            <AvailabilityTab
+              onToast={triggerToast}
+              hasCompletedAssessment={hasCompletedAssessment}
+            />
           )}
         </div>
       </div>
@@ -837,6 +887,13 @@ export default function ProfilePage() {
         onClose={() => setShowTwoFactorModal(false)}
         onSuccess={() => setIsTwoFactorEnabled(true)}
         onToast={triggerToast}
+      />
+
+      <AssessmentDetailModal
+        isOpen={showAssessmentModal}
+        onClose={() => setShowAssessmentModal(false)}
+        assessment={assessmentData}
+        latestBodyMetric={latestBodyMetric}
       />
     </div>
   );

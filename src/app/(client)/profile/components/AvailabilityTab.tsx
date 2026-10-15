@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   Calendar,
   Clock,
@@ -12,6 +13,10 @@ import {
   Info,
   Sparkles,
   HelpCircle,
+  ShieldAlert,
+  HeartPulse,
+  X,
+  ArrowRight,
 } from "lucide-react";
 import { api } from "@/lib/api-client";
 
@@ -48,21 +53,75 @@ for (let h = 5; h <= 22; h++) {
   }
 }
 
+interface AvailabilityTabProps {
+  onToast: (msg: string) => void;
+  hasCompletedAssessment?: boolean;
+}
+
 export default function AvailabilityTab({
   onToast,
-}: {
-  onToast: (msg: string) => void;
-}) {
+  hasCompletedAssessment = false,
+}: AvailabilityTabProps) {
+  const router = useRouter();
   const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  // Precondition & Gatekeeper State
+  const [isAssessmentCompleted, setIsAssessmentCompleted] = useState<boolean>(
+    Boolean(hasCompletedAssessment)
+  );
+  const [checkingAssessment, setCheckingAssessment] = useState(true);
+  const [showGatekeeperModal, setShowGatekeeperModal] = useState(false);
 
   // Form thêm slot mới
   const [newDay, setNewDay] = useState<number>(2);
   const [newStartTime, setNewStartTime] = useState<string>("18:00");
   const [newEndTime, setNewEndTime] = useState<string>("19:30");
   const [newNote, setNewNote] = useState<string>("");
+
+  // Đồng bộ prop hasCompletedAssessment
+  useEffect(() => {
+    if (hasCompletedAssessment !== undefined) {
+      setIsAssessmentCompleted(Boolean(hasCompletedAssessment));
+    }
+  }, [hasCompletedAssessment]);
+
+  // Kiểm tra trạng thái khảo sát từ API để luôn đảm bảo dữ liệu mới nhất
+  useEffect(() => {
+    let isMounted = true;
+
+    async function checkAssessmentStatus() {
+      try {
+        const res = await api.get<any>("/api/customers/me/assessment");
+        if (isMounted && res?.data) {
+          setIsAssessmentCompleted(Boolean(res.data.isCompleted));
+        }
+      } catch (e) {
+        // Fallback to prop
+      } finally {
+        if (isMounted) setCheckingAssessment(false);
+      }
+    }
+
+    checkAssessmentStatus();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Khóa cuộn trang khi Gatekeeper Modal mở
+  useEffect(() => {
+    if (showGatekeeperModal) {
+      const originalOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalOverflow || "unset";
+      };
+    }
+  }, [showGatekeeperModal]);
 
   // Tải danh sách lịch rảnh từ database
   useEffect(() => {
@@ -109,10 +168,16 @@ export default function AvailabilityTab({
     e.preventDefault();
     setErrorMsg("");
 
-    // BR-020: Tối đa 3 slot
+    // Kiểm tra điều kiện tiên quyết: Bắt buộc hoàn tất Khảo sát thể trạng ban đầu
+    if (!isAssessmentCompleted) {
+      setShowGatekeeperModal(true);
+      return;
+    }
+
+    // Tối đa 3 slot
     if (slots.length >= 3) {
       setErrorMsg(
-        "Theo quy định BR-020, bạn chỉ được thiết lập tối đa 3 khung giờ rảnh ưu tiên trong tuần."
+        "Bạn chỉ được thiết lập tối đa 3 khung giờ rảnh ưu tiên trong tuần."
       );
       return;
     }
@@ -266,6 +331,36 @@ export default function AvailabilityTab({
         <div className="flex items-start gap-2.5 p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 text-xs">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{errorMsg}</span>
+        </div>
+      )}
+
+      {/* Banner nhắc nhở an toàn y tế nếu chưa hoàn tất khảo sát */}
+      {!isAssessmentCompleted && !checkingAssessment && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-950/30 via-[#0c101d] to-[#070b13] border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm animate-fade-in">
+          <div className="flex items-start gap-3">
+            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0 mt-0.5">
+              <ShieldAlert className="w-5 h-5" />
+            </div>
+            <div className="space-y-1">
+              <h4 className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-2">
+                <span>Yêu cầu an toàn thể chất trước khi đặt lịch</span>
+              </h4>
+              <p className="text-xs text-zinc-300 leading-relaxed max-w-xl">
+                Huấn luyện viên cần nắm rõ tiền sử bệnh lý, chấn thương xương khớp và mục tiêu thể hình của bạn để xây dựng giáo án an toàn và loại trừ các động tác nguy hiểm.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const returnUrl = encodeURIComponent("/profile?tab=availability");
+              router.push(`/khao-sat-suc-khoe?returnUrl=${returnUrl}`);
+            }}
+            className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition shrink-0 flex items-center gap-1.5 shadow-md shadow-amber-500/10 cursor-pointer w-full sm:w-auto justify-center"
+          >
+            <span>Làm khảo sát ngay</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
 
@@ -449,6 +544,94 @@ export default function AvailabilityTab({
           </div>
         </form>
       </div>
+
+      {/* GATEKEEPER MODAL - CẢNH BÁO AN TOÀN Y TẾ THỂ THAO */}
+      {showGatekeeperModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
+            onClick={() => setShowGatekeeperModal(false)}
+          />
+
+          {/* Modal Content */}
+          <div className="relative w-full max-w-lg rounded-2xl border border-amber-500/30 bg-[#0c1424] text-zinc-100 shadow-2xl overflow-hidden animate-scale-up">
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-[#1a2438] px-6 py-4 bg-[#0a101f]">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                  <ShieldAlert className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-white">
+                    Yêu Cầu An Toàn Thể Chất
+                  </h3>
+                  <p className="text-[11px] text-zinc-400">
+                    Bắt buộc trước khi đặt lịch cùng Huấn luyện viên
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowGatekeeperModal(false)}
+                className="rounded-lg p-1 text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-200 cursor-pointer"
+                title="Đóng modal"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="p-6 space-y-4">
+              <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-amber-400 uppercase tracking-wider">
+                  <HeartPulse className="h-4 w-4" />
+                  <span>Vì sao cần khảo sát trước khi tập?</span>
+                </div>
+                <p className="text-xs leading-relaxed text-zinc-300">
+                  Theo tiêu chuẩn an toàn y tế thể thao, Huấn luyện viên cá nhân (PT) bắt buộc phải nắm rõ <strong>tiền sử bệnh lý (tim mạch, huyết áp), chấn thương xương khớp và tình trạng cột sống</strong> của bạn.
+                </p>
+                <p className="text-xs leading-relaxed text-zinc-400">
+                  Thông tin này giúp Huấn luyện viên thiết kế giáo án phù hợp với thể trạng của bạn, đồng thời chủ động loại trừ các bài tập dồn lực nguy hiểm có nguy cơ gây tái phát chấn thương.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-zinc-800 bg-[#070b13] p-3.5 text-xs text-zinc-400 space-y-1.5">
+                <div className="flex items-center gap-2 text-zinc-300 font-semibold">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Nhanh chóng & Tiện lợi</span>
+                </div>
+                <p className="text-[11px] leading-relaxed">
+                  Bài khảo sát chỉ mất khoảng <strong>2 phút</strong> để hoàn thành. Sau khi gửi, hệ thống sẽ tự động đưa bạn trở lại trang này để tiếp tục lưu khung giờ rảnh.
+                </p>
+              </div>
+            </div>
+
+            {/* Footer Action Buttons */}
+            <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 border-t border-[#1a2438] px-6 py-4 bg-[#0a101f]">
+              <button
+                type="button"
+                onClick={() => setShowGatekeeperModal(false)}
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-zinc-700 hover:border-zinc-600 bg-transparent text-xs font-semibold text-zinc-300 hover:text-white transition cursor-pointer"
+              >
+                Để sau
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowGatekeeperModal(false);
+                  const returnUrl = encodeURIComponent("/profile?tab=availability");
+                  router.push(`/khao-sat-suc-khoe?returnUrl=${returnUrl}`);
+                }}
+                className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/40 cursor-pointer"
+              >
+                <span>Làm khảo sát ngay (Khoảng 2 phút)</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

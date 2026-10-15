@@ -14,6 +14,7 @@ import {
   AlertCircle,
   Home,
   User,
+  HeartPulse,
 } from "lucide-react";
 
 interface OrderStatusData {
@@ -22,6 +23,7 @@ interface OrderStatusData {
   invoiceCode: string;
   amount: number;
   packageName: string;
+  packageType?: string;
   startDate?: string;
   endDate?: string;
   paymentTime?: string;
@@ -34,6 +36,39 @@ function PaymentSuccessContent() {
   const [orderData, setOrderData] = useState<OrderStatusData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Trạng thái khảo sát thể trạng của hội viên
+  const [hasCompletedAssessment, setHasCompletedAssessment] = useState<boolean>(true);
+  const [checkingAssessment, setCheckingAssessment] = useState<boolean>(true);
+
+  // Kiểm tra trạng thái khảo sát sức khỏe của hội viên
+  useEffect(() => {
+    let isMounted = true;
+
+    async function checkAssessmentStatus() {
+      try {
+        const res = await fetch("/api/customers/me/assessment", {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (isMounted && json?.data) {
+            setHasCompletedAssessment(Boolean(json.data.isCompleted));
+          }
+        }
+      } catch (err) {
+        // Fallback
+      } finally {
+        if (isMounted) setCheckingAssessment(false);
+      }
+    }
+
+    checkAssessmentStatus();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!orderCode) {
@@ -160,11 +195,43 @@ function PaymentSuccessContent() {
           </div>
         </div>
 
+        {/* KHỐI HÀNH ĐỘNG TIẾP THEO: KHẢO SÁT THỂ TRẠNG BAN ĐẦU */}
+        {!hasCompletedAssessment && !checkingAssessment && (
+          <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-[#0c1424] to-[#070b13] border-2 border-emerald-500/40 space-y-3.5 shadow-xl animate-in fade-in zoom-in-95 duration-300">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                <HeartPulse className="w-5 h-5 animate-pulse" />
+              </div>
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold uppercase tracking-wider">
+                  <span>Bước tiếp theo quan trọng</span>
+                </div>
+                <h3 className="text-sm sm:text-base font-black text-white">
+                  Thiết lập hồ sơ thể trạng để bắt đầu đặt lịch tập cùng HLV
+                </h3>
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  Để Huấn luyện viên nắm rõ tiền sử bệnh lý, chấn thương xương khớp và mục tiêu hình thể của bạn nhằm thiết kế giáo án an toàn và phù hợp nhất, vui lòng hoàn tất bài khảo sát thể trạng ngắn.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-1">
+              <Link
+                href="/khao-sat-suc-khoe?returnUrl=/profile?tab=availability"
+                className="w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 cursor-pointer"
+              >
+                <span>Làm khảo sát thể trạng ngay (Khoảng 2 phút)</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        )}
+
         {/* Cam kết quyền lợi */}
         <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 flex items-start gap-3">
           <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
           <span className="leading-relaxed">
-            Bạn có thể xuất trình mã QR cá nhân tại quầy lễ tân chi nhánh để điểm danh vào phòng tập ngay hôm nay!
+            Bạn có thể xuất trình mã QR cá nhân tại quầy lễ tân phòng gym để điểm danh vào tập ngay hôm nay!
           </span>
         </div>
 
