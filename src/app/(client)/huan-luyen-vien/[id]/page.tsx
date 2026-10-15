@@ -1122,6 +1122,19 @@ export default function TrainerDetailPage({
               </div>
             )}
 
+            <div className="space-y-2.5">
+              <div className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-xs text-emerald-300 leading-relaxed">
+                Thanh toán trực tuyến quét mã VietQR tự động qua cổng <strong>PayOS</strong>. Gói tập sẽ được kích hoạt ngay khi giao dịch hoàn tất.
+              </div>
+
+              <div className="p-3 rounded-xl border border-amber-500/25 bg-amber-500/5 text-[11px] text-amber-300/90 leading-relaxed flex items-start gap-2">
+                <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Lưu ý an toàn thể chất:</strong> Sau khi thanh toán, bạn cần hoàn tất bản khảo sát thể trạng (khoảng 2 phút) để Huấn luyện viên nắm rõ tiền sử chấn thương và kích hoạt quyền đặt lịch tập luyện.
+                </span>
+              </div>
+            </div>
+
             {/* Hành động */}
             <div className="space-y-2.5 pt-1">
               <button

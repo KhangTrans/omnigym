@@ -19,6 +19,7 @@ import {
   History,
   Receipt,
   CalendarCheck,
+  HeartPulse,
 } from "lucide-react";
 import { useAuth } from "../../AuthProvider";
 import { api } from "@/lib/api-client";
@@ -32,6 +33,7 @@ import CheckInHistoryTab from "./components/CheckInHistoryTab";
 import AvailabilityTab from "./components/AvailabilityTab";
 import AvatarModal from "./components/AvatarModal";
 import TwoFactorModal from "./components/TwoFactorModal";
+import AssessmentDetailModal from "./components/AssessmentDetailModal";
 
 export default function ProfilePage() {
   const { user, logout, updateUser } = useAuth();
@@ -79,6 +81,9 @@ export default function ProfilePage() {
   // Modals & Navigation state
   const [showAvatarModal, setShowAvatarModal] = useState(false);
   const [showTwoFactorModal, setShowTwoFactorModal] = useState(false);
+  const [showAssessmentModal, setShowAssessmentModal] = useState(false);
+  const [assessmentData, setAssessmentData] = useState<any>(null);
+  const [hasCompletedAssessment, setHasCompletedAssessment] = useState(false);
   const [successToast, setSuccessToast] = useState("");
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
@@ -98,7 +103,7 @@ export default function ProfilePage() {
     address: "",
     height: "175",
     weight: "72",
-    fitnessGoal: "Tăng cơ giảm mỡ",
+    fitnessGoal: "Muscle Hypertrophy",
     staffCode: "",
     specialization: "Tăng cơ cơ bản, Giảm mỡ chuyên sâu, Siết cơ chuẩn thi đấu",
     certificates: "NASM-CPT (Certified Personal Trainer), ACE Group Fitness Instructor",
@@ -208,6 +213,25 @@ export default function ProfilePage() {
             } catch {
               // Bỏ qua lỗi phụ trợ
             }
+
+            // Đồng bộ trạng thái khảo sát thể trạng ban đầu & mục tiêu thể hình
+            try {
+              const assessRes = await api.get<any>("/api/customers/me/assessment");
+              if (assessRes?.data) {
+                setAssessmentData(assessRes.data.assessment);
+                setHasCompletedAssessment(Boolean(assessRes.data.isCompleted));
+                // Nếu hội viên đã có khảo sát thể trạng, ưu tiên điền mục tiêu tương ứng vào trường này
+                const surveyGoal = assessRes.data.assessment?.fitnessGoals?.primaryGoal;
+                if (surveyGoal) {
+                  setPersonalInfo((prev) => ({
+                    ...prev,
+                    fitnessGoal: surveyGoal,
+                  }));
+                }
+              }
+            } catch {
+              // Bỏ qua lỗi phụ trợ
+            }
           }
           else if (p.role === "TRAINER") setUserRole("pt");
           else if (p.role === "STAFF") setUserRole("staff");
@@ -236,26 +260,125 @@ export default function ProfilePage() {
     setProfileError("");
     setIsSavingProfile(true);
 
+    // 1. Phản hồi tức thì trên UI (Optimistic UI - 0ms)
+    const parsedHeight = String(personalInfo.height).replace(",", ".");
+    const parsedWeight = String(personalInfo.weight).replace(",", ".");
+    const hNum = Number(parsedHeight);
+    const wNum = Number(parsedWeight);
+
+    if (userRole === "member") {
+      if (!isNaN(hNum) && !isNaN(wNum) && hNum > 0 && wNum > 0) {
+        const hM = hNum / 100;
+        const newBmi = Math.round((wNum / Math.pow(hM, 2)) * 10) / 10;
+        let newCategory = "Bình thường";
+        let newCategoryKey = "normal";
+        if (newBmi < 18.5) {
+          newCategory = "Gầy (Thiếu cân)";
+          newCategoryKey = "underweight";
+        } else if (newBmi <= 24.9) {
+          newCategory = "Bình thường (Lý tưởng)";
+          newCategoryKey = "normal";
+        } else if (newBmi <= 29.9) {
+          newCategory = "Thừa cân";
+          newCategoryKey = "overweight";
+        } else {
+          newCategory = "Béo phì";
+          newCategoryKey = "obese";
+        }
+
+        const isMale = personalInfo.gender !== "Nữ";
+        const newBmr = isMale
+          ? Math.round(10 * wNum + 6.25 * hNum - 5 * 25 + 5)
+          : Math.round(10 * wNum + 6.25 * hNum - 5 * 25 - 161);
+        const newTdee = Math.round(newBmr * 1.55);
+
+        setLatestBodyMetric((prev) => {
+          const todayStr = new Date().toISOString().split("T")[0];
+          const prevW = prev?.prevWeightKg ?? prev?.weightKg;
+          const diff =
+            prevW !== undefined && prevW !== null && prevW !== wNum
+              ? Math.round((wNum - prevW) * 10) / 10
+              : null;
+          return {
+            id: prev?.id || "temp-id",
+            heightCm: hNum,
+            weightKg: wNum,
+            bmi: newBmi,
+            bmiCategory: newCategory,
+            bmiCategoryKey: newCategoryKey,
+            bmr: newBmr,
+            tdee: newTdee,
+            bodyFatPercentage: prev?.bodyFatPercentage ?? null,
+            muscleMassKg: prev?.muscleMassKg ?? null,
+            recordedDate: todayStr,
+            prevWeightKg: prev?.prevWeightKg ?? prevW ?? null,
+            prevRecordedDate: prev?.prevRecordedDate ?? null,
+            weightDiff: diff,
+            bmiDiff: prev?.bmiDiff ?? null,
+          };
+        });
+      }
+    }
+
     try {
-      await api.put("/api/auth/profile", {
+      const data = await api.put<{ profile?: any }>("/api/auth/profile", {
         fullName: personalInfo.fullName,
         phone: personalInfo.phone,
         dob: personalInfo.dob || undefined,
         gender: personalInfo.gender === "Nữ" ? "FEMALE" : "MALE",
         address: personalInfo.address || undefined,
+        height: userRole === "member" ? parsedHeight : undefined,
+        weight: userRole === "member" ? parsedWeight : undefined,
         specialization: userRole === "pt" ? personalInfo.specialization : undefined,
         bio: userRole === "pt" ? personalInfo.bio : undefined,
       });
 
+      const trimmedFullName = personalInfo.fullName.trim();
+      const trimmedPhone = personalInfo.phone.trim();
+      const trimmedAddress = personalInfo.address.trim();
+
+      // Cập nhật Context khi họ tên hoặc số điện thoại thay đổi thực sự
+      if (
+        trimmedFullName !== savedProfile.fullName ||
+        trimmedPhone !== savedProfile.phone
+      ) {
+        updateUser({ fullName: trimmedFullName, phone: trimmedPhone });
+      }
       setSavedProfile({
-        fullName: personalInfo.fullName.trim(),
-        phone: personalInfo.phone.trim(),
-        address: personalInfo.address.trim(),
+        fullName: trimmedFullName,
+        phone: trimmedPhone,
+        address: trimmedAddress,
       });
-      updateUser({
-        fullName: personalInfo.fullName.trim(),
-        phone: personalInfo.phone.trim(),
-      });
+
+      // Cập nhật lại chỉ số thể trạng từ dữ liệu máy chủ trả về nếu có
+      if (data?.profile?.latestBodyMetric) {
+        setLatestBodyMetric(data.profile.latestBodyMetric);
+        setPersonalInfo((prev) => ({
+          ...prev,
+          height: String(data.profile.latestBodyMetric.heightCm ?? prev.height),
+          weight: String(data.profile.latestBodyMetric.weightKg ?? prev.weight),
+        }));
+      }
+
+      // Lưu cache đồng bộ tức thì cho trang /tinh-chi-so
+      try {
+        let ageVal = "";
+        if (personalInfo.dob) {
+          const birthYear = new Date(personalInfo.dob).getFullYear();
+          const currentYear = new Date().getFullYear();
+          ageVal = String(Math.max(10, currentYear - birthYear));
+        }
+        localStorage.setItem(
+          "omnigym_body_metrics",
+          JSON.stringify({
+            gender: personalInfo.gender === "Nữ" ? "FEMALE" : "MALE",
+            age: ageVal,
+            height: personalInfo.height,
+            weight: personalInfo.weight,
+          })
+        );
+      } catch {}
+
       triggerToast("Đã lưu thông tin cá nhân thành công!");
     } catch (error: any) {
       setProfileError(
@@ -436,6 +559,16 @@ export default function ProfilePage() {
             >
               <Receipt className="w-4 h-4 shrink-0 text-emerald-400" />
               Lịch Sử Mua Gói & Giao Dịch
+            </Link>
+          )}
+
+          {userRole === "member" && (
+            <Link
+              href="/khao-sat-suc-khoe"
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-emerald-400 hover:bg-zinc-800/30 transition-all cursor-pointer"
+            >
+              <HeartPulse className="w-4 h-4 shrink-0 text-emerald-400" />
+              Khảo Sát Thể Trạng Ban Đầu
             </Link>
           )}
 
@@ -639,6 +772,17 @@ export default function ProfilePage() {
                   </button>
                 )}
 
+                {userRole === "member" && (
+                  <Link
+                    href="/khao-sat-suc-khoe"
+                    onClick={() => setIsMobileNavOpen(false)}
+                    className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-emerald-400 hover:bg-zinc-800/30 transition-all cursor-pointer"
+                  >
+                    <HeartPulse className="w-4 h-4 shrink-0 text-emerald-400" />
+                    Khảo Sát Thể Trạng Ban Đầu
+                  </Link>
+                )}
+
                 <div className="border-t border-zinc-800/60 my-2 pt-2" />
 
                 <button
@@ -665,6 +809,8 @@ export default function ProfilePage() {
               isLoadingProfile={isLoadingProfile}
               isSavingProfile={isSavingProfile}
               profileError={profileError}
+              hasCompletedAssessment={hasCompletedAssessment}
+              onOpenAssessmentModal={() => setShowAssessmentModal(true)}
               onSave={handleSavePersonalInfo}
               onCancel={() => triggerToast("Hành động bị hủy bỏ")}
             />
@@ -719,7 +865,10 @@ export default function ProfilePage() {
 
           {/* TAB 6: MEMBER AVAILABILITY (MEMBER ONLY) - UC-14.2 */}
           {userRole === "member" && activeTab === "availability" && (
-            <AvailabilityTab onToast={triggerToast} />
+            <AvailabilityTab
+              onToast={triggerToast}
+              hasCompletedAssessment={hasCompletedAssessment}
+            />
           )}
         </div>
       </div>
@@ -738,6 +887,13 @@ export default function ProfilePage() {
         onClose={() => setShowTwoFactorModal(false)}
         onSuccess={() => setIsTwoFactorEnabled(true)}
         onToast={triggerToast}
+      />
+
+      <AssessmentDetailModal
+        isOpen={showAssessmentModal}
+        onClose={() => setShowAssessmentModal(false)}
+        assessment={assessmentData}
+        latestBodyMetric={latestBodyMetric}
       />
     </div>
   );
