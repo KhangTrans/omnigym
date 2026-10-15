@@ -83,7 +83,8 @@ interface AiResponseData {
 }
 
 export function TrainerCustomerAiPlan() {
-  const id = useId();
+  const rawId = useId();
+  const id = rawId ? rawId.replace(/^\$/, "") : "";
   const c = findCustomer(id);
 
   // Tham số cấu hình gửi cho AI
@@ -101,6 +102,11 @@ export function TrainerCustomerAiPlan() {
 
   // Hàm gọi Google Gemini AI phân tích hồ sơ
   const handleGeneratePlan = async () => {
+    if (!id) {
+      toast.error("Không tìm thấy mã học viên hợp lệ.");
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await authFetch(
@@ -132,8 +138,11 @@ export function TrainerCustomerAiPlan() {
       setActiveDayIndex(0);
       toast.success("Google Gemini AI đã phân tích hồ sơ và sinh giáo án thành công!");
     } catch (err: unknown) {
-      const msg =
+      let msg =
         err instanceof Error ? err.message : "Đã xảy ra lỗi khi gọi AI.";
+      if (msg === "Internal server error") {
+        msg = "Máy chủ AI đang bận hoặc quá tải. Vui lòng bấm thử lại sau giây lát.";
+      }
       toast.error(msg);
     } finally {
       setLoading(false);
@@ -143,6 +152,10 @@ export function TrainerCustomerAiPlan() {
   // Hàm lưu và kích hoạt giáo án
   const handleSavePlan = async (activateImmediately: boolean) => {
     if (!aiResult) return;
+    if (!id) {
+      toast.error("Không tìm thấy mã học viên hợp lệ.");
+      return;
+    }
     setSaving(true);
     try {
       const res = await authFetch(
@@ -182,8 +195,11 @@ export function TrainerCustomerAiPlan() {
           : "Đã lưu giáo án vào danh sách bản nháp (Draft)!"
       );
     } catch (err: unknown) {
-      const msg =
+      let msg =
         err instanceof Error ? err.message : "Lỗi khi lưu giáo án.";
+      if (msg === "Internal server error") {
+        msg = "Máy chủ lưu trữ đang bận. Vui lòng thử lại sau giây lát.";
+      }
       toast.error(msg);
     } finally {
       setSaving(false);

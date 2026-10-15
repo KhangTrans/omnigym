@@ -47,10 +47,10 @@ export function resolveHref(to: string, params?: Record<string, string>): string
   let res = to;
   for (const [k, v] of Object.entries(params)) {
     res = res
-      .replace(`${k}`, v)
-      .replace(`:${k}`, v)
-      .replace(`[${k}]`, v)
-      .replace(`${k}`, v);
+      .replaceAll(`$${k}`, v)
+      .replaceAll(`:${k}`, v)
+      .replaceAll(`[${k}]`, v)
+      .replaceAll(`{${k}}`, v);
   }
   return res;
 }
