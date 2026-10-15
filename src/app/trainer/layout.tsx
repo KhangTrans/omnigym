@@ -268,23 +268,13 @@ export default function TrainerLayout({
             Khu vực huấn luyện
           </span>
 
-          {/* Quick Search */}
-          <div className="relative ml-auto hidden w-full max-w-xs md:block">
-            <Search
-              size={14}
-              className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-500"
-            />
-            <input
-              type="text"
-              placeholder="Tìm kiếm học viên, giáo án..."
-              className="w-full h-8 pl-8 pr-3 text-xs bg-zinc-900/60 border border-zinc-800 rounded-lg text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500/60 transition-colors"
-            />
-          </div>
+          {/* Spacer đẩy các action sang phải */}
+          <div className="ml-auto" />
 
           {/* Notification Icon */}
           <Link
             href="/trainer/notifications"
-            className="relative p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800/60 transition-colors ml-auto md:ml-0"
+            className="relative p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800/60 transition-colors"
             aria-label="Thông báo"
           >
             <Bell size={17} />

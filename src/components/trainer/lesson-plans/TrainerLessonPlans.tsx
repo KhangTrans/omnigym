@@ -1,93 +1,193 @@
 "use client";
 
-import React from "react";
-import { Plus } from "lucide-react";
+import React, { useEffect, useState, useMemo } from "react";
+import { RefreshCw, Plus, Eye, Pencil } from "lucide-react";
 
-import { ButtonLink, OPage, TextLink } from "@/components/ops/kit";
+import { OPage, TextLink, ButtonLink } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
-import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatDate } from "@/lib/format";
+import { api } from "@/lib/api-client";
 
-// Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/trainer/lesson-plans)
-import {
-  LESSON_PLANS,
-  findCustomer,
-  type LessonPlan,
-} from "@/lib/mock/trainer";
+export interface UiLessonPlanItem {
+  id: string;
+  name: string;
+  customerId?: string;
+  customerName: string;
+  customerCode?: string;
+  avatarUrl?: string | null;
+  goal: string;
+  weeks: number;
+  totalExercises: number;
+  updated: string;
+  status: "active" | "draft" | "archived" | "completed";
+  daysPerWeek?: number;
+}
 
 export function TrainerLessonPlans() {
-  const cols: Column<LessonPlan>[] = [
-    {
-      key: "name",
-      header: "Tên giáo án",
-      sortable: true,
-      value: (p) => p.name,
-      cell: (p) => (
-        <TextLink to="/trainer/lesson-plans/$id" params={{ id: p.id }}>
-          {p.name}
-        </TextLink>
-      ),
-    },
-    {
-      key: "c",
-      header: "Học viên",
-      sortable: true,
-      value: (p) => findCustomer(p.customerId).name,
-    },
-    { key: "goal", header: "Mục tiêu", value: (p) => p.goal },
-    {
-      key: "w",
-      header: "Thời lượng",
-      sortable: true,
-      value: (p) => p.weeks,
-      cell: (p) => `${p.weeks} tuần`,
-    },
-    { key: "v", header: "Phiên bản", cell: (p) => `v${p.version}` },
-    {
-      key: "u",
-      header: "Cập nhật",
-      sortable: true,
-      value: (p) => p.updated,
-      cell: (p) => formatDate(p.updated),
-    },
-    {
-      key: "s",
-      header: "Trạng thái",
-      cell: (p) => (
-        <StatusBadge
-          status={p.status === "active" ? "active" : p.status}
-          label={p.status === "active" ? "Đang áp dụng" : undefined}
-        />
-      ),
-    },
-  ];
+  const [plans, setPlans] = useState<UiLessonPlanItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function fetchLessonPlans() {
+      try {
+        setLoading(true);
+        const json = await api.get<any>("/api/workout-plans/my-plans");
+
+        if (json?.data && Array.isArray(json.data)) {
+          const mapped: UiLessonPlanItem[] = json.data.map((item: any) => ({
+            id: item.id,
+            name: item.planName || "Giáo án tập luyện",
+            customerId: item.customer?.id || "",
+            customerName: item.customer?.fullName || "Chưa gán học viên",
+            customerCode: item.customer?.customerCode || "",
+            avatarUrl: item.customer?.avatarUrl || null,
+            goal: item.goal || "Chưa xác định",
+            weeks: item.durationWeeks || 1,
+            totalExercises: item.totalExercises ?? 0,
+            version: item.version || 1,
+            updated: item.updatedAt || new Date().toISOString(),
+            status:
+              item.status === "ACTIVE"
+                ? "active"
+                : item.status === "DRAFT"
+                  ? "draft"
+                  : "archived",
+            daysPerWeek: item.daysPerWeek || 1,
+          }));
+
+          if (isMounted) {
+            setPlans(mapped);
+            setLoading(false);
+            return;
+          }
+        } else if (isMounted) {
+          setPlans([]);
+          setLoading(false);
+          return;
+        }
+      } catch (err) {
+        console.error("Lỗi khi tải danh sách giáo án từ database:", err);
+        if (isMounted) {
+          setPlans([]);
+          setLoading(false);
+        }
+      }
+    }
+
+    fetchLessonPlans();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [refreshTrigger]);
+
+  const cols = useMemo<Column<UiLessonPlanItem>[]>(
+    () => [
+      {
+        key: "name",
+        header: "Tên giáo án",
+        sortable: true,
+        value: (p) => p.name,
+        cell: (p) => (
+          <TextLink to="/trainer/lesson-plans/$id" params={{ id: p.id }}>
+            <span className="font-semibold text-white hover:text-emerald-400 transition-colors">
+              {p.name}
+            </span>
+          </TextLink>
+        ),
+      },
+      {
+        key: "exercisesCount",
+        header: "Số bài tập",
+        sortable: true,
+        value: (p) => p.totalExercises,
+        cell: (p) => (
+          <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            {p.totalExercises} bài tập
+          </span>
+        ),
+      },
+      {
+        key: "goal",
+        header: "Mục tiêu rèn luyện",
+        value: (p) => p.goal,
+        cell: (p) => <span className="text-zinc-200 text-xs">{p.goal}</span>,
+      },
+      {
+        key: "updated",
+        header: "Cập nhật",
+        sortable: true,
+        value: (p) => p.updated,
+        cell: (p) => (
+          <span className="text-zinc-400 text-xs">
+            {formatDate(p.updated)}
+          </span>
+        ),
+      },
+      {
+        key: "actions",
+        header: "Thao tác",
+        className: "text-right w-36 min-w-[140px] pr-6",
+        cell: (p) => (
+          <div className="flex items-center justify-end gap-1.5">
+            <TextLink to="/trainer/lesson-plans/$id" params={{ id: p.id }}>
+              <span
+                className="w-8 h-8 flex items-center justify-center rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition-all cursor-pointer"
+                title="Xem chi tiết giáo án"
+              >
+                <Eye className="w-4 h-4" />
+              </span>
+            </TextLink>
+            <TextLink
+              to="/trainer/lesson-plans/$id/edit"
+              params={{ id: p.id }}
+            >
+              <span
+                className="w-8 h-8 flex items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-all cursor-pointer"
+                title="Chỉnh sửa giáo án"
+              >
+                <Pencil className="w-4 h-4" />
+              </span>
+            </TextLink>
+          </div>
+        ),
+      },
+    ],
+    [],
+  );
 
   return (
     <OPage
       area="trainer"
       title="Danh sách giáo án"
       actions={
-        <ButtonLink to="/trainer/lesson-plans/create">
-          <Plus className="size-4" /> Tạo giáo án
-        </ButtonLink>
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={() => setRefreshTrigger((prev) => prev + 1)}
+            disabled={loading}
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white bg-zinc-800/80 hover:bg-zinc-700/80 border border-zinc-700/60 rounded-lg transition-colors disabled:opacity-50"
+            title="Làm mới danh sách"
+          >
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`}
+            />
+            <span>Làm mới</span>
+          </button>
+          <ButtonLink to="/trainer/lesson-plans/create">
+            <Plus className="w-3.5 h-3.5 mr-1" />
+            <span>Tạo giáo án</span>
+          </ButtonLink>
+        </div>
       }
     >
       <DataTable
-        data={LESSON_PLANS}
+        data={plans}
         columns={cols}
-        searchPlaceholder="Tìm giáo án, học viên..."
-        filters={[
-          {
-            key: "s",
-            label: "Trạng thái",
-            options: [
-              { label: "Đang áp dụng", value: "active" },
-              { label: "Bản nháp", value: "draft" },
-              { label: "Hoàn thành", value: "completed" },
-            ],
-            match: (p, v) => p.status === v,
-          },
-        ]}
+        loading={loading}
+        searchPlaceholder="Tìm giáo án theo tên, mục tiêu..."
       />
     </OPage>
   );

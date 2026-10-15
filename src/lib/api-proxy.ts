@@ -34,6 +34,7 @@ export async function proxyToBackend(
     const data = await response.json().catch(() => ({}));
     return NextResponse.json(data, { status: response.status });
   } catch (error: any) {
+    console.error(`[API Proxy Error] Lỗi proxy tới ${BACKEND_URL}${endpoint}:`, error);
     return NextResponse.json(
       { message: error.message || "Đã xảy ra lỗi kết nối tới server backend." },
       { status: 500 }
