@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { useAuth } from "@/app/AuthProvider";
 import {
   ArrowLeft,
   Flame,
@@ -30,11 +31,31 @@ interface ExerciseDetailData {
 }
 
 export default function AdminExerciseDetailPage() {
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
   const params = useParams();
   const rawId = (params?.id as string) || undefined;
   const id = rawId ? decodeURIComponent(rawId).replace(/^\$/, "") : undefined;
 
   const { toast } = useToast();
+
+  // Kiểm tra quyền truy cập bài tập
+  useEffect(() => {
+    if (!authLoading && user) {
+      const role = (user.role || "").toUpperCase();
+      const roles = (user.roles || []).map((r) => r.toUpperCase());
+      const allRoles = Array.from(new Set([role, ...roles]));
+      const isAllowed =
+        allRoles.includes("MANAGER") ||
+        allRoles.includes("ADMIN") ||
+        allRoles.includes("SYSTEM_ADMIN");
+
+      if (!isAllowed) {
+        toast.error("Từ chối truy cập", "Bạn không có quyền xem chi tiết bài tập.");
+        router.replace("/admin/dashboard");
+      }
+    }
+  }, [authLoading, user, router, toast]);
 
   const [exercise, setExercise] = useState<ExerciseDetailData | null>(null);
   const [isLoading, setIsLoading] = useState(true);

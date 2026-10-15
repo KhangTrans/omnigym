@@ -52,6 +52,7 @@ export default function ClientExercisesPage() {
     const p: Record<string, string | number> = {
       page,
       limit: pageSize,
+      isCustom: "false",
     };
     if (filters.search.trim()) p.search = filters.search.trim();
     if (filters.muscle_group !== "Tất cả") p.muscle_group = filters.muscle_group;

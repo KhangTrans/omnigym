@@ -59,7 +59,7 @@ export default function ClientWorkoutsPage() {
     setActiveGuideName(name);
     try {
       const res = await api.get<{ data: ExerciseItem[] }>("/api/exercises", {
-        params: { search: name, limit: 1 },
+        params: { search: name, isCustom: "false", limit: 1 },
       });
       if (res.data && res.data.length > 0) {
         setGuideExercise(res.data[0]);

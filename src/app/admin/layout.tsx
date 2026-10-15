@@ -168,6 +168,7 @@ export default function AdminLayout({
           name: "Kho Bài Tập Hệ Thống",
           href: "/admin/exercises",
           icon: <Flame className="w-4 h-4" />,
+          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
       ],
     },
