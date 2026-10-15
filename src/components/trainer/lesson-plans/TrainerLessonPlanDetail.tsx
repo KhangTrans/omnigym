@@ -145,7 +145,7 @@ export function TrainerLessonPlanDetail() {
     return (
       <OPage area="trainer" title="Chi tiết giáo án" parent={PLANS_PARENT}>
         <div className="py-20">
-          <LoadingState message="Đang tải nội dung chi tiết giáo án từ cơ sở dữ liệu..." />
+          <LoadingState />
         </div>
       </OPage>
     );
@@ -265,12 +265,12 @@ export function TrainerLessonPlanDetail() {
               ),
             },
             {
-              label: "Thời lượng giáo án",
+              label: "Quy mô giáo án",
               value: (
                 <div className="flex items-center gap-1.5 text-zinc-300">
-                  <Calendar className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                  <Dumbbell className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                   <span>
-                    {plan.durationWeeks} tuần · {activeDayNums.length} buổi tập/tuần
+                    {plan.details.length} bài tập chuyên đề
                   </span>
                 </div>
               ),
@@ -289,43 +289,17 @@ export function TrainerLessonPlanDetail() {
         />
       </Panel>
 
-      {/* Danh sách các buổi tập và bài tập theo từng buổi */}
+      {/* Danh sách bài tập trong giáo án */}
       <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Dumbbell className="w-4 h-4 text-emerald-400" />
             <h2 className="text-base font-semibold text-white">
-              Khung tập luyện các buổi trong tuần
+              Danh sách bài tập trong giáo án
             </h2>
-            <span className="text-xs text-zinc-400 bg-zinc-800/80 px-2 py-0.5 rounded-full ml-1">
-              Tổng cộng {plan.details.length} bài tập
+            <span className="text-xs text-zinc-400 bg-zinc-800/80 px-2.5 py-0.5 rounded-full ml-1">
+              {plan.details.length} bài tập
             </span>
-          </div>
-
-          {/* Nút chuyển đổi chế độ xem tuần */}
-          <div className="inline-flex items-center rounded-lg border border-zinc-800 bg-zinc-900/60 p-1 text-xs">
-            <button
-              type="button"
-              onClick={() => setViewMode("full_week")}
-              className={`px-3 py-1 rounded-md font-medium transition-colors ${
-                viewMode === "full_week"
-                  ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                  : "text-zinc-400 hover:text-white"
-              }`}
-            >
-              Lịch tuần đầy đủ (7 ngày)
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("workout_only")}
-              className={`px-3 py-1 rounded-md font-medium transition-colors ${
-                viewMode === "workout_only"
-                  ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                  : "text-zinc-400 hover:text-white"
-              }`}
-            >
-              Chỉ các ngày tập ({activeDayNums.length} buổi)
-            </button>
           </div>
         </div>
 
@@ -336,150 +310,74 @@ export function TrainerLessonPlanDetail() {
             </div>
           </Panel>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {daysToDisplay.map((dayObj) => {
-              const dayItems = groupedDays[dayObj.num] || [];
-              const isWorkoutDay = dayItems.length > 0;
-
-              // Trích xuất danh sách các nhóm cơ tập trong ngày này
-              const targetMuscles = Array.from(
-                new Set(dayItems.map((i) => i.exercise.muscleGroup).filter(Boolean))
-              );
-
-              if (!isWorkoutDay) {
-                // Thẻ Ngày nghỉ ngơi (Rest Day)
-                return (
-                  <div
-                    key={dayObj.num}
-                    className="flex flex-col justify-between rounded-2xl border border-zinc-800/60 bg-zinc-900/20 p-4 transition-colors hover:border-zinc-700/60"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between border-b border-zinc-800/50 pb-2.5 mb-3">
-                        <span className="font-bold text-zinc-300 text-sm">
-                          {dayObj.label}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {plan.details.map((item, idx) => (
+              <div
+                key={item.id}
+                className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4 shadow-sm hover:border-zinc-700 transition-colors flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <div className="min-w-0 pr-1 flex-1">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedExercise(item)}
+                        className="text-left font-bold text-white hover:text-emerald-400 transition-colors line-clamp-1 cursor-pointer"
+                        title="Nhấn để xem video & hướng dẫn kỹ thuật bài tập"
+                      >
+                        {idx + 1}. {item.exercise.name}
+                      </button>
+                      <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                        <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded font-medium">
+                          {item.exercise.muscleGroup}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[11px] text-amber-400/90 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full">
-                          <Coffee className="w-3 h-3" />
-                          <span>Nghỉ ngơi</span>
-                        </span>
-                      </div>
-
-                      <div className="py-6 flex flex-col items-center justify-center text-center gap-2">
-                        <Sparkles className="w-7 h-7 text-zinc-600" />
-                        <p className="text-xs font-semibold text-zinc-400">
-                          Ngày phục hồi cơ bắp (Rest Day)
-                        </p>
-                        <p className="text-[11px] text-zinc-500 max-w-[200px]">
-                          Thư giãn, nạp đủ dinh dưỡng và nghỉ ngơi để sợi cơ hồi phục và phát triển.
-                        </p>
+                        {item.exercise.equipment ? (
+                          <span className="text-[10px] text-zinc-400">
+                            · {item.exercise.equipment}
+                          </span>
+                        ) : null}
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-zinc-800/40 text-[10px] text-zinc-600 text-center">
-                      Không có bài tập
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedExercise(item)}
+                      className="flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 px-2 py-1 rounded-lg transition-colors shrink-0 cursor-pointer"
+                      title="Xem video & hướng dẫn chi tiết"
+                    >
+                      <Info className="w-3.5 h-3.5" />
+                      <span>Hướng dẫn</span>
+                    </button>
                   </div>
-                );
-              }
+                </div>
 
-              // Thẻ Ngày tập luyện (Workout Day)
-              return (
-                <div
-                  key={dayObj.num}
-                  className="flex flex-col rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4 shadow-sm hover:border-zinc-700 transition-colors"
-                >
-                  <div className="flex items-start justify-between border-b border-zinc-800/80 pb-2.5 mb-3">
-                    <div>
-                      <span className="font-bold text-white text-sm block">
-                        {dayObj.label}
-                      </span>
-                      {targetMuscles.length > 0 ? (
-                        <span className="text-[10px] text-zinc-400">
-                          Nhóm cơ: {targetMuscles.join(", ")}
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <span className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full shrink-0">
-                      {dayItems.length} bài tập
+                {/* Chi tiết thông số kỹ thuật tập luyện */}
+                <div className="grid grid-cols-2 gap-2 pt-3 mt-2 border-t border-zinc-800/60 text-zinc-300 text-xs">
+                  <div>
+                    <span className="text-zinc-500 block text-[10px]">
+                      Số hiệp & lần lặp
+                    </span>
+                    <span className="font-semibold text-white">
+                      {item.targetSets} hiệp × {item.targetReps}
                     </span>
                   </div>
 
-                  <ol className="space-y-2.5 flex-1">
-                    {dayItems.map((item, idx) => (
-                      <li
-                        key={item.id}
-                        className="rounded-xl border border-zinc-800/80 bg-zinc-950/40 p-3 text-xs hover:border-zinc-700 transition-colors"
-                      >
-                        <div className="flex items-start justify-between gap-2 mb-2">
-                          <div className="min-w-0 pr-1 flex-1">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedExercise(item)}
-                              className="text-left font-bold text-white hover:text-emerald-400 transition-colors line-clamp-1 cursor-pointer"
-                              title="Nhấn để xem video & hướng dẫn kỹ thuật bài tập"
-                            >
-                              {idx + 1}. {item.exercise.name}
-                            </button>
-                            <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                              <span className="text-[10px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded">
-                                {item.exercise.muscleGroup}
-                              </span>
-                              {item.exercise.equipment ? (
-                                <span className="text-[10px] text-zinc-400">
-                                  · {item.exercise.equipment}
-                                </span>
-                              ) : null}
-                              {item.exercise.level ? (
-                                <span className="text-[10px] text-sky-400/90 bg-sky-500/10 px-1.5 py-0.2 rounded">
-                                  {item.exercise.level}
-                                </span>
-                              ) : null}
-                            </div>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => setSelectedExercise(item)}
-                            className="flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 px-2 py-1 rounded-lg transition-colors shrink-0 cursor-pointer"
-                            title="Xem video & hướng dẫn chi tiết"
-                          >
-                            <Info className="w-3.5 h-3.5" />
-                            <span>Hướng dẫn</span>
-                          </button>
-                        </div>
-
-                        {/* Chi tiết thông số kỹ thuật tập luyện */}
-                        <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-zinc-800/60 text-zinc-300">
-                          <div>
-                            <span className="text-zinc-500 block text-[10px]">
-                              Số hiệp & lần lặp
-                            </span>
-                            <span className="font-semibold text-white">
-                              {item.targetSets} hiệp × {item.targetReps}
-                            </span>
-                          </div>
-
-                          <div>
-                            <span className="text-zinc-500 block text-[10px]">
-                              Mức tạ & thời gian nghỉ
-                            </span>
-                            <span>
-                              {item.targetWeightKg !== null &&
-                              item.targetWeightKg !== undefined &&
-                              item.targetWeightKg > 0
-                                ? `${item.targetWeightKg} kg`
-                                : "Tạ tự do"}{" "}
-                              · Nghỉ {item.restSeconds || 60}s
-                            </span>
-                          </div>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
+                  <div>
+                    <span className="text-zinc-500 block text-[10px]">
+                      Mức tạ & nghỉ
+                    </span>
+                    <span>
+                      {item.targetWeightKg !== null &&
+                      item.targetWeightKg !== undefined &&
+                      item.targetWeightKg > 0
+                        ? `${item.targetWeightKg} kg`
+                        : "Tạ tự do"}{" "}
+                      · {item.restSeconds || 60}s
+                    </span>
+                  </div>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         )}
       </div>
@@ -520,7 +418,6 @@ export function TrainerLessonPlanDetail() {
                 <TextLink
                   to="/trainer/exercises/$id"
                   params={{ id: selectedExercise.exercise.id }}
-                  className="shrink-0"
                 >
                   <span
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-lg transition-colors cursor-pointer"

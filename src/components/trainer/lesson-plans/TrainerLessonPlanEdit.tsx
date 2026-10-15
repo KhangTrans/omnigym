@@ -6,19 +6,9 @@ import { ButtonLink, OPage } from "@/components/ops/kit";
 import { EmptyState, LoadingState } from "@/components/shared/states";
 import { api } from "@/lib/api-client";
 import { useId } from "../useId";
-import { PlanBuilder, type LessonPlanInitial, type PlanDay } from "./TrainerLessonPlanBuilder";
+import { PlanBuilder, type LessonPlanInitial } from "./TrainerLessonPlanBuilder";
 
 const PLANS = { label: "Danh sách giáo án", to: "/trainer/lesson-plans" };
-
-const DAY_NAMES: Record<number, string> = {
-  2: "Thứ 2",
-  3: "Thứ 3",
-  4: "Thứ 4",
-  5: "Thứ 5",
-  6: "Thứ 6",
-  7: "Thứ 7",
-  8: "Chủ nhật",
-};
 
 export function TrainerLessonPlanEdit() {
   const id = useId();
@@ -55,40 +45,21 @@ export function TrainerLessonPlanEdit() {
               status: plan.status,
             });
 
-            // Nhóm các bài tập theo ngày trong tuần (dayOfWeek)
-            const dayMap: Record<number, any[]> = {};
-            (plan.details || []).forEach((d: any) => {
-              if (!dayMap[d.dayOfWeek]) {
-                dayMap[d.dayOfWeek] = [];
-              }
-              dayMap[d.dayOfWeek]!.push({
-                exerciseId: d.exercise?.id || d.ex_id,
-                sets: d.targetSets,
-                reps: d.targetReps,
-                weight: d.targetWeightKg !== null ? d.targetWeightKg : undefined,
-                rest: d.restSeconds ? `${d.restSeconds}s` : "60 giây",
-              });
-            });
-
-            const sortedDays: PlanDay[] = Object.keys(dayMap)
-              .map(Number)
-              .sort((a, b) => a - b)
-              .map((dayNum, idx) => ({
-                day: DAY_NAMES[dayNum] || `Thứ ${dayNum}`,
-                title: `Buổi ${idx + 1}`,
-                items: dayMap[dayNum] || [],
-              }));
+            // Danh sách các bài tập của giáo án
+            const items = (plan.details || []).map((d: any) => ({
+              exerciseId: d.exercise?.id || d.ex_id,
+              sets: d.targetSets,
+              reps: d.targetReps,
+              weight: d.targetWeightKg !== null ? d.targetWeightKg : undefined,
+              rest: d.restSeconds ? `${d.restSeconds}s` : "60s",
+            }));
 
             setInitialData({
               id: plan.id,
               name: plan.planName,
               customerId: plan.customer?.id || "",
               goal: plan.goal,
-              weeks: plan.durationWeeks,
-              days:
-                sortedDays.length > 0
-                  ? sortedDays
-                  : [{ day: "Thứ 2", title: "Buổi 1: Ngực & Tay sau", items: [] }],
+              items,
             });
           } else {
             setErrorMsg("Không tìm thấy thông tin giáo án.");
@@ -120,7 +91,7 @@ export function TrainerLessonPlanEdit() {
     return (
       <OPage area="trainer" title="Chỉnh sửa giáo án" parent={PLANS}>
         <div className="py-20">
-          <LoadingState message="Đang tải dữ liệu giáo án từ cơ sở dữ liệu..." />
+          <LoadingState />
         </div>
       </OPage>
     );

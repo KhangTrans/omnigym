@@ -18,6 +18,7 @@ export interface UiLessonPlanItem {
   avatarUrl?: string | null;
   goal: string;
   weeks: number;
+  totalExercises: number;
   updated: string;
   status: "active" | "draft" | "archived" | "completed";
   daysPerWeek?: number;
@@ -45,7 +46,8 @@ export function TrainerLessonPlans() {
             customerCode: item.customer?.customerCode || "",
             avatarUrl: item.customer?.avatarUrl || null,
             goal: item.goal || "Chưa xác định",
-            weeks: item.durationWeeks || 4,
+            weeks: item.durationWeeks || 1,
+            totalExercises: item.totalExercises ?? 0,
             version: item.version || 1,
             updated: item.updatedAt || new Date().toISOString(),
             status:
@@ -54,7 +56,7 @@ export function TrainerLessonPlans() {
                 : item.status === "DRAFT"
                   ? "draft"
                   : "archived",
-            daysPerWeek: item.daysPerWeek || 3,
+            daysPerWeek: item.daysPerWeek || 1,
           }));
 
           if (isMounted) {
@@ -120,22 +122,21 @@ export function TrainerLessonPlans() {
           ),
       },
       {
-        key: "goal",
-        header: "Mục tiêu",
-        value: (p) => p.goal,
-        cell: (p) => <span className="text-zinc-200">{p.goal}</span>,
-      },
-      {
-        key: "duration",
-        header: "Thời lượng",
+        key: "exercisesCount",
+        header: "Số bài tập",
         sortable: true,
-        value: (p) => p.weeks,
+        value: (p) => p.totalExercises,
         cell: (p) => (
-          <span className="text-zinc-300 font-medium">
-            {p.weeks} tuần
-            {p.daysPerWeek ? ` · ${p.daysPerWeek} buổi/tuần` : ""}
+          <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            {p.totalExercises} bài tập
           </span>
         ),
+      },
+      {
+        key: "goal",
+        header: "Mục tiêu rèn luyện",
+        value: (p) => p.goal,
+        cell: (p) => <span className="text-zinc-200 text-xs">{p.goal}</span>,
       },
       {
         key: "updated",

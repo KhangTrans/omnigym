@@ -10,9 +10,9 @@ export function TrainerLessonPlanCreate() {
   return (
     <OPage
       area="trainer"
-      title="Tạo giáo án"
+      title="Tạo giáo án mẫu"
       parent={PLANS}
-      description="Xây dựng giáo án theo từng buổi, chọn bài tập từ thư viện."
+      description="Xây dựng khung giáo án mẫu theo từng buổi, chọn bài tập từ thư viện để làm kho tài liệu chuẩn."
     >
       <PlanBuilder mode="create" />
     </OPage>
