@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, use, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -11,9 +11,8 @@ import {
   ShieldCheck,
   Receipt,
   Loader2,
-  AlertCircle,
-  Home,
   User,
+  Dumbbell,
   HeartPulse,
 } from "lucide-react";
 
@@ -24,6 +23,8 @@ interface OrderStatusData {
   amount: number;
   packageName: string;
   packageType?: string;
+  totalSessions?: number;
+  trainerName?: string | null;
   startDate?: string;
   endDate?: string;
   paymentTime?: string;
@@ -56,7 +57,7 @@ function PaymentSuccessContent() {
             setHasCompletedAssessment(Boolean(json.data.isCompleted));
           }
         }
-      } catch (err) {
+      } catch {
         // Fallback
       } finally {
         if (isMounted) setCheckingAssessment(false);
@@ -71,30 +72,34 @@ function PaymentSuccessContent() {
   }, []);
 
   useEffect(() => {
-    if (!orderCode) {
-      setLoading(false);
-      return;
-    }
+    if (!orderCode) return;
 
-    const checkStatus = async () => {
-      try {
-        const res = await fetch(`/api/payments/status/${orderCode}`, {
-          cache: "no-store",
-        });
+    let isMounted = true;
+    fetch(`/api/payments/status/${orderCode}`, { cache: "no-store" })
+      .then(async (res) => {
+        if (!isMounted) return;
         if (!res.ok) {
           throw new Error("Không thể tải thông tin đơn hàng");
         }
         const json = await res.json();
-        setOrderData(json.data);
-      } catch (err: any) {
-        console.error("Lỗi khi kiểm tra trạng thái đơn:", err);
-        setError("Không thể đồng bộ trạng thái đơn hàng từ máy chủ");
-      } finally {
-        setLoading(false);
-      }
-    };
+        if (isMounted) {
+          setOrderData(json.data);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!isMounted) return;
+        const msg = err instanceof Error ? err.message : String(err);
+        console.error("Lỗi khi kiểm tra trạng thái đơn:", msg);
+      })
+      .finally(() => {
+        if (isMounted) {
+          setLoading(false);
+        }
+      });
 
-    checkStatus();
+    return () => {
+      isMounted = false;
+    };
   }, [orderCode]);
 
   const formatVND = (amount: number) => {
@@ -157,12 +162,39 @@ function PaymentSuccessContent() {
           <div className="flex items-center justify-between pb-3 border-b border-zinc-800 text-xs">
             <span className="text-zinc-400 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-              Gói thẻ hội viên:
+              {orderData?.packageType === "PT" ? "Gói Huấn luyện viên:" : "Gói thẻ hội viên:"}
             </span>
             <span className="font-bold text-emerald-400 text-right">
-              {orderData?.packageName || "Gói thẻ hội viên OmniGym"}
+              {orderData?.packageName || "Gói dịch vụ OmniGym"}
             </span>
           </div>
+
+          {orderData?.packageType === "PT" && (
+            <>
+              {orderData?.trainerName && (
+                <div className="flex items-center justify-between pb-3 border-b border-zinc-800 text-xs">
+                  <span className="text-zinc-400 flex items-center gap-1.5">
+                    <User className="w-3.5 h-3.5 text-blue-400" />
+                    Huấn luyện viên phụ trách:
+                  </span>
+                  <span className="font-bold text-white text-right">
+                    {orderData.trainerName}
+                  </span>
+                </div>
+              )}
+              {orderData?.totalSessions && (
+                <div className="flex items-center justify-between pb-3 border-b border-zinc-800 text-xs">
+                  <span className="text-zinc-400 flex items-center gap-1.5">
+                    <Dumbbell className="w-3.5 h-3.5 text-emerald-400" />
+                    Số buổi tập được cấp:
+                  </span>
+                  <span className="font-bold text-emerald-400 font-mono">
+                    {orderData.totalSessions} buổi kèm riêng 1:1
+                  </span>
+                </div>
+              )}
+            </>
+          )}
 
           {orderData?.amount && (
             <div className="flex items-center justify-between pb-3 border-b border-zinc-800 text-xs">
@@ -231,7 +263,7 @@ function PaymentSuccessContent() {
         <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 flex items-start gap-3">
           <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
           <span className="leading-relaxed">
-            Bạn có thể xuất trình mã QR cá nhân tại quầy lễ tân phòng gym để điểm danh vào tập ngay hôm nay!
+            Bạn có thể xuất trình mã QR cá nhân tại quầy lễ tân chi nhánh để điểm danh vào phòng tập ngay hôm nay!
           </span>
         </div>
 

@@ -14,10 +14,11 @@ export interface LatestInvoiceInfo {
   orderCode: number | null;
   amount: number;
   paymentMethod: string;
-  paymentStatus: "PAID" | "PENDING" | "REFUNDED";
+  paymentStatus: "PAID" | "PENDING" | "REFUNDED" | "CANCELLED";
   paymentTime: string;
   transactionRef: string | null;
   refundReason?: string | null;
+  checkoutUrl?: string | null;
 }
 
 export interface PurchasedPackageItem {
