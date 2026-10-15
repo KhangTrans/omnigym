@@ -1,104 +1,574 @@
 "use client";
 
 import React, { useState } from "react";
-import { Sparkles } from "lucide-react";
+import {
+  Sparkles,
+  AlertTriangle,
+  Flame,
+  Dumbbell,
+  ShieldCheck,
+  CheckCircle2,
+  Calendar,
+  Save,
+  RotateCcw,
+  Loader2,
+  Info,
+  Clock,
+  HeartPulse,
+} from "lucide-react";
 import { toast } from "@/lib/toast";
 
-import { Grid, OPage } from "@/components/ops/kit";
+import { OPage } from "@/components/ops/kit";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useId } from "../useId";
-
-// Data Source: Dữ liệu mẫu (sau này thay bằng API gợi ý AI: /api/trainer/ai-plan)
 import { findCustomer } from "@/lib/mock/trainer";
+import { authFetch } from "@/app/AuthProvider";
+
+const getApiUrl = (path: string) => {
+  const base =
+    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
+  const cleanBase = base.replace(/\/api\/?$/, "");
+  return `${cleanBase}/api${path.startsWith("/") ? path : `/${path}`}`;
+};
+
+interface ExerciseItem {
+  exerciseId: string;
+  exerciseName: string;
+  muscleGroup: string;
+  targetSets: number;
+  targetReps: string;
+  targetWeightKg?: number;
+  restSeconds?: number;
+  notes?: string;
+}
+
+interface DaySchedule {
+  dayOfWeek: number;
+  dayTitle: string;
+  exercises: ExerciseItem[];
+}
+
+interface AiResponseData {
+  success: boolean;
+  message: string;
+  customerSummary: {
+    customerId: string;
+    fullName: string;
+    gender: string;
+    age?: number;
+    weightKg?: number;
+    heightCm?: number;
+    bmi?: number;
+    bodyFatPercentage?: number;
+    healthNotes?: string;
+  };
+  aiInsights: {
+    strategy: string;
+    estimatedCaloriesBurnPerSession?: number;
+    recoveryAdvice: string;
+    safetyCautions: string[];
+  };
+  suggestedPlan: {
+    planName: string;
+    goal: string;
+    durationWeeks: number;
+    daysPerWeek: number;
+    isAiGenerated: boolean;
+    schedule: DaySchedule[];
+  };
+}
 
 export function TrainerCustomerAiPlan() {
-  const id = useId();
+  const rawId = useId();
+  const id = rawId ? rawId.replace(/^\$/, "") : "";
   const c = findCustomer(id);
-  const [accepted, setAccepted] = useState<number[]>([]);
 
-  const ideas = [
-    {
-      title: "Tăng khối lượng thân dưới",
-      detail: "Squat 4 × 8 ở 70% 1RM, thêm Romanian Deadlift 3 × 10.",
-      reason: `Cân nặng ${c.name.split(" ").pop()} giảm chậm 2 tuần gần đây, khối cơ vẫn ổn định.`,
-    },
-    {
-      title: "Thêm 2 buổi cardio vùng 2",
-      detail: "30 phút đạp xe, nhịp tim 120–135 lần/phút vào thứ 3 và thứ 7.",
-      reason: "Tăng tiêu hao năng lượng mà không ảnh hưởng phục hồi.",
-    },
-    {
-      title: "Giảm thời gian nghỉ giữa hiệp",
-      detail: "Từ 90 giây xuống 60 giây ở các bài phụ.",
-      reason: "RPE trung bình 6,5 — học viên còn dư sức.",
-    },
-  ];
+  // Tham số cấu hình gửi cho AI
+  const [goal, setGoal] = useState<string>("FAT_LOSS");
+  const [durationWeeks, setDurationWeeks] = useState<number>(4);
+  const [daysPerWeek, setDaysPerWeek] = useState<number>(4);
+  const [focusMuscleGroup, setFocusMuscleGroup] = useState<string>("");
+  const [customNotes, setCustomNotes] = useState<string>("");
+
+  // Trạng thái AI
+  const [loading, setLoading] = useState<boolean>(false);
+  const [saving, setSaving] = useState<boolean>(false);
+  const [aiResult, setAiResult] = useState<AiResponseData | null>(null);
+  const [activeDayIndex, setActiveDayIndex] = useState<number>(0);
+
+  // Hàm gọi Google Gemini AI phân tích hồ sơ
+  const handleGeneratePlan = async () => {
+    if (!id) {
+      toast.error("Không tìm thấy mã học viên hợp lệ.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await authFetch(
+        getApiUrl(`/trainers/customers/${id}/ai-suggest-plan`),
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            goal,
+            durationWeeks: Number(durationWeeks),
+            daysPerWeek: Number(daysPerWeek),
+            focusMuscleGroup: focusMuscleGroup || undefined,
+            customNotes: customNotes || undefined,
+          }),
+        }
+      );
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(
+          errorData.message || "Không thể kết nối đến AI Copilot Server."
+        );
+      }
+
+      const data: AiResponseData = await res.json();
+      setAiResult(data);
+      setActiveDayIndex(0);
+      toast.success("Google Gemini AI đã phân tích hồ sơ và sinh giáo án thành công!");
+    } catch (err: unknown) {
+      let msg =
+        err instanceof Error ? err.message : "Đã xảy ra lỗi khi gọi AI.";
+      if (msg === "Internal server error") {
+        msg = "Máy chủ AI đang bận hoặc quá tải. Vui lòng bấm thử lại sau giây lát.";
+      }
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Hàm lưu và kích hoạt giáo án
+  const handleSavePlan = async (activateImmediately: boolean) => {
+    if (!aiResult) return;
+    if (!id) {
+      toast.error("Không tìm thấy mã học viên hợp lệ.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await authFetch(
+        getApiUrl(`/trainers/customers/${id}/save-ai-plan`),
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            planName: aiResult.suggestedPlan.planName,
+            goal: aiResult.suggestedPlan.goal,
+            durationWeeks: aiResult.suggestedPlan.durationWeeks,
+            activateImmediately,
+            schedule: aiResult.suggestedPlan.schedule.map((day) => ({
+              dayOfWeek: day.dayOfWeek,
+              exercises: day.exercises.map((ex) => ({
+                exerciseId: ex.exerciseId,
+                targetSets: ex.targetSets,
+                targetReps: ex.targetReps,
+                targetWeightKg: ex.targetWeightKg,
+                restSeconds: ex.restSeconds,
+              })),
+            })),
+          }),
+        }
+      );
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.message || "Lỗi khi lưu giáo án.");
+      }
+
+      toast.success(
+        activateImmediately
+          ? "Đã lưu và kích hoạt giáo án thành công cho học viên!"
+          : "Đã lưu giáo án vào danh sách bản nháp (Draft)!"
+      );
+    } catch (err: unknown) {
+      let msg =
+        err instanceof Error ? err.message : "Lỗi khi lưu giáo án.";
+      if (msg === "Internal server error") {
+        msg = "Máy chủ lưu trữ đang bận. Vui lòng thử lại sau giây lát.";
+      }
+      toast.error(msg);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <OPage
       area="trainer"
-      title="Giáo án được AI gợi ý"
-      parent={{ label: c.name, to: `/trainer/customers/${c.id}` }}
+      title="Trợ Lý AI Đề Xuất Giáo Án (AI Copilot Workout Planner)"
+      parent={{
+        label: aiResult?.customerSummary?.fullName || c.name || "Hồ sơ học viên",
+        to: `/trainer/customers/${id}`,
+      }}
     >
-      <div className="flex items-start gap-3 rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-4 text-xs">
-        <Sparkles className="mt-0.5 size-5 shrink-0 text-cyan-400" />
-        <p className="text-zinc-300 leading-relaxed">
-          <span className="font-bold text-cyan-400">Đây chỉ là gợi ý.</span> Nội
-          dung do AI đề xuất dựa trên chỉ số và lịch sử tập của học viên. Bạn cần
-          xem xét và chỉnh sửa trước khi áp dụng; AI không thay thế đánh giá chuyên
-          môn của huấn luyện viên.
-        </p>
+      {/* Banner AI thông minh */}
+      <div className="flex items-start gap-4 rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-950/40 via-blue-950/20 to-transparent p-5 text-sm shadow-xl backdrop-blur-md">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/20 text-cyan-400 ring-1 ring-cyan-500/40">
+          <Sparkles className="size-6 animate-pulse" />
+        </div>
+        <div className="flex-1">
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-white text-base">
+              Google Gemini Generative AI Engine
+            </span>
+            <span className="rounded-full bg-cyan-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-300 ring-1 ring-cyan-500/30">
+              Live Copilot
+            </span>
+          </div>
+          <p className="mt-1 text-zinc-300 leading-relaxed text-xs">
+            Hệ thống phân tích chuyên sâu các chỉ số sinh trắc học InBody (BMI, tỷ lệ mỡ, cân nặng, chiều cao)
+            và <span className="text-amber-400 font-semibold">tiền sử chấn thương xương khớp</span> của học viên để tự động
+            thiết kế lộ trình tập luyện cá nhân hóa, cân bằng khối lượng vận động và thời gian phục hồi cơ bắp.
+          </p>
+        </div>
       </div>
 
-      <Grid cols={3}>
-        {ideas.map((it, i) => (
-          <div
-            key={i}
-            className={cn(
-              "card-surface flex flex-col p-5 bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl",
-              accepted.includes(i) && "border-emerald-500/50 bg-emerald-500/5"
-            )}
-          >
-            <StatusBadge tone="info" label="Gợi ý AI" />
-            <h3 className="mt-3 font-bold text-white text-sm">{it.title}</h3>
-            <p className="mt-2 text-xs text-zinc-300">{it.detail}</p>
-            <p className="mt-2 text-[11px] text-zinc-500">Lý do: {it.reason}</p>
-            <div className="mt-auto flex gap-2 pt-4">
-              <Button
-                size="sm"
-                variant={accepted.includes(i) ? "default" : "outline"}
-                onClick={() =>
-                  setAccepted((a) =>
-                    a.includes(i) ? a.filter((x) => x !== i) : [...a, i]
-                  )
-                }
-              >
-                {accepted.includes(i) ? "Đã chọn" : "Chọn gợi ý"}
-              </Button>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-2">
+        {/* CỘT TRÁI: BẢNG THIẾT LẬP THAM SỐ (4 CỘT) */}
+        <div className="lg:col-span-4 flex flex-col gap-5">
+          <div className="card-surface p-5 bg-[#0c1424]/90 border border-[#1a2438] rounded-2xl shadow-xl flex flex-col gap-4">
+            <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
+              <Dumbbell className="size-5 text-cyan-400" />
+              <h3 className="font-bold text-white text-sm">Thiết Lập Lộ Trình</h3>
             </div>
-          </div>
-        ))}
-      </Grid>
 
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button
-          variant="outline"
-          onClick={() => toast.info("Đang tạo lại gợi ý mới...")}
-        >
-          Tạo gợi ý khác
-        </Button>
-        <Button
-          disabled={!accepted.length}
-          onClick={() =>
-            toast.success(
-              `Đã thêm ${accepted.length} gợi ý vào bản nháp giáo án.`
-            )
-          }
-        >
-          Đưa vào bản nháp giáo án
-        </Button>
+            {/* Mục tiêu */}
+            <div>
+              <label className="text-xs font-semibold text-zinc-300">
+                Mục tiêu rèn luyện
+              </label>
+              <select
+                value={goal}
+                onChange={(e) => setGoal(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-3 py-2.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+              >
+                <option value="FAT_LOSS">🔥 Giảm Mỡ & Săn Chắc (Fat Loss)</option>
+                <option value="MUSCLE_GAIN">💪 Tăng Cơ & Phì Đại (Hypertrophy)</option>
+                <option value="STRENGTH">⚡ Tăng Sức Mạnh Cực Đại (Strength)</option>
+                <option value="GENERAL_FITNESS">🌿 Thể Lực & Sức Khỏe Toàn Diện</option>
+              </select>
+            </div>
+
+            {/* Thời lượng & Tần suất */}
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs font-semibold text-zinc-300">
+                  Thời lượng
+                </label>
+                <select
+                  value={durationWeeks}
+                  onChange={(e) => setDurationWeeks(Number(e.target.value))}
+                  className="mt-1.5 w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-3 py-2.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                >
+                  <option value={4}>4 Tuần</option>
+                  <option value={8}>8 Tuần</option>
+                  <option value={12}>12 Tuần</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-zinc-300">
+                  Tần suất/tuần
+                </label>
+                <select
+                  value={daysPerWeek}
+                  onChange={(e) => setDaysPerWeek(Number(e.target.value))}
+                  className="mt-1.5 w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-3 py-2.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                >
+                  <option value={2}>2 buổi/tuần</option>
+                  <option value={3}>3 buổi/tuần</option>
+                  <option value={4}>4 buổi/tuần (Chuẩn)</option>
+                  <option value={5}>5 buổi/tuần</option>
+                  <option value={6}>6 buổi/tuần</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Vùng cơ ưu tiên */}
+            <div>
+              <label className="text-xs font-semibold text-zinc-300">
+                Nhóm cơ ưu tiên (Tùy chọn)
+              </label>
+              <Input
+                placeholder="VD: Cơ ngực trên, Lưng xô, Cơ đùi sau..."
+                value={focusMuscleGroup}
+                onChange={(e) => setFocusMuscleGroup(e.target.value)}
+                className="mt-1.5 bg-zinc-900/80 text-xs border-zinc-700"
+              />
+            </div>
+
+            {/* Ghi chú riêng */}
+            <div>
+              <label className="text-xs font-semibold text-zinc-300">
+                Ghi chú thêm từ Huấn luyện viên
+              </label>
+              <Textarea
+                rows={3}
+                placeholder="VD: Học viên từng đau gối khi squat, thích tập tạ đơn hơn máy..."
+                value={customNotes}
+                onChange={(e) => setCustomNotes(e.target.value)}
+                className="mt-1.5 bg-zinc-900/80 text-xs border-zinc-700"
+              />
+            </div>
+
+            {/* Nút Kích Hoạt AI */}
+            <Button
+              onClick={handleGeneratePlan}
+              disabled={loading}
+              className="mt-2 w-full bg-gradient-to-r from-cyan-600 to-blue-600 font-bold hover:from-cyan-500 hover:to-blue-500 text-white shadow-lg shadow-cyan-900/40 py-5 rounded-xl"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 size-4 animate-spin" />
+                  Gemini AI Đang Phân Tích...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="mr-2 size-4 text-cyan-200" />
+                  AI Phân Tích & Sinh Giáo Án
+                </>
+              )}
+            </Button>
+          </div>
+        </div>
+
+        {/* CỘT PHẢI: KẾT QUẢ PHÂN TÍCH AI & KHUNG GIÁO ÁN (8 CỘT) */}
+        <div className="lg:col-span-8 flex flex-col gap-5">
+          {!aiResult && !loading && (
+            <div className="card-surface p-12 bg-[#0c1424]/60 border border-dashed border-zinc-800 rounded-2xl flex flex-col items-center justify-center text-center">
+              <div className="size-16 rounded-full bg-cyan-500/10 flex items-center justify-center text-cyan-400 mb-4">
+                <Sparkles className="size-8" />
+              </div>
+              <h3 className="font-bold text-white text-base">
+                Chưa có dữ liệu giáo án đề xuất
+              </h3>
+              <p className="mt-1.5 text-xs text-zinc-400 max-w-md">
+                Hãy chọn các tham số mục tiêu ở bảng bên trái và nhấn{" "}
+                <span className="text-cyan-400 font-semibold">
+                  &quot;AI Phân Tích &amp; Sinh Giáo Án&quot;
+                </span>{" "}
+                để Gemini AI quét thể trạng học viên và tạo khung giáo án tối ưu.
+              </p>
+            </div>
+          )}
+
+          {loading && (
+            <div className="card-surface p-14 bg-[#0c1424]/60 border border-cyan-500/20 rounded-2xl flex flex-col items-center justify-center text-center">
+              <Loader2 className="size-10 animate-spin text-cyan-400 mb-4" />
+              <h3 className="font-bold text-white text-base animate-pulse">
+                Google Gemini AI Đang Xử Lý Dữ Liệu Sinh Trắc...
+              </h3>
+              <p className="mt-2 text-xs text-zinc-400 max-w-md">
+                Đang đối chiếu chỉ số BMI, phân tích nguy cơ chấn thương và ánh xạ vào kho bài tập OmniGym...
+              </p>
+            </div>
+          )}
+
+          {aiResult && !loading && (
+            <>
+              {/* Thẻ Phân tích Sinh trắc & AI Insights */}
+              <div className="card-surface p-5 bg-[#0c1424]/90 border border-cyan-500/30 rounded-2xl shadow-xl flex flex-col gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+                  <div>
+                    <h3 className="font-bold text-white text-sm flex items-center gap-2">
+                      <HeartPulse className="size-4 text-cyan-400" />
+                      Phân Tích Thể Trạng: {aiResult.customerSummary.fullName}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-3 mt-1.5 text-[11px] text-zinc-400">
+                      <span>Tuổi: <strong className="text-zinc-200">{aiResult.customerSummary.age || 25}</strong></span>
+                      <span>Chiều cao: <strong className="text-zinc-200">{aiResult.customerSummary.heightCm || 170} cm</strong></span>
+                      <span>Cân nặng: <strong className="text-zinc-200">{aiResult.customerSummary.weightKg || 70} kg</strong></span>
+                      <span>BMI: <strong className="text-cyan-300">{aiResult.customerSummary.bmi || 24.2}</strong></span>
+                      {aiResult.customerSummary.bodyFatPercentage && (
+                        <span>Mỡ (Fat): <strong className="text-cyan-300">{aiResult.customerSummary.bodyFatPercentage}%</strong></span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="flex items-center gap-1 rounded-lg bg-orange-500/10 border border-orange-500/30 px-2.5 py-1 text-xs font-semibold text-orange-400">
+                      <Flame className="size-3.5" />
+                      {aiResult.aiInsights.estimatedCaloriesBurnPerSession || 350} kcal/buổi
+                    </span>
+                  </div>
+                </div>
+
+                {/* Cảnh báo an toàn chấn thương */}
+                {aiResult.aiInsights.safetyCautions && aiResult.aiInsights.safetyCautions.length > 0 && (
+                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs">
+                    <div className="flex items-center gap-2 font-bold text-amber-300">
+                      <AlertTriangle className="size-4 shrink-0" />
+                      Cảnh Báo An Toàn & Phòng Tránh Chấn Thương
+                    </div>
+                    <ul className="mt-2 list-disc list-inside space-y-1 text-zinc-300 pl-1 text-[11px]">
+                      {aiResult.aiInsights.safetyCautions.map((caution, idx) => (
+                        <li key={idx}>{caution}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Chiến lược & Lời khuyên dinh dưỡng */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <div className="rounded-xl bg-zinc-900/60 border border-zinc-800 p-3">
+                    <span className="font-semibold text-cyan-300 flex items-center gap-1.5 mb-1">
+                      <ShieldCheck className="size-3.5" />
+                      Chiến Lược Rèn Luyện
+                    </span>
+                    <p className="text-zinc-300 text-[11px] leading-relaxed">
+                      {aiResult.aiInsights.strategy}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-zinc-900/60 border border-zinc-800 p-3">
+                    <span className="font-semibold text-emerald-300 flex items-center gap-1.5 mb-1">
+                      <Info className="size-3.5" />
+                      Dinh Dưỡng & Phục Hồi
+                    </span>
+                    <p className="text-zinc-300 text-[11px] leading-relaxed">
+                      {aiResult.aiInsights.recoveryAdvice}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* KHUNG LỊCH TẬP CHI TIẾT THEO NGÀY */}
+              <div className="card-surface p-5 bg-[#0c1424]/90 border border-[#1a2438] rounded-2xl shadow-xl flex flex-col gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="size-4 text-cyan-400" />
+                    <h3 className="font-bold text-white text-sm">
+                      {aiResult.suggestedPlan.planName}
+                    </h3>
+                  </div>
+                  <StatusBadge tone="success" label="AI Generated Plan" />
+                </div>
+
+                {/* Tab chọn ngày */}
+                <div className="flex flex-wrap gap-2">
+                  {aiResult.suggestedPlan.schedule.map((day, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setActiveDayIndex(idx)}
+                      className={cn(
+                        "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all",
+                        activeDayIndex === idx
+                          ? "bg-cyan-500 text-zinc-950 shadow-md font-bold shadow-cyan-500/20"
+                          : "bg-zinc-900/80 text-zinc-400 hover:text-white border border-zinc-800"
+                      )}
+                    >
+                      {day.dayTitle.split(":")[0] || `Buổi ${idx + 1}`}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Bảng bài tập của ngày đang chọn */}
+                {aiResult.suggestedPlan.schedule[activeDayIndex] && (
+                  <div className="flex flex-col gap-3">
+                    <div className="text-xs font-semibold text-cyan-300">
+                      {aiResult.suggestedPlan.schedule[activeDayIndex].dayTitle}
+                    </div>
+
+                    <div className="overflow-x-auto rounded-xl border border-zinc-800">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-zinc-900/90 text-zinc-400 uppercase font-semibold text-[10px] border-b border-zinc-800">
+                          <tr>
+                            <th className="py-2.5 px-3">Bài tập</th>
+                            <th className="py-2.5 px-3">Nhóm cơ</th>
+                            <th className="py-2.5 px-3 text-center">Hiệp (Sets)</th>
+                            <th className="py-2.5 px-3 text-center">Số lần (Reps)</th>
+                            <th className="py-2.5 px-3 text-center">Mức tạ đề xuất</th>
+                            <th className="py-2.5 px-3 text-center">Nghỉ (s)</th>
+                            <th className="py-2.5 px-3">Ghi chú</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-800/60 bg-zinc-950/40">
+                          {aiResult.suggestedPlan.schedule[activeDayIndex].exercises.map(
+                            (ex, eIdx) => (
+                              <tr key={eIdx} className="hover:bg-zinc-900/40">
+                                <td className="py-2.5 px-3 font-semibold text-white">
+                                  {ex.exerciseName}
+                                </td>
+                                <td className="py-2.5 px-3 text-zinc-400">
+                                  {ex.muscleGroup}
+                                </td>
+                                <td className="py-2.5 px-3 text-center font-bold text-cyan-300">
+                                  {ex.targetSets}
+                                </td>
+                                <td className="py-2.5 px-3 text-center font-semibold text-zinc-200">
+                                  {ex.targetReps}
+                                </td>
+                                <td className="py-2.5 px-3 text-center text-amber-300 font-semibold">
+                                  {ex.targetWeightKg ? `${ex.targetWeightKg} kg` : "Bodyweight"}
+                                </td>
+                                <td className="py-2.5 px-3 text-center text-zinc-400">
+                                  <span className="flex items-center justify-center gap-1">
+                                    <Clock className="size-3" />
+                                    {ex.restSeconds || 60}s
+                                  </span>
+                                </td>
+                                <td className="py-2.5 px-3 text-[11px] text-zinc-400 italic">
+                                  {ex.notes || "Kiểm soát nhịp thở"}
+                                </td>
+                              </tr>
+                            )
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {/* Các nút hành động lưu / kích hoạt */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-zinc-800 mt-2">
+                  <Button
+                    variant="outline"
+                    onClick={handleGeneratePlan}
+                    disabled={loading}
+                    className="text-xs border-zinc-700"
+                  >
+                    <RotateCcw className="mr-1.5 size-3.5" />
+                    Tạo lại với AI
+                  </Button>
+
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => handleSavePlan(false)}
+                      disabled={saving}
+                      className="text-xs border-zinc-700"
+                    >
+                      <Save className="mr-1.5 size-3.5" />
+                      Lưu Bản Nháp (Draft)
+                    </Button>
+
+                    <Button
+                      onClick={() => handleSavePlan(true)}
+                      disabled={saving}
+                      className="bg-emerald-600 hover:bg-emerald-500 font-bold text-white text-xs shadow-lg shadow-emerald-900/30"
+                    >
+                      <CheckCircle2 className="mr-1.5 size-4" />
+                      Kích Hoạt Giáo Án Cho Học Viên
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </OPage>
   );

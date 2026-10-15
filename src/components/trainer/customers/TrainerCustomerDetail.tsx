@@ -41,13 +41,13 @@ export function TrainerCustomerDetail() {
           <ButtonLink
             variant="outline"
             to="/trainer/customers/$id/nutrition-plan"
-            params={{ id: c.id }}
+            params={{ id: id || c.id }}
           >
             Kế hoạch dinh dưỡng
           </ButtonLink>
           <ButtonLink
             to="/trainer/customers/$id/ai-plan"
-            params={{ id: c.id }}
+            params={{ id: id || c.id }}
           >
             <Sparkles className="size-4" /> Gợi ý giáo án AI
           </ButtonLink>
