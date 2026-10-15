@@ -180,17 +180,17 @@ export default function CreateTrainerPackageModal({
     }
 
     if (price === "" || Number(price) <= 0) {
-      setFormError("Giá gói tập PT phải lớn hơn 0 VNĐ (BR-085: Gym pricing floor).");
+      setFormError("Giá gói tập PT phải lớn hơn 0 VNĐ.");
       return;
     }
 
     if (totalSessions === "" || Number(totalSessions) < 1) {
-      setFormError("Gói tập PT bắt buộc phải có số lượng buổi tập lớn hơn hoặc bằng 1 (BR-026, EX-02).");
+      setFormError("Gói tập PT bắt buộc phải có số lượng buổi tập lớn hơn hoặc bằng 1.");
       return;
     }
 
     if (durationDays === "" || Number(durationDays) < 1) {
-      setFormError("Thời hạn sử dụng gói tối thiểu là 1 ngày (BR-026, BR-027).");
+      setFormError("Thời hạn sử dụng gói tối thiểu là 1 ngày.");
       return;
     }
 

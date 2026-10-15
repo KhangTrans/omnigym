@@ -15,8 +15,10 @@ import BookingTrialModal from "./components/BookingTrialModal";
 import ReviewModal from "./components/ReviewModal";
 import ZoneDetailDrawer from "./components/ZoneDetailDrawer";
 import CoachDetailDrawer from "./components/CoachDetailDrawer";
+import { useAuth } from "@/app/AuthProvider";
 
 export default function GymInformationPage() {
+  const { user, isSignedIn } = useAuth();
   const [activeTab, setActiveTab] = useState<ClientGymTabType>("overview");
   const [selectedZone, setSelectedZone] = useState<any | null>(null);
   const [selectedCoach, setSelectedCoach] = useState<any | null>(null);
@@ -92,17 +94,55 @@ export default function GymInformationPage() {
     fetchGym();
   }, []);
 
-  const handleAddReview = (newRev: { name: string; rating: number; comment: string; serviceTag: string }) => {
-    const revObj = {
-      id: Date.now().toString(),
-      user: newRev.name,
-      rating: newRev.rating,
-      comment: newRev.comment,
-      tag: newRev.serviceTag,
-      date: new Date().toLocaleDateString("vi-VN"),
-      tier: "Hội viên trải nghiệm",
-    };
-    setReviewsList((prev) => [revObj, ...prev]);
+  const handleSubmitReview = async (reviewData: { rating: number; comment?: string }) => {
+    if (!isSignedIn) {
+      return {
+        success: false,
+        error: "Vui lòng đăng nhập tài khoản Hội viên (Customer) để thực hiện đánh giá phòng gym.",
+      };
+    }
+
+    if (user?.role !== "CUSTOMER") {
+      return {
+        success: false,
+        error: "Chức năng đánh giá phòng gym chỉ dành riêng cho tài khoản Hội viên (Customer).",
+      };
+    }
+
+    const token = localStorage.getItem("omnigym_token") || localStorage.getItem("accessToken");
+    if (!token) {
+      return {
+        success: false,
+        error: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      };
+    }
+
+    try {
+      const res = await fetch("/api/gym-info/reviews", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(reviewData),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        return {
+          success: false,
+          error: data?.message || "Không đủ điều kiện gửi đánh giá hoặc lỗi hệ thống.",
+        };
+      }
+
+      return { success: true };
+    } catch (err: any) {
+      return {
+        success: false,
+        error: err?.message || "Lỗi kết nối tới máy chủ.",
+      };
+    }
   };
 
   return (
@@ -177,7 +217,7 @@ export default function GymInformationPage() {
       <ReviewModal
         isOpen={isReviewModalOpen}
         onClose={() => setIsReviewModalOpen(false)}
-        onSubmitReview={handleAddReview}
+        onSubmitReview={handleSubmitReview}
       />
 
       <ZoneDetailDrawer

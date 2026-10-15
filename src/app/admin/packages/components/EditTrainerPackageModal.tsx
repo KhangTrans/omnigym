@@ -194,17 +194,17 @@ export default function EditTrainerPackageModal({
     }
 
     if (price === "" || Number(price) <= 0) {
-      setFormError("Giá gói tập PT phải lớn hơn 0 VNĐ (BR-085).");
+      setFormError("Giá gói tập PT phải lớn hơn 0 VNĐ.");
       return;
     }
 
     if (totalSessions === "" || Number(totalSessions) < 1) {
-      setFormError("Số buổi tập tối thiểu phải là 1 buổi (BR-026, EX-01).");
+      setFormError("Số buổi tập tối thiểu phải là 1 buổi.");
       return;
     }
 
     if (durationDays === "" || Number(durationDays) < 1) {
-      setFormError("Thời hạn sử dụng tối thiểu là 1 ngày (BR-026, BR-027).");
+      setFormError("Thời hạn sử dụng tối thiểu là 1 ngày.");
       return;
     }
 
