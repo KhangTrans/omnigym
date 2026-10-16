@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import Link from "next/link";
 import {
   QrCode,
   Volume2,
@@ -15,6 +16,7 @@ import {
   Sparkles,
   ArrowRight,
   Search,
+  TrendingUp,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import { useToast } from "@/components/ToastProvider";
@@ -234,6 +236,21 @@ export default function AdminStaffCheckInPage() {
             Làm mới lượt quét
           </button>
         </div>
+      </div>
+
+      {/* Navigation Tabs Switcher */}
+      <div className="flex border-b border-zinc-800">
+        <div className="flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-bold text-white border-b-2 border-emerald-500 bg-emerald-500/5">
+          <QrCode className="w-4 h-4 text-emerald-400" />
+          <span>Quét Mã & Điểm Danh Trực Tiếp</span>
+        </div>
+        <Link
+          href="/admin/check-in/statistics"
+          className="flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-semibold text-zinc-400 hover:text-zinc-200 border-b-2 border-transparent transition-colors"
+        >
+          <TrendingUp className="w-4 h-4 text-rose-400" />
+          <span>Mật Độ & Khung Giờ Cao Điểm</span>
+        </Link>
       </div>
 
       {/* KPI Stats Row */}

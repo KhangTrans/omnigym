@@ -139,6 +139,12 @@ export default function AdminLayout({
           icon: <QrCode className="w-4 h-4 text-emerald-400" />,
         },
         {
+          name: "Mật Độ Check-in",
+          href: "/admin/check-in/statistics",
+          icon: <TrendingUp className="w-4 h-4 text-rose-400" />,
+          roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
+        },
+        {
           name: "Quản Lý Khách Hàng",
           href: "/admin/customers",
           icon: <Users2 className="w-4 h-4" />,
