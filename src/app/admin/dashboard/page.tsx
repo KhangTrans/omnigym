@@ -1,42 +1,132 @@
 "use client";
 
-import React, { useState } from "react";
-import { 
-  TrendingUp, 
-  Users, 
-  GraduationCap, 
-  AlertTriangle, 
-  DollarSign, 
-  ChevronRight, 
+import React, { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import {
+  TrendingUp,
+  TrendingDown,
+  Users,
+  GraduationCap,
+  AlertTriangle,
+  DollarSign,
+  ChevronRight,
   ArrowUpRight,
   ShieldCheck,
   Zap,
-  Activity
+  Activity,
+  Receipt,
+  CreditCard,
+  Calendar,
+  Sparkles,
+  Layers,
 } from "lucide-react";
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  PieChart,
+  Pie,
+  Cell,
+} from "recharts";
+import { api } from "@/lib/api-client";
+import { Skeleton } from "@/components/ui/skeleton";
+
+interface DashboardPaymentStats {
+  summary: {
+    grossRevenue: number;
+    netCashFlow: number;
+    totalRefunded: number;
+    totalPaidTransactions: number;
+    pendingTransactions: number;
+    refundedTransactions: number;
+    averageOrderValue: number;
+    cashlessRatio: number;
+    periodGrowthRate: number | null;
+    transactionGrowthRate: number | null;
+  };
+  trend: Array<{
+    period: string;
+    label: string;
+    inflow: number;
+    outflow: number;
+    netFlow: number;
+    transactionCount: number;
+  }>;
+  revenueBySource: Array<{
+    type: string;
+    typeName: string;
+    revenue: number;
+    percentage: number;
+    transactionCount: number;
+  }>;
+  topPackages: Array<{
+    packageId: string;
+    packageName: string;
+    packageType: string;
+    price: number;
+    subscriptionsCount: number;
+    totalRevenue: number;
+    percentage: number;
+  }>;
+}
+
+const SOURCE_COLORS = ["#10b981", "#6366f1", "#f59e0b"];
 
 export default function AdminDashboardPage() {
-  const [hoveredBar, setHoveredBar] = useState<number | null>(null);
+  const [stats, setStats] = useState<DashboardPaymentStats | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [timeRange, setTimeRange] = useState<string>("THIS_MONTH");
 
-  const revenueData = [
-    { label: "T2", amount: 15 },
-    { label: "T3", amount: 22 },
-    { label: "T4", amount: 18 },
-    { label: "T5", amount: 25 },
-    { label: "T6", amount: 30 },
-    { label: "T7", amount: 38 },
-    { label: "CN", amount: 42 }
-  ];
+  const fetchDashboardStats = useCallback(async (preset = timeRange) => {
+    setLoading(true);
+    try {
+      const res = await api.get<any>("/api/payments/statistics", {
+        params: { timeRange: preset },
+      });
+      setStats(res);
+    } catch (err) {
+      console.error("Lỗi khi tải thống kê doanh thu cho dashboard:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, [timeRange]);
+
+  useEffect(() => {
+    fetchDashboardStats(timeRange);
+  }, [timeRange, fetchDashboardStats]);
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat("vi-VN", {
+      style: "currency",
+      currency: "VND",
+      maximumFractionDigits: 0,
+    }).format(amount);
+  };
+
+  const formatShortCurrency = (val: number) => {
+    if (val >= 1_000_000_000) return `${(val / 1_000_000_000).toFixed(1)} Tỷ`;
+    if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1)} Tr`;
+    if (val >= 1_000) return `${(val / 1_000).toFixed(0)}k`;
+    return `${val}đ`;
+  };
 
   const recentActivities = [
     { text: "HLV Phạm Hoàng D ứng tuyển làm PT", time: "10 phút trước", type: "system" },
-    { text: "Học viên Lê Minh Quân gia hạn Platinum", time: "1 giờ trước", type: "success" },
-    { text: "Phát hiện 5 học viên vắng tập quá 10 ngày", time: "3 giờ trước", type: "warning" },
-    { text: "Chi nhánh Quận 1 đạt doanh thu mốc ngày", time: "5 giờ trước", type: "success" }
+    { text: "Học viên Lê Minh Quân gia hạn gói tập qua PayOS", time: "1 giờ trước", type: "success" },
+    { text: "Cổng PayOS ghi nhận thanh toán hóa đơn mới", time: "2 giờ trước", type: "success" },
+    { text: "Hệ thống kiểm tra 27 giao dịch đang chờ xử lý", time: "5 giờ trước", type: "warning" },
   ];
+
+  const grossRevenue = stats?.summary?.grossRevenue ?? 0;
+  const growthRate = stats?.summary?.periodGrowthRate;
+  const isPositiveGrowth = growthRate !== null && growthRate !== undefined && growthRate >= 0;
 
   return (
     <div className="space-y-8 animate-fade-in pb-20 text-zinc-300">
-      
       {/* Title Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
@@ -44,38 +134,98 @@ export default function AdminDashboardPage() {
             <ShieldCheck className="w-8 h-8 text-emerald-400" />
             <span>Admin Control Center</span>
           </h1>
-          <p className="text-zinc-400 text-sm mt-1">Hệ thống quản trị doanh thu, nhân sự & phân tích churn cảnh báo sớm</p>
+          <p className="text-zinc-400 text-sm mt-1">
+            Trung tâm quản trị vận hành, phân tích tài chính PayOS & cơ cấu nguồn thu
+          </p>
         </div>
-        
-        <div className="bg-[#121c32] border border-[#1a2b4b] rounded-xl px-4 py-2 flex items-center gap-2">
-          <Activity className="w-4 h-4 text-emerald-400 animate-pulse" />
-          <span className="text-xs font-bold text-white">Hệ thống: Live</span>
+
+        <div className="flex items-center gap-3">
+          <Link
+            href="/admin/payments/statistics"
+            className="px-3.5 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all"
+          >
+            <TrendingUp className="w-3.5 h-3.5" />
+            Báo Cáo Tài Chính Chuyên Sâu
+          </Link>
+          <div className="bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3 py-2 flex items-center gap-2">
+            <Activity className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+            <span className="text-xs font-bold text-white">Live</span>
+          </div>
         </div>
       </div>
 
       {/* Grid Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        
-        {/* Doanh thu */}
+        {/* Doanh thu thực tế từ PayOS */}
         <div className="glass-panel p-5 rounded-2xl border border-[#1a2438] bg-[#0c1424]/40 flex flex-col justify-between h-36 hover:border-emerald-500/30 transition-all duration-300">
           <div className="flex justify-between items-start">
-            <span className="text-[10px] text-zinc-550 uppercase font-bold tracking-wider">Doanh thu tháng này</span>
+            <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
+              Doanh thu thực tế ({timeRange === "THIS_MONTH" ? "Tháng này" : timeRange === "LAST_7_DAYS" ? "7 ngày qua" : "30 ngày"})
+            </span>
             <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
               <DollarSign className="w-4.5 h-4.5" />
             </div>
           </div>
           <div>
-            <p className="text-2xl font-black text-white">142,500,000đ</p>
-            <p className="text-xs text-emerald-400 font-bold flex items-center gap-0.5 mt-1">
-              <TrendingUp className="w-3.5 h-3.5" /> ▲ 12% <span className="text-zinc-500 font-medium">vs tháng trước</span>
+            {loading ? (
+              <Skeleton className="h-8 w-32 bg-zinc-800" />
+            ) : (
+              <p className="text-2xl font-black text-white">
+                {formatCurrency(grossRevenue)}
+              </p>
+            )}
+            <p className="text-xs text-emerald-400 font-bold flex items-center gap-1 mt-1">
+              {growthRate !== null && growthRate !== undefined ? (
+                <>
+                  {isPositiveGrowth ? (
+                    <TrendingUp className="w-3.5 h-3.5" />
+                  ) : (
+                    <TrendingDown className="w-3.5 h-3.5 text-rose-400" />
+                  )}
+                  <span className={isPositiveGrowth ? "text-emerald-400" : "text-rose-400"}>
+                    {growthRate > 0 ? `+${growthRate}%` : `${growthRate}%`}
+                  </span>
+                  <span className="text-zinc-500 font-medium">vs kỳ trước</span>
+                </>
+              ) : (
+                <span className="text-zinc-400 font-normal">
+                  {stats?.summary?.totalPaidTransactions ?? 0} đơn thanh toán
+                </span>
+              )}
             </p>
           </div>
         </div>
 
-        {/* Tổng Học Viên */}
+        {/* Đơn hàng qua Cổng PayOS */}
+        <div className="glass-panel p-5 rounded-2xl border border-[#1a2438] bg-[#0c1424]/40 flex flex-col justify-between h-36 hover:border-cyan-500/30 transition-all duration-300">
+          <div className="flex justify-between items-start">
+            <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
+              Thanh toán PayOS (QR)
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-cyan-500/10 flex items-center justify-center text-cyan-400">
+              <CreditCard className="w-4.5 h-4.5" />
+            </div>
+          </div>
+          <div>
+            {loading ? (
+              <Skeleton className="h-8 w-24 bg-zinc-800" />
+            ) : (
+              <p className="text-2xl font-black text-white">
+                {stats?.summary?.totalPaidTransactions ?? 0} Đã Thu
+              </p>
+            )}
+            <p className="text-xs text-amber-400 font-medium flex items-center gap-1 mt-1">
+              <span>{stats?.summary?.pendingTransactions ?? 0} đơn đang chờ xử lý</span>
+            </p>
+          </div>
+        </div>
+
+        {/* Tổng Hội Viên */}
         <div className="glass-panel p-5 rounded-2xl border border-[#1a2438] bg-[#0c1424]/40 flex flex-col justify-between h-36 hover:border-blue-500/30 transition-all duration-300">
           <div className="flex justify-between items-start">
-            <span className="text-[10px] text-zinc-550 uppercase font-bold tracking-wider">Tổng hội viên</span>
+            <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
+              Tổng hội viên
+            </span>
             <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400">
               <Users className="w-4.5 h-4.5" />
             </div>
@@ -83,7 +233,8 @@ export default function AdminDashboardPage() {
           <div>
             <p className="text-2xl font-black text-white">324 Thành viên</p>
             <p className="text-xs text-zinc-400 font-bold flex items-center gap-0.5 mt-1">
-              <Zap className="w-3.5 h-3.5 text-blue-400" /> +42 <span className="text-zinc-500 font-medium">đăng ký mới tuần này</span>
+              <Zap className="w-3.5 h-3.5 text-blue-400" /> +42{" "}
+              <span className="text-zinc-500 font-medium">đăng ký mới tuần này</span>
             </p>
           </div>
         </div>
@@ -91,7 +242,9 @@ export default function AdminDashboardPage() {
         {/* Tổng HLV */}
         <div className="glass-panel p-5 rounded-2xl border border-[#1a2438] bg-[#0c1424]/40 flex flex-col justify-between h-36 hover:border-amber-500/30 transition-all duration-300">
           <div className="flex justify-between items-start">
-            <span className="text-[10px] text-zinc-550 uppercase font-bold tracking-wider">HLV Hoạt động</span>
+            <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
+              HLV Hoạt động
+            </span>
             <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
               <GraduationCap className="w-4.5 h-4.5" />
             </div>
@@ -99,96 +252,157 @@ export default function AdminDashboardPage() {
           <div>
             <p className="text-2xl font-black text-white">16 PT</p>
             <p className="text-xs text-amber-500 font-bold flex items-center gap-0.5 mt-1">
-              <AlertTriangle className="w-3.5 h-3.5" /> 2 hồ sơ <span className="text-zinc-500 font-medium">mới chờ duyệt</span>
+              <AlertTriangle className="w-3.5 h-3.5" /> 2 hồ sơ{" "}
+              <span className="text-zinc-500 font-medium">mới chờ duyệt</span>
             </p>
           </div>
         </div>
-
-        {/* Churn Rate */}
-        <div className="glass-panel p-5 rounded-2xl border border-[#1a2438] bg-[#0c1424]/40 flex flex-col justify-between h-36 hover:border-red-500/30 transition-all duration-300">
-          <div className="flex justify-between items-start">
-            <span className="text-[10px] text-zinc-550 uppercase font-bold tracking-wider">Cảnh báo rời bỏ</span>
-            <div className="w-8 h-8 rounded-lg bg-red-500/10 flex items-center justify-center text-red-400">
-              <AlertTriangle className="w-4.5 h-4.5" />
-            </div>
-          </div>
-          <div>
-            <p className="text-2xl font-black text-red-500">5 Học viên</p>
-            <p className="text-xs text-red-400 font-bold flex items-center gap-0.5 mt-1">
-              Gợi ý PT chăm sóc khẩn cấp
-            </p>
-          </div>
-        </div>
-
       </div>
 
       {/* Main analytical contents layout split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        {/* Left pane: Revenue chart analysis (8 cols) */}
+        {/* Left pane: Real Live Cash Flow Chart Analysis (8 cols) */}
         <div className="lg:col-span-8 glass-panel rounded-3xl p-6 border border-[#1a2438] bg-[#0c1424]/40 flex flex-col space-y-6">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
-              <h3 className="font-extrabold text-white text-base">Thống kê doanh thu ngày</h3>
-              <p className="text-xs text-zinc-400 mt-0.5">Biểu đồ doanh thu tuần hiện tại (Đơn vị: Triệu đồng)</p>
+              <h3 className="font-extrabold text-white text-base flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-emerald-400" />
+                Thống Kê Dòng Tiền & Doanh Thu Thực Tế
+              </h3>
+              <p className="text-xs text-zinc-400 mt-0.5">
+                Dữ liệu trực tiếp từ cổng thanh toán PayOS theo mốc thời gian
+              </p>
             </div>
-            <span className="text-xs text-zinc-400 font-semibold">Tuần này</span>
+
+            {/* Quick Time Range Preset Switcher */}
+            <div className="flex items-center gap-1 bg-[#070e1b] border border-[#1e2e4a] p-1 rounded-xl text-xs">
+              {[
+                { id: "LAST_7_DAYS", label: "7 Ngày" },
+                { id: "LAST_30_DAYS", label: "30 Ngày" },
+                { id: "THIS_MONTH", label: "Tháng Này" },
+                { id: "THIS_YEAR", label: "Năm Nay" },
+              ].map((preset) => (
+                <button
+                  key={preset.id}
+                  onClick={() => setTimeRange(preset.id)}
+                  className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
+                    timeRange === preset.id
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Graphical Mockup Chart using CSS flex bars */}
-          <div className="flex-1 min-h-[220px] flex items-end justify-between px-2 pt-6 border-b border-[#1a2438] pb-2">
-            {revenueData.map((data, index) => {
-              const barHeight = `${(data.amount / 50) * 100}%`;
-              const isHovered = hoveredBar === index;
-              return (
-                <div 
-                  key={index}
-                  className="flex flex-col items-center flex-1 group"
-                  onMouseEnter={() => setHoveredBar(index)}
-                  onMouseLeave={() => setHoveredBar(null)}
+          {/* Real Recharts Interactive Chart */}
+          <div className="h-72 w-full pt-2">
+            {loading ? (
+              <Skeleton className="h-full w-full bg-zinc-800 rounded-xl" />
+            ) : !stats || stats.trend.length === 0 ? (
+              <div className="h-full flex items-center justify-center text-slate-500 text-xs">
+                Chưa có dữ liệu giao dịch trong khoảng thời gian này
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={stats.trend}
+                  margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
                 >
-                  <div className="relative w-full flex justify-center mb-1">
-                    {/* Tooltip on hover */}
-                    <span className={`absolute -top-10 bg-[#121c32] border border-[#1a2b4b] text-[10px] text-white px-2 py-1 rounded font-bold transition-opacity z-10 ${
-                      isHovered ? "opacity-100" : "opacity-0"
-                    }`}>
-                      {data.amount} Tr
-                    </span>
-                  </div>
+                  <defs>
+                    <linearGradient id="dashColorInflow" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1a273e" vertical={false} />
+                  <XAxis
+                    dataKey="label"
+                    stroke="#64748b"
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={{ stroke: "#1e2e4a" }}
+                  />
+                  <YAxis
+                    stroke="#64748b"
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={{ stroke: "#1e2e4a" }}
+                    tickFormatter={formatShortCurrency}
+                  />
+                  <Tooltip
+                    formatter={(val: any) => [formatCurrency(Number(val)), "Doanh thu"]}
+                    contentStyle={{
+                      backgroundColor: "#0b1322",
+                      borderColor: "#1e2e4a",
+                      borderRadius: "0.75rem",
+                      color: "#fff",
+                      fontSize: "12px",
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="inflow"
+                    stroke="#10b981"
+                    strokeWidth={2.5}
+                    fillOpacity={1}
+                    fill="url(#dashColorInflow)"
+                    name="Doanh thu"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
+          </div>
 
-                  {/* Colored column block */}
-                  <div className="w-8 md:w-10 rounded-t-lg bg-[#121c32] border border-[#1a2b4b]/60 overflow-hidden relative h-[180px] flex items-end justify-center">
-                    <div 
-                      className={`w-full rounded-t-md transition-all duration-500 cursor-pointer ${
-                        isHovered 
-                          ? "bg-gradient-to-t from-emerald-600 to-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.3)]" 
-                          : "bg-gradient-to-t from-orange-600 to-orange-500"
-                      }`}
-                      style={{ height: barHeight }}
-                    />
-                  </div>
-
-                  <span className="text-[10px] text-zinc-500 font-bold uppercase mt-2.5 block">{data.label}</span>
+          {/* Quick source breakdown footer bar */}
+          <div className="pt-4 border-t border-[#1a2438] flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-4">
+              {stats?.revenueBySource?.map((src, i) => (
+                <div key={src.type} className="flex items-center gap-2">
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: SOURCE_COLORS[i % SOURCE_COLORS.length] }}
+                  />
+                  <span className="text-slate-300 font-medium">{src.typeName}:</span>
+                  <span className="text-white font-bold">{formatCurrency(src.revenue)}</span>
+                  <span className="text-emerald-400">({src.percentage}%)</span>
                 </div>
-              );
-            })}
+              ))}
+            </div>
+
+            <Link
+              href="/admin/payments/statistics"
+              className="text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1 transition-colors"
+            >
+              Xem đầy đủ biểu đồ cơ cấu <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         </div>
 
         {/* Right pane: System Logs activity feed (4 cols) */}
         <div className="lg:col-span-4 glass-panel rounded-3xl p-6 border border-[#1a2438] bg-[#0c1424]/40 flex flex-col space-y-5">
-          <h3 className="font-extrabold text-white text-base">Hoạt động gần đây</h3>
-          
+          <div className="flex items-center justify-between">
+            <h3 className="font-extrabold text-white text-base">Hoạt động gần đây</h3>
+            <span className="text-[11px] text-zinc-400">Hôm nay</span>
+          </div>
+
           <div className="flex-1 overflow-y-auto space-y-4 pr-1">
             {recentActivities.map((act, index) => (
-              <div key={index} className="flex gap-3 items-start text-xs border-b border-[#1a2438]/40 pb-3 last:border-b-0">
-                <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
-                  act.type === "success" 
-                    ? "bg-emerald-500" 
-                    : act.type === "warning" 
-                    ? "bg-red-500" 
-                    : "bg-orange-500"
-                }`} />
+              <div
+                key={index}
+                className="flex gap-3 items-start text-xs border-b border-[#1a2438]/40 pb-3 last:border-b-0"
+              >
+                <span
+                  className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
+                    act.type === "success"
+                      ? "bg-emerald-500"
+                      : act.type === "warning"
+                      ? "bg-amber-500"
+                      : "bg-blue-500"
+                  }`}
+                />
                 <div className="space-y-1">
                   <p className="font-medium text-zinc-200 leading-snug">{act.text}</p>
                   <span className="text-[10px] text-zinc-500 block">{act.time}</span>
@@ -197,13 +411,14 @@ export default function AdminDashboardPage() {
             ))}
           </div>
 
-          <button className="w-full py-2.5 bg-[#121c32]/50 hover:bg-[#121c32] border border-[#1a2b4b]/60 text-zinc-350 hover:text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-            Xem nhật ký hệ thống <ArrowUpRight className="w-4 h-4" />
-          </button>
+          <Link
+            href="/admin/payments"
+            className="w-full py-2.5 bg-[#121c32]/50 hover:bg-[#121c32] border border-[#1a2b4b]/60 text-zinc-300 hover:text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            Quản lý danh sách giao dịch <ArrowUpRight className="w-4 h-4" />
+          </Link>
         </div>
-
       </div>
-
     </div>
   );
 }
