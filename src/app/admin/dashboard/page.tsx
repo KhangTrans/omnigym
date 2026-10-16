@@ -514,27 +514,27 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Top 3 Huấn Luyện Viên Xuất Sắc Nhất Tháng (UC-57.4) */}
-      <div className="bg-[#0b1322] border border-[#1a273e] rounded-2xl p-5 shadow-xl relative overflow-hidden space-y-4">
+      <div className="bg-[#0b1322] border border-[#1a273e] rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1a273e]/60 pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
-              <Trophy className="w-5 h-5" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+              <Trophy className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-bold text-white text-base">Top 3 Huấn Luyện Viên Xuất Sắc</h3>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 font-semibold uppercase tracking-wider">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-bold text-white text-sm sm:text-base">Top 3 Huấn Luyện Viên Xuất Sắc</h3>
+                <span className="text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 font-semibold uppercase tracking-wider">
                   Tháng Này
                 </span>
               </div>
-              <p className="text-xs text-zinc-400 mt-0.5">
+              <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
                 Vinh danh các huấn luyện viên dẫn đầu về giờ dạy hoàn thành, doanh thu gói PT và đánh giá học viên
               </p>
             </div>
           </div>
           <Link
             href="/admin/trainers"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#121c32] hover:bg-[#1a273e] border border-[#1a273e] text-zinc-300 hover:text-white rounded-xl text-xs font-semibold transition-all cursor-pointer w-fit"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#121c32] hover:bg-[#1a273e] border border-[#1a273e] text-zinc-300 hover:text-white rounded-xl text-xs font-semibold transition-all cursor-pointer w-fit shrink-0 self-start sm:self-auto"
           >
             <span>Xem Danh Sách HLV</span>
             <ChevronRight className="w-4 h-4" />

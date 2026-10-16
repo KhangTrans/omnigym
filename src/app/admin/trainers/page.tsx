@@ -256,10 +256,10 @@ export default function AdminTrainersPage() {
   return (
     <div className="space-y-6 animate-fade-in text-zinc-100 max-w-7xl mx-auto pb-16">
       {/* 1. Header Trang */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800/60 pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800/60 pb-5">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
-            <Award className="w-7 h-7 text-emerald-400" />
+          <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
+            <Award className="w-6 h-6 sm:w-7 sm:h-7 text-emerald-400 shrink-0" />
             Danh Sách Huấn Luyện Viên
           </h1>
           <p className="text-xs text-zinc-400 mt-1">
@@ -267,33 +267,34 @@ export default function AdminTrainersPage() {
             thái phê duyệt hồ sơ
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
           <Link
             href="/admin/schedule"
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm shrink-0"
           >
             <CalendarDays className="w-3.5 h-3.5" />
-            Thời Khóa Biểu & Mật Độ Ca (UC-55.5)
+            <span className="hidden sm:inline">Thời Khóa Biểu & Ca Dạy</span>
+            <span className="sm:hidden">Thời Khóa Biểu</span>
           </Link>
           <button
             onClick={handleRefresh}
             disabled={isRefreshing || isLoading}
-            className="flex items-center gap-1.5 px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 rounded-xl text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 rounded-xl text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shrink-0"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-emerald-400" : ""}`}
             />
-            Làm mới
+            <span>Làm mới</span>
           </button>
         </div>
       </div>
 
       {/* Tabs Chuyển Đổi Danh Sách HLV và Duyệt Chứng Chỉ Bổ Sung */}
-      <div className="flex items-center gap-2 border-b border-zinc-800">
+      <div className="flex items-center gap-2 border-b border-zinc-800 overflow-x-auto no-scrollbar">
         <button
           type="button"
           onClick={() => setCurrentTab("trainers")}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
             currentTab === "trainers"
               ? "border-emerald-500 text-emerald-400"
               : "border-transparent text-zinc-400 hover:text-white"
@@ -305,7 +306,7 @@ export default function AdminTrainersPage() {
         <button
           type="button"
           onClick={() => setCurrentTab("pending_certs")}
-          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+          className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
             currentTab === "pending_certs"
               ? "border-emerald-500 text-emerald-400"
               : "border-transparent text-zinc-400 hover:text-white"
@@ -334,7 +335,7 @@ export default function AdminTrainersPage() {
           )}
 
           {/* 2. Toolbar Tìm Kiếm & Duy Nhất Bộ Lọc Duyệt Hồ Sơ */}
-          <div className="bg-[#1e293b]/80 border border-zinc-800/80 rounded-2xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div className="bg-[#1e293b]/80 border border-zinc-800/80 rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
             {/* Input Tìm kiếm */}
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -348,7 +349,7 @@ export default function AdminTrainersPage() {
             </div>
 
             {/* Custom Dropdown Lọc Trạng thái Duyệt hồ sơ thiết kế giao diện chuẩn đẹp */}
-            <div className="relative w-full sm:w-56" ref={filterRef}>
+            <div className="relative w-full md:w-56" ref={filterRef}>
               <button
                 type="button"
                 onClick={() => setIsFilterDropdownOpen((prev) => !prev)}
