@@ -19,7 +19,6 @@ import {
 import { TopTrainersFilter } from "@/components/admin/trainers/ranking/TopTrainersFilter";
 import { TopTrainersKPI } from "@/components/admin/trainers/ranking/TopTrainersKPI";
 import { TopTrainersPodium } from "@/components/admin/trainers/ranking/TopTrainersPodium";
-import { TopTrainersTable } from "@/components/admin/trainers/ranking/TopTrainersTable";
 import TrainerDetailModal, {
   TrainerDetailData,
 } from "../components/TrainerDetailModal";
@@ -255,15 +254,6 @@ export default function AdminTopTrainersPage() {
         <TopTrainersPodium
           rankings={data.rankings}
           onSelectTrainer={handleOpenTrainerDetail}
-        />
-      )}
-
-      {/* Detailed Ranking Table */}
-      {data && (
-        <TopTrainersTable
-          rankings={data.rankings}
-          onSelectTrainer={handleOpenTrainerDetail}
-          loading={loading}
         />
       )}
 

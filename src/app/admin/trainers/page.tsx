@@ -29,6 +29,11 @@ import TrainerDetailModal, {
 import VerifyCertificateModal, {
   PendingCertItem,
 } from "./components/VerifyCertificateModal";
+import { TopTrainersPodium } from "@/components/admin/trainers/ranking/TopTrainersPodium";
+import {
+  TopTrainersResponse,
+  TopTrainerItem,
+} from "@/components/admin/trainers/ranking/types";
 
 interface AdminTrainerItem {
   id: string;
@@ -62,6 +67,29 @@ export default function AdminTrainersPage() {
     null,
   );
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  // UC-57.4: Top 3 Trainers Podium
+  const [topTrainers, setTopTrainers] = useState<TopTrainerItem[]>([]);
+  const [isTopTrainersLoading, setIsTopTrainersLoading] = useState(false);
+
+  const fetchTopTrainers = useCallback(async () => {
+    try {
+      setIsTopTrainersLoading(true);
+      const res = await api.get<TopTrainersResponse>(
+        "/api/trainers/admin/top-trainers?timeRange=THIS_MONTH"
+      );
+      if (res && res.rankings) {
+        setTopTrainers(res.rankings);
+      }
+    } catch (err) {
+      console.error("Lỗi khi tải Top 3 HLV:", err);
+    } finally {
+      setIsTopTrainersLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchTopTrainers();
+  }, [fetchTopTrainers]);
 
   // Bộ lọc theo trạng thái duyệt hồ sơ duy nhất như yêu cầu
   const [search, setSearch] = useState("");
@@ -122,6 +150,7 @@ export default function AdminTrainersPage() {
     setIsRefreshing(true);
     try {
       await mutate();
+      await fetchTopTrainers();
       if (currentTab === "pending_certs") {
         await fetchPendingCerts();
       }
@@ -309,6 +338,16 @@ export default function AdminTrainersPage() {
 
       {!isManager || currentTab === "trainers" ? (
         <>
+          {/* Top 3 Huấn Luyện Viên Xuất Sắc Nhất Tháng (UC-57.4) */}
+          {topTrainers.length > 0 && (
+            <div className="mb-2">
+              <TopTrainersPodium
+                rankings={topTrainers}
+                onSelectTrainer={(id) => handleViewDetail(id)}
+              />
+            </div>
+          )}
+
           {/* 2. Toolbar Tìm Kiếm & Duy Nhất Bộ Lọc Duyệt Hồ Sơ */}
           <div className="bg-[#1e293b]/80 border border-zinc-800/80 rounded-2xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             {/* Input Tìm kiếm */}

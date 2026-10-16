@@ -20,6 +20,7 @@ import {
   Sparkles,
   Layers,
   QrCode,
+  Trophy,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -35,6 +36,11 @@ import {
 } from "recharts";
 import { api } from "@/lib/api-client";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TopTrainersPodium } from "@/components/admin/trainers/ranking/TopTrainersPodium";
+import {
+  TopTrainersResponse,
+  TopTrainerItem,
+} from "@/components/admin/trainers/ranking/types";
 
 interface DashboardPaymentStats {
   summary: {
@@ -131,6 +137,30 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     fetchTodayCheckIns();
   }, [fetchTodayCheckIns]);
+
+  // Top 3 Trainers (UC-57.4)
+  const [topTrainers, setTopTrainers] = useState<TopTrainerItem[]>([]);
+  const [isTopTrainersLoading, setIsTopTrainersLoading] = useState(false);
+
+  const fetchTopTrainers = useCallback(async () => {
+    try {
+      setIsTopTrainersLoading(true);
+      const res = await api.get<TopTrainersResponse>(
+        "/api/trainers/admin/top-trainers?timeRange=THIS_MONTH"
+      );
+      if (res && res.rankings) {
+        setTopTrainers(res.rankings);
+      }
+    } catch (err) {
+      console.error("Lỗi khi tải Top 3 HLV trên Dashboard:", err);
+    } finally {
+      setIsTopTrainersLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchTopTrainers();
+  }, [fetchTopTrainers]);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("vi-VN", {
@@ -481,6 +511,49 @@ export default function AdminDashboardPage() {
             Quản lý danh sách giao dịch <ArrowUpRight className="w-4 h-4" />
           </Link>
         </div>
+      </div>
+
+      {/* Top 3 Huấn Luyện Viên Xuất Sắc Nhất Tháng (UC-57.4) */}
+      <div className="bg-[#0b1322] border border-[#1a273e] rounded-2xl p-5 shadow-xl relative overflow-hidden space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1a273e]/60 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+              <Trophy className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="font-bold text-white text-base">Top 3 Huấn Luyện Viên Xuất Sắc</h3>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 font-semibold uppercase tracking-wider">
+                  Tháng Này
+                </span>
+              </div>
+              <p className="text-xs text-zinc-400 mt-0.5">
+                Vinh danh các huấn luyện viên dẫn đầu về giờ dạy hoàn thành, doanh thu gói PT và đánh giá học viên
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/admin/trainers/ranking"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#121c32] hover:bg-[#1a273e] border border-[#1a273e] text-zinc-300 hover:text-white rounded-xl text-xs font-semibold transition-all cursor-pointer w-fit"
+          >
+            <span>Bảng Xếp Hạng Đầy Đủ</span>
+            <ChevronRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        {isTopTrainersLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+            <Skeleton className="h-64 rounded-2xl bg-zinc-900/50" />
+            <Skeleton className="h-72 rounded-2xl bg-zinc-900/50" />
+            <Skeleton className="h-64 rounded-2xl bg-zinc-900/50" />
+          </div>
+        ) : topTrainers.length > 0 ? (
+          <TopTrainersPodium rankings={topTrainers} />
+        ) : (
+          <div className="py-8 text-center text-zinc-500 text-xs">
+            Chưa có đủ dữ liệu xếp hạng huấn luyện viên trong tháng này.
+          </div>
+        )}
       </div>
     </div>
   );
