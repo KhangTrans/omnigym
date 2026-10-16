@@ -248,7 +248,7 @@ export default function AdminStaffCheckInPage() {
           href="/admin/check-in/statistics"
           className="flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-semibold text-zinc-400 hover:text-zinc-200 border-b-2 border-transparent transition-colors"
         >
-          <TrendingUp className="w-4 h-4 text-rose-400" />
+          <TrendingUp className="w-4 h-4 text-zinc-400" />
           <span>Mật Độ & Khung Giờ Cao Điểm</span>
         </Link>
       </div>

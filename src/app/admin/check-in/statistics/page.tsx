@@ -206,14 +206,14 @@ export default function CheckInStatisticsPage() {
             href="/admin/check-in"
             className="flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold text-zinc-400 hover:text-zinc-200 border-b-2 border-transparent transition-colors shrink-0"
           >
-            <QrCode className="w-4 h-4 text-emerald-400" />
+            <QrCode className="w-4 h-4 text-zinc-400" />
             <span>Quét Mã & Điểm Danh Trực Tiếp</span>
           </Link>
-          <div className="flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold text-white border-b-2 border-rose-500 bg-rose-500/5 shrink-0">
-            <TrendingUp className="w-4 h-4 text-rose-400" />
+          <div className="flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold text-white border-b-2 border-emerald-500 bg-emerald-500/5 shrink-0">
+            <TrendingUp className="w-4 h-4 text-emerald-400" />
             <span>Mật Độ & Khung Giờ Cao Điểm</span>
             {data && (
-              <span className="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300">
+              <span className="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300">
                 {data.summary.totalCheckIns} lượt
               </span>
             )}
