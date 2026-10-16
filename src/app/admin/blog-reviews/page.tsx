@@ -12,6 +12,11 @@ import {
   RefreshCw,
   Send,
   Calendar,
+  User,
+  Phone,
+  Mail,
+  Package,
+  Image as ImageIcon,
 } from "lucide-react";
 import { api } from "@/lib/api-client";
 
@@ -45,6 +50,30 @@ interface ReviewFeed {
   formattedDate: string;
 }
 
+interface ReviewDetailData {
+  id: string;
+  rating: number;
+  comment: string;
+  replyComment?: string | null;
+  createdAt: string;
+  formattedDate: string;
+  status: string;
+  targetType: string;
+  targetName: string;
+  images: string[];
+  customer: {
+    id: string;
+    fullName: string;
+    customerCode: string;
+    email: string;
+    phone: string;
+    avatarUrl?: string | null;
+    gender?: string | null;
+    packageName: string;
+    packageType: string;
+  };
+}
+
 export default function AdminBlogReviewsPage() {
   const [activeTab, setActiveTab] = useState<"blog" | "review">("blog");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -52,6 +81,9 @@ export default function AdminBlogReviewsPage() {
   // Modals state
   const [selectedBlog, setSelectedBlog] = useState<BlogPost | null>(null);
   const [selectedReview, setSelectedReview] = useState<ReviewFeed | null>(null);
+  const [selectedReviewDetail, setSelectedReviewDetail] =
+    useState<ReviewDetailData | null>(null);
+  const [isLoadingDetail, setIsLoadingDetail] = useState(false);
   const [replyInput, setReplyInput] = useState("");
 
   // Review list state from API
@@ -144,11 +176,35 @@ export default function AdminBlogReviewsPage() {
         setReviewStats(res.data.summary);
       }
     } catch (err) {
-      console.warn("Không thể tải danh sách đánh giá từ API, sử dụng dữ liệu dự phòng:", err);
+      console.warn(
+        "Không thể tải danh sách đánh giá từ API, sử dụng dữ liệu dự phòng:",
+        err,
+      );
     } finally {
       setIsLoadingReviews(false);
     }
   }, [ratingFilter, reviewSearch]);
+
+  // Tải chi tiết một đánh giá phòng gym (UC-52.2)
+  const handleOpenReviewDetail = async (reviewId: string) => {
+    setIsLoadingDetail(true);
+    try {
+      const res = await api.get<{
+        statusCode: number;
+        message: string;
+        data: ReviewDetailData;
+      }>(`/api/gym-info/reviews/staff/${reviewId}`);
+
+      if (res?.data) {
+        setSelectedReviewDetail(res.data);
+      }
+    } catch (err) {
+      console.error("Lỗi khi tải chi tiết đánh giá:", err);
+      triggerToast("Không thể tải chi tiết đánh giá phòng gym.");
+    } finally {
+      setIsLoadingDetail(false);
+    }
+  };
 
   useEffect(() => {
     if (activeTab === "review") {
@@ -158,7 +214,9 @@ export default function AdminBlogReviewsPage() {
 
   // Actions
   const approveBlog = (id: string, title: string) => {
-    setBlogs(blogs.map((b) => (b.id === id ? { ...b, status: "Đã duyệt" } : b)));
+    setBlogs(
+      blogs.map((b) => (b.id === id ? { ...b, status: "Đã duyệt" } : b)),
+    );
     setSelectedBlog(null);
     triggerToast(`Đã duyệt và xuất bản bài viết "${title}"!`);
   };
@@ -183,7 +241,7 @@ export default function AdminBlogReviewsPage() {
           };
         }
         return r;
-      })
+      }),
     );
 
     setSelectedReview(null);
@@ -210,7 +268,8 @@ export default function AdminBlogReviewsPage() {
           Kiểm Duyệt Blog & Đánh Giá
         </h1>
         <p className="text-xs text-zinc-400 mt-1">
-          Quản lý các bài viết kiến thức và tra cứu danh sách đánh giá thực tế của hội viên (UC-52.1)
+          Quản lý các bài viết kiến thức và tra cứu danh sách đánh giá thực tế
+          của hội viên (UC-52.1 & UC-52.2)
         </p>
       </div>
 
@@ -352,7 +411,8 @@ export default function AdminBlogReviewsPage() {
                           onClick={() => setSelectedBlog(b)}
                           className="px-3 py-1.5 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 hover:text-white text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1 ml-auto"
                         >
-                          <Eye className="w-3.5 h-3.5 text-zinc-550" /> Xem & Duyệt
+                          <Eye className="w-3.5 h-3.5 text-zinc-550" /> Xem &
+                          Duyệt
                         </button>
                       </td>
                     </tr>
@@ -424,7 +484,9 @@ export default function AdminBlogReviewsPage() {
                 className="p-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white rounded-lg transition-colors cursor-pointer"
                 title="Làm mới"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingReviews ? "animate-spin" : ""}`} />
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${isLoadingReviews ? "animate-spin" : ""}`}
+                />
               </button>
             </div>
           </div>
@@ -458,23 +520,28 @@ export default function AdminBlogReviewsPage() {
                 <tbody className="divide-y divide-zinc-850">
                   {isLoadingReviews ? (
                     <tr>
-                      <td colSpan={6} className="text-center py-16 text-zinc-500 font-bold">
+                      <td
+                        colSpan={6}
+                        className="text-center py-16 text-zinc-500 font-bold"
+                      >
                         Đang tải danh sách đánh giá từ hệ thống...
                       </td>
                     </tr>
                   ) : reviews.length > 0 ? (
                     reviews.map((r) => (
-                      <tr key={r.id} className="hover:bg-slate-900/20 transition-colors">
+                      <tr
+                        key={r.id}
+                        className="hover:bg-slate-900/20 transition-colors"
+                      >
                         <td className="p-4">
                           <div className="flex items-center gap-2.5">
                             <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0">
                               {r.memberName ? r.memberName[0] : "H"}
                             </div>
                             <div>
-                              <div className="font-extrabold text-white">{r.memberName}</div>
-                              {r.customerCode && (
-                                <div className="text-[10px] text-zinc-500">{r.customerCode}</div>
-                              )}
+                              <div className="font-extrabold text-white">
+                                {r.memberName}
+                              </div>
                             </div>
                           </div>
                         </td>
@@ -487,7 +554,10 @@ export default function AdminBlogReviewsPage() {
                         <td className="p-4">
                           <div className="flex items-center gap-0.5 text-amber-400">
                             {Array.from({ length: r.rating }).map((_, i) => (
-                              <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0 stroke-none" />
+                              <Star
+                                key={i}
+                                className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0 stroke-none"
+                              />
                             ))}
                             <span className="text-[11px] font-bold text-zinc-300 ml-1">
                               ({r.rating}/5)
@@ -514,18 +584,32 @@ export default function AdminBlogReviewsPage() {
                           </span>
                         </td>
                         <td className="p-4 text-right">
-                          <button
-                            onClick={() => setSelectedReview(r)}
-                            className="px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1.5 ml-auto"
-                          >
-                            <MessageSquare className="w-3.5 h-3.5" /> Phản hồi
-                          </button>
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              onClick={() => handleOpenReviewDetail(r.id)}
+                              className="px-2.5 py-1.5 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 hover:text-white text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+                              title="Xem chi tiết (UC-52.2)"
+                            >
+                              <Eye className="w-3.5 h-3.5 text-zinc-400" /> Chi
+                              tiết
+                            </button>
+                            <button
+                              onClick={() => setSelectedReview(r)}
+                              className="px-2.5 py-1.5 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+                              title="Phản hồi đánh giá"
+                            >
+                              <MessageSquare className="w-3.5 h-3.5" /> Phản hồi
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={6} className="text-center py-16 text-zinc-550 font-bold">
+                      <td
+                        colSpan={6}
+                        className="text-center py-16 text-zinc-550 font-bold"
+                      >
                         Không có đánh giá nào phù hợp với bộ lọc hiện tại.
                       </td>
                     </tr>
@@ -642,9 +726,16 @@ export default function AdminBlogReviewsPage() {
                     <span className="font-extrabold text-white text-xs">
                       {selectedReview.memberName}
                     </span>
-                    <span className="text-amber-400 font-extrabold text-xs flex items-center">
-                      {"★".repeat(selectedReview.rating)}
-                    </span>
+                    <div className="flex items-center gap-0.5 text-amber-400">
+                      {Array.from({ length: selectedReview.rating }).map(
+                        (_, i) => (
+                          <Star
+                            key={i}
+                            className="w-3.5 h-3.5 fill-amber-400 stroke-none"
+                          />
+                        ),
+                      )}
+                    </div>
                   </div>
                   <p className="text-[10px] text-zinc-400">
                     Ngày đánh giá:{" "}
@@ -688,6 +779,190 @@ export default function AdminBlogReviewsPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 3: XEM CHI TIẾT ĐÁNH GIÁ (UC-52.2: View Gym Reviews Detail - Staff) */}
+      {selectedReviewDetail && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+          <div className="bg-[#1e293b] border border-zinc-800 rounded-3xl w-full max-w-xl overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
+            {/* Header */}
+            <div className="p-5 border-b border-zinc-850 flex items-center justify-between bg-slate-900/40">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center">
+                  <Star className="w-4 h-4 fill-amber-400 stroke-none" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-white">
+                    Chi Tiết Đánh Giá Phòng Gym
+                  </h3>
+                  <p className="text-[10px] text-zinc-400">
+                    Mã đánh giá: {selectedReviewDetail.id}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setSelectedReviewDetail(null)}
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+              {/* Member Card */}
+              <div className="bg-[#0c101d] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-black text-base">
+                    {selectedReviewDetail.customer?.fullName?.[0] || "H"}
+                  </div>
+                  <div>
+                    <h4 className="font-black text-sm text-white flex items-center gap-2">
+                      {selectedReviewDetail.customer?.fullName}
+                      <span className="text-[10px] font-mono px-2 py-0.5 bg-zinc-900 text-zinc-400 rounded-md border border-zinc-800">
+                        {selectedReviewDetail.customer?.customerCode}
+                      </span>
+                    </h4>
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400 mt-1">
+                      {selectedReviewDetail.customer?.phone && (
+                        <span className="flex items-center gap-1">
+                          <Phone className="w-3 h-3 text-zinc-500" />
+                          {selectedReviewDetail.customer.phone}
+                        </span>
+                      )}
+                      {selectedReviewDetail.customer?.email && (
+                        <span className="flex items-center gap-1">
+                          <Mail className="w-3 h-3 text-zinc-500" />
+                          {selectedReviewDetail.customer.email}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="text-right">
+                  <span className="px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-lg flex items-center gap-1">
+                    <Package className="w-3 h-3" />
+                    {selectedReviewDetail.customer?.packageName}
+                  </span>
+                </div>
+              </div>
+
+              {/* Review Score & Time */}
+              <div className="flex items-center justify-between bg-zinc-900/60 border border-zinc-850 px-4 py-3 rounded-xl text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="font-bold text-zinc-400">
+                    Số sao đánh giá:
+                  </span>
+                  <div className="flex items-center gap-0.5 text-amber-400">
+                    {Array.from({ length: selectedReviewDetail.rating }).map(
+                      (_, i) => (
+                        <Star
+                          key={i}
+                          className="w-4 h-4 fill-amber-400 stroke-none"
+                        />
+                      ),
+                    )}
+                    <span className="font-black text-xs text-white ml-1.5">
+                      {selectedReviewDetail.rating} / 5 sao
+                    </span>
+                  </div>
+                </div>
+
+                <span className="text-zinc-400 text-[11px] flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-zinc-500" />
+                  {selectedReviewDetail.formattedDate}
+                </span>
+              </div>
+
+              {/* Qualitative Comment */}
+              <div className="space-y-1.5 text-xs text-left">
+                <label className="font-black text-zinc-400 uppercase tracking-widest text-[10px]">
+                  Nội dung phản ánh (Cơ sở vật chất & Vệ sinh)
+                </label>
+                <div className="p-4 bg-[#0c101d] border border-zinc-800 rounded-2xl text-zinc-200 leading-relaxed whitespace-pre-line text-xs font-normal">
+                  {selectedReviewDetail.comment}
+                </div>
+              </div>
+
+              {/* Attached Images */}
+              <div className="space-y-1.5 text-xs text-left">
+                <label className="font-black text-zinc-400 uppercase tracking-widest text-[10px] flex items-center gap-1">
+                  <ImageIcon className="w-3 h-3 text-zinc-500" /> Hình ảnh đính
+                  kèm
+                </label>
+                {selectedReviewDetail.images &&
+                selectedReviewDetail.images.length > 0 ? (
+                  <div className="grid grid-cols-3 gap-3">
+                    {selectedReviewDetail.images.map((imgUrl, idx) => (
+                      <div
+                        key={idx}
+                        className="h-24 rounded-xl overflow-hidden border border-zinc-800 bg-zinc-900"
+                      >
+                        <img
+                          src={imgUrl}
+                          alt="Review attachment"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-4 text-center bg-zinc-900/40 rounded-xl border border-zinc-850 text-zinc-500 text-[11px]">
+                    Hội viên không đính kèm hình ảnh cho lượt đánh giá này.
+                  </div>
+                )}
+              </div>
+
+              {/* Official Response */}
+              {selectedReviewDetail.replyComment && (
+                <div className="space-y-1.5 text-xs text-left">
+                  <label className="font-black text-emerald-400 uppercase tracking-widest text-[10px]">
+                    Phản hồi chính thức từ phòng gym
+                  </label>
+                  <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/25 rounded-2xl text-emerald-300 leading-relaxed text-xs">
+                    {selectedReviewDetail.replyComment}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-4 bg-slate-900/40 border-t border-zinc-850 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setSelectedReviewDetail(null)}
+                className="px-4 py-2 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 font-bold text-xs rounded-xl cursor-pointer"
+              >
+                Đóng
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const targetRev: ReviewFeed = {
+                    id: selectedReviewDetail.id,
+                    memberName:
+                      selectedReviewDetail.customer?.fullName || "Hội viên",
+                    targetType: "Phòng gym",
+                    targetName: "OmniGym Fitness Center",
+                    rating: selectedReviewDetail.rating,
+                    comment: selectedReviewDetail.comment,
+                    replyText: selectedReviewDetail.replyComment || null,
+                    status: selectedReviewDetail.replyComment
+                      ? "Đã trả lời"
+                      : "Chưa trả lời",
+                    formattedDate: selectedReviewDetail.formattedDate,
+                  };
+                  setSelectedReviewDetail(null);
+                  setSelectedReview(targetRev);
+                }}
+                className="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+              >
+                <MessageSquare className="w-3.5 h-3.5" /> Soạn phản hồi
+              </button>
+            </div>
           </div>
         </div>
       )}
