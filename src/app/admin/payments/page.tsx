@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import {
   ChevronRight,
   Receipt,
@@ -12,6 +13,7 @@ import {
   RefreshCw,
   ChevronLeft,
   Eye,
+  TrendingUp,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import { DataTable, Column } from "@/components/shared/DataTable";
@@ -65,7 +67,6 @@ export default function AdminPaymentListPage() {
 
   const [filters, setFilters] = useState<PaymentFilters>({
     search: "",
-    paymentMethod: "ALL",
     status: "ALL",
     startDate: "",
     endDate: "",
@@ -214,7 +215,6 @@ export default function AdminPaymentListPage() {
   const handleResetFilters = () => {
     const resetValues: PaymentFilters = {
       search: "",
-      paymentMethod: "ALL",
       status: "ALL",
       startDate: "",
       endDate: "",
@@ -326,6 +326,7 @@ export default function AdminPaymentListPage() {
     {
       key: "invoice_code",
       header: "Mã hóa đơn",
+      className: "whitespace-nowrap min-w-[130px]",
       value: (row) => row.invoice_code,
       cell: (row) => (
         <div className="space-y-1">
@@ -338,7 +339,7 @@ export default function AdminPaymentListPage() {
             <span className="group-hover:underline">{row.invoice_code}</span>
           </button>
           {row.transaction_ref && (
-            <p className="text-[11px] text-zinc-500 truncate max-w-35" title={row.transaction_ref}>
+            <p className="text-[11px] text-zinc-500 truncate max-w-[140px]" title={row.transaction_ref}>
               Ref: {row.transaction_ref}
             </p>
           )}
@@ -348,6 +349,7 @@ export default function AdminPaymentListPage() {
     {
       key: "customerName",
       header: "Khách hàng",
+      className: "whitespace-nowrap min-w-[160px]",
       value: (row) => row.customerName,
       cell: (row) => (
         <div className="space-y-0.5">
@@ -367,12 +369,13 @@ export default function AdminPaymentListPage() {
     {
       key: "packageName",
       header: "Gói dịch vụ",
+      className: "whitespace-nowrap min-w-[170px]",
       value: (row) => row.packageName,
       cell: (row) => (
         <div className="space-y-1">
           <p className="text-zinc-200 font-medium">{row.packageName}</p>
           <span
-            className={`inline-block px-1.5 py-0.5 text-[10px] rounded font-medium ${
+            className={`inline-block px-1.5 py-0.5 text-[10px] rounded font-medium whitespace-nowrap ${
               row.packageType === "PT"
                 ? "bg-purple-500/10 text-purple-400 border border-purple-500/20"
                 : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
@@ -386,6 +389,7 @@ export default function AdminPaymentListPage() {
     {
       key: "amount",
       header: "Số tiền thu",
+      className: "whitespace-nowrap text-right min-w-[120px]",
       value: (row) => row.amount,
       cell: (row) => (
         <span className="font-semibold text-emerald-400">
@@ -396,12 +400,14 @@ export default function AdminPaymentListPage() {
     {
       key: "payment_method",
       header: "Phương thức",
+      className: "whitespace-nowrap text-center min-w-[110px]",
       value: (row) => row.payment_method,
       cell: (row) => renderPaymentMethodBadge(row.payment_method),
     },
     {
       key: "payment_time",
       header: "Thời gian thu",
+      className: "whitespace-nowrap min-w-[140px]",
       value: (row) => row.payment_time,
       cell: (row) => (
         <div className="flex items-center gap-1.5 text-zinc-300">
@@ -413,13 +419,14 @@ export default function AdminPaymentListPage() {
     {
       key: "status",
       header: "Trạng thái",
+      className: "whitespace-nowrap text-center min-w-[130px]",
       value: (row) => row.status,
       cell: (row) => renderStatusBadge(row.status),
     },
     {
       key: "actions",
       header: "Thao tác",
-      className: "text-right",
+      className: "text-right whitespace-nowrap min-w-[90px]",
       cell: (row) => (
         <div className="flex items-center justify-end">
           <Button
@@ -427,7 +434,7 @@ export default function AdminPaymentListPage() {
             variant="outline"
             size="sm"
             onClick={() => handleOpenDetail(row.pay_id)}
-            className="h-7 px-2.5 text-xs gap-1.5 bg-[#121c32] hover:bg-emerald-500/10 text-zinc-300 hover:text-emerald-400 border border-[#1e293b] hover:border-emerald-500/30 transition-all rounded-lg"
+            className="h-7 px-2.5 text-xs gap-1.5 bg-[#121c32] hover:bg-emerald-500/10 text-zinc-300 hover:text-emerald-400 border border-[#1e293b] hover:border-emerald-500/30 transition-all rounded-lg cursor-pointer"
             title="Xem chi tiết hóa đơn"
           >
             <Eye size={13} />
@@ -448,7 +455,7 @@ export default function AdminPaymentListPage() {
           <span className="text-white font-medium">Danh sách thanh toán</span>
         </nav>
 
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
@@ -458,7 +465,7 @@ export default function AdminPaymentListPage() {
                 Danh sách giao dịch thanh toán
               </h1>
             </div>
-            <p className="max-w-3xl text-sm text-zinc-400 pl-11">
+            <p className="max-w-3xl text-xs sm:text-sm text-zinc-400 pl-0 sm:pl-11">
               Theo dõi và đối soát toàn bộ các khoản thu tiền mua gói thẻ hội viên và gói PT của phòng gym theo ca trực và ngày giao dịch.
             </p>
           </div>
@@ -469,12 +476,27 @@ export default function AdminPaymentListPage() {
             size="sm"
             onClick={() => fetchTransactions(pagination.page, filters)}
             disabled={loading}
-            className="h-9 px-3 gap-1.5 bg-[#0c1424] border-[#1a2438] text-zinc-300 hover:text-white hover:bg-zinc-800"
+            className="h-9 px-3 gap-1.5 bg-[#0c1424] border-[#1a2438] text-zinc-300 hover:text-white hover:bg-zinc-800 self-start sm:self-auto shrink-0 cursor-pointer"
           >
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
             Làm mới danh sách
           </Button>
         </div>
+      </div>
+
+      {/* Tab Navigation Switcher between Payment List and Statistics */}
+      <div className="flex items-center gap-2 border-b border-slate-800 overflow-x-auto no-scrollbar">
+        <div className="pb-3 px-3 text-xs font-semibold border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap shrink-0">
+          <Receipt className="w-4 h-4" />
+          Danh Sách Giao Dịch
+        </div>
+        <Link
+          href="/admin/payments/statistics"
+          className="pb-3 px-3 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white transition-all flex items-center gap-2 whitespace-nowrap shrink-0"
+        >
+          <TrendingUp className="w-4 h-4" />
+          Thống Kê Cơ Cấu & Dòng Tiền
+        </Link>
       </div>
 
       {/* Thẻ thống kê tóm tắt nhanh */}
@@ -520,7 +542,7 @@ export default function AdminPaymentListPage() {
 
         {/* Thanh điều hướng phân trang Server-side */}
         {!loading && pagination.total > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#0c1424]/70 border border-[#1a2438] rounded-xl text-xs text-zinc-400">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-[#0c1424]/70 border border-[#1a2438] rounded-xl text-xs text-zinc-400">
             <div>
               Hiển thị{" "}
               <span className="font-semibold text-zinc-200">
@@ -548,7 +570,7 @@ export default function AdminPaymentListPage() {
                   size="sm"
                   onClick={() => handlePageChange(pagination.page - 1)}
                   disabled={pagination.page <= 1}
-                  className="h-8 px-2.5 bg-[#070b13] border-[#1a2438] text-zinc-300 hover:text-white disabled:opacity-40"
+                  className="h-8 sm:h-9 px-2.5 sm:px-3 bg-[#070b13] border-[#1a2438] text-zinc-300 hover:text-white disabled:opacity-40 cursor-pointer"
                 >
                   <ChevronLeft size={14} />
                   Trước
@@ -559,7 +581,7 @@ export default function AdminPaymentListPage() {
                   size="sm"
                   onClick={() => handlePageChange(pagination.page + 1)}
                   disabled={pagination.page >= pagination.totalPages}
-                  className="h-8 px-2.5 bg-[#070b13] border-[#1a2438] text-zinc-300 hover:text-white disabled:opacity-40"
+                  className="h-8 sm:h-9 px-2.5 sm:px-3 bg-[#070b13] border-[#1a2438] text-zinc-300 hover:text-white disabled:opacity-40 cursor-pointer"
                 >
                   Sau
                   <ChevronRight size={14} />

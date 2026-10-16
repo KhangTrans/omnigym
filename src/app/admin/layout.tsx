@@ -32,6 +32,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Receipt,
+  TrendingUp,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -138,6 +139,12 @@ export default function AdminLayout({
           icon: <QrCode className="w-4 h-4 text-emerald-400" />,
         },
         {
+          name: "Mật Độ Check-in",
+          href: "/admin/check-in/statistics",
+          icon: <TrendingUp className="w-4 h-4 text-rose-400" />,
+          roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
+        },
+        {
           name: "Quản Lý Khách Hàng",
           href: "/admin/customers",
           icon: <Users2 className="w-4 h-4" />,
@@ -180,6 +187,12 @@ export default function AdminLayout({
           href: "/admin/payments",
           icon: <Receipt className="w-4 h-4" />,
           roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
+        },
+        {
+          name: "Thống Kê Cơ Cấu & Dòng Tiền",
+          href: "/admin/payments/statistics",
+          icon: <TrendingUp className="w-4 h-4 text-emerald-400" />,
+          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Doanh Thu & Hoa Hồng",

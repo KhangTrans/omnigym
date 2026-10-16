@@ -1,6 +1,6 @@
 "use client";
 
-import { Receipt, DollarSign, Banknote } from "lucide-react";
+import { Receipt, DollarSign, Clock } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export interface PaymentSummaryData {
@@ -28,11 +28,11 @@ export function PaymentSummaryCards({ summary, loading }: PaymentSummaryCardsPro
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="p-5 bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl backdrop-blur-sm"
+            className="p-4 sm:p-5 bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl backdrop-blur-sm"
           >
             <div className="flex items-start justify-between">
               <Skeleton className="h-4 w-28 bg-zinc-800" />
@@ -69,41 +69,41 @@ export function PaymentSummaryCards({ summary, loading }: PaymentSummaryCardsPro
       highlight: true,
     },
     {
-      title: "Giao dịch tiền mặt",
-      value: summary ? summary.cashCount.toLocaleString("vi-VN") : "0",
-      description: "Thanh toán trực tiếp tại quầy lễ tân",
-      icon: Banknote,
+      title: "Chờ thanh toán",
+      value: summary ? `${summary.pendingCount.toLocaleString("vi-VN")} đơn` : "0 đơn",
+      description: "Đang chờ hội viên quét mã QR PayOS",
+      icon: Clock,
       iconColor: "text-amber-400",
       iconBg: "bg-amber-500/10 border-amber-500/20",
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
       {cards.map((card, idx) => {
         const Icon = card.icon;
         return (
           <div
             key={idx}
-            className={`p-5 bg-[#0c1424]/70 border rounded-2xl backdrop-blur-sm transition-all duration-200 hover:border-zinc-700 ${
+            className={`p-4 sm:p-5 bg-[#0c1424]/70 border rounded-2xl backdrop-blur-sm transition-all duration-200 hover:border-zinc-700 min-w-0 ${
               card.highlight
                 ? "border-emerald-500/30 bg-emerald-950/10"
                 : "border-[#1a2438]"
             }`}
           >
             <div className="flex items-start justify-between gap-3">
-              <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+              <p className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-zinc-400 truncate">
                 {card.title}
               </p>
               <span
-                className={`grid size-8 place-items-center rounded-lg border ${card.iconBg} ${card.iconColor}`}
+                className={`grid size-8 place-items-center rounded-lg border shrink-0 ${card.iconBg} ${card.iconColor}`}
               >
                 <Icon size={16} />
               </span>
             </div>
             <div className="mt-3 flex items-baseline gap-2">
               <p
-                className={`text-2xl font-bold tracking-tight ${
+                className={`text-xl sm:text-2xl font-bold tracking-tight truncate ${
                   card.highlight ? "text-emerald-400 font-display" : "text-white"
                 }`}
               >
