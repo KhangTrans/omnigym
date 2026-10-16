@@ -119,8 +119,7 @@ export function TrainerCustomerDetail() {
         </ul>
         {LESSON_PLANS.every((p) => p.customerId !== c.id) ? (
           <p className="text-xs text-zinc-400">
-            Chưa có giáo án.{" "}
-            <TextLink to="/trainer/lesson-plans/create">Tạo giáo án</TextLink>
+            Chưa có giáo án áp dụng cho học viên này.
           </p>
         ) : null}
       </Panel>

@@ -57,6 +57,28 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     [removeToast]
   );
 
+  React.useEffect(() => {
+    const handleCustomToast = (e: Event) => {
+      const customEvent = e as CustomEvent<{
+        type?: ToastType;
+        title?: string;
+        description?: string;
+        duration?: number;
+      }>;
+      if (customEvent.detail) {
+        addToast(
+          customEvent.detail.type || "info",
+          customEvent.detail.title || "",
+          customEvent.detail.description,
+          customEvent.detail.duration
+        );
+      }
+    };
+
+    window.addEventListener("app:toast", handleCustomToast);
+    return () => window.removeEventListener("app:toast", handleCustomToast);
+  }, [addToast]);
+
   const toast = useMemo(
     () => ({
       success: (title: string, description?: string) => addToast("success", title, description),

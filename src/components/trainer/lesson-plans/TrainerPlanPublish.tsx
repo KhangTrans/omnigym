@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { useId } from "../useId";
 
-// Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/trainer/lesson-plans/[id]/publish)
+// Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/workout-plans/[id]/publish)
 import { findCustomer, findPlan } from "@/lib/mock/trainer";
 
 export function TrainerPlanPublish() {

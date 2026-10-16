@@ -12,6 +12,8 @@ export interface LatestBodyMetric {
   recordedDate: string | null;
   weightDiff: number | null;
   bmiDiff: number | null;
+  prevWeightKg?: number | null;
+  prevRecordedDate?: string | null;
 }
 
 export interface PersonalInfoState {

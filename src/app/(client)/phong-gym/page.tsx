@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import GymHeroBanner from "./components/GymHeroBanner";
 import GymNavTabs, { ClientGymTabType } from "./components/GymNavTabs";
 import GymOverviewTab from "./components/GymOverviewTab";
@@ -15,8 +15,10 @@ import BookingTrialModal from "./components/BookingTrialModal";
 import ReviewModal from "./components/ReviewModal";
 import ZoneDetailDrawer from "./components/ZoneDetailDrawer";
 import CoachDetailDrawer from "./components/CoachDetailDrawer";
+import { useAuth } from "@/app/AuthProvider";
 
 export default function GymInformationPage() {
+  const { user, isSignedIn } = useAuth();
   const [activeTab, setActiveTab] = useState<ClientGymTabType>("overview");
   const [selectedZone, setSelectedZone] = useState<any | null>(null);
   const [selectedCoach, setSelectedCoach] = useState<any | null>(null);
@@ -49,6 +51,35 @@ export default function GymInformationPage() {
   const [rules, setRules] = useState<any[]>([]);
   const [coaches, setCoaches] = useState<any[]>([]);
   const [reviewsList, setReviewsList] = useState<any[]>([]);
+  const [starDistribution, setStarDistribution] = useState<any[]>([]);
+
+  // Tải danh sách đánh giá từ API (UC-10: View Gym Reviews List)
+  const fetchReviews = useCallback(async () => {
+    try {
+      const res = await fetch("/api/gym-info/reviews?limit=50");
+      if (res.ok) {
+        const json = await res.json();
+        if (json?.data) {
+          const d = json.data;
+          if (Array.isArray(d.reviews)) {
+            setReviewsList(d.reviews);
+          }
+          if (d.summary) {
+            setGymInfo((prev) => ({
+              ...prev,
+              rating: d.summary.averageRating ? String(d.summary.averageRating) : prev.rating,
+              totalReviews: d.summary.totalReviews ?? prev.totalReviews,
+            }));
+            if (Array.isArray(d.summary.starDistribution)) {
+              setStarDistribution(d.summary.starDistribution);
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("Không thể tải danh sách đánh giá:", err);
+    }
+  }, []);
 
   useEffect(() => {
     const fetchGym = async () => {
@@ -82,7 +113,9 @@ export default function GymInformationPage() {
             if (Array.isArray(d.gallery)) setGallery(d.gallery);
             if (Array.isArray(d.rules)) setRules(d.rules);
             if (Array.isArray(d.trainers)) setCoaches(d.trainers);
-            if (Array.isArray(d.reviews)) setReviewsList(d.reviews);
+            if (Array.isArray(d.reviews) && reviewsList.length === 0) {
+              setReviewsList(d.reviews);
+            }
           }
         }
       } catch (err) {
@@ -90,19 +123,60 @@ export default function GymInformationPage() {
       }
     };
     fetchGym();
-  }, []);
+    fetchReviews();
+  }, [fetchReviews, reviewsList.length]);
 
-  const handleAddReview = (newRev: { name: string; rating: number; comment: string; serviceTag: string }) => {
-    const revObj = {
-      id: Date.now().toString(),
-      user: newRev.name,
-      rating: newRev.rating,
-      comment: newRev.comment,
-      tag: newRev.serviceTag,
-      date: new Date().toLocaleDateString("vi-VN"),
-      tier: "Hội viên trải nghiệm",
-    };
-    setReviewsList((prev) => [revObj, ...prev]);
+  const handleSubmitReview = async (reviewData: { rating: number; comment?: string }) => {
+    if (!isSignedIn) {
+      return {
+        success: false,
+        error: "Vui lòng đăng nhập tài khoản Hội viên (Customer) để thực hiện đánh giá phòng gym.",
+      };
+    }
+
+    if (user?.role !== "CUSTOMER") {
+      return {
+        success: false,
+        error: "Chức năng đánh giá phòng gym chỉ dành riêng cho tài khoản Hội viên (Customer).",
+      };
+    }
+
+    const token = localStorage.getItem("omnigym_token") || localStorage.getItem("accessToken");
+    if (!token) {
+      return {
+        success: false,
+        error: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      };
+    }
+
+    try {
+      const res = await fetch("/api/gym-info/reviews", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(reviewData),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        return {
+          success: false,
+          error: data?.message || "Không đủ điều kiện gửi đánh giá hoặc lỗi hệ thống.",
+        };
+      }
+
+      // Tải lại danh sách review mới nhất sau khi đánh giá thành công
+      await fetchReviews();
+      return { success: true };
+    } catch (err: any) {
+      return {
+        success: false,
+        error: err?.message || "Lỗi kết nối tới máy chủ.",
+      };
+    }
   };
 
   return (
@@ -165,6 +239,7 @@ export default function GymInformationPage() {
           totalReviews={reviewsList.length}
           reviews={reviewsList}
           onOpenReviewModal={() => setIsReviewModalOpen(true)}
+          starDistribution={starDistribution}
         />
       )}
 
@@ -177,7 +252,7 @@ export default function GymInformationPage() {
       <ReviewModal
         isOpen={isReviewModalOpen}
         onClose={() => setIsReviewModalOpen(false)}
-        onSubmitReview={handleAddReview}
+        onSubmitReview={handleSubmitReview}
       />
 
       <ZoneDetailDrawer

@@ -22,7 +22,7 @@ import {
 import PurchasedPackagesTab from "./components/PurchasedPackagesTab";
 
 export default function PurchaseHistoryPage() {
-  const { isSignedIn, user } = useAuth();
+  useAuth();
 
   // Filters & Search
   const [searchKeyword, setSearchKeyword] = useState("");
@@ -56,7 +56,7 @@ export default function PurchaseHistoryPage() {
         setPackages(res.data.packages || []);
         setPackagesSummary(res.data.summary || null);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Lỗi khi tải danh sách gói tập đã mua:", err);
       toast.error("Không thể tải danh sách gói dịch vụ đã mua.");
     } finally {
@@ -298,7 +298,9 @@ export default function PurchaseHistoryPage() {
           <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
             <select
               value={packageTypeFilter}
-              onChange={(e) => setPackageTypeFilter(e.target.value as any)}
+              onChange={(e) =>
+                setPackageTypeFilter(e.target.value as "ALL" | "MEMBERSHIP" | "PT")
+              }
               className="w-full sm:w-auto px-2.5 py-2 rounded-xl bg-zinc-900 border border-zinc-750 text-xs text-zinc-300 focus:outline-none focus:border-emerald-500 cursor-pointer truncate"
             >
               <option value="ALL">Tất cả loại gói</option>
@@ -308,7 +310,11 @@ export default function PurchaseHistoryPage() {
 
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as any)}
+              onChange={(e) =>
+                setStatusFilter(
+                  e.target.value as "ALL" | "ACTIVE" | "EXPIRED" | "PENDING" | "CANCELLED"
+                )
+              }
               className="w-full sm:w-auto px-2.5 py-2 rounded-xl bg-zinc-900 border border-zinc-750 text-xs text-zinc-300 focus:outline-none focus:border-emerald-500 cursor-pointer truncate"
             >
               <option value="ALL">Tất cả trạng thái</option>
@@ -326,6 +332,7 @@ export default function PurchaseHistoryPage() {
         <PurchasedPackagesTab
           packages={filteredPackages}
           isLoading={isLoadingPackages}
+          onRefresh={fetchPurchasedPackages}
         />
       </div>
     </div>

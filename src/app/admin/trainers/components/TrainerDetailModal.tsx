@@ -23,6 +23,7 @@ import {
   ZoomIn,
   AlertTriangle,
   Loader2,
+  Crown,
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
@@ -38,6 +39,7 @@ export interface TrainerDetailData {
   identityCardBack?: string | null;
   specialization: string;
   experienceYears: number;
+  trainerTier?: string;
   bio: string | null;
   approvalStatus: "APPROVED" | "PENDING" | "REJECTED" | string;
   ratingAvg: number;
@@ -248,8 +250,27 @@ export default function TrainerDetailModal({
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <h4 className="text-lg font-black text-white">{trainer.fullName}</h4>
 
-                    {/* Badge Duyệt Hồ Sơ */}
-                    <div>
+                    {/* Badges Cấp Bậc & Duyệt Hồ Sơ */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {/* Badge Cấp bậc Huấn luyện viên */}
+                      {trainer.trainerTier === "MASTER" ? (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border bg-purple-500/15 border-purple-500/40 text-purple-300 shadow-sm">
+                          <Crown className="w-3.5 h-3.5 text-purple-400 fill-purple-400/30 shrink-0" />
+                          <span>Master</span>
+                        </span>
+                      ) : trainer.trainerTier === "SENIOR" ? (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-blue-500/15 border-blue-500/40 text-blue-300 shadow-sm">
+                          <Award className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                          <span>Senior</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-emerald-500/15 border-emerald-500/30 text-emerald-300 shadow-sm">
+                          <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          <span>Junior</span>
+                        </span>
+                      )}
+
+                      {/* Badge Duyệt Hồ Sơ */}
                       {trainer.approvalStatus === "APPROVED" ? (
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-emerald-500/10 border-emerald-500/30 text-emerald-400">
                           <ShieldCheck className="w-3.5 h-3.5" /> Đã duyệt

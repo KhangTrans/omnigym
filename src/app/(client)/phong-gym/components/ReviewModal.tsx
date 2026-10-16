@@ -1,17 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { Star, CheckCircle2, X } from "lucide-react";
+import { Star, CheckCircle2, X, AlertCircle } from "lucide-react";
 
 interface ReviewModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmitReview: (newReview: {
-    name: string;
-    rating: number;
-    comment: string;
-    serviceTag: string;
-  }) => void;
+  onSubmitReview: (reviewData: { rating: number; comment?: string }) => Promise<{ success: boolean; error?: string }>;
 }
 
 export default function ReviewModal({
@@ -19,26 +14,37 @@ export default function ReviewModal({
   onClose,
   onSubmitReview,
 }: ReviewModalProps) {
-  const [form, setForm] = useState({
-    name: "",
-    rating: 5,
-    comment: "",
-    serviceTag: "Không gian & Thiết bị",
-  });
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.comment) return;
-    onSubmitReview(form);
-    setIsSuccess(true);
-    setTimeout(() => {
-      setIsSuccess(false);
-      onClose();
-      setForm({ name: "", rating: 5, comment: "", serviceTag: "Không gian & Thiết bị" });
-    }, 1500);
+    setErrorMessage(null);
+    setIsSubmitting(true);
+
+    try {
+      const res = await onSubmitReview({ rating, comment });
+      if (res.success) {
+        setIsSuccess(true);
+        setTimeout(() => {
+          setIsSuccess(false);
+          onClose();
+          setComment("");
+          setRating(5);
+        }, 1500);
+      } else {
+        setErrorMessage(res.error || "Gửi đánh giá thất bại. Vui lòng thử lại.");
+      }
+    } catch (err: any) {
+      setErrorMessage(err.message || "Đã xảy ra lỗi kết nối. Vui lòng thử lại.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -51,7 +57,7 @@ export default function ReviewModal({
             </div>
             <div>
               <h3 className="font-black text-base text-white">Viết Đánh Giá Phòng Tập</h3>
-              <p className="text-[10px] text-zinc-400">Chia sẻ cảm nhận của bạn về OmniGym</p>
+              <p className="text-[10px] text-zinc-400">Chia sẻ cảm nhận của bạn về OmniGym (UC-17)</p>
             </div>
           </div>
           <button
@@ -69,32 +75,27 @@ export default function ReviewModal({
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <h4 className="text-base font-black text-white">Cảm Ơn Đánh Giá Của Bạn!</h4>
-              <p className="text-xs text-zinc-400">Đánh giá đã được ghi nhận và hiển thị lên hệ thống.</p>
+              <p className="text-xs text-zinc-400">Đánh giá của bạn đã được ghi nhận vào hệ thống thành công.</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-              <div className="space-y-1.5">
-                <label className="font-bold text-zinc-400">Tên của bạn</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="VD: Hoàng Minh"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full bg-[#070b13] border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-emerald-500"
-                />
-              </div>
+              {errorMessage && (
+                <div className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-400 flex items-center gap-2 text-xs">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
 
               <div className="space-y-1.5">
                 <label className="font-bold text-zinc-400">Mức độ hài lòng</label>
-                <div className="flex gap-2 p-2 bg-[#070b13] rounded-xl border border-zinc-800">
+                <div className="flex gap-2 p-2 bg-[#070b13] rounded-xl border border-zinc-800 justify-center">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
                       type="button"
-                      onClick={() => setForm({ ...form, rating: star })}
+                      onClick={() => setRating(star)}
                       className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                        form.rating >= star ? "text-amber-400 scale-110" : "text-zinc-600"
+                        rating >= star ? "text-amber-400 scale-110" : "text-zinc-600"
                       }`}
                     >
                       <Star className="w-6 h-6 fill-current stroke-none" />
@@ -104,27 +105,12 @@ export default function ReviewModal({
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-bold text-zinc-400">Hạng mục đánh giá</label>
-                <select
-                  value={form.serviceTag}
-                  onChange={(e) => setForm({ ...form, serviceTag: e.target.value })}
-                  className="w-full bg-[#070b13] border border-zinc-800 rounded-xl px-3 py-2.5 text-white focus:outline-none focus:border-emerald-500"
-                >
-                  <option value="Không gian & Thiết bị">Không gian & Thiết bị</option>
-                  <option value="Huấn luyện viên">Huấn luyện viên</option>
-                  <option value="Dịch vụ & Tiện ích">Dịch vụ & Tiện ích</option>
-                  <option value="Vệ sinh & Xông hơi">Vệ sinh & Xông hơi</option>
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
                 <label className="font-bold text-zinc-400">Cảm nhận chi tiết</label>
                 <textarea
-                  rows={3}
-                  required
-                  placeholder="Chia sẻ trải nghiệm tập luyện thực tế của bạn..."
-                  value={form.comment}
-                  onChange={(e) => setForm({ ...form, comment: e.target.value })}
+                  rows={4}
+                  placeholder="Chia sẻ trải nghiệm tập luyện thực tế của bạn tại phòng gym..."
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
                   className="w-full bg-[#070b13] border border-zinc-800 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-emerald-500"
                 />
               </div>
@@ -133,15 +119,17 @@ export default function ReviewModal({
                 <button
                   type="button"
                   onClick={onClose}
+                  disabled={isSubmitting}
                   className="px-4 py-2.5 bg-zinc-900 text-zinc-400 font-bold rounded-xl cursor-pointer hover:text-white"
                 >
                   Hủy bỏ
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black rounded-xl uppercase tracking-wider cursor-pointer transition-all"
+                  disabled={isSubmitting}
+                  className="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-zinc-950 font-black rounded-xl uppercase tracking-wider cursor-pointer transition-all"
                 >
-                  Gửi Đánh Giá
+                  {isSubmitting ? "Đang gửi..." : "Gửi Đánh Giá"}
                 </button>
               </div>
             </form>
