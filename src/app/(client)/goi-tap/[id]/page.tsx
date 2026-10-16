@@ -22,6 +22,7 @@ import {
   BadgeCheck,
   UserCheck,
   Loader2,
+  ShieldCheck,
 } from "lucide-react";
 
 interface PolicyItem {

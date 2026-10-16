@@ -189,7 +189,7 @@ export default function AdminLayout({
           roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
-          name: "Thống Kê Cơ Cấu & Dòng Tiền",
+          name: "Báo Cáo Doanh Thu & Dòng Tiền",
           href: "/admin/payments/statistics",
           icon: <TrendingUp className="w-4 h-4 text-emerald-400" />,
           roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
