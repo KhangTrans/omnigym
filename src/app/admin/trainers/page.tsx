@@ -18,6 +18,7 @@ import {
   XCircle,
   Eye,
   CalendarDays,
+  Trophy,
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { useAuth } from "@/app/AuthProvider";
@@ -240,6 +241,13 @@ export default function AdminTrainersPage() {
         </div>
         <div className="flex items-center gap-2">
           <Link
+            href="/admin/trainers/ranking"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm"
+          >
+            <Trophy className="w-3.5 h-3.5" />
+            Bảng Xếp Hạng PT (UC-57.4)
+          </Link>
+          <Link
             href="/admin/schedule"
             className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm"
           >
@@ -259,7 +267,7 @@ export default function AdminTrainersPage() {
         </div>
       </div>
 
-      {/* Tabs Chuyển Đổi Danh Sách HLV và Duyệt Chứng Chỉ Bổ Sung (UC-55.2) */}
+      {/* Tabs Chuyển Đổi Danh Sách HLV, Bảng Xếp Hạng và Duyệt Chứng Chỉ Bổ Sung */}
       <div className="flex items-center gap-2 border-b border-zinc-800">
         <button
           type="button"
@@ -273,6 +281,13 @@ export default function AdminTrainersPage() {
           <Users className="w-4 h-4" />
           <span>Danh Sách Huấn Luyện Viên</span>
         </button>
+        <Link
+          href="/admin/trainers/ranking"
+          className="px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-zinc-400 hover:text-amber-300 transition-all flex items-center gap-2 cursor-pointer"
+        >
+          <Trophy className="w-4 h-4 text-amber-400" />
+          <span>Bảng Xếp Hạng PT Xuất Sắc</span>
+        </Link>
         <button
           type="button"
           onClick={() => setCurrentTab("pending_certs")}
