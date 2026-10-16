@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import useSWR from "swr";
 import { Sparkles, Calendar, User, Activity } from "lucide-react";
 
 import {
@@ -17,6 +19,7 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatDate } from "@/lib/format";
 import { useId } from "../useId";
 import { TrainerCustomerTrainingTab } from "./TrainerCustomerTrainingTab";
+import type { MyTrainerCustomer } from "./types";
 
 // Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/trainer/customers/[id])
 import {
@@ -30,35 +33,62 @@ const kg = (n: number) => `${n.toFixed(1).replace(".", ",")} kg`;
 
 export function TrainerCustomerDetail() {
   const id = useId();
-  const c = findCustomer(id);
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
 
   // Tab state: "overview" | "training" | "metrics"
-  const [activeTab, setActiveTab] = useState<"overview" | "training" | "metrics">("training");
+  const [activeTab, setActiveTab] = useState<"overview" | "training" | "metrics">(
+    tabParam === "overview" || tabParam === "metrics" ? tabParam : "training"
+  );
+
+  // Lấy dữ liệu học viên từ API danh sách học viên
+  const { data: customers = [] } = useSWR<MyTrainerCustomer[]>(
+    "/api/trainers/me/customers"
+  );
+  const matchedCustomer = customers.find(
+    (item) =>
+      item.customerId === id ||
+      item.id === id ||
+      item.customerPackageId === id
+  );
+
+  // Dữ liệu học viên từ Calendar API (khi tab Training tải về)
+  const [calendarCustomer, setCalendarCustomer] = useState<{
+    id: string;
+    fullName: string;
+    customerCode: string;
+  } | null>(null);
+
+  const fallbackMock = findCustomer(id);
+  const customerName =
+    matchedCustomer?.fullName ||
+    calendarCustomer?.fullName ||
+    (id && id !== "c1" ? `Học viên (${id.slice(0, 8)})` : fallbackMock.name);
 
   return (
     <OPage
       area="trainer"
-      title={c.name}
+      title={customerName}
       parent={CUS}
       actions={
         <div className="flex flex-wrap gap-2">
           <ButtonLink
             variant="outline"
             to="/trainer/customers/$id/nutrition-plan"
-            params={{ id: id || c.id }}
+            params={{ id: id || fallbackMock.id }}
           >
             Kế hoạch dinh dưỡng
           </ButtonLink>
           <ButtonLink
             to="/trainer/customers/$id/ai-plan"
-            params={{ id: id || c.id }}
+            params={{ id: id || fallbackMock.id }}
           >
             <Sparkles className="size-4" /> Gợi ý giáo án AI
           </ButtonLink>
         </div>
       }
     >
-      {/* THANH TABS ĐIỀU HƯỚNG THEO PHONG CÁCH ẢNH 7 */}
+      {/* THANH TABS ĐIỀU HƯỚNG THUẦN TIẾNG VIỆT */}
       <div className="flex items-center gap-1.5 border-b border-zinc-800 pb-2 mb-6 text-xs font-semibold">
         <button
           type="button"
@@ -70,7 +100,7 @@ export function TrainerCustomerDetail() {
           }`}
         >
           <User className="w-3.5 h-3.5" />
-          <span>Overview (Hồ sơ)</span>
+          <span>Tổng quan</span>
         </button>
 
         <button
@@ -83,7 +113,7 @@ export function TrainerCustomerDetail() {
           }`}
         >
           <Calendar className="w-3.5 h-3.5" />
-          <span>Training (Bàn cờ lịch tập)</span>
+          <span>Lịch tập</span>
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
         </button>
 
@@ -97,14 +127,15 @@ export function TrainerCustomerDetail() {
           }`}
         >
           <Activity className="w-3.5 h-3.5" />
-          <span>Metrics (Chỉ số thể hình)</span>
+          <span>Chỉ số thể hình</span>
         </button>
       </div>
 
       {/* NỘI DUNG TỪNG TAB */}
       {activeTab === "training" && (
         <TrainerCustomerTrainingTab
-          customerId={id || c.id}
+          customerId={id || fallbackMock.id}
+          onCustomerLoaded={(cust) => setCalendarCustomer(cust)}
           onOpenAddSession={(dateStr) => {
             // Sẽ kích hoạt modal thêm buổi tập UC-48.4
           }}
@@ -120,12 +151,39 @@ export function TrainerCustomerDetail() {
             <Panel title="Hồ sơ cá nhân">
               <InfoList
                 items={[
-                  { label: "Tuổi / giới tính", value: `${c.age} · ${c.gender}` },
-                  { label: "Điện thoại", value: c.phone },
-                  { label: "Mục tiêu", value: c.goal },
-                  { label: "Chấn thương", value: c.injuries },
-                  { label: "Gói tập", value: c.package },
-                  { label: "Buổi gần nhất", value: formatDate(c.lastSession) },
+                  {
+                    label: "Họ và tên",
+                    value: customerName,
+                  },
+                  {
+                    label: "Mã học viên",
+                    value:
+                      matchedCustomer?.customerCode ||
+                      calendarCustomer?.customerCode ||
+                      "—",
+                  },
+                  {
+                    label: "Gói tập",
+                    value: matchedCustomer?.packageName || fallbackMock.package,
+                  },
+                  {
+                    label: "Tiến độ buổi tập",
+                    value: matchedCustomer
+                      ? `${matchedCustomer.completedSessions}/${matchedCustomer.totalSessions} buổi (Còn ${matchedCustomer.remainingSessions} buổi)`
+                      : `${fallbackMock.sessionsDone}/${fallbackMock.sessionsTotal} buổi`,
+                  },
+                  {
+                    label: "Thời hạn hợp đồng",
+                    value: matchedCustomer
+                      ? `${formatDate(matchedCustomer.startDate)} ➔ ${formatDate(matchedCustomer.endDate)}`
+                      : "—",
+                  },
+                  {
+                    label: "Buổi gần nhất",
+                    value: matchedCustomer?.lastSessionDate
+                      ? formatDate(matchedCustomer.lastSessionDate)
+                      : formatDate(fallbackMock.lastSession),
+                  },
                 ]}
               />
             </Panel>
@@ -133,20 +191,29 @@ export function TrainerCustomerDetail() {
               <Grid cols={4}>
                 <StatCard
                   label="Cân nặng"
-                  value={kg(c.weight)}
+                  value={
+                    matchedCustomer?.latestWeight != null
+                      ? kg(matchedCustomer.latestWeight)
+                      : kg(fallbackMock.weight)
+                  }
                   trend={{
-                    value: kg(c.weight - c.startWeight),
-                    direction: c.weight < c.startWeight ? "down" : "up",
+                    value: kg(fallbackMock.weight - fallbackMock.startWeight),
+                    direction:
+                      fallbackMock.weight < fallbackMock.startWeight ? "down" : "up",
                   }}
                 />
                 <StatCard
                   label="Tỷ lệ mỡ"
-                  value={`${String(c.bodyFat).replace(".", ",")}%`}
+                  value={`${String(fallbackMock.bodyFat).replace(".", ",")}%`}
                 />
-                <StatCard label="Khối cơ" value={kg(c.muscle)} />
+                <StatCard label="Khối cơ" value={kg(fallbackMock.muscle)} />
                 <StatCard
                   label="Buổi đã tập"
-                  value={`${c.sessionsDone}/${c.sessionsTotal}`}
+                  value={
+                    matchedCustomer
+                      ? `${matchedCustomer.completedSessions}/${matchedCustomer.totalSessions}`
+                      : `${fallbackMock.sessionsDone}/${fallbackMock.sessionsTotal}`
+                  }
                 />
               </Grid>
               <Panel title="Diễn biến chỉ số">
@@ -164,7 +231,7 @@ export function TrainerCustomerDetail() {
           </div>
           <Panel title="Giáo án của học viên">
             <ul className="divide-y divide-zinc-800/40">
-              {LESSON_PLANS.filter((p) => p.customerId === c.id).map((p) => (
+              {LESSON_PLANS.filter((p) => p.customerId === (id || fallbackMock.id)).map((p) => (
                 <li
                   key={p.id}
                   className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs"
@@ -179,7 +246,7 @@ export function TrainerCustomerDetail() {
                 </li>
               ))}
             </ul>
-            {LESSON_PLANS.every((p) => p.customerId !== c.id) ? (
+            {LESSON_PLANS.every((p) => p.customerId !== (id || fallbackMock.id)) ? (
               <p className="text-xs text-zinc-400">
                 Chưa có giáo án áp dụng cho học viên này.
               </p>
@@ -193,20 +260,29 @@ export function TrainerCustomerDetail() {
           <Grid cols={4}>
             <StatCard
               label="Cân nặng"
-              value={kg(c.weight)}
+              value={
+                matchedCustomer?.latestWeight != null
+                  ? kg(matchedCustomer.latestWeight)
+                  : kg(fallbackMock.weight)
+              }
               trend={{
-                value: kg(c.weight - c.startWeight),
-                direction: c.weight < c.startWeight ? "down" : "up",
+                value: kg(fallbackMock.weight - fallbackMock.startWeight),
+                direction:
+                  fallbackMock.weight < fallbackMock.startWeight ? "down" : "up",
               }}
             />
             <StatCard
               label="Tỷ lệ mỡ"
-              value={`${String(c.bodyFat).replace(".", ",")}%`}
+              value={`${String(fallbackMock.bodyFat).replace(".", ",")}%`}
             />
-            <StatCard label="Khối cơ" value={kg(c.muscle)} />
+            <StatCard label="Khối cơ" value={kg(fallbackMock.muscle)} />
             <StatCard
               label="Buổi đã tập"
-              value={`${c.sessionsDone}/${c.sessionsTotal}`}
+              value={
+                matchedCustomer
+                  ? `${matchedCustomer.completedSessions}/${matchedCustomer.totalSessions}`
+                  : `${fallbackMock.sessionsDone}/${fallbackMock.sessionsTotal}`
+              }
             />
           </Grid>
           <Panel title="Biểu đồ tiến độ rèn luyện (InBody Tracking)">

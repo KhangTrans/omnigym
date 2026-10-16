@@ -88,6 +88,11 @@ export interface CalendarData {
 
 interface Props {
   customerId: string;
+  onCustomerLoaded?: (customer: {
+    id: string;
+    fullName: string;
+    customerCode: string;
+  }) => void;
   onOpenAddSession?: (dateStr: string) => void;
   onOpenAssignPlan?: () => void;
 }
@@ -104,6 +109,7 @@ const DAY_HEADERS = [
 
 export function TrainerCustomerTrainingTab({
   customerId,
+  onCustomerLoaded,
   onOpenAddSession,
   onOpenAssignPlan,
 }: Props) {
@@ -171,6 +177,9 @@ export function TrainerCustomerTrainingTab({
       const json = await res.json();
       if (json?.data) {
         setCalendarData(json.data);
+        if (json.data.customer && onCustomerLoaded) {
+          onCustomerLoaded(json.data.customer);
+        }
       }
     } catch (err: any) {
       console.error("Lỗi khi tải lịch học viên:", err);
@@ -292,7 +301,7 @@ export function TrainerCustomerTrainingTab({
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
-              Lịch tập (Assignment)
+              Lịch tập
             </button>
             <button
               type="button"
@@ -303,7 +312,7 @@ export function TrainerCustomerTrainingTab({
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
-              Lịch sử (History)
+              Lịch sử
             </button>
           </div>
         </div>
