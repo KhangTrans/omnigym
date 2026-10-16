@@ -17,6 +17,7 @@ import {
   ArrowUpRight,
   FileSpreadsheet,
   ArrowUpDown,
+  BarChart3,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
@@ -283,8 +284,19 @@ export default function PaymentStatisticsPage() {
         </div>
       </div>
 
-      {/* 2. Tab Navigation Switcher between Payment List and Statistics */}
+      {/* 2. Tab Navigation Switcher between Revenue, Statistics and Payment List */}
       <div className="flex items-center gap-2 border-b border-slate-800 overflow-x-auto no-scrollbar">
+        <Link
+          href="/admin/payments/revenue"
+          className="pb-3 px-3 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white transition-all flex items-center gap-2 whitespace-nowrap shrink-0"
+        >
+          <BarChart3 className="w-4 h-4" />
+          Tổng Doanh Thu Phòng Tập
+        </Link>
+        <div className="pb-3 px-3 text-xs font-semibold border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap shrink-0">
+          <TrendingUp className="w-4 h-4" />
+          Thống Kê Cơ Cấu & Dòng Tiền
+        </div>
         <Link
           href="/admin/payments"
           className="pb-3 px-3 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white transition-all flex items-center gap-2 whitespace-nowrap shrink-0"
@@ -292,10 +304,6 @@ export default function PaymentStatisticsPage() {
           <Receipt className="w-4 h-4" />
           Danh Sách Giao Dịch
         </Link>
-        <div className="pb-3 px-3 text-xs font-semibold border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap shrink-0">
-          <TrendingUp className="w-4 h-4" />
-          Thống Kê Cơ Cấu & Dòng Tiền
-        </div>
       </div>
 
       {/* 3. Error Banner */}
