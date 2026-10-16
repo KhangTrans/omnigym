@@ -199,67 +199,48 @@ export default function CheckInStatisticsPage() {
 
   return (
     <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto pb-12 px-2 sm:px-4 lg:px-6">
-      {/* Top Banner & Control Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#111827] border border-zinc-800 p-4 sm:p-5 rounded-2xl shadow-xl">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30">
-              PHÂN TÍCH LƯU LƯỢNG & MẬT ĐỘ
-            </span>
-            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-900 border border-zinc-800 text-zinc-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" />
-              Peak Hour Analytics
-            </div>
+      {/* Navigation Tabs Switcher with integrated Action Buttons */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-800">
+        <div className="flex items-center overflow-x-auto no-scrollbar whitespace-nowrap">
+          <Link
+            href="/admin/check-in"
+            className="flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold text-zinc-400 hover:text-zinc-200 border-b-2 border-transparent transition-colors shrink-0"
+          >
+            <QrCode className="w-4 h-4 text-emerald-400" />
+            <span>Quét Mã & Điểm Danh Trực Tiếp</span>
+          </Link>
+          <div className="flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold text-white border-b-2 border-rose-500 bg-rose-500/5 shrink-0">
+            <TrendingUp className="w-4 h-4 text-rose-400" />
+            <span>Mật Độ & Khung Giờ Cao Điểm</span>
+            {data && (
+              <span className="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300">
+                {data.summary.totalCheckIns} lượt
+              </span>
+            )}
           </div>
-          <h1 className="text-lg sm:text-xl font-black text-white tracking-wide">
-            Giám Sát Mật Độ Lưu Lượng Check-in
-          </h1>
-          <p className="text-xs text-zinc-400">
-            Biểu đồ phân bổ 24 khung giờ cao điểm, xu hướng theo ngày và gợi ý điều phối nhân sự, máy móc tối ưu.
-          </p>
         </div>
 
         {/* Quick action buttons */}
-        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+        <div className="flex items-center gap-2 self-end sm:self-auto shrink-0 pb-2 sm:pb-0">
           <button
             type="button"
             onClick={handleExportCSV}
             disabled={!data || loading}
-            className="px-3 py-2 rounded-xl text-xs font-bold border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-3 py-1.5 rounded-xl text-xs font-bold border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             title="Xuất file CSV báo cáo"
           >
-            <Download className="w-4 h-4 text-emerald-400" />
-            <span className="hidden xs:inline">Xuất CSV</span>
+            <Download className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Xuất CSV</span>
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="px-3 py-2 rounded-xl text-xs font-bold border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors flex items-center gap-2 cursor-pointer"
+            className="px-3 py-1.5 rounded-xl text-xs font-bold border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors flex items-center gap-1.5 cursor-pointer"
             title="In trang báo cáo"
           >
-            <Printer className="w-4 h-4 text-blue-400" />
-            <span className="hidden xs:inline">In báo cáo</span>
+            <Printer className="w-3.5 h-3.5 text-blue-400" />
+            <span>In báo cáo</span>
           </button>
-        </div>
-      </div>
-
-      {/* Navigation Tabs Switcher (Scrollable on mobile/tablet) */}
-      <div className="flex border-b border-zinc-800 overflow-x-auto no-scrollbar whitespace-nowrap">
-        <Link
-          href="/admin/check-in"
-          className="flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold text-zinc-400 hover:text-zinc-200 border-b-2 border-transparent transition-colors shrink-0"
-        >
-          <QrCode className="w-4 h-4 text-emerald-400" />
-          <span>Quét Mã & Điểm Danh Trực Tiếp</span>
-        </Link>
-        <div className="flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold text-white border-b-2 border-rose-500 bg-rose-500/5 shrink-0">
-          <TrendingUp className="w-4 h-4 text-rose-400" />
-          <span>Mật Độ & Khung Giờ Cao Điểm</span>
-          {data && (
-            <span className="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/20 text-rose-300">
-              {data.summary.totalCheckIns} lượt
-            </span>
-          )}
         </div>
       </div>
 

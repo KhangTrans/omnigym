@@ -19,6 +19,7 @@ import {
   Calendar,
   Sparkles,
   Layers,
+  QrCode,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -81,6 +82,14 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [timeRange, setTimeRange] = useState<string>("THIS_MONTH");
 
+  // State số lượt check-in hôm nay
+  const [todayCheckIns, setTodayCheckIns] = useState<{
+    totalToday: number;
+    uniqueMembers: number;
+    peakHour?: string;
+  }>({ totalToday: 0, uniqueMembers: 0 });
+  const [isCheckInLoading, setIsCheckInLoading] = useState<boolean>(true);
+
   const fetchDashboardStats = useCallback(async (preset = timeRange) => {
     setLoading(true);
     try {
@@ -95,9 +104,33 @@ export default function AdminDashboardPage() {
     }
   }, [timeRange]);
 
+  const fetchTodayCheckIns = useCallback(async () => {
+    try {
+      setIsCheckInLoading(true);
+      const res = await api.get<any>("/api/check-in/statistics", {
+        params: { preset: "TODAY", timeRange: "TODAY" },
+      });
+      if (res?.data?.summary) {
+        setTodayCheckIns({
+          totalToday: res.data.summary.totalCheckIns ?? 0,
+          uniqueMembers: res.data.summary.uniqueMembers ?? 0,
+          peakHour: res.data.summary.peakHour,
+        });
+      }
+    } catch (err) {
+      console.error("Lỗi khi tải số lượt check-in hôm nay:", err);
+    } finally {
+      setIsCheckInLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     fetchDashboardStats(timeRange);
   }, [timeRange, fetchDashboardStats]);
+
+  useEffect(() => {
+    fetchTodayCheckIns();
+  }, [fetchTodayCheckIns]);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("vi-VN", {
@@ -155,7 +188,37 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Grid Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+        {/* Số Lượt Check-in Hôm Nay */}
+        <Link
+          href="/admin/check-in/statistics"
+          className="glass-panel p-5 rounded-2xl border border-rose-500/30 bg-rose-500/5 flex flex-col justify-between h-36 hover:border-rose-500/60 hover:bg-rose-500/10 transition-all duration-300 group cursor-pointer"
+        >
+          <div className="flex justify-between items-start">
+            <span className="text-[10px] text-rose-300 uppercase font-black tracking-wider flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" />
+              Check-in Hôm Nay
+            </span>
+            <div className="w-8 h-8 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-400 group-hover:scale-110 transition-transform">
+              <QrCode className="w-4.5 h-4.5" />
+            </div>
+          </div>
+          <div>
+            {isCheckInLoading ? (
+              <Skeleton className="h-8 w-20 bg-zinc-800" />
+            ) : (
+              <p className="text-2xl font-black text-white flex items-baseline gap-1.5">
+                <span>{todayCheckIns.totalToday}</span>
+                <span className="text-xs font-semibold text-zinc-400">lượt vào</span>
+              </p>
+            )}
+            <p className="text-xs text-rose-400 font-semibold flex items-center gap-1 mt-1">
+              <span>{todayCheckIns.uniqueMembers} hội viên đến tập</span>
+              <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </p>
+          </div>
+        </Link>
+
         {/* Doanh thu thực tế từ PayOS */}
         <div className="glass-panel p-5 rounded-2xl border border-[#1a2438] bg-[#0c1424]/40 flex flex-col justify-between h-36 hover:border-emerald-500/30 transition-all duration-300">
           <div className="flex justify-between items-start">
