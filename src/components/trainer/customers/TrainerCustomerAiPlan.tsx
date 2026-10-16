@@ -15,6 +15,10 @@ import {
   Info,
   Clock,
   HeartPulse,
+  Play,
+  Video,
+  ExternalLink,
+  X,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 
@@ -27,6 +31,10 @@ import { cn } from "@/lib/utils";
 import { useId } from "../useId";
 import { findCustomer } from "@/lib/mock/trainer";
 import { authFetch } from "@/app/AuthProvider";
+import {
+  ExerciseVideoPlayer,
+  ExerciseTechnicalGuidance,
+} from "@/components/shared/ExerciseComponents";
 
 const getApiUrl = (path: string) => {
   const base =
@@ -44,6 +52,8 @@ interface ExerciseItem {
   targetWeightKg?: number;
   restSeconds?: number;
   notes?: string;
+  videoUrl?: string;
+  instruction?: string;
 }
 
 interface DaySchedule {
@@ -99,6 +109,8 @@ export function TrainerCustomerAiPlan() {
   const [saving, setSaving] = useState<boolean>(false);
   const [aiResult, setAiResult] = useState<AiResponseData | null>(null);
   const [activeDayIndex, setActiveDayIndex] = useState<number>(0);
+  const [selectedExerciseForVideo, setSelectedExerciseForVideo] =
+    useState<ExerciseItem | null>(null);
 
   // Hàm gọi Google Gemini AI phân tích hồ sơ
   const handleGeneratePlan = async () => {
@@ -488,6 +500,7 @@ export function TrainerCustomerAiPlan() {
                           <tr>
                             <th className="py-2.5 px-3">Bài tập</th>
                             <th className="py-2.5 px-3">Nhóm cơ</th>
+                            <th className="py-2.5 px-3 text-center">Video thị phạm</th>
                             <th className="py-2.5 px-3 text-center">Hiệp (Sets)</th>
                             <th className="py-2.5 px-3 text-center">Số lần (Reps)</th>
                             <th className="py-2.5 px-3 text-center">Mức tạ đề xuất</th>
@@ -498,12 +511,61 @@ export function TrainerCustomerAiPlan() {
                         <tbody className="divide-y divide-zinc-800/60 bg-zinc-950/40">
                           {aiResult.suggestedPlan.schedule[activeDayIndex].exercises.map(
                             (ex, eIdx) => (
-                              <tr key={eIdx} className="hover:bg-zinc-900/40">
-                                <td className="py-2.5 px-3 font-semibold text-white">
-                                  {ex.exerciseName}
+                              <tr key={eIdx} className="hover:bg-zinc-900/40 transition-colors">
+                                <td className="py-2.5 px-3">
+                                  <div className="flex flex-col">
+                                    <button
+                                      type="button"
+                                      onClick={() => setSelectedExerciseForVideo(ex)}
+                                      className={cn(
+                                        "font-semibold text-left transition-colors cursor-pointer",
+                                        ex.videoUrl
+                                          ? "text-white hover:text-cyan-300 hover:underline"
+                                          : "text-white"
+                                      )}
+                                      title={ex.videoUrl ? "Bấm để xem video thị phạm và kỹ thuật" : undefined}
+                                    >
+                                      {ex.exerciseName}
+                                    </button>
+                                    {ex.videoUrl && (
+                                      <span className="text-[10px] text-cyan-400/80 flex items-center gap-1 mt-0.5">
+                                        <Video className="size-2.5" /> Có video hướng dẫn
+                                      </span>
+                                    )}
+                                  </div>
                                 </td>
                                 <td className="py-2.5 px-3 text-zinc-400">
-                                  {ex.muscleGroup}
+                                  <span className="inline-block rounded-md bg-zinc-900 px-2 py-0.5 text-[11px] border border-zinc-800 text-zinc-300">
+                                    {ex.muscleGroup}
+                                  </span>
+                                </td>
+                                <td className="py-2.5 px-3 text-center">
+                                  {ex.videoUrl ? (
+                                    <div className="flex items-center justify-center gap-1.5">
+                                      <button
+                                        type="button"
+                                        onClick={() => setSelectedExerciseForVideo(ex)}
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 hover:border-cyan-500/60 transition cursor-pointer shadow-sm group/btn"
+                                        title="Xem video thị phạm động tác"
+                                      >
+                                        <Play className="size-3 fill-cyan-400 text-cyan-400 group-hover/btn:scale-110 transition-transform" />
+                                        <span>Xem video</span>
+                                      </button>
+                                      <a
+                                        href={ex.videoUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="p-1 rounded-md text-zinc-400 hover:text-cyan-300 hover:bg-zinc-800/80 transition"
+                                        title="Mở link video trong tab mới"
+                                      >
+                                        <ExternalLink className="size-3" />
+                                      </a>
+                                    </div>
+                                  ) : (
+                                    <span className="text-[11px] text-zinc-500 italic">
+                                      Chưa có video
+                                    </span>
+                                  )}
                                 </td>
                                 <td className="py-2.5 px-3 text-center font-bold text-cyan-300">
                                   {ex.targetSets}
@@ -570,6 +632,131 @@ export function TrainerCustomerAiPlan() {
           )}
         </div>
       </div>
+
+      {/* MODAL XEM VIDEO THỊ PHẠM BÀI TẬP */}
+      {selectedExerciseForVideo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto overscroll-contain">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity overscroll-contain"
+            onClick={() => setSelectedExerciseForVideo(null)}
+          />
+
+          {/* Dialog Container */}
+          <div className="relative w-full max-w-3xl rounded-3xl bg-[#0c1424] border border-[#1a2438] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh] my-auto overscroll-contain">
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-[#1a2438] bg-[#0a0f1d]/90 sticky top-0 z-20 backdrop-blur-sm">
+              <div className="space-y-1 pr-4">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#121c32] text-zinc-300 border border-[#1a2b4b]/60">
+                    <Flame className="w-3 h-3 text-orange-400" />
+                    {selectedExerciseForVideo.muscleGroup}
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
+                    <Video className="w-3 h-3 text-cyan-400" />
+                    Video Thị Phạm Chuẩn OmniGym
+                  </span>
+                </div>
+                <h2 className="text-lg sm:text-xl font-black text-white tracking-wide">
+                  {selectedExerciseForVideo.exerciseName}
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSelectedExerciseForVideo(null)}
+                className="p-2 rounded-full bg-zinc-800/60 hover:bg-zinc-800 text-zinc-400 hover:text-white transition flex-shrink-0 cursor-pointer"
+                aria-label="Đóng"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Scrollable Body */}
+            <div className="flex-1 overflow-y-auto p-6 space-y-6 overscroll-contain">
+              {/* Video Player */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <span>Thị phạm động tác trực quan</span>
+                  </h4>
+                  {selectedExerciseForVideo.videoUrl && (
+                    <a
+                      href={selectedExerciseForVideo.videoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-cyan-400 hover:text-cyan-300 hover:underline"
+                    >
+                      Mở link video <ExternalLink className="size-3" />
+                    </a>
+                  )}
+                </div>
+                <ExerciseVideoPlayer
+                  videoUrl={selectedExerciseForVideo.videoUrl}
+                  exerciseName={selectedExerciseForVideo.exerciseName}
+                />
+              </div>
+
+              {/* Thông số đề xuất */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-[#121c32]/50 border border-[#1a2b4b]/60 text-xs">
+                <div>
+                  <span className="text-zinc-500 font-medium block text-[11px]">Nhóm cơ</span>
+                  <span className="font-bold text-white mt-0.5 block">
+                    {selectedExerciseForVideo.muscleGroup}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-zinc-500 font-medium block text-[11px]">Khối lượng đề xuất</span>
+                  <span className="font-bold text-cyan-300 mt-0.5 block">
+                    {selectedExerciseForVideo.targetSets} hiệp × {selectedExerciseForVideo.targetReps}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-zinc-500 font-medium block text-[11px]">Mức tạ đề xuất</span>
+                  <span className="font-bold text-amber-300 mt-0.5 block">
+                    {selectedExerciseForVideo.targetWeightKg ? `${selectedExerciseForVideo.targetWeightKg} kg` : "Bodyweight"}
+                  </span>
+                </div>
+                <div>
+                  <span className="text-zinc-500 font-medium block text-[11px]">Nghỉ giữa hiệp</span>
+                  <span className="font-bold text-zinc-300 mt-0.5 block">
+                    {selectedExerciseForVideo.restSeconds || 60} giây
+                  </span>
+                </div>
+              </div>
+
+              {/* Hướng dẫn kỹ thuật chi tiết */}
+              {selectedExerciseForVideo.instruction && (
+                <div className="space-y-2 pt-2">
+                  <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <Info className="w-4 h-4 text-emerald-400" />
+                    <span>Hướng dẫn kỹ thuật chuyển động & Nhịp thở</span>
+                  </h4>
+                  <div className="p-4 rounded-2xl bg-[#070b13]/60 border border-[#1a2438]">
+                    <ExerciseTechnicalGuidance instruction={selectedExerciseForVideo.instruction} />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="px-6 py-3.5 border-t border-[#1a2438] bg-[#0a0f1d]/90 flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-xs text-zinc-500">
+                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                <span>Kỹ thuật chuẩn kiểm định bởi OmniGym</span>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setSelectedExerciseForVideo(null)}
+                className="text-xs border-zinc-700 cursor-pointer"
+              >
+                Đóng
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </OPage>
   );
 }
