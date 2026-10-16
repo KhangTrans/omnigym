@@ -74,11 +74,17 @@ export function PlanBuilder({
 
   // Khởi tạo danh sách bài tập từ initial (hỗ trợ cả items trực tiếp hoặc gom từ days cũ)
   const initialItems: PlanExerciseItem[] = (() => {
-    if (initial?.items && initial.items.length > 0) return initial.items;
-    if (initial?.days && initial.days.length > 0) {
-      return initial.days.flatMap((d) => d.items || []);
-    }
-    return [];
+    const raw = (() => {
+      if (initial?.items && initial.items.length > 0) return initial.items;
+      if (initial?.days && initial.days.length > 0) {
+        return initial.days.flatMap((d) => d.items || []);
+      }
+      return [];
+    })();
+    return raw.map((it) => ({
+      ...it,
+      rest: typeof it.rest === 'string' ? it.rest.replace(/[^\d.]/g, '') || '1' : String(it.rest ?? '1'),
+    }));
   })();
 
   // Form states
@@ -170,7 +176,7 @@ export function PlanBuilder({
         sets: 3,
         reps: "10-12",
         weight: 20,
-        rest: "60s",
+        rest: "1",
       },
     ]);
     toast.success("Đã thêm bài tập vào giáo án");
@@ -230,14 +236,18 @@ export function PlanBuilder({
 
     setErrors({});
 
-    // Chuẩn bị dữ liệu chi tiết bài tập gửi lên server
+    // Chuẩn bị dữ liệu chi tiết bài tập gửi lên server (quy đổi từ phút sang giây cho backend)
     const allDetails = items.map((it) => {
       let restSec = 60;
       if (typeof it.rest === "number") {
-        restSec = it.rest;
+        const num = Number(it.rest);
+        restSec = num >= 30 ? Math.round(num) : Math.round(num * 60);
       } else if (typeof it.rest === "string") {
-        const match = it.rest.match(/\d+/);
-        if (match) restSec = parseInt(match[0], 10);
+        const match = it.rest.match(/\d+(\.\d+)?/);
+        if (match) {
+          const val = parseFloat(match[0]);
+          restSec = val >= 30 ? Math.round(val) : Math.round(val * 60);
+        }
       }
 
       const detailItem: any = {
@@ -245,7 +255,7 @@ export function PlanBuilder({
         exerciseId: it.exerciseId,
         targetSets: Number(it.sets),
         targetReps: String(it.reps || "10-12").trim(),
-        restSeconds: isNaN(restSec) || restSec < 0 ? 60 : restSec,
+        restSeconds: isNaN(restSec) || restSec <= 0 ? 60 : restSec,
       };
 
       if (
@@ -559,10 +569,13 @@ export function PlanBuilder({
                         />
                       </Field>
 
-                      <Field label="Nghỉ (s)">
+                      <Field label="Nghỉ (phút)">
                         <Input
+                          type="number"
+                          step={0.5}
+                          min={0}
                           value={it.rest}
-                          placeholder="60s"
+                          placeholder="1"
                           onChange={(e) =>
                             updateItem(i, { rest: e.target.value })
                           }

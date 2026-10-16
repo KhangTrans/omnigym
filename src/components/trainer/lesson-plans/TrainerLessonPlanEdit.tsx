@@ -45,14 +45,23 @@ export function TrainerLessonPlanEdit() {
               status: plan.status,
             });
 
-            // Danh sách các bài tập của giáo án
-            const items = (plan.details || []).map((d: any) => ({
-              exerciseId: d.exercise?.id || d.ex_id,
-              sets: d.targetSets,
-              reps: d.targetReps,
-              weight: d.targetWeightKg !== null ? d.targetWeightKg : undefined,
-              rest: d.restSeconds ? `${d.restSeconds}s` : "60s",
-            }));
+            // Danh sách các bài tập của giáo án (quy đổi restSeconds sang phút cho form)
+            const items = (plan.details || []).map((d: any) => {
+              let restDisplay = "1";
+              if (d.restSeconds !== undefined && d.restSeconds !== null) {
+                const mins = d.restSeconds / 60;
+                restDisplay = Number.isInteger(mins)
+                  ? String(mins)
+                  : String(Number(mins.toFixed(1)));
+              }
+              return {
+                exerciseId: d.exercise?.id || d.ex_id,
+                sets: d.targetSets,
+                reps: d.targetReps,
+                weight: d.targetWeightKg !== null ? d.targetWeightKg : undefined,
+                rest: restDisplay,
+              };
+            });
 
             setInitialData({
               id: plan.id,

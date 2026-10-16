@@ -72,6 +72,16 @@ interface LessonPlanDetailData {
 
 const PLANS_PARENT = { label: "Danh sách giáo án", to: "/trainer/lesson-plans" };
 
+function formatRestTime(seconds?: number | null): string {
+  if (!seconds || seconds <= 0) return "1 phút";
+  if (seconds < 60) return `${seconds}s`;
+  const minutes = seconds / 60;
+  if (Number.isInteger(minutes)) {
+    return `${minutes} phút`;
+  }
+  return `${Number(minutes.toFixed(1))} phút`;
+}
+
 export function TrainerLessonPlanDetail() {
   const id = useId();
   const [plan, setPlan] = useState<LessonPlanDetailData | null>(null);
@@ -295,7 +305,7 @@ export function TrainerLessonPlanDetail() {
                       item.targetWeightKg > 0
                         ? `${item.targetWeightKg} kg`
                         : "Tạ tự do"}{" "}
-                      · {item.restSeconds || 60}s
+                      · {formatRestTime(item.restSeconds)}
                     </span>
                   </div>
                 </div>
@@ -404,7 +414,7 @@ export function TrainerLessonPlanDetail() {
                         Nghỉ
                       </span>
                       <span className="text-sm font-bold text-white mt-0.5">
-                        {selectedExercise.restSeconds || 60}s
+                        {formatRestTime(selectedExercise.restSeconds)}
                       </span>
                     </div>
                   </div>
