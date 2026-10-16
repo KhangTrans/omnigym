@@ -33,7 +33,6 @@ import {
   ChevronRight,
   Receipt,
   TrendingUp,
-  Trophy,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -164,12 +163,6 @@ export default function AdminLayout({
           name: "Quản Lý Huấn Luyện Viên",
           href: "/admin/trainers",
           icon: <Award className="w-4 h-4" />,
-          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
-        },
-        {
-          name: "Bảng Xếp Hạng PT",
-          href: "/admin/trainers/ranking",
-          icon: <Trophy className="w-4 h-4 text-amber-400" />,
           roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {

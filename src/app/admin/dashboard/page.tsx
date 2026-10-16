@@ -533,10 +533,10 @@ export default function AdminDashboardPage() {
             </div>
           </div>
           <Link
-            href="/admin/trainers/ranking"
+            href="/admin/trainers"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#121c32] hover:bg-[#1a273e] border border-[#1a273e] text-zinc-300 hover:text-white rounded-xl text-xs font-semibold transition-all cursor-pointer w-fit"
           >
-            <span>Bảng Xếp Hạng Đầy Đủ</span>
+            <span>Xem Danh Sách HLV</span>
             <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
