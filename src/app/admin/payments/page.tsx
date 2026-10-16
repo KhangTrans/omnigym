@@ -14,7 +14,6 @@ import {
   ChevronLeft,
   Eye,
   TrendingUp,
-  BarChart3,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import { DataTable, Column } from "@/components/shared/DataTable";
@@ -485,26 +484,19 @@ export default function AdminPaymentListPage() {
         </div>
       </div>
 
-      {/* Tab Navigation Switcher between Revenue, Payment List and Statistics */}
+      {/* Tab Navigation Switcher between Payment List and Statistics */}
       <div className="flex items-center gap-2 border-b border-slate-800 overflow-x-auto no-scrollbar">
-        <Link
-          href="/admin/payments/revenue"
-          className="pb-3 px-3 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white transition-all flex items-center gap-2 whitespace-nowrap shrink-0"
-        >
-          <BarChart3 className="w-4 h-4" />
-          Tổng Doanh Thu Phòng Tập
-        </Link>
+        <div className="pb-3 px-3 text-xs font-semibold border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap shrink-0">
+          <Receipt className="w-4 h-4" />
+          Danh Sách Giao Dịch
+        </div>
         <Link
           href="/admin/payments/statistics"
           className="pb-3 px-3 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white transition-all flex items-center gap-2 whitespace-nowrap shrink-0"
         >
           <TrendingUp className="w-4 h-4" />
-          Cơ Cấu Dòng Tiền
+          Báo Cáo Doanh Thu & Dòng Tiền
         </Link>
-        <div className="pb-3 px-3 text-xs font-semibold border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap shrink-0">
-          <Receipt className="w-4 h-4" />
-          Danh Sách Giao Dịch
-        </div>
       </div>
 
       {/* Thẻ thống kê tóm tắt nhanh */}

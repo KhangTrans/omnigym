@@ -33,7 +33,6 @@ import {
   ChevronRight,
   Receipt,
   TrendingUp,
-  BarChart3,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -184,19 +183,13 @@ export default function AdminLayout({
       title: "Tài chính & Vận hành",
       items: [
         {
-          name: "Tổng Doanh Thu Phòng Tập",
-          href: "/admin/payments/revenue",
-          icon: <BarChart3 className="w-4 h-4 text-emerald-400" />,
-          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
-        },
-        {
           name: "Danh Sách Thanh Toán",
           href: "/admin/payments",
           icon: <Receipt className="w-4 h-4" />,
           roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
-          name: "Thống Kê Cơ Cấu & Dòng Tiền",
+          name: "Báo Cáo Doanh Thu & Dòng Tiền",
           href: "/admin/payments/statistics",
           icon: <TrendingUp className="w-4 h-4 text-emerald-400" />,
           roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],

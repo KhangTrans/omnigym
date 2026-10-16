@@ -17,7 +17,6 @@ import {
   ArrowUpRight,
   FileSpreadsheet,
   ArrowUpDown,
-  BarChart3,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
@@ -248,14 +247,14 @@ export default function PaymentStatisticsPage() {
               Thanh toán & Giao dịch
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-white font-medium">Thống Kê Cơ Cấu & Dòng Tiền</span>
+            <span className="text-white font-medium">Báo Cáo Doanh Thu & Dòng Tiền</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
             <TrendingUp className="w-6 h-6 sm:w-7 sm:h-7 text-emerald-400 shrink-0" />
-            <span>Thống Kê Cơ Cấu Nguồn Thu & Dòng Tiền</span>
+            <span>Báo Cáo Tổng Doanh Thu & Dòng Tiền Phòng Tập</span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Phân tích số liệu thanh toán theo từng hình thức, cơ cấu gói tập và xu hướng dòng tiền theo mốc thời gian
+            Giám sát tổng doanh thu theo kỳ báo cáo (ngày/tháng/quý/năm), cơ cấu thu từ Thẻ hội viên & Huấn luyện viên PT, luân chuyển dòng tiền và xuất dữ liệu tài chính
           </p>
         </div>
 
@@ -274,6 +273,18 @@ export default function PaymentStatisticsPage() {
           </Button>
 
           <Button
+            variant="outline"
+            onClick={() => {
+              if (typeof window !== "undefined") window.print();
+            }}
+            disabled={loading || !data}
+            className="h-9 border-[#1e2e4a] bg-[#0c1424] hover:bg-slate-800 text-slate-300 hover:text-white rounded-xl text-xs cursor-pointer"
+          >
+            <Printer className="w-3.5 h-3.5 mr-1.5" />
+            In Báo Cáo
+          </Button>
+
+          <Button
             onClick={handleExportCSV}
             disabled={loading || !data}
             className="h-9 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold text-xs rounded-xl shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
@@ -284,18 +295,11 @@ export default function PaymentStatisticsPage() {
         </div>
       </div>
 
-      {/* 2. Tab Navigation Switcher between Revenue, Statistics and Payment List */}
+      {/* 2. Tab Navigation Switcher between Statistics and Payment List */}
       <div className="flex items-center gap-2 border-b border-slate-800 overflow-x-auto no-scrollbar">
-        <Link
-          href="/admin/payments/revenue"
-          className="pb-3 px-3 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white transition-all flex items-center gap-2 whitespace-nowrap shrink-0"
-        >
-          <BarChart3 className="w-4 h-4" />
-          Tổng Doanh Thu Phòng Tập
-        </Link>
         <div className="pb-3 px-3 text-xs font-semibold border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap shrink-0">
           <TrendingUp className="w-4 h-4" />
-          Thống Kê Cơ Cấu & Dòng Tiền
+          Báo Cáo Doanh Thu & Dòng Tiền
         </div>
         <Link
           href="/admin/payments"
