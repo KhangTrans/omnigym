@@ -295,12 +295,8 @@ export default function PaymentStatisticsPage() {
         </div>
       </div>
 
-      {/* 2. Tab Navigation Switcher between Statistics and Payment List */}
+      {/* 2. Tab Navigation Switcher between Payment List and Statistics */}
       <div className="flex items-center gap-2 border-b border-slate-800 overflow-x-auto no-scrollbar">
-        <div className="pb-3 px-3 text-xs font-semibold border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap shrink-0">
-          <TrendingUp className="w-4 h-4" />
-          Báo Cáo Doanh Thu & Dòng Tiền
-        </div>
         <Link
           href="/admin/payments"
           className="pb-3 px-3 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white transition-all flex items-center gap-2 whitespace-nowrap shrink-0"
@@ -308,6 +304,10 @@ export default function PaymentStatisticsPage() {
           <Receipt className="w-4 h-4" />
           Danh Sách Giao Dịch
         </Link>
+        <div className="pb-3 px-3 text-xs font-semibold border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap shrink-0">
+          <TrendingUp className="w-4 h-4" />
+          Báo Cáo Doanh Thu & Dòng Tiền
+        </div>
       </div>
 
       {/* 3. Error Banner */}
