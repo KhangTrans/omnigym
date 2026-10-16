@@ -4,7 +4,6 @@ import React from "react";
 import {
   CalendarDays,
   QrCode,
-  ScanFace,
   UserCheck,
   ShieldCheck,
   ShieldAlert,
@@ -32,19 +31,22 @@ export function CheckInDayOfWeekChart({
 }: CheckInDayOfWeekChartProps) {
   if (loading) {
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 animate-pulse">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 animate-pulse">
         <div className="p-6 bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl h-72" />
         <div className="p-6 bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl h-72" />
       </div>
     );
   }
 
+  // Filter out any legacy FACE method if it ever appears in response
+  const filteredMethodData = methodData.filter(
+    (item) => item.method.toUpperCase() !== "FACE"
+  );
+
   const getMethodIcon = (method: string) => {
     switch (method.toUpperCase()) {
       case "QR":
         return <QrCode className="w-4 h-4 text-emerald-400" />;
-      case "FACE":
-        return <ScanFace className="w-4 h-4 text-blue-400" />;
       default:
         return <UserCheck className="w-4 h-4 text-amber-400" />;
     }
@@ -54,27 +56,25 @@ export function CheckInDayOfWeekChart({
     switch (method.toUpperCase()) {
       case "QR":
         return "bg-emerald-500";
-      case "FACE":
-        return "bg-blue-500";
       default:
         return "bg-amber-500";
     }
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
       {/* 1. Mật Độ Theo Thứ Trong Tuần */}
-      <div className="p-5 sm:p-6 bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl backdrop-blur-sm shadow-xl space-y-4">
+      <div className="p-4 sm:p-5 lg:p-6 bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl backdrop-blur-sm shadow-xl space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-[#1a2438]">
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
               <CalendarDays className="w-4 h-4" />
             </span>
             <div>
-              <h3 className="text-base font-bold text-white tracking-wide">
+              <h3 className="text-sm sm:text-base font-bold text-white tracking-wide">
                 Lưu Lượng Theo Thứ Trong Tuần
               </h3>
-              <p className="text-xs text-zinc-400 mt-0.5">
+              <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
                 Xác định ngày tập đông khách nhất để sắp xếp ca làm việc
               </p>
             </div>
@@ -84,27 +84,29 @@ export function CheckInDayOfWeekChart({
         <div className="space-y-3 pt-1">
           {dayOfWeekData.map((day) => (
             <div key={day.dayIndex} className="space-y-1">
-              <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between text-xs gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className={`font-bold ${
-                      day.isBusiest ? "text-amber-400 font-extrabold" : "text-zinc-300"
+                    className={`font-bold truncate ${
+                      day.isBusiest
+                        ? "text-amber-400 font-extrabold"
+                        : "text-zinc-300"
                     }`}
                   >
                     {day.dayName}
                   </span>
                   {day.isBusiest && (
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1 shrink-0">
                       <Flame className="w-2.5 h-2.5" />
                       Đông nhất
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-zinc-400 text-[11px]">
+                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                  <span className="text-zinc-400 text-[11px] hidden sm:inline">
                     TB: <strong className="text-zinc-200">{day.averageCheckIns}</strong> lượt/ngày
                   </span>
-                  <span className="font-bold text-white min-w-[50px] text-right">
+                  <span className="font-bold text-white text-right">
                     {day.totalCheckIns} lượt ({day.percentage}%)
                   </span>
                 </div>
@@ -127,18 +129,18 @@ export function CheckInDayOfWeekChart({
       </div>
 
       {/* 2. Cơ Cấu Phương Thức & Trạng Thái Thẻ */}
-      <div className="p-5 sm:p-6 bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl backdrop-blur-sm shadow-xl space-y-5">
+      <div className="p-4 sm:p-5 lg:p-6 bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl backdrop-blur-sm shadow-xl space-y-5">
         {/* Phương thức check-in */}
         <div className="space-y-3">
           <div className="flex items-center justify-between pb-2 border-b border-[#1a2438]">
-            <h3 className="text-base font-bold text-white tracking-wide">
+            <h3 className="text-sm sm:text-base font-bold text-white tracking-wide">
               Cơ Cấu Phương Thức Quét Thẻ
             </h3>
-            <span className="text-xs text-zinc-400">QR / FaceID / Thủ công</span>
+            <span className="text-xs text-zinc-400">QR Code & Tiếp Tân</span>
           </div>
 
           <div className="space-y-2.5">
-            {methodData.map((item) => (
+            {filteredMethodData.map((item) => (
               <div
                 key={item.method}
                 className="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/80 space-y-2"
@@ -175,13 +177,13 @@ export function CheckInDayOfWeekChart({
             Chất Lượng & Tình Trạng Điểm Danh
           </h4>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {statusData.map((item) => {
               const isSuccess = item.status === "SUCCESS";
               return (
                 <div
                   key={item.status}
-                  className={`p-3 rounded-xl border flex flex-col justify-between ${
+                  className={`p-3.5 rounded-xl border flex flex-col justify-between ${
                     isSuccess
                       ? "bg-emerald-500/5 border-emerald-500/20 text-emerald-400"
                       : "bg-rose-500/5 border-rose-500/20 text-rose-400"

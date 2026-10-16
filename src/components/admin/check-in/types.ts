@@ -88,6 +88,6 @@ export interface CheckInFilterState {
   startDate: string;
   endDate: string;
   specificDate?: string;
-  method: "ALL" | "QR" | "FACE" | "MANUAL";
+  method: "ALL" | "QR" | "MANUAL";
   status: "ALL" | "SUCCESS" | "EXPIRED";
 }

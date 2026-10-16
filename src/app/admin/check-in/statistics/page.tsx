@@ -54,27 +54,32 @@ export default function CheckInStatisticsPage() {
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
 
   // Fetch data
-  const fetchData = useCallback(async () => {
+  const fetchData = useCallback(async (customFilters = filters) => {
     try {
       setLoading(true);
       setError(null);
 
       const params = new URLSearchParams();
-      if (filters.specificDate) {
-        params.append("specificDate", filters.specificDate);
+      if (customFilters.specificDate) {
+        params.append("specificDate", customFilters.specificDate);
       } else {
-        params.append("preset", filters.timeRange);
-        if (filters.timeRange === "CUSTOM") {
-          if (filters.startDate) params.append("startDate", filters.startDate);
-          if (filters.endDate) params.append("endDate", filters.endDate);
+        // Send both timeRange and preset to ensure 100% backend compatibility
+        params.append("timeRange", customFilters.timeRange);
+        params.append("preset", customFilters.timeRange);
+
+        if (customFilters.timeRange === "CUSTOM") {
+          const s = customFilters.startDate || new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+          const e = customFilters.endDate || new Date().toISOString().slice(0, 10);
+          params.append("startDate", s);
+          params.append("endDate", e);
         }
       }
 
-      if (filters.method && filters.method !== "ALL") {
-        params.append("method", filters.method);
+      if (customFilters.method && customFilters.method !== "ALL") {
+        params.append("method", customFilters.method);
       }
-      if (filters.status && filters.status !== "ALL") {
-        params.append("status", filters.status);
+      if (customFilters.status && customFilters.status !== "ALL") {
+        params.append("status", customFilters.status);
       }
 
       const queryString = params.toString() ? `?${params.toString()}` : "";
@@ -102,8 +107,13 @@ export default function CheckInStatisticsPage() {
   }, [filters]);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    fetchData(filters);
+  }, [fetchData, filters]);
+
+  const handleFilterChange = (newFilters: CheckInFilterState) => {
+    setFilters(newFilters);
+    setCurrentPage(1);
+  };
 
   // Export CSV
   const handleExportCSV = () => {
@@ -188,9 +198,9 @@ export default function CheckInStatisticsPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto pb-12 px-2 sm:px-4 lg:px-6">
       {/* Top Banner & Control Actions */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#111827] border border-zinc-800 p-5 rounded-2xl shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#111827] border border-zinc-800 p-4 sm:p-5 rounded-2xl shadow-xl">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30">
@@ -201,7 +211,7 @@ export default function CheckInStatisticsPage() {
               Peak Hour Analytics
             </div>
           </div>
-          <h1 className="text-xl font-black text-white tracking-wide">
+          <h1 className="text-lg sm:text-xl font-black text-white tracking-wide">
             Giám Sát Mật Độ Lưu Lượng Check-in
           </h1>
           <p className="text-xs text-zinc-400">
@@ -210,7 +220,7 @@ export default function CheckInStatisticsPage() {
         </div>
 
         {/* Quick action buttons */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           <button
             type="button"
             onClick={handleExportCSV}
@@ -219,7 +229,7 @@ export default function CheckInStatisticsPage() {
             title="Xuất file CSV báo cáo"
           >
             <Download className="w-4 h-4 text-emerald-400" />
-            <span>Xuất CSV</span>
+            <span className="hidden xs:inline">Xuất CSV</span>
           </button>
           <button
             type="button"
@@ -228,21 +238,21 @@ export default function CheckInStatisticsPage() {
             title="In trang báo cáo"
           >
             <Printer className="w-4 h-4 text-blue-400" />
-            <span>In báo cáo</span>
+            <span className="hidden xs:inline">In báo cáo</span>
           </button>
         </div>
       </div>
 
-      {/* Navigation Tabs Switcher */}
-      <div className="flex border-b border-zinc-800">
+      {/* Navigation Tabs Switcher (Scrollable on mobile/tablet) */}
+      <div className="flex border-b border-zinc-800 overflow-x-auto no-scrollbar whitespace-nowrap">
         <Link
           href="/admin/check-in"
-          className="flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-semibold text-zinc-400 hover:text-zinc-200 border-b-2 border-transparent transition-colors"
+          className="flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold text-zinc-400 hover:text-zinc-200 border-b-2 border-transparent transition-colors shrink-0"
         >
           <QrCode className="w-4 h-4 text-emerald-400" />
           <span>Quét Mã & Điểm Danh Trực Tiếp</span>
         </Link>
-        <div className="flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-bold text-white border-b-2 border-rose-500 bg-rose-500/5">
+        <div className="flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold text-white border-b-2 border-rose-500 bg-rose-500/5 shrink-0">
           <TrendingUp className="w-4 h-4 text-rose-400" />
           <span>Mật Độ & Khung Giờ Cao Điểm</span>
           {data && (
@@ -256,8 +266,8 @@ export default function CheckInStatisticsPage() {
       {/* Filter Component */}
       <CheckInStatisticsFilter
         filters={filters}
-        onChange={setFilters}
-        onRefresh={fetchData}
+        onChange={handleFilterChange}
+        onRefresh={() => fetchData(filters)}
         loading={loading}
       />
 
@@ -270,7 +280,7 @@ export default function CheckInStatisticsPage() {
           </div>
           <button
             type="button"
-            onClick={fetchData}
+            onClick={() => fetchData(filters)}
             className="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 font-bold transition-colors cursor-pointer"
           >
             Thử lại
@@ -305,17 +315,17 @@ export default function CheckInStatisticsPage() {
       />
 
       {/* Detailed Daily Breakdown Table */}
-      <div className="p-5 sm:p-6 bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl backdrop-blur-sm shadow-xl space-y-4">
+      <div className="p-4 sm:p-5 lg:p-6 bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl backdrop-blur-sm shadow-xl space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#1a2438]">
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
               <FileSpreadsheet className="w-4 h-4" />
             </span>
             <div>
-              <h3 className="text-base font-bold text-white tracking-wide">
+              <h3 className="text-sm sm:text-base font-bold text-white tracking-wide">
                 Bảng Kê Chi Tiết Lưu Lượng Theo Ngày
               </h3>
-              <p className="text-xs text-zinc-400 mt-0.5">
+              <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
                 Dữ liệu phân rã chi tiết số lượt điểm danh, hội viên độc lập và khung giờ đông nhất từng ngày
               </p>
             </div>
@@ -337,34 +347,34 @@ export default function CheckInStatisticsPage() {
           </div>
         </div>
 
-        {/* Table */}
+        {/* Table with responsive horizontal scrolling */}
         <div className="overflow-x-auto rounded-xl border border-zinc-800/80">
-          <table className="w-full text-xs text-left">
+          <table className="w-full text-xs text-left min-w-[650px]">
             <thead className="bg-zinc-900/90 text-zinc-400 font-semibold border-b border-zinc-800">
               <tr>
                 <th
                   onClick={() => toggleSort("date")}
-                  className="py-3 px-4 cursor-pointer hover:text-white"
+                  className="py-3 px-3 sm:px-4 cursor-pointer hover:text-white"
                 >
                   <div className="flex items-center gap-1.5">
                     <span>Ngày</span>
                     <ArrowUpDown className="w-3 h-3" />
                   </div>
                 </th>
-                <th className="py-3 px-4">Thứ</th>
+                <th className="py-3 px-3 sm:px-4">Thứ</th>
                 <th
                   onClick={() => toggleSort("checkIns")}
-                  className="py-3 px-4 cursor-pointer hover:text-white text-right"
+                  className="py-3 px-3 sm:px-4 cursor-pointer hover:text-white text-right"
                 >
                   <div className="flex items-center justify-end gap-1.5">
                     <span>Tổng lượt</span>
                     <ArrowUpDown className="w-3 h-3" />
                   </div>
                 </th>
-                <th className="py-3 px-4 text-right">Hội viên độc lập</th>
-                <th className="py-3 px-4 text-right">Hợp lệ</th>
-                <th className="py-3 px-4 text-right">Hết hạn / Từ chối</th>
-                <th className="py-3 px-4 text-center">Khung giờ đông nhất</th>
+                <th className="py-3 px-3 sm:px-4 text-right">Hội viên độc lập</th>
+                <th className="py-3 px-3 sm:px-4 text-right">Hợp lệ</th>
+                <th className="py-3 px-3 sm:px-4 text-right">Hết hạn / Từ chối</th>
+                <th className="py-3 px-3 sm:px-4 text-center">Khung giờ đông nhất</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800/60 text-zinc-300">
@@ -374,22 +384,22 @@ export default function CheckInStatisticsPage() {
                     key={row.date}
                     className="hover:bg-zinc-800/30 transition-colors"
                   >
-                    <td className="py-3 px-4 font-mono font-bold text-white">
+                    <td className="py-3 px-3 sm:px-4 font-mono font-bold text-white whitespace-nowrap">
                       {row.date}
                     </td>
-                    <td className="py-3 px-4 font-semibold text-zinc-300">
+                    <td className="py-3 px-3 sm:px-4 font-semibold text-zinc-300 whitespace-nowrap">
                       {row.dayOfWeek}
                     </td>
-                    <td className="py-3 px-4 text-right font-black text-white">
+                    <td className="py-3 px-3 sm:px-4 text-right font-black text-white">
                       {row.checkIns}
                     </td>
-                    <td className="py-3 px-4 text-right font-medium text-zinc-200">
+                    <td className="py-3 px-3 sm:px-4 text-right font-medium text-zinc-200">
                       {row.uniqueMembers}
                     </td>
-                    <td className="py-3 px-4 text-right font-semibold text-emerald-400">
+                    <td className="py-3 px-3 sm:px-4 text-right font-semibold text-emerald-400">
                       {row.successCount}
                     </td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-3 px-3 sm:px-4 text-right">
                       {row.expiredCount > 0 ? (
                         <span className="font-bold text-rose-400">
                           {row.expiredCount}
@@ -398,7 +408,7 @@ export default function CheckInStatisticsPage() {
                         <span className="text-zinc-600">0</span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-center">
+                    <td className="py-3 px-3 sm:px-4 text-center whitespace-nowrap">
                       <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 border border-amber-500/20 text-amber-300">
                         {row.peakHour}
                       </span>
@@ -421,12 +431,12 @@ export default function CheckInStatisticsPage() {
 
         {/* Pagination controls */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between text-xs text-zinc-400 pt-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-400 pt-2">
             <span>
               Trang {currentPage} / {totalPages} (Tổng cộng{" "}
               {filteredDailyTable.length} ngày)
             </span>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 self-end sm:self-auto">
               <button
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
