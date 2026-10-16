@@ -233,12 +233,13 @@ export default function AdminBlogReviewsPage() {
             <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">
               Điểm Đánh Giá Trung Bình
             </p>
-            <p className="text-xl font-black text-white">
-              ⭐ {reviewStats.averageRating} / 5.0
-            </p>
+            <div className="text-xl font-black text-white flex items-center gap-1.5">
+              <Star className="w-5 h-5 fill-amber-400 text-amber-400 shrink-0 stroke-none" />
+              <span>{reviewStats.averageRating} / 5.0</span>
+            </div>
           </div>
-          <span className="p-3 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-xl">
-            <Star className="w-5 h-5 fill-emerald-400" />
+          <span className="p-3 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-xl">
+            <Star className="w-5 h-5 fill-amber-400 stroke-none" />
           </span>
         </div>
 
@@ -407,13 +408,14 @@ export default function AdminBlogReviewsPage() {
                 <button
                   key={s}
                   onClick={() => setRatingFilter(ratingFilter === s ? null : s)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
                     ratingFilter === s
                       ? "bg-amber-500 text-zinc-950 font-black"
                       : "bg-zinc-900 text-zinc-400 hover:text-white"
                   }`}
                 >
-                  {s} ⭐
+                  <span>{s}</span>
+                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0 stroke-none" />
                 </button>
               ))}
 
@@ -485,7 +487,7 @@ export default function AdminBlogReviewsPage() {
                         <td className="p-4">
                           <div className="flex items-center gap-0.5 text-amber-400">
                             {Array.from({ length: r.rating }).map((_, i) => (
-                              <Star key={i} className="w-3.5 h-3.5 fill-amber-400 stroke-none" />
+                              <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0 stroke-none" />
                             ))}
                             <span className="text-[11px] font-bold text-zinc-300 ml-1">
                               ({r.rating}/5)
