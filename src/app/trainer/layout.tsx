@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../AuthProvider";
+import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
 import {
   Activity,
   BadgeCheck,
@@ -74,6 +75,7 @@ export default function TrainerLayout({
   const pathname = usePathname();
   const router = useRouter();
   const { user, isSignedIn, loading, logout } = useAuth();
+  const unreadChatCount = useUnreadChatCount();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Phân quyền bảo vệ trang Trainer: Chỉ cho phép HLV hoặc Quản lý/Admin
@@ -239,7 +241,15 @@ export default function TrainerLayout({
                               active ? "text-emerald-400" : "text-zinc-500"
                             }
                           />
-                          {item.label}
+                          <span className="flex-1 truncate">{item.label}</span>
+                          {item.to === "/trainer/chat" && unreadChatCount > 0 && (
+                            <span
+                              title={`${unreadChatCount} tin nhắn chưa đọc`}
+                              className="min-w-[20px] h-5 px-1.5 bg-red-500 text-white font-bold text-[10px] rounded-full flex items-center justify-center shrink-0 shadow-md shadow-red-500/40 ml-auto animate-pulse"
+                            >
+                              {unreadChatCount > 5 ? "5+" : unreadChatCount}
+                            </span>
+                          )}
                         </Link>
                       </li>
                     );
@@ -390,7 +400,15 @@ export default function TrainerLayout({
                             active ? "text-emerald-400" : "text-zinc-500"
                           }
                         />
-                        {item.label}
+                        <span className="flex-1 truncate">{item.label}</span>
+                        {item.to === "/trainer/chat" && unreadChatCount > 0 && (
+                          <span
+                            title={`${unreadChatCount} tin nhắn chưa đọc`}
+                            className="min-w-[18px] h-[18px] px-1 bg-red-500 text-white font-bold text-[9px] rounded-full flex items-center justify-center shadow-sm"
+                          >
+                            {unreadChatCount > 5 ? "5+" : unreadChatCount}
+                          </span>
+                        )}
                       </Link>
                     </li>
                   );
@@ -410,16 +428,23 @@ export default function TrainerLayout({
             <Link
               key={item.to}
               href={item.to}
-              className={`flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium transition-colors ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-medium transition-colors ${
                 active
                   ? "font-bold text-emerald-400"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
-              <Icon
-                size={18}
-                className={active ? "text-emerald-400" : "text-zinc-500"}
-              />
+              <div className="relative">
+                <Icon
+                  size={18}
+                  className={active ? "text-emerald-400" : "text-zinc-500"}
+                />
+                {item.to === "/trainer/chat" && unreadChatCount > 0 && (
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 bg-red-500 text-white font-black text-[8px] rounded-full flex items-center justify-center shadow-sm animate-pulse">
+                    {unreadChatCount > 5 ? "5+" : unreadChatCount}
+                  </span>
+                )}
+              </div>
               <span>{item.label}</span>
             </Link>
           );
