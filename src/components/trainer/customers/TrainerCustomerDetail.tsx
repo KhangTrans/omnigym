@@ -18,7 +18,13 @@ import { StatCard } from "@/components/shared/StatCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatDate } from "@/lib/format";
 import { useId } from "../useId";
-import { TrainerCustomerTrainingTab } from "./TrainerCustomerTrainingTab";
+import {
+  TrainerCustomerTrainingTab,
+  type CustomerAvailabilitySlot,
+  type WorkoutSessionItem,
+} from "./TrainerCustomerTrainingTab";
+import { ScheduleSingleSessionModal } from "./ScheduleSingleSessionModal";
+import { AssignWorkoutPlanModal } from "./AssignWorkoutPlanModal";
 import type { MyTrainerCustomer } from "./types";
 
 // Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/trainer/customers/[id])
@@ -58,6 +64,21 @@ export function TrainerCustomerDetail() {
     fullName: string;
     customerCode: string;
   } | null>(null);
+  const [customerAvailabilities, setCustomerAvailabilities] = useState<
+    CustomerAvailabilitySlot[]
+  >([]);
+
+  // State điều khiển Modal UC-48.4
+  const [selectedCpkgId, setSelectedCpkgId] = useState<string>("");
+  const [selectedPackageInfo, setSelectedPackageInfo] = useState<{
+    packageName: string;
+    remainingSessions: number;
+  } | undefined>(undefined);
+  const [addSessionModalOpen, setAddSessionModalOpen] = useState(false);
+  const [selectedSessionDate, setSelectedSessionDate] = useState("");
+  const [selectedDateSessions, setSelectedDateSessions] = useState<WorkoutSessionItem[]>([]);
+  const [assignPlanModalOpen, setAssignPlanModalOpen] = useState(false);
+  const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
 
   const fallbackMock = findCustomer(id);
   const customerName =
@@ -135,12 +156,23 @@ export function TrainerCustomerDetail() {
       {activeTab === "training" && (
         <TrainerCustomerTrainingTab
           customerId={id || fallbackMock.id}
-          onCustomerLoaded={(cust) => setCalendarCustomer(cust)}
-          onOpenAddSession={(dateStr) => {
-            // Sẽ kích hoạt modal thêm buổi tập UC-48.4
+          refreshKey={calendarRefreshKey}
+          selectedCpkgId={selectedCpkgId}
+          onSelectPackage={(pkgId) => setSelectedCpkgId(pkgId)}
+          onCustomerLoaded={(cust, avails) => {
+            setCalendarCustomer(cust);
+            if (avails) setCustomerAvailabilities(avails);
           }}
-          onOpenAssignPlan={() => {
-            // Sẽ kích hoạt modal gán giáo án UC-48.4
+          onOpenAddSession={(dateStr, daySessions, cpkgId) => {
+            setSelectedSessionDate(dateStr);
+            setSelectedDateSessions(daySessions || []);
+            if (cpkgId) setSelectedCpkgId(cpkgId);
+            setAddSessionModalOpen(true);
+          }}
+          onOpenAssignPlan={(cpkgId, pkgInfo) => {
+            if (cpkgId) setSelectedCpkgId(cpkgId);
+            if (pkgInfo) setSelectedPackageInfo(pkgInfo);
+            setAssignPlanModalOpen(true);
           }}
         />
       )}
@@ -298,6 +330,33 @@ export function TrainerCustomerDetail() {
           </Panel>
         </div>
       )}
+
+      {/* MODAL UC-48.4: Thêm ca tập lẻ khi bấm nút + trên ô ngày */}
+      <ScheduleSingleSessionModal
+        open={addSessionModalOpen}
+        onOpenChange={setAddSessionModalOpen}
+        customerId={id || fallbackMock.id}
+        customerName={customerName}
+        selectedDate={selectedSessionDate}
+        availabilities={customerAvailabilities}
+        existingSessions={selectedDateSessions}
+        onSuccess={() => {
+          setCalendarRefreshKey((k) => k + 1);
+        }}
+      />
+
+      {/* MODAL UC-48.4: Gán cả giáo án mẫu & khớp lịch rảnh */}
+      <AssignWorkoutPlanModal
+        open={assignPlanModalOpen}
+        onOpenChange={setAssignPlanModalOpen}
+        customerId={id || fallbackMock.id}
+        customerName={customerName}
+        preSelectedCpkgId={selectedCpkgId}
+        packageInfo={selectedPackageInfo}
+        onSuccess={() => {
+          setCalendarRefreshKey((k) => k + 1);
+        }}
+      />
     </OPage>
   );
 }

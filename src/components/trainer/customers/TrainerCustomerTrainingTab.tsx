@@ -30,6 +30,7 @@ export interface ExerciseItem {
   sets: number;
   reps: string;
   weightKg: number | null;
+  restSeconds?: number | null;
 }
 
 export interface WorkoutSessionItem {
@@ -39,6 +40,7 @@ export interface WorkoutSessionItem {
   date: string; // YYYY-MM-DD
   dayOfWeek: number;
   dayLabel: string;
+  slotNumber?: number | null;
   startTime: string;
   endTime: string;
   status: string;
@@ -69,12 +71,29 @@ export interface CalendarData {
   endDate: string;
   ptPackage: {
     cpkgId: string;
+    allCpkgIds?: string[];
     packageName: string;
+    trainerTier?: string;
     totalSessions: number;
     remainingSessions: number;
     startDate: string;
     endDate: string;
+    isMerged?: boolean;
+    mergedCount?: number;
   } | null;
+  availablePackages?: Array<{
+    cpkgId: string;
+    allCpkgIds: string[];
+    packageName: string;
+    trainerTier: string;
+    totalSessions: number;
+    remainingSessions: number;
+    startDate: string;
+    endDate: string;
+    isMerged: boolean;
+    mergedCount: number;
+    isSelected: boolean;
+  }>;
   activePlan: {
     id: string;
     name: string;
@@ -88,13 +107,19 @@ export interface CalendarData {
 
 interface Props {
   customerId: string;
-  onCustomerLoaded?: (customer: {
-    id: string;
-    fullName: string;
-    customerCode: string;
-  }) => void;
-  onOpenAddSession?: (dateStr: string) => void;
-  onOpenAssignPlan?: () => void;
+  refreshKey?: number;
+  onCustomerLoaded?: (
+    customer: {
+      id: string;
+      fullName: string;
+      customerCode: string;
+    },
+    availabilities?: CustomerAvailabilitySlot[]
+  ) => void;
+  onOpenAddSession?: (dateStr: string, daySessions?: WorkoutSessionItem[], cpkgId?: string) => void;
+  onOpenAssignPlan?: (cpkgId?: string, pkgInfo?: { packageName: string; remainingSessions: number }) => void;
+  selectedCpkgId?: string;
+  onSelectPackage?: (cpkgId: string) => void;
 }
 
 const DAY_HEADERS = [
@@ -109,9 +134,12 @@ const DAY_HEADERS = [
 
 export function TrainerCustomerTrainingTab({
   customerId,
+  refreshKey = 0,
   onCustomerLoaded,
   onOpenAddSession,
   onOpenAssignPlan,
+  selectedCpkgId,
+  onSelectPackage,
 }: Props) {
   // Calendar states
   const [viewMode, setViewMode] = useState<CalendarViewMode>("2weeks");
@@ -132,6 +160,7 @@ export function TrainerCustomerTrainingTab({
   const [hoveredDate, setHoveredDate] = useState<string | null>(null);
   const [selectedSessionForDetails, setSelectedSessionForDetails] =
     useState<WorkoutSessionItem | null>(null);
+
 
   // Helper format YYYY-MM-DD
   const formatYMD = (d: Date): string => {
@@ -166,8 +195,9 @@ export function TrainerCustomerTrainingTab({
       setLoading(true);
       const startStr = formatYMD(startDate);
       const endStr = formatYMD(endDate);
+      const cpkgParam = selectedCpkgId ? `&cpkgId=${selectedCpkgId}` : "";
       const url = getApiUrl(
-        `/workout-plans/customers/${customerId}/training-calendar?startDate=${startStr}&endDate=${endStr}&viewMode=${viewMode}`
+        `/workout-plans/customers/${customerId}/training-calendar?startDate=${startStr}&endDate=${endStr}&viewMode=${viewMode}${cpkgParam}`
       );
 
       const res = await authFetch(url);
@@ -178,7 +208,7 @@ export function TrainerCustomerTrainingTab({
       if (json?.data) {
         setCalendarData(json.data);
         if (json.data.customer && onCustomerLoaded) {
-          onCustomerLoaded(json.data.customer);
+          onCustomerLoaded(json.data.customer, json.data.availabilities || []);
         }
       }
     } catch (err: any) {
@@ -187,7 +217,7 @@ export function TrainerCustomerTrainingTab({
     } finally {
       setLoading(false);
     }
-  }, [customerId, startDate.getTime(), viewMode]);
+  }, [customerId, startDate.getTime(), viewMode, refreshKey, selectedCpkgId]);
 
   useEffect(() => {
     fetchCalendarData();
@@ -218,6 +248,7 @@ export function TrainerCustomerTrainingTab({
     dayNumber: number;
     dayOfWeek: number; // 2..8
     isToday: boolean;
+    isPast: boolean;
   }> = [];
 
   const todayStr = formatYMD(new Date());
@@ -229,12 +260,15 @@ export function TrainerCustomerTrainingTab({
     const jsDay = d.getDay();
     const omniDay = jsDay === 0 ? 8 : jsDay + 1;
 
+    const isPast = dateStr < todayStr;
+
     calendarDays.push({
       date: d,
       dateStr,
       dayNumber: d.getDate(),
       dayOfWeek: omniDay,
       isToday: dateStr === todayStr,
+      isPast,
     });
   }
 
@@ -322,11 +356,11 @@ export function TrainerCustomerTrainingTab({
           {onOpenAssignPlan && (
             <Button
               type="button"
-              onClick={onOpenAssignPlan}
-              className="h-8 px-3.5 text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700 rounded-lg flex items-center gap-1.5 shadow-sm"
+              onClick={() => onOpenAssignPlan(calendarData?.ptPackage?.cpkgId, calendarData?.ptPackage ? { packageName: calendarData.ptPackage.packageName, remainingSessions: calendarData.ptPackage.remainingSessions } : undefined)}
+              className="h-8 px-4 text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white rounded-lg flex items-center gap-1.5 shadow-sm shadow-blue-500/20 border transition-colors"
             >
-              <FolderPlus className="w-3.5 h-3.5 text-blue-400" />
-              <span>Gán giáo án mẫu</span>
+              <FolderPlus className="w-3.5 h-3.5 text-white" />
+              <span>Gán giáo án AI</span>
             </Button>
           )}
 
@@ -369,51 +403,72 @@ export function TrainerCustomerTrainingTab({
         </div>
       </div>
 
-      {/* 2. THÔNG TIN TIẾN ĐỘ GÓI PT & GIÁO ÁN ĐANG ÁP DỤNG */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        {/* Card 1: Gói PT */}
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
-              Gói huấn luyện PT 1:1
-            </span>
-            <p className="text-xs font-bold text-white mt-0.5">
-              {calendarData?.ptPackage?.packageName || "Chưa có hợp đồng PT"}
-            </p>
-          </div>
-          {calendarData?.ptPackage ? (
-            <div className="text-right">
-              <span className="text-[11px] text-zinc-400 block">Số buổi còn</span>
-              <span className="text-sm font-extrabold text-emerald-400">
-                {calendarData.ptPackage.remainingSessions}/
-                {calendarData.ptPackage.totalSessions} buổi
+      {/* 2. THÔNG TIN TIẾN ĐỘ GÓI PT & MẬT ĐỘ CA TẬP */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {/* Card 1: Gói PT - Hỗ trợ cộng dồn gói cùng loại hoặc chuyển Tab nếu có nhiều gói khác loại */}
+        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3 flex flex-col justify-between gap-2.5">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+                Gói huấn luyện PT 1:1
+                {calendarData?.ptPackage?.isMerged && (
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded">
+                    Tích lũy {calendarData.ptPackage.mergedCount} hợp đồng
+                  </span>
+                )}
               </span>
+              <p className="text-xs font-bold text-white mt-0.5">
+                {calendarData?.ptPackage?.packageName || "Chưa có hợp đồng PT"}
+                {calendarData?.ptPackage?.trainerTier && (
+                  <span className="text-[10px] text-zinc-400 font-normal ml-1.5">
+                    ({calendarData.ptPackage.trainerTier})
+                  </span>
+                )}
+              </p>
             </div>
-          ) : (
-            <span className="text-xs text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded">
-              Hết hạn / Chưa mua
-            </span>
-          )}
-        </div>
-
-        {/* Card 2: Giáo án đang kích hoạt */}
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3 flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
-              Giáo án đang áp dụng
-            </span>
-            <p className="text-xs font-bold text-blue-400 mt-0.5 truncate max-w-[180px]">
-              {calendarData?.activePlan?.name || "Chưa có giáo án cố định"}
-            </p>
+            {calendarData?.ptPackage ? (
+              <div className="text-right">
+                <span className="text-[10px] text-zinc-400 block">Số buổi còn lại</span>
+                <span className="text-sm font-extrabold text-emerald-400">
+                  {calendarData.ptPackage.remainingSessions}/
+                  {calendarData.ptPackage.totalSessions} buổi
+                </span>
+              </div>
+            ) : (
+              <span className="text-xs text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded">
+                Hết hạn / Chưa mua
+              </span>
+            )}
           </div>
-          {calendarData?.activePlan && (
-            <span className="text-[11px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded-lg">
-              {calendarData.activePlan.durationWeeks} tuần
-            </span>
+
+          {/* Bộ chọn Tab gói PT nếu học viên có từ 2 loại gói khác nhau trở lên */}
+          {calendarData?.availablePackages && calendarData.availablePackages.length > 1 && (
+            <div className="pt-2 border-t border-zinc-800/80 flex items-center gap-1.5 overflow-x-auto">
+              <span className="text-[10px] text-zinc-400 shrink-0">Chọn gói áp dụng:</span>
+              {calendarData.availablePackages.map((pkg) => {
+                const isSelected = pkg.isSelected || pkg.cpkgId === (selectedCpkgId || calendarData?.ptPackage?.cpkgId);
+                return (
+                  <button
+                    key={pkg.cpkgId}
+                    type="button"
+                    onClick={() => {
+                      if (onSelectPackage) onSelectPackage(pkg.cpkgId);
+                    }}
+                    className={`text-[11px] px-2.5 py-1 rounded-lg border font-medium transition-all whitespace-nowrap ${
+                      isSelected
+                        ? "bg-blue-600/20 border-blue-500 text-blue-300 font-bold"
+                        : "bg-zinc-800/70 border-zinc-700/60 text-zinc-400 hover:text-zinc-200"
+                    }`}
+                  >
+                    {pkg.packageName} ({pkg.remainingSessions}/{pkg.totalSessions} buổi)
+                  </button>
+                );
+              })}
+            </div>
           )}
         </div>
 
-        {/* Card 3: Thống kê số ca tập trong khung nhìn */}
+        {/* Card 2: Thống kê số ca tập trong khung nhìn */}
         <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3 flex items-center justify-between">
           <div>
             <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
@@ -421,9 +476,15 @@ export function TrainerCustomerTrainingTab({
             </span>
             <p className="text-xs font-bold text-white mt-0.5">
               {calendarData?.sessions?.length || 0} buổi tập
+              {calendarData?.sessions && calendarData.sessions.length > 0 && (
+                <span className="text-zinc-400 font-normal ml-2">
+                  ({calendarData.sessions.filter((s) => s.status === "COMPLETED").length} đã tập ·{" "}
+                  {calendarData.sessions.filter((s) => s.status === "SCHEDULED" || s.status === "RESCHEDULED").length} sắp tới)
+                </span>
+              )}
             </p>
           </div>
-          <span className="text-[11px] text-zinc-400 bg-zinc-800 px-2 py-0.5 rounded">
+          <span className="text-[11px] text-zinc-400 bg-zinc-800 border border-zinc-700/60 px-2.5 py-1 rounded-lg">
             {viewMode === "1week" ? "7 ngày" : viewMode === "4weeks" ? "28 ngày" : "14 ngày"}
           </span>
         </div>
@@ -490,11 +551,11 @@ export function TrainerCustomerTrainingTab({
                             {cell.dayNumber}
                           </span>
 
-                          {/* Nút Thêm (+) hiển thị khi hover hoặc bấm để gán buổi tập lẻ */}
-                          {onOpenAddSession && (
+                          {/* Nút Thêm (+) hiển thị khi hover hoặc bấm để gán buổi tập lẻ (chỉ cho ngày hôm nay trở đi) */}
+                          {onOpenAddSession && !cell.isPast && (
                             <button
                               type="button"
-                              onClick={() => onOpenAddSession(cell.dateStr)}
+                              onClick={() => onOpenAddSession(cell.dateStr, daySessions)}
                               className={`w-5 h-5 rounded-full flex items-center justify-center bg-zinc-800/90 hover:bg-blue-600 text-zinc-300 hover:text-white transition-all shadow-sm ${
                                 isHovered ? "opacity-100 scale-100" : "opacity-0 scale-90"
                               }`}
@@ -574,12 +635,12 @@ export function TrainerCustomerTrainingTab({
                         </div>
                       </div>
 
-                      {/* Nút cộng chìm ở dưới đáy ô khi chưa có lịch */}
-                      {daySessions.length === 0 && onOpenAddSession && (
+                      {/* Nút cộng chìm ở dưới đáy ô khi chưa có lịch (chỉ cho ngày hôm nay trở đi) */}
+                      {daySessions.length === 0 && onOpenAddSession && !cell.isPast && (
                         <div className="pt-2 text-center opacity-0 group-hover:opacity-100 transition-opacity">
                           <button
                             type="button"
-                            onClick={() => onOpenAddSession(cell.dateStr)}
+                            onClick={() => onOpenAddSession(cell.dateStr, daySessions)}
                             className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-400 hover:text-blue-400 transition-colors"
                           >
                             <Plus className="w-3 h-3" />
@@ -668,9 +729,14 @@ export function TrainerCustomerTrainingTab({
                         {ex.muscleGroup}
                       </span>
                     </div>
-                    <span className="text-[11px] text-emerald-400 font-medium">
-                      {ex.sets} hiệp × {ex.reps}
-                    </span>
+                    <div className="text-right">
+                      <span className="text-[11px] text-emerald-400 font-medium block">
+                        {ex.sets} hiệp × {ex.reps}
+                      </span>
+                      <span className="text-[10px] text-zinc-400">
+                        {ex.weightKg != null ? `${ex.weightKg}kg · ` : ""}{!ex.restSeconds || ex.restSeconds === 60 ? "1 phút nghỉ" : ex.restSeconds % 60 === 0 ? `${ex.restSeconds / 60} phút nghỉ` : ex.restSeconds < 60 ? `${ex.restSeconds}s nghỉ` : `${(ex.restSeconds / 60).toFixed(1)} phút nghỉ`}
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>

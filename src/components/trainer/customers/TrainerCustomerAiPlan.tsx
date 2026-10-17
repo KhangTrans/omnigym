@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Sparkles,
   AlertTriangle,
@@ -62,6 +62,25 @@ interface DaySchedule {
   exercises: ExerciseItem[];
 }
 
+interface AvailableDayItem {
+  dayOfWeek: number;
+  dayLabel: string;
+  timeRange: string;
+}
+
+interface CustomerProfile {
+  customerId: string;
+  fullName: string;
+  gender: string;
+  age: number;
+  weightKg: number;
+  heightCm: number;
+  bmi: number;
+  bodyFatPercentage?: number;
+  healthNotes?: string;
+  availableDays: AvailableDayItem[];
+}
+
 interface AiResponseData {
   success: boolean;
   message: string;
@@ -75,6 +94,7 @@ interface AiResponseData {
     bmi?: number;
     bodyFatPercentage?: number;
     healthNotes?: string;
+    availableDays?: AvailableDayItem[];
   };
   aiInsights: {
     strategy: string;
@@ -104,13 +124,45 @@ export function TrainerCustomerAiPlan() {
   const [focusMuscleGroup, setFocusMuscleGroup] = useState<string>("");
   const [customNotes, setCustomNotes] = useState<string>("");
 
-  // Trạng thái AI
+  // Trạng thái AI & Lịch rảnh
+  const [customerProfile, setCustomerProfile] = useState<CustomerProfile | null>(null);
+  const [loadingProfile, setLoadingProfile] = useState<boolean>(true);
   const [loading, setLoading] = useState<boolean>(false);
   const [saving, setSaving] = useState<boolean>(false);
   const [aiResult, setAiResult] = useState<AiResponseData | null>(null);
   const [activeDayIndex, setActiveDayIndex] = useState<number>(0);
   const [selectedExerciseForVideo, setSelectedExerciseForVideo] =
     useState<ExerciseItem | null>(null);
+
+  // Tải thông tin hồ sơ và lịch rảnh của học viên
+  useEffect(() => {
+    if (!id) return;
+    let isMounted = true;
+    async function fetchCustomerProfile() {
+      try {
+        setLoadingProfile(true);
+        const res = await authFetch(getApiUrl(`/trainers/customers/${id}/ai-profile`));
+        if (res.ok) {
+          const data: CustomerProfile = await res.json();
+          if (isMounted) {
+            setCustomerProfile(data);
+            if (data.availableDays && data.availableDays.length > 0) {
+              // Tự động gán tần suất phù hợp với số ngày rảnh của học viên
+              setDaysPerWeek(Math.min(Math.max(data.availableDays.length, 2), 6));
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Lỗi khi tải lịch rảnh học viên:", err);
+      } finally {
+        if (isMounted) setLoadingProfile(false);
+      }
+    }
+    fetchCustomerProfile();
+    return () => {
+      isMounted = false;
+    };
+  }, [id]);
 
   // Hàm gọi Google Gemini AI phân tích hồ sơ
   const handleGeneratePlan = async () => {
@@ -256,6 +308,18 @@ export function TrainerCustomerAiPlan() {
             <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
               <Dumbbell className="size-5 text-cyan-400" />
               <h3 className="font-bold text-white text-sm">Thiết Lập Lộ Trình</h3>
+            </div>
+
+            {/* Ghi chú Lịch rảnh của học viên */}
+            <div className="px-3.5 py-2.5 bg-cyan-950/40 border border-cyan-500/25 rounded-xl flex items-center gap-2.5 text-xs">
+              <Calendar className="size-4 text-cyan-400 shrink-0" />
+              <span className="text-zinc-200 text-xs">
+                {loadingProfile
+                  ? "Đang kiểm tra lịch rảnh của học viên..."
+                  : customerProfile?.availableDays && customerProfile.availableDays.length > 0
+                  ? "Giáo án đã lên theo lịch rảnh của học viên."
+                  : "Học viên chưa cài lịch rảnh cố định, giáo án sẽ lên theo lịch tiêu chuẩn."}
+              </span>
             </div>
 
             {/* Mục tiêu */}
