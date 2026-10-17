@@ -29,6 +29,11 @@ import TrainerDetailModal, {
 import VerifyCertificateModal, {
   PendingCertItem,
 } from "./components/VerifyCertificateModal";
+import { TopTrainersPodium } from "@/components/admin/trainers/ranking/TopTrainersPodium";
+import {
+  TopTrainersResponse,
+  TopTrainerItem,
+} from "@/components/admin/trainers/ranking/types";
 
 interface AdminTrainerItem {
   id: string;
@@ -63,6 +68,29 @@ export default function AdminTrainersPage() {
     null,
   );
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  // UC-57.4: Top 3 Trainers Podium
+  const [topTrainers, setTopTrainers] = useState<TopTrainerItem[]>([]);
+  const [isTopTrainersLoading, setIsTopTrainersLoading] = useState(false);
+
+  const fetchTopTrainers = useCallback(async () => {
+    try {
+      setIsTopTrainersLoading(true);
+      const res = await api.get<TopTrainersResponse>(
+        "/api/trainers/admin/top-trainers?timeRange=THIS_MONTH"
+      );
+      if (res && res.rankings) {
+        setTopTrainers(res.rankings);
+      }
+    } catch (err) {
+      console.error("Lỗi khi tải Top 3 HLV:", err);
+    } finally {
+      setIsTopTrainersLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchTopTrainers();
+  }, [fetchTopTrainers]);
 
   // Bộ lọc theo trạng thái duyệt hồ sơ và cấp bậc
   const [search, setSearch] = useState("");
@@ -132,11 +160,11 @@ export default function AdminTrainersPage() {
   const handleRefresh = async () => {
     setIsRefreshing(true);
     try {
+      const promises: Promise<unknown>[] = [mutate(), fetchTopTrainers()];
       if (isManager) {
-        await Promise.all([mutate(), fetchPendingCerts()]);
-      } else {
-        await mutate();
+        promises.push(fetchPendingCerts());
       }
+      await Promise.all(promises);
     } catch (err: unknown) {
       const error = err as { message?: string };
       console.error("Lỗi khi tải danh sách huấn luyện viên:", err);
@@ -273,10 +301,10 @@ export default function AdminTrainersPage() {
   return (
     <div className="space-y-6 animate-fade-in text-zinc-100 max-w-7xl mx-auto pb-16">
       {/* 1. Header Trang */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800/60 pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800/60 pb-5">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
-            <Award className="w-7 h-7 text-emerald-400" />
+          <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
+            <Award className="w-6 h-6 sm:w-7 sm:h-7 text-emerald-400 shrink-0" />
             Danh Sách Huấn Luyện Viên
           </h1>
           <p className="text-xs text-zinc-400 mt-1">
@@ -284,27 +312,35 @@ export default function AdminTrainersPage() {
             thái phê duyệt hồ sơ
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          <Link
+            href="/admin/schedule"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm shrink-0"
+          >
+            <CalendarDays className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Thời Khóa Biểu & Ca Dạy</span>
+            <span className="sm:hidden">Thời Khóa Biểu</span>
+          </Link>
           <button
             onClick={handleRefresh}
             disabled={isRefreshing || isLoading}
-            className="flex items-center gap-1.5 px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 rounded-xl text-xs font-semibold transition-all cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 rounded-xl text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shrink-0"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-emerald-400" : ""}`}
             />
-            Làm mới
+            <span>Làm mới</span>
           </button>
         </div>
       </div>
 
       {/* Tabs Chuyển Đổi Danh Sách HLV và Duyệt Chứng Chỉ Bổ Sung (Chỉ hiển thị cho Manager theo UC-55.2) */}
       {isManager && (
-        <div className="flex items-center gap-2 border-b border-zinc-800">
+        <div className="flex items-center gap-2 border-b border-zinc-800 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setCurrentTab("trainers")}
-            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
               currentTab === "trainers"
                 ? "border-emerald-500 text-emerald-400"
                 : "border-transparent text-zinc-400 hover:text-white"
@@ -316,7 +352,7 @@ export default function AdminTrainersPage() {
           <button
             type="button"
             onClick={() => setCurrentTab("pending_certs")}
-            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
+            className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-all flex items-center gap-2 cursor-pointer shrink-0 ${
               currentTab === "pending_certs"
                 ? "border-emerald-500 text-emerald-400"
                 : "border-transparent text-zinc-400 hover:text-white"
@@ -335,6 +371,16 @@ export default function AdminTrainersPage() {
 
       {!isManager || currentTab === "trainers" ? (
         <>
+          {/* Top 3 Huấn Luyện Viên Xuất Sắc Nhất Tháng (UC-57.4) */}
+          {topTrainers.length > 0 && (
+            <div className="mb-2">
+              <TopTrainersPodium
+                rankings={topTrainers}
+                onSelectTrainer={(id) => handleViewDetail(id)}
+              />
+            </div>
+          )}
+
           {/* 2. Toolbar Tìm Kiếm & Bộ Lọc Duyệt Hồ Sơ, Cấp Bậc */}
           <div className="bg-[#1e293b]/80 border border-zinc-800/80 rounded-2xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             {/* Input Tìm kiếm */}

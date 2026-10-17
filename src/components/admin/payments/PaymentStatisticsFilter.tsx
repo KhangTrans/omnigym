@@ -34,6 +34,8 @@ const PRESET_OPTIONS = [
   { id: "LAST_7_DAYS", label: "7 ngày qua" },
   { id: "LAST_30_DAYS", label: "30 ngày qua" },
   { id: "THIS_MONTH", label: "Tháng này" },
+  { id: "LAST_MONTH", label: "Tháng trước" },
+  { id: "THIS_QUARTER", label: "Quý này" },
   { id: "THIS_YEAR", label: "Năm nay" },
   { id: "CUSTOM", label: "Tùy chọn ngày" },
 ];

@@ -495,7 +495,7 @@ export default function AdminPaymentListPage() {
           className="pb-3 px-3 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white transition-all flex items-center gap-2 whitespace-nowrap shrink-0"
         >
           <TrendingUp className="w-4 h-4" />
-          Thống Kê Cơ Cấu & Dòng Tiền
+          Báo Cáo Doanh Thu & Dòng Tiền
         </Link>
       </div>
 
