@@ -100,8 +100,12 @@ export function Grid({
   children: ReactNode;
   className?: string;
 }) {
-  const c = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-2 lg:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" }[cols];
-  return <div className={cn("grid gap-4", c, className)}>{children}</div>;
+  const c = {
+    2: "grid-cols-1 sm:grid-cols-2",
+    3: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+    4: "grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4",
+  }[cols];
+  return <div className={cn("grid gap-3 sm:gap-4", c, className)}>{children}</div>;
 }
 
 export function Stars({ value, size = 14 }: { value: number; size?: number }) {
@@ -114,14 +118,22 @@ export function Stars({ value, size = 14 }: { value: number; size?: number }) {
   );
 }
 
-export function Avatar({ name, className }: { name: string; className?: string }) {
+export function Avatar({
+  name,
+  src,
+  className,
+}: {
+  name: string;
+  src?: string | null;
+  className?: string;
+}) {
   const initials = name
     .split(" ")
     .slice(-2)
     .map((w) => w[0])
     .join("")
     .toUpperCase();
-  const avatar = getTrainerAvatar(name);
+  const avatar = src || getTrainerAvatar(name);
   return (
     <span
       className={cn(
@@ -176,13 +188,34 @@ export function ActivityList({ items }: { items: { text: string; time: string }[
   );
 }
 
-export function InfoList({ items }: { items: { label: string; value: ReactNode }[] }) {
+export function InfoList({
+  items,
+  cols = 2,
+  layout = "grid",
+}: {
+  items: { label: string; value: ReactNode }[];
+  cols?: 1 | 2;
+  layout?: "grid" | "list";
+}) {
+  if (layout === "list") {
+    return (
+      <dl className="divide-y divide-zinc-800/60 rounded-xl border border-zinc-800/80 bg-zinc-900/40 overflow-hidden">
+        {items.map((it) => (
+          <div key={it.label} className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
+            <dt className="text-xs font-medium text-zinc-400 shrink-0">{it.label}</dt>
+            <dd className="text-xs sm:text-sm font-semibold text-white text-right break-words">{it.value}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
+
   return (
-    <dl className="grid gap-3 sm:grid-cols-2">
+    <dl className={cn("grid gap-3", cols === 1 ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2")}>
       {items.map((it) => (
-        <div key={it.label} className="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3.5">
+        <div key={it.label} className="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-3.5 min-w-0 overflow-hidden">
           <dt className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">{it.label}</dt>
-          <dd className="mt-1 text-sm font-bold text-white">{it.value}</dd>
+          <dd className="mt-1 text-sm font-bold text-white break-words">{it.value}</dd>
         </div>
       ))}
     </dl>
@@ -515,14 +548,22 @@ export function TextLink({
   to,
   params,
   children,
+  className,
 }: {
   to: string;
   params?: Record<string, string>;
   children: ReactNode;
+  className?: string;
 }) {
   const href = resolveHref(to, params);
   return (
-    <Link href={href} className="font-semibold text-emerald-400 hover:text-emerald-300 hover:underline inline-flex items-center gap-1 transition-colors">
+    <Link
+      href={href}
+      className={cn(
+        "font-semibold text-emerald-400 hover:text-emerald-300 hover:underline inline-flex items-center gap-1 transition-colors",
+        className
+      )}
+    >
       {children}
     </Link>
   );

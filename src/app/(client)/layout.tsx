@@ -28,6 +28,7 @@ import {
   Video,
 } from "lucide-react";
 import CheckInQrModal from "@/components/customer/CheckInQrModal";
+import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
 
 export default function ClientLayout({
   children,
@@ -37,6 +38,7 @@ export default function ClientLayout({
   const pathname = usePathname();
   const router = useRouter();
   const { user, isSignedIn, loading, logout } = useAuth();
+  const unreadChatCount = useUnreadChatCount();
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -225,7 +227,15 @@ export default function ClientLayout({
                     >
                       {item.icon}
                     </span>
-                    {item.name}
+                    <span className="flex-1 truncate">{item.name}</span>
+                    {item.href === "/tin-nhan" && unreadChatCount > 0 && (
+                      <span
+                        title={`${unreadChatCount} tin nhắn chưa đọc`}
+                        className="min-w-[20px] h-5 px-1.5 bg-red-500 text-white font-bold text-[10px] rounded-full flex items-center justify-center shrink-0 shadow-md shadow-red-500/40 ml-auto animate-pulse"
+                      >
+                        {unreadChatCount > 5 ? "5+" : unreadChatCount}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
@@ -311,13 +321,23 @@ export default function ClientLayout({
                         : "text-zinc-400 hover:bg-[#0e1628] hover:text-white"
                     }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
                       <span className={isActive ? "text-emerald-400" : "text-zinc-500"}>
                         {item.icon}
                       </span>
-                      <span>{item.name}</span>
+                      <span className="truncate">{item.name}</span>
                     </div>
-                    {isActive && <ChevronRight className="w-3.5 h-3.5 text-emerald-400" />}
+                    <div className="flex items-center gap-2">
+                      {item.href === "/tin-nhan" && unreadChatCount > 0 && (
+                        <span
+                          title={`${unreadChatCount} tin nhắn chưa đọc`}
+                          className="min-w-[18px] h-[18px] px-1 bg-red-500 text-white font-bold text-[9px] rounded-full flex items-center justify-center shadow-sm"
+                        >
+                          {unreadChatCount > 5 ? "5+" : unreadChatCount}
+                        </span>
+                      )}
+                      {isActive && <ChevronRight className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                    </div>
                   </Link>
                 );
               })}

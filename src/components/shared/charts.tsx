@@ -70,20 +70,22 @@ export function SimpleLineChart({
   data,
   xKey,
   series,
+  yDomain,
 }: {
-  data: Record<string, string | number>[];
+  data: Record<string, any>[];
   xKey: string;
   series: { key: string; name: string; color?: string }[];
+  yDomain?: [number | string, number | string];
 }) {
   return (
     <div className="h-64 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+        <LineChart data={data} margin={{ top: 12, right: 16, left: -10, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#1f293d" vertical={false} />
           <XAxis dataKey={xKey} {...axisProps} />
-          <YAxis {...axisProps} />
+          <YAxis {...axisProps} domain={yDomain ?? ["dataMin - 5", "dataMax + 5"]} />
           <Tooltip {...tooltipStyle} />
-          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Legend wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
           {series.map((s, i) => (
             <Line
               key={s.key}
@@ -92,7 +94,8 @@ export function SimpleLineChart({
               name={s.name}
               stroke={s.color ?? CHART_COLORS[i % CHART_COLORS.length]}
               strokeWidth={2}
-              dot={false}
+              dot={{ r: 4 }}
+              activeDot={{ r: 6 }}
             />
           ))}
         </LineChart>
