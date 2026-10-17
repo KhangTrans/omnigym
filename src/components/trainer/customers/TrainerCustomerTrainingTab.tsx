@@ -9,7 +9,9 @@ import {
   Clock,
   FolderPlus,
   Loader2,
+  Edit,
 } from "lucide-react";
+import { EditScheduledSessionModal } from "./EditScheduledSessionModal";
 import { Button } from "@/components/ui/button";
 import { authFetch } from "@/app/AuthProvider";
 import { toast } from "@/lib/toast";
@@ -159,6 +161,8 @@ export function TrainerCustomerTrainingTab({
   const [calendarData, setCalendarData] = useState<CalendarData | null>(null);
   const [hoveredDate, setHoveredDate] = useState<string | null>(null);
   const [selectedSessionForDetails, setSelectedSessionForDetails] =
+    useState<WorkoutSessionItem | null>(null);
+  const [sessionToEdit, setSessionToEdit] =
     useState<WorkoutSessionItem | null>(null);
 
 
@@ -742,7 +746,7 @@ export function TrainerCustomerTrainingTab({
               </div>
             </div>
 
-            <div className="pt-2 flex justify-end">
+            <div className="pt-2 flex justify-end gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -752,10 +756,41 @@ export function TrainerCustomerTrainingTab({
               >
                 Đóng
               </Button>
+
+              {/* Nút chỉnh sửa bài tập / giáo án cho ca tập (UC-48.10) */}
+              {selectedSessionForDetails.status !== "COMPLETED" && (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    const sess = selectedSessionForDetails;
+                    setSelectedSessionForDetails(null);
+                    setSessionToEdit(sess);
+                  }}
+                  className="text-xs bg-blue-600 hover:bg-blue-500 text-white flex items-center gap-1"
+                >
+                  <Edit className="w-3 h-3" />
+                  <span>Chỉnh sửa ca tập</span>
+                </Button>
+              )}
             </div>
           </div>
         </div>
       )}
+
+      {/* MODAL UC-48.10: Chỉnh sửa bài tập / giáo án cho ca tập */}
+      <EditScheduledSessionModal
+        open={Boolean(sessionToEdit)}
+        onOpenChange={(open) => {
+          if (!open) setSessionToEdit(null);
+        }}
+        session={sessionToEdit}
+        customerName={calendarData?.customer?.fullName}
+        onSuccess={() => {
+          setSessionToEdit(null);
+          fetchCalendarData();
+        }}
+      />
     </div>
   );
 }
