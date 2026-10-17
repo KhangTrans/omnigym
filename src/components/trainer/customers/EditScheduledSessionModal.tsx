@@ -71,6 +71,7 @@ interface EditScheduledSessionModalProps {
   session: WorkoutSessionItem | null;
   customerName?: string;
   onSuccess?: () => void;
+  onDelete?: () => void;
 }
 
 export function EditScheduledSessionModal({
@@ -79,6 +80,7 @@ export function EditScheduledSessionModal({
   session,
   customerName,
   onSuccess,
+  onDelete,
 }: EditScheduledSessionModalProps) {
   // Chế độ chọn nội dung: "template" (đổi sang giáo án mẫu) | "custom" (tự chỉnh sửa các bài tập)
   const [workoutMode, setWorkoutMode] = useState<"template" | "custom">("custom");
@@ -755,32 +757,48 @@ export function EditScheduledSessionModal({
             />
           </div>
 
-          <DialogFooter className="pt-3 border-t border-zinc-800 flex items-center justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={submitting}
-              onClick={() => onOpenChange(false)}
-              className="text-xs"
-            >
-              Hủy bỏ
-            </Button>
-            <Button
-              type="submit"
-              size="sm"
-              disabled={submitting}
-              className="bg-blue-600 hover:bg-blue-500 text-white text-xs px-4"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
-                  Đang lưu...
-                </>
-              ) : (
-                "Lưu thay đổi"
-              )}
-            </Button>
+          <DialogFooter className="pt-3 border-t border-zinc-800 flex items-center justify-between gap-2 sm:justify-between w-full">
+            {onDelete ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={submitting}
+                onClick={onDelete}
+                className="text-xs border-rose-500/30 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 flex items-center gap-1"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Hủy ca tập này</span>
+              </Button>
+            ) : <div />}
+
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={submitting}
+                onClick={() => onOpenChange(false)}
+                className="text-xs"
+              >
+                Đóng
+              </Button>
+              <Button
+                type="submit"
+                size="sm"
+                disabled={submitting}
+                className="bg-blue-600 hover:bg-blue-500 text-white text-xs px-4"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                    Đang lưu...
+                  </>
+                ) : (
+                  "Lưu thay đổi"
+                )}
+              </Button>
+            </div>
           </DialogFooter>
         </form>
       </DialogContent>

@@ -10,6 +10,9 @@ import {
   FolderPlus,
   Loader2,
   Edit,
+  Trash2,
+  AlertCircle,
+  ShieldAlert,
 } from "lucide-react";
 import { EditScheduledSessionModal } from "./EditScheduledSessionModal";
 import { Button } from "@/components/ui/button";
@@ -164,7 +167,52 @@ export function TrainerCustomerTrainingTab({
     useState<WorkoutSessionItem | null>(null);
   const [sessionToEdit, setSessionToEdit] =
     useState<WorkoutSessionItem | null>(null);
+  const [sessionToDelete, setSessionToDelete] =
+    useState<WorkoutSessionItem | null>(null);
+  const [deletingSession, setDeletingSession] = useState<boolean>(false);
 
+
+  const handleDeleteSession = async () => {
+    if (!sessionToDelete) return;
+    try {
+      setDeletingSession(true);
+      const res = await authFetch(
+        getApiUrl(`/workout-plans/sessions/${sessionToDelete.id}`),
+        {
+          method: "DELETE",
+        }
+      );
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json?.message || "Không thể hủy ca tập này.");
+      }
+      toast.success(json?.message || "Đã xóa ca tập khỏi lịch thành công!");
+      setSessionToDelete(null);
+      fetchCalendarData();
+    } catch (err: any) {
+      toast.error(err.message || "Lỗi khi hủy ca tập.");
+    } finally {
+      setDeletingSession(false);
+    }
+  };
+
+  const getSessionStartTime = (dateStr: string, timeStr: string) => {
+    try {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const [sh, sm] = (timeStr || "00:00").split(":").map(Number);
+      return new Date(y, m - 1, d, sh, sm, 0, 0);
+    } catch {
+      return new Date();
+    }
+  };
+
+  const sessionStartForDelete = sessionToDelete
+    ? getSessionStartTime(sessionToDelete.date, sessionToDelete.startTime)
+    : null;
+  const hoursRemainingForDelete = sessionStartForDelete
+    ? (sessionStartForDelete.getTime() - Date.now()) / (1000 * 60 * 60)
+    : 0;
+  const isCancellable = hoursRemainingForDelete >= 12;
 
   // Helper format YYYY-MM-DD
   const formatYMD = (d: Date): string => {
@@ -757,6 +805,24 @@ export function TrainerCustomerTrainingTab({
                 Đóng
               </Button>
 
+              {/* Nút hủy ca tập (UC-48.11) */}
+              {selectedSessionForDetails.status !== "COMPLETED" && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const sess = selectedSessionForDetails;
+                    setSelectedSessionForDetails(null);
+                    setSessionToDelete(sess);
+                  }}
+                  className="text-xs border-rose-500/30 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 flex items-center gap-1"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  <span>Hủy ca tập</span>
+                </Button>
+              )}
+
               {/* Nút chỉnh sửa bài tập / giáo án cho ca tập (UC-48.10) */}
               {selectedSessionForDetails.status !== "COMPLETED" && (
                 <Button
@@ -790,7 +856,120 @@ export function TrainerCustomerTrainingTab({
           setSessionToEdit(null);
           fetchCalendarData();
         }}
+        onDelete={() => {
+          const s = sessionToEdit;
+          setSessionToEdit(null);
+          setSessionToDelete(s);
+        }}
       />
+
+      {/* MODAL UC-48.11: Xác nhận hủy / xóa ca tập */}
+      {sessionToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-2">
+                <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                  isCancellable ? "bg-rose-500/10 text-rose-400 border border-rose-500/20" : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                }`}>
+                  {isCancellable ? <Trash2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-white">
+                    {isCancellable ? "Xác nhận hủy ca tập" : "Không thể hủy ca tập"}
+                  </h3>
+                  <span className="text-[11px] text-zinc-400">UC-48.11 · Quy định BR-107</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSessionToDelete(null)}
+                className="w-7 h-7 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center text-sm"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Thông tin ca tập chuẩn bị hủy */}
+            <div className="bg-zinc-950/60 rounded-xl p-3 border border-zinc-800/80 space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Buổi tập:</span>
+                <span className="font-semibold text-white">{sessionToDelete.planName}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Thời gian:</span>
+                <span className="font-semibold text-white">
+                  {sessionToDelete.dayLabel}, {sessionToDelete.date} ({sessionToDelete.startTime} - {sessionToDelete.endTime})
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-zinc-400">Học viên:</span>
+                <span className="font-semibold text-white">{calendarData?.customer?.fullName || "Học viên"}</span>
+              </div>
+            </div>
+
+            {/* Thông báo điều kiện 12 tiếng */}
+            {isCancellable ? (
+              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 space-y-1">
+                <div className="flex items-center gap-1.5 font-semibold text-emerald-400">
+                  <span>✓ Đủ điều kiện hủy ca</span>
+                </div>
+                <p className="text-[11px] text-emerald-200/80 leading-relaxed">
+                  Ca tập sẽ bị xóa khỏi lịch. Số buổi của gói tập PT sẽ được bảo toàn để bạn có thể sắp xếp bù vào thời gian khác.
+                </p>
+              </div>
+            ) : (
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 space-y-1.5">
+                <div className="flex items-center gap-1.5 font-bold text-rose-400">
+                  <ShieldAlert className="w-4 h-4 shrink-0" />
+                  <span>Vi phạm quy tắc 12 tiếng (BR-107)</span>
+                </div>
+                <p className="text-[11px] text-rose-200/90 leading-relaxed">
+                  Ca tập này chỉ còn <strong className="text-white">{Math.max(0, hoursRemainingForDelete).toFixed(1)} tiếng</strong> nữa sẽ diễn ra. Theo quy định của phòng gym, Huấn luyện viên chỉ được hủy ca trước giờ bắt đầu tối thiểu 12 tiếng để tránh lỡ dở lịch của học viên.
+                </p>
+                <p className="text-[10px] text-rose-300/70 italic">
+                  * Nếu có trường hợp bất khả kháng hoặc học viên xin nghỉ đột xuất, vui lòng liên hệ Ban Quản Lý phòng gym để được hỗ trợ hủy ca đặc biệt.
+                </p>
+              </div>
+            )}
+
+            {/* Nút thao tác */}
+            <div className="pt-2 flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setSessionToDelete(null)}
+                className="text-xs"
+              >
+                {isCancellable ? "Hủy bỏ" : "Đã hiểu & Đóng"}
+              </Button>
+
+              {isCancellable && (
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={deletingSession}
+                  onClick={handleDeleteSession}
+                  className="text-xs bg-rose-600 hover:bg-rose-500 text-white flex items-center gap-1 font-semibold"
+                >
+                  {deletingSession ? (
+                    <>
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      <span>Đang xóa ca...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="w-3 h-3" />
+                      <span>Xác nhận xóa ca</span>
+                    </>
+                  )}
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
