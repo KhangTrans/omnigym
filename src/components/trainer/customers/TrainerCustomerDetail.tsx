@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import {
   Sparkles,
@@ -32,6 +33,14 @@ import { StatCard } from "@/components/shared/StatCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatDate } from "@/lib/format";
 import { useId } from "../useId";
+import {
+  TrainerCustomerTrainingTab,
+  type CustomerAvailabilitySlot,
+  type WorkoutSessionItem,
+} from "./TrainerCustomerTrainingTab";
+import { ScheduleSingleSessionModal } from "./ScheduleSingleSessionModal";
+import { AssignWorkoutPlanModal } from "./AssignWorkoutPlanModal";
+import type { MyTrainerCustomer } from "./types";
 
 // Data Source: Dữ liệu mẫu làm fallback khi không tìm thấy API hoặc demo ID
 import {
@@ -119,7 +128,26 @@ function sanitizeText(value: string | undefined | null, fallback: string = "Khô
 
 export function TrainerCustomerDetail() {
   const id = useId();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+
+  // Tab state: "overview" | "training" | "metrics"
+  const [activeTab, setActiveTab] = useState<"overview" | "training" | "metrics">(
+    tabParam === "overview" || tabParam === "metrics" ? tabParam : "training"
+  );
+
   const [showAssessmentModal, setShowAssessmentModal] = useState(false);
+
+  // Lấy dữ liệu học viên từ API danh sách học viên
+  const { data: customers = [] } = useSWR<MyTrainerCustomer[]>(
+    "/api/trainers/me/customers"
+  );
+  const matchedCustomer = customers.find(
+    (item) =>
+      item.customerId === id ||
+      item.id === id ||
+      item.customerPackageId === id
+  );
 
   // Gọi API lấy dữ liệu thực tế từ Database thông qua Next.js Proxy
   const isUuid = id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
@@ -131,10 +159,32 @@ export function TrainerCustomerDetail() {
     }
   );
 
+  // Dữ liệu học viên từ Calendar API (khi tab Training tải về)
+  const [calendarCustomer, setCalendarCustomer] = useState<{
+    id: string;
+    fullName: string;
+    customerCode: string;
+  } | null>(null);
+  const [customerAvailabilities, setCustomerAvailabilities] = useState<
+    CustomerAvailabilitySlot[]
+  >([]);
+
+  // State điều khiển Modal UC-48.4
+  const [selectedCpkgId, setSelectedCpkgId] = useState<string>("");
+  const [selectedPackageInfo, setSelectedPackageInfo] = useState<{
+    packageName: string;
+    remainingSessions: number;
+  } | undefined>(undefined);
+  const [addSessionModalOpen, setAddSessionModalOpen] = useState(false);
+  const [selectedSessionDate, setSelectedSessionDate] = useState("");
+  const [selectedDateSessions, setSelectedDateSessions] = useState<WorkoutSessionItem[]>([]);
+  const [assignPlanModalOpen, setAssignPlanModalOpen] = useState(false);
+  const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
+
   // Fallback sang mock data nếu ID không phải UUID hoặc API trả về lỗi
   const mockC = findCustomer(id);
 
-  if (isLoading) {
+  if (isLoading && isUuid) {
     return (
       <OPage area="trainer" title="Đang tải dữ liệu..." parent={CUS}>
         <div className="flex flex-col items-center justify-center py-24 gap-3 text-zinc-400 text-sm">
@@ -147,11 +197,16 @@ export function TrainerCustomerDetail() {
 
   // Sử dụng dữ liệu thực tế nếu có, ngược lại fallback sang mock
   const hasRealData = Boolean(apiData?.profile);
-  const customerName = hasRealData ? apiData!.profile.fullName : mockC.name;
+  const customerName =
+    hasRealData
+      ? apiData!.profile.fullName
+      : (matchedCustomer?.fullName ||
+         calendarCustomer?.fullName ||
+         (id && id !== "c1" ? `Học viên (${id.slice(0, 8)})` : mockC.name));
   const customerId = hasRealData ? apiData!.profile.id : (id || mockC.id);
 
   // Phân tích mục tiêu & cân nặng mục tiêu
-  let primaryGoal = hasRealData ? (apiData?.profile?.goal || "Rèn luyện thể lực") : mockC.goal;
+  let primaryGoal = hasRealData ? (apiData?.profile?.goal || "Rèn luyện thể lực") : (matchedCustomer?.packageName || mockC.goal);
   let targetWeight: string | null = null;
 
   if (hasRealData && apiData?.profile?.assessment?.fitnessGoals) {
@@ -162,7 +217,7 @@ export function TrainerCustomerDetail() {
     const g = apiData.profile.assessment.goals;
     if (g.primaryGoal) primaryGoal = g.primaryGoal;
     if (g.targetWeightKg) targetWeight = `${g.targetWeightKg} kg`;
-  } else if (primaryGoal.includes("(Mục tiêu:")) {
+  } else if (primaryGoal && primaryGoal.includes("(Mục tiêu:")) {
     const parts = primaryGoal.split("(Mục tiêu:");
     primaryGoal = parts[0].trim();
     targetWeight = parts[1].replace(")", "").trim();
@@ -177,12 +232,20 @@ export function TrainerCustomerDetail() {
     sanitizedInjuries.toLowerCase() === "không";
 
   // 4 thẻ chỉ số
-  const weightVal = hasRealData ? apiData!.metrics.weight : mockC.weight;
-  const trendVal = hasRealData ? apiData!.metrics.trend : (mockC.weight - mockC.startWeight);
+  const weightVal = hasRealData
+    ? apiData!.metrics.weight
+    : (matchedCustomer?.latestWeight ?? mockC.weight);
+  const trendVal = hasRealData
+    ? apiData!.metrics.trend
+    : (mockC.weight - mockC.startWeight);
   const bodyFatVal = hasRealData ? apiData!.metrics.bodyFat : mockC.bodyFat;
   const muscleVal = hasRealData ? apiData!.metrics.muscle : mockC.muscle;
-  const sessionsDone = hasRealData ? apiData!.metrics.sessionsDone : mockC.sessionsDone;
-  const sessionsTotal = hasRealData ? apiData!.metrics.sessionsTotal : mockC.sessionsTotal;
+  const sessionsDone = hasRealData
+    ? apiData!.metrics.sessionsDone
+    : (matchedCustomer?.completedSessions ?? mockC.sessionsDone);
+  const sessionsTotal = hasRealData
+    ? apiData!.metrics.sessionsTotal
+    : (matchedCustomer?.totalSessions ?? mockC.sessionsTotal);
 
   // Lịch sử đo InBody
   const chartData = hasRealData
@@ -206,7 +269,7 @@ export function TrainerCustomerDetail() {
   // Danh sách giáo án
   const lessonPlans = hasRealData
     ? apiData!.lessonPlans
-    : LESSON_PLANS.filter((p) => p.customerId === mockC.id);
+    : LESSON_PLANS.filter((p) => p.customerId === (id || mockC.id));
 
   // Chỉ hiển thị nhãn biến động cân nặng khi có sự thay đổi thực tế (>= 0.1 kg)
   const hasMeaningfulTrend = weightVal > 0 && Math.abs(trendVal) >= 0.1;
@@ -219,7 +282,7 @@ export function TrainerCustomerDetail() {
       title={customerName}
       parent={CUS}
       actions={
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar w-full sm:w-auto pb-1 sm:pb-0 sm:flex-wrap">
+        <div className="flex items-center gap-2">
           {assessment && (
             <button
               type="button"
@@ -252,6 +315,49 @@ export function TrainerCustomerDetail() {
         </div>
       }
     >
+      {/* THANH TABS ĐIỀU HƯỚNG THUẦN TIẾNG VIỆT */}
+      <div className="flex items-center gap-1.5 border-b border-zinc-800 pb-2 mb-6 text-xs font-semibold">
+        <button
+          type="button"
+          onClick={() => setActiveTab("overview")}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all ${
+            activeTab === "overview"
+              ? "bg-zinc-800 text-white shadow-sm"
+              : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60"
+          }`}
+        >
+          <User className="w-3.5 h-3.5" />
+          <span>Tổng quan</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("training")}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all relative ${
+            activeTab === "training"
+              ? "bg-blue-600 text-white shadow-sm shadow-blue-500/20"
+              : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60"
+          }`}
+        >
+          <Calendar className="w-3.5 h-3.5" />
+          <span>Lịch tập</span>
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("metrics")}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all ${
+            activeTab === "metrics"
+              ? "bg-zinc-800 text-white shadow-sm"
+              : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60"
+          }`}
+        >
+          <Activity className="w-3.5 h-3.5" />
+          <span>Chỉ số thể hình</span>
+        </button>
+      </div>
+
       {error && !hasRealData && (
         <div className="mb-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
@@ -261,136 +367,261 @@ export function TrainerCustomerDetail() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Thẻ Hồ Sơ Học Viên */}
-        <div className="min-w-0">
-          <Panel title="Hồ sơ">
-            {/* Header Avatar & Tên học viên */}
-            <div className="mb-4 flex items-center gap-3.5 border-b border-zinc-800/80 pb-4">
-              <Avatar
-                name={customerName}
-                src={hasRealData ? apiData?.profile?.avatarUrl : undefined}
-                className="size-14 text-lg border border-emerald-500/30 bg-emerald-500/10 shadow-md shadow-emerald-500/10 shrink-0"
-              />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <h3 className="text-base font-bold text-white truncate">{customerName}</h3>
-                  <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/30">
-                    Học viên
-                  </span>
-                </div>
-                <p className="mt-0.5 text-xs text-zinc-400 truncate">
-                  {hasRealData && apiData?.profile?.phone ? apiData.profile.phone : mockC.phone}
-                </p>
-                <p className="mt-0.5 text-[11px] text-zinc-500 truncate">
-                  {hasRealData && apiData?.profile?.package ? apiData.profile.package : mockC.package}
-                </p>
-              </div>
-            </div>
+      {/* NỘI DUNG TỪNG TAB */}
+      {activeTab === "training" && (
+        <TrainerCustomerTrainingTab
+          customerId={customerId}
+          refreshKey={calendarRefreshKey}
+          selectedCpkgId={selectedCpkgId}
+          onSelectPackage={(pkgId) => setSelectedCpkgId(pkgId)}
+          onCustomerLoaded={(cust, avails) => {
+            setCalendarCustomer(cust);
+            if (avails) setCustomerAvailabilities(avails);
+          }}
+          onOpenAddSession={(dateStr, daySessions, cpkgId) => {
+            setSelectedSessionDate(dateStr);
+            setSelectedDateSessions(daySessions || []);
+            if (cpkgId) setSelectedCpkgId(cpkgId);
+            setAddSessionModalOpen(true);
+          }}
+          onOpenAssignPlan={(cpkgId, pkgInfo) => {
+            if (cpkgId) setSelectedCpkgId(cpkgId);
+            if (pkgInfo) setSelectedPackageInfo(pkgInfo);
+            setAssignPlanModalOpen(true);
+          }}
+        />
+      )}
 
-            {/* Danh sách thông số hồ sơ được tối ưu tinh tế & nổi bật */}
-            <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/30 divide-y divide-zinc-800/60 overflow-hidden">
-              {/* Tuổi / giới tính */}
-              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
-                <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
-                  <User className="size-3.5 text-zinc-500" />
-                  <span>Tuổi / giới tính</span>
+      {activeTab === "overview" && (
+        <div className="space-y-6">
+          <div className="grid gap-6 lg:grid-cols-3">
+            {/* Thẻ Hồ Sơ Học Viên */}
+            <div className="min-w-0">
+              <Panel title="Hồ sơ">
+                {/* Header Avatar & Tên học viên */}
+                <div className="mb-4 flex items-center gap-3.5 border-b border-zinc-800/80 pb-4">
+                  <Avatar
+                    name={customerName}
+                    src={hasRealData ? apiData?.profile?.avatarUrl : undefined}
+                    className="size-14 text-lg border border-emerald-500/30 bg-emerald-500/10 shadow-md shadow-emerald-500/10 shrink-0"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-base font-bold text-white truncate">{customerName}</h3>
+                      <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/30">
+                        Học viên
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-zinc-400 truncate">
+                      {hasRealData && apiData?.profile?.phone ? apiData.profile.phone : (matchedCustomer?.phone || mockC.phone)}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-zinc-500 truncate">
+                      {hasRealData && apiData?.profile?.package ? apiData.profile.package : (matchedCustomer?.packageName || mockC.package)}
+                    </p>
+                  </div>
                 </div>
-                <span className="text-xs font-medium text-zinc-200">
-                  {hasRealData
-                    ? `${apiData!.profile.age ? `${apiData!.profile.age} tuổi` : "Chưa cập nhật"} · ${apiData!.profile.gender}`
-                    : `${mockC.age} · ${mockC.gender}`}
-                </span>
-              </div>
 
-              {/* Điện thoại */}
-              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
-                <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
-                  <Phone className="size-3.5 text-zinc-500" />
-                  <span>Điện thoại</span>
-                </div>
-                <span className="font-mono text-xs font-medium text-zinc-200">
-                  {hasRealData && apiData?.profile?.phone ? apiData.profile.phone : mockC.phone}
-                </span>
-              </div>
-
-              {/* Mục tiêu */}
-              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
-                <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
-                  <Target className="size-3.5 text-emerald-400" />
-                  <span>Mục tiêu</span>
-                </div>
-                <div className="flex flex-wrap items-center justify-end gap-1.5 text-right">
-                  <span className="inline-flex items-center rounded-md bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 text-xs font-semibold text-emerald-400">
-                    {primaryGoal}
-                  </span>
-                  {targetWeight && (
-                    <span className="inline-flex items-center rounded-md bg-zinc-800/80 border border-zinc-700/60 px-1.5 py-0.5 text-[11px] font-medium text-zinc-300">
-                      Đích: {targetWeight}
+                {/* Danh sách thông số hồ sơ được tối ưu tinh tế & nổi bật */}
+                <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/30 divide-y divide-zinc-800/60 overflow-hidden">
+                  {/* Tuổi / giới tính */}
+                  <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
+                    <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
+                      <User className="size-3.5 text-zinc-500" />
+                      <span>Tuổi / giới tính</span>
+                    </div>
+                    <span className="text-xs font-medium text-zinc-200">
+                      {hasRealData
+                        ? `${apiData!.profile.age ? `${apiData!.profile.age} tuổi` : "Chưa cập nhật"} · ${apiData!.profile.gender}`
+                        : `${mockC.age} · ${mockC.gender}`}
                     </span>
-                  )}
-                </div>
-              </div>
+                  </div>
 
-              {/* Chấn thương */}
-              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
-                <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
-                  <ShieldAlert className="size-3.5 text-amber-400" />
-                  <span>Chấn thương</span>
+                  {/* Điện thoại */}
+                  <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
+                    <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
+                      <Phone className="size-3.5 text-zinc-500" />
+                      <span>Điện thoại</span>
+                    </div>
+                    <span className="font-mono text-xs font-medium text-zinc-200">
+                      {hasRealData && apiData?.profile?.phone ? apiData.profile.phone : (matchedCustomer?.phone || mockC.phone)}
+                    </span>
+                  </div>
+
+                  {/* Mục tiêu */}
+                  <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
+                    <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
+                      <Target className="size-3.5 text-emerald-400" />
+                      <span>Mục tiêu</span>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-end gap-1.5 text-right">
+                      <span className="inline-flex items-center rounded-md bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 text-xs font-semibold text-emerald-400">
+                        {primaryGoal}
+                      </span>
+                      {targetWeight && (
+                        <span className="inline-flex items-center rounded-md bg-zinc-800/80 border border-zinc-700/60 px-1.5 py-0.5 text-[11px] font-medium text-zinc-300">
+                          Đích: {targetWeight}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Chấn thương */}
+                  <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
+                    <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
+                      <ShieldAlert className="size-3.5 text-amber-400" />
+                      <span>Chấn thương</span>
+                    </div>
+                    {isInjuryFree ? (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-400">
+                        <CheckCircle2 className="size-3" />
+                        Không có
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 border border-rose-500/25 px-2 py-0.5 text-xs font-medium text-rose-300">
+                        <AlertCircle className="size-3 text-rose-400" />
+                        {sanitizedInjuries}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Gói tập */}
+                  <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
+                    <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
+                      <Dumbbell className="size-3.5 text-indigo-400" />
+                      <span>Gói tập</span>
+                    </div>
+                    <span className="inline-flex items-center rounded-md bg-indigo-500/10 border border-indigo-500/25 px-2 py-0.5 text-xs font-semibold text-indigo-300">
+                      {hasRealData ? apiData?.profile?.package : (matchedCustomer?.packageName || mockC.package)}
+                    </span>
+                  </div>
+
+                  {/* Buổi gần nhất */}
+                  <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
+                    <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
+                      <Calendar className="size-3.5 text-zinc-500" />
+                      <span>Buổi gần nhất</span>
+                    </div>
+                    <span className="text-xs text-zinc-400">
+                      {hasRealData
+                        ? (apiData!.profile.lastSession ? formatDate(apiData!.profile.lastSession) : "Chưa có buổi tập")
+                        : (matchedCustomer?.lastSessionDate ? formatDate(matchedCustomer.lastSessionDate) : formatDate(mockC.lastSession))}
+                    </span>
+                  </div>
                 </div>
-                {isInjuryFree ? (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-400">
-                    <CheckCircle2 className="size-3" />
-                    Không có
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 border border-rose-500/25 px-2 py-0.5 text-xs font-medium text-rose-300">
-                    <AlertCircle className="size-3 text-rose-400" />
-                    {sanitizedInjuries}
-                  </span>
+
+                {assessment && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAssessmentModal(true)}
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500/15 via-teal-500/15 to-emerald-500/15 border border-emerald-500/30 py-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 hover:border-emerald-500/50 transition shadow-sm cursor-pointer"
+                  >
+                    <HeartPulse className="size-4 text-emerald-400 animate-pulse" />
+                    <span>Xem chi tiết khảo sát thể trạng</span>
+                  </button>
                 )}
-              </div>
-
-              {/* Gói tập */}
-              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
-                <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
-                  <Dumbbell className="size-3.5 text-indigo-400" />
-                  <span>Gói tập</span>
-                </div>
-                <span className="inline-flex items-center rounded-md bg-indigo-500/10 border border-indigo-500/25 px-2 py-0.5 text-xs font-semibold text-indigo-300">
-                  {hasRealData ? apiData?.profile?.package : mockC.package}
-                </span>
-              </div>
-
-              {/* Buổi gần nhất */}
-              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
-                <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
-                  <Calendar className="size-3.5 text-zinc-500" />
-                  <span>Buổi gần nhất</span>
-                </div>
-                <span className="text-xs text-zinc-400">
-                  {hasRealData
-                    ? (apiData!.profile.lastSession ? formatDate(apiData!.profile.lastSession) : "Chưa có buổi tập")
-                    : formatDate(mockC.lastSession)}
-                </span>
-              </div>
+              </Panel>
             </div>
 
-            {assessment && (
-              <button
-                type="button"
-                onClick={() => setShowAssessmentModal(true)}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500/15 via-teal-500/15 to-emerald-500/15 border border-emerald-500/30 py-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 hover:border-emerald-500/50 transition shadow-sm cursor-pointer"
-              >
-                <HeartPulse className="size-4 text-emerald-400 animate-pulse" />
-                <span>Xem chi tiết khảo sát thể trạng</span>
-              </button>
+            {/* 4 Thẻ Chỉ Số & Biểu Đồ */}
+            <div className="space-y-6 lg:col-span-2 min-w-0">
+              <Grid cols={4}>
+                <StatCard
+                  label="Cân nặng"
+                  value={weightVal > 0 ? kg(weightVal) : "Chưa đo"}
+                  trend={
+                    hasMeaningfulTrend
+                      ? {
+                          value: `${trendVal > 0 ? "+" : ""}${kg(trendVal)}`,
+                          direction: trendVal < 0 ? "down" : "up",
+                        }
+                      : undefined
+                  }
+                />
+                <StatCard
+                  label="Tỷ lệ mỡ"
+                  value={bodyFatVal && bodyFatVal > 0 ? `${String(bodyFatVal).replace(".", ",")}%` : "Chưa đo"}
+                />
+                <StatCard
+                  label="Khối cơ"
+                  value={muscleVal && muscleVal > 0 ? kg(muscleVal) : "Chưa đo"}
+                />
+                <StatCard
+                  label="Buổi đã tập"
+                  value={`${sessionsDone}/${sessionsTotal}`}
+                />
+              </Grid>
+
+              <Panel title="Diễn biến chỉ số">
+                {chartData.length > 0 ? (
+                  <>
+                    {chartData.length === 1 && (
+                      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800/80 bg-zinc-900/40 px-3.5 py-2 text-xs">
+                        <span className="text-zinc-300">
+                          Chỉ số khởi điểm: <strong className="text-emerald-400">{kg(weightVal)}</strong> (Ghi nhận ngày {chartData[0].date})
+                        </span>
+                        <span className="text-[11px] text-zinc-400">
+                          Cần thêm các buổi kiểm tra tiếp theo để hình thành biểu đồ xu hướng
+                        </span>
+                      </div>
+                    )}
+                    <SimpleLineChart
+                      data={chartData}
+                      xKey="date"
+                      series={chartSeries}
+                    />
+                  </>
+                ) : (
+                  <div className="flex flex-col items-center justify-center py-12 text-zinc-500 text-xs space-y-1">
+                    <p className="font-semibold text-zinc-400">Chưa có dữ liệu đo lường InBody định kỳ</p>
+                    <p>Tiến hành đo chỉ số thể trạng tại phòng tập để bắt đầu theo dõi biểu đồ tiến bộ.</p>
+                  </div>
+                )}
+              </Panel>
+            </div>
+          </div>
+
+          {/* Danh sách giáo án áp dụng */}
+          <Panel title="Giáo án của học viên">
+            {lessonPlans.length > 0 ? (
+              <ul className="divide-y divide-zinc-800/40">
+                {lessonPlans.map((p) => (
+                  <li
+                    key={p.id}
+                    className="flex items-center justify-between gap-3 py-3 text-xs"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <TextLink
+                        to="/trainer/lesson-plans/$id"
+                        params={{ id: p.id }}
+                        className="font-medium text-emerald-400 hover:text-emerald-300 block truncate"
+                      >
+                        {p.name}
+                      </TextLink>
+                      <p className="mt-0.5 text-[11px] text-zinc-400 sm:hidden">
+                        v{p.version} · {p.weeks} tuần
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-3">
+                      <span className="hidden text-zinc-400 sm:inline text-xs">
+                        v{p.version} · {p.weeks} tuần
+                      </span>
+                      <StatusBadge status={p.status} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs text-zinc-400">
+                Chưa có giáo án áp dụng cho học viên này.
+              </p>
             )}
           </Panel>
         </div>
+      )}
 
-        {/* 4 Thẻ Chỉ Số & Biểu Đồ */}
-        <div className="space-y-6 lg:col-span-2 min-w-0">
+      {activeTab === "metrics" && (
+        <div className="space-y-6">
           <Grid cols={4}>
             <StatCard
               label="Cân nặng"
@@ -417,8 +648,7 @@ export function TrainerCustomerDetail() {
               value={`${sessionsDone}/${sessionsTotal}`}
             />
           </Grid>
-
-          <Panel title="Diễn biến chỉ số">
+          <Panel title="Biểu đồ tiến độ rèn luyện (InBody Tracking)">
             {chartData.length > 0 ? (
               <>
                 {chartData.length === 1 && (
@@ -445,45 +675,34 @@ export function TrainerCustomerDetail() {
             )}
           </Panel>
         </div>
-      </div>
+      )}
 
-      {/* Danh sách giáo án áp dụng */}
-      <Panel title="Giáo án của học viên">
-        {lessonPlans.length > 0 ? (
-          <ul className="divide-y divide-zinc-800/40">
-            {lessonPlans.map((p) => (
-              <li
-                key={p.id}
-                className="flex items-center justify-between gap-3 py-3 text-xs"
-              >
-                <div className="min-w-0 flex-1">
-                  <TextLink
-                    to="/trainer/lesson-plans/$id"
-                    params={{ id: p.id }}
-                    className="font-medium text-emerald-400 hover:text-emerald-300 block truncate"
-                  >
-                    {p.name}
-                  </TextLink>
-                  <p className="mt-0.5 text-[11px] text-zinc-400 sm:hidden">
-                    v{p.version} · {p.weeks} tuần
-                  </p>
-                </div>
+      {/* MODAL UC-48.4: Thêm ca tập lẻ khi bấm nút + trên ô ngày */}
+      <ScheduleSingleSessionModal
+        open={addSessionModalOpen}
+        onOpenChange={setAddSessionModalOpen}
+        customerId={customerId}
+        customerName={customerName}
+        selectedDate={selectedSessionDate}
+        availabilities={customerAvailabilities}
+        existingSessions={selectedDateSessions}
+        onSuccess={() => {
+          setCalendarRefreshKey((k) => k + 1);
+        }}
+      />
 
-                <div className="flex shrink-0 items-center gap-3">
-                  <span className="hidden text-zinc-400 sm:inline text-xs">
-                    v{p.version} · {p.weeks} tuần
-                  </span>
-                  <StatusBadge status={p.status} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-xs text-zinc-400">
-            Chưa có giáo án áp dụng cho học viên này.
-          </p>
-        )}
-      </Panel>
+      {/* MODAL UC-48.4: Gán cả giáo án mẫu & khớp lịch rảnh */}
+      <AssignWorkoutPlanModal
+        open={assignPlanModalOpen}
+        onOpenChange={setAssignPlanModalOpen}
+        customerId={customerId}
+        customerName={customerName}
+        preSelectedCpkgId={selectedCpkgId}
+        packageInfo={selectedPackageInfo}
+        onSuccess={() => {
+          setCalendarRefreshKey((k) => k + 1);
+        }}
+      />
 
       {/* Modal xem chi tiết hồ sơ khảo sát thể trạng ban đầu dành riêng cho HLV */}
       {showAssessmentModal && assessment && (

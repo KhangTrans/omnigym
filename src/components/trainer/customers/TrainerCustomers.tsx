@@ -2,7 +2,7 @@
 
 import React from "react";
 import useSWR from "swr";
-import { RefreshCw, Sparkles } from "lucide-react";
+import { RefreshCw, Sparkles, Calendar, PackagePlus } from "lucide-react";
 
 import { Avatar, ButtonLink, OPage, TextLink } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
@@ -47,11 +47,35 @@ export function TrainerCustomers() {
       key: "package",
       header: "Gói tập",
       value: (c) => c.packageName,
-      cell: (c) => (
-        <span className="font-medium text-zinc-200">
-          {c.packageName}
-        </span>
-      ),
+      cell: (c) => {
+        const hasExtra =
+          c.additionalPackages && c.additionalPackages.length > 0;
+        const extraTooltip = hasExtra
+          ? c.additionalPackages!
+              .map(
+                (p) =>
+                  `• ${p.packageName} (Còn ${p.remainingSessions}/${p.totalSessions} buổi - Hạn ${formatDate(p.endDate)})`
+              )
+              .join("\n")
+          : "";
+
+        return (
+          <div className="flex flex-col gap-1">
+            <span className="font-medium text-zinc-200">{c.packageName}</span>
+            {hasExtra && (
+              <div className="flex items-center gap-1">
+                <span
+                  title={extraTooltip}
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30 cursor-help"
+                >
+                  <PackagePlus className="w-2.5 h-2.5" />
+                  <span>+{c.additionalPackages!.length} gói khác</span>
+                </span>
+              </div>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: "progress",
@@ -118,6 +142,15 @@ export function TrainerCustomers() {
       header: "Thao tác",
       cell: (c) => (
         <div className="flex items-center gap-1.5">
+          <ButtonLink
+            to="/trainer/customers/$id"
+            params={{ id: c.customerId }}
+            variant="outline"
+            className="h-7 px-2 border-emerald-500/30 bg-emerald-950/20 text-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200 text-xs flex items-center gap-1"
+          >
+            <Calendar className="size-3 text-emerald-400" />
+            <span>Lịch tập</span>
+          </ButtonLink>
           <ButtonLink
             to="/trainer/customers/$id/ai-plan"
             params={{ id: c.customerId }}

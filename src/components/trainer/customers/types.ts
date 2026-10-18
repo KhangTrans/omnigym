@@ -1,3 +1,13 @@
+export interface AdditionalPackageItem {
+  customerPackageId: string;
+  packageId: string;
+  packageName: string;
+  totalSessions: number;
+  remainingSessions: number;
+  endDate: string;
+  status: string;
+}
+
 export interface MyTrainerCustomer {
   id: string;
   customerPackageId: string;
@@ -16,4 +26,5 @@ export interface MyTrainerCustomer {
   status: "ACTIVE" | "EXPIRED" | "CANCELLED" | "PENDING" | string;
   lastSessionDate: string | null;
   latestWeight: number | null;
+  additionalPackages?: AdditionalPackageItem[];
 }
