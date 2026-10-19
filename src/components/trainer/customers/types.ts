@@ -26,5 +26,6 @@ export interface MyTrainerCustomer {
   status: "ACTIVE" | "EXPIRED" | "CANCELLED" | "PENDING" | string;
   lastSessionDate: string | null;
   latestWeight: number | null;
+  phone?: string;
   additionalPackages?: AdditionalPackageItem[];
 }
