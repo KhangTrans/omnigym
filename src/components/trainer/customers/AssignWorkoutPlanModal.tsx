@@ -73,8 +73,10 @@ interface DayScheduleOption {
     endTime: string;
     isCustomerAvailable: boolean;
     hasTrainerConflict: boolean;
+    isTrainerBusy?: boolean;
     isBooked?: boolean;
     conflictReason?: string;
+    conflictType?: "TRAINER_SESSION" | "TRAINER_DAY_OFF" | "CUSTOMER_BUSY" | "CUSTOMER_SESSION" | "NONE";
   }>;
   recommendedSlot: {
     slotNumber: number;
@@ -102,6 +104,8 @@ interface PreviewData {
     packageName?: string;
     remainingSessions: number;
     totalSessions: number;
+    scheduledSessions?: number;
+    bookableSessions?: number;
   };
   availablePackages?: Array<{
     cpkgId: string;
@@ -109,6 +113,8 @@ interface PreviewData {
     trainerTier: string;
     remainingSessions: number;
     totalSessions: number;
+    scheduledSessions?: number;
+    bookableSessions?: number;
     startDate: string;
     endDate: string;
     isCurrentSelected: boolean;
@@ -127,6 +133,12 @@ interface PreviewData {
     sessionTitle: string;
   }>;
   sessions?: PreviewSession[];
+  activePlanInfo?: {
+    planId: string;
+    planName: string;
+    futureScheduledSessionsCount: number;
+  } | null;
+  warnings?: string[];
 }
 
 interface AssignWorkoutPlanModalProps {
@@ -182,6 +194,7 @@ export function AssignWorkoutPlanModal({
   >({});
 
   const [submitting, setSubmitting] = useState(false);
+  const [showOverrideConfirm, setShowOverrideConfirm] = useState(false);
 
   // 1. Tải danh sách giáo án AI của học viên
   useEffect(() => {
@@ -190,18 +203,17 @@ export function AssignWorkoutPlanModal({
     async function fetchAiPlans() {
       try {
         setLoadingPlans(true);
-        // Tải từ lịch sử giáo án AI của học viên này
-        const [historyRes, myPlansRes] = await Promise.all([
-          authFetch(getApiUrl(`/trainers/customers/${customerId}/ai-plans`)),
-          authFetch(getApiUrl(`/workout-plans/my-plans?limit=100`)),
-        ]);
+        // Chỉ tải các giáo án AI được tạo riêng cho học viên này (cus_id = customerId)
+        const historyRes = await authFetch(
+          getApiUrl(`/trainers/customers/${customerId}/ai-plans`)
+        );
 
-        let combinedPlans: PlanOption[] = [];
+        let customerPlans: PlanOption[] = [];
 
         if (historyRes.ok) {
           const histData = await historyRes.json();
           const items = Array.isArray(histData) ? histData : histData?.data || [];
-          combinedPlans = items.map((p: any) => {
+          customerPlans = items.map((p: any) => {
             const distinctDays = new Set(
               (p.workout_plan_details || []).map((d: any) => d.day_of_week)
             );
@@ -216,34 +228,9 @@ export function AssignWorkoutPlanModal({
           });
         }
 
-        // Nếu trong lịch sử AI chưa có hoặc muốn lấy thêm các giáo án AI khác từ kho
-        if (myPlansRes.ok) {
-          const myData = await myPlansRes.json();
-          const list = Array.isArray(myData?.data)
-            ? myData.data
-            : myData?.data?.items || [];
-          const aiPlansFromKho = list
-            .filter((p: any) => p.isAiGenerated)
-            .map((p: any) => ({
-              id: p.id,
-              planName: p.planName,
-              goal: p.goal,
-              durationWeeks: p.durationWeeks || 4,
-              daysPerWeek: p.daysPerWeek || 3,
-              isAiGenerated: true,
-            }));
-
-          // Gộp không trùng lặp theo ID
-          for (const item of aiPlansFromKho) {
-            if (!combinedPlans.some((p) => p.id === item.id)) {
-              combinedPlans.push(item);
-            }
-          }
-        }
-
-        setPlans(combinedPlans);
-        if (combinedPlans.length > 0) {
-          setSelectedPlanId(combinedPlans[0].id);
+        setPlans(customerPlans);
+        if (customerPlans.length > 0) {
+          setSelectedPlanId(customerPlans[0].id);
         } else {
           setSelectedPlanId("");
         }
@@ -398,8 +385,21 @@ export function AssignWorkoutPlanModal({
       }
     }
 
+    // Nếu học viên đang có giáo án cũ với các ca tập chưa diễn ra -> Bật Popup xác nhận ghi đè
+    if (previewData?.activePlanInfo && previewData.activePlanInfo.futureScheduledSessionsCount > 0) {
+      setShowOverrideConfirm(true);
+      return;
+    }
+
+    // Nếu không có giáo án cũ -> Kích hoạt trực tiếp
+    await executeAssignment();
+  };
+
+  // Hàm thực thi gán lộ trình và lên lịch
+  const executeAssignment = async () => {
     try {
       setSubmitting(true);
+      setShowOverrideConfirm(false);
 
       // Chuyển scheduleConfig thành mảng sessionSchedules
       const sessionSchedules = Object.entries(scheduleConfig).map(
@@ -416,6 +416,7 @@ export function AssignWorkoutPlanModal({
         startDate,
         cpkgId: selectedCpkgId || undefined,
         sessionSchedules,
+        replaceOldPlan: true,
       };
 
       const res = await authFetch(
@@ -452,7 +453,7 @@ export function AssignWorkoutPlanModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl bg-[#0c1424] border border-zinc-800 text-zinc-100 p-6 rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl w-full bg-[#0c1424] border border-zinc-800 text-zinc-100 p-5 sm:p-6 rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto overflow-x-hidden">
         <DialogHeader>
           <div className="flex items-center gap-2 text-blue-400 text-xs font-bold uppercase tracking-wider mb-1">
             <span>Gợi ý giáo án AI & Lên lịch lộ trình</span>
@@ -497,7 +498,7 @@ export function AssignWorkoutPlanModal({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+          <form onSubmit={handleSubmit} className="space-y-4 pt-2 w-full min-w-0">
             {/* Bước 1: Chọn giáo án AI */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-zinc-300 flex items-center justify-between">
@@ -522,7 +523,7 @@ export function AssignWorkoutPlanModal({
                           : "bg-zinc-900/70 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-850"
                       }`}
                     >
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
                         <div
                           className={`w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs shrink-0 ${
                             isSelected
@@ -532,16 +533,16 @@ export function AssignWorkoutPlanModal({
                         >
                           AI
                         </div>
-                        <div>
+                        <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-white">
+                            <span className="text-xs font-bold text-white truncate">
                               {p.planName}
                             </span>
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0">
                               Lộ trình
                             </span>
                           </div>
-                          <p className="text-[11px] text-zinc-400 mt-0.5">
+                          <p className="text-[11px] text-zinc-400 mt-0.5 truncate">
                             {p.durationWeeks} tuần · {p.daysPerWeek} buổi/tuần · Mục tiêu: {p.goal}
                           </p>
                         </div>
@@ -558,8 +559,53 @@ export function AssignWorkoutPlanModal({
 
             {/* Bước 2: Ngày bắt đầu & Thông tin lộ trình */}
             <div className="space-y-2.5 pt-1">
-              {/* Dòng tóm tắt gói PT đang áp dụng (rút từ màn hình chính) */}
-              {(packageInfo || previewData?.ptPackage) && (
+              {/* Danh sách các gói PT nếu có nhiều gói (full width, chống tràn) */}
+              {previewData?.availablePackages && previewData.availablePackages.length > 1 ? (
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-semibold text-zinc-300">
+                    Chọn gói PT áp dụng cho lộ trình:
+                  </label>
+                  <div className="space-y-2">
+                    {previewData.availablePackages.map((pkg) => {
+                      const isSel = (selectedCpkgId || previewData.ptPackage?.cpkgId) === pkg.cpkgId;
+                      return (
+                        <div
+                          key={pkg.cpkgId}
+                          onClick={() => setSelectedCpkgId(pkg.cpkgId)}
+                          className={`p-2.5 px-3 rounded-xl border text-xs cursor-pointer transition-all flex items-center justify-between gap-3 ${
+                            isSel
+                              ? "bg-blue-600/15 border-blue-500 text-white ring-1 ring-blue-500 shadow-sm"
+                              : "bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:border-zinc-700"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                            <span className="font-bold text-white text-xs truncate">
+                              {pkg.packageName}
+                            </span>
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-amber-300 border border-zinc-700 font-semibold shrink-0">
+                              {pkg.trainerTier}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-3 shrink-0 text-[11px]">
+                            <span className="text-zinc-400">Hạn: {pkg.endDate}</span>
+                            <span className="font-bold text-emerald-400">
+                              Còn {pkg.bookableSessions ?? pkg.remainingSessions}/{pkg.totalSessions} buổi khả dụng
+                              {(pkg.scheduledSessions ?? 0) > 0 && (
+                                <span className="text-zinc-400 font-normal ml-1">
+                                  (đã lên lịch {pkg.scheduledSessions})
+                                </span>
+                              )}
+                            </span>
+                            {isSel && (
+                              <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" />
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : (packageInfo || previewData?.ptPackage) ? (
                 <div className="px-3 py-2 bg-blue-950/20 border border-blue-900/40 rounded-xl flex items-center justify-between text-xs">
                   <span className="text-zinc-400">
                     Áp dụng cho gói:{" "}
@@ -571,7 +617,9 @@ export function AssignWorkoutPlanModal({
                     Còn {packageInfo?.remainingSessions ?? previewData?.ptPackage?.remainingSessions ?? 0} buổi
                   </span>
                 </div>
-              )}
+              ) : null}
+
+
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5">
@@ -634,8 +682,8 @@ export function AssignWorkoutPlanModal({
                         className="p-2.5 bg-zinc-900/80 border border-zinc-800 rounded-xl flex items-center justify-between gap-3"
                       >
                         {/* Nhãn thứ & Số lượng bài tập */}
-                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                          <span className="px-2.5 py-1 min-w-[54px] text-center rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-400 font-bold text-xs shrink-0 whitespace-nowrap">
+                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                          <span className="px-2 py-0.5 min-w-[50px] text-center rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-400 font-bold text-xs shrink-0 whitespace-nowrap">
                             {ds.dayLabel}
                           </span>
                           <div className="min-w-0 flex-1">
@@ -644,15 +692,15 @@ export function AssignWorkoutPlanModal({
                                 ? `${ds.exercisesCount} bài tập`
                                 : selectedPlan?.planName}
                               {ds.exerciseNames.length > 0 && (
-                                <span className="text-zinc-400 font-normal ml-1.5 text-[11px]">
-                                  ({ds.exerciseNames.slice(0, 2).join(", ")}${ds.exerciseNames.length > 2 ? "..." : ""})
+                                <span className="text-zinc-400 font-normal ml-1 text-[11px]">
+                                  ({ds.exerciseNames.slice(0, 2).join(", ")}{ds.exerciseNames.length > 2 ? "..." : ""})
                                 </span>
                               )}
                             </p>
                           </div>
                         </div>
 
-                        {/* Chọn 1 trong 8 slot chuẩn */}
+                        {/* Chọn 1 trong 8 slot chuẩn (gọn gàng, vừa vặn không tràn) */}
                         <div className="shrink-0">
                           <select
                             value={currentCfg.slotNumber}
@@ -672,21 +720,35 @@ export function AssignWorkoutPlanModal({
                                 }));
                               }
                             }}
-                            className="w-[200px] sm:w-[230px] px-2.5 py-1.5 bg-zinc-950 border border-zinc-700 rounded-lg text-xs text-white font-mono focus:border-blue-500"
+                            className="w-[195px] sm:w-[215px] px-2 py-1.5 bg-zinc-950 border border-zinc-700 rounded-lg text-xs text-white focus:border-blue-500 cursor-pointer"
                           >
                             {STANDARD_SLOTS.map((sl) => {
                               const slotAvail = ds.availableSlots?.find(
                                 (a) => a.slotNumber === sl.slotNumber
                               );
+                              const isTrainerBusy = slotAvail?.isTrainerBusy;
+                              const hasTrainerConflict = slotAvail?.hasTrainerConflict;
                               const isBooked = slotAvail?.isBooked;
                               const hasCustomerAvail = Boolean(
                                 ds.hasCustomerAvailability ||
                                 ds.availableSlots?.some((a) => a.isCustomerAvailable)
                               );
                               const isCustomerFree = slotAvail?.isCustomerAvailable;
-                              // Rule 1: Nếu học viên đã cài đặt lịch rảnh, chỉ cho phép chọn các slot rảnh
                               const isLockedBusy = hasCustomerAvail && !isCustomerFree;
-                              const isDisabled = isBooked || isLockedBusy;
+                              const isDisabled = Boolean(hasTrainerConflict || isBooked || isLockedBusy);
+
+                              let statusLabel = "";
+                              if (isTrainerBusy) {
+                                statusLabel = " · HLV trùng ca dạy";
+                              } else if (hasTrainerConflict) {
+                                statusLabel = " · HLV nghỉ phép";
+                              } else if (isBooked) {
+                                statusLabel = " · Học viên có ca khác";
+                              } else if (isLockedBusy) {
+                                statusLabel = " · Học viên bận";
+                              } else if (isCustomerFree) {
+                                statusLabel = " · Rảnh";
+                              }
 
                               return (
                                 <option
@@ -701,14 +763,7 @@ export function AssignWorkoutPlanModal({
                                       : ""
                                   }
                                 >
-                                  {sl.name} ({sl.startTime} - {sl.endTime})
-                                  {isBooked
-                                    ? " · [Đã có ca]"
-                                    : isLockedBusy
-                                    ? " · [Bận]"
-                                    : isCustomerFree
-                                    ? " · [Rảnh]"
-                                    : ""}
+                                  {sl.name} ({sl.startTime} - {sl.endTime}){statusLabel}
                                 </option>
                               );
                             })}
@@ -728,15 +783,20 @@ export function AssignWorkoutPlanModal({
                         </span>
                       </div>
                       <div>
-                        <span className="text-zinc-400">Số buổi còn lại của gói: </span>
+                        <span className="text-zinc-400">Số buổi khả dụng của gói: </span>
                         <span
                           className={`font-bold ${
-                            previewData.isQuotaExceeded === false || previewData.isWithinPackageQuota
+                            (previewData.ptPackage?.bookableSessions ?? previewData.ptPackage?.remainingSessions ?? 0) > 0
                               ? "text-emerald-400"
                               : "text-amber-400"
                           }`}
                         >
-                          {previewData.ptPackage?.remainingSessions ?? previewData.ptPackageRemainingSessions ?? 0} buổi
+                          {previewData.ptPackage?.bookableSessions ?? previewData.ptPackage?.remainingSessions ?? 0} buổi
+                          {(previewData.ptPackage?.scheduledSessions ?? 0) > 0 && (
+                            <span className="text-zinc-400 font-normal ml-1">
+                              (đã lên lịch {previewData.ptPackage?.scheduledSessions})
+                            </span>
+                          )}
                         </span>
                       </div>
                     </div>
@@ -779,6 +839,64 @@ export function AssignWorkoutPlanModal({
               </Button>
             </DialogFooter>
           </form>
+        )}
+        {/* MODAL XÁC NHẬN GHI ĐÈ GIÁO ÁN CŨ */}
+        {showOverrideConfirm && previewData?.activePlanInfo && (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in-0 duration-200">
+            <div className="bg-[#0c1424] border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 text-zinc-100">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+                  <AlertCircle className="w-5 h-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-base font-bold text-white">
+                    Xác nhận thay thế giáo án
+                  </h3>
+                  <p className="text-xs text-zinc-400 mt-0.5">
+                    Học viên hiện đang theo một lộ trình tập luyện khác
+                  </p>
+                </div>
+              </div>
+
+              <div className="p-3.5 bg-zinc-900/90 border border-zinc-800 rounded-xl text-xs space-y-2">
+                <p className="text-zinc-300 leading-relaxed">
+                  Học viên đang theo giáo án <strong className="text-white">&quot;{previewData.activePlanInfo.planName}&quot;</strong> với <strong className="text-amber-400">{previewData.activePlanInfo.futureScheduledSessionsCount} ca tập chưa diễn ra</strong>.
+                </p>
+                <p className="text-zinc-400 text-[11px] leading-relaxed">
+                  Việc kích hoạt lộ trình mới sẽ tự động lưu trữ giáo án cũ và hủy các ca tập này để xếp lịch cho giáo án mới theo quy định BR-047 và BR-109.
+                </p>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={submitting}
+                  onClick={() => setShowOverrideConfirm(false)}
+                  className="text-xs bg-zinc-900 border-zinc-700 hover:bg-zinc-800 text-zinc-300"
+                >
+                  Hủy bỏ
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={submitting}
+                  onClick={executeAssignment}
+                  className="text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-sm"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                      Đang ghi đè...
+                    </>
+                  ) : (
+                    "Đồng ý ghi đè"
+                  )}
+                </Button>
+              </div>
+            </div>
+          </div>
         )}
       </DialogContent>
     </Dialog>
