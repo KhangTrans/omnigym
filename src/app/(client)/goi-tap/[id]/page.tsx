@@ -71,6 +71,28 @@ function PackageDetailContent({
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [designatedTrainer, setDesignatedTrainer] = useState<{ id: string; fullName: string; trainerTier?: string } | null>(null);
+  const [activePackageLimitReached, setActivePackageLimitReached] = useState(false);
+
+  useEffect(() => {
+    if (!isSignedIn || !pkg) return;
+    api
+      .get<{ data: any[] }>("/api/payments/my-purchased-packages")
+      .then((res) => {
+        const list = res?.data || [];
+        const now = new Date();
+        const activeCount = list.filter((cp) => {
+          if (cp.status !== "ACTIVE") return false;
+          if (new Date(cp.end_date) < now) return false;
+          if (pkg.type === "PT") {
+            return cp.packages?.type === "PT" && cp.remaining_sessions > 0;
+          } else {
+            return cp.packages?.type === "MEMBERSHIP";
+          }
+        }).length;
+        setActivePackageLimitReached(activeCount >= 2);
+      })
+      .catch(() => {});
+  }, [isSignedIn, pkg]);
 
   useEffect(() => {
     if (trainerId) {
@@ -610,18 +632,38 @@ function PackageDetailContent({
               </div>
             )}
 
+            {activePackageLimitReached && (
+              <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300 flex items-start gap-2 leading-relaxed">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
+                <span>
+                  Bạn đang sở hữu tối đa 2 gói {isPT ? "tập PT" : "thẻ hội viên"} còn hiệu lực (bao gồm 1 gói đang sử dụng và 1 gói gia hạn nối tiếp theo quy định BR-025). Vui lòng hoàn thành các gói hiện tại trước khi mua thêm.
+                </span>
+              </div>
+            )}
+
             <button
               onClick={handleActionClick}
-              className={`w-full py-4 rounded-2xl font-black text-sm tracking-wide transition-all duration-200 flex items-center justify-center gap-2 shadow-xl cursor-pointer active:scale-[0.98] ${
-                isPT
-                  ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20"
-                  : isGold
-                    ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20"
-                    : "bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/10"
+              disabled={activePackageLimitReached}
+              className={`w-full py-4 rounded-2xl font-black text-sm tracking-wide transition-all duration-200 flex items-center justify-center gap-2 shadow-xl ${
+                activePackageLimitReached
+                  ? "opacity-50 cursor-not-allowed bg-zinc-800 text-zinc-400 border border-zinc-700"
+                  : isPT
+                    ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20 cursor-pointer active:scale-[0.98]"
+                    : isGold
+                      ? "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20 cursor-pointer active:scale-[0.98]"
+                      : "bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/10 cursor-pointer active:scale-[0.98]"
               }`}
             >
-              <span>{isPT && !trainerId ? "Chọn Huấn Luyện Viên & Đăng Ký" : isPT ? "Đăng ký gói PT ngay" : "Đăng ký mua gói ngay"}</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>
+                {activePackageLimitReached
+                  ? "Đã đạt giới hạn tối đa 2 gói"
+                  : isPT && !trainerId
+                    ? "Chọn Huấn Luyện Viên & Đăng Ký"
+                    : isPT
+                      ? "Đăng ký gói PT ngay"
+                      : "Đăng ký mua gói ngay"}
+              </span>
+              {!activePackageLimitReached && <ArrowRight className="w-4 h-4" />}
             </button>
 
             <div className="space-y-2.5 pt-2 border-t border-zinc-800/80 text-xs text-zinc-400">
