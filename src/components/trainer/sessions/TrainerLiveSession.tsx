@@ -68,7 +68,7 @@ export function TrainerLiveSession() {
     <OPage
       area="trainer"
       title={`Đang hướng dẫn: ${c.name}`}
-      parent={{ label: "Lịch hướng dẫn", to: "/trainer/calendar" }}
+      parent={{ label: "Lịch huấn luyện", to: "/trainer/calendar" }}
       actions={
         <div className="flex items-center gap-2">
           <Button

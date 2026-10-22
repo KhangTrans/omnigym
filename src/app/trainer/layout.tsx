@@ -30,7 +30,7 @@ const TRAINER_NAV_GROUPS = [
     title: "Tổng quan",
     items: [
       { label: "Tổng quan", to: "/trainer/dashboard", icon: LayoutDashboard },
-      { label: "Lịch hướng dẫn", to: "/trainer/calendar", icon: CalendarDays },
+      { label: "Lịch huấn luyện", to: "/trainer/calendar", icon: CalendarDays },
       { label: "Thông báo", to: "/trainer/notifications", icon: Bell },
       { label: "Trò chuyện", to: "/trainer/chat", icon: MessageSquare },
     ],

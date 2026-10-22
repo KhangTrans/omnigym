@@ -13,7 +13,7 @@ export { useId } from "./useId";
 // 1. Tổng quan (Dashboard)
 export { TrainerDashboard } from "./dashboard/TrainerDashboard";
 
-// 2. Lịch hướng dẫn (Calendar / Schedule)
+// 2. Lịch huấn luyện (Calendar / Schedule)
 export { TrainerCalendar } from "./calendar/TrainerCalendar";
 
 // 3. Học viên & Tiến độ (Customers & Progress)
