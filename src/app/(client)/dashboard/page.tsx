@@ -26,9 +26,11 @@ import {
   Building2,
 } from "lucide-react";
 import CheckInQrCard from "@/components/customer/CheckInQrCard";
+import { useAuth } from "@/app/AuthProvider";
 
 export default function ClientDashboardPage() {
   const router = useRouter();
+  const { isSignedIn, user } = useAuth();
   const [gymData, setGymData] = useState<any>(null);
   const [loadingGym, setLoadingGym] = useState(true);
 
@@ -178,11 +180,124 @@ export default function ClientDashboardPage() {
     <div className="space-y-6 sm:space-y-8 animate-fade-in text-zinc-300 w-full">
       {/* Top section: Check-in QR & Gym Center Info - Responsive Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch w-full">
-        {/* Left Column: CHECK-IN QR CARD */}
+        {/* Left Column: CHECK-IN QR CARD (Customer) hoặc GUEST WELCOME HERO (Guest) */}
         <div className="w-full xl:col-span-5 2xl:col-span-4 flex">
-          <CheckInQrCard
-            onOpenHistory={() => router.push("/check-in-history")}
-          />
+          {isSignedIn ? (
+            <div className="w-full flex flex-col gap-3">
+              <CheckInQrCard
+                onOpenHistory={() => router.push("/check-in-history")}
+              />
+              {/* Phím tắt nhanh dành riêng cho Hội viên đã đăng nhập */}
+              <div className="grid grid-cols-3 gap-2">
+                <Link
+                  href="/luyen-tap"
+                  className="p-2.5 rounded-xl bg-[#0c1220] border border-[#1a2438] hover:border-emerald-500/40 hover:bg-[#10182b] transition-all text-center flex flex-col items-center justify-center gap-1 group"
+                >
+                  <Dumbbell className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
+                  <span className="text-[10px] font-bold text-zinc-300 group-hover:text-white">Lịch tập</span>
+                </Link>
+                <Link
+                  href="/tin-nhan"
+                  className="p-2.5 rounded-xl bg-[#0c1220] border border-[#1a2438] hover:border-emerald-500/40 hover:bg-[#10182b] transition-all text-center flex flex-col items-center justify-center gap-1 group"
+                >
+                  <Send className="w-4 h-4 text-teal-400 group-hover:scale-110 transition-transform" />
+                  <span className="text-[10px] font-bold text-zinc-300 group-hover:text-white">Chat HLV</span>
+                </Link>
+                <Link
+                  href="/lich-su-giao-dich"
+                  className="p-2.5 rounded-xl bg-[#0c1220] border border-[#1a2438] hover:border-emerald-500/40 hover:bg-[#10182b] transition-all text-center flex flex-col items-center justify-center gap-1 group"
+                >
+                  <Sparkles className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
+                  <span className="text-[10px] font-bold text-zinc-300 group-hover:text-white">Gói tập</span>
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="w-full rounded-2xl bg-gradient-to-br from-[#0c1424] via-[#080d19] to-[#050811] border border-emerald-500/25 p-5 sm:p-6 shadow-2xl flex flex-col justify-between relative overflow-hidden group">
+              {/* Hiệu ứng ánh sáng nền */}
+              <div className="absolute top-0 right-0 w-44 h-44 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+              <div className="absolute bottom-0 left-0 w-32 h-32 bg-teal-500/10 rounded-full blur-2xl pointer-events-none" />
+
+              <div className="relative z-10 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    Khách vãng lai • Trải nghiệm 5 sao
+                  </span>
+                  <span className="text-[10px] font-bold text-amber-400 flex items-center gap-1 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+                    <Star className="w-2.5 h-2.5 fill-amber-400" /> Ưu đãi mới
+                  </span>
+                </div>
+
+                <div className="space-y-1.5">
+                  <h3 className="text-base sm:text-lg font-black text-white leading-snug">
+                    Bắt Đầu Tập Luyện Cùng OmniGym
+                  </h3>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Hệ thống phòng tập 2,500m² chuẩn Olympic với đội ngũ HLV cá nhân 1-1 chuyên nghiệp sẵn sàng đồng hành cùng bạn.
+                  </p>
+                </div>
+
+                {/* Danh sách quyền lợi hấp dẫn cho Guest */}
+                <div className="space-y-2 pt-1">
+                  <div className="flex items-start gap-2.5 p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                    <div className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                      <Sparkles className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-zinc-200">Tập thử 01 buổi miễn phí</p>
+                      <p className="text-[10px] text-zinc-400">Trải nghiệm thiết bị & hướng dẫn tư thế cùng HLV</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2.5 p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                    <div className="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+                      <HeartPulse className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-zinc-200">Đo chỉ số InBody 770 miễn phí</p>
+                      <p className="text-[10px] text-zinc-400">Phân tích mỡ, cơ xương & tư vấn dinh dưỡng</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-2.5 p-2 rounded-xl bg-white/[0.03] border border-white/5">
+                    <div className="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                      <Flame className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-zinc-200">Ưu đãi giảm đến 20%</p>
+                      <p className="text-[10px] text-zinc-400">Dành cho hội viên mới khi đăng ký gói tập online</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Nút hành động CTA cho Guest */}
+              <div className="relative z-10 pt-4 space-y-2 border-t border-white/10 mt-4">
+                <Link
+                  href="/register"
+                  className="w-full py-2.5 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:from-emerald-600 hover:to-teal-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <span>ĐĂNG KÝ HỘI VIÊN NGAY</span>
+                  <ChevronRight className="w-4 h-4" />
+                </Link>
+
+                <div className="flex items-center justify-between gap-2 pt-1 text-[11px]">
+                  <Link
+                    href="/goi-tap"
+                    className="text-emerald-400 hover:text-emerald-300 font-bold transition-colors"
+                  >
+                    Xem bảng giá gói tập &rarr;
+                  </Link>
+                  <Link
+                    href="/login"
+                    className="text-zinc-400 hover:text-white transition-colors"
+                  >
+                    Đã có tài khoản? <strong className="text-zinc-200 underline">Đăng nhập</strong>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right Column: GYM CENTER INFO OVERVIEW với Nền Ảnh Gym Sang Trọng */}

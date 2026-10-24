@@ -15,7 +15,16 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!authLoading && isSignedIn && user) {
-      router.push(getRedirectPathByRole(user));
+      const defaultPath = getRedirectPathByRole(user);
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        const redirectUrl = params.get("redirect");
+        if (defaultPath === "/" && redirectUrl) {
+          router.push(redirectUrl);
+          return;
+        }
+      }
+      router.push(defaultPath);
     }
   }, [authLoading, isSignedIn, user, router]);
 
@@ -59,8 +68,16 @@ export default function LoginPage() {
       // Luu thong tin dang nhap va token JWT RSA
       login(data.user, data.accessToken, data.refreshToken);
 
-      // Chuyen huong theo vai tro (Admin/Staff -> /admin/dashboard, Trainer -> /trainer/dashboard, Khach -> /)
-      const targetPath = getRedirectPathByRole(data.user);
+      // Chuyen huong theo vai tro (Admin/Staff -> /admin/dashboard, Trainer -> /trainer/dashboard, Khach -> redirect hoặc /)
+      const defaultPath = getRedirectPathByRole(data.user);
+      let targetPath = defaultPath;
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        const redirectUrl = params.get("redirect");
+        if (defaultPath === "/" && redirectUrl) {
+          targetPath = redirectUrl;
+        }
+      }
       router.push(targetPath);
       router.refresh();
     } catch (err: any) {
@@ -171,8 +188,16 @@ export default function LoginPage() {
       // Luu thong tin dang nhap va token JWT RSA
       login(data.user, data.accessToken, data.refreshToken);
 
-      // Chuyen huong theo vai tro (Admin/Staff -> /admin/dashboard, Trainer -> /trainer/dashboard, Khach -> /)
-      const targetPath = getRedirectPathByRole(data.user);
+      // Chuyen huong theo vai tro (Admin/Staff -> /admin/dashboard, Trainer -> /trainer/dashboard, Khach -> redirect hoặc /)
+      const defaultPath = getRedirectPathByRole(data.user);
+      let targetPath = defaultPath;
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        const redirectUrl = params.get("redirect");
+        if (defaultPath === "/" && redirectUrl) {
+          targetPath = redirectUrl;
+        }
+      }
       router.push(targetPath);
       router.refresh();
     } catch (err: any) {

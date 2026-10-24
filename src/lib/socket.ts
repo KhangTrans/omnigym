@@ -37,7 +37,7 @@ export function getChatSocket(): Socket | null {
 
   currentToken = token;
   const backendUrl =
-    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
+    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5001";
 
   chatSocket = io(`${backendUrl}/chat`, {
     auth: {

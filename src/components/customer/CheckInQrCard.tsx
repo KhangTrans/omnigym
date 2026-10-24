@@ -129,7 +129,7 @@ export default function CheckInQrCard({
       if (!res || !res.ok) {
         try {
           const rawBackend = (
-            process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000"
+            process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5001"
           ).replace(/\/+$/, "");
           const directUrl = `${rawBackend}/api/check-in/dynamic-qr`;
           const directRes = await authFetch(directUrl);
