@@ -110,10 +110,10 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
 
   return (
     <div className="space-y-6">
-      <div className="bg-[#1e293b] border border-zinc-800/40 rounded-2xl p-4 sm:p-6 space-y-5 shadow-md">
+      <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 sm:p-6 space-y-5">
         <div>
-          <h3 className="text-base sm:text-lg font-extrabold text-white">
-            💳 Thẻ Thành Viên Điện Tử
+          <h3 className="text-base sm:text-lg font-semibold text-white tracking-tight">
+            Thẻ thành viên điện tử
           </h3>
           <p className="text-xs text-zinc-400 mt-1">
             Dùng mã QR hoặc chip NFC trên thẻ điện tử để check-in tại quầy lễ tân
@@ -122,60 +122,57 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
 
         <div className="flex flex-col md:flex-row items-center justify-around gap-6 py-4">
           {/* THẺ THÀNH VIÊN ĐIỆN TỬ */}
-          <div className="w-full max-w-sm sm:w-84 h-52 rounded-2xl bg-gradient-to-br from-zinc-950 via-slate-900 to-[#0c2417] p-5 relative border border-emerald-500/30 shadow-2xl flex flex-col justify-between overflow-hidden group hover:scale-[1.02] transition-transform duration-300">
-            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#22c55e_1px,transparent_1px)] [background-size:12px_12px]" />
-            <div className="absolute top-0 -left-full w-full h-full bg-gradient-to-r from-transparent via-white/5 to-transparent skew-x-12 group-hover:left-full transition-all duration-1000 ease-out" />
-
+          <div className="w-full max-w-sm sm:w-84 h-52 rounded-xl bg-gradient-to-br from-zinc-950 via-[#111622] to-emerald-950/30 p-5 relative border border-emerald-500/20 shadow-xl flex flex-col justify-between overflow-hidden group hover:scale-[1.01] transition-transform duration-300">
             <div className="flex justify-between items-start relative z-10">
               <div className="text-left">
-                <p className="text-xs font-black tracking-widest text-emerald-400 uppercase">
+                <p className="text-xs font-bold tracking-widest text-emerald-400 uppercase">
                   OMNIGYM
                 </p>
-                <p className="text-[8px] text-zinc-400 uppercase tracking-widest mt-0.5">
-                  HỆ THỐNG PHÒNG TẬP CAO CẤP
+                <p className="text-[9px] text-zinc-400 uppercase tracking-wider mt-0.5">
+                  Hệ thống phòng tập cao cấp
                 </p>
               </div>
-              <div className="w-8 h-8 bg-emerald-500/15 rounded-lg flex items-center justify-center border border-emerald-500/30 shadow-sm">
+              <div className="w-8 h-8 bg-emerald-500/10 rounded-lg flex items-center justify-center border border-emerald-500/20">
                 <QrCode className="w-4 h-4 text-emerald-400" />
               </div>
             </div>
 
             <div className="flex items-center justify-between my-2 relative z-10">
               <div className="space-y-0.5 text-left">
-                <p className="text-[8px] text-zinc-400 font-bold uppercase tracking-widest">
+                <p className="text-[9px] text-zinc-400 font-medium uppercase tracking-wider">
                   Mã số thẻ
                 </p>
-                <p className="text-sm sm:text-base font-black tracking-wider text-emerald-300 font-mono">
+                <p className="text-sm sm:text-base font-semibold tracking-wider text-emerald-300 font-mono tabular-nums">
                   {checkInQrData?.customer?.customerCode || user?.customerCode || "CUS-924169"}
                 </p>
                 {(checkInQrData?.activePackage?.packageName || activePackage?.packageName) && (
-                  <p className="text-[10px] text-zinc-300 font-bold truncate max-w-[200px]">
+                  <p className="text-[11px] text-zinc-300 font-medium truncate max-w-[200px]">
                     {checkInQrData?.activePackage?.packageName || activePackage?.packageName}
                   </p>
                 )}
               </div>
-              <div className="text-emerald-500 animate-pulse text-xs flex items-center gap-1 shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span className="text-[7px] font-bold uppercase tracking-widest">
-                  NFC Active
+              <div className="text-emerald-400 text-xs flex items-center gap-1.5 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-[8px] font-medium uppercase tracking-wider">
+                  NFC Sẵn sàng
                 </span>
               </div>
             </div>
 
-            <div className="flex justify-between items-end border-t border-zinc-800/80 pt-2.5 relative z-10">
+            <div className="flex justify-between items-end border-t border-white/[0.08] pt-2.5 relative z-10">
               <div className="text-left">
-                <p className="text-[7px] text-zinc-400 uppercase tracking-widest">
+                <p className="text-[8px] text-zinc-400 uppercase tracking-wider font-medium">
                   Chủ thẻ
                 </p>
-                <p className="text-xs font-bold text-white uppercase truncate max-w-[160px]">
+                <p className="text-xs font-semibold text-white uppercase truncate max-w-[160px]">
                   {checkInQrData?.customer?.fullName || fullName || user?.fullName || "Hội viên"}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-[7px] text-zinc-400 uppercase tracking-widest">
+                <p className="text-[8px] text-zinc-400 uppercase tracking-wider font-medium">
                   Ngày hết hạn
                 </p>
-                <p className="text-[10px] sm:text-[11px] font-black text-emerald-400 font-mono">
+                <p className="text-[11px] font-medium text-emerald-400 font-mono tabular-nums">
                   {checkInQrData?.activePackage?.endDate || activePackage?.endDate
                     ? new Date(
                         (checkInQrData?.activePackage?.endDate ||
@@ -189,7 +186,7 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
 
           {/* KHỐI QR CODE CHECK-IN THẬT */}
           <div className="text-center space-y-3">
-            <div className="w-36 h-36 sm:w-40 sm:h-40 bg-white p-3 rounded-2xl shadow-xl flex items-center justify-center mx-auto border-4 border-zinc-800 relative group">
+            <div className="w-36 h-36 sm:w-40 sm:h-40 bg-white p-3 rounded-xl shadow-lg flex items-center justify-center mx-auto border border-white/10 relative group">
               {qrCodeUrl ? (
                 <img
                   src={qrCodeUrl}
@@ -203,10 +200,10 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
               )}
             </div>
             <div>
-              <p className="text-xs font-bold text-white">
+              <p className="text-xs font-medium text-white">
                 QR Code Check-in
               </p>
-              <p className="text-[10px] text-zinc-400 mt-0.5">
+              <p className="text-[11px] text-zinc-400 mt-0.5">
                 Mã QR cố định vào cửa
               </p>
             </div>
@@ -214,13 +211,13 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
         </div>
       </div>
 
-      {/* UC-20: LỊCH SỬ MUA GÓI & GIA HẠN THỰC TẾ */}
-      <div className="bg-[#1e293b] border border-zinc-800/40 rounded-2xl p-4 sm:p-6 space-y-4 shadow-md overflow-hidden">
+      {/* LỊCH SỬ MUA GÓI & GIA HẠN THỰC TẾ */}
+      <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-extrabold text-white uppercase tracking-wider flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-white tracking-wide flex items-center gap-2">
               <Receipt className="w-4 h-4 text-emerald-400" />
-              Lịch Sử Mua Gói & Giao Dịch Dịch Vụ (UC-20)
+              Lịch sử mua gói & dịch vụ
             </h3>
             <p className="text-xs text-zinc-400 mt-1">
               Danh sách các gói thẻ hội viên và gói huấn luyện viên 1:1 đã mua
@@ -229,38 +226,38 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
 
           <Link
             href="/lich-su-giao-dich"
-            className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-bold text-xs transition-colors"
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 hover:text-white text-xs font-medium transition-colors"
           >
             <span>Tra cứu đầy đủ & Xem hóa đơn</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        <div className="overflow-x-auto w-full border border-zinc-800/80 rounded-xl">
+        <div className="overflow-x-auto w-full border border-white/[0.08] rounded-lg">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-zinc-800/80 bg-slate-900/30">
-                <th className="p-3 sm:p-4 font-bold text-zinc-400 uppercase tracking-wider">
+              <tr className="border-b border-white/[0.08] bg-[#090d14]">
+                <th className="p-3 sm:p-3.5 font-medium text-zinc-400 uppercase tracking-wider text-[11px]">
                   Mã hóa đơn
                 </th>
-                <th className="p-3 sm:p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                <th className="p-3 sm:p-3.5 font-medium text-zinc-400 uppercase tracking-wider text-[11px]">
                   Gói dịch vụ
                 </th>
-                <th className="p-3 sm:p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                <th className="p-3 sm:p-3.5 font-medium text-zinc-400 uppercase tracking-wider text-[11px]">
                   Số buổi / Hạn dùng
                 </th>
-                <th className="p-3 sm:p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                <th className="p-3 sm:p-3.5 font-medium text-zinc-400 uppercase tracking-wider text-[11px]">
                   Số tiền
                 </th>
-                <th className="p-3 sm:p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                <th className="p-3 sm:p-3.5 font-medium text-zinc-400 uppercase tracking-wider text-[11px]">
                   Trạng thái
                 </th>
-                <th className="p-3 sm:p-4 font-bold text-zinc-400 uppercase tracking-wider text-right">
+                <th className="p-3 sm:p-3.5 font-medium text-zinc-400 uppercase tracking-wider text-[11px] text-right">
                   Chi tiết
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-850">
+            <tbody className="divide-y divide-white/[0.05]">
               {purchasedPackages.length > 0 ? (
                 purchasedPackages.slice(0, 5).map((pkg) => {
                   const isPT = pkg.packageType === "PT";
@@ -268,37 +265,37 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
                   const isPaid = invoice?.paymentStatus === "PAID";
 
                   return (
-                    <tr key={pkg.id} className="hover:bg-slate-900/20 transition-colors">
-                      <td className="p-3 sm:p-4 font-mono font-bold text-emerald-400">
+                    <tr key={pkg.id} className="hover:bg-white/[0.02] transition-colors">
+                      <td className="p-3 sm:p-3.5 font-mono font-medium text-emerald-400 tabular-nums">
                         {invoice?.invoiceCode || `#INV-${pkg.id.slice(0, 8)}`}
                       </td>
-                      <td className="p-3 sm:p-4">
-                        <p className="font-semibold text-white">{pkg.packageName}</p>
-                        <p className="text-[10px] text-zinc-400">
+                      <td className="p-3 sm:p-3.5">
+                        <p className="font-medium text-white">{pkg.packageName}</p>
+                        <p className="text-[11px] text-zinc-400">
                           {isPT ? "Gói PT 1:1" : "Thẻ Hội Viên"}
                           {pkg.trainer ? ` • HLV: ${pkg.trainer.fullName}` : ""}
                         </p>
                       </td>
-                      <td className="p-3 sm:p-4 text-zinc-350">
+                      <td className="p-3 sm:p-3.5 text-zinc-300">
                         {isPT ? (
-                          <span className="font-semibold text-emerald-300">
+                          <span className="font-medium text-emerald-400 tabular-nums">
                             {pkg.remainingSessions}/{pkg.totalSessions} buổi còn lại
                           </span>
                         ) : (
-                          <span>Đến {new Date(pkg.endDate).toLocaleDateString("vi-VN")}</span>
+                          <span className="tabular-nums">Đến {new Date(pkg.endDate).toLocaleDateString("vi-VN")}</span>
                         )}
                       </td>
-                      <td className="p-3 sm:p-4 text-zinc-200 font-extrabold">
+                      <td className="p-3 sm:p-3.5 text-zinc-200 font-medium tabular-nums">
                         {formatVND(pkg.actualPrice)}
                       </td>
-                      <td className="p-3 sm:p-4">
+                      <td className="p-3 sm:p-3.5">
                         <span
-                          className={`px-2 py-0.5 text-[8px] font-black rounded-md uppercase border ${
+                          className={`px-2 py-0.5 text-[10px] font-medium rounded-full border ${
                             pkg.status === "ACTIVE"
                               ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
                               : pkg.status === "PENDING"
                               ? "bg-amber-500/10 border-amber-500/20 text-amber-400"
-                              : "bg-zinc-800 border-zinc-700 text-zinc-400"
+                              : "bg-white/[0.04] border-white/[0.08] text-zinc-400"
                           }`}
                         >
                           {pkg.status === "ACTIVE"
@@ -308,10 +305,10 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
                             : "Hết hạn"}
                         </span>
                       </td>
-                      <td className="p-3 sm:p-4 text-right">
+                      <td className="p-3 sm:p-3.5 text-right">
                         <Link
                           href="/lich-su-giao-dich"
-                          className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-semibold"
+                          className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-medium"
                         >
                           <span>Xem</span>
                           <ChevronRight className="w-3 h-3" />
@@ -324,7 +321,7 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
                 <tr>
                   <td colSpan={6} className="p-6 text-center text-zinc-400">
                     Chưa có gói tập nào. Hãy khám phá các gói tập hội viên và PT tại{" "}
-                    <Link href="/goi-tap" className="text-emerald-400 underline font-bold">
+                    <Link href="/goi-tap" className="text-emerald-400 underline font-medium">
                       Cửa hàng gói tập
                     </Link>
                     .

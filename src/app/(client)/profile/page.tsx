@@ -455,7 +455,7 @@ export default function ProfilePage() {
     <div className="max-w-5xl mx-auto space-y-6 pb-12 animate-fade-in text-zinc-100">
       {/* Toast Alert */}
       {successToast && (
-        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-[#1e293b] border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-xl shadow-2xl animate-slide-in">
+        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-[#111622] border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-lg shadow-xl animate-slide-in">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
           <span className="text-sm font-semibold">{successToast}</span>
         </div>
@@ -476,7 +476,7 @@ export default function ProfilePage() {
       {/* 2. SETTINGS TABS WORKFLOW */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
         {/* Navigation Sidebar menu - Desktop only */}
-        <div className="hidden lg:block bg-[#1e293b] border border-zinc-800/40 rounded-2xl p-2.5 space-y-1 lg:col-span-1 shadow-md">
+        <div className="hidden lg:block bg-[#111622] border border-white/[0.08] rounded-xl p-2 space-y-1 lg:col-span-1 shadow-md">
           <button
             onClick={() => setActiveTab("personal")}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -593,14 +593,14 @@ export default function ProfilePage() {
 
         {/* Mobile Navigation Trigger Button */}
         <div
-          className="lg:hidden w-full bg-[#1e293b] border border-zinc-800/40 rounded-2xl p-4 flex items-center justify-between shadow-md cursor-pointer"
+          className="lg:hidden w-full bg-[#111622] border border-white/[0.08] rounded-xl p-3.5 flex items-center justify-between shadow-md cursor-pointer"
           onClick={() => setIsMobileNavOpen(true)}
         >
           <div className="flex items-center gap-3">
             {activeTab === "personal" && (
               <>
                 <User className="w-4 h-4 text-emerald-400" />
-                <span className="text-xs font-bold text-white">
+                <span className="text-xs font-semibold text-white">
                   Thông Tin Cá Nhân
                 </span>
               </>
@@ -608,7 +608,7 @@ export default function ProfilePage() {
             {activeTab === "security" && (
               <>
                 <Shield className="w-4.5 h-4.5 text-emerald-400" />
-                <span className="text-xs font-bold text-white">
+                <span className="text-xs font-semibold text-white">
                   Bảo Mật & Mật Khẩu
                 </span>
               </>
@@ -616,7 +616,7 @@ export default function ProfilePage() {
             {activeTab === "notifications" && (
               <>
                 <Bell className="w-4.5 h-4.5 text-emerald-400" />
-                <span className="text-xs font-bold text-white">
+                <span className="text-xs font-semibold text-white">
                   Cài Đặt Thông Báo
                 </span>
               </>
@@ -624,7 +624,7 @@ export default function ProfilePage() {
             {activeTab === "membership" && (
               <>
                 <CreditCard className="w-4.5 h-4.5 text-emerald-400" />
-                <span className="text-xs font-bold text-white">
+                <span className="text-xs font-semibold text-white">
                   Thẻ Thành Viên
                 </span>
               </>
@@ -632,7 +632,7 @@ export default function ProfilePage() {
             {activeTab === "availability" && (
               <>
                 <CalendarCheck className="w-4.5 h-4.5 text-emerald-400" />
-                <span className="text-xs font-bold text-white">
+                <span className="text-xs font-semibold text-white">
                   Lịch Rảnh & Giờ Tập (PT)
                 </span>
               </>
@@ -640,13 +640,13 @@ export default function ProfilePage() {
             {activeTab === "check-in-history" && (
               <>
                 <History className="w-4.5 h-4.5 text-emerald-400" />
-                <span className="text-xs font-bold text-white">
+                <span className="text-xs font-semibold text-white">
                   Lịch Sử Điểm Danh
                 </span>
               </>
             )}
           </div>
-          <div className="flex items-center gap-1.5 text-zinc-400 hover:text-zinc-200 text-[10px] font-bold bg-[#0c101d] px-2.5 py-1.5 border border-zinc-800 rounded-lg transition-colors">
+          <div className="flex items-center gap-1.5 text-zinc-400 hover:text-zinc-200 text-[10px] font-medium bg-[#090d14] px-2.5 py-1 border border-white/[0.08] rounded-md transition-colors">
             <span>Danh mục</span>
             <Menu className="w-3.5 h-3.5 text-emerald-500" />
           </div>
@@ -662,7 +662,7 @@ export default function ProfilePage() {
             />
 
             {/* Bottom Sheet Drawer */}
-            <div className="fixed bottom-0 left-0 right-0 bg-[#1e293b] border-t border-zinc-800 rounded-t-3xl p-6 z-50 space-y-4 max-h-[80vh] overflow-y-auto shadow-2xl lg:hidden animate-slide-up text-left">
+            <div className="fixed bottom-0 left-0 right-0 bg-[#111622] border-t border-white/[0.08] rounded-t-2xl p-5 z-50 space-y-4 max-h-[80vh] overflow-y-auto shadow-2xl lg:hidden animate-slide-up text-left">
               <div className="flex justify-between items-center pb-2 border-b border-zinc-800/60">
                 <h4 className="text-xs font-black uppercase text-white tracking-widest">
                   Danh Mục Cài Đặt

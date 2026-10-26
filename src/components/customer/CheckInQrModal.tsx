@@ -33,15 +33,15 @@ export default function CheckInQrModal({
       <div className="absolute inset-0" onClick={onClose} />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-md bg-[#0a101f] border border-[#1e2c47] rounded-3xl p-6 shadow-2xl shadow-emerald-500/10 z-10 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div className="relative w-full max-w-md bg-[#111622] border border-white/[0.08] rounded-xl p-6 shadow-2xl z-10 space-y-4 max-h-[90vh] overflow-y-auto">
         {/* Header Modal */}
-        <div className="flex items-center justify-between border-b border-[#1b2742] pb-3">
+        <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
               <QrCode className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-black text-white tracking-wide uppercase">
+              <h3 className="text-sm font-semibold text-white tracking-wide uppercase">
                 Mã Check-in Vào Cửa
               </h3>
               <p className="text-[10px] text-zinc-400">
@@ -52,7 +52,7 @@ export default function CheckInQrModal({
 
           <button
             onClick={onClose}
-            className="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-xl transition cursor-pointer"
+            className="p-1.5 text-zinc-400 hover:text-white hover:bg-white/[0.04] rounded-lg transition cursor-pointer"
             title="Đóng"
           >
             <X className="w-4 h-4" />

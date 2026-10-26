@@ -173,34 +173,34 @@ export default function ForgotPasswordPage() {
     <div className="w-full max-w-md mx-auto space-y-6 animate-fade-in">
       {/* Header */}
       <div className="text-center space-y-2">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500/20 to-cyan-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mx-auto shadow-lg shadow-emerald-500/10">
+        <div className="w-12 h-12 rounded-xl bg-white/[0.05] border border-white/[0.08] flex items-center justify-center text-zinc-200 mx-auto">
           {step === "SUCCESS" ? (
-            <CheckCircle2 className="w-6 h-6 text-emerald-400" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-400" />
           ) : step === "RESET" ? (
-            <ShieldCheck className="w-6 h-6 text-emerald-400" />
+            <ShieldCheck className="w-5 h-5 text-zinc-300" />
           ) : (
-            <KeyRound className="w-6 h-6 text-emerald-400" />
+            <KeyRound className="w-5 h-5 text-zinc-300" />
           )}
         </div>
-        <h2 className="text-2xl font-extrabold text-white tracking-tight">
+        <h2 className="text-2xl font-bold text-white tracking-tight">
           {step === "SUCCESS"
-            ? "Đổi mật khẩu thành công!"
+            ? "Đổi mật khẩu thành công"
             : step === "RESET"
             ? "Đặt lại mật khẩu mới"
-            : "Quên mật khẩu?"}
+            : "Quên mật khẩu"}
         </h2>
         <p className="text-xs text-zinc-400 max-w-sm mx-auto leading-relaxed">
           {step === "SUCCESS"
             ? "Mật khẩu tài khoản OmniGym của bạn đã được cập nhật an toàn. Hãy đăng nhập ngay."
             : step === "RESET"
             ? `Nhập mã xác thực 6 số gửi tới ${email} cùng mật khẩu mới của bạn.`
-            : "Nhập địa chỉ email đăng ký để nhận mã OTP xác thực đặt lại mật khẩu."}
+            : "Nhập địa chỉ email đăng ký để nhận mã xác thực đặt lại mật khẩu."}
         </p>
       </div>
 
       {/* Alert Error */}
       {errorMsg && (
-        <div className="p-3.5 bg-red-500/10 border border-red-500/30 rounded-xl flex items-start gap-2.5 text-xs text-red-400 animate-fade-in">
+        <div className="p-3.5 bg-red-500/10 border border-red-500/20 rounded-xl flex items-start gap-2.5 text-xs text-red-400">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
           <span className="leading-relaxed">{errorMsg}</span>
         </div>
@@ -208,7 +208,7 @@ export default function ForgotPasswordPage() {
 
       {/* Alert Success / Info */}
       {successMsg && step !== "SUCCESS" && (
-        <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl flex items-start gap-2.5 text-xs text-emerald-400 animate-fade-in">
+        <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-start gap-2.5 text-xs text-emerald-400">
           <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" />
           <span className="leading-relaxed">{successMsg}</span>
         </div>
@@ -218,8 +218,8 @@ export default function ForgotPasswordPage() {
       {step === "EMAIL" && (
         <form onSubmit={handleRequestOtp} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-zinc-300">
-              Địa chỉ Email
+            <label className="block text-xs font-medium text-zinc-300">
+              Địa chỉ email
             </label>
             <div className="relative">
               <input
@@ -228,7 +228,7 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@example.com"
-                className="w-full pl-10 pr-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-all"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none transition-colors"
               />
               <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3" />
             </div>
@@ -237,15 +237,15 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 px-4 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full py-3 px-4 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Đang gửi mã OTP...</span>
+                <Loader2 className="w-4 h-4 animate-spin text-zinc-950" />
+                <span>Đang gửi mã...</span>
               </>
             ) : (
-              <span>Gửi mã xác thực OTP</span>
+              <span>Gửi mã xác thực</span>
             )}
           </button>
         </form>
@@ -257,8 +257,8 @@ export default function ForgotPasswordPage() {
           {/* OTP Input */}
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
-              <label className="block text-xs font-semibold text-zinc-300">
-                Mã xác thực OTP (6 chữ số)
+              <label className="block text-xs font-medium text-zinc-300">
+                Mã xác thực (6 chữ số)
               </label>
               <button
                 type="button"
@@ -267,7 +267,7 @@ export default function ForgotPasswordPage() {
                   setErrorMsg("");
                   setSuccessMsg("");
                 }}
-                className="text-[11px] text-emerald-400 hover:text-emerald-300 font-medium cursor-pointer"
+                className="text-[11px] text-zinc-400 hover:text-white font-medium cursor-pointer transition-colors"
               >
                 Đổi email khác
               </button>
@@ -280,7 +280,7 @@ export default function ForgotPasswordPage() {
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
                 placeholder="123456"
-                className="w-full pl-10 pr-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-center text-lg tracking-[0.4em] font-mono font-bold text-emerald-400 placeholder-zinc-600 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-all"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-center text-lg tracking-[0.4em] font-mono font-bold text-white placeholder-zinc-600 focus:outline-none transition-colors"
               />
               <KeyRound className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3.5" />
             </div>
@@ -288,7 +288,7 @@ export default function ForgotPasswordPage() {
 
           {/* New Password */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-zinc-300">
+            <label className="block text-xs font-medium text-zinc-300">
               Mật khẩu mới
             </label>
             <div className="relative">
@@ -298,7 +298,7 @@ export default function ForgotPasswordPage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Tối thiểu 6 ký tự"
-                className="w-full pl-10 pr-10 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-all"
+                className="w-full pl-10 pr-10 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none transition-colors"
               />
               <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3" />
               <button
@@ -313,7 +313,7 @@ export default function ForgotPasswordPage() {
             {/* Password Strength Meter */}
             {newPassword && (
               <div className="space-y-1 pt-1">
-                <div className="flex justify-between items-center text-[10px] font-bold">
+                <div className="flex justify-between items-center text-[10px] font-medium">
                   <span className="text-zinc-500">Độ mạnh mật khẩu:</span>
                   <span
                     className={
@@ -339,7 +339,7 @@ export default function ForgotPasswordPage() {
 
           {/* Confirm Password */}
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-zinc-300">
+            <label className="block text-xs font-medium text-zinc-300">
               Xác nhận mật khẩu mới
             </label>
             <div className="relative">
@@ -349,7 +349,7 @@ export default function ForgotPasswordPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Nhập lại mật khẩu mới"
-                className="w-full pl-10 pr-10 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/50 transition-all"
+                className="w-full pl-10 pr-10 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none transition-colors"
               />
               <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3" />
               <button
@@ -368,7 +368,7 @@ export default function ForgotPasswordPage() {
               type="button"
               disabled={resendCooldown > 0 || loading}
               onClick={handleResendOtp}
-              className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-emerald-400 disabled:opacity-50 disabled:hover:text-zinc-400 cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200 disabled:opacity-50 disabled:hover:text-zinc-400 cursor-pointer transition-colors"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               <span>
@@ -382,15 +382,15 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 px-4 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full py-3 px-4 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin text-zinc-950" />
                 <span>Đang đặt lại mật khẩu...</span>
               </>
             ) : (
-              <span>Xác nhận & Đổi mật khẩu</span>
+              <span>Xác nhận & đổi mật khẩu</span>
             )}
           </button>
         </form>
@@ -399,13 +399,13 @@ export default function ForgotPasswordPage() {
       {/* STEP 3: SUCCESS */}
       {step === "SUCCESS" && (
         <div className="space-y-6 text-center py-2">
-          <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm">
+          <div className="p-4 rounded-xl bg-white/[0.04] border border-white/[0.08] text-zinc-200 text-sm">
             Mật khẩu mới đã được kích hoạt. Hãy đăng nhập lại để tiếp tục trải nghiệm OmniGym.
           </div>
           <button
             type="button"
             onClick={() => router.push("/login")}
-            className="w-full py-3 px-4 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white font-bold text-sm rounded-xl shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
+            className="w-full py-3 px-4 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-sm rounded-xl shadow-xs transition-colors cursor-pointer"
           >
             Đăng nhập ngay
           </button>

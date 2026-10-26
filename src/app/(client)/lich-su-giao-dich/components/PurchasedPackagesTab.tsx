@@ -161,11 +161,11 @@ export default function PurchasedPackagesTab({
   }
 
   return (
-    <div className="bg-[#111827] border border-zinc-800 rounded-2xl overflow-hidden shadow-xl">
+    <div className="bg-[#111622] border border-white/[0.08] rounded-xl overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse min-w-[900px]">
           <thead>
-            <tr className="bg-[#0b1120] border-b border-zinc-800 text-zinc-400 font-bold uppercase tracking-wider text-[11px]">
+            <tr className="bg-[#090d14] border-b border-white/[0.08] text-zinc-400 font-medium uppercase tracking-wider text-[10px]">
               <th className="p-4">Mã HĐ & Ngày GD</th>
               <th className="p-4">Gói Dịch Vụ</th>
               <th className="p-4">Số Buổi Còn Lại</th>
@@ -175,7 +175,7 @@ export default function PurchasedPackagesTab({
               <th className="p-4 text-center">Thao Tác</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-800/80">
+          <tbody className="divide-y divide-white/[0.06]">
             {packages.map((item) => {
               const isPT = item.packageType === "PT";
               const invoice = item.latestInvoice;
@@ -247,16 +247,16 @@ export default function PurchasedPackagesTab({
                     {isPT ? (
                       <div className="space-y-1.5 max-w-[180px]">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-extrabold text-emerald-300 font-mono">
+                          <span className="font-semibold text-emerald-400 tabular-nums">
                             {item.remainingSessions} / {item.totalSessions} buổi
                           </span>
-                          <span className="text-[10px] text-zinc-400">
+                          <span className="text-[10px] text-zinc-400 tabular-nums">
                             {item.sessionProgressPercent}%
                           </span>
                         </div>
                         <div className="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full"
+                            className="h-full bg-emerald-500 rounded-full"
                             style={{ width: `${Math.min(100, Math.max(5, item.sessionProgressPercent))}%` }}
                           />
                         </div>

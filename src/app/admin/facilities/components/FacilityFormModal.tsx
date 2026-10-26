@@ -301,17 +301,17 @@ export default function FacilityFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#0f172a] border border-[#1e293b] rounded-2xl w-full max-w-3xl max-h-[92vh] overflow-hidden flex flex-col shadow-2xl animate-scale-up text-zinc-300">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-3xl max-h-[92vh] overflow-hidden flex flex-col shadow-2xl animate-scale-up text-zinc-300">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#1e293b] bg-[#131f37]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07] bg-[#111622]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-white">
               <Dumbbell className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-white tracking-wide">
+                <h2 className="text-base font-bold text-white tracking-wide">
                   {isEdit
                     ? "Cập Nhật Hồ Sơ Thiết Bị & Tiện Ích"
                     : "Đăng Ký Thêm Mới Thiết Bị / Cơ Sở Vật Chất"}
@@ -326,21 +326,21 @@ export default function FacilityFormModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Selection */}
-        <div className="flex border-b border-[#1e293b] bg-[#0c1424] px-6">
+        <div className="flex border-b border-white/[0.07] bg-[#090d14] px-6">
           <button
             type="button"
             onClick={() => setActiveTab("general")}
-            className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 ${
+            className={`py-3 px-4 text-xs font-semibold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === "general"
-                ? "border-emerald-500 text-emerald-400 bg-emerald-500/5"
-                : "border-transparent text-zinc-400 hover:text-zinc-200"
+                ? "border-white text-white bg-white/[0.04]"
+                : "border-transparent text-zinc-400 hover:text-white"
             }`}
           >
             <Building className="w-3.5 h-3.5" />
@@ -349,10 +349,10 @@ export default function FacilityFormModal({
           <button
             type="button"
             onClick={() => setActiveTab("maintenance")}
-            className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 ${
+            className={`py-3 px-4 text-xs font-semibold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === "maintenance"
-                ? "border-emerald-500 text-emerald-400 bg-emerald-500/5"
-                : "border-transparent text-zinc-400 hover:text-zinc-200"
+                ? "border-white text-white bg-white/[0.04]"
+                : "border-transparent text-zinc-400 hover:text-white"
             }`}
           >
             <Wrench className="w-3.5 h-3.5" />
@@ -361,10 +361,10 @@ export default function FacilityFormModal({
           <button
             type="button"
             onClick={() => setActiveTab("media")}
-            className={`py-3 px-4 text-xs font-bold border-b-2 transition-all flex items-center gap-2 ${
+            className={`py-3 px-4 text-xs font-semibold border-b-2 transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === "media"
-                ? "border-emerald-500 text-emerald-400 bg-emerald-500/5"
-                : "border-transparent text-zinc-400 hover:text-zinc-200"
+                ? "border-white text-white bg-white/[0.04]"
+                : "border-transparent text-zinc-400 hover:text-white"
             }`}
           >
             <ImageIcon className="w-3.5 h-3.5" />
@@ -390,7 +390,7 @@ export default function FacilityFormModal({
                 
                 {/* Tên Thiết Bị */}
                 <div>
-                  <label className="text-xs font-bold text-zinc-300 block mb-1.5">
+                  <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
                     Tên thiết bị / tiện ích <span className="text-rose-400">*</span>
                   </label>
                   <input
@@ -399,20 +399,20 @@ export default function FacilityFormModal({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="VD: Máy chạy bộ Technogym Excite Live Run"
-                    className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                    className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Phân Loại */}
                   <div>
-                    <label className="text-xs font-bold text-zinc-300 block mb-1.5">
+                    <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
                       Phân loại danh mục <span className="text-rose-400">*</span>
                     </label>
                     <select
                       value={category}
                       onChange={(e) => setCategory(e.target.value as FacilityCategory)}
-                      className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                      className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-white/25 transition-colors"
                     >
                       <option value="CARDIO">Máy Cardio & Sức Bền (Treadmill, Bike, Rower...)</option>
                       <option value="STRENGTH">Máy Khối / Cơ Lực (Selectorized / Smith...)</option>
@@ -445,7 +445,7 @@ export default function FacilityFormModal({
                         value={serialNumber}
                         onChange={(e) => setSerialNumber(e.target.value)}
                         placeholder="VD: EQ-TG-RUN-001"
-                        className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-white font-mono placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                        className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-white font-mono placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                       />
                     </div>
                   </div>
@@ -454,7 +454,7 @@ export default function FacilityFormModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Nhà sản xuất */}
                   <div>
-                    <label className="text-xs font-bold text-zinc-300 block mb-1.5">
+                    <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
                       Nhà sản xuất / Hãng
                     </label>
                     <div className="relative">
@@ -464,14 +464,14 @@ export default function FacilityFormModal({
                         value={manufacturer}
                         onChange={(e) => setManufacturer(e.target.value)}
                         placeholder="VD: Technogym (Italy), LifeFitness..."
-                        className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                        className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                       />
                     </div>
                   </div>
 
                   {/* Vị trí trong phòng */}
                   <div>
-                    <label className="text-xs font-bold text-zinc-300 block mb-1.5">
+                    <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
                       Vị trí khu vực bố trí
                     </label>
                     <div className="relative">
@@ -481,7 +481,7 @@ export default function FacilityFormModal({
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
                         placeholder="VD: Tầng 1 - Khu Cardio Zone A"
-                        className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                        className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                       />
                     </div>
                   </div>
@@ -494,23 +494,23 @@ export default function FacilityFormModal({
               <div className="space-y-4 animate-fade-in">
                 
                 {/* Trạng thái vận hành */}
-                <div className="bg-[#121c32]/50 p-4 rounded-xl border border-[#1a2b4b]">
-                  <label className="text-xs font-bold text-zinc-300 block mb-2">
+                <div className="bg-[#090d14] p-4 rounded-xl border border-white/[0.08]">
+                  <label className="text-xs font-semibold text-zinc-300 block mb-2">
                     Trạng thái vận hành thiết bị
                   </label>
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
                       onClick={() => setStatus("AVAILABLE")}
-                      className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${
+                      className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer ${
                         status === "AVAILABLE"
-                          ? "bg-emerald-500/10 border-emerald-500 text-white"
-                          : "bg-[#0f172a] border-[#1e293b] text-zinc-400 hover:border-zinc-700"
+                          ? "bg-emerald-500/10 border-emerald-500/40 text-white"
+                          : "bg-[#111622] border-white/[0.07] text-zinc-400 hover:text-white"
                       }`}
                     >
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 mt-1 shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 mt-1 shrink-0" />
                       <div>
-                        <p className="text-xs font-bold text-white">Sẵn Sàng Hoạt Động</p>
+                        <p className="text-xs font-semibold text-white">Sẵn Sàng Hoạt Động</p>
                         <p className="text-[10px] text-zinc-400 mt-0.5">
                           Hoạt động bình thường, học viên sử dụng tốt
                         </p>
@@ -520,15 +520,15 @@ export default function FacilityFormModal({
                     <button
                       type="button"
                       onClick={() => setStatus("MAINT")}
-                      className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${
+                      className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all cursor-pointer ${
                         status === "MAINT"
-                          ? "bg-amber-500/10 border-amber-500 text-white"
-                          : "bg-[#0f172a] border-[#1e293b] text-zinc-400 hover:border-zinc-700"
+                          ? "bg-amber-500/10 border-amber-500/40 text-white"
+                          : "bg-[#111622] border-white/[0.07] text-zinc-400 hover:text-white"
                       }`}
                     >
-                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400 mt-1 shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-amber-400 mt-1 shrink-0" />
                       <div>
-                        <p className="text-xs font-bold text-white">Đang Bảo Trì (MAINT)</p>
+                        <p className="text-xs font-semibold text-white">Đang Bảo Trì (MAINT)</p>
                         <p className="text-[10px] text-zinc-400 mt-0.5">
                           Tạm ngừng hoạt động để sửa chữa / kiểm định
                         </p>
@@ -540,33 +540,33 @@ export default function FacilityFormModal({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {/* Ngày Mua */}
                   <div>
-                    <label className="text-xs font-bold text-zinc-300 block mb-1.5">
+                    <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
                       Ngày mua / Nhập kho
                     </label>
                     <input
                       type="date"
                       value={purchaseDate}
                       onChange={(e) => setPurchaseDate(e.target.value)}
-                      className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                      className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-white/25 transition-colors"
                     />
                   </div>
 
                   {/* Hạn Bảo Hành */}
                   <div>
-                    <label className="text-xs font-bold text-zinc-300 block mb-1.5">
+                    <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
                       Hạn bảo hành chính hãng
                     </label>
                     <input
                       type="date"
                       value={warrantyExpiration}
                       onChange={(e) => setWarrantyExpiration(e.target.value)}
-                      className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                      className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-white/25 transition-colors"
                     />
                   </div>
 
                   {/* Chu kỳ bảo trì */}
                   <div>
-                    <label className="text-xs font-bold text-zinc-300 block mb-1.5">
+                    <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
                       Chu kỳ bảo dưỡng (ngày)
                     </label>
                     <input
@@ -575,7 +575,7 @@ export default function FacilityFormModal({
                       max={365}
                       value={maintenanceInterval}
                       onChange={(e) => setMaintenanceInterval(Number(e.target.value))}
-                      className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                      className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-white/25 transition-colors"
                     />
                   </div>
                 </div>
@@ -583,34 +583,34 @@ export default function FacilityFormModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Ngày bảo trì gần nhất */}
                   <div>
-                    <label className="text-xs font-bold text-zinc-300 block mb-1.5">
+                    <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
                       Ngày bảo trì gần nhất
                     </label>
                     <input
                       type="date"
                       value={lastMaintenanceDate}
                       onChange={(e) => setLastMaintenanceDate(e.target.value)}
-                      className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                      className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-white/25 transition-colors"
                     />
                   </div>
 
                   {/* Ngày bảo trì tiếp theo */}
                   <div>
-                    <label className="text-xs font-bold text-zinc-300 block mb-1.5">
+                    <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
                       Ngày bảo trì tiếp theo dự kiến
                     </label>
                     <input
                       type="date"
                       value={nextMaintenanceDate}
                       onChange={(e) => setNextMaintenanceDate(e.target.value)}
-                      className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                      className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-white/25 transition-colors"
                     />
                   </div>
                 </div>
 
                 {/* Ghi chú bảo trì */}
                 <div>
-                  <label className="text-xs font-bold text-zinc-300 block mb-1.5">
+                  <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
                     Ghi chú kỹ thuật & Lịch sử sửa chữa
                   </label>
                   <textarea
@@ -618,7 +618,7 @@ export default function FacilityFormModal({
                     value={maintenanceNotes}
                     onChange={(e) => setMaintenanceNotes(e.target.value)}
                     placeholder="VD: Đã thay dây curoa mới, bôi trơn bạc đạn, kiểm định độ an toàn đạt chuẩn."
-                    className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                    className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                   />
                 </div>
               </div>
@@ -628,23 +628,23 @@ export default function FacilityFormModal({
             {activeTab === "media" && (
               <div className="space-y-4 animate-fade-in">
                 
-                {/* 1. Upload from Device (Tải ảnh từ máy tính / thiết bị) */}
+                {/* 1. Upload from Device */}
                 <div>
-                  <label className="text-xs font-bold text-zinc-300 block mb-1.5">
+                  <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
                     Tải ảnh từ thiết bị (Tự động tải lên Cloudinary)
                   </label>
-                  <label className="relative flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-[#1a2b4b] hover:border-emerald-500/60 rounded-2xl cursor-pointer bg-[#0b1322] hover:bg-[#121c32] transition-all group overflow-hidden">
+                  <label className="relative flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-white/[0.08] hover:border-white/20 rounded-2xl cursor-pointer bg-[#090d14] hover:bg-white/[0.02] transition-all group overflow-hidden">
                     {isUploadingImage ? (
                       <div className="flex flex-col items-center justify-center gap-2">
-                        <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
-                        <span className="text-xs font-semibold text-emerald-300">
+                        <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
+                        <span className="text-xs font-semibold text-zinc-300">
                           {uploadProgressText || "Đang tải ảnh lên Cloudinary..."}
                         </span>
                       </div>
                     ) : (
                       <div className="flex flex-col items-center justify-center p-3 text-center">
-                        <Upload className="w-6 h-6 text-zinc-400 group-hover:text-emerald-400 mb-1.5 transition-colors" />
-                        <p className="text-xs text-zinc-300 font-bold group-hover:text-white">
+                        <Upload className="w-6 h-6 text-zinc-400 group-hover:text-white mb-1.5 transition-colors" />
+                        <p className="text-xs text-zinc-300 font-semibold group-hover:text-white">
                           Bấm để chọn file ảnh hoặc kéo thả vào đây
                         </p>
                         <p className="text-[10px] text-zinc-500 mt-0.5">
@@ -659,7 +659,7 @@ export default function FacilityFormModal({
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) handleFileUpload(file);
-                        e.target.value = ""; // Reset input so same file can be reselected
+                        e.target.value = "";
                       }}
                       className="hidden"
                     />
@@ -669,7 +669,7 @@ export default function FacilityFormModal({
                 {/* 2. Image URL & Cloudinary Sync */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-bold text-zinc-300">
+                    <label className="text-xs font-semibold text-zinc-300">
                       Hoặc đường dẫn ảnh thiết bị (Image URL)
                     </label>
                     {imageUrl && !imageUrl.startsWith("data:image/") && !imageUrl.includes("cloudinary.com") && (
@@ -677,7 +677,7 @@ export default function FacilityFormModal({
                         type="button"
                         onClick={handleUploadUrlToCloudinary}
                         disabled={isUploadingImage}
-                        className="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1 transition-colors disabled:opacity-50"
+                        className="text-[11px] font-semibold text-zinc-300 hover:text-white flex items-center gap-1 transition-colors disabled:opacity-50 cursor-pointer"
                       >
                         <CloudUpload className="w-3.5 h-3.5" />
                         <span>Đồng bộ link này lên Cloudinary</span>
@@ -690,7 +690,7 @@ export default function FacilityFormModal({
                       value={imageUrl.startsWith("data:image/") ? "" : imageUrl}
                       onChange={(e) => setImageUrl(e.target.value)}
                       placeholder="https://..."
-                      className="flex-1 bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors font-mono"
+                      className="flex-1 bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors font-mono"
                     />
                   </div>
                 </div>
@@ -706,10 +706,10 @@ export default function FacilityFormModal({
                         key={idx}
                         type="button"
                         onClick={() => setImageUrl(preset.url)}
-                        className={`text-xs px-2.5 py-1 rounded-lg border transition-all ${
+                        className={`text-xs px-2.5 py-1 rounded-xl border transition-all cursor-pointer ${
                           imageUrl === preset.url
-                            ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-                            : "bg-[#121c32] text-zinc-400 border-[#1a2b4b] hover:text-white"
+                            ? "bg-white/[0.1] text-white border-white/20 font-semibold"
+                            : "bg-[#090d14] text-zinc-400 border-white/[0.08] hover:text-white"
                         }`}
                       >
                         {preset.name}
@@ -722,20 +722,20 @@ export default function FacilityFormModal({
                 {imageUrl && (
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs font-bold text-zinc-400">Xem trước hình ảnh thiết bị:</span>
+                      <span className="text-xs font-semibold text-zinc-400">Xem trước hình ảnh thiết bị:</span>
                       {imageUrl.includes("cloudinary.com") ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
                           <CheckCircle2 className="w-3 h-3" />
                           <span>Lưu trữ Cloudinary CDN</span>
                         </span>
                       ) : imageUrl.startsWith("data:image/") ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full">
                           <span>Ảnh từ thiết bị (Sẵn sàng lưu)</span>
                         </span>
                       ) : null}
                     </div>
 
-                    <div className="relative rounded-xl overflow-hidden bg-black/40 border border-[#1e293b] aspect-video max-w-sm flex items-center justify-center group">
+                    <div className="relative rounded-xl overflow-hidden bg-black/40 border border-white/[0.08] aspect-video max-w-sm flex items-center justify-center group">
                       <img
                         src={imageUrl}
                         alt="Xem trước ảnh thiết bị"
@@ -747,7 +747,7 @@ export default function FacilityFormModal({
                       />
                       {isUploadingImage && (
                         <div className="absolute inset-0 bg-black/70 backdrop-blur-sm flex flex-col items-center justify-center gap-2">
-                          <Loader2 className="w-6 h-6 text-emerald-400 animate-spin" />
+                          <Loader2 className="w-6 h-6 text-white animate-spin" />
                           <p className="text-xs text-white font-medium">{uploadProgressText}</p>
                         </div>
                       )}
@@ -759,7 +759,7 @@ export default function FacilityFormModal({
                           )
                         }
                         title="Đặt lại ảnh mặc định"
-                        className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 text-zinc-400 hover:text-rose-400 hover:bg-black/90 transition-all opacity-0 group-hover:opacity-100"
+                        className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 text-zinc-400 hover:text-rose-400 hover:bg-black/90 transition-all opacity-0 group-hover:opacity-100 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -769,7 +769,7 @@ export default function FacilityFormModal({
 
                 {/* 5. Thông số kỹ thuật / Mô tả */}
                 <div>
-                  <label className="text-xs font-bold text-zinc-300 block mb-1.5">
+                  <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
                     Mô tả thông số kỹ thuật & Hướng dẫn sử dụng
                   </label>
                   <textarea
@@ -777,7 +777,7 @@ export default function FacilityFormModal({
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="VD: Tải trọng tối đa 200kg, màn hình LED cảm ứng hiển thị nhịp tim, kết nối Bluetooth, độ bền động cơ 10 năm."
-                    className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                    className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                   />
                 </div>
               </div>
@@ -785,11 +785,11 @@ export default function FacilityFormModal({
           </div>
 
           {/* Footer Form Buttons */}
-          <div className="flex items-center justify-between px-6 py-4 border-t border-[#1e293b] bg-[#131f37]">
+          <div className="flex items-center justify-between px-6 py-4 border-t border-white/[0.07] bg-[#111622]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
+              className="px-4 py-2 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] rounded-xl text-xs font-semibold text-zinc-300 hover:text-white transition-colors cursor-pointer"
             >
               Hủy Bỏ
             </button>
@@ -797,7 +797,7 @@ export default function FacilityFormModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 disabled:opacity-50 flex items-center gap-2 transition-all"
+              className="px-5 py-2.5 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 shadow-xs disabled:opacity-50 flex items-center gap-2 transition-all cursor-pointer"
             >
               {isSubmitting ? (
                 <>

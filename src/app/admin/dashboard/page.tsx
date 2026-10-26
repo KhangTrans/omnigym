@@ -189,60 +189,57 @@ export default function AdminDashboardPage() {
   const isPositiveGrowth = growthRate !== null && growthRate !== undefined && growthRate >= 0;
 
   return (
-    <div className="space-y-8 animate-fade-in pb-20 text-zinc-300">
+    <div className="space-y-6 animate-fade-in pb-16 text-zinc-300">
       {/* Title Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-black text-white tracking-tight flex items-center gap-2.5">
-            <ShieldCheck className="w-8 h-8 text-emerald-400" />
-            <span>Admin Control Center</span>
+          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+            <ShieldCheck className="w-6 h-6 text-emerald-400" />
+            <span>Trung tâm quản trị vận hành</span>
           </h1>
-          <p className="text-zinc-400 text-sm mt-1">
-            Trung tâm quản trị vận hành, phân tích tài chính PayOS & cơ cấu nguồn thu
+          <p className="text-zinc-400 text-xs mt-1">
+            Tổng quan chỉ số hoạt động, phân tích tài chính PayOS & lượt ra vào phòng tập
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <Link
             href="/admin/payments/statistics"
-            className="px-3.5 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all"
+            className="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors"
           >
-            <TrendingUp className="w-3.5 h-3.5" />
-            Báo Cáo Tài Chính Chuyên Sâu
+            <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Báo cáo tài chính</span>
           </Link>
-          <div className="bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3 py-2 flex items-center gap-2">
-            <Activity className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
-            <span className="text-xs font-bold text-white">Live</span>
+          <div className="bg-[#111622] border border-white/[0.08] rounded-lg px-2.5 py-1.5 flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            <span className="text-xs font-medium text-white">Live</span>
           </div>
         </div>
       </div>
 
       {/* Grid Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5 sm:gap-4">
         {/* Số Lượt Check-in Hôm Nay */}
         <Link
           href="/admin/check-in/statistics"
-          className="glass-panel p-5 rounded-2xl border border-rose-500/30 bg-rose-500/5 flex flex-col justify-between h-36 hover:border-rose-500/60 hover:bg-rose-500/10 transition-all duration-300 group cursor-pointer"
+          className="bg-[#111622] p-4 sm:p-5 rounded-xl border border-white/[0.07] flex flex-col justify-between h-36 hover:border-emerald-500/30 transition-colors group cursor-pointer"
         >
           <div className="flex justify-between items-start">
-            <span className="text-[10px] text-rose-300 uppercase font-black tracking-wider flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" />
-              Check-in Hôm Nay
+            <span className="text-xs text-zinc-400 font-medium">
+              Check-in hôm nay
             </span>
-            <div className="w-8 h-8 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-400 group-hover:scale-110 transition-transform">
-              <QrCode className="w-4.5 h-4.5" />
-            </div>
+            <QrCode className="w-4 h-4 text-emerald-400" />
           </div>
           <div>
             {isCheckInLoading ? (
-              <Skeleton className="h-8 w-20 bg-zinc-800" />
+              <Skeleton className="h-7 w-20 bg-zinc-800" />
             ) : (
-              <p className="text-2xl font-black text-white flex items-baseline gap-1.5">
+              <p className="text-2xl font-bold text-white tabular-nums flex items-baseline gap-1.5">
                 <span>{todayCheckIns.totalToday}</span>
-                <span className="text-xs font-semibold text-zinc-400">lượt vào</span>
+                <span className="text-xs font-normal text-zinc-400">lượt vào</span>
               </p>
             )}
-            <p className="text-xs text-rose-400 font-semibold flex items-center gap-1 mt-1">
+            <p className="text-xs text-emerald-400 font-medium flex items-center gap-1 mt-1">
               <span>{todayCheckIns.uniqueMembers} hội viên đến tập</span>
               <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </p>
@@ -250,24 +247,22 @@ export default function AdminDashboardPage() {
         </Link>
 
         {/* Doanh thu thực tế từ PayOS */}
-        <div className="glass-panel p-5 rounded-2xl border border-[#1a2438] bg-[#0c1424]/40 flex flex-col justify-between h-36 hover:border-emerald-500/30 transition-all duration-300">
+        <div className="bg-[#111622] p-4 sm:p-5 rounded-xl border border-white/[0.07] flex flex-col justify-between h-36">
           <div className="flex justify-between items-start">
-            <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
-              Doanh thu thực tế ({timeRange === "THIS_MONTH" ? "Tháng này" : timeRange === "LAST_7_DAYS" ? "7 ngày qua" : "30 ngày"})
+            <span className="text-xs text-zinc-400 font-medium truncate">
+              Doanh thu ({timeRange === "THIS_MONTH" ? "Tháng này" : timeRange === "LAST_7_DAYS" ? "7 ngày" : "30 ngày"})
             </span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
-              <DollarSign className="w-4.5 h-4.5" />
-            </div>
+            <DollarSign className="w-4 h-4 text-zinc-400" />
           </div>
           <div>
             {loading ? (
-              <Skeleton className="h-8 w-32 bg-zinc-800" />
+              <Skeleton className="h-7 w-32 bg-zinc-800" />
             ) : (
-              <p className="text-2xl font-black text-white">
+              <p className="text-2xl font-bold text-white tabular-nums">
                 {formatCurrency(grossRevenue)}
               </p>
             )}
-            <p className="text-xs text-emerald-400 font-bold flex items-center gap-1 mt-1">
+            <p className="text-xs text-emerald-400 font-medium flex items-center gap-1 mt-1">
               {growthRate !== null && growthRate !== undefined ? (
                 <>
                   {isPositiveGrowth ? (
@@ -278,7 +273,7 @@ export default function AdminDashboardPage() {
                   <span className={isPositiveGrowth ? "text-emerald-400" : "text-rose-400"}>
                     {growthRate > 0 ? `+${growthRate}%` : `${growthRate}%`}
                   </span>
-                  <span className="text-zinc-500 font-medium">vs kỳ trước</span>
+                  <span className="text-zinc-500 font-normal">vs kỳ trước</span>
                 </>
               ) : (
                 <span className="text-zinc-400 font-normal">
@@ -290,63 +285,56 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Đơn hàng qua Cổng PayOS */}
-        <div className="glass-panel p-5 rounded-2xl border border-[#1a2438] bg-[#0c1424]/40 flex flex-col justify-between h-36 hover:border-cyan-500/30 transition-all duration-300">
+        <div className="bg-[#111622] p-4 sm:p-5 rounded-xl border border-white/[0.07] flex flex-col justify-between h-36">
           <div className="flex justify-between items-start">
-            <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
-              Thanh toán PayOS (QR)
+            <span className="text-xs text-zinc-400 font-medium">
+              Thanh toán PayOS
             </span>
-            <div className="w-8 h-8 rounded-lg bg-cyan-500/10 flex items-center justify-center text-cyan-400">
-              <CreditCard className="w-4.5 h-4.5" />
-            </div>
+            <CreditCard className="w-4 h-4 text-zinc-400" />
           </div>
           <div>
             {loading ? (
-              <Skeleton className="h-8 w-24 bg-zinc-800" />
+              <Skeleton className="h-7 w-24 bg-zinc-800" />
             ) : (
-              <p className="text-2xl font-black text-white">
-                {stats?.summary?.totalPaidTransactions ?? 0} Đã Thu
+              <p className="text-2xl font-bold text-white tabular-nums">
+                {stats?.summary?.totalPaidTransactions ?? 0} đơn
               </p>
             )}
             <p className="text-xs text-amber-400 font-medium flex items-center gap-1 mt-1">
-              <span>{stats?.summary?.pendingTransactions ?? 0} đơn đang chờ xử lý</span>
+              <span>{stats?.summary?.pendingTransactions ?? 0} đơn chờ xử lý</span>
             </p>
           </div>
         </div>
 
         {/* Tổng Hội Viên */}
-        <div className="glass-panel p-5 rounded-2xl border border-[#1a2438] bg-[#0c1424]/40 flex flex-col justify-between h-36 hover:border-blue-500/30 transition-all duration-300">
+        <div className="bg-[#111622] p-4 sm:p-5 rounded-xl border border-white/[0.07] flex flex-col justify-between h-36">
           <div className="flex justify-between items-start">
-            <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
+            <span className="text-xs text-zinc-400 font-medium">
               Tổng hội viên
             </span>
-            <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400">
-              <Users className="w-4.5 h-4.5" />
-            </div>
+            <Users className="w-4 h-4 text-zinc-400" />
           </div>
           <div>
-            <p className="text-2xl font-black text-white">324 Thành viên</p>
-            <p className="text-xs text-zinc-400 font-bold flex items-center gap-0.5 mt-1">
-              <Zap className="w-3.5 h-3.5 text-blue-400" /> +42{" "}
-              <span className="text-zinc-500 font-medium">đăng ký mới tuần này</span>
+            <p className="text-2xl font-bold text-white tabular-nums">324 Thành viên</p>
+            <p className="text-xs text-zinc-400 font-medium flex items-center gap-1 mt-1">
+              <span className="text-emerald-400 font-semibold">+42</span>
+              <span className="text-zinc-500">mới tuần này</span>
             </p>
           </div>
         </div>
 
         {/* Tổng HLV */}
-        <div className="glass-panel p-5 rounded-2xl border border-[#1a2438] bg-[#0c1424]/40 flex flex-col justify-between h-36 hover:border-amber-500/30 transition-all duration-300">
+        <div className="bg-[#111622] p-4 sm:p-5 rounded-xl border border-white/[0.07] flex flex-col justify-between h-36">
           <div className="flex justify-between items-start">
-            <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
+            <span className="text-xs text-zinc-400 font-medium">
               HLV Hoạt động
             </span>
-            <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
-              <GraduationCap className="w-4.5 h-4.5" />
-            </div>
+            <GraduationCap className="w-4 h-4 text-zinc-400" />
           </div>
           <div>
-            <p className="text-2xl font-black text-white">16 PT</p>
-            <p className="text-xs text-amber-500 font-bold flex items-center gap-0.5 mt-1">
-              <AlertTriangle className="w-3.5 h-3.5" /> 2 hồ sơ{" "}
-              <span className="text-zinc-500 font-medium">mới chờ duyệt</span>
+            <p className="text-2xl font-bold text-white tabular-nums">16 PT</p>
+            <p className="text-xs text-amber-400 font-medium flex items-center gap-1 mt-1">
+              <span>2 hồ sơ mới chờ duyệt</span>
             </p>
           </div>
         </div>
@@ -355,7 +343,7 @@ export default function AdminDashboardPage() {
       {/* Main analytical contents layout split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left pane: Real Live Cash Flow Chart Analysis (8 cols) */}
-        <div className="lg:col-span-8 glass-panel rounded-3xl p-6 border border-[#1a2438] bg-[#0c1424]/40 flex flex-col space-y-6">
+        <div className="lg:col-span-8 rounded-2xl p-6 border border-white/[0.07] bg-[#111622] flex flex-col space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
               <h3 className="font-extrabold text-white text-base flex items-center gap-2">
@@ -368,7 +356,7 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Quick Time Range Preset Switcher */}
-            <div className="flex items-center gap-1 bg-[#070e1b] border border-[#1e2e4a] p-1 rounded-xl text-xs">
+            <div className="flex items-center gap-1 bg-[#090d14] border border-white/[0.08] p-1 rounded-xl text-xs">
               {[
                 { id: "LAST_7_DAYS", label: "7 Ngày" },
                 { id: "LAST_30_DAYS", label: "30 Ngày" },
@@ -380,8 +368,8 @@ export default function AdminDashboardPage() {
                   onClick={() => setTimeRange(preset.id)}
                   className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                     timeRange === preset.id
-                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-zinc-100 text-zinc-950 font-semibold shadow-xs"
+                      : "text-zinc-400 hover:text-white hover:bg-white/[0.04]"
                   }`}
                 >
                   {preset.label}
@@ -450,7 +438,7 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Quick source breakdown footer bar */}
-          <div className="pt-4 border-t border-[#1a2438] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="pt-4 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-4">
               {stats?.revenueBySource?.map((src, i) => (
                 <div key={src.type} className="flex items-center gap-2">
@@ -458,16 +446,16 @@ export default function AdminDashboardPage() {
                     className="size-2 rounded-full"
                     style={{ backgroundColor: SOURCE_COLORS[i % SOURCE_COLORS.length] }}
                   />
-                  <span className="text-slate-300 font-medium">{src.typeName}:</span>
-                  <span className="text-white font-bold">{formatCurrency(src.revenue)}</span>
-                  <span className="text-emerald-400">({src.percentage}%)</span>
+                  <span className="text-zinc-400 font-medium">{src.typeName}:</span>
+                  <span className="text-white font-bold tabular-nums">{formatCurrency(src.revenue)}</span>
+                  <span className="text-emerald-400 tabular-nums">({src.percentage}%)</span>
                 </div>
               ))}
             </div>
 
             <Link
               href="/admin/payments/statistics"
-              className="text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1 transition-colors"
+              className="text-zinc-300 hover:text-white font-medium flex items-center gap-1 transition-colors"
             >
               Xem đầy đủ biểu đồ cơ cấu <ChevronRight className="w-3.5 h-3.5" />
             </Link>
@@ -475,17 +463,17 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Right pane: System Logs activity feed (4 cols) */}
-        <div className="lg:col-span-4 glass-panel rounded-3xl p-6 border border-[#1a2438] bg-[#0c1424]/40 flex flex-col space-y-5">
+        <div className="lg:col-span-4 rounded-2xl p-6 border border-white/[0.07] bg-[#111622] flex flex-col space-y-5">
           <div className="flex items-center justify-between">
             <h3 className="font-extrabold text-white text-base">Hoạt động gần đây</h3>
-            <span className="text-[11px] text-zinc-400">Hôm nay</span>
+            <span className="text-[11px] text-zinc-500">Hôm nay</span>
           </div>
 
           <div className="flex-1 overflow-y-auto space-y-4 pr-1">
             {recentActivities.map((act, index) => (
               <div
                 key={index}
-                className="flex gap-3 items-start text-xs border-b border-[#1a2438]/40 pb-3 last:border-b-0"
+                className="flex gap-3 items-start text-xs border-b border-white/[0.05] pb-3 last:border-b-0"
               >
                 <span
                   className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
@@ -506,7 +494,7 @@ export default function AdminDashboardPage() {
 
           <Link
             href="/admin/payments"
-            className="w-full py-2.5 bg-[#121c32]/50 hover:bg-[#121c32] border border-[#1a2b4b]/60 text-zinc-300 hover:text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            className="w-full py-2.5 bg-[#090d14] hover:bg-white/[0.05] border border-white/[0.08] text-zinc-300 hover:text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
           >
             Quản lý danh sách giao dịch <ArrowUpRight className="w-4 h-4" />
           </Link>
@@ -514,8 +502,8 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Top 3 Huấn Luyện Viên Xuất Sắc Nhất Tháng (UC-57.4) */}
-      <div className="bg-[#0b1322] border border-[#1a273e] rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1a273e]/60 pb-4">
+      <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
               <Trophy className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -534,7 +522,7 @@ export default function AdminDashboardPage() {
           </div>
           <Link
             href="/admin/trainers"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#121c32] hover:bg-[#1a273e] border border-[#1a273e] text-zinc-300 hover:text-white rounded-xl text-xs font-semibold transition-all cursor-pointer w-fit shrink-0 self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#090d14] hover:bg-white/[0.05] border border-white/[0.08] text-zinc-300 hover:text-white rounded-xl text-xs font-semibold transition-all cursor-pointer w-fit shrink-0 self-start sm:self-auto"
           >
             <span>Xem Danh Sách HLV</span>
             <ChevronRight className="w-4 h-4" />

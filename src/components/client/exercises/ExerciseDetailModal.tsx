@@ -3,12 +3,8 @@
 import React, { useEffect } from "react";
 import {
   X,
-  Dumbbell,
   Flame,
-  SlidersHorizontal,
   Info,
-  Layers,
-  ChevronRight,
   ShieldCheck,
 } from "lucide-react";
 import {
@@ -75,29 +71,29 @@ export function ExerciseDetailModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto overscroll-contain">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity overscroll-contain"
+        className="fixed inset-0 bg-black/80 backdrop-blur-xs transition-opacity overscroll-contain"
         onClick={onClose}
       />
 
       {/* Modal Dialog Content */}
-      <div className="relative w-full max-w-3xl rounded-3xl bg-[#0c1424] border border-[#1a2438] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh] my-auto overscroll-contain">
+      <div className="relative w-full max-w-3xl rounded-2xl bg-[#111622] border border-white/[0.08] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh] my-auto overscroll-contain">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4.5 border-b border-[#1a2438] bg-[#0a0f1d]/80 sticky top-0 z-20 backdrop-blur-sm">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/[0.07] bg-[#111622] sticky top-0 z-20">
           <div className="space-y-1 pr-4">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#121c32] text-zinc-300 border border-[#1a2b4b]/60">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#090d14] text-zinc-300 border border-white/[0.07]">
                 <Flame className="w-3 h-3 text-orange-400" />
                 {exercise.muscle_group}
               </span>
               <span
-                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${getLevelBadge(
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${getLevelBadge(
                   exercise.level
                 )}`}
               >
                 {exercise.level || "Mới bắt đầu"}
               </span>
             </div>
-            <h2 className="text-lg sm:text-xl font-black text-white tracking-wide">
+            <h2 className="text-base sm:text-lg font-bold text-white tracking-wide">
               {exercise.name}
             </h2>
           </div>
@@ -105,7 +101,7 @@ export function ExerciseDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-full bg-zinc-800/60 hover:bg-zinc-800 text-zinc-400 hover:text-white transition flex-shrink-0 cursor-pointer"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition flex-shrink-0 cursor-pointer"
             aria-label="Đóng cửa sổ"
           >
             <X className="w-5 h-5" />
@@ -113,11 +109,11 @@ export function ExerciseDetailModal({
         </div>
 
         {/* Modal Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6 overscroll-contain">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 overscroll-contain">
           {/* Video Player */}
           <div className="space-y-2">
-            <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
-              <span>Thị phạm động tác</span>
+            <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+              Thị phạm động tác
             </h4>
             <ExerciseVideoPlayer
               videoUrl={exercise.videoUrl}
@@ -126,41 +122,41 @@ export function ExerciseDetailModal({
           </div>
 
           {/* Quick Specifications Meta Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-[#121c32]/50 border border-[#1a2b4b]/60 text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-[#090d14] border border-white/[0.07] text-xs">
             <div>
               <span className="text-zinc-500 font-medium block">Nhóm cơ chính</span>
-              <span className="font-bold text-white mt-0.5 block">
+              <span className="font-semibold text-white mt-0.5 block">
                 {exercise.muscle_group}
               </span>
             </div>
             <div>
               <span className="text-zinc-500 font-medium block">Dụng cụ tập</span>
-              <span className="font-bold text-white mt-0.5 block">
+              <span className="font-semibold text-white mt-0.5 block">
                 {exercise.equipment || "Không yêu cầu"}
               </span>
             </div>
             <div className="col-span-2 sm:col-span-1">
               <span className="text-zinc-500 font-medium block">Mức độ áp dụng</span>
-              <span className="font-bold text-emerald-400 mt-0.5 block">
+              <span className="font-semibold text-emerald-400 mt-0.5 block">
                 {exercise.level || "Mới bắt đầu"}
               </span>
             </div>
           </div>
 
           {/* Technical Step-by-Step Guidance */}
-          <div className="space-y-2 pt-2">
-            <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
-              <Info className="w-4 h-4 text-emerald-400" />
+          <div className="space-y-2 pt-1">
+            <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+              <Info className="w-3.5 h-3.5 text-emerald-400" />
               <span>Hướng dẫn kỹ thuật chi tiết</span>
             </h4>
-            <div className="p-5 rounded-2xl bg-[#070b13]/60 border border-[#1a2438]">
+            <div className="p-4 sm:p-5 rounded-xl bg-[#090d14] border border-white/[0.07]">
               <ExerciseTechnicalGuidance instruction={exercise.instruction} />
             </div>
           </div>
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-4 border-t border-[#1a2438] bg-[#0a0f1d]/80 flex items-center justify-between gap-3">
+        <div className="px-5 sm:px-6 py-3.5 border-t border-white/[0.07] bg-[#111622] flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5 text-xs text-zinc-500">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
             <span>Kỹ thuật chuẩn kiểm định bởi OmniGym</span>
@@ -169,7 +165,7 @@ export function ExerciseDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl text-xs font-bold text-zinc-200 bg-[#121c32] hover:bg-[#1a2847] border border-[#1a2b4b]/60 transition cursor-pointer"
+            className="px-4 py-2 rounded-lg text-xs font-medium text-zinc-200 bg-[#090d14] hover:bg-white/[0.05] border border-white/[0.08] transition cursor-pointer"
           >
             Đóng cửa sổ
           </button>

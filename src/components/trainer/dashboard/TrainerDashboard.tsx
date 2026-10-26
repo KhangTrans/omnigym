@@ -187,16 +187,16 @@ export function TrainerDashboard() {
         <Panel title="Thao tác nhanh">
           <div className="grid gap-2">
             <ButtonLink variant="outline" to="/trainer/lesson-plans/create">
-              <ClipboardList className="size-4 text-emerald-400" /> Tạo giáo án
+              <ClipboardList className="size-4 text-zinc-400" /> Tạo giáo án
             </ButtonLink>
             <ButtonLink variant="outline" to="/trainer/reschedule/requests">
-              <CalendarCheck className="size-4 text-amber-400" /> Xử lý đổi lịch
+              <CalendarCheck className="size-4 text-zinc-400" /> Xử lý đổi lịch
             </ButtonLink>
             <ButtonLink variant="outline" to="/trainer/days-off">
-              <CalendarDays className="size-4 text-cyan-400" /> Đăng ký ngày nghỉ
+              <CalendarDays className="size-4 text-zinc-400" /> Đăng ký ngày nghỉ
             </ButtonLink>
             <ButtonLink variant="outline" to="/trainer/certificates">
-              <Award className="size-4 text-purple-400" /> Tải chứng chỉ
+              <Award className="size-4 text-zinc-400" /> Tải chứng chỉ
             </ButtonLink>
             <ButtonLink variant="outline" to="/trainer/chat">
               <MessageSquare className="size-4 text-emerald-400" /> Nhắn học viên

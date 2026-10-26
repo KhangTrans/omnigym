@@ -83,7 +83,7 @@ export function DropdownMenuContent({
   return (
     <div
       className={cn(
-        "absolute z-50 mt-2 min-w-[10rem] overflow-hidden rounded-xl border border-zinc-800 bg-[#0c1424] p-1 text-zinc-200 shadow-xl backdrop-blur-md animate-in fade-in-0 zoom-in-95",
+        "absolute z-50 mt-2 min-w-[10rem] overflow-hidden rounded-xl border border-white/[0.08] bg-[#111622] p-1 text-zinc-200 shadow-xl backdrop-blur-md animate-in fade-in-0 zoom-in-95",
         alignClass,
         className
       )}
@@ -119,7 +119,7 @@ export function DropdownMenuItem({
       role="menuitem"
       onClick={handleClick}
       className={cn(
-        "relative flex cursor-pointer select-none items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium outline-none transition-colors hover:bg-zinc-800 hover:text-white focus:bg-zinc-800",
+        "relative flex cursor-pointer select-none items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium outline-none transition-colors hover:bg-white/[0.06] hover:text-white focus:bg-white/[0.06]",
         className
       )}
       {...props}

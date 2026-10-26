@@ -254,16 +254,16 @@ export default function UpdateManagerModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">
       <div
-        className="bg-[#0b1329] border border-[#1e293b] rounded-2xl w-full max-w-xl flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100"
+        className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Modal */}
-        <div className="p-5 md:p-6 border-b border-[#1e293b] flex items-start justify-between bg-[#0b1329]">
+        <div className="p-5 md:p-6 border-b border-white/[0.06] flex items-start justify-between bg-[#111622]">
           <div className="space-y-1">
-            <h3 className="text-lg md:text-xl font-bold text-white tracking-tight">
+            <h3 className="text-base md:text-lg font-semibold text-white tracking-tight">
               Cập nhật quản lý
             </h3>
-            <p className="text-sm font-medium text-emerald-400">
+            <p className="text-xs font-medium text-emerald-400">
               {managerToEdit.fullName || "—"}
             </p>
           </div>
@@ -271,7 +271,7 @@ export default function UpdateManagerModal({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-[#121c32] transition-colors cursor-pointer"
+            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.05] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -305,7 +305,7 @@ export default function UpdateManagerModal({
                     setFormData({ ...formData, fullName: e.target.value })
                   }
                   placeholder="Nhập họ và tên..."
-                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                 />
               </div>
 
@@ -322,7 +322,7 @@ export default function UpdateManagerModal({
                     setFormData({ ...formData, managerCode: e.target.value })
                   }
                   placeholder="VD: MGR-2026-001"
-                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 font-mono transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 font-mono transition-colors"
                 />
               </div>
 
@@ -339,7 +339,7 @@ export default function UpdateManagerModal({
                     setFormData({ ...formData, email: e.target.value })
                   }
                   placeholder="manager@omnigym.com"
-                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                 />
               </div>
 
@@ -355,7 +355,7 @@ export default function UpdateManagerModal({
                     setFormData({ ...formData, phone: e.target.value })
                   }
                   placeholder="0901 234 567"
-                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 font-mono transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 font-mono transition-colors"
                 />
               </div>
 
@@ -372,12 +372,12 @@ export default function UpdateManagerModal({
                       gender: e.target.value as Gender,
                     })
                   }
-                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500 cursor-pointer transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white focus:outline-none focus:border-white/25 cursor-pointer transition-colors"
                 >
-                  <option value="MALE" className="bg-[#0b1329] text-white">
+                  <option value="MALE" className="bg-[#111622] text-white">
                     Nam
                   </option>
-                  <option value="FEMALE" className="bg-[#0b1329] text-white">
+                  <option value="FEMALE" className="bg-[#111622] text-white">
                     Nữ
                   </option>
                 </select>
@@ -395,7 +395,7 @@ export default function UpdateManagerModal({
                   onChange={(e) =>
                     setFormData({ ...formData, dob: e.target.value })
                   }
-                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors scheme-dark"
+                  className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors scheme-dark"
                 />
               </div>
 
@@ -434,12 +434,12 @@ export default function UpdateManagerModal({
                       status: e.target.value as AccountStatus,
                     })
                   }
-                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500 cursor-pointer transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white focus:outline-none focus:border-white/25 cursor-pointer transition-colors"
                 >
-                  <option value="ACTIVE" className="bg-[#0f172a]">
+                  <option value="ACTIVE" className="bg-[#111622]">
                     Đang làm việc
                   </option>
-                  <option value="LOCKED" className="bg-[#0f172a]">
+                  <option value="LOCKED" className="bg-[#111622]">
                     Đã nghỉ
                   </option>
                 </select>
@@ -447,10 +447,10 @@ export default function UpdateManagerModal({
 
               {/* Quản lý mật khẩu đăng nhập */}
               <div className="sm:col-span-2">
-                <div className="p-4 bg-[#0f172a] border border-[#1e293b] rounded-xl space-y-3">
+                <div className="p-4 bg-[#090d14] border border-white/[0.08] rounded-xl space-y-3">
                   <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div className="flex items-start gap-2.5">
-                      <div className="p-1.5 rounded-lg bg-sky-500/10 text-sky-400 shrink-0 mt-0.5">
+                      <div className="p-1.5 rounded-lg bg-white/[0.05] text-zinc-300 shrink-0 mt-0.5 border border-white/[0.08]">
                         <KeyRound className="w-4 h-4" />
                       </div>
                       <div>
@@ -467,7 +467,7 @@ export default function UpdateManagerModal({
                       type="button"
                       onClick={handleResetPassword}
                       disabled={isResettingPassword || isSubmitting}
-                      className="shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-400 hover:text-sky-300 disabled:opacity-50 transition-colors flex items-center gap-1.5 cursor-pointer self-end sm:self-auto"
+                      className="shrink-0 px-3 py-1.5 text-xs font-medium rounded-lg bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.1] text-zinc-200 hover:text-white disabled:opacity-50 transition-colors flex items-center gap-1.5 cursor-pointer self-end sm:self-auto"
                     >
                       {isResettingPassword ? (
                         <>
@@ -488,19 +488,19 @@ export default function UpdateManagerModal({
           </div>
 
           {/* Footer Form Buttons */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#1e293b]">
+          <div className="flex justify-end gap-3 pt-4 border-t border-white/[0.06]">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white bg-[#0f172a] border border-[#1e293b] rounded-lg hover:bg-[#1e293b] transition-colors cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white bg-[#090d14] border border-white/[0.08] rounded-xl hover:bg-white/[0.05] transition-colors cursor-pointer"
             >
               Huỷ
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 text-xs font-bold rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-zinc-950 shadow-sm transition-all flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold rounded-xl bg-zinc-100 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed text-zinc-950 shadow-xs transition-all flex items-center gap-2 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

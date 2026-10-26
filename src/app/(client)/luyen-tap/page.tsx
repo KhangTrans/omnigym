@@ -212,12 +212,12 @@ export default function ClientWorkoutsPage() {
   const completedCount = sessions.filter(s => s.completed).length;
 
   return (
-    <div className="min-h-screen bg-[#070b13] pb-24 text-zinc-100 antialiased relative">
+    <div className="min-h-screen bg-[#090d14] pb-24 text-zinc-100 antialiased relative">
       
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-24 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 font-bold px-6 py-3 rounded-full shadow-lg shadow-emerald-500/20 z-50 flex items-center gap-2 animate-bounce">
-          <CheckCircle className="w-5 h-5" />
+        <div className="fixed top-24 left-1/2 -translate-x-1/2 bg-emerald-500 text-zinc-950 font-medium px-5 py-2.5 rounded-full shadow-lg z-50 flex items-center gap-2 text-xs animate-fade-in">
+          <CheckCircle className="w-4 h-4" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -225,40 +225,40 @@ export default function ClientWorkoutsPage() {
       {/* ========================================== */}
       {/* DESKTOP VIEW (lg and above) */}
       {/* ========================================== */}
-      <div className="hidden lg:grid lg:grid-cols-12 gap-8 max-w-7xl mx-auto py-6 px-4">
+      <div className="hidden lg:grid lg:grid-cols-12 gap-6 max-w-7xl mx-auto py-6 px-4">
         
         {/* Left Column: Weekly Schedule & Selectors (4 cols) */}
-        <div className="col-span-4 flex flex-col space-y-6">
+        <div className="col-span-4 flex flex-col space-y-5">
           <div>
-            <h1 className="text-2xl font-black text-white tracking-tight">Lộ trình của bạn</h1>
+            <h1 className="text-xl font-semibold text-white tracking-tight">Lộ trình của bạn</h1>
             <p className="text-xs text-zinc-400 mt-1">Xem kế hoạch và tiến trình huấn luyện viên thiết kế</p>
           </div>
 
           {/* Progress Card */}
-          <div className="glass-panel p-5 rounded-2xl border border-[#1a2438] bg-[#0c1424]/40 space-y-4">
+          <div className="p-5 rounded-xl border border-white/[0.07] bg-[#111622] space-y-4">
             <div className="flex justify-between items-center">
               <div>
-                <span className="text-[10px] text-zinc-550 uppercase font-bold tracking-wider">Tiến độ tuần này</span>
-                <h4 className="text-lg font-black text-white mt-1">{completedCount} trong số {sessions.length} buổi</h4>
+                <span className="text-[10px] text-zinc-400 uppercase font-medium tracking-wider">Tiến độ tuần này</span>
+                <h4 className="text-base font-semibold text-white mt-1 tabular-nums">{completedCount} trong số {sessions.length} buổi</h4>
               </div>
               <div className="flex gap-1.5">
-                {sessions.map((s, idx) => (
+                {sessions.map((s) => (
                   <span 
                     key={s.id}
-                    className={`w-3.5 h-7 rounded-md transition-all duration-300 ${
+                    className={`w-3.5 h-6 rounded-md transition-all duration-300 ${
                       s.completed 
-                        ? "bg-emerald-500 shadow-md shadow-emerald-500/20" 
-                        : "bg-[#070b13] border border-[#1a2438]"
+                        ? "bg-emerald-500" 
+                        : "bg-[#090d14] border border-white/[0.08]"
                     }`}
                   />
                 ))}
               </div>
             </div>
             
-            <div className="bg-[#121c32]/50 rounded-xl p-3.5 border border-[#1a2b4b]/60 flex items-center gap-3">
-              <Award className="w-8 h-8 text-amber-500 flex-shrink-0" />
+            <div className="bg-[#090d14] rounded-lg p-3.5 border border-white/[0.08] flex items-center gap-3">
+              <Award className="w-5 h-5 text-amber-400 shrink-0" />
               <div className="text-xs text-zinc-300 leading-snug">
-                Hoàn thành thêm **1 buổi tập** nữa để đạt huy hiệu **Chăm Chỉ Tuần**!
+                Hoàn thành thêm 1 buổi tập nữa để đạt huy hiệu Chăm chỉ tuần!
               </div>
             </div>
           </div>
@@ -266,61 +266,61 @@ export default function ClientWorkoutsPage() {
           {/* Quick link to Exercise library */}
           <Link
             href="/bai-tap"
-            className="flex items-center justify-between p-4 rounded-2xl bg-[#0c1424] hover:bg-[#121c32] border border-[#1a2438] hover:border-emerald-500/40 transition group"
+            className="flex items-center justify-between p-4 rounded-xl bg-[#111622] hover:bg-white/[0.03] border border-white/[0.07] hover:border-white/20 transition group"
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
                 <Video className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors">
+                <h4 className="text-xs font-semibold text-white group-hover:text-emerald-400 transition-colors">
                   Thư viện bài tập & Video
                 </h4>
-                <p className="text-[10px] text-zinc-400">
+                <p className="text-[11px] text-zinc-400">
                   Xem kỹ thuật chuẩn, nhịp thở & lỗi sai
                 </p>
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-emerald-400 group-hover:translate-x-1 transition-all" />
+            <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
           </Link>
 
           {/* Sessions List */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-widest pl-1">Lịch tập tuần này</h3>
-            <div className="space-y-3">
+            <h3 className="text-xs font-medium text-zinc-400 uppercase tracking-wider pl-1">Lịch tập tuần này</h3>
+            <div className="space-y-2.5">
               {sessions.map((s) => (
                 <div 
                   key={s.id}
                   onClick={() => setSelectedSessionId(s.id)}
-                  className={`border rounded-2xl p-4 cursor-pointer transition-all duration-200 flex justify-between items-center ${
+                  className={`border rounded-xl p-3.5 cursor-pointer transition-all duration-200 flex justify-between items-center ${
                     selectedSessionId === s.id 
-                      ? "bg-[#121c32] border-orange-500/40 shadow-lg" 
-                      : "bg-[#0c1424]/50 border-zinc-800/60 hover:bg-[#121c32]/35"
+                      ? "bg-white/[0.06] border-white/[0.15] shadow-xs" 
+                      : "bg-[#111622] border-white/[0.07] hover:bg-white/[0.03]"
                   }`}
                 >
                   <div className="space-y-1 min-w-0 pr-2">
-                    <span className="text-[9px] font-extrabold text-zinc-500 uppercase tracking-wider block">{s.dayLabel}</span>
-                    <h4 className="font-bold text-white text-sm truncate leading-snug">{s.name}</h4>
-                    <span className="text-[10px] text-zinc-400 flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-zinc-500" /> {s.duration}
+                    <span className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider block">{s.dayLabel}</span>
+                    <h4 className="font-semibold text-white text-xs truncate leading-snug">{s.name}</h4>
+                    <span className="text-[11px] text-zinc-400 flex items-center gap-1.5 tabular-nums">
+                      <Clock className="w-3 h-3 text-zinc-500" /> {s.duration}
                     </span>
                   </div>
                   
                   <div className="flex items-center gap-2">
                     {s.completed ? (
-                      <span className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full text-[9px] font-bold">
+                      <span className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full text-[10px] font-medium">
                         Đã xong
                       </span>
                     ) : s.active ? (
-                      <span className="bg-orange-500/10 border border-orange-500/20 text-orange-500 px-2 py-0.5 rounded-full text-[9px] font-bold animate-pulse">
+                      <span className="bg-amber-500/10 border border-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full text-[10px] font-medium">
                         Đang diễn ra
                       </span>
                     ) : (
-                      <span className="bg-zinc-800/80 border border-zinc-700/50 text-zinc-400 px-2 py-0.5 rounded-full text-[9px] font-bold">
+                      <span className="bg-white/[0.04] border border-white/[0.08] text-zinc-400 px-2 py-0.5 rounded-full text-[10px] font-medium">
                         Chờ
                       </span>
                     )}
-                    <ChevronRight className="w-4 h-4 text-zinc-650" />
+                    <ChevronRight className="w-3.5 h-3.5 text-zinc-500" />
                   </div>
                 </div>
               ))}
@@ -331,65 +331,67 @@ export default function ClientWorkoutsPage() {
 
         {/* Right Column: Workout Details (8 cols) */}
         <div className="col-span-8">
-          <div className="glass-panel rounded-3xl p-6 border border-[#1a2438] bg-[#0c1424]/40 space-y-6">
+          <div className="rounded-xl p-5 sm:p-6 border border-white/[0.07] bg-[#111622] space-y-6">
             
             {/* Session Header banner card */}
-            <div className="relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#121c32] to-[#070b13] p-6 border border-[#1a2b4b] flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="space-y-2">
+            <div className="relative rounded-lg overflow-hidden bg-[#090d14] p-5 border border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="space-y-1.5">
                 <div className="flex gap-2 items-center flex-wrap">
-                  <span className="px-2 py-0.5 bg-orange-500/10 text-orange-500 border border-orange-500/20 text-[10px] font-bold rounded uppercase tracking-wider">
+                  <span className="px-2 py-0.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] font-medium rounded-full uppercase tracking-wider">
                     {selectedSession.dayLabel}
                   </span>
-                  <span className="text-[10px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded">
+                  <span className="text-[11px] text-zinc-400 bg-white/[0.04] border border-white/[0.08] px-2 py-0.5 rounded-full tabular-nums">
                     Thời gian: {selectedSession.duration}
                   </span>
                 </div>
-                <h2 className="text-xl font-black text-white tracking-wide">{selectedSession.name}</h2>
+                <h2 className="text-lg font-semibold text-white tracking-wide">{selectedSession.name}</h2>
                 <p className="text-xs text-zinc-400 flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-zinc-550" /> Người giao giáo án: **{selectedSession.coach}**
+                  <User className="w-3.5 h-3.5 text-zinc-500" /> HLV phụ trách: <span className="text-zinc-200 font-medium">{selectedSession.coach}</span>
                 </p>
               </div>
 
               {!selectedSession.completed && (
                 <button 
                   onClick={() => showToast("Bắt đầu bài tập. Cố lên nhé!")}
-                  className="px-5 py-3 bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-zinc-950 font-black text-xs rounded-xl flex items-center gap-1.5 shadow-lg shadow-emerald-500/15 cursor-pointer active:scale-95 transition-all"
+                  className="px-4 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors shrink-0"
                 >
-                  <Play className="w-4 h-4 fill-zinc-950 stroke-zinc-950" />
-                  BẮT ĐẦU TẬP
+                  <Play className="w-3.5 h-3.5 fill-zinc-950 stroke-zinc-950" />
+                  Bắt đầu tập
                 </button>
               )}
             </div>
 
             {/* Exercises list card detail */}
-            <div className="space-y-4">
-              <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-widest pl-1">Cơ cấu buổi tập ({selectedSession.exercises.length} bài)</h3>
-              <div className="space-y-3">
+            <div className="space-y-3">
+              <h3 className="text-xs font-medium text-zinc-400 uppercase tracking-wider pl-1">
+                Cơ cấu buổi tập ({selectedSession.exercises.length} bài)
+              </h3>
+              <div className="space-y-2.5">
                 {selectedSession.exercises.map((ex, idx) => (
                   <div 
                     key={idx}
-                    className="bg-[#121c32]/50 border border-[#1a2b4b]/60 rounded-2xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:border-[#223b6b] transition-all"
+                    className="bg-[#090d14] border border-white/[0.08] rounded-lg p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:border-white/20 transition-all"
                   >
-                    <div className="flex gap-4 items-start">
-                      <span className="w-10 h-10 rounded-xl bg-[#0a0f1d] border border-[#1a2438] flex items-center justify-center font-bold text-sm text-zinc-450 flex-shrink-0">
+                    <div className="flex gap-3.5 items-start">
+                      <span className="w-8 h-8 rounded-lg bg-[#111622] border border-white/[0.08] flex items-center justify-center font-medium text-xs text-zinc-300 shrink-0 tabular-nums">
                         {ex.number}
                       </span>
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <h4 className="font-extrabold text-white text-sm">{ex.name}</h4>
-                          <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 text-[9px] font-bold rounded">
+                          <h4 className="font-semibold text-white text-xs">{ex.name}</h4>
+                          <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-medium rounded-full">
                             {ex.category}
                           </span>
                         </div>
                         <p className="text-xs text-zinc-400 leading-relaxed pr-6">{ex.note}</p>
-                        <div className="pt-1.5 flex items-center gap-2">
+                        <div className="pt-1 flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() =>
                               handleOpenExerciseGuide(ex.name, ex.category, ex.note)
                             }
                             disabled={activeGuideName === ex.name}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 transition cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 hover:text-emerald-300 transition cursor-pointer"
                           >
                             {activeGuideName === ex.name ? (
                               <Loader2 className="w-3 h-3 animate-spin text-emerald-400" />
@@ -402,9 +404,9 @@ export default function ClientWorkoutsPage() {
                       </div>
                     </div>
 
-                    <div className="text-left md:text-right flex-shrink-0 border-t md:border-t-0 border-zinc-800/80 pt-3 md:pt-0 w-full md:w-auto">
-                      <p className="text-sm font-bold text-white">{ex.setsReps}</p>
-                      <p className="text-[10px] text-zinc-500 mt-1">Nghỉ giữa hiệp: **{ex.rest}**</p>
+                    <div className="text-left md:text-right shrink-0 border-t md:border-t-0 border-white/[0.06] pt-2.5 md:pt-0 w-full md:w-auto">
+                      <p className="text-xs font-semibold text-white tabular-nums">{ex.setsReps}</p>
+                      <p className="text-[11px] text-zinc-400 mt-0.5 tabular-nums">Nghỉ giữa hiệp: <span className="text-zinc-300">{ex.rest}</span></p>
                     </div>
                   </div>
                 ))}
@@ -419,32 +421,32 @@ export default function ClientWorkoutsPage() {
       {/* =================================================== */}
       {/* MOBILE VIEW INTERFACE (below lg screen) */}
       {/* =================================================== */}
-      <div className="lg:hidden flex flex-col min-h-screen bg-[#070b13] -mx-6 -mt-6">
+      <div className="lg:hidden flex flex-col min-h-screen bg-[#090d14] -mx-6 -mt-6">
         
         {/* Mobile Header */}
-        <div className="px-6 pt-6 pb-4 bg-[#0a0f1d] border-b border-[#121c32] flex items-center justify-between">
+        <div className="px-6 pt-6 pb-4 bg-[#111622] border-b border-white/[0.08] flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold text-white tracking-wide">Lộ trình & Giáo án</h1>
-            <p className="text-[10px] text-zinc-500 uppercase font-bold tracking-wider mt-0.5">Tiến độ tuần: {completedCount}/{sessions.length} buổi</p>
+            <h1 className="text-lg font-semibold text-white tracking-tight">Lộ trình & Giáo án</h1>
+            <p className="text-[11px] text-zinc-400 mt-0.5 tabular-nums">Tiến độ tuần: {completedCount}/{sessions.length} buổi</p>
           </div>
-          <Award className="w-6 h-6 text-orange-500" />
+          <Award className="w-5 h-5 text-amber-400" />
         </div>
 
         {/* Mobile Content Scroll */}
-        <div className="flex-1 px-5 py-4 space-y-5 pb-28">
+        <div className="flex-1 px-4 py-4 space-y-4 pb-28">
           
           {/* Quick link to Exercise library on mobile */}
           <Link
             href="/bai-tap"
-            className="flex items-center justify-between p-3.5 rounded-2xl bg-[#0c1424] border border-[#1a2438] hover:border-emerald-500/40 transition"
+            className="flex items-center justify-between p-3.5 rounded-xl bg-[#111622] border border-white/[0.07] hover:border-white/20 transition"
           >
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
                 <Video className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-white">Thư viện bài tập & Video</h4>
-                <p className="text-[10px] text-zinc-400">Xem video thị phạm, nhịp thở & tư thế</p>
+                <h4 className="text-xs font-semibold text-white">Thư viện bài tập & Video</h4>
+                <p className="text-[11px] text-zinc-400">Xem video thị phạm, nhịp thở & tư thế</p>
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-zinc-500" />
@@ -456,10 +458,10 @@ export default function ClientWorkoutsPage() {
               <button
                 key={s.id}
                 onClick={() => setSelectedSessionId(s.id)}
-                className={`px-4 py-2 rounded-full text-xs font-bold transition-all border whitespace-nowrap cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all border whitespace-nowrap cursor-pointer ${
                   selectedSessionId === s.id
-                    ? "bg-orange-600 border-orange-600 text-white shadow-md shadow-orange-600/15"
-                    : "bg-zinc-900/80 border-zinc-800/40 text-zinc-400"
+                    ? "bg-zinc-100 border-white text-zinc-950 font-semibold shadow-xs"
+                    : "bg-[#111622] border-white/[0.08] text-zinc-400"
                 }`}
               >
                 {s.dayLabel.split(" ")[0]}
@@ -468,58 +470,58 @@ export default function ClientWorkoutsPage() {
           </div>
 
           {/* Current selected Session Banner */}
-          <div className="bg-[#121c33] border border-[#1a2b4a] rounded-2xl p-4 space-y-2.5 shadow-md">
+          <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 space-y-2.5">
             <div className="flex justify-between items-start">
               <div>
-                <span className="px-2 py-0.5 bg-orange-500/10 text-orange-500 border border-orange-500/20 text-[9px] font-bold rounded uppercase tracking-wider">
+                <span className="px-2 py-0.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] font-medium rounded-full uppercase tracking-wider">
                   {selectedSession.dayLabel}
                 </span>
-                <h3 className="font-extrabold text-white text-base mt-1.5 leading-snug">{selectedSession.name}</h3>
+                <h3 className="font-semibold text-white text-sm mt-1.5 leading-snug">{selectedSession.name}</h3>
               </div>
               
               {selectedSession.completed ? (
-                <span className="bg-emerald-500/15 text-emerald-400 text-[10px] px-2 py-0.5 rounded font-semibold shrink-0">
+                <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0">
                   Hoàn thành
                 </span>
               ) : selectedSession.active ? (
-                <span className="bg-orange-500/15 text-orange-500 text-[10px] px-2 py-0.5 rounded font-semibold shrink-0 animate-pulse">
+                <span className="bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0">
                   Hôm nay
                 </span>
               ) : (
-                <span className="bg-zinc-800 text-zinc-400 text-[10px] px-2 py-0.5 rounded font-semibold shrink-0">
+                <span className="bg-white/[0.04] text-zinc-400 border border-white/[0.08] text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0">
                   Chưa tập
                 </span>
               )}
             </div>
 
-            <div className="text-xs text-zinc-400 flex items-center justify-between border-t border-zinc-800/80 pt-2.5">
-              <span>Độ dài: **{selectedSession.duration}**</span>
-              <span>PT: **{selectedSession.coach.split(" ").slice(-2).join(" ")}**</span>
+            <div className="text-xs text-zinc-400 flex items-center justify-between border-t border-white/[0.06] pt-2.5">
+              <span className="tabular-nums">Độ dài: <strong className="text-zinc-300 font-medium">{selectedSession.duration}</strong></span>
+              <span>PT: <strong className="text-zinc-300 font-medium">{selectedSession.coach.split(" ").slice(-2).join(" ")}</strong></span>
             </div>
           </div>
 
           {/* Exercises Feed */}
-          <div className="space-y-4">
-            <h4 className="text-xs font-bold text-zinc-550 uppercase tracking-widest pl-1">Danh sách bài tập</h4>
+          <div className="space-y-3">
+            <h4 className="text-xs font-medium text-zinc-400 uppercase tracking-wider pl-1">Danh sách bài tập</h4>
             
             {selectedSession.exercises.map((ex, idx) => (
               <div 
                 key={idx}
-                className="bg-[#121c32]/85 border border-[#1a2b4b]/80 rounded-2xl p-4 space-y-3 shadow-sm"
+                className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 space-y-3"
               >
                 <div className="flex justify-between items-center">
-                  <div className="flex items-center gap-2">
-                    <span className="w-8 h-8 rounded-lg bg-[#0a0f1d] border border-zinc-850 flex items-center justify-center font-bold text-xs text-zinc-450">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-lg bg-[#090d14] border border-white/[0.08] flex items-center justify-center font-medium text-xs text-zinc-300 tabular-nums">
                       {ex.number}
                     </span>
-                    <h4 className="font-extrabold text-white text-sm">{ex.name}</h4>
+                    <h4 className="font-semibold text-white text-xs">{ex.name}</h4>
                   </div>
-                  <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 text-[9px] font-bold rounded">
+                  <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-medium rounded-full">
                     {ex.category}
                   </span>
                 </div>
 
-                <p className="text-xs text-zinc-400 leading-relaxed bg-[#0a0f1d]/50 p-2.5 rounded-xl border border-zinc-900">
+                <p className="text-xs text-zinc-400 leading-relaxed bg-[#090d14] p-2.5 rounded-lg border border-white/[0.06]">
                   {ex.note}
                 </p>
 
@@ -530,7 +532,7 @@ export default function ClientWorkoutsPage() {
                       handleOpenExerciseGuide(ex.name, ex.category, ex.note)
                     }
                     disabled={activeGuideName === ex.name}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 hover:text-emerald-300 transition cursor-pointer"
                   >
                     {activeGuideName === ex.name ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
@@ -541,13 +543,13 @@ export default function ClientWorkoutsPage() {
                   </button>
                 </div>
 
-                <div className="flex justify-between items-center text-xs pt-1 border-t border-zinc-800/40">
+                <div className="flex justify-between items-center text-xs pt-1.5 border-t border-white/[0.06]">
                   <span className="text-zinc-500">Mục tiêu:</span>
-                  <span className="font-bold text-white">{ex.setsReps}</span>
+                  <span className="font-semibold text-white tabular-nums">{ex.setsReps}</span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-zinc-500">Thời gian nghỉ:</span>
-                  <span className="font-bold text-slate-350">{ex.rest}</span>
+                  <span className="font-medium text-zinc-400 tabular-nums">{ex.rest}</span>
                 </div>
               </div>
             ))}
@@ -557,10 +559,10 @@ export default function ClientWorkoutsPage() {
           {!selectedSession.completed && (
             <button
               onClick={() => showToast("Bắt đầu bài tập thôi nào!")}
-              className="w-full py-4 bg-gradient-to-r from-emerald-500 to-cyan-500 text-zinc-950 font-black text-sm rounded-2xl shadow-lg shadow-emerald-500/20 active:scale-98 transition-all flex items-center justify-center gap-2"
+              className="w-full py-3 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <Play className="w-4 h-4 fill-zinc-950 stroke-zinc-950" />
-              BẮT ĐẦU TẬP LUYỆN NGAY
+              Bắt đầu tập luyện
             </button>
           )}
 

@@ -34,11 +34,11 @@ export default function StaffStatusModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#121c32] border border-[#1a2b4b] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
-        <div className="p-5 border-b border-[#1a2b4b] flex items-center justify-between">
-          <h3 className="text-sm font-black uppercase tracking-wider text-white flex items-center gap-2">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
+        <div className="p-5 border-b border-white/[0.06] flex items-center justify-between">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-white flex items-center gap-2">
             {isLocking ? (
-              <span className="p-1 rounded-lg bg-red-500/10 text-red-400">
+              <span className="p-1 rounded-lg bg-rose-500/10 text-rose-400">
                 <Lock className="w-4 h-4" />
               </span>
             ) : (
@@ -46,20 +46,20 @@ export default function StaffStatusModal({
                 <Unlock className="w-4 h-4" />
               </span>
             )}
-            {isLocking ? "Khoá tài khoản nhân viên (LOCKED)?" : "Mở khoá tài khoản (ACTIVE)?"}
+            {isLocking ? "Khoá tài khoản nhân viên" : "Mở khoá tài khoản"}
           </h3>
           <button
             onClick={onClose}
             disabled={isSubmitting}
-            className="p-1 text-zinc-400 hover:text-white rounded-lg hover:bg-[#1a2b4b] disabled:opacity-50"
+            className="p-1 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.05] disabled:opacity-50 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="p-6 space-y-4">
-          <div className="flex items-center gap-3 p-3 bg-[#0c1424] rounded-xl border border-[#1a2b4b]">
-            <div className="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center font-bold text-white text-xs">
+          <div className="flex items-center gap-3 p-3 bg-[#090d14] rounded-xl border border-white/[0.08]">
+            <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center font-semibold text-zinc-200 text-xs">
               {staff.fullName
                 .split(" ")
                 .filter(Boolean)
@@ -69,7 +69,7 @@ export default function StaffStatusModal({
                 .toUpperCase()}
             </div>
             <div>
-              <p className="text-xs font-bold text-white">{staff.fullName}</p>
+              <p className="text-xs font-semibold text-white">{staff.fullName}</p>
               <p className="text-[11px] text-zinc-400 font-mono">
                 {staff.staffCode} • {staff.email}
               </p>
@@ -82,12 +82,12 @@ export default function StaffStatusModal({
               : `Tài khoản của ${staff.fullName} sẽ được mở khoá. Nhân viên có thể đăng nhập tiếp tục làm việc bình thường.`}
           </p>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-[#1a2b4b]">
+          <div className="flex justify-end gap-3 pt-3 border-t border-white/[0.06]">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-bold text-zinc-400 hover:text-white bg-[#0c1424] border border-[#1a2b4b] rounded-xl hover:bg-[#1a2b4b] transition-colors disabled:opacity-50"
+              className="px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white bg-[#090d14] border border-white/[0.08] rounded-xl hover:bg-white/[0.05] transition-colors disabled:opacity-50 cursor-pointer"
             >
               Huỷ
             </button>
@@ -95,10 +95,10 @@ export default function StaffStatusModal({
               type="button"
               onClick={handleConfirm}
               disabled={isSubmitting}
-              className={`px-4 py-2 text-xs font-black rounded-xl transition-all shadow-md flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed ${
+              className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all shadow-xs flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
                 isLocking
-                  ? "bg-red-500 hover:bg-red-600 text-white shadow-red-500/20"
-                  : "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-emerald-500/20"
+                  ? "bg-rose-600 hover:bg-rose-500 text-white"
+                  : "bg-zinc-100 hover:bg-white text-zinc-950"
               }`}
             >
               {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}

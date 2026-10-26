@@ -91,11 +91,11 @@ export default function VerifyCertificateModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#182234] border border-zinc-800 rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-zinc-800">
+        <div className="flex items-center justify-between p-5 border-b border-white/[0.07]">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <div className="p-2 rounded-xl bg-white/[0.06] text-white border border-white/[0.08]">
               <Award className="w-5 h-5" />
             </div>
             <div>
@@ -103,7 +103,7 @@ export default function VerifyCertificateModal({
               <p className="text-xs text-zinc-400">HLV: {cert.trainer.fullName} ({cert.trainer.email})</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors">
+          <button onClick={onClose} className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -118,7 +118,7 @@ export default function VerifyCertificateModal({
           )}
 
           {/* Thông tin chứng chỉ */}
-          <div className="grid grid-cols-2 gap-3 p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/80 text-xs">
+          <div className="grid grid-cols-2 gap-3 p-4 rounded-xl bg-[#090d14] border border-white/[0.08] text-xs">
             <div>
               <span className="text-zinc-500 block">Tên chứng chỉ:</span>
               <span className="font-bold text-white">{cert.certificateName}</span>
@@ -129,11 +129,11 @@ export default function VerifyCertificateModal({
             </div>
             <div>
               <span className="text-zinc-500 block">Ngày cấp:</span>
-              <span className="text-zinc-300">{new Date(cert.issueDate).toLocaleDateString("vi-VN")}</span>
+              <span className="text-zinc-300 tabular-nums">{new Date(cert.issueDate).toLocaleDateString("vi-VN")}</span>
             </div>
             <div>
               <span className="text-zinc-500 block">Hạn chứng chỉ:</span>
-              <span className="text-zinc-300">{cert.expiryDate ? new Date(cert.expiryDate).toLocaleDateString("vi-VN") : "Vô thời hạn"}</span>
+              <span className="text-zinc-300 tabular-nums">{cert.expiryDate ? new Date(cert.expiryDate).toLocaleDateString("vi-VN") : "Vô thời hạn"}</span>
             </div>
           </div>
 
@@ -142,13 +142,13 @@ export default function VerifyCertificateModal({
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-semibold text-zinc-300">Ảnh scan bản gốc:</label>
               {cert.certificateUrl && (
-                <a href={cert.certificateUrl} target="_blank" rel="noreferrer" className="text-[11px] text-emerald-400 hover:underline flex items-center gap-1">
+                <a href={cert.certificateUrl} target="_blank" rel="noreferrer" className="text-[11px] text-zinc-300 hover:text-white hover:underline flex items-center gap-1">
                   Mở ảnh gốc <ExternalLink className="w-3 h-3" />
                 </a>
               )}
             </div>
             {cert.certificateUrl ? (
-              <div className="relative rounded-xl overflow-hidden border border-zinc-800 bg-black/50 max-h-80 flex items-center justify-center">
+              <div className="relative rounded-xl overflow-hidden border border-white/[0.08] bg-[#090d14] max-h-80 flex items-center justify-center">
                 <img src={cert.certificateUrl} alt={cert.certificateName} className="max-h-80 w-auto object-contain" />
               </div>
             ) : (
@@ -165,15 +165,15 @@ export default function VerifyCertificateModal({
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="Nhập lý do chi tiết để HLV nắm được thông tin..."
-                className="w-full bg-[#0c101d] border border-zinc-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-rose-500"
+                className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-rose-500"
               />
             </div>
           )}
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 bg-zinc-900/50 border-t border-zinc-800 flex items-center justify-end gap-2.5">
-          <button type="button" onClick={onClose} disabled={isSubmitting} className="px-4 py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-white bg-zinc-800 hover:bg-zinc-700 transition-colors">
+        <div className="p-4 bg-[#111622] border-t border-white/[0.07] flex items-center justify-end gap-2.5">
+          <button type="button" onClick={onClose} disabled={isSubmitting} className="px-4 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:text-white bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] transition-colors cursor-pointer">
             Đóng
           </button>
 
@@ -183,7 +183,7 @@ export default function VerifyCertificateModal({
                 type="button"
                 onClick={() => setRejectMode(true)}
                 disabled={isSubmitting}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 flex items-center gap-1.5 transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <XCircle className="w-4 h-4" />
                 Từ Chối
@@ -192,7 +192,7 @@ export default function VerifyCertificateModal({
                 type="button"
                 onClick={handleApprove}
                 disabled={isSubmitting}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-600/30 flex items-center gap-1.5 transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-950 bg-emerald-500 hover:bg-emerald-400 shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                 Phê Duyệt
@@ -203,7 +203,7 @@ export default function VerifyCertificateModal({
               type="button"
               onClick={handleReject}
               disabled={isSubmitting}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 flex items-center gap-1.5 transition-colors"
+              className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
               Xác Nhận Từ Chối

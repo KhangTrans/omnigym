@@ -91,7 +91,7 @@ export function DialogContent({
       {/* Content */}
       <div
         className={cn(
-          "relative z-50 grid w-full gap-4 rounded-2xl border border-zinc-800 bg-[#0c1424] p-6 shadow-2xl text-zinc-100 duration-200 animate-in fade-in-0 zoom-in-95",
+          "relative z-50 grid w-full gap-4 rounded-2xl border border-white/[0.08] bg-[#111622] p-6 shadow-2xl text-zinc-100 duration-200 animate-in fade-in-0 zoom-in-95",
           !hasCustomMaxWidth && "max-w-lg",
           className
         )}
@@ -99,7 +99,7 @@ export function DialogContent({
         {children}
         <button
           onClick={() => ctx.setOpen(false)}
-          className="absolute right-4 top-4 rounded-md p-1 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+          className="absolute right-4 top-4 rounded-lg p-1.5 text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
         >
           <X className="h-4 w-4" />
           <span className="sr-only">Đóng</span>

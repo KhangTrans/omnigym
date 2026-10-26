@@ -238,14 +238,14 @@ export function PaymentDetailModal({
       }}
     >
       <div
-        className="bg-[#0b1329] border border-[#1e293b] rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100 duration-200 animate-in fade-in-0 zoom-in-95 overscroll-contain"
+        className="bg-[#111622] border border-white/[0.08] rounded-xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100 duration-200 animate-in fade-in-0 zoom-in-95 overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Modal */}
-        <div className="p-5 md:p-6 border-b border-[#1e293b] flex items-start justify-between bg-[#0b1329]/90 backdrop-blur-md">
+        <div className="p-5 md:p-6 border-b border-white/[0.08] flex items-start justify-between bg-[#111622]">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <Receipt className="w-5 h-5" />
               </span>
               <div>
@@ -255,7 +255,7 @@ export function PaymentDetailModal({
                 >
                   <span>Chi tiết hóa đơn giao dịch</span>
                   {data?.invoiceCode && (
-                    <span className="font-mono text-emerald-400 bg-emerald-950/50 border border-emerald-800/60 px-2.5 py-0.5 rounded text-sm font-semibold">
+                    <span className="font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-800/50 px-2.5 py-0.5 rounded text-sm font-semibold tabular-nums">
                       {data.invoiceCode}
                     </span>
                   )}
@@ -266,7 +266,7 @@ export function PaymentDetailModal({
               <p className="text-xs text-zinc-400 flex items-center gap-1.5 pl-11">
                 <Clock size={13} className="text-zinc-500" />
                 Thời điểm ghi nhận:{" "}
-                <span className="text-zinc-300 font-medium">
+                <span className="text-zinc-300 font-medium tabular-nums">
                   {formatDateTime(data.paymentTime)}
                 </span>
               </p>
@@ -276,7 +276,7 @@ export function PaymentDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-[#121c32] transition-colors shrink-0"
+            className="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors shrink-0"
             title="Đóng modal"
             aria-label="Đóng"
           >
@@ -294,9 +294,9 @@ export function PaymentDetailModal({
                 <p className="text-sm">Đang tải thông tin chi tiết hóa đơn...</p>
               </div>
               <div className="space-y-3 pt-4">
-                <div className="h-20 bg-zinc-800/40 rounded-xl animate-pulse" />
-                <div className="h-28 bg-zinc-800/40 rounded-xl animate-pulse" />
-                <div className="h-28 bg-zinc-800/40 rounded-xl animate-pulse" />
+                <div className="h-20 bg-white/[0.05] rounded-xl animate-pulse" />
+                <div className="h-28 bg-white/[0.05] rounded-xl animate-pulse" />
+                <div className="h-28 bg-white/[0.05] rounded-xl animate-pulse" />
               </div>
             </div>
           )}
@@ -319,7 +319,7 @@ export function PaymentDetailModal({
                   variant="outline"
                   size="sm"
                   onClick={() => transactionId && fetchDetail(transactionId)}
-                  className="bg-[#0c1424] border-[#1a2438] text-zinc-300 hover:text-white"
+                  className="bg-[#090d14] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.06]"
                 >
                   <RefreshCw size={14} className="mr-1.5" />
                   Thử lại
@@ -329,7 +329,7 @@ export function PaymentDetailModal({
                   variant="secondary"
                   size="sm"
                   onClick={onClose}
-                  className="bg-zinc-800 text-white hover:bg-zinc-700"
+                  className="bg-white/[0.08] text-white hover:bg-white/[0.12]"
                 >
                   Đóng
                 </Button>
@@ -341,13 +341,13 @@ export function PaymentDetailModal({
           {!loading && !error && data && (
             <>
               {/* KHỐI 1: TÀI CHÍNH & THANH TOÁN (Prominent Card) */}
-              <div className="rounded-xl border border-emerald-500/20 bg-linear-to-br from-emerald-950/25 via-[#0b162c] to-[#0c1424] p-4 sm:p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#1e293b]/70">
+              <div className="rounded-xl border border-white/[0.08] bg-[#090d14] p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
                   <div className="space-y-0.5">
-                    <span className="text-xs uppercase font-medium tracking-wider text-emerald-400">
+                    <span className="text-xs uppercase font-medium tracking-wider text-zinc-400">
                       Tổng số tiền thanh toán
                     </span>
-                    <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight">
+                    <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight tabular-nums">
                       {formatCurrency(data.amount)}
                     </div>
                   </div>
@@ -355,18 +355,18 @@ export function PaymentDetailModal({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="space-y-1 p-2.5 rounded-lg bg-[#070d1a]/60 border border-[#1e293b]/50">
+                  <div className="space-y-1 p-2.5 rounded-lg bg-[#111622] border border-white/[0.06]">
                     <span className="text-zinc-400 block font-medium">
                       Phương thức thanh toán
                     </span>
                     <div>{renderPaymentMethod(data.paymentMethod)}</div>
                   </div>
 
-                  <div className="space-y-1 p-2.5 rounded-lg bg-[#070d1a]/60 border border-[#1e293b]/50">
+                  <div className="space-y-1 p-2.5 rounded-lg bg-[#111622] border border-white/[0.06]">
                     <span className="text-zinc-400 block font-medium">
                       Mã giao dịch tham chiếu
                     </span>
-                    <span className="font-mono text-zinc-200 block truncate font-medium">
+                    <span className="font-mono text-zinc-200 block truncate font-medium tabular-nums">
                       {data.transactionRef || "Không có (Giao dịch tại quầy)"}
                     </span>
                   </div>
@@ -384,7 +384,7 @@ export function PaymentDetailModal({
               </div>
 
               {/* KHỐI 2: THÔNG TIN KHÁCH HÀNG */}
-              <div className="space-y-3 rounded-xl border border-[#1e293b] bg-[#0c1424]/60 p-4 sm:p-5">
+              <div className="space-y-3 rounded-xl border border-white/[0.08] bg-[#090d14] p-4 sm:p-5">
                 <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                   <User className="w-4 h-4 text-emerald-400" />
                   Thông tin khách hàng
@@ -400,14 +400,14 @@ export function PaymentDetailModal({
 
                   <div className="space-y-1">
                     <label className="text-xs text-zinc-400">Mã khách hàng / hội viên</label>
-                    <div className="font-mono text-sm text-emerald-400 font-medium">
+                    <div className="font-mono text-sm text-emerald-400 font-medium tabular-nums">
                       {data.customerCode}
                     </div>
                   </div>
 
                   <div className="space-y-1">
                     <label className="text-xs text-zinc-400">Số điện thoại liên hệ</label>
-                    <div className="text-sm text-zinc-200 flex items-center gap-1.5">
+                    <div className="text-sm text-zinc-200 flex items-center gap-1.5 tabular-nums">
                       <Phone size={13} className="text-zinc-500" />
                       <span>{data.phone || "Chưa cập nhật"}</span>
                     </div>
@@ -424,7 +424,7 @@ export function PaymentDetailModal({
               </div>
 
               {/* KHỐI 3: THÔNG TIN GÓI DỊCH VỤ & HỢP ĐỒNG */}
-              <div className="space-y-3 rounded-xl border border-[#1e293b] bg-[#0c1424]/60 p-4 sm:p-5">
+              <div className="space-y-3 rounded-xl border border-white/[0.08] bg-[#090d14] p-4 sm:p-5">
                 <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                   <Dumbbell className="w-4 h-4 text-emerald-400" />
                   Dịch vụ & Gói tập đã mua
@@ -434,11 +434,11 @@ export function PaymentDetailModal({
                   <div className="sm:col-span-2 space-y-1">
                     <label className="text-xs text-zinc-400">Tên gói dịch vụ</label>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-bold text-white">
+                      <span className="text-sm font-semibold text-white">
                         {data.packageName}
                       </span>
                       <span
-                        className={`inline-block px-2 py-0.5 text-[10px] rounded font-semibold ${
+                        className={`inline-block px-2 py-0.5 text-[10px] rounded font-medium ${
                           data.packageType === "PT"
                             ? "bg-purple-500/10 text-purple-400 border border-purple-500/20"
                             : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
@@ -453,7 +453,7 @@ export function PaymentDetailModal({
 
                   <div className="space-y-1">
                     <label className="text-xs text-zinc-400">Thời hạn gói</label>
-                    <div className="text-sm font-medium text-zinc-200 flex items-center gap-1.5">
+                    <div className="text-sm font-medium text-zinc-200 flex items-center gap-1.5 tabular-nums">
                       <Clock size={13} className="text-zinc-500" />
                       <span>{data.durationDays} ngày</span>
                     </div>
@@ -462,7 +462,7 @@ export function PaymentDetailModal({
                   {data.packageType === "PT" && (
                     <div className="space-y-1">
                       <label className="text-xs text-zinc-400">Tổng số buổi tập kèm</label>
-                      <div className="text-sm font-medium text-purple-300 flex items-center gap-1.5">
+                      <div className="text-sm font-medium text-purple-300 flex items-center gap-1.5 tabular-nums">
                         <Award size={13} className="text-purple-400" />
                         <span>{data.totalSessions} buổi tập</span>
                       </div>
@@ -471,7 +471,7 @@ export function PaymentDetailModal({
 
                   <div className="space-y-1">
                     <label className="text-xs text-zinc-400">Ngày bắt đầu</label>
-                    <div className="text-sm text-zinc-200 flex items-center gap-1.5">
+                    <div className="text-sm text-zinc-200 flex items-center gap-1.5 tabular-nums">
                       <Calendar size={13} className="text-zinc-500" />
                       <span>{formatDate(data.startDate)}</span>
                     </div>
@@ -479,7 +479,7 @@ export function PaymentDetailModal({
 
                   <div className="space-y-1">
                     <label className="text-xs text-zinc-400">Ngày kết thúc / Hết hạn</label>
-                    <div className="text-sm text-zinc-200 flex items-center gap-1.5">
+                    <div className="text-sm text-zinc-200 flex items-center gap-1.5 tabular-nums">
                       <Calendar size={13} className="text-zinc-500" />
                       <span>{formatDate(data.endDate)}</span>
                     </div>
@@ -487,7 +487,7 @@ export function PaymentDetailModal({
 
                   <div className="space-y-1">
                     <label className="text-xs text-zinc-400">Giá áp dụng thực tế</label>
-                    <div className="text-sm font-semibold text-zinc-200">
+                    <div className="text-sm font-semibold text-zinc-200 tabular-nums">
                       {formatCurrency(data.actualPrice)}
                     </div>
                   </div>
@@ -496,7 +496,7 @@ export function PaymentDetailModal({
 
               {/* KHỐI 4: HUẤN LUYỆN VIÊN PHỤ TRÁCH (NẾU CÓ) */}
               {data.trainerName && (
-                <div className="space-y-3 rounded-xl border border-purple-500/20 bg-purple-950/10 p-4 sm:p-5">
+                <div className="space-y-3 rounded-xl border border-purple-500/20 bg-[#090d14] p-4 sm:p-5">
                   <h4 className="text-xs font-semibold text-purple-300 uppercase tracking-wider flex items-center gap-1.5">
                     <Award className="w-4 h-4 text-purple-400" />
                     Huấn luyện viên phụ trách
@@ -512,7 +512,7 @@ export function PaymentDetailModal({
 
                     <div className="space-y-1">
                       <label className="text-xs text-zinc-400">Số điện thoại liên hệ</label>
-                      <div className="text-sm text-zinc-200 flex items-center gap-1.5">
+                      <div className="text-sm text-zinc-200 flex items-center gap-1.5 tabular-nums">
                         <Phone size={13} className="text-zinc-500" />
                         <span>{data.trainerPhone || "Chưa cập nhật"}</span>
                       </div>
@@ -525,13 +525,13 @@ export function PaymentDetailModal({
         </div>
 
         {/* Footer Modal */}
-        <div className="p-4 md:p-5 border-t border-[#1e293b] flex items-center justify-end gap-2.5 bg-[#0b1329]">
+        <div className="p-4 md:p-5 border-t border-white/[0.08] flex items-center justify-end gap-2.5 bg-[#111622]">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="h-9 px-4 bg-[#070b13] border-[#1a2438] text-zinc-300 hover:text-white hover:bg-zinc-800"
+            className="h-9 px-4 bg-[#090d14] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.06]"
           >
             Đóng
           </Button>

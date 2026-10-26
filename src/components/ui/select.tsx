@@ -77,7 +77,7 @@ export function SelectTrigger({
       type="button"
       onClick={() => ctx.setOpen(!ctx.open)}
       className={cn(
-        "flex h-9 w-full items-center justify-between rounded-md border border-zinc-800 bg-[#070b13] px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-9 w-full items-center justify-between rounded-xl border border-white/[0.08] bg-[#090d14] px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/20 disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}
@@ -134,8 +134,8 @@ export function SelectContent({
   return (
     <div
       className={cn(
-        "absolute left-0 top-full z-[100] mt-1.5 max-h-96 min-w-[210px] w-full overflow-y-auto rounded-xl border border-[#1a2438] bg-[#0c1424] p-1.5 text-zinc-200 shadow-2xl backdrop-blur-xl animate-in fade-in-0 zoom-in-95",
-        "[scrollbar-width:thin] [scrollbar-color:#52525b_#0c1424] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-[#0c1424] [&::-webkit-scrollbar-thumb]:bg-zinc-600 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-zinc-500",
+        "absolute left-0 top-full z-[100] mt-1.5 max-h-96 min-w-[210px] w-full overflow-y-auto rounded-xl border border-white/[0.08] bg-[#111622] p-1.5 text-zinc-200 shadow-2xl backdrop-blur-xl animate-in fade-in-0 zoom-in-95",
+        "[scrollbar-width:thin] [scrollbar-color:#52525b_#111622] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-[#111622] [&::-webkit-scrollbar-thumb]:bg-zinc-600 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-zinc-500",
         className
       )}
     >
@@ -178,13 +178,13 @@ export function SelectItem({
     <div
       onClick={handleClick}
       className={cn(
-        "relative flex cursor-pointer select-none items-center rounded-lg px-3 py-2 text-xs font-medium outline-none transition-colors hover:bg-zinc-800 hover:text-white",
-        isSelected && "bg-emerald-500/10 text-emerald-400 font-bold",
+        "relative flex cursor-pointer select-none items-center rounded-lg px-3 py-2 text-xs font-medium outline-none transition-colors hover:bg-white/[0.06] hover:text-white",
+        isSelected && "bg-white/[0.08] text-white font-semibold",
         className
       )}
     >
       <span className="flex-1 truncate">{children}</span>
-      {isSelected && <Check className="h-3.5 w-3.5 text-emerald-400 shrink-0 ml-2" />}
+      {isSelected && <Check className="h-3.5 w-3.5 text-zinc-300 shrink-0 ml-2" />}
     </div>
   );
 }

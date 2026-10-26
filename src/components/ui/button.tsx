@@ -8,12 +8,12 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const variantStyles: Record<NonNullable<ButtonProps["variant"]>, string> = {
-  default: "bg-emerald-500 text-zinc-950 font-semibold shadow hover:bg-emerald-400 active:scale-[0.98]",
-  hero: "bg-gradient-to-r from-emerald-500 to-cyan-400 text-zinc-950 font-semibold uppercase tracking-wide hover:brightness-110",
-  destructive: "bg-rose-500 text-white shadow-sm hover:bg-rose-600",
-  outline: "border border-zinc-700 bg-transparent text-zinc-200 shadow-sm hover:bg-zinc-800 hover:text-white",
-  secondary: "bg-zinc-800 text-zinc-100 shadow-sm hover:bg-zinc-700",
-  ghost: "text-zinc-300 hover:bg-zinc-800 hover:text-white",
+  default: "bg-emerald-500 text-zinc-950 font-semibold shadow-xs hover:bg-emerald-400 active:scale-[0.98]",
+  hero: "bg-emerald-500 text-zinc-950 font-semibold hover:bg-emerald-400 active:scale-[0.98]",
+  destructive: "bg-rose-500 text-white shadow-xs hover:bg-rose-600 active:scale-[0.98]",
+  outline: "border border-[#2a2f3a] bg-transparent text-zinc-200 shadow-xs hover:bg-[#1a1e26] hover:text-white active:scale-[0.98]",
+  secondary: "bg-[#171b22] border border-[#232833] text-zinc-200 shadow-xs hover:bg-[#1f242e] active:scale-[0.98]",
+  ghost: "text-zinc-300 hover:bg-[#171b22] hover:text-white",
   link: "text-emerald-400 underline-offset-4 hover:underline",
 };
 

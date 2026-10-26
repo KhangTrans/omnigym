@@ -51,10 +51,10 @@ export default function PersonalInfoTab({
     return val;
   };
   return (
-    <div className="bg-[#1e293b] border border-zinc-800/40 rounded-2xl p-4 sm:p-6 space-y-6 shadow-md">
+    <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 sm:p-6 space-y-6">
       <div>
-        <h3 className="text-base sm:text-lg font-extrabold text-white">
-          👤 Thông Tin Cá Nhân
+        <h3 className="text-base sm:text-lg font-semibold text-white tracking-tight">
+          Thông tin cá nhân
         </h3>
         <p className="text-xs text-zinc-400 mt-1">
           Cập nhật thông tin chi tiết và hồ sơ hoạt động của bạn
@@ -62,13 +62,13 @@ export default function PersonalInfoTab({
       </div>
 
       {isLoadingProfile && (
-        <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-xs text-amber-400 font-medium">
+        <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-xs text-amber-400 font-medium">
           Đang đồng bộ dữ liệu hồ sơ từ máy chủ...
         </div>
       )}
 
       {profileError && (
-        <div className="p-3.5 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-red-400 font-semibold animate-fade-in">
+        <div className="p-3.5 bg-red-500/10 border border-red-500/20 rounded-lg text-xs text-red-400 font-medium animate-fade-in">
           {profileError}
         </div>
       )}
@@ -77,7 +77,7 @@ export default function PersonalInfoTab({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Full Name */}
           <div className="space-y-1.5">
-            <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+            <label className="block text-[11px] font-medium text-zinc-400">
               Họ và tên
             </label>
             <input
@@ -88,13 +88,13 @@ export default function PersonalInfoTab({
                 const val = e.target.value;
                 setPersonalInfo((prev) => ({ ...prev, fullName: val }));
               }}
-              className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white focus:outline-none transition-colors"
             />
           </div>
 
           {/* Phone */}
           <div className="space-y-1.5">
-            <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+            <label className="block text-[11px] font-medium text-zinc-400">
               Số điện thoại
             </label>
             <input
@@ -105,15 +105,15 @@ export default function PersonalInfoTab({
                 const val = e.target.value;
                 setPersonalInfo((prev) => ({ ...prev, phone: val }));
               }}
-              className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white focus:outline-none transition-colors"
             />
           </div>
 
           {/* Email */}
           <div className="space-y-1.5">
-            <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest flex items-center justify-between">
+            <label className="block text-[11px] font-medium text-zinc-400 flex items-center justify-between">
               <span>Email</span>
-              <span className="px-1.5 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[8px] font-bold tracking-wider rounded-md uppercase">
+              <span className="px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-medium rounded-full">
                 Đã xác thực
               </span>
             </label>
@@ -122,13 +122,13 @@ export default function PersonalInfoTab({
               required
               value={personalInfo.email}
               disabled
-              className="w-full px-4 py-2.5 bg-[#0c101d]/60 border border-zinc-850 text-zinc-550 rounded-xl text-xs focus:outline-none cursor-not-allowed"
+              className="w-full px-3.5 py-2.5 bg-[#090d14]/60 border border-white/[0.04] text-zinc-500 rounded-lg text-xs focus:outline-none cursor-not-allowed"
             />
           </div>
 
           {/* DOB */}
           <div className="space-y-1.5">
-            <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+            <label className="block text-[11px] font-medium text-zinc-400">
               Ngày sinh
             </label>
             <input
@@ -141,13 +141,13 @@ export default function PersonalInfoTab({
                   dob: e.target.value,
                 })
               }
-              className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white focus:outline-none transition-colors"
             />
           </div>
 
           {/* Gender */}
           <div className="space-y-1.5">
-            <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+            <label className="block text-[11px] font-medium text-zinc-400">
               Giới tính
             </label>
             <select
@@ -158,7 +158,7 @@ export default function PersonalInfoTab({
                   gender: e.target.value,
                 })
               }
-              className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white focus:outline-none transition-colors"
             >
               <option value="Nam">Nam</option>
               <option value="Nữ">Nữ</option>
@@ -168,7 +168,7 @@ export default function PersonalInfoTab({
 
           {/* Address */}
           <div className="space-y-1.5 md:col-span-2">
-            <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+            <label className="block text-[11px] font-medium text-zinc-400">
               Địa chỉ liên hệ
             </label>
             <input
@@ -181,7 +181,7 @@ export default function PersonalInfoTab({
                   address: e.target.value,
                 })
               }
-              className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
+              className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white focus:outline-none transition-colors"
             />
           </div>
         </div>
@@ -189,14 +189,14 @@ export default function PersonalInfoTab({
         {/* Role Specific Fields Section */}
         {userRole === "member" && (
           <>
-            <div className="border-t border-zinc-800/80 my-4" />
+            <div className="border-t border-white/[0.08] my-4" />
             <div className="space-y-4">
               {/* Tiêu đề & Nút thao tác nhanh */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <div className="flex items-center gap-2">
                     <Activity className="w-4 h-4 text-emerald-400" />
-                    <h4 className="text-xs font-extrabold text-emerald-400 uppercase tracking-wider">
+                    <h4 className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">
                       Hồ sơ thể trạng
                     </h4>
                   </div>
@@ -206,7 +206,7 @@ export default function PersonalInfoTab({
                     <button
                       type="button"
                       onClick={onOpenAssessmentModal}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/25 text-[10px] font-medium transition cursor-pointer"
                       title="Bấm để xem tóm tắt hồ sơ thể trạng"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -216,7 +216,7 @@ export default function PersonalInfoTab({
                   ) : (
                     <Link
                       href="/khao-sat-suc-khoe"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-[10px] font-bold transition"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/25 text-[10px] font-medium transition"
                       title="Bấm để thực hiện khảo sát thể trạng ban đầu"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
@@ -229,9 +229,9 @@ export default function PersonalInfoTab({
                 <div>
                   <Link
                     href="/tinh-chi-so"
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold transition"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#090d14] hover:bg-white/[0.04] text-zinc-300 hover:text-white border border-white/[0.08] text-xs font-medium transition"
                   >
-                    <Calculator className="w-3.5 h-3.5" />
+                    <Calculator className="w-3.5 h-3.5 text-emerald-400" />
                     <span>Đo lại chỉ số BMI / TDEE</span>
                   </Link>
                 </div>
@@ -239,31 +239,31 @@ export default function PersonalInfoTab({
 
               {/* Card hiển thị chỉ số đo mới nhất nếu có */}
               {latestBodyMetric ? (
-                <div className="p-4 rounded-2xl bg-[#070b13] border border-emerald-500/20 space-y-4 shadow-inner">
+                <div className="p-4 rounded-xl bg-[#090d14] border border-white/[0.08] space-y-4">
                   {/* Dòng 1: Điểm BMI, BMR, TDEE */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {/* BMI */}
-                    <div className="p-3 rounded-xl bg-[#0c101d] border border-zinc-800 space-y-1">
+                    <div className="p-3.5 rounded-lg bg-[#111622] border border-white/[0.07] space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase">
+                        <span className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
                           Chỉ số BMI
                         </span>
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                          className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${
                             latestBodyMetric.bmiCategoryKey === "normal"
-                              ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
                               : latestBodyMetric.bmiCategoryKey === "underweight"
-                                ? "bg-sky-500/15 text-sky-400 border-sky-500/30"
+                                ? "bg-sky-500/10 text-sky-400 border-sky-500/20"
                                 : latestBodyMetric.bmiCategoryKey === "overweight"
-                                  ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
-                                  : "bg-rose-500/15 text-rose-400 border-rose-500/30"
+                                  ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
+                                  : "bg-rose-500/10 text-rose-400 border-rose-500/20"
                           }`}
                         >
                           {latestBodyMetric.bmiCategory}
                         </span>
                       </div>
                       <div className="flex items-baseline gap-1.5">
-                        <span className="text-2xl font-black text-white">
+                        <span className="text-2xl font-semibold text-white tabular-nums tracking-tight">
                           {latestBodyMetric.bmi}
                         </span>
                         <span className="text-[11px] text-zinc-500">
@@ -271,7 +271,7 @@ export default function PersonalInfoTab({
                         </span>
                         {latestBodyMetric.bmiDiff !== null && (
                           <span
-                            className={`text-[11px] font-bold ml-auto flex items-center gap-0.5 ${
+                            className={`text-[11px] font-medium tabular-nums ml-auto flex items-center gap-0.5 ${
                               latestBodyMetric.bmiDiff <= 0
                                 ? "text-emerald-400"
                                 : "text-amber-400"
@@ -286,15 +286,15 @@ export default function PersonalInfoTab({
                     </div>
 
                     {/* BMR */}
-                    <div className="p-3 rounded-xl bg-[#0c101d] border border-zinc-800 space-y-1">
+                    <div className="p-3.5 rounded-lg bg-[#111622] border border-white/[0.07] space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase">
+                        <span className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
                           BMR (Nghỉ ngơi)
                         </span>
                         <Flame className="w-3.5 h-3.5 text-amber-400" />
                       </div>
                       <div className="flex items-baseline gap-1.5">
-                        <span className="text-2xl font-black text-amber-400">
+                        <span className="text-2xl font-semibold text-amber-400 tabular-nums tracking-tight">
                           {latestBodyMetric.bmr.toLocaleString()}
                         </span>
                         <span className="text-[11px] text-zinc-500">
@@ -304,15 +304,15 @@ export default function PersonalInfoTab({
                     </div>
 
                     {/* TDEE */}
-                    <div className="p-3 rounded-xl bg-[#0c101d] border border-zinc-800 space-y-1">
+                    <div className="p-3.5 rounded-lg bg-[#111622] border border-white/[0.07] space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-zinc-400 uppercase">
+                        <span className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
                           TDEE (Tiêu hao)
                         </span>
                         <Zap className="w-3.5 h-3.5 text-emerald-400" />
                       </div>
                       <div className="flex items-baseline gap-1.5">
-                        <span className="text-2xl font-black text-emerald-400">
+                        <span className="text-2xl font-semibold text-emerald-400 tabular-nums tracking-tight">
                           {latestBodyMetric.tdee.toLocaleString()}
                         </span>
                         <span className="text-[11px] text-zinc-500">
@@ -323,16 +323,16 @@ export default function PersonalInfoTab({
                   </div>
 
                   {/* Dòng 2: Chi tiết số đo & Ngày ghi nhận */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-800/80 text-xs text-zinc-400">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.06] text-xs text-zinc-400">
                     <div className="flex flex-wrap items-center gap-3">
                       <span>
                         Cân nặng:{" "}
-                        <strong className="text-white">
+                        <strong className="text-white font-medium tabular-nums">
                           {latestBodyMetric.weightKg} kg
                         </strong>
                         {latestBodyMetric.weightDiff !== null && (
                           <span
-                            className={`ml-1 text-[11px] font-bold ${
+                            className={`ml-1 text-[11px] font-medium tabular-nums ${
                               latestBodyMetric.weightDiff < 0
                                 ? "text-emerald-400"
                                 : latestBodyMetric.weightDiff > 0
@@ -345,19 +345,19 @@ export default function PersonalInfoTab({
                           </span>
                         )}
                       </span>
-                      <span>•</span>
+                      <span className="text-zinc-600">•</span>
                       <span>
                         Chiều cao:{" "}
-                        <strong className="text-white">
+                        <strong className="text-white font-medium tabular-nums">
                           {latestBodyMetric.heightCm} cm
                         </strong>
                       </span>
                       {latestBodyMetric.bodyFatPercentage !== null && (
                         <>
-                          <span>•</span>
+                          <span className="text-zinc-600">•</span>
                           <span>
                             Mỡ:{" "}
-                            <strong className="text-white">
+                            <strong className="text-white font-medium tabular-nums">
                               {latestBodyMetric.bodyFatPercentage}%
                             </strong>
                           </span>
@@ -365,10 +365,10 @@ export default function PersonalInfoTab({
                       )}
                       {latestBodyMetric.muscleMassKg !== null && (
                         <>
-                          <span>•</span>
+                          <span className="text-zinc-600">•</span>
                           <span>
                             Cơ:{" "}
-                            <strong className="text-white">
+                            <strong className="text-white font-medium tabular-nums">
                               {latestBodyMetric.muscleMassKg} kg
                             </strong>
                           </span>
@@ -381,7 +381,7 @@ export default function PersonalInfoTab({
                         <Calendar className="w-3.5 h-3.5" />
                         <span>
                           Lần đo gần nhất:{" "}
-                          <strong className="text-zinc-400">
+                          <strong className="text-zinc-400 tabular-nums">
                             {latestBodyMetric.recordedDate}
                           </strong>
                         </span>
@@ -390,9 +390,9 @@ export default function PersonalInfoTab({
                   </div>
                 </div>
               ) : (
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-950/20 via-[#0c101d] to-[#070b13] border border-emerald-500/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+                <div className="p-4 rounded-xl bg-[#090d14] border border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
                   <div className="space-y-1">
-                    <p className="text-xs font-bold text-white flex items-center justify-center sm:justify-start gap-1.5">
+                    <p className="text-xs font-semibold text-white flex items-center justify-center sm:justify-start gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
                       Chưa có lịch sử lưu chỉ số thể lực
                     </p>
@@ -402,7 +402,7 @@ export default function PersonalInfoTab({
                   </div>
                   <Link
                     href="/tinh-chi-so"
-                    className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold text-xs shrink-0 transition shadow-md shadow-emerald-500/20"
+                    className="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-medium text-xs shrink-0 transition shadow-xs"
                   >
                     Tính toán ngay
                   </Link>
@@ -413,7 +413,7 @@ export default function PersonalInfoTab({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
                 {/* Height */}
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+                  <label className="block text-[11px] font-medium text-zinc-400">
                     Chiều cao (cm)
                   </label>
                   <input
@@ -426,13 +426,13 @@ export default function PersonalInfoTab({
                         height: e.target.value,
                       })
                     }
-                    className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
+                    className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white focus:outline-none transition-colors tabular-nums"
                   />
                 </div>
 
                 {/* Weight */}
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+                  <label className="block text-[11px] font-medium text-zinc-400">
                     Cân nặng hiện tại (kg)
                   </label>
                   <input
@@ -445,13 +445,13 @@ export default function PersonalInfoTab({
                         weight: e.target.value,
                       })
                     }
-                    className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
+                    className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white focus:outline-none transition-colors tabular-nums"
                   />
                 </div>
 
-                {/* Goal - Đồng bộ 100% với 5 mục tiêu chuẩn hóa khoa học */}
+                {/* Goal */}
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+                  <label className="block text-[11px] font-medium text-zinc-400">
                     Mục tiêu luyện tập
                   </label>
                   <select
@@ -462,7 +462,7 @@ export default function PersonalInfoTab({
                         fitnessGoal: e.target.value,
                       })
                     }
-                    className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
+                    className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white focus:outline-none transition-colors"
                   >
                     <option value="Fat Loss">
                       Giảm mỡ & Thon gọn (Fat Loss)
@@ -488,15 +488,15 @@ export default function PersonalInfoTab({
 
         {userRole === "pt" && (
           <>
-            <div className="border-t border-zinc-800/80 my-4" />
+            <div className="border-t border-white/[0.08] my-4" />
             <div className="space-y-3">
-              <h4 className="text-xs font-extrabold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+              <h4 className="text-xs font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
                 <Award className="w-4 h-4" />
                 Chuyên môn & Bằng cấp Huấn luyện viên
               </h4>
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+                  <label className="block text-[11px] font-medium text-zinc-400">
                     Lĩnh vực chuyên môn
                   </label>
                   <input
@@ -509,12 +509,12 @@ export default function PersonalInfoTab({
                         specialization: e.target.value,
                       })
                     }
-                    className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
+                    className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white focus:outline-none transition-colors"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+                  <label className="block text-[11px] font-medium text-zinc-400">
                     Chứng chỉ chuyên ngành
                   </label>
                   <input
@@ -527,12 +527,12 @@ export default function PersonalInfoTab({
                         certificates: e.target.value,
                       })
                     }
-                    className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
+                    className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white focus:outline-none transition-colors"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+                  <label className="block text-[11px] font-medium text-zinc-400">
                     Giới thiệu ngắn (Bio)
                   </label>
                   <textarea
@@ -544,7 +544,7 @@ export default function PersonalInfoTab({
                       })
                     }
                     rows={3}
-                    className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors resize-none"
+                    className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white focus:outline-none transition-colors resize-none"
                   />
                 </div>
               </div>
@@ -553,20 +553,20 @@ export default function PersonalInfoTab({
         )}
 
         {/* Actions */}
-        <div className="flex justify-end gap-3 pt-4 border-t border-zinc-800/40">
+        <div className="flex justify-end gap-3 pt-4 border-t border-white/[0.08]">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2.5 border border-zinc-800 hover:bg-zinc-800/30 text-zinc-300 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+            className="px-4 py-2 bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] text-zinc-300 font-medium text-xs rounded-lg transition-colors cursor-pointer"
           >
-            Hủy Bỏ
+            Hủy bỏ
           </button>
           <button
             type="submit"
             disabled={isSavingProfile}
-            className="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 transition-all cursor-pointer"
+            className="px-5 py-2 bg-zinc-100 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed text-zinc-950 font-semibold text-xs rounded-lg shadow-xs transition-all cursor-pointer"
           >
-            {isSavingProfile ? "Đang lưu..." : "Lưu Thay Đổi"}
+            {isSavingProfile ? "Đang lưu..." : "Lưu thay đổi"}
           </button>
         </div>
       </form>

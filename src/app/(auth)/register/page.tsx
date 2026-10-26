@@ -332,7 +332,7 @@ export default function RegisterPage() {
                 onChange={(e) => handleOtpChange(idx, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(idx, e)}
                 onPaste={handlePaste}
-                className="w-11 h-13 sm:w-12 sm:h-14 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500 rounded-xl text-center text-xl font-bold text-white focus:outline-none transition-all"
+                className="w-11 h-13 sm:w-12 sm:h-14 bg-[#111622] border border-white/[0.08] focus:border-emerald-500 rounded-xl text-center text-xl font-mono font-bold text-white focus:outline-none transition-all tabular-nums"
                 disabled={loading}
               />
             ))}
@@ -340,11 +340,11 @@ export default function RegisterPage() {
 
           <button
             type="submit"
-            className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+            className="w-full py-3 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-xs"
             disabled={loading}
           >
-            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            Xác Thực & Hoàn Tất
+            {loading && <Loader2 className="w-4 h-4 animate-spin text-zinc-950" />}
+            Xác thực & hoàn tất
           </button>
         </form>
 
@@ -392,12 +392,12 @@ export default function RegisterPage() {
       </div>
 
       {/* Auth Tabs */}
-      <div className="p-1.5 bg-[#0e1422] rounded-xl flex gap-1 border border-zinc-800/40">
-        <Link href="/login" className="flex-1 py-2 text-xs font-bold rounded-lg text-zinc-400 hover:text-zinc-200 text-center transition-colors">
-          Đăng Nhập
+      <div className="p-1 bg-[#111622] rounded-xl flex gap-1 border border-white/[0.07]">
+        <Link href="/login" className="flex-1 py-2 text-xs font-semibold rounded-lg text-zinc-400 hover:text-zinc-200 text-center transition-colors">
+          Đăng nhập
         </Link>
-        <button className="flex-1 py-2 text-xs font-bold rounded-lg bg-zinc-800/80 text-white shadow-inner">
-          Đăng Ký
+        <button className="flex-1 py-2 text-xs font-semibold rounded-lg bg-white/[0.08] text-white">
+          Đăng ký
         </button>
       </div>
 
@@ -407,7 +407,7 @@ export default function RegisterPage() {
           type="button"
           onClick={handleGoogleClick}
           disabled={loading || googleLoading}
-          className="py-2.5 px-4 border border-zinc-800 hover:border-zinc-700 bg-[#0c101d] hover:bg-zinc-900/60 text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+          className="py-2.5 px-4 border border-white/[0.08] hover:border-white/[0.15] bg-[#111622] hover:bg-white/[0.04] text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
         >
           {googleLoading ? (
             <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
@@ -437,7 +437,7 @@ export default function RegisterPage() {
         <button
           type="button"
           onClick={() => alert("Đăng ký bằng Facebook đang được hoàn thiện.")}
-          className="py-2.5 px-4 border border-zinc-800 bg-[#0c101d] opacity-50 cursor-not-allowed text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2"
+          className="py-2.5 px-4 border border-white/[0.08] bg-[#111622] opacity-50 cursor-not-allowed text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2"
         >
           <svg className="w-4 h-4 fill-current text-[#1877F2]" viewBox="0 0 24 24">
             <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -449,16 +449,16 @@ export default function RegisterPage() {
       {/* Divider */}
       <div className="relative flex items-center justify-center my-6">
         <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-zinc-800/80"></div>
+          <div className="w-full border-t border-white/[0.07]"></div>
         </div>
-        <span className="relative px-3 text-[11px] font-bold text-zinc-500 bg-[#080c14] uppercase tracking-wider">
+        <span className="relative px-3 text-[11px] font-medium text-zinc-500 bg-[#090d14]">
           Hoặc điền thông tin đăng ký
         </span>
       </div>
 
       {/* Alerts */}
       {errorMsg && (
-        <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-semibold rounded-xl flex items-center gap-2 animate-fade-in">
+        <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-medium rounded-xl flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMsg}</span>
         </div>
@@ -467,7 +467,7 @@ export default function RegisterPage() {
       {/* Form */}
       <form onSubmit={handleRegisterSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
+          <label className="block text-xs font-medium text-zinc-400 mb-1.5">
             Họ và tên
           </label>
           <input
@@ -475,43 +475,43 @@ export default function RegisterPage() {
             required
             value={registrationData.fullName}
             onChange={(e) => setRegistrationData({ ...registrationData, fullName: e.target.value })}
-            className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white focus:outline-none transition-colors"
+            className="w-full px-4 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-sm text-white focus:outline-none transition-colors"
             placeholder="Nguyễn Văn A"
             disabled={loading || googleLoading}
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
-            Địa chỉ Email
+          <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+            Địa chỉ email
           </label>
           <input
             type="email"
             required
             value={registrationData.email}
             onChange={(e) => setRegistrationData({ ...registrationData, email: e.target.value })}
-            className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white focus:outline-none transition-colors"
+            className="w-full px-4 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-sm text-white focus:outline-none transition-colors"
             placeholder="email@gmail.com"
             disabled={loading || googleLoading}
           />
         </div>
-          <div>
-            <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
-              Số điện thoại
-            </label>
-            <input
-              type="tel"
-              required
-              value={registrationData.phoneNumber}
-              onChange={(e) => setRegistrationData({ ...registrationData, phoneNumber: e.target.value })}
-              className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white focus:outline-none transition-colors"
-              placeholder="0912345678"
-              disabled={loading || googleLoading}
-            />
-          </div>
+        <div>
+          <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+            Số điện thoại
+          </label>
+          <input
+            type="tel"
+            required
+            value={registrationData.phoneNumber}
+            onChange={(e) => setRegistrationData({ ...registrationData, phoneNumber: e.target.value })}
+            className="w-full px-4 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-sm text-white focus:outline-none transition-colors"
+            placeholder="0912345678"
+            disabled={loading || googleLoading}
+          />
+        </div>
 
         <div>
-          <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">
+          <label className="block text-xs font-medium text-zinc-400 mb-1.5">
             Mật khẩu
           </label>
           <div className="relative">
@@ -520,14 +520,14 @@ export default function RegisterPage() {
               required
               value={registrationData.password}
               onChange={(e) => setRegistrationData({ ...registrationData, password: e.target.value })}
-              className="w-full px-4 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-sm text-white focus:outline-none pr-10 transition-colors"
+              className="w-full px-4 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-sm text-white focus:outline-none pr-10 transition-colors"
               placeholder="••••••••"
               disabled={loading || googleLoading}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-350 p-1 flex items-center justify-center cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 p-1 flex items-center justify-center cursor-pointer"
               disabled={loading || googleLoading}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -540,16 +540,16 @@ export default function RegisterPage() {
           <input
             type="checkbox"
             required
-            className="mt-0.5 w-4 h-4 border border-zinc-800 bg-[#0c101d] rounded text-emerald-500 focus:ring-0 focus:ring-offset-0"
+            className="mt-0.5 w-4 h-4 border border-zinc-800 bg-[#111622] rounded text-emerald-500 focus:ring-0 focus:ring-offset-0"
             disabled={loading || googleLoading}
           />
           <span>
             Tôi đồng ý với{" "}
-            <a href="#" className="text-emerald-400 font-bold hover:underline">
+            <a href="#" className="text-zinc-300 font-medium hover:underline">
               Điều khoản dịch vụ
             </a>{" "}
             và{" "}
-            <a href="#" className="text-emerald-400 font-bold hover:underline">
+            <a href="#" className="text-zinc-300 font-medium hover:underline">
               Chính sách bảo mật
             </a>{" "}
             của OmniGym.
@@ -559,28 +559,28 @@ export default function RegisterPage() {
         {/* Submit */}
         <button
           type="submit"
-          className="w-full py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-500/20 hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+          className="w-full py-3 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-xs"
           disabled={loading || googleLoading}
         >
-          {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-          Đăng Ký Ngay
+          {loading && <Loader2 className="w-4 h-4 animate-spin text-zinc-950" />}
+          Đăng ký ngay
         </button>
       </form>
 
       {/* Banner đăng ký Huấn luyện viên */}
-      <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-between gap-4">
+      <div className="p-4 bg-[#111622] border border-white/[0.07] rounded-xl flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="size-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-            <Dumbbell className="size-4.5 text-emerald-400" />
+          <div className="size-9 rounded-lg bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0">
+            <Dumbbell className="size-4.5 text-zinc-300" />
           </div>
           <div className="text-left">
-            <p className="text-xs font-bold text-white">Bạn là Huấn luyện viên?</p>
-            <p className="text-[10px] text-zinc-400 mt-0.5">Ứng tuyển gia nhập đội ngũ PT OmniGym</p>
+            <p className="text-xs font-semibold text-white">Bạn là Huấn luyện viên?</p>
+            <p className="text-[11px] text-zinc-400 mt-0.5">Ứng tuyển gia nhập đội ngũ PT OmniGym</p>
           </div>
         </div>
         <Link
           href="/dang-ky-pt"
-          className="px-3.5 py-1.5 bg-emerald-500/15 border border-emerald-500/30 hover:bg-emerald-500 hover:text-black text-emerald-400 text-xs font-bold rounded-lg transition-all shrink-0 cursor-pointer"
+          className="px-3 py-1.5 bg-white/[0.06] border border-white/[0.1] hover:bg-white/[0.1] text-zinc-200 text-xs font-medium rounded-lg transition-colors shrink-0 cursor-pointer"
         >
           Đăng ký ngay
         </Link>

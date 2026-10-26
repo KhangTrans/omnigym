@@ -19,21 +19,21 @@ export default function GymRulesTab({
   onDeleteRule,
 }: GymRulesTabProps) {
   return (
-    <div className="max-w-3xl space-y-6 animate-fade-in">
-      <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-6 shadow-md space-y-5">
-        <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+    <div className="max-w-3xl space-y-6">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 shadow-xs space-y-4">
+        <h3 className="text-xs font-semibold text-white uppercase tracking-wider flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          Nội Quy & Tiêu Chuẩn Sàn Tập
+          Nội quy & Tiêu chuẩn sàn tập
         </h3>
 
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           {rules.map((rule, idx) => (
             <div
               key={idx}
-              className="flex items-start justify-between gap-3 p-3.5 bg-[#0f172a] border border-zinc-800/80 rounded-xl"
+              className="flex items-start justify-between gap-3 p-3 bg-[#090d14] border border-white/[0.07] rounded-lg"
             >
-              <div className="flex items-start gap-3">
-                <span className="w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5 border border-emerald-500/20">
+              <div className="flex items-start gap-2.5">
+                <span className="w-5 h-5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-medium flex items-center justify-center shrink-0 mt-0.5 border border-emerald-500/20 tabular-nums">
                   {idx + 1}
                 </span>
                 <p className="text-xs text-zinc-300 leading-relaxed">{rule}</p>
@@ -41,7 +41,7 @@ export default function GymRulesTab({
               <button
                 type="button"
                 onClick={() => onDeleteRule(idx)}
-                className="text-zinc-500 hover:text-rose-400 p-1 rounded-lg transition-colors shrink-0 cursor-pointer"
+                className="text-zinc-500 hover:text-rose-400 p-1 rounded-md transition-colors shrink-0 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -49,7 +49,7 @@ export default function GymRulesTab({
           ))}
         </div>
 
-        <div className="flex gap-2 pt-3 border-t border-zinc-800">
+        <div className="flex gap-2 pt-3 border-t border-white/[0.07]">
           <input
             type="text"
             placeholder="Nhập thêm quy định mới cho sàn tập..."
@@ -58,14 +58,14 @@ export default function GymRulesTab({
             onKeyDown={e => {
               if (e.key === "Enter") onAddRule();
             }}
-            className="flex-1 bg-[#0f172a] border border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
+            className="flex-1 bg-[#090d14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30"
           />
           <button
             type="button"
             onClick={onAddRule}
-            className="px-4 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 text-xs font-bold rounded-xl border border-emerald-500/30 flex items-center gap-1 cursor-pointer transition-colors"
+            className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
           >
-            <Plus className="w-3.5 h-3.5" /> Thêm
+            <Plus className="w-3.5 h-3.5" /> <span>Thêm</span>
           </button>
         </div>
       </div>

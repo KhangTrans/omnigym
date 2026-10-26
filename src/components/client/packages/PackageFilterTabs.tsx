@@ -62,20 +62,20 @@ export default function PackageFilterTabs({
             key={tab.id}
             type="button"
             onClick={() => onTabChange(tab.id)}
-            className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all duration-200 border flex items-center gap-2 uppercase tracking-wider cursor-pointer ${
+            className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors border flex items-center gap-2 cursor-pointer ${
               isActive
-                ? `${tab.colorActive} shadow-lg font-black`
-                : "bg-[#0d1527] text-zinc-400 border-[#1a2438] hover:text-zinc-200 hover:border-zinc-700/80"
+                ? "bg-emerald-500 text-zinc-950 border-emerald-500 font-semibold"
+                : "bg-[#12151b] text-zinc-400 border-[#1f232b] hover:text-zinc-200 hover:border-[#2e3440]"
             }`}
           >
             <Icon className="w-4 h-4 shrink-0" />
             <span>{tab.label}</span>
             {tab.count !== undefined && (
               <span
-                className={`ml-1 px-2 py-0.5 rounded-full text-[10px] font-black ${
+                className={`ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold tabular-nums ${
                   isActive
                     ? "bg-zinc-950/20 text-zinc-950"
-                    : "bg-zinc-800 text-zinc-400"
+                    : "bg-[#171b22] text-zinc-400"
                 }`}
               >
                 {tab.count}

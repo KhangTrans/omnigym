@@ -309,21 +309,21 @@ export default function StaffFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">
-      <div className="bg-[#0b1329] border border-[#1e293b] rounded-2xl w-full max-w-xl flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100">
         {/* Header Modal */}
-        <div className="p-5 md:p-6 border-b border-[#1e293b] flex items-start justify-between bg-[#0b1329]">
+        <div className="p-5 md:p-6 border-b border-white/[0.06] flex items-start justify-between bg-[#111622]">
           <div className="space-y-1">
-            <h3 className="text-lg md:text-xl font-bold text-white tracking-tight">
+            <h3 className="text-base md:text-lg font-semibold text-white tracking-tight">
               {isEdit ? "Cập nhật nhân viên" : "Tạo nhân viên"}
             </h3>
-            <p className="text-sm font-medium text-emerald-400">
+            <p className="text-xs font-medium text-emerald-400">
               {isEdit ? (staffToEdit?.fullName || "—") : "Thêm mới nhân sự vào hệ thống OmniGym"}
             </p>
           </div>
           <button
             onClick={onClose}
             disabled={isSubmitting}
-            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-[#121c32] transition-colors"
+            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.05] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -355,7 +355,7 @@ export default function StaffFormModal({
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
                   placeholder="Lâm Quốc Việt"
-                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                 />
               </div>
 
@@ -371,7 +371,7 @@ export default function StaffFormModal({
                       onClick={() =>
                         setFormData((p) => ({ ...p, staffCode: generateRandomStaffCode() }))
                       }
-                      className="text-[11px] text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1"
+                      className="text-[11px] text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1 cursor-pointer"
                     >
                       <Sparkles className="w-3 h-3" /> Sinh mã
                     </button>
@@ -383,7 +383,7 @@ export default function StaffFormModal({
                   value={formData.staffCode}
                   onChange={(e) => setFormData({ ...formData, staffCode: e.target.value })}
                   placeholder="VD: STF-2026-001"
-                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 font-mono transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 font-mono transition-colors"
                 />
               </div>
 
@@ -398,7 +398,7 @@ export default function StaffFormModal({
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="viet.lam@gymcore.vn"
-                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                 />
               </div>
 
@@ -413,7 +413,7 @@ export default function StaffFormModal({
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder="0901 234 567"
-                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 font-mono transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 font-mono transition-colors"
                 />
               </div>
 
@@ -431,10 +431,10 @@ export default function StaffFormModal({
                       gender: e.target.value as Gender,
                     })
                   }
-                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer"
+                  className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white focus:outline-none focus:border-white/25 transition-colors cursor-pointer"
                 >
-                  <option value="MALE" className="bg-[#0b1329] text-white">Nam</option>
-                  <option value="FEMALE" className="bg-[#0b1329] text-white">Nữ</option>
+                  <option value="MALE" className="bg-[#111622] text-white">Nam</option>
+                  <option value="FEMALE" className="bg-[#111622] text-white">Nữ</option>
                 </select>
               </div>
 
@@ -450,7 +450,7 @@ export default function StaffFormModal({
                   onChange={(e) =>
                     setFormData({ ...formData, dob: e.target.value })
                   }
-                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors scheme-dark"
+                  className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white focus:outline-none focus:border-white/25 transition-colors scheme-dark"
                 />
               </div>
 
@@ -486,12 +486,12 @@ export default function StaffFormModal({
                   onChange={(e) =>
                     setFormData({ ...formData, status: e.target.value as AccountStatus })
                   }
-                  className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white focus:outline-none focus:border-emerald-500 cursor-pointer transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white focus:outline-none focus:border-white/25 cursor-pointer transition-colors"
                 >
-                  <option value="ACTIVE" className="bg-[#0f172a]">
+                  <option value="ACTIVE" className="bg-[#111622]">
                     Đang làm việc
                   </option>
-                  <option value="LOCKED" className="bg-[#0f172a]">
+                  <option value="LOCKED" className="bg-[#111622]">
                     Đã nghỉ
                   </option>
                 </select>
@@ -500,10 +500,10 @@ export default function StaffFormModal({
               {/* Mật khẩu hoặc Thông báo email */}
               <div className="sm:col-span-2">
                 {isEdit ? (
-                  <div className="p-4 bg-[#0f172a] border border-[#1e293b] rounded-xl">
+                  <div className="p-4 bg-[#090d14] border border-white/[0.08] rounded-xl">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-lg bg-sky-500/10 text-sky-400 shrink-0 mt-0.5">
+                        <div className="p-2 rounded-lg bg-white/[0.05] text-zinc-300 shrink-0 mt-0.5 border border-white/[0.08]">
                           <KeyRound className="w-4 h-4" />
                         </div>
                         <div>
@@ -520,7 +520,7 @@ export default function StaffFormModal({
                         type="button"
                         onClick={handleResetPassword}
                         disabled={isResettingPassword || isSubmitting}
-                        className="shrink-0 px-3.5 py-2 text-xs font-semibold rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-400 hover:text-sky-300 disabled:opacity-50 transition-colors flex items-center justify-center gap-1.5 cursor-pointer self-stretch sm:self-auto sm:my-auto"
+                        className="shrink-0 px-3.5 py-2 text-xs font-medium rounded-xl bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.1] text-zinc-200 hover:text-white disabled:opacity-50 transition-colors flex items-center justify-center gap-1.5 cursor-pointer self-stretch sm:self-auto sm:my-auto"
                       >
                         {isResettingPassword ? (
                           <>
@@ -537,15 +537,15 @@ export default function StaffFormModal({
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-start gap-3 p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
-                    <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 shrink-0 mt-0.5">
+                  <div className="flex items-start gap-3 p-3.5 bg-white/[0.04] border border-white/[0.08] rounded-xl">
+                    <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 shrink-0 mt-0.5">
                       <Mail className="w-4 h-4" />
                     </div>
                     <div className="space-y-0.5 text-xs">
-                      <p className="font-semibold text-emerald-300">
+                      <p className="font-medium text-emerald-400">
                         Cấp phát mật khẩu tự động qua Email
                       </p>
-                      <p className="text-zinc-300 text-[11px] leading-relaxed">
+                      <p className="text-zinc-400 text-[11px] leading-relaxed">
                         Mật khẩu khởi tạo sẽ được hệ thống sinh ngẫu nhiên an toàn và gửi trực tiếp đến địa chỉ email của nhân viên ngay sau khi tạo tài khoản.
                       </p>
                     </div>
@@ -556,19 +556,19 @@ export default function StaffFormModal({
           </div>
 
           {/* Footer Form Buttons */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#1e293b]">
+          <div className="flex justify-end gap-3 pt-4 border-t border-white/[0.06]">
             <button
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white bg-[#0f172a] border border-[#1e293b] rounded-lg hover:bg-[#1e293b] transition-colors"
+              className="px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white bg-[#090d14] border border-white/[0.08] rounded-xl hover:bg-white/[0.05] transition-colors cursor-pointer"
             >
               Huỷ
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 text-xs font-bold rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-zinc-950 shadow-sm transition-all flex items-center gap-2"
+              className="px-4 py-2 text-xs font-semibold rounded-xl bg-zinc-100 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed text-zinc-950 shadow-xs transition-all flex items-center gap-2 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

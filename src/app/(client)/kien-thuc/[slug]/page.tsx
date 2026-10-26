@@ -62,81 +62,79 @@ export default function ArticleDetailPage({ params }: PageProps) {
       {/* Back link */}
       <Link 
         href="/kien-thuc"
-        className="inline-flex items-center gap-2 text-xs font-bold text-zinc-400 hover:text-emerald-450 transition-colors uppercase tracking-widest"
+        className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400 hover:text-white transition-colors uppercase tracking-wider"
       >
-        <ArrowLeft className="w-4 h-4" /> Quay lại Cẩm nang
+        <ArrowLeft className="w-4 h-4" /> Quay lại cẩm nang
       </Link>
 
       {/* Main Container */}
-      <article className="glass-panel p-6 sm:p-10 rounded-3xl bg-[#0d1527] border border-[#1a2438] space-y-6 shadow-xl relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.04),transparent_50%)] pointer-events-none" />
-        
+      <article className="p-6 sm:p-8 rounded-xl bg-[#111622] border border-white/[0.07] space-y-6 relative overflow-hidden">
         {/* Category & Read Time */}
         <div className="flex items-center gap-3">
-          <span className={`px-2.5 py-0.5 rounded border text-[9px] font-extrabold uppercase ${article.categoryColor}`}>
+          <span className="px-2.5 py-0.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 text-emerald-400 text-[10px] font-medium uppercase">
             {article.category}
           </span>
-          <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wide flex items-center gap-1.5">
+          <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-wide flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5" /> {article.readTime} đọc
           </span>
         </div>
 
         {/* Title */}
-        <h1 className="text-2xl sm:text-4xl font-black text-white leading-tight">
+        <h1 className="text-xl sm:text-3xl font-semibold text-white leading-tight">
           {article.title}
         </h1>
 
         {/* Author Details bar */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center py-4 border-y border-zinc-800/60 gap-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center py-4 border-y border-white/[0.06] gap-4">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-full bg-gradient-to-tr ${article.avatarBg} flex items-center justify-center text-white text-xs font-black shadow-md`}>
+            <div className="w-9 h-9 rounded-full bg-[#090d14] border border-white/[0.08] flex items-center justify-center text-zinc-300 text-xs font-medium">
               {article.authorAvatar}
             </div>
             <div>
               <div className="flex items-center gap-1">
-                <span className="text-sm font-bold text-zinc-200">{article.author}</span>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 fill-zinc-950" />
+                <span className="text-sm font-medium text-zinc-200">{article.author}</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
               </div>
-              <span className="text-[10px] text-zinc-500 block mt-0.5">Tác giả chuyên môn • Đăng ngày {article.date}</span>
+              <span className="text-[11px] text-zinc-500 block mt-0.5">Tác giả chuyên môn • Đăng ngày {article.date}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-4 text-zinc-400 text-xs self-end sm:self-center">
+          <div className="flex items-center gap-2.5 text-zinc-400 text-xs self-end sm:self-center">
             <button 
               onClick={handleLike}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-850 hover:bg-[#070b13] hover:text-emerald-400 cursor-pointer transition-all ${
-                liked ? "text-emerald-450 border-emerald-500/20 bg-emerald-500/5" : ""
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] hover:text-white cursor-pointer transition-all ${
+                liked ? "text-emerald-400 border-emerald-500/20 bg-emerald-500/10" : ""
               }`}
             >
-              <ThumbsUp className={`w-4 h-4 ${liked ? "fill-current" : ""}`} /> 
-              <span>{likeCount} Thích</span>
+              <ThumbsUp className={`w-3.5 h-3.5 ${liked ? "fill-current" : ""}`} /> 
+              <span className="tabular-nums">{likeCount} thích</span>
             </button>
             <button 
               onClick={() => alert("Đã copy liên kết bài viết vào clipboard!")}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-850 hover:bg-[#070b13] hover:text-emerald-400 cursor-pointer transition-all"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] hover:text-white cursor-pointer transition-all"
             >
-              <Share2 className="w-4 h-4" /> <span>Chia sẻ</span>
+              <Share2 className="w-3.5 h-3.5" /> <span>Chia sẻ</span>
             </button>
           </div>
         </div>
 
         {/* Rich text paragraphs */}
-        <div className="space-y-6 text-sm sm:text-base text-zinc-300 leading-relaxed font-normal">
+        <div className="space-y-5 text-sm sm:text-base text-zinc-300 leading-relaxed font-normal">
           {article.content.map((paragraph, index) => (
-            <p key={index} className="indent-4 sm:indent-0">
+            <p key={index}>
               {paragraph}
             </p>
           ))}
         </div>
 
         {/* Author bio widget */}
-        <div className="mt-8 p-4 rounded-2xl bg-[#070b13]/60 border border-zinc-850 flex gap-4 items-center">
-          <div className={`w-12 h-12 rounded-full bg-gradient-to-tr ${article.avatarBg} flex items-center justify-center text-white text-sm font-black shrink-0`}>
+        <div className="mt-8 p-4 rounded-xl bg-[#090d14] border border-white/[0.08] flex gap-4 items-center">
+          <div className="w-10 h-10 rounded-full bg-[#111622] border border-white/[0.08] flex items-center justify-center text-zinc-300 text-xs font-medium shrink-0">
             {article.authorAvatar}
           </div>
           <div className="space-y-0.5">
-            <h4 className="font-bold text-xs text-white">Viết bởi {article.author}</h4>
-            <p className="text-[10px] text-zinc-500 leading-normal">
+            <h4 className="font-medium text-xs text-white">Viết bởi {article.author}</h4>
+            <p className="text-[11px] text-zinc-500 leading-normal">
               Huấn luyện viên tại hệ thống OmniGym. Chuyên về lập lộ trình dinh dưỡng và kế hoạch tập nâng cao.
             </p>
           </div>
@@ -146,7 +144,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
 
       {/* Recommended Reads */}
       <div className="space-y-4">
-        <h3 className="text-xs font-extrabold text-white tracking-widest uppercase">Bài viết liên quan</h3>
+        <h3 className="text-xs font-semibold text-white tracking-wider uppercase">Bài viết liên quan</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {latestArticles
             .filter(art => art.slug !== slug)
@@ -155,17 +153,17 @@ export default function ArticleDetailPage({ params }: PageProps) {
               <Link 
                 key={art.id}
                 href={`/kien-thuc/${art.slug}`}
-                className="group p-4 rounded-2xl border border-[#1a2438] bg-[#0d1527] hover:border-emerald-500/20 transition-all flex flex-col justify-between space-y-4"
+                className="group p-4 rounded-xl border border-white/[0.07] bg-[#111622] hover:border-white/20 transition-all flex flex-col justify-between space-y-4"
               >
                 <div className="space-y-2">
-                  <span className={`inline-block px-2 py-0.5 rounded border text-[8px] font-extrabold uppercase ${art.categoryColor}`}>
+                  <span className="inline-block px-2 py-0.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 text-emerald-400 text-[9px] font-medium uppercase">
                     {art.category}
                   </span>
-                  <h4 className="font-bold text-xs text-zinc-200 group-hover:text-emerald-400 transition-colors line-clamp-2 leading-relaxed">
+                  <h4 className="font-medium text-xs text-zinc-200 group-hover:text-emerald-400 transition-colors line-clamp-2 leading-relaxed">
                     {art.title}
                   </h4>
                 </div>
-                <span className="text-[9px] text-zinc-500 flex items-center gap-1 font-bold">
+                <span className="text-[10px] text-zinc-500 flex items-center gap-1 font-medium">
                   <Clock className="w-3 h-3" /> {art.readTime} đọc
                 </span>
               </Link>
@@ -174,10 +172,10 @@ export default function ArticleDetailPage({ params }: PageProps) {
       </div>
 
       {/* Newsletter signup */}
-      <div className="glass-panel p-6 rounded-2xl bg-[#0d1527] border border-[#1a2438] space-y-3 max-w-xl mx-auto text-center relative overflow-hidden">
+      <div className="p-6 rounded-xl bg-[#111622] border border-white/[0.07] space-y-3 max-w-xl mx-auto text-center">
         <div>
-          <h3 className="font-black text-sm text-white tracking-wide">Nhận thêm cẩm nang hữu ích</h3>
-          <p className="text-[11px] text-zinc-450 mt-1 max-w-xs mx-auto">
+          <h3 className="font-semibold text-sm text-white tracking-wide">Nhận thêm cẩm nang hữu ích</h3>
+          <p className="text-[11px] text-zinc-400 mt-1 max-w-xs mx-auto">
             Nhận công thức nấu ăn lành mạnh và giáo án tập luyện chuyên sâu hàng tuần.
           </p>
         </div>
@@ -187,11 +185,11 @@ export default function ArticleDetailPage({ params }: PageProps) {
             type="email"
             required
             placeholder="Email của bạn..."
-            className="w-full pl-4 pr-12 py-2 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
+            className="w-full pl-4 pr-12 py-2 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white focus:outline-none transition-colors"
           />
           <button 
             type="submit" 
-            className="absolute right-1.5 top-1.5 bottom-1.5 px-3.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 text-xs font-black rounded-lg flex items-center justify-center transition-all"
+            className="absolute right-1.5 top-1.5 bottom-1.5 px-3 bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold rounded-md flex items-center justify-center transition-colors cursor-pointer shadow-xs"
           >
             <Send className="w-3.5 h-3.5" />
           </button>

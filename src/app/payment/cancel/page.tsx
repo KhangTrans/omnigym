@@ -39,25 +39,25 @@ function PaymentCancelContent() {
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-      <div className="max-w-md w-full bg-[#0d1527] border border-[#1a2438] rounded-3xl p-6 sm:p-9 shadow-2xl relative overflow-hidden space-y-7">
-        <div className="text-center space-y-3">
-          <div className="w-18 h-18 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400 flex items-center justify-center mx-auto shadow-lg shadow-rose-500/10 p-4">
-            <XCircle className="w-12 h-12" />
+      <div className="max-w-md w-full bg-[#111622] border border-white/[0.07] rounded-2xl p-6 sm:p-8 shadow-2xl relative space-y-6">
+        <div className="text-center space-y-2.5">
+          <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-rose-400 flex items-center justify-center mx-auto shadow-xs">
+            <XCircle className="w-7 h-7" />
           </div>
-          <h1 className="text-2xl font-black text-white">Thanh Toán Chưa Hoàn Tất</h1>
+          <h1 className="text-2xl font-bold text-white tracking-tight">Thanh toán chưa hoàn tất</h1>
           <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
             Giao dịch mua gói thẻ hội viên đã bị hủy hoặc chưa nhận được phản hồi thanh toán từ ngân hàng.
           </p>
         </div>
 
         {orderCode && (
-          <div className="bg-[#070b13] p-3.5 rounded-xl border border-zinc-800 text-xs flex justify-between items-center">
+          <div className="bg-[#090d14] p-3 rounded-xl border border-white/[0.08] text-xs flex justify-between items-center">
             <span className="text-zinc-400">Mã đơn hàng:</span>
-            <span className="font-mono font-bold text-zinc-200">INV-{orderCode}</span>
+            <span className="font-mono font-medium text-zinc-200 tabular-nums">INV-{orderCode}</span>
           </div>
         )}
 
-        <div className="space-y-2.5 text-xs text-zinc-400 bg-zinc-900/40 p-4 rounded-2xl border border-zinc-800/80">
+        <div className="space-y-2 text-xs text-zinc-400 bg-[#090d14] p-4 rounded-xl border border-white/[0.08]">
           <div className="flex items-start gap-2">
             <HelpCircle className="w-4 h-4 text-zinc-500 shrink-0 mt-0.5" />
             <span>Tài khoản của bạn chưa bị trừ tiền cho đơn hàng này.</span>
@@ -68,10 +68,10 @@ function PaymentCancelContent() {
           </div>
         </div>
 
-        <div className="space-y-3 pt-2">
+        <div className="space-y-2.5 pt-1">
           <Link
             href="/goi-tap"
-            className="w-full py-3.5 px-4 rounded-xl bg-emerald-500 text-zinc-950 font-black text-xs hover:bg-emerald-600 transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
+            className="w-full py-2.5 px-4 rounded-xl bg-zinc-100 text-zinc-950 font-semibold text-xs hover:bg-white transition-all flex items-center justify-center gap-2 shadow-xs"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Xem lại danh sách gói tập</span>
@@ -79,16 +79,16 @@ function PaymentCancelContent() {
 
           <Link
             href="/"
-            className="w-full py-3.5 px-4 rounded-xl border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800/60 font-bold text-xs transition-all flex items-center justify-center gap-2"
+            className="w-full py-2.5 px-4 rounded-xl border border-white/[0.08] bg-[#090d14] text-zinc-300 hover:text-white hover:bg-white/[0.04] font-medium text-xs transition-all flex items-center justify-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Quay về trang chủ</span>
           </Link>
         </div>
 
-        <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-center gap-2 text-xs text-zinc-400">
-          <Phone className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Hỗ trợ kỹ thuật: <strong className="text-white">1900 8888</strong></span>
+        <div className="pt-2 border-t border-white/[0.06] flex items-center justify-center gap-2 text-xs text-zinc-400">
+          <Phone className="w-3.5 h-3.5 text-zinc-400" />
+          <span>Hỗ trợ kỹ thuật: <strong className="text-white tabular-nums">1900 8888</strong></span>
         </div>
       </div>
     </div>

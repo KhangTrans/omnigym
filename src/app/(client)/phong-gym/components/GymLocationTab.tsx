@@ -15,12 +15,12 @@ interface GymLocationTabProps {
 
 export default function GymLocationTab({ gymInfo }: GymLocationTabProps) {
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-[#0d1527] border border-[#1a2438] rounded-3xl p-6 lg:p-8 space-y-6">
+        <div className="lg:col-span-2 bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 lg:p-8 space-y-6">
           <div>
-            <h2 className="text-xl font-black text-white tracking-tight flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-emerald-400" /> Vị Trí & Hướng Dẫn Đường Đi
+            <h2 className="text-lg font-semibold text-white tracking-tight flex items-center gap-2">
+              <MapPin className="w-5 h-5 text-emerald-400" /> Vị trí & Hướng dẫn đường đi
             </h2>
             <p className="text-xs text-zinc-400 mt-1">
               Tọa lạc tại vị trí trung tâm sầm uất, giao thông thuận tiện với 2 mặt tiền lớn.
@@ -28,7 +28,7 @@ export default function GymLocationTab({ gymInfo }: GymLocationTabProps) {
           </div>
 
           {/* Interactive Google Map Frame */}
-          <div className="relative h-80 sm:h-96 rounded-2xl overflow-hidden border border-zinc-800 bg-[#070b13]">
+          <div className="relative h-72 sm:h-96 rounded-xl overflow-hidden border border-white/[0.08] bg-[#090d14]">
             <iframe
               title="Google Maps Location Full"
               width="100%"
@@ -43,10 +43,10 @@ export default function GymLocationTab({ gymInfo }: GymLocationTabProps) {
             />
           </div>
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#070b13] border border-zinc-800">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#090d14] border border-white/[0.07]">
             <div className="space-y-0.5">
-              <span className="text-[10px] font-black uppercase text-emerald-400 tracking-wider">Điểm đến</span>
-              <p className="text-xs text-white font-bold">
+              <span className="text-[10px] font-medium uppercase text-emerald-400 tracking-wider">Điểm đến</span>
+              <p className="text-xs text-white font-medium">
                 {gymInfo.name} - {gymInfo.address}
               </p>
             </div>
@@ -56,26 +56,26 @@ export default function GymLocationTab({ gymInfo }: GymLocationTabProps) {
               )}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/20 transition-all uppercase tracking-wider shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-all shrink-0 cursor-pointer"
             >
-              <Navigation className="w-4 h-4" /> Chỉ Đường Google Maps
+              <Navigation className="w-3.5 h-3.5" /> Chỉ đường Google Maps
             </a>
           </div>
 
           {/* Parking details */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-2xl bg-[#070b13] border border-zinc-800 space-y-2">
-              <h3 className="font-bold text-xs text-white flex items-center gap-2">
-                <Car className="w-4 h-4 text-emerald-400" /> Bãi Đỗ Xe Ô Tô
+            <div className="p-4 rounded-xl bg-[#090d14] border border-white/[0.07] space-y-1.5">
+              <h3 className="font-semibold text-xs text-white flex items-center gap-2">
+                <Car className="w-4 h-4 text-emerald-400" /> Bãi đỗ xe ô tô
               </h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
                 Sức chứa hơn 40 ô tô có mái che, bảo vệ hướng dẫn đỗ xe miễn phí cho hội viên.
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#070b13] border border-zinc-800 space-y-2">
-              <h3 className="font-bold text-xs text-white flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" /> Bãi Đỗ Xe Máy Thông Minh
+            <div className="p-4 rounded-xl bg-[#090d14] border border-white/[0.07] space-y-1.5">
+              <h3 className="font-semibold text-xs text-white flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-400" /> Bãi đỗ xe máy thông minh
               </h3>
               <p className="text-xs text-zinc-400 leading-relaxed">
                 Quẹt thẻ từ tự động, hệ thống camera AI an ninh 24/24 giám sát tài sản an toàn.
@@ -86,34 +86,34 @@ export default function GymLocationTab({ gymInfo }: GymLocationTabProps) {
 
         {/* Right: Contact summary */}
         <div className="space-y-6">
-          <div className="bg-[#0d1527] border border-[#1a2438] rounded-3xl p-6 space-y-4">
-            <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-              <Phone className="w-4 h-4 text-emerald-400" /> Thông Tin Tiếp Đón
+          <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 space-y-4">
+            <h3 className="text-xs font-semibold text-white uppercase tracking-wider flex items-center gap-2">
+              <Phone className="w-4 h-4 text-emerald-400" /> Thông tin tiếp đón
             </h3>
-            <div className="space-y-3 text-xs text-zinc-300">
+            <div className="space-y-3.5 text-xs text-zinc-300">
               <div className="space-y-1">
-                <span className="text-zinc-500 block text-[10px] uppercase font-bold flex items-center gap-1">
+                <span className="text-zinc-500 block text-[10px] uppercase font-medium flex items-center gap-1">
                   <MapPin className="w-3 h-3" /> Địa chỉ chính thức:
                 </span>
-                <p className="font-bold text-white mt-0.5">{gymInfo.address}</p>
+                <p className="font-medium text-white">{gymInfo.address}</p>
               </div>
               <div className="space-y-1">
-                <span className="text-zinc-500 block text-[10px] uppercase font-bold flex items-center gap-1">
+                <span className="text-zinc-500 block text-[10px] uppercase font-medium flex items-center gap-1">
                   <Phone className="w-3 h-3" /> Hotline 24/7:
                 </span>
-                <p className="font-mono font-bold text-emerald-400 mt-0.5 text-base">{gymInfo.hotline}</p>
+                <p className="font-mono font-semibold text-emerald-400 text-sm tabular-nums">{gymInfo.hotline}</p>
               </div>
               <div className="space-y-1">
-                <span className="text-zinc-500 block text-[10px] uppercase font-bold flex items-center gap-1">
+                <span className="text-zinc-500 block text-[10px] uppercase font-medium flex items-center gap-1">
                   <Mail className="w-3 h-3" /> Email hỗ trợ:
                 </span>
-                <p className="font-bold text-white mt-0.5">{gymInfo.email}</p>
+                <p className="font-medium text-white">{gymInfo.email}</p>
               </div>
               <div className="space-y-1">
-                <span className="text-zinc-500 block text-[10px] uppercase font-bold flex items-center gap-1">
+                <span className="text-zinc-500 block text-[10px] uppercase font-medium flex items-center gap-1">
                   <Clock className="w-3 h-3" /> Thời gian phục vụ:
                 </span>
-                <p className="font-bold text-white mt-0.5">{gymInfo.hoursText}</p>
+                <p className="font-medium text-white">{gymInfo.hoursText}</p>
               </div>
             </div>
           </div>
