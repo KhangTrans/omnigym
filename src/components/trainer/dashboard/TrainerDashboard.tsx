@@ -89,7 +89,7 @@ export function TrainerDashboard() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel
-          title="Lịch hướng dẫn hôm nay"
+          title="Lịch huấn luyện hôm nay"
           className="lg:col-span-2"
           action={<TextLink to="/trainer/calendar">Toàn bộ lịch</TextLink>}
         >
