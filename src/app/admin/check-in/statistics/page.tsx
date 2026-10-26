@@ -296,15 +296,15 @@ export default function CheckInStatisticsPage() {
       />
 
       {/* Detailed Daily Breakdown Table */}
-      <div className="p-4 sm:p-5 lg:p-6 bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl backdrop-blur-sm shadow-xl space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#1a2438]">
+      <div className="p-4 sm:p-5 lg:p-6 bg-[#111622] border border-white/[0.07] rounded-2xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.06]">
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
-              <FileSpreadsheet className="w-4 h-4" />
+            <span className="p-1.5 rounded-lg bg-white/[0.04] text-zinc-300 border border-white/[0.08]">
+              <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
             </span>
             <div>
-              <h3 className="text-sm sm:text-base font-bold text-white tracking-wide">
-                Bảng Kê Chi Tiết Lưu Lượng Theo Ngày
+              <h3 className="text-sm sm:text-base font-semibold text-white tracking-tight">
+                Bảng kê chi tiết lưu lượng theo ngày
               </h3>
               <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
                 Dữ liệu phân rã chi tiết số lượt điểm danh, hội viên độc lập và khung giờ đông nhất từng ngày
@@ -323,15 +323,15 @@ export default function CheckInStatisticsPage() {
                 setSearchTerm(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+              className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25"
             />
           </div>
         </div>
 
         {/* Table with responsive horizontal scrolling */}
-        <div className="overflow-x-auto rounded-xl border border-zinc-800/80">
+        <div className="overflow-x-auto rounded-xl border border-white/[0.07]">
           <table className="w-full text-xs text-left min-w-[650px]">
-            <thead className="bg-zinc-900/90 text-zinc-400 font-semibold border-b border-zinc-800">
+            <thead className="bg-[#0c1017] text-zinc-400 font-semibold border-b border-white/[0.07]">
               <tr>
                 <th
                   onClick={() => toggleSort("date")}
@@ -358,31 +358,31 @@ export default function CheckInStatisticsPage() {
                 <th className="py-3 px-3 sm:px-4 text-center">Khung giờ đông nhất</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800/60 text-zinc-300">
+            <tbody className="divide-y divide-white/[0.06] text-zinc-300">
               {paginatedTable.length > 0 ? (
                 paginatedTable.map((row) => (
                   <tr
                     key={row.date}
-                    className="hover:bg-zinc-800/30 transition-colors"
+                    className="hover:bg-white/[0.02] transition-colors"
                   >
-                    <td className="py-3 px-3 sm:px-4 font-mono font-bold text-white whitespace-nowrap">
+                    <td className="py-3 px-3 sm:px-4 font-mono font-medium text-white whitespace-nowrap tabular-nums">
                       {row.date}
                     </td>
-                    <td className="py-3 px-3 sm:px-4 font-semibold text-zinc-300 whitespace-nowrap">
+                    <td className="py-3 px-3 sm:px-4 font-medium text-zinc-300 whitespace-nowrap">
                       {row.dayOfWeek}
                     </td>
-                    <td className="py-3 px-3 sm:px-4 text-right font-black text-white">
+                    <td className="py-3 px-3 sm:px-4 text-right font-semibold text-white tabular-nums">
                       {row.checkIns}
                     </td>
-                    <td className="py-3 px-3 sm:px-4 text-right font-medium text-zinc-200">
+                    <td className="py-3 px-3 sm:px-4 text-right font-medium text-zinc-200 tabular-nums">
                       {row.uniqueMembers}
                     </td>
-                    <td className="py-3 px-3 sm:px-4 text-right font-semibold text-emerald-400">
+                    <td className="py-3 px-3 sm:px-4 text-right font-medium text-emerald-400 tabular-nums">
                       {row.successCount}
                     </td>
-                    <td className="py-3 px-3 sm:px-4 text-right">
+                    <td className="py-3 px-3 sm:px-4 text-right tabular-nums">
                       {row.expiredCount > 0 ? (
-                        <span className="font-bold text-rose-400">
+                        <span className="font-semibold text-rose-400">
                           {row.expiredCount}
                         </span>
                       ) : (
@@ -390,7 +390,7 @@ export default function CheckInStatisticsPage() {
                       )}
                     </td>
                     <td className="py-3 px-3 sm:px-4 text-center whitespace-nowrap">
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/10 border border-amber-500/20 text-amber-300">
+                      <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-500/10 border border-amber-500/20 text-amber-300">
                         {row.peakHour}
                       </span>
                     </td>
@@ -413,7 +413,7 @@ export default function CheckInStatisticsPage() {
         {/* Pagination controls */}
         {totalPages > 1 && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-400 pt-2">
-            <span>
+            <span className="tabular-nums">
               Trang {currentPage} / {totalPages} (Tổng cộng{" "}
               {filteredDailyTable.length} ngày)
             </span>
@@ -422,7 +422,7 @@ export default function CheckInStatisticsPage() {
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className="p-1.5 rounded-lg border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
+                className="p-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.05] disabled:opacity-40 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -430,7 +430,7 @@ export default function CheckInStatisticsPage() {
                 type="button"
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
-                className="p-1.5 rounded-lg border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
+                className="p-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.05] disabled:opacity-40 cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>

@@ -434,7 +434,7 @@ export default function AdminPaymentListPage() {
             variant="outline"
             size="sm"
             onClick={() => handleOpenDetail(row.pay_id)}
-            className="h-7 px-2.5 text-xs gap-1.5 bg-[#121c32] hover:bg-emerald-500/10 text-zinc-300 hover:text-emerald-400 border border-[#1e293b] hover:border-emerald-500/30 transition-all rounded-lg cursor-pointer"
+            className="h-7 px-2.5 text-xs gap-1.5 bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 hover:text-white border border-white/[0.08] rounded-lg transition-colors cursor-pointer"
             title="Xem chi tiết hóa đơn"
           >
             <Eye size={13} />
@@ -449,23 +449,23 @@ export default function AdminPaymentListPage() {
     <div className="mx-auto max-w-7xl space-y-6 text-zinc-100">
       {/* Header & Breadcrumb */}
       <div className="flex flex-col gap-3">
-        <nav aria-label="Đường dẫn" className="flex items-center gap-1.5 text-sm text-zinc-400">
-          <span className="hover:text-zinc-200 transition-colors">Tài chính & Vận hành</span>
-          <ChevronRight size={14} className="text-zinc-600" />
+        <nav aria-label="Đường dẫn" className="flex items-center gap-1.5 text-xs text-zinc-400">
+          <span className="hover:text-zinc-200 transition-colors">Tài chính & vận hành</span>
+          <ChevronRight size={13} className="text-zinc-600" />
           <span className="text-white font-medium">Danh sách thanh toán</span>
         </nav>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <Receipt className="w-5 h-5" />
+              <span className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-300 flex items-center justify-center">
+                <Receipt className="w-4.5 h-4.5" />
               </span>
-              <h1 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                 Danh sách giao dịch thanh toán
               </h1>
             </div>
-            <p className="max-w-3xl text-xs sm:text-sm text-zinc-400 pl-0 sm:pl-11">
+            <p className="max-w-3xl text-xs text-zinc-400 pl-0 sm:pl-11">
               Theo dõi và đối soát toàn bộ các khoản thu tiền mua gói thẻ hội viên và gói PT của phòng gym theo ca trực và ngày giao dịch.
             </p>
           </div>
@@ -476,7 +476,7 @@ export default function AdminPaymentListPage() {
             size="sm"
             onClick={() => fetchTransactions(pagination.page, filters)}
             disabled={loading}
-            className="h-9 px-3 gap-1.5 bg-[#0c1424] border-[#1a2438] text-zinc-300 hover:text-white hover:bg-zinc-800 self-start sm:self-auto shrink-0 cursor-pointer"
+            className="h-9 px-3 gap-1.5 bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.08] rounded-xl self-start sm:self-auto shrink-0 cursor-pointer"
           >
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
             Làm mới danh sách
@@ -485,17 +485,17 @@ export default function AdminPaymentListPage() {
       </div>
 
       {/* Tab Navigation Switcher between Payment List and Statistics */}
-      <div className="flex items-center gap-2 border-b border-slate-800 overflow-x-auto no-scrollbar">
-        <div className="pb-3 px-3 text-xs font-semibold border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap shrink-0">
+      <div className="flex items-center gap-2 border-b border-white/[0.07] overflow-x-auto no-scrollbar">
+        <div className="pb-2.5 px-3 text-xs font-semibold border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap shrink-0">
           <Receipt className="w-4 h-4" />
-          Danh Sách Giao Dịch
+          Danh sách giao dịch
         </div>
         <Link
           href="/admin/payments/statistics"
-          className="pb-3 px-3 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white transition-all flex items-center gap-2 whitespace-nowrap shrink-0"
+          className="pb-2.5 px-3 text-xs font-medium border-b-2 border-transparent text-zinc-400 hover:text-white transition-colors flex items-center gap-2 whitespace-nowrap shrink-0"
         >
           <TrendingUp className="w-4 h-4" />
-          Báo Cáo Doanh Thu & Dòng Tiền
+          Báo cáo doanh thu & dòng tiền
         </Link>
       </div>
 
@@ -542,25 +542,25 @@ export default function AdminPaymentListPage() {
 
         {/* Thanh điều hướng phân trang Server-side */}
         {!loading && pagination.total > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-[#0c1424]/70 border border-[#1a2438] rounded-xl text-xs text-zinc-400">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-[#111622] border border-white/[0.07] rounded-xl text-xs text-zinc-400">
             <div>
               Hiển thị{" "}
-              <span className="font-semibold text-zinc-200">
+              <span className="font-semibold text-zinc-200 tabular-nums">
                 {(pagination.page - 1) * pagination.limit + 1}
               </span>{" "}
               -{" "}
-              <span className="font-semibold text-zinc-200">
+              <span className="font-semibold text-zinc-200 tabular-nums">
                 {Math.min(pagination.page * pagination.limit, pagination.total)}
               </span>{" "}
               trên tổng số{" "}
-              <span className="font-semibold text-zinc-200">
+              <span className="font-semibold text-zinc-200 tabular-nums">
                 {pagination.total}
               </span>{" "}
               giao dịch
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-zinc-500">
+              <span className="text-zinc-500 tabular-nums">
                 Trang {pagination.page} / {pagination.totalPages}
               </span>
               <div className="flex items-center gap-1">
@@ -570,7 +570,7 @@ export default function AdminPaymentListPage() {
                   size="sm"
                   onClick={() => handlePageChange(pagination.page - 1)}
                   disabled={pagination.page <= 1}
-                  className="h-8 sm:h-9 px-2.5 sm:px-3 bg-[#070b13] border-[#1a2438] text-zinc-300 hover:text-white disabled:opacity-40 cursor-pointer"
+                  className="h-8 px-2.5 bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white disabled:opacity-40 cursor-pointer rounded-lg"
                 >
                   <ChevronLeft size={14} />
                   Trước
@@ -581,7 +581,7 @@ export default function AdminPaymentListPage() {
                   size="sm"
                   onClick={() => handlePageChange(pagination.page + 1)}
                   disabled={pagination.page >= pagination.totalPages}
-                  className="h-8 sm:h-9 px-2.5 sm:px-3 bg-[#070b13] border-[#1a2438] text-zinc-300 hover:text-white disabled:opacity-40 cursor-pointer"
+                  className="h-8 px-2.5 bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white disabled:opacity-40 cursor-pointer rounded-lg"
                 >
                   Sau
                   <ChevronRight size={14} />

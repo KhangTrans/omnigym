@@ -16,20 +16,20 @@ export default function NotificationsTab({ onToast }: NotificationsTabProps) {
   });
 
   return (
-    <div className="bg-[#1e293b] border border-zinc-800/40 rounded-2xl p-4 sm:p-6 space-y-6 shadow-md">
+    <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-6 space-y-6 shadow-md">
       <div>
-        <h3 className="text-base sm:text-lg font-extrabold text-white">
-          🔔 Cài Đặt Nhận Thông Báo
+        <h3 className="text-base sm:text-lg font-semibold text-white">
+          Cài Đặt Nhận Thông Báo
         </h3>
         <p className="text-xs text-zinc-400 mt-1">
           Cấu hình các kênh thông báo đẩy (Push/SMS) về điện thoại của bạn
         </p>
       </div>
 
-      <div className="space-y-3.5">
-        <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#0f172a]/60 border border-zinc-800/60 rounded-xl gap-3">
+      <div className="space-y-3">
+        <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#090d14] border border-white/[0.08] rounded-lg gap-3">
           <div className="text-left space-y-0.5 min-w-0 flex-1">
-            <p className="text-xs font-bold text-white">
+            <p className="text-xs font-semibold text-white">
               Thông báo nhắc lịch tập trước 2 tiếng
             </p>
             <p className="text-[10px] text-zinc-400">
@@ -48,13 +48,13 @@ export default function NotificationsTab({ onToast }: NotificationsTabProps) {
               }
               className="sr-only peer"
             />
-            <div className="w-10 h-6 bg-zinc-800 rounded-full peer peer-focus:ring-0 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-zinc-400 peer-checked:after:bg-emerald-500 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500/20"></div>
+            <div className="w-10 h-6 bg-white/[0.08] rounded-full peer peer-focus:ring-0 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-zinc-400 peer-checked:after:bg-emerald-500 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500/20"></div>
           </label>
         </div>
 
-        <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#0f172a]/60 border border-zinc-800/60 rounded-xl gap-3">
+        <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#090d14] border border-white/[0.08] rounded-lg gap-3">
           <div className="text-left space-y-0.5 min-w-0 flex-1">
-            <p className="text-xs font-bold text-white">
+            <p className="text-xs font-semibold text-white">
               Cảnh báo gia hạn / hết hạn gói tập
             </p>
             <p className="text-[10px] text-zinc-400">
@@ -73,13 +73,13 @@ export default function NotificationsTab({ onToast }: NotificationsTabProps) {
               }
               className="sr-only peer"
             />
-            <div className="w-10 h-6 bg-zinc-800 rounded-full peer peer-focus:ring-0 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-zinc-400 peer-checked:after:bg-emerald-500 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500/20"></div>
+            <div className="w-10 h-6 bg-white/[0.08] rounded-full peer peer-focus:ring-0 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-zinc-400 peer-checked:after:bg-emerald-500 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500/20"></div>
           </label>
         </div>
 
-        <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#0f172a]/60 border border-zinc-800/60 rounded-xl gap-3">
+        <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#090d14] border border-white/[0.08] rounded-lg gap-3">
           <div className="text-left space-y-0.5 min-w-0 flex-1">
-            <p className="text-xs font-bold text-white">
+            <p className="text-xs font-semibold text-white">
               Báo cáo doanh thu & hoa hồng hàng tháng
             </p>
             <p className="text-[10px] text-zinc-400">
@@ -98,13 +98,13 @@ export default function NotificationsTab({ onToast }: NotificationsTabProps) {
               }
               className="sr-only peer"
             />
-            <div className="w-10 h-6 bg-zinc-800 rounded-full peer peer-focus:ring-0 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-zinc-400 peer-checked:after:bg-emerald-500 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500/20"></div>
+            <div className="w-10 h-6 bg-white/[0.08] rounded-full peer peer-focus:ring-0 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-zinc-400 peer-checked:after:bg-emerald-500 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500/20"></div>
           </label>
         </div>
 
-        <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#0f172a]/60 border border-zinc-800/60 rounded-xl gap-3">
+        <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#090d14] border border-white/[0.08] rounded-lg gap-3">
           <div className="text-left space-y-0.5 min-w-0 flex-1">
-            <p className="text-xs font-bold text-white">
+            <p className="text-xs font-semibold text-white">
               Thông báo bài viết blog mới được phê duyệt
             </p>
             <p className="text-[10px] text-zinc-400">
@@ -123,13 +123,13 @@ export default function NotificationsTab({ onToast }: NotificationsTabProps) {
               }
               className="sr-only peer"
             />
-            <div className="w-10 h-6 bg-zinc-800 rounded-full peer peer-focus:ring-0 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-zinc-400 peer-checked:after:bg-emerald-500 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500/20"></div>
+            <div className="w-10 h-6 bg-white/[0.08] rounded-full peer peer-focus:ring-0 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-zinc-400 peer-checked:after:bg-emerald-500 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500/20"></div>
           </label>
         </div>
 
-        <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#0f172a]/60 border border-zinc-800/60 rounded-xl gap-3">
+        <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#090d14] border border-white/[0.08] rounded-lg gap-3">
           <div className="text-left space-y-0.5 min-w-0 flex-1">
-            <p className="text-xs font-bold text-white">
+            <p className="text-xs font-semibold text-white">
               Tin nhắn trực tiếp từ học viên / PT
             </p>
             <p className="text-[10px] text-zinc-400">
@@ -148,18 +148,18 @@ export default function NotificationsTab({ onToast }: NotificationsTabProps) {
               }
               className="sr-only peer"
             />
-            <div className="w-10 h-6 bg-zinc-800 rounded-full peer peer-focus:ring-0 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-zinc-400 peer-checked:after:bg-emerald-500 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500/20"></div>
+            <div className="w-10 h-6 bg-white/[0.08] rounded-full peer peer-focus:ring-0 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-zinc-400 peer-checked:after:bg-emerald-500 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500/20"></div>
           </label>
         </div>
       </div>
 
-      <div className="flex justify-end pt-4 border-t border-zinc-800/40">
+      <div className="flex justify-end pt-4 border-t border-white/[0.08]">
         <button
           type="button"
           onClick={() => onToast("Đã cập nhật cài đặt thông báo!")}
-          className="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
+          className="px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg shadow-xs transition-colors cursor-pointer"
         >
-          Lưu Tùy Chọn
+          Lưu tùy chọn
         </button>
       </div>
     </div>

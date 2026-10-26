@@ -226,7 +226,7 @@ export default function AdminFacilitiesPage() {
         <div className="flex items-center gap-3 w-full md:w-auto">
           <button
             onClick={() => fetchFacilities()}
-            className="p-2.5 rounded-xl border border-[#1a2b4b] bg-[#121c32] hover:bg-[#1a2b4b] text-zinc-300 hover:text-white transition-colors"
+            className="p-2.5 rounded-xl border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white transition-colors cursor-pointer"
             title="Làm mới danh sách"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
@@ -237,7 +237,7 @@ export default function AdminFacilitiesPage() {
               setFacilityToEdit(null);
               setIsFormOpen(true);
             }}
-            className="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition-all hover:scale-[1.02]"
+            className="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Thêm Thiết Bị Mới</span>
@@ -248,25 +248,25 @@ export default function AdminFacilitiesPage() {
       {/* KPI Stats Overview Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Assets */}
-        <div className="p-4 rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 backdrop-blur-md flex flex-col justify-between hover:border-emerald-500/30 transition-all">
+        <div className="p-4 rounded-2xl border border-white/[0.07] bg-[#111622] flex flex-col justify-between hover:border-white/20 transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
+            <span className="text-[10px] text-zinc-400 uppercase font-semibold tracking-wider">
               Tổng Tài Sản Thiết Bị
             </span>
-            <div className="w-7 h-7 rounded-lg bg-sky-500/10 flex items-center justify-center text-sky-400">
+            <div className="w-7 h-7 rounded-lg bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-white">
               <Layers className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-white">{stats.total}</p>
+            <p className="text-2xl font-bold text-white tabular-nums">{stats.total}</p>
             <p className="text-[11px] text-zinc-400 mt-0.5">Tổng mục đang biên chế</p>
           </div>
         </div>
 
         {/* Available */}
-        <div className="p-4 rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 backdrop-blur-md flex flex-col justify-between hover:border-emerald-500/30 transition-all">
+        <div className="p-4 rounded-2xl border border-white/[0.07] bg-[#111622] flex flex-col justify-between hover:border-white/20 transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
+            <span className="text-[10px] text-zinc-400 uppercase font-semibold tracking-wider">
               Sẵn Sàng Hoạt Động
             </span>
             <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
@@ -274,15 +274,15 @@ export default function AdminFacilitiesPage() {
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-emerald-400">{stats.available}</p>
+            <p className="text-2xl font-bold text-emerald-400 tabular-nums">{stats.available}</p>
             <p className="text-[11px] text-zinc-400 mt-0.5">Vận hành đạt chuẩn 100%</p>
           </div>
         </div>
 
         {/* Maintenance */}
-        <div className="p-4 rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 backdrop-blur-md flex flex-col justify-between hover:border-amber-500/30 transition-all">
+        <div className="p-4 rounded-2xl border border-white/[0.07] bg-[#111622] flex flex-col justify-between hover:border-white/20 transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
+            <span className="text-[10px] text-zinc-400 uppercase font-semibold tracking-wider">
               Đang Bảo Trì / Sửa Chữa
             </span>
             <div className="w-7 h-7 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
@@ -290,15 +290,15 @@ export default function AdminFacilitiesPage() {
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-amber-400">{stats.maintenance}</p>
+            <p className="text-2xl font-bold text-amber-400 tabular-nums">{stats.maintenance}</p>
             <p className="text-[11px] text-zinc-400 mt-0.5">Tạm khóa phục vụ bảo dưỡng</p>
           </div>
         </div>
 
         {/* Decommissioned */}
-        <div className="p-4 rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 backdrop-blur-md flex flex-col justify-between hover:border-rose-500/30 transition-all">
+        <div className="p-4 rounded-2xl border border-white/[0.07] bg-[#111622] flex flex-col justify-between hover:border-white/20 transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
+            <span className="text-[10px] text-zinc-400 uppercase font-semibold tracking-wider">
               Ngừng Dùng / Thanh Lý
             </span>
             <div className="w-7 h-7 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-400">
@@ -306,14 +306,14 @@ export default function AdminFacilitiesPage() {
             </div>
           </div>
           <div className="mt-3">
-            <p className="text-2xl font-black text-rose-400">{stats.decommissioned}</p>
+            <p className="text-2xl font-bold text-rose-400 tabular-nums">{stats.decommissioned}</p>
             <p className="text-[11px] text-zinc-400 mt-0.5">Lưu trữ lịch sử an toàn</p>
           </div>
         </div>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="p-4 rounded-2xl border border-[#1a2438] bg-[#0c1424]/70 backdrop-blur-md flex flex-col md:flex-row items-center justify-between gap-3">
+      <div className="p-4 rounded-2xl border border-white/[0.07] bg-[#111622] flex flex-col md:flex-row items-center justify-between gap-3">
         {/* Search */}
         <div className="relative w-full md:w-80">
           <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
@@ -322,7 +322,7 @@ export default function AdminFacilitiesPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Tìm theo tên máy, số sê-ri, hãng..."
-            className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl pl-10 pr-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+            className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl pl-10 pr-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
           />
         </div>
 
@@ -335,7 +335,7 @@ export default function AdminFacilitiesPage() {
               setCategoryFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors"
+            className="bg-[#090d14] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/25 transition-colors"
           >
             <option value="ALL">Tất cả danh mục</option>
             <option value="CARDIO">Máy Cardio & Sức Bền</option>
@@ -354,7 +354,7 @@ export default function AdminFacilitiesPage() {
               setStatusFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors"
+            className="bg-[#090d14] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/25 transition-colors"
           >
             <option value="ALL">Tất cả trạng thái</option>
             <option value="AVAILABLE">Sẵn Sàng Hoạt Động</option>
@@ -363,12 +363,12 @@ export default function AdminFacilitiesPage() {
           </select>
 
           {/* View Toggle */}
-          <div className="border border-[#1a2b4b] rounded-xl bg-[#121c32] p-0.5 flex items-center">
+          <div className="border border-white/[0.08] rounded-xl bg-[#090d14] p-0.5 flex items-center">
             <button
               onClick={() => setViewMode("table")}
-              className={`p-1.5 rounded-lg text-xs transition-colors ${
+              className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
                 viewMode === "table"
-                  ? "bg-emerald-500 text-white"
+                  ? "bg-white/[0.1] text-white shadow-xs"
                   : "text-zinc-400 hover:text-white"
               }`}
               title="Xem dạng bảng"
@@ -377,9 +377,9 @@ export default function AdminFacilitiesPage() {
             </button>
             <button
               onClick={() => setViewMode("grid")}
-              className={`p-1.5 rounded-lg text-xs transition-colors ${
+              className={`p-1.5 rounded-lg text-xs transition-colors cursor-pointer ${
                 viewMode === "grid"
-                  ? "bg-emerald-500 text-white"
+                  ? "bg-white/[0.1] text-white shadow-xs"
                   : "text-zinc-400 hover:text-white"
               }`}
               title="Xem dạng lưới ảnh"
@@ -392,16 +392,16 @@ export default function AdminFacilitiesPage() {
 
       {/* Main Content: Table or Grid */}
       {isLoading ? (
-        <div className="p-12 text-center flex flex-col items-center justify-center gap-3 bg-[#0c1424]/40 border border-[#1a2438] rounded-2xl">
-          <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+        <div className="p-12 text-center flex flex-col items-center justify-center gap-3 bg-[#111622] border border-white/[0.08] rounded-2xl">
+          <div className="w-8 h-8 border-2 border-white/20 border-t-white rounded-full animate-spin" />
           <p className="text-xs text-zinc-400 uppercase tracking-wider font-semibold">
             Đang tải dữ liệu cơ sở vật chất & thiết bị...
           </p>
         </div>
       ) : facilities.length === 0 ? (
         /* Empty State (EX-01: No Equipment Found) */
-        <div className="p-12 text-center flex flex-col items-center justify-center gap-3 bg-[#0c1424]/40 border border-[#1a2438] rounded-2xl">
-          <div className="w-14 h-14 rounded-2xl bg-[#121c32] border border-[#1a2b4b] flex items-center justify-center text-zinc-500">
+        <div className="p-12 text-center flex flex-col items-center justify-center gap-3 bg-[#111622] border border-white/[0.08] rounded-2xl">
+          <div className="w-14 h-14 rounded-2xl bg-[#090d14] border border-white/[0.08] flex items-center justify-center text-zinc-500">
             <Inbox className="w-7 h-7" />
           </div>
           <h3 className="text-base font-bold text-white mt-1">
@@ -418,7 +418,7 @@ export default function AdminFacilitiesPage() {
               setFacilityToEdit(null);
               setIsFormOpen(true);
             }}
-            className="mt-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all flex items-center gap-2"
+            className="mt-2 px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-xs"
           >
             <Plus className="w-4 h-4" />
             Thêm Thiết Bị Mới Ngay
@@ -426,11 +426,11 @@ export default function AdminFacilitiesPage() {
         </div>
       ) : viewMode === "table" ? (
         /* TABLE VIEW (UC-56.1 Normal Flow Step 4) */
-        <div className="rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 overflow-hidden shadow-xl">
+        <div className="rounded-2xl border border-white/[0.07] bg-[#111622] overflow-hidden shadow-xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#1a2438] bg-[#121c32]/80 text-zinc-400 text-[11px] uppercase tracking-wider font-bold">
+                <tr className="border-b border-white/[0.07] bg-[#090d14] text-zinc-400 text-[11px] uppercase tracking-wider font-semibold">
                   <th className="py-3.5 px-4 whitespace-nowrap min-w-[260px]">Thiết Bị / Tiện Ích</th>
                   <th className="py-3.5 px-4 whitespace-nowrap min-w-[140px]">Phân Loại</th>
                   <th className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">Số Sê-ri / Hãng</th>
@@ -440,7 +440,7 @@ export default function AdminFacilitiesPage() {
                   <th className="py-3.5 px-4 whitespace-nowrap text-right min-w-[150px]">Thao Tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1a2438]">
+              <tbody className="divide-y divide-white/[0.05]">
                 {facilities.map((item) => {
                   const catMeta =
                     CATEGORY_LABELS[item.category] || CATEGORY_LABELS.OTHER;
@@ -451,7 +451,7 @@ export default function AdminFacilitiesPage() {
                   return (
                     <tr
                       key={item.id}
-                      className="hover:bg-[#121c32]/40 transition-colors group"
+                      className="hover:bg-white/[0.03] transition-colors group"
                     >
                       {/* Name & Photo */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
@@ -462,7 +462,7 @@ export default function AdminFacilitiesPage() {
                               "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600"
                             }
                             alt={item.name}
-                            className="w-10 h-10 rounded-lg object-cover bg-black/40 border border-[#1e293b] shrink-0"
+                            className="w-10 h-10 rounded-xl object-cover bg-black/40 border border-white/[0.08] shrink-0"
                             onError={(e) => {
                               (e.target as HTMLImageElement).src =
                                 "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600";
@@ -632,7 +632,7 @@ export default function AdminFacilitiesPage() {
             return (
               <div
                 key={item.id}
-                className="glass-panel rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 overflow-hidden flex flex-col justify-between hover:border-emerald-500/30 transition-all group"
+                className="rounded-2xl border border-white/[0.07] bg-[#111622] overflow-hidden flex flex-col justify-between hover:border-white/20 transition-all group"
               >
                 {/* Image & Status Badge */}
                 <div className="relative aspect-video overflow-hidden bg-black/40">
@@ -681,7 +681,7 @@ export default function AdminFacilitiesPage() {
                     
                     <div className="flex items-center gap-2 mt-1.5 text-[11px] text-zinc-400 font-mono">
                       {item.serialNumber && (
-                        <span className="bg-zinc-800/80 px-1.5 py-0.5 rounded border border-zinc-700">
+                        <span className="bg-[#090d14] px-1.5 py-0.5 rounded border border-white/[0.08]">
                           {item.serialNumber}
                         </span>
                       )}
@@ -692,25 +692,25 @@ export default function AdminFacilitiesPage() {
 
                     {item.location && (
                       <p className="text-[11px] text-zinc-400 mt-2 flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-emerald-400 shrink-0" />
+                        <MapPin className="w-3 h-3 text-zinc-500 shrink-0" />
                         <span className="truncate">{item.location}</span>
                       </p>
                     )}
                   </div>
 
                   {/* Maintenance Countdown */}
-                  <div className="pt-2 border-t border-[#1a2438] flex items-center justify-between text-[11px]">
+                  <div className="pt-2 border-t border-white/[0.07] flex items-center justify-between text-[11px]">
                     <span className="text-zinc-500 flex items-center gap-1">
                       <Clock className="w-3 h-3" /> Bảo trì tiếp theo:
                     </span>
-                    <span className="font-semibold text-white">
+                    <span className="font-semibold text-white tabular-nums">
                       {formatDate(item.nextMaintenanceDate)}
                     </span>
                   </div>
                 </div>
 
                 {/* Card Footer Actions */}
-                <div className="px-4 py-3 bg-[#121c32]/50 border-t border-[#1a2438] flex items-center justify-between">
+                <div className="px-4 py-3 bg-[#090d14] border-t border-white/[0.07] flex items-center justify-between">
                   <button
                     onClick={() => {
                       setSelectedFacilityForDetail(item);
@@ -782,7 +782,7 @@ export default function AdminFacilitiesPage() {
               {(currentPage - 1) * limit + 1} -{" "}
               {Math.min(currentPage * limit, totalCount)}
             </strong>{" "}
-            trong tổng số <strong className="text-white">{totalCount}</strong>{" "}
+            trong tổng số <strong className="text-white tabular-nums">{totalCount}</strong>{" "}
             thiết bị
           </div>
 
@@ -793,7 +793,7 @@ export default function AdminFacilitiesPage() {
                 setLimit(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="bg-[#121c32] border border-[#1a2b4b] rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-emerald-500"
+              className="bg-[#090d14] border border-white/[0.08] rounded-xl px-2.5 py-1 text-xs text-white focus:outline-none focus:border-white/25"
             >
               <option value={5}>5 mục / trang</option>
               <option value={10}>10 mục / trang</option>
@@ -804,19 +804,19 @@ export default function AdminFacilitiesPage() {
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage <= 1}
-              className="p-1.5 rounded-lg bg-[#121c32] border border-[#1a2b4b] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="p-1.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            <span className="px-2 font-mono text-zinc-300">
+            <span className="px-2 font-mono text-zinc-300 tabular-nums">
               Trang {currentPage} / {totalPages}
             </span>
 
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage >= totalPages}
-              className="p-1.5 rounded-lg bg-[#121c32] border border-[#1a2b4b] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="p-1.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

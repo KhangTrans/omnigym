@@ -32,7 +32,7 @@ import type { CustomerAvailabilitySlot, WorkoutSessionItem } from "./TrainerCust
 
 const getApiUrl = (path: string) => {
   const base =
-    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5001";
+    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
   const cleanBase = base.replace(/\/api\/?$/, "");
   return `${cleanBase}/api${path.startsWith("/") ? path : `/${path}`}`;
 };
@@ -474,7 +474,7 @@ export function ScheduleSingleSessionModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl bg-[#0c1424] border border-zinc-800 text-zinc-100 p-6 rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl bg-[#111622] border border-white/[0.08] text-zinc-100 p-6 rounded-xl shadow-2xl max-h-[92vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2 text-blue-400 text-xs font-bold uppercase tracking-wider mb-1">
             <CalendarIcon className="w-4 h-4" />

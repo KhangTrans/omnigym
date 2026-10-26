@@ -115,8 +115,8 @@ export default function AdminPackagesPage() {
       {/* 2. Top Header Title & Action Button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
-            Quản Lý Gói Tập & Dịch Vụ
+          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            Quản lý gói tập & dịch vụ
           </h1>
           <p className="text-xs text-zinc-400 mt-1">
             Quản lý bảng giá niêm yết, thời hạn và phân loại gói thẻ hội viên & gói tập huấn luyện viên cá nhân (PT).
@@ -127,49 +127,49 @@ export default function AdminPackagesPage() {
           <button
             type="button"
             onClick={() => setIsCreateModalOpen(true)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#22c55e] hover:bg-[#16a34a] text-zinc-950 font-bold text-sm rounded-lg transition-colors shadow-sm cursor-pointer self-start sm:self-auto"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl transition-colors shadow-xs cursor-pointer self-start sm:self-auto"
           >
-            <Plus className="w-4 h-4 stroke-[3]" />
+            <Plus className="w-4 h-4" />
             <span>Tạo gói hội viên</span>
           </button>
         ) : (
           <button
             type="button"
             onClick={() => setIsCreateTrainerModalOpen(true)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#22c55e] hover:bg-[#16a34a] text-zinc-950 font-bold text-sm rounded-lg transition-colors shadow-sm cursor-pointer self-start sm:self-auto"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl transition-colors shadow-xs cursor-pointer self-start sm:self-auto"
           >
-            <Plus className="w-4 h-4 stroke-[3]" />
+            <Plus className="w-4 h-4" />
             <span>Tạo gói huấn luyện viên</span>
           </button>
         )}
       </div>
 
       {/* 3. Navigation Tabs (Gói Hội Viên vs Gói HLV PT) */}
-      <div className="flex items-center gap-2 border-b border-zinc-800/80 pb-2">
+      <div className="flex items-center gap-2 border-b border-white/[0.07] pb-2">
         <button
           type="button"
           onClick={() => setActiveTab("membership")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
             activeTab === "membership"
-              ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-sm"
-              : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40 border border-transparent"
+              ? "bg-white/[0.08] text-white"
+              : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.03]"
           }`}
         >
-          <CreditCard className="w-4 h-4" />
-          <span>Gói Thẻ Hội Viên</span>
+          <CreditCard className="w-4 h-4 text-zinc-400" />
+          <span>Gói thẻ hội viên</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("trainer")}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs md:text-sm font-semibold transition-all cursor-pointer ${
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
             activeTab === "trainer"
-              ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-sm"
-              : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40 border border-transparent"
+              ? "bg-white/[0.08] text-white"
+              : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.03]"
           }`}
         >
-          <UserCheck className="w-4 h-4" />
-          <span>Gói Huấn Luyện Viên</span>
+          <UserCheck className="w-4 h-4 text-zinc-400" />
+          <span>Gói huấn luyện viên</span>
         </button>
       </div>
 
@@ -177,16 +177,16 @@ export default function AdminPackagesPage() {
       {activeTab === "membership" ? (
         <div className="space-y-4">
           {/* Search & Filter Bar Container */}
-          <div className="p-4 rounded-2xl border border-[#1a2438] bg-[#0c1424]/70 backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
+          <div className="p-3.5 rounded-xl border border-white/[0.07] bg-[#111622] flex flex-wrap items-center justify-between gap-3">
             {/* Search Input */}
             <div className="relative flex-1 min-w-[240px]">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm kiếm gói hội viên..."
-                className="w-full bg-[#121c32]/60 border border-[#1a2438] rounded-lg pl-10 pr-3.5 py-2 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg pl-9 pr-3.5 py-2 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
               />
             </div>
 
@@ -198,7 +198,7 @@ export default function AdminPackagesPage() {
                   setStatusFilter(e.target.value as any);
                   setCurrentPage(1);
                 }}
-                className="appearance-none w-full bg-[#121c32]/60 border border-[#1a2438] rounded-lg pl-3.5 pr-8 py-2 text-xs text-zinc-200 focus:outline-none focus:border-emerald-500 cursor-pointer"
+                className="appearance-none w-full bg-[#090d14] border border-white/[0.08] rounded-lg pl-3 pr-8 py-2 text-xs text-zinc-200 focus:outline-none focus:border-white/25 cursor-pointer"
               >
                 <option value="ALL">Trạng thái: Tất cả</option>
                 <option value="true">Đang bán</option>
@@ -209,49 +209,49 @@ export default function AdminPackagesPage() {
           </div>
 
           {/* Table Membership Content Container */}
-          <div className="rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 overflow-hidden shadow-xl">
+          <div className="rounded-xl border border-white/[0.07] bg-[#111622] overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs text-zinc-300 border-collapse">
-                <thead className="border-b border-[#1a2438] bg-[#121c32]/80 text-zinc-400 text-[11px] uppercase tracking-wider font-bold">
+                <thead className="border-b border-white/[0.07] bg-white/[0.02] text-zinc-400 text-[11px] font-semibold">
                   <tr>
-                    <th className="py-3.5 px-4 min-w-[200px] whitespace-nowrap">
+                    <th className="py-3 px-4 min-w-[200px] whitespace-nowrap">
                       <div className="flex items-center gap-1 cursor-pointer select-none hover:text-white">
                         <span>Tên gói</span>
                         <ArrowUpDown className="w-3 h-3 text-zinc-500" />
                       </div>
                     </th>
-                    <th className="py-3.5 px-4 min-w-[120px] whitespace-nowrap">Loại</th>
-                    <th className="py-3.5 px-4 min-w-[140px] whitespace-nowrap">
+                    <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">Loại</th>
+                    <th className="py-3 px-4 min-w-[140px] whitespace-nowrap">
                       <div className="flex items-center gap-1 cursor-pointer select-none hover:text-white">
                         <span>Giá</span>
                         <ArrowUpDown className="w-3 h-3 text-zinc-500" />
                       </div>
                     </th>
-                    <th className="py-3.5 px-4 min-w-[120px] whitespace-nowrap">
+                    <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">
                       <div className="flex items-center gap-1 cursor-pointer select-none hover:text-white">
                         <span>Thời hạn</span>
                         <ArrowUpDown className="w-3 h-3 text-zinc-500" />
                       </div>
                     </th>
-                    <th className="py-3.5 px-4 min-w-[120px] whitespace-nowrap">Số buổi</th>
-                    <th className="py-3.5 px-4 min-w-[100px] whitespace-nowrap">
+                    <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">Số buổi</th>
+                    <th className="py-3 px-4 min-w-[100px] whitespace-nowrap">
                       <div className="flex items-center gap-1 cursor-pointer select-none hover:text-white">
                         <span>Đã bán</span>
                         <ArrowUpDown className="w-3 h-3 text-zinc-500" />
                       </div>
                     </th>
-                    <th className="py-3.5 px-4 min-w-[120px] whitespace-nowrap">
+                    <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">
                       <div className="flex items-center gap-1 cursor-pointer select-none hover:text-white">
                         <span>Đang hiệu lực</span>
                         <ArrowUpDown className="w-3 h-3 text-zinc-500" />
                       </div>
                     </th>
-                    <th className="py-3.5 px-4 min-w-[130px] whitespace-nowrap text-center">Trạng thái</th>
-                    <th className="py-3.5 px-4 min-w-[100px] whitespace-nowrap text-center">Thao tác</th>
+                    <th className="py-3 px-4 min-w-[130px] whitespace-nowrap text-center">Trạng thái</th>
+                    <th className="py-3 px-4 min-w-[100px] whitespace-nowrap text-center">Thao tác</th>
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-[#1a2438]">
+                <tbody className="divide-y divide-white/[0.04]">
                   {isLoading ? (
                     <tr>
                       <td colSpan={9} className="py-12 text-center text-zinc-400">
@@ -274,7 +274,7 @@ export default function AdminPackagesPage() {
                     packages.map((pkg) => (
                       <tr
                         key={pkg.id}
-                        className="hover:bg-[#121c32]/40 transition-colors group"
+                        className="hover:bg-white/[0.02] transition-colors group"
                       >
                         {/* Tên gói */}
                         <td
@@ -282,56 +282,56 @@ export default function AdminPackagesPage() {
                             setSelectedPackageId(pkg.id);
                             setIsDetailModalOpen(true);
                           }}
-                          className="py-3.5 px-4 font-bold text-white group-hover:text-emerald-400 cursor-pointer transition-colors whitespace-nowrap"
+                          className="py-3 px-4 font-semibold text-white hover:text-emerald-400 cursor-pointer transition-colors whitespace-nowrap"
                           title="Bấm để xem chi tiết gói"
                         >
                           {pkg.name}
                         </td>
 
                         {/* Loại */}
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#121c32] border border-[#1a2438] text-zinc-300 text-xs">
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-zinc-300 text-xs font-medium">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                             <span>Gói hội viên</span>
                           </div>
                         </td>
 
                         {/* Giá */}
-                        <td className="py-3.5 px-4 font-bold text-white leading-tight whitespace-nowrap">
+                        <td className="py-3 px-4 font-semibold text-white leading-tight whitespace-nowrap tabular-nums">
                           <div>{formatPrice(pkg.price)} <span className="text-[11px] font-normal text-zinc-400">VNĐ</span></div>
                         </td>
 
                         {/* Thời hạn */}
-                        <td className="py-3.5 px-4 font-medium text-zinc-200 whitespace-nowrap">
+                        <td className="py-3 px-4 font-medium text-zinc-300 whitespace-nowrap tabular-nums">
                           {formatDuration(pkg.durationDays)}
                         </td>
 
                         {/* Số buổi */}
-                        <td className="py-3.5 px-4 font-medium text-zinc-300 whitespace-nowrap">
+                        <td className="py-3 px-4 font-medium text-zinc-300 whitespace-nowrap tabular-nums">
                           {pkg.totalSessions && pkg.totalSessions > 0
                             ? `${pkg.totalSessions} buổi`
                             : "Không giới hạn"}
                         </td>
 
                         {/* Đã bán */}
-                        <td className="py-3.5 px-4 font-medium text-white whitespace-nowrap">
+                        <td className="py-3 px-4 font-medium text-zinc-200 whitespace-nowrap tabular-nums">
                           {pkg.soldCount ?? 0}
                         </td>
 
                         {/* Đang hiệu lực */}
-                        <td className="py-3.5 px-4 font-medium text-white whitespace-nowrap">
+                        <td className="py-3 px-4 font-medium text-zinc-200 whitespace-nowrap tabular-nums">
                           {pkg.activeCount ?? 0}
                         </td>
 
                         {/* Trạng thái */}
-                        <td className="py-3.5 px-4 text-center whitespace-nowrap">
+                        <td className="py-3 px-4 text-center whitespace-nowrap">
                           {pkg.isActive ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap shadow-sm">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
                               <span>Đang bán</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-zinc-800 text-zinc-400 border border-zinc-700 whitespace-nowrap shadow-sm">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-white/[0.05] text-zinc-400 border border-white/[0.08] whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-zinc-500 shrink-0" />
                               <span>Ngừng bán</span>
                             </span>
@@ -339,7 +339,7 @@ export default function AdminPackagesPage() {
                         </td>
 
                         {/* Thao tác */}
-                        <td className="py-3.5 px-4 whitespace-nowrap text-center">
+                        <td className="py-3 px-4 whitespace-nowrap text-center">
                           <div className="flex items-center justify-center gap-1.5">
                             <button
                               type="button"
@@ -347,7 +347,7 @@ export default function AdminPackagesPage() {
                                 setSelectedPackageId(pkg.id);
                                 setIsDetailModalOpen(true);
                               }}
-                              className="p-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition-all cursor-pointer"
+                              className="p-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
                               title="Xem chi tiết gói"
                             >
                               <Eye className="w-4 h-4" />
@@ -359,7 +359,7 @@ export default function AdminPackagesPage() {
                                 setEditPackageId(pkg.id);
                                 setIsEditModalOpen(true);
                               }}
-                              className="p-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-all cursor-pointer"
+                              className="p-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
                               title="Chỉnh sửa gói"
                             >
                               <Edit className="w-4 h-4" />
@@ -374,26 +374,26 @@ export default function AdminPackagesPage() {
             </div>
 
             {/* Pagination Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1a2438] p-4 text-xs text-zinc-400 bg-[#0c1424]/80">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] p-3.5 text-xs text-zinc-400 bg-white/[0.01]">
               <div>
-                Hiển thị {packages.length} / {totalCount} bản ghi
+                Hiển thị <span className="tabular-nums font-medium text-white">{packages.length}</span> / <span className="tabular-nums font-medium text-white">{totalCount}</span> bản ghi
               </div>
 
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage <= 1 || isLoading}
-                  className="px-3 py-1 rounded-lg border border-[#1a2b4b] bg-[#121c32] text-zinc-300 hover:text-white disabled:opacity-40 transition-colors"
+                  className="px-3 py-1 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white disabled:opacity-40 transition-colors"
                 >
                   Trước
                 </button>
-                <span className="text-zinc-300 font-medium">
+                <span className="text-zinc-400 font-medium tabular-nums">
                   Trang {currentPage} / {totalPages || 1}
                 </span>
                 <button
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={currentPage >= totalPages || isLoading}
-                  className="px-3 py-1 rounded-lg border border-[#1a2b4b] bg-[#121c32] text-zinc-300 hover:text-white disabled:opacity-40 transition-colors"
+                  className="px-3 py-1 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white disabled:opacity-40 transition-colors"
                 >
                   Sau
                 </button>

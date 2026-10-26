@@ -460,39 +460,39 @@ export default function TrainerScheduleView() {
   return (
     <div className="space-y-4 text-zinc-100">
       {/* 1. TOP TOOLBAR & CONTROLS */}
-      <div className="bg-[#131b2e] border border-zinc-800/80 rounded-2xl p-4 shadow-sm space-y-3.5">
+      <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-3.5 shadow-xs space-y-3">
         {/* Row 1: Week Navigator & Quick Counts & Refresh */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Week Navigation */}
           <div className="flex items-center gap-2">
-            <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-xl p-0.5">
+            <div className="flex items-center bg-[#090d14] border border-white/[0.08] rounded-lg p-0.5">
               <button
                 onClick={() => handleShiftWeek(-1)}
-                className="p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-md hover:bg-white/[0.05] text-zinc-400 hover:text-white transition-colors cursor-pointer"
                 title="Tuần trước"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 onClick={() => handleApplyPreset("THIS_WEEK")}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   activePreset === "THIS_WEEK"
-                    ? "bg-emerald-500 text-zinc-950 shadow-sm"
-                    : "text-zinc-300 hover:text-white"
+                    ? "bg-white/[0.1] text-white"
+                    : "text-zinc-400 hover:text-white"
                 }`}
               >
                 Tuần này
               </button>
               <button
                 onClick={() => handleShiftWeek(1)}
-                className="p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-md hover:bg-white/[0.05] text-zinc-400 hover:text-white transition-colors cursor-pointer"
                 title="Tuần sau"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
 
-            <span className="text-xs font-black text-white px-3 py-1.5 rounded-xl bg-zinc-900/80 border border-zinc-800">
+            <span className="text-xs font-semibold text-white px-3 py-1.5 rounded-lg bg-[#090d14] border border-white/[0.08] tabular-nums">
               {formattedRangeLabel}
             </span>
           </div>
@@ -500,22 +500,22 @@ export default function TrainerScheduleView() {
           {/* Quick Stats Badges & Refresh */}
           <div className="flex items-center gap-2">
             {/* Quick counters */}
-            <div className="hidden sm:flex items-center gap-2 text-xs font-bold">
-              <span className="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300">
-                Tổng: <span className="text-white">{timingCounts.all} ca</span>
+            <div className="hidden sm:flex items-center gap-2 text-xs">
+              <span className="px-2.5 py-1 rounded-lg bg-[#090d14] border border-white/[0.08] text-zinc-300 tabular-nums">
+                Tổng: <span className="text-white font-medium">{timingCounts.all} ca</span>
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+              <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 tabular-nums font-medium">
                 Sắp tới: {timingCounts.upcoming}
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-zinc-800/80 border border-zinc-700/60 text-zinc-400">
-                Đã qua / xong: {timingCounts.past}
+              <span className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-400 tabular-nums">
+                Đã qua: {timingCounts.past}
               </span>
             </div>
 
             <button
               onClick={handleRefresh}
               disabled={isRefreshing || isLoading}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white text-xs font-bold rounded-xl border border-zinc-800 transition-colors cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#090d14] hover:bg-white/[0.05] text-zinc-300 hover:text-white text-xs font-medium rounded-lg border border-white/[0.08] transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${
@@ -528,10 +528,10 @@ export default function TrainerScheduleView() {
         </div>
 
         {/* Row 2: Filters & Search */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-zinc-800/60">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-white/[0.07]">
           {/* Trainer Filter */}
-          <div className="flex items-center gap-2 px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl">
-            <Award className="w-4 h-4 text-purple-400 shrink-0" />
+          <div className="flex items-center gap-2 px-3 py-2 bg-[#090d14] border border-white/[0.08] rounded-lg">
+            <Award className="w-4 h-4 text-zinc-400 shrink-0" />
             <select
               value={selectedTrainerId || "ALL"}
               onChange={(e) =>
@@ -539,9 +539,9 @@ export default function TrainerScheduleView() {
                   e.target.value === "ALL" ? null : e.target.value
                 )
               }
-              className="bg-transparent border-none text-xs text-white focus:outline-none font-semibold w-full cursor-pointer"
+              className="bg-transparent border-none text-xs text-white focus:outline-none font-medium w-full cursor-pointer"
             >
-              <option value="ALL" className="bg-[#131b2e]">
+              <option value="ALL" className="bg-[#111622]">
                 Tất cả Huấn Luyện Viên
               </option>
               {(cachedTrainers.length > 0
@@ -551,7 +551,7 @@ export default function TrainerScheduleView() {
                 <option
                   key={tw.trainerId}
                   value={tw.trainerId}
-                  className="bg-[#131b2e]"
+                  className="bg-[#111622]"
                 >
                   HLV {cleanTrainerName(tw.fullName)} ({tw.sessionCount} ca)
                 </option>
@@ -560,76 +560,76 @@ export default function TrainerScheduleView() {
           </div>
 
           {/* Status Filter */}
-          <div className="flex items-center gap-2 px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <div className="flex items-center gap-2 px-3 py-2 bg-[#090d14] border border-white/[0.08] rounded-lg">
+            <CheckCircle2 className="w-4 h-4 text-zinc-400 shrink-0" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="bg-transparent border-none text-xs text-white focus:outline-none font-semibold w-full cursor-pointer"
+              className="bg-transparent border-none text-xs text-white focus:outline-none font-medium w-full cursor-pointer"
             >
-              <option value="ALL" className="bg-[#131b2e]">
+              <option value="ALL" className="bg-[#111622]">
                 Tất cả trạng thái
               </option>
-              <option value="SCHEDULED" className="bg-[#131b2e]">
-                Sắp diễn ra (SCHEDULED)
+              <option value="SCHEDULED" className="bg-[#111622]">
+                Sắp diễn ra
               </option>
-              <option value="COMPLETED" className="bg-[#131b2e]">
-                Đã hoàn thành (COMPLETED)
+              <option value="COMPLETED" className="bg-[#111622]">
+                Đã hoàn thành
               </option>
-              <option value="RESCHEDULED" className="bg-[#131b2e]">
-                Đã dời lịch (RESCHEDULED)
+              <option value="RESCHEDULED" className="bg-[#111622]">
+                Đã dời lịch
               </option>
-              <option value="CANCELLED" className="bg-[#131b2e]">
-                Đã hủy (CANCELLED)
+              <option value="CANCELLED" className="bg-[#111622]">
+                Đã hủy
               </option>
             </select>
           </div>
 
           {/* Time Slot Filter */}
-          <div className="flex items-center gap-2 px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl">
-            <Clock className="w-4 h-4 text-blue-400 shrink-0" />
+          <div className="flex items-center gap-2 px-3 py-2 bg-[#090d14] border border-white/[0.08] rounded-lg">
+            <Clock className="w-4 h-4 text-zinc-400 shrink-0" />
             <select
               value={timeSlotFilter}
               onChange={(e) => setTimeSlotFilter(e.target.value as TimeSlotFilter)}
-              className="bg-transparent border-none text-xs text-white focus:outline-none font-semibold w-full cursor-pointer"
+              className="bg-transparent border-none text-xs text-white focus:outline-none font-medium w-full cursor-pointer"
             >
-              <option value="ALL" className="bg-[#131b2e]">
-                Tất cả các buổi
+              <option value="ALL" className="bg-[#111622]">
+                Tất cả các ca
               </option>
-              <option value="MORNING" className="bg-[#131b2e]">
-                Ca Sáng (06:00 - 12:00)
+              <option value="MORNING" className="bg-[#111622]">
+                Ca sáng (06:00 - 12:00)
               </option>
-              <option value="AFTERNOON" className="bg-[#131b2e]">
-                Ca Chiều (12:00 - 17:00)
+              <option value="AFTERNOON" className="bg-[#111622]">
+                Ca chiều (12:00 - 17:00)
               </option>
-              <option value="EVENING" className="bg-[#131b2e]">
-                Ca Tối (17:00 - 22:00)
+              <option value="EVENING" className="bg-[#111622]">
+                Ca tối (17:00 - 22:00)
               </option>
             </select>
           </div>
 
           {/* Search Input */}
-          <div className="flex items-center gap-2 px-3 py-2 bg-zinc-900 border border-zinc-800 rounded-xl">
-            <Search className="w-4 h-4 text-zinc-400 shrink-0" />
+          <div className="flex items-center gap-2 px-3 py-2 bg-[#090d14] border border-white/[0.08] rounded-lg">
+            <Search className="w-4 h-4 text-zinc-500 shrink-0" />
             <input
               type="text"
               placeholder="Tìm HLV, học viên, gói tập..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="bg-transparent border-none text-xs text-white placeholder-zinc-500 focus:outline-none font-medium w-full"
+              className="bg-transparent border-none text-xs text-white placeholder-zinc-500 focus:outline-none font-normal w-full"
             />
           </div>
         </div>
 
         {/* Row 3: Timing Tabs & View Mode */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-800/60">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.07]">
           {/* Timing filter tabs */}
-          <div className="flex items-center gap-1 bg-zinc-900/90 p-1 rounded-xl border border-zinc-800 text-xs">
+          <div className="flex items-center gap-1 bg-[#090d14] p-1 rounded-lg border border-white/[0.08] text-xs">
             <button
               onClick={() => setTimingFilter("ALL")}
-              className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                 timingFilter === "ALL"
-                  ? "bg-zinc-800 text-white shadow-sm"
+                  ? "bg-white/[0.1] text-white"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
@@ -637,51 +637,49 @@ export default function TrainerScheduleView() {
             </button>
             <button
               onClick={() => setTimingFilter("UPCOMING")}
-              className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
                 timingFilter === "UPCOMING"
-                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-sm"
+                  ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
                   : "text-zinc-400 hover:text-emerald-400"
               }`}
             >
-              <Sparkles className="w-3 h-3 text-emerald-400" />
               <span>Sắp tới ({timingCounts.upcoming})</span>
             </button>
             <button
               onClick={() => setTimingFilter("PAST")}
-              className={`px-3 py-1 rounded-lg font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`px-3 py-1 rounded-md font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
                 timingFilter === "PAST"
-                  ? "bg-zinc-800 text-zinc-300 border border-zinc-700 shadow-sm"
+                  ? "bg-white/[0.1] text-zinc-200"
                   : "text-zinc-400 hover:text-zinc-300"
               }`}
             >
-              <History className="w-3 h-3 text-zinc-400" />
-              <span>Đã qua / xong ({timingCounts.past})</span>
+              <span>Đã qua ({timingCounts.past})</span>
             </button>
           </div>
 
           {/* View Mode: Calendar vs Table */}
-          <div className="flex items-center gap-1 bg-zinc-900 border border-zinc-800 rounded-xl p-1 text-xs">
+          <div className="flex items-center gap-1 bg-[#090d14] border border-white/[0.08] rounded-lg p-1 text-xs">
             <button
               onClick={() => setViewMode("calendar")}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                 viewMode === "calendar"
-                  ? "bg-emerald-500 text-zinc-950"
+                  ? "bg-white/[0.1] text-white"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
               <CalendarDays className="w-3.5 h-3.5" />
-              <span>Lịch Tuần</span>
+              <span>Lịch tuần</span>
             </button>
             <button
               onClick={() => setViewMode("table")}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                 viewMode === "table"
-                  ? "bg-emerald-500 text-zinc-950"
+                  ? "bg-white/[0.1] text-white"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
               <List className="w-3.5 h-3.5" />
-              <span>Danh Sách</span>
+              <span>Danh sách</span>
             </button>
           </div>
         </div>

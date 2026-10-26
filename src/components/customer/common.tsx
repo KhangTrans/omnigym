@@ -40,10 +40,10 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={cn("card-surface p-5 bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl backdrop-blur-sm", className)}>
+    <section className={cn("p-4 sm:p-5 bg-[#111622] border border-white/[0.07] rounded-xl shadow-xs", className)}>
       {title ? (
-        <header className="mb-4 flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800/40">
-          <h2 className="font-bold text-white text-base">{title}</h2>
+        <header className="mb-3.5 flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.06]">
+          <h2 className="font-semibold text-white text-sm sm:text-base">{title}</h2>
           {action}
         </header>
       ) : null}

@@ -49,14 +49,14 @@ export default function MedicalHistoryStep({
       </div>
 
       {/* 1. Tiền sử tim mạch */}
-      <div className="rounded-xl border border-[#1a2438] bg-[#0c1424] p-5 shadow-sm transition hover:border-[#273754]">
+      <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm transition hover:border-white/20">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-500/10 text-rose-400">
-              <HeartPulse className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-rose-400">
+              <HeartPulse className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-zinc-100">
+              <h3 className="text-sm font-semibold text-zinc-100">
                 1. Tiền sử tim mạch & tuần hoàn
               </h3>
               <p className="text-xs text-zinc-400">
@@ -71,10 +71,10 @@ export default function MedicalHistoryStep({
           <button
             type="button"
             onClick={() => updateField("hasCardiovascularIssues", false)}
-            className={`flex items-center justify-center gap-2 rounded-lg border py-3 text-sm font-medium transition ${
+            className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition cursor-pointer ${
               !data.hasCardiovascularIssues
-                ? "border-emerald-500 bg-emerald-500/10 text-emerald-300"
-                : "border-[#1a2438] bg-[#121c32] text-zinc-300 hover:border-zinc-700"
+                ? "border-emerald-400 bg-white/[0.05] text-white"
+                : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
             {!data.hasCardiovascularIssues && (
@@ -85,10 +85,10 @@ export default function MedicalHistoryStep({
           <button
             type="button"
             onClick={() => updateField("hasCardiovascularIssues", true)}
-            className={`flex items-center justify-center gap-2 rounded-lg border py-3 text-sm font-medium transition ${
+            className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition cursor-pointer ${
               data.hasCardiovascularIssues
-                ? "border-rose-500 bg-rose-500/15 text-rose-300"
-                : "border-[#1a2438] bg-[#121c32] text-zinc-300 hover:border-zinc-700"
+                ? "border-rose-500 bg-rose-500/10 text-rose-300"
+                : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
             {data.hasCardiovascularIssues && (
@@ -100,14 +100,14 @@ export default function MedicalHistoryStep({
       </div>
 
       {/* 2. Tiền sử hô hấp & hen suyễn */}
-      <div className="rounded-xl border border-[#1a2438] bg-[#0c1424] p-5 shadow-sm transition hover:border-[#273754]">
+      <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm transition hover:border-white/20">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400">
-              <Activity className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-cyan-400">
+              <Activity className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-zinc-100">
+              <h3 className="text-sm font-semibold text-zinc-100">
                 2. Hô hấp & Hen suyễn
               </h3>
               <p className="text-xs text-zinc-400">
@@ -121,10 +121,10 @@ export default function MedicalHistoryStep({
           <button
             type="button"
             onClick={() => updateField("hasAsthmaOrRespiratory", false)}
-            className={`flex items-center justify-center gap-2 rounded-lg border py-3 text-sm font-medium transition ${
+            className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition cursor-pointer ${
               !data.hasAsthmaOrRespiratory
-                ? "border-emerald-500 bg-emerald-500/10 text-emerald-300"
-                : "border-[#1a2438] bg-[#121c32] text-zinc-300 hover:border-zinc-700"
+                ? "border-emerald-400 bg-white/[0.05] text-white"
+                : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
             {!data.hasAsthmaOrRespiratory && (
@@ -135,10 +135,10 @@ export default function MedicalHistoryStep({
           <button
             type="button"
             onClick={() => updateField("hasAsthmaOrRespiratory", true)}
-            className={`flex items-center justify-center gap-2 rounded-lg border py-3 text-sm font-medium transition ${
+            className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition cursor-pointer ${
               data.hasAsthmaOrRespiratory
-                ? "border-amber-500 bg-amber-500/15 text-amber-300"
-                : "border-[#1a2438] bg-[#121c32] text-zinc-300 hover:border-zinc-700"
+                ? "border-amber-500 bg-amber-500/10 text-amber-300"
+                : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
             {data.hasAsthmaOrRespiratory && (
@@ -150,13 +150,13 @@ export default function MedicalHistoryStep({
       </div>
 
       {/* 3. Chỉ số huyết áp */}
-      <div className="rounded-xl border border-[#1a2438] bg-[#0c1424] p-5 shadow-sm transition hover:border-[#273754]">
+      <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm transition hover:border-white/20">
         <div className="mb-3 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-400">
-            <Stethoscope className="h-5 w-5" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-indigo-400">
+            <Stethoscope className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-zinc-100">
+            <h3 className="text-sm font-semibold text-zinc-100">
               3. Tình trạng huyết áp thường ngày
             </h3>
             <p className="text-xs text-zinc-400">
@@ -196,25 +196,17 @@ export default function MedicalHistoryStep({
                 onClick={() =>
                   updateField("bloodPressure", item.id as BloodPressureType)
                 }
-                className={`flex flex-col items-start rounded-lg border p-4 text-left transition ${
+                className={`flex flex-col items-start rounded-xl border p-4 text-left transition cursor-pointer ${
                   isSelected
-                    ? item.color === "emerald"
-                      ? "border-emerald-500 bg-emerald-500/10"
-                      : item.color === "rose"
-                      ? "border-rose-500 bg-rose-500/10"
-                      : "border-amber-500 bg-amber-500/10"
-                    : "border-[#1a2438] bg-[#121c32] hover:border-zinc-700"
+                    ? "border-emerald-400 bg-white/[0.05]"
+                    : "border-white/[0.08] bg-[#090d14] hover:border-white/20"
                 }`}
               >
                 <div className="flex w-full items-center justify-between">
                   <span
                     className={`text-sm font-semibold ${
                       isSelected
-                        ? item.color === "emerald"
-                          ? "text-emerald-300"
-                          : item.color === "rose"
-                          ? "text-rose-300"
-                          : "text-amber-300"
+                        ? "text-emerald-300"
                         : "text-zinc-200"
                     }`}
                   >
@@ -240,14 +232,14 @@ export default function MedicalHistoryStep({
       </div>
 
       {/* 4. Chấn thương xương khớp & Cột sống */}
-      <div className="rounded-xl border border-[#1a2438] bg-[#0c1424] p-5 shadow-sm transition hover:border-[#273754]">
+      <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm transition hover:border-white/20">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400">
-              <ShieldAlert className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-amber-400">
+              <ShieldAlert className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-base font-semibold text-zinc-100">
+              <h3 className="text-sm font-semibold text-zinc-100">
                 4. Tiền sử chấn thương xương khớp & Cột sống
               </h3>
               <p className="text-xs text-zinc-400">
@@ -268,10 +260,10 @@ export default function MedicalHistoryStep({
                 hasSevereInjury: false,
               });
             }}
-            className={`flex items-center justify-center gap-2 rounded-lg border py-3 text-sm font-medium transition ${
+            className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition cursor-pointer ${
               !data.hasSpineOrJointInjuries
-                ? "border-emerald-500 bg-emerald-500/10 text-emerald-300"
-                : "border-[#1a2438] bg-[#121c32] text-zinc-300 hover:border-zinc-700"
+                ? "border-emerald-400 bg-white/[0.05] text-white"
+                : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
             {!data.hasSpineOrJointInjuries && (
@@ -282,10 +274,10 @@ export default function MedicalHistoryStep({
           <button
             type="button"
             onClick={() => updateField("hasSpineOrJointInjuries", true)}
-            className={`flex items-center justify-center gap-2 rounded-lg border py-3 text-sm font-medium transition ${
+            className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold transition cursor-pointer ${
               data.hasSpineOrJointInjuries
-                ? "border-amber-500 bg-amber-500/15 text-amber-300"
-                : "border-[#1a2438] bg-[#121c32] text-zinc-300 hover:border-zinc-700"
+                ? "border-amber-500 bg-amber-500/10 text-amber-300"
+                : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
             {data.hasSpineOrJointInjuries && (
@@ -297,7 +289,7 @@ export default function MedicalHistoryStep({
 
         {/* Khối nhập chi tiết chấn thương nếu chọn Có */}
         {data.hasSpineOrJointInjuries && (
-          <div className="mt-4 space-y-3 rounded-lg border border-amber-500/20 bg-amber-500/5 p-4">
+          <div className="mt-4 space-y-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
             <label className="block text-xs font-medium text-amber-300">
               Chi tiết chấn thương hoặc các vị trí đau nhức cần lưu ý: <span className="text-rose-400">*</span>
             </label>
@@ -307,11 +299,11 @@ export default function MedicalHistoryStep({
               value={data.injuryDetails || ""}
               onChange={(e) => updateField("injuryDetails", e.target.value)}
               placeholder="Ví dụ: Đau mỏi thắt lưng L4-L5 khi ngồi lâu, khớp gối phải từng đứt dây chằng chéo trước năm 2023..."
-              className="w-full rounded-lg border border-amber-500/40 bg-[#121c32] px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
+              className="w-full rounded-xl border border-amber-500/30 bg-[#090d14] px-3.5 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-amber-400"
             />
 
             {/* Cờ cảnh báo chấn thương nặng */}
-            <div className="mt-3 flex items-start gap-3 rounded-lg border border-rose-500/30 bg-rose-950/20 p-3">
+            <div className="mt-3 flex items-start gap-3 rounded-xl border border-rose-500/30 bg-rose-950/20 p-3">
               <input
                 id="severeInjuryFlag"
                 type="checkbox"
@@ -319,7 +311,7 @@ export default function MedicalHistoryStep({
                 onChange={(e) =>
                   updateField("hasSevereInjury", e.target.checked)
                 }
-                className="mt-1 h-4 w-4 rounded border-zinc-700 bg-[#121c32] text-rose-500 focus:ring-rose-500 focus:ring-offset-0"
+                className="mt-1 h-4 w-4 rounded border-zinc-700 bg-[#090d14] text-rose-500 focus:ring-rose-500 focus:ring-offset-0"
               />
               <label
                 htmlFor="severeInjuryFlag"

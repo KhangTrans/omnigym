@@ -31,9 +31,9 @@ export function CheckInDayOfWeekChart({
 }: CheckInDayOfWeekChartProps) {
   if (loading) {
     return (
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 animate-pulse">
-        <div className="p-6 bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl h-72" />
-        <div className="p-6 bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl h-72" />
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div className="p-5 bg-[#111622] border border-white/[0.07] rounded-xl h-72 animate-pulse" />
+        <div className="p-5 bg-[#111622] border border-white/[0.07] rounded-xl h-72 animate-pulse" />
       </div>
     );
   }
@@ -64,14 +64,14 @@ export function CheckInDayOfWeekChart({
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
       {/* 1. Mật Độ Theo Thứ Trong Tuần */}
-      <div className="p-4 sm:p-5 lg:p-6 bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl backdrop-blur-sm shadow-xl space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-[#1a2438]">
+      <div className="p-4 sm:p-5 bg-[#111622] border border-white/[0.07] rounded-xl space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
               <CalendarDays className="w-4 h-4" />
             </span>
             <div>
-              <h3 className="text-sm sm:text-base font-bold text-white tracking-wide">
+              <h3 className="text-sm sm:text-base font-semibold text-white tracking-normal">
                 Lưu Lượng Theo Thứ Trong Tuần
               </h3>
               <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
@@ -87,38 +87,38 @@ export function CheckInDayOfWeekChart({
               <div className="flex items-center justify-between text-xs gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className={`font-bold truncate ${
+                    className={`font-medium truncate ${
                       day.isBusiest
-                        ? "text-amber-400 font-extrabold"
+                        ? "text-amber-400 font-semibold"
                         : "text-zinc-300"
                     }`}
                   >
                     {day.dayName}
                   </span>
                   {day.isBusiest && (
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1 shrink-0">
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/20 flex items-center gap-1 shrink-0">
                       <Flame className="w-2.5 h-2.5" />
                       Đông nhất
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                <div className="flex items-center gap-2 sm:gap-3 shrink-0 tabular-nums">
                   <span className="text-zinc-400 text-[11px] hidden sm:inline">
-                    TB: <strong className="text-zinc-200">{day.averageCheckIns}</strong> lượt/ngày
+                    TB: <strong className="text-zinc-200 font-semibold">{day.averageCheckIns}</strong> lượt/ngày
                   </span>
-                  <span className="font-bold text-white text-right">
+                  <span className="font-semibold text-white text-right">
                     {day.totalCheckIns} lượt ({day.percentage}%)
                   </span>
                 </div>
               </div>
 
               {/* Progress bar */}
-              <div className="h-2 w-full bg-zinc-900 rounded-full overflow-hidden border border-zinc-800/80">
+              <div className="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
                     day.isBusiest
-                      ? "bg-gradient-to-r from-amber-500 to-rose-500"
-                      : "bg-blue-500/70"
+                      ? "bg-amber-400"
+                      : "bg-blue-500"
                   }`}
                   style={{ width: `${Math.max(day.percentage, 2)}%` }}
                 />
@@ -129,11 +129,11 @@ export function CheckInDayOfWeekChart({
       </div>
 
       {/* 2. Cơ Cấu Phương Thức & Trạng Thái Thẻ */}
-      <div className="p-4 sm:p-5 lg:p-6 bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl backdrop-blur-sm shadow-xl space-y-5">
+      <div className="p-4 sm:p-5 bg-[#111622] border border-white/[0.07] rounded-xl space-y-5">
         {/* Phương thức check-in */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between pb-2 border-b border-[#1a2438]">
-            <h3 className="text-sm sm:text-base font-bold text-white tracking-wide">
+          <div className="flex items-center justify-between pb-2 border-b border-white/[0.08]">
+            <h3 className="text-sm sm:text-base font-semibold text-white tracking-normal">
               Cơ Cấu Phương Thức Quét Thẻ
             </h3>
             <span className="text-xs text-zinc-400">QR Code & Tiếp Tân</span>
@@ -143,24 +143,24 @@ export function CheckInDayOfWeekChart({
             {filteredMethodData.map((item) => (
               <div
                 key={item.method}
-                className="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800/80 space-y-2"
+                className="p-3 rounded-lg bg-[#090d14] border border-white/[0.08] space-y-2"
               >
                 <div className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="p-1 rounded-md bg-zinc-800">
+                    <span className="p-1 rounded-md bg-white/[0.05]">
                       {getMethodIcon(item.method)}
                     </span>
-                    <span className="font-semibold text-zinc-200">
+                    <span className="font-medium text-zinc-200">
                       {item.methodName}
                     </span>
                   </div>
-                  <div className="font-bold text-white flex items-center gap-1.5">
+                  <div className="font-semibold text-white flex items-center gap-1.5 tabular-nums">
                     <span>{item.count} lượt</span>
-                    <span className="text-zinc-500">({item.percentage}%)</span>
+                    <span className="text-zinc-400">({item.percentage}%)</span>
                   </div>
                 </div>
 
-                <div className="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden">
+                <div className="h-1.5 w-full bg-white/[0.06] rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full ${getMethodColor(item.method)}`}
                     style={{ width: `${Math.max(item.percentage, 2)}%` }}
@@ -172,8 +172,8 @@ export function CheckInDayOfWeekChart({
         </div>
 
         {/* Trạng thái vào cổng */}
-        <div className="space-y-3 pt-2 border-t border-[#1a2438]">
-          <h4 className="text-xs font-bold text-zinc-300 uppercase tracking-wider">
+        <div className="space-y-3 pt-2 border-t border-white/[0.08]">
+          <h4 className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
             Chất Lượng & Tình Trạng Điểm Danh
           </h4>
 
@@ -183,14 +183,14 @@ export function CheckInDayOfWeekChart({
               return (
                 <div
                   key={item.status}
-                  className={`p-3.5 rounded-xl border flex flex-col justify-between ${
+                  className={`p-3.5 rounded-lg border flex flex-col justify-between ${
                     isSuccess
                       ? "bg-emerald-500/5 border-emerald-500/20 text-emerald-400"
                       : "bg-rose-500/5 border-rose-500/20 text-rose-400"
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-zinc-300">
+                    <span className="text-xs font-medium text-zinc-300">
                       {item.statusName}
                     </span>
                     {isSuccess ? (
@@ -200,11 +200,11 @@ export function CheckInDayOfWeekChart({
                     )}
                   </div>
                   <div className="mt-2">
-                    <p className="text-lg font-black text-white">
+                    <p className="text-lg font-bold text-white tabular-nums">
                       {item.count}{" "}
                       <span className="text-xs font-normal text-zinc-400">lượt</span>
                     </p>
-                    <p className="text-[11px] font-bold mt-0.5">
+                    <p className="text-[11px] font-medium mt-0.5 tabular-nums">
                       {item.percentage}% tổng số
                     </p>
                   </div>

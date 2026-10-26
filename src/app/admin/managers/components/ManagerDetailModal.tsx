@@ -52,16 +52,16 @@ export default function ManagerDetailModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">
       <div
-        className="bg-[#0b1329] border border-[#1e293b] rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100"
+        className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Modal */}
-        <div className="p-5 md:p-6 border-b border-[#1e293b] flex items-start justify-between bg-[#0b1329]">
+        <div className="p-5 md:p-6 border-b border-white/[0.06] flex items-start justify-between bg-[#111622]">
           <div className="space-y-1">
-            <h3 className="text-lg md:text-xl font-bold text-white tracking-tight">
+            <h3 className="text-base md:text-lg font-semibold text-white tracking-tight">
               Chi tiết quản lý
             </h3>
-            <p className="text-sm font-medium text-emerald-400">
+            <p className="text-xs font-medium text-emerald-400">
               {manager.fullName}
             </p>
           </div>
@@ -69,7 +69,7 @@ export default function ManagerDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-[#121c32] transition-colors cursor-pointer"
+            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.05] transition-colors cursor-pointer"
             title="Đóng"
           >
             <X className="w-5 h-5" />
@@ -90,7 +90,7 @@ export default function ManagerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Họ và tên
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white font-medium">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white font-medium">
                   {manager.fullName}
                 </div>
               </div>
@@ -100,7 +100,7 @@ export default function ManagerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Mã quản lý
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-emerald-400 font-mono font-medium">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-emerald-400 font-mono font-medium">
                   {manager.managerCode}
                 </div>
               </div>
@@ -110,7 +110,7 @@ export default function ManagerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Email
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
                   {manager.email}
                 </div>
               </div>
@@ -120,7 +120,7 @@ export default function ManagerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Số điện thoại
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white font-mono">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white font-mono">
                   {manager.phone || "—"}
                 </div>
               </div>
@@ -130,7 +130,7 @@ export default function ManagerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Giới tính
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
                   {genderLabel}
                 </div>
               </div>
@@ -140,7 +140,7 @@ export default function ManagerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Ngày sinh
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
                   {formatDate(manager.dob)}
                 </div>
               </div>
@@ -150,7 +150,7 @@ export default function ManagerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Quê quán
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
                   {manager.hometown || "Chưa cập nhật"}
                 </div>
               </div>
@@ -169,7 +169,7 @@ export default function ManagerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Phạm vi phụ trách
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
                   {manager.scope || "Vận hành chung, nhân sự và tài chính"}
                 </div>
               </div>
@@ -179,7 +179,7 @@ export default function ManagerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Ngày tạo
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
                   {formatDate(manager.createdAt)}
                 </div>
               </div>
@@ -189,7 +189,7 @@ export default function ManagerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Trạng thái tài khoản
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm flex items-center">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs flex items-center">
                   <span
                     className={`inline-flex items-center gap-1.5 text-xs font-medium ${
                       statusConfig.tone === "success"
@@ -217,11 +217,11 @@ export default function ManagerDetailModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex justify-end gap-3 p-4 border-t border-[#1e293b] bg-[#0b1329]">
+        <div className="flex justify-end gap-3 p-4 border-t border-white/[0.06] bg-[#111622]">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white bg-[#0f172a] border border-[#1e293b] rounded-lg hover:bg-[#1e293b] transition-colors cursor-pointer"
+            className="px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white bg-[#090d14] border border-white/[0.08] rounded-xl hover:bg-white/[0.05] transition-colors cursor-pointer"
           >
             Đóng
           </button>
@@ -233,7 +233,7 @@ export default function ManagerDetailModal({
                 onClose();
                 onEdit(manager);
               }}
-              className="px-5 py-2 text-xs font-bold rounded-lg bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-sm transition-all flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 shadow-xs transition-all flex items-center gap-2 cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" />
               Chỉnh sửa thông tin

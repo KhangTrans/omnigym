@@ -96,7 +96,7 @@ export default function ClientLayout({
   // Ngăn chặn hiển thị nhầm giao diện Học viên cho Huấn luyện viên hoặc Quản trị, hoặc khách chưa đăng nhập truy cập trang hội viên
   if (loading || (isSignedIn && (isTrainer || isAdminOrStaff)) || (!isSignedIn && isCustomerOnlyRoute)) {
     return (
-      <div className="min-h-screen bg-[#070b13] flex items-center justify-center text-zinc-400">
+      <div className="min-h-screen bg-[#090d14] flex items-center justify-center text-zinc-400">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
           <p className="text-xs font-semibold tracking-wider uppercase text-zinc-400">
@@ -295,24 +295,24 @@ export default function ClientLayout({
       ];
 
   return (
-    <div className="flex min-h-screen bg-[#070b13] text-zinc-100 font-sans transition-colors duration-200">
+    <div className="flex min-h-screen bg-[#0b0d11] text-zinc-100 font-sans transition-colors duration-200">
       {/* Sidebar - Desktop (>= 1024px) */}
-      <aside className="w-64 border-r border-[#17223b]/85 bg-[#060913] hidden lg:flex flex-col z-40 sticky top-0 h-screen">
-        <div className="h-16 sm:h-20 flex items-center px-6 border-b border-[#17223b]/85 gap-3">
-          <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center text-zinc-950 shadow-md shadow-emerald-500/25 bg-black">
+      <aside className="w-64 border-r border-[#1f232b] bg-[#0e1015] hidden lg:flex flex-col z-40 sticky top-0 h-screen">
+        <div className="h-16 flex items-center px-6 border-b border-[#1f232b] gap-3">
+          <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-black border border-[#1f232b]">
             <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
           </div>
           <div>
-            <h1 className="font-black text-base text-white tracking-wider">
+            <h1 className="font-bold text-sm text-white tracking-wider">
               OMNIGYM
             </h1>
           </div>
         </div>
 
-        <nav className="flex-1 p-4 space-y-6 overflow-y-auto">
+        <nav className="flex-1 p-3.5 space-y-6 overflow-y-auto">
           {menuGroups.map((group, idx) => (
-            <div key={idx} className="space-y-1.5">
-              <p className="px-3 text-[10px] font-black uppercase tracking-wider text-zinc-500">
+            <div key={idx} className="space-y-1">
+              <p className="px-3 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                 {group.title}
               </p>
               {group.items.map((item) => {
@@ -321,17 +321,17 @@ export default function ClientLayout({
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-3 px-3 py-2 text-sm font-semibold rounded-lg transition-all duration-200 group relative ${
+                    className={`flex items-center gap-3 px-3 py-2 text-xs font-medium rounded-lg transition-colors group relative ${
                       isActive
-                        ? "bg-emerald-500/10 text-emerald-400"
-                        : "text-zinc-400 hover:bg-zinc-850/40 hover:text-white"
+                        ? "bg-emerald-500/10 text-emerald-400 font-semibold"
+                        : "text-zinc-400 hover:bg-[#151820] hover:text-zinc-100"
                     }`}
                   >
                     {isActive && (
-                      <span className="absolute left-0 w-1 h-5 rounded-r bg-emerald-500" />
+                      <span className="absolute left-0 w-0.5 h-4 rounded-r bg-emerald-500" />
                     )}
                     <span
-                      className={`${isActive ? "text-emerald-500" : "text-zinc-550 group-hover:text-zinc-300"}`}
+                      className={`${isActive ? "text-emerald-400" : "text-zinc-500 group-hover:text-zinc-300"}`}
                     >
                       {item.icon}
                     </span>
@@ -339,7 +339,7 @@ export default function ClientLayout({
                     {item.href === "/tin-nhan" && unreadChatCount > 0 && (
                       <span
                         title={`${unreadChatCount} tin nhắn chưa đọc`}
-                        className="min-w-[20px] h-5 px-1.5 bg-red-500 text-white font-bold text-[10px] rounded-full flex items-center justify-center shrink-0 shadow-md shadow-red-500/40 ml-auto animate-pulse"
+                        className="min-w-[18px] h-4.5 px-1 bg-rose-500 text-white font-semibold text-[10px] rounded-full flex items-center justify-center shrink-0 ml-auto"
                       >
                         {unreadChatCount > 5 ? "5+" : unreadChatCount}
                       </span>
@@ -353,17 +353,17 @@ export default function ClientLayout({
 
         {/* Sidebar Footer User Card */}
         {isSignedIn ? (
-          <div className="p-4 border-t border-[#17223b]/85 flex flex-col gap-2.5 bg-[#0d1424]/40">
+          <div className="p-3.5 border-t border-[#1f232b] flex flex-col gap-2 bg-[#12151b]/40">
             <div className="flex items-center justify-between w-full group">
-              <Link href="/profile" className="flex items-center gap-3 overflow-hidden flex-1">
-                <div className="shrink-0 w-8 h-8 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xs font-black text-emerald-400">
+              <Link href="/profile" className="flex items-center gap-2.5 overflow-hidden flex-1">
+                <div className="shrink-0 w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xs font-bold text-emerald-400">
                   {user?.fullName?.slice(0, 2).toUpperCase() || "OG"}
                 </div>
                 <div className="text-left overflow-hidden">
-                  <p className="text-xs font-bold text-zinc-200 truncate group-hover:text-emerald-400 transition-colors">
-                    {user?.fullName || "Học viên"}
+                  <p className="text-xs font-medium text-zinc-200 truncate group-hover:text-emerald-400 transition-colors">
+                    {user?.fullName || "Hội viên"}
                   </p>
-                  <p className="text-[9px] text-emerald-500 font-extrabold tracking-wider uppercase truncate">
+                  <p className="text-[10px] text-zinc-500 font-medium truncate">
                     {roleLabel}
                   </p>
                 </div>
@@ -371,7 +371,7 @@ export default function ClientLayout({
 
               <button
                 onClick={logout}
-                className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all shrink-0 cursor-pointer"
+                className="p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors shrink-0 cursor-pointer"
                 title="Đăng xuất"
               >
                 <LogOut className="w-4 h-4" />
@@ -379,12 +379,12 @@ export default function ClientLayout({
             </div>
           </div>
         ) : (
-          <div className="p-4 border-t border-[#17223b]/85 flex flex-col gap-2 bg-[#0d1424]/40">
-            <Link href="/login" className="w-full py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl transition-all text-center shadow-sm shadow-emerald-500/20">
-              Đăng Nhập
+          <div className="p-3.5 border-t border-[#1f232b] flex flex-col gap-2 bg-[#12151b]/40">
+            <Link href="/login" className="w-full py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-all text-center">
+              Đăng nhập
             </Link>
-            <Link href="/register" className="w-full py-1.5 border border-[#1e2d4a] hover:border-emerald-500/40 bg-[#0c1220] hover:bg-[#111a2e] text-zinc-300 hover:text-white font-semibold text-xs rounded-xl transition-all text-center">
-              Đăng Ký Hội Viên
+            <Link href="/register" className="w-full py-1.5 border border-[#2a2f3a] hover:border-zinc-500 bg-[#151820] hover:bg-[#1a1e28] text-zinc-300 hover:text-white font-medium text-xs rounded-lg transition-all text-center">
+              Đăng ký hội viên
             </Link>
           </div>
         )}
@@ -394,21 +394,21 @@ export default function ClientLayout({
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-black/70 backdrop-blur-xs transition-opacity"
             onClick={() => setIsMobileMenuOpen(false)}
           />
-          <div className="fixed inset-y-0 left-0 w-72 max-w-[80vw] bg-[#070b13] border-r border-[#17223b] p-4 flex flex-col z-50 shadow-2xl animate-fade-in">
+          <div className="fixed inset-y-0 left-0 w-72 max-w-[80vw] bg-[#0e1015] border-r border-[#1f232b] p-4 flex flex-col z-50 shadow-xl">
             {/* Drawer Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-[#17223b]">
+            <div className="flex items-center justify-between pb-4 border-b border-[#1f232b]">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg overflow-hidden bg-black flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg overflow-hidden bg-black border border-[#1f232b] flex items-center justify-center">
                   <img src="/logo.png" alt="Logo" className="w-full h-full object-cover" />
                 </div>
-                <span className="font-black text-white text-base tracking-wider">OMNIGYM</span>
+                <span className="font-bold text-white text-sm tracking-wider">OMNIGYM</span>
               </div>
               <button
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="p-1.5 text-zinc-400 hover:text-white rounded-lg"
+                className="p-1.5 text-zinc-400 hover:text-white rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -418,7 +418,7 @@ export default function ClientLayout({
             <nav className="flex-1 overflow-y-auto py-3 space-y-4">
               {menuGroups.map((group, gIdx) => (
                 <div key={gIdx} className="space-y-1">
-                  <p className="px-3 text-[10px] font-black uppercase tracking-wider text-zinc-500">
+                  <p className="px-3 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                     {group.title}
                   </p>
                   {group.items.map((item) => {
@@ -428,10 +428,10 @@ export default function ClientLayout({
                         key={item.href}
                         href={item.href}
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                        className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                           isActive
-                            ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                            : "text-zinc-400 hover:bg-[#0e1628] hover:text-white"
+                            ? "bg-emerald-500/10 text-emerald-400 font-semibold"
+                            : "text-zinc-400 hover:bg-[#151820] hover:text-white"
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
@@ -444,7 +444,7 @@ export default function ClientLayout({
                           {item.href === "/tin-nhan" && unreadChatCount > 0 && (
                             <span
                               title={`${unreadChatCount} tin nhắn chưa đọc`}
-                              className="min-w-[18px] h-[18px] px-1 bg-red-500 text-white font-bold text-[9px] rounded-full flex items-center justify-center shadow-sm"
+                              className="min-w-[18px] h-4.5 px-1 bg-rose-500 text-white font-semibold text-[9px] rounded-full flex items-center justify-center"
                             >
                               {unreadChatCount > 5 ? "5+" : unreadChatCount}
                             </span>
@@ -460,18 +460,18 @@ export default function ClientLayout({
 
             {/* Drawer Footer */}
             {isSignedIn ? (
-              <div className="pt-3 border-t border-[#17223b] flex items-center justify-between">
+              <div className="pt-3 border-t border-[#1f232b] flex items-center justify-between">
                 <Link
                   href="/profile"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="flex items-center gap-2.5 min-w-0 flex-1"
                 >
-                  <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 font-bold flex items-center justify-center text-xs shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-emerald-500/15 text-emerald-400 font-bold flex items-center justify-center text-xs shrink-0 border border-emerald-500/30">
                     {user?.fullName?.slice(0, 2).toUpperCase() || "OG"}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-white truncate">{user?.fullName}</p>
-                    <p className="text-[10px] text-zinc-400 font-mono truncate">{user?.customerCode || "CUS"}</p>
+                    <p className="text-xs font-medium text-white truncate">{user?.fullName}</p>
+                    <p className="text-[10px] text-zinc-500 truncate">{user?.customerCode || "CUS"}</p>
                   </div>
                 </Link>
                 <button
@@ -483,20 +483,20 @@ export default function ClientLayout({
                 </button>
               </div>
             ) : (
-              <div className="pt-3 border-t border-[#17223b] flex flex-col gap-2">
+              <div className="pt-3 border-t border-[#1f232b] flex flex-col gap-2">
                 <Link
                   href="/login"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl text-center shadow-md transition-all"
+                  className="w-full py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg text-center transition-all"
                 >
-                  Đăng Nhập
+                  Đăng nhập
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="w-full py-2 bg-[#0c1220] border border-[#1e2d4a] hover:border-emerald-500/40 text-zinc-300 font-semibold text-xs rounded-xl text-center transition-all"
+                  className="w-full py-2 bg-[#151820] border border-[#2a2f3a] text-zinc-300 font-medium text-xs rounded-lg text-center transition-all"
                 >
-                  Đăng Ký Hội Viên
+                  Đăng ký hội viên
                 </Link>
               </div>
             )}
@@ -506,12 +506,12 @@ export default function ClientLayout({
 
       {/* Main Content Container */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 sm:h-20 border-b border-[#17223b]/85 bg-[#060913]/95 backdrop-blur-md flex items-center justify-between px-3 sm:px-6 sticky top-0 z-30">
+        <header className="h-16 border-b border-[#1f232b] bg-[#0e1015]/90 backdrop-blur-md flex items-center justify-between px-3 sm:px-6 sticky top-0 z-30">
           <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
             {/* Hamburger Button for Mobile & Tablet */}
             <button
               onClick={() => setIsMobileMenuOpen(true)}
-              className="lg:hidden p-2 text-zinc-400 hover:text-white bg-[#0e1422] border border-[#17223b] rounded-xl flex items-center justify-center shrink-0 cursor-pointer"
+              className="lg:hidden p-2 text-zinc-400 hover:text-white bg-[#151820] border border-[#1f232b] rounded-lg flex items-center justify-center shrink-0 cursor-pointer"
               title="Menu điều hướng"
             >
               <Menu className="w-4 h-4 sm:w-5 sm:h-5 text-zinc-300" />
@@ -520,22 +520,20 @@ export default function ClientLayout({
             <div className="min-w-0">
               {isSignedIn ? (
                 <>
-                  <h2 className="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1 truncate">
-                    <span>Chào {user?.fullName?.split(" ").slice(-1)[0] || "Hội viên"}!</span>{" "}
-                    <span className="text-amber-500">👋</span>
+                  <h2 className="text-xs sm:text-sm font-semibold text-white flex items-center gap-1 truncate">
+                    <span>Chào {user?.fullName?.split(" ").slice(-1)[0] || "Hội viên"}</span>
                   </h2>
-                  <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider mt-0.5 hidden sm:block truncate">
+                  <p className="text-[11px] text-zinc-400 mt-0.5 hidden sm:block truncate">
                     Hôm nay là ngày tập Chân & Mông. Sẵn sàng chưa?
                   </p>
                 </>
               ) : (
                 <>
-                  <h2 className="text-xs sm:text-sm font-extrabold text-white flex items-center gap-1 truncate">
-                    <span>Chào mừng bạn đến với OmniGym!</span>{" "}
-                    <span className="text-amber-500">👋</span>
+                  <h2 className="text-xs sm:text-sm font-semibold text-white flex items-center gap-1 truncate">
+                    <span>Trung tâm thể hình OmniGym</span>
                   </h2>
-                  <p className="text-[10px] text-emerald-400 font-semibold tracking-wide mt-0.5 hidden sm:block truncate">
-                    Hệ thống phòng tập cao cấp & Đặt lịch HLV cá nhân
+                  <p className="text-[11px] text-zinc-400 mt-0.5 hidden sm:block truncate">
+                    Không gian tập luyện hiện đại & HLV cá nhân 1-1
                   </p>
                 </>
               )}
@@ -544,15 +542,15 @@ export default function ClientLayout({
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {/* Search Box - Desktop only */}
-            <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 border border-[#17223b]/85 rounded-lg bg-zinc-900/50 text-xs text-zinc-400 w-44">
+            <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 border border-[#1f232b] rounded-lg bg-[#14171e] text-xs text-zinc-400 w-44">
               <Search className="w-3.5 h-3.5" />
               <span>Tìm kiếm...</span>
             </div>
 
             {/* Notification Bell - chỉ hiện khi đã đăng nhập */}
             {isSignedIn && (
-              <button className="relative p-2 text-zinc-400 hover:text-zinc-200 bg-[#0e1422] border border-[#17223b]/85 rounded-xl flex items-center justify-center transition-colors">
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-red-500" />
+              <button className="relative p-2 text-zinc-400 hover:text-zinc-200 bg-[#151820] border border-[#1f232b] rounded-lg flex items-center justify-center transition-colors">
+                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-rose-500" />
                 <Bell className="w-4 h-4" />
               </button>
             )}
@@ -561,11 +559,11 @@ export default function ClientLayout({
             {isSignedIn && (
               <button
                 onClick={() => setIsQrModalOpen(true)}
-                className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-500/25 transition-all cursor-pointer border border-emerald-400/30"
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg active:scale-[0.98] transition-all cursor-pointer"
                 title="Mở mã QR Check-in vào phòng tập"
               >
-                <QrCode className="w-3.5 h-3.5 text-white shrink-0" />
-                <span className="text-[11px] sm:text-xs">MÃ QR</span>
+                <QrCode className="w-3.5 h-3.5 text-zinc-950 shrink-0" />
+                <span className="text-[11px] sm:text-xs">Mã QR</span>
               </button>
             )}
 
@@ -573,41 +571,41 @@ export default function ClientLayout({
             {isSignedIn ? (
               <Link
                 href="/luyen-tap"
-                className="hidden md:flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md shadow-emerald-500/20 transition-all shrink-0"
+                className="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 bg-[#171b22] hover:bg-[#1f242e] text-zinc-200 border border-[#2e3440] font-medium text-xs rounded-lg transition-colors shrink-0"
               >
-                <span>+</span> <span className="hidden lg:inline">ĐẶT LỊCH TẬP</span><span className="lg:hidden">LỊCH TẬP</span>
+                <span>Đặt lịch tập</span>
               </Link>
             ) : (
               <Link
                 href="/goi-tap"
-                className="hidden md:flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 bg-emerald-500/15 hover:bg-emerald-500 hover:text-zinc-950 text-emerald-400 border border-emerald-500/30 font-bold text-xs rounded-xl transition-all shrink-0"
+                className="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 bg-[#171b22] hover:bg-[#1f242e] text-zinc-200 border border-[#2e3440] font-medium text-xs rounded-lg transition-colors shrink-0"
               >
-                <ShoppingBag className="w-3.5 h-3.5" />
-                <span className="hidden lg:inline">KHÁM PHÁ GÓI TẬP</span><span className="lg:hidden">GÓI TẬP</span>
+                <ShoppingBag className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="hidden lg:inline">Khám phá gói tập</span><span className="lg:hidden">Gói tập</span>
               </Link>
             )}
 
             {/* User Profile Avatar */}
-            <div className="flex items-center pl-1 sm:pl-2 border-l border-[#17223b]/85">
+            <div className="flex items-center pl-1 sm:pl-2 border-l border-[#1f232b]">
               {!isSignedIn ? (
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <Link href="/login" className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl transition-all">
+                  <Link href="/login" className="px-2.5 py-1.5 bg-[#171b22] hover:bg-[#202530] border border-[#2a2f3a] text-zinc-200 font-medium text-xs rounded-lg transition-colors">
                     Đăng nhập
                   </Link>
-                  <Link href="/register" className="hidden sm:inline-block px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md transition-all">
+                  <Link href="/register" className="hidden sm:inline-block px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-colors">
                     Đăng ký
                   </Link>
                 </div>
               ) : (
                 <Link href="/profile" className="flex items-center gap-2 group">
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xs font-black text-emerald-400 shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xs font-bold text-emerald-400 shrink-0">
                     {user?.fullName?.slice(0, 2).toUpperCase() || "OG"}
                   </div>
                   <div className="hidden lg:block text-left">
-                    <p className="text-xs font-semibold text-zinc-200 group-hover:text-emerald-400 transition-colors truncate max-w-[100px]">
+                    <p className="text-xs font-medium text-zinc-200 group-hover:text-emerald-400 transition-colors truncate max-w-[100px]">
                       {user?.fullName || "Khách"}
                     </p>
-                    <p className="text-[9px] text-emerald-400 uppercase font-bold tracking-wider">
+                    <p className="text-[10px] text-zinc-500 font-medium truncate">
                       {roleLabel}
                     </p>
                   </div>
@@ -624,7 +622,7 @@ export default function ClientLayout({
       </div>
 
       {/* Sticky Bottom Tab Bar - Mobile only (Công thái học, QR ở chính giữa) */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#070b13]/95 backdrop-blur-md border-t border-zinc-800/60 z-30 flex justify-around items-center px-1 pb-safe shadow-2xl">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#0e1015]/95 backdrop-blur-md border-t border-[#1f232b] z-30 flex justify-around items-center px-1 pb-safe shadow-lg">
         {bottomNavItems.map((item, idx) => {
           const isActive = pathname === item.href;
           if (item.isSpecial) {
@@ -635,10 +633,10 @@ export default function ClientLayout({
                 className="flex flex-col items-center justify-center flex-1 h-full py-1 text-center relative -top-3 cursor-pointer"
                 title="Mở mã QR check-in"
               >
-                <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/40 transform active:scale-95 transition-transform border-4 border-[#070b13]">
+                <div className="w-12 h-12 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center shadow-md active:scale-95 transition-transform border-4 border-[#0b0d11]">
                   {item.icon}
                 </div>
-                <span className="text-[10px] mt-0.5 tracking-tight font-black text-emerald-400">
+                <span className="text-[10px] mt-0.5 tracking-tight font-semibold text-emerald-400">
                   {item.name}
                 </span>
               </button>

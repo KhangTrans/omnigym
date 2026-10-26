@@ -127,13 +127,13 @@ export default function GoogleBranchMap({
   )})&t=&z=${mode === "single" ? 16 : 15}&ie=UTF8&iwloc=B&output=embed`;
 
   return (
-    <div className="relative w-full rounded-2xl overflow-hidden border border-[#1a2438] bg-[#070b13] shadow-2xl flex flex-col">
+    <div className="relative w-full rounded-xl overflow-hidden border border-white/[0.08] bg-[#090d14] shadow-sm flex flex-col">
       {/* Top Floating Control Bar (Mode "all") */}
       {mode === "all" && (
-        <div className="p-3 bg-[#0d1527] border-b border-[#1a2438] flex flex-wrap items-center justify-between gap-2.5 z-10">
+        <div className="p-3 bg-[#111622] border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2.5 z-10">
           {/* Branch Selectors */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-            <span className="text-[10px] uppercase font-black text-emerald-400 tracking-wider mr-1 hidden sm:inline">
+            <span className="text-[10px] uppercase font-medium text-emerald-400 tracking-wider mr-1 hidden sm:inline">
               Chi nhánh:
             </span>
             {branches.map((b) => {
@@ -142,10 +142,10 @@ export default function GoogleBranchMap({
                 <button
                   key={b.id}
                   onClick={() => handleSwitchBranch(b)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer border ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all shrink-0 flex items-center gap-1.5 cursor-pointer border ${
                     isSelected
-                      ? "bg-emerald-500 text-zinc-950 border-emerald-500 shadow-md shadow-emerald-500/20"
-                      : "bg-[#070b13] text-zinc-400 border-zinc-800 hover:text-white hover:border-zinc-700"
+                      ? "bg-zinc-100 text-zinc-950 border-white font-semibold"
+                      : "bg-[#090d14] text-zinc-400 border-white/[0.08] hover:text-white hover:border-white/20"
                   }`}
                 >
                   <MapPin className="w-3 h-3" />
@@ -158,7 +158,7 @@ export default function GoogleBranchMap({
           {/* Right Actions: GPS Locate & Open Google Maps */}
           <div className="flex items-center gap-2 shrink-0">
             {nearestBranch && (
-              <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-[11px] font-bold text-emerald-400">
+              <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-md text-[11px] font-medium text-emerald-400 tabular-nums">
                 <span>Gần nhất: ~{nearestBranch.distance} km</span>
               </div>
             )}
@@ -166,12 +166,12 @@ export default function GoogleBranchMap({
             <button
               onClick={handleLocateMe}
               disabled={isLocating}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#070b13] hover:bg-emerald-500 hover:text-zinc-950 text-emerald-400 font-bold text-xs rounded-xl border border-emerald-500/30 transition-all shadow-md disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#090d14] hover:bg-white/[0.05] text-zinc-300 hover:text-white font-medium text-xs rounded-lg border border-white/[0.08] transition-all disabled:opacity-50 cursor-pointer"
             >
               {isLocating ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : (
-                <Locate className="w-3.5 h-3.5" />
+                <Locate className="w-3.5 h-3.5 text-emerald-400" />
               )}
               <span>{isLocating ? "Đang định vị..." : "Gần tôi"}</span>
             </button>
@@ -180,7 +180,7 @@ export default function GoogleBranchMap({
               href={`https://www.google.com/maps/dir/?api=1&destination=${activeBranch.lat},${activeBranch.lng}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs rounded-xl transition-all shadow-md shadow-emerald-500/20"
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-all"
             >
               <Navigation className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Chỉ đường</span>
@@ -192,8 +192,8 @@ export default function GoogleBranchMap({
       {/* Main Map Container: 100% Official Google Maps */}
       <div className="relative w-full" style={{ height }}>
         {!mapLoaded && (
-          <div className="absolute inset-0 z-10 bg-[#070b13] flex flex-col items-center justify-center gap-2 text-xs font-bold text-zinc-400">
-            <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
+          <div className="absolute inset-0 z-10 bg-[#090d14] flex flex-col items-center justify-center gap-2 text-xs font-medium text-zinc-400">
+            <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
             <span>Đang tải Google Maps chính chủ...</span>
           </div>
         )}

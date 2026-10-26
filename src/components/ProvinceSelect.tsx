@@ -16,7 +16,6 @@ export interface ProvinceSelectProps {
 /**
  * Reusable Custom Province Select Dropdown Component
  * Giới hạn chiều cao popup (max-h-56), có thanh cuộn mượt mà và tìm kiếm nhanh
- * Không bị tràn toàn màn hình như thẻ select mặc định của trình duyệt
  */
 export default function ProvinceSelect({
   value = "",
@@ -71,8 +70,8 @@ export default function ProvinceSelect({
   const borderClass = hasError
     ? "border-rose-500 ring-1 ring-rose-500"
     : isOpen
-    ? "border-emerald-500 ring-1 ring-emerald-500"
-    : "border-[#1e293b] hover:border-zinc-600";
+    ? "border-white/30 ring-1 ring-white/20"
+    : "border-white/[0.08] hover:border-white/20";
 
   return (
     <div ref={containerRef} className={`relative w-full ${className}`}>
@@ -86,7 +85,7 @@ export default function ProvinceSelect({
             setSearchQuery("");
           }
         }}
-        className={`w-full h-10 px-3.5 rounded-lg bg-[#0f172a] border text-xs text-left flex items-center justify-between transition-all cursor-pointer ${borderClass} ${
+        className={`w-full h-9 px-3 rounded-lg bg-[#090d14] border text-xs text-left flex items-center justify-between transition-all cursor-pointer ${borderClass} ${
           disabled ? "opacity-50 cursor-not-allowed" : ""
         }`}
       >
@@ -105,11 +104,11 @@ export default function ProvinceSelect({
         />
       </button>
 
-      {/* Floating Dropdown Menu (Giới hạn chiều cao max-h-56 ~ 220px, luôn đổ xuống gọn gàng) */}
+      {/* Floating Dropdown Menu */}
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-1.5 z-50 rounded-xl border border-[#1e293b] bg-[#0b1329] shadow-2xl overflow-hidden animate-in fade-in-0 zoom-in-95 duration-100">
+        <div className="absolute top-full left-0 right-0 mt-1.5 z-50 rounded-xl border border-white/[0.08] bg-[#111622] shadow-xl overflow-hidden animate-in fade-in-0 zoom-in-95 duration-100">
           {/* Search Box */}
-          <div className="p-2 border-b border-[#1e293b] bg-[#0c1424]">
+          <div className="p-2 border-b border-white/[0.07] bg-[#090d14]">
             <div className="relative">
               <Search
                 size={13}
@@ -121,14 +120,14 @@ export default function ProvinceSelect({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm nhanh tỉnh, thành..."
-                className="w-full h-8 pl-8 pr-2.5 bg-[#121c32] border border-[#1e293b] rounded-md text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                className="w-full h-8 pl-8 pr-2.5 bg-[#111622] border border-white/[0.08] rounded-md text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 transition-colors"
                 onClick={(e) => e.stopPropagation()}
               />
             </div>
           </div>
 
           {/* Options List với thanh cuộn mượt */}
-          <div className="max-h-52 overflow-y-auto divide-y divide-[#1e293b]/40 py-1">
+          <div className="max-h-52 overflow-y-auto divide-y divide-white/[0.04] py-1">
             {filteredProvinces.length === 0 ? (
               <div className="px-3 py-4 text-center text-xs text-zinc-500">
                 Không tìm thấy tỉnh thành phù hợp
@@ -143,8 +142,8 @@ export default function ProvinceSelect({
                     onClick={() => handleSelect(prov)}
                     className={`w-full px-3.5 py-2 text-xs text-left flex items-center justify-between transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-emerald-500/15 text-emerald-400 font-semibold"
-                        : "text-zinc-300 hover:bg-[#121c32] hover:text-white"
+                        ? "bg-emerald-500/10 text-emerald-400 font-medium"
+                        : "text-zinc-300 hover:bg-white/[0.05] hover:text-white"
                     }`}
                   >
                     <span>{prov}</span>

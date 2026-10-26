@@ -38,7 +38,7 @@ import {
 
 const getApiUrl = (path: string) => {
   const base =
-    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5001";
+    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
   const cleanBase = base.replace(/\/api\/?$/, "");
   return `${cleanBase}/api${path.startsWith("/") ? path : `/${path}`}`;
 };
@@ -280,22 +280,22 @@ export function TrainerCustomerAiPlan() {
       }}
     >
       {/* Banner AI thông minh */}
-      <div className="flex items-start gap-4 rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-cyan-950/40 via-blue-950/20 to-transparent p-5 text-sm shadow-xl backdrop-blur-md">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/20 text-cyan-400 ring-1 ring-cyan-500/40">
-          <Sparkles className="size-6 animate-pulse" />
+      <div className="flex items-start gap-4 rounded-xl border border-white/[0.08] bg-[#111622] p-5 text-sm">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <Sparkles className="size-5" />
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-white text-base">
+            <span className="font-semibold text-white text-sm">
               Google Gemini Generative AI Engine
             </span>
-            <span className="rounded-full bg-cyan-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-300 ring-1 ring-cyan-500/30">
+            <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400 border border-emerald-500/20">
               Live Copilot
             </span>
           </div>
-          <p className="mt-1 text-zinc-300 leading-relaxed text-xs">
+          <p className="mt-1 text-zinc-400 leading-relaxed text-xs">
             Hệ thống phân tích chuyên sâu các chỉ số sinh trắc học InBody (BMI, tỷ lệ mỡ, cân nặng, chiều cao)
-            và <span className="text-amber-400 font-semibold">tiền sử chấn thương xương khớp</span> của học viên để tự động
+            và <span className="text-amber-400 font-medium">tiền sử chấn thương xương khớp</span> của học viên để tự động
             thiết kế lộ trình tập luyện cá nhân hóa, cân bằng khối lượng vận động và thời gian phục hồi cơ bắp.
           </p>
         </div>
@@ -304,16 +304,16 @@ export function TrainerCustomerAiPlan() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-2">
         {/* CỘT TRÁI: BẢNG THIẾT LẬP THAM SỐ (4 CỘT) */}
         <div className="lg:col-span-4 flex flex-col gap-5">
-          <div className="card-surface p-5 bg-[#0c1424]/90 border border-[#1a2438] rounded-2xl shadow-xl flex flex-col gap-4">
-            <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
-              <Dumbbell className="size-5 text-cyan-400" />
-              <h3 className="font-bold text-white text-sm">Thiết Lập Lộ Trình</h3>
+          <div className="card-surface p-5 bg-[#111622] border border-white/[0.08] rounded-xl flex flex-col gap-4">
+            <div className="flex items-center gap-2 border-b border-white/[0.08] pb-3">
+              <Dumbbell className="size-4 text-emerald-400" />
+              <h3 className="font-semibold text-white text-xs">Thiết Lập Lộ Trình</h3>
             </div>
 
             {/* Ghi chú Lịch rảnh của học viên */}
-            <div className="px-3.5 py-2.5 bg-cyan-950/40 border border-cyan-500/25 rounded-xl flex items-center gap-2.5 text-xs">
-              <Calendar className="size-4 text-cyan-400 shrink-0" />
-              <span className="text-zinc-200 text-xs">
+            <div className="px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-lg flex items-center gap-2.5 text-xs">
+              <Calendar className="size-4 text-emerald-400 shrink-0" />
+              <span className="text-zinc-300 text-xs">
                 {loadingProfile
                   ? "Đang kiểm tra lịch rảnh của học viên..."
                   : customerProfile?.availableDays && customerProfile.availableDays.length > 0
@@ -324,31 +324,31 @@ export function TrainerCustomerAiPlan() {
 
             {/* Mục tiêu */}
             <div>
-              <label className="text-xs font-semibold text-zinc-300">
+              <label className="text-xs font-medium text-zinc-300">
                 Mục tiêu rèn luyện
               </label>
               <select
                 value={goal}
                 onChange={(e) => setGoal(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-3 py-2.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                className="mt-1.5 w-full rounded-lg border border-white/[0.08] bg-[#090d14] px-3 py-2 text-xs text-white focus:border-white/20 focus:outline-none"
               >
-                <option value="FAT_LOSS">🔥 Giảm Mỡ & Săn Chắc (Fat Loss)</option>
-                <option value="MUSCLE_GAIN">💪 Tăng Cơ & Phì Đại (Hypertrophy)</option>
-                <option value="STRENGTH">⚡ Tăng Sức Mạnh Cực Đại (Strength)</option>
-                <option value="GENERAL_FITNESS">🌿 Thể Lực & Sức Khỏe Toàn Diện</option>
+                <option value="FAT_LOSS">Giảm mỡ & săn chắc (Fat Loss)</option>
+                <option value="MUSCLE_GAIN">Tăng cơ & phì đại (Hypertrophy)</option>
+                <option value="STRENGTH">Tăng sức mạnh cực đại (Strength)</option>
+                <option value="GENERAL_FITNESS">Thể lực & sức khỏe toàn diện</option>
               </select>
             </div>
 
             {/* Thời lượng & Tần suất */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-semibold text-zinc-300">
+                <label className="text-xs font-medium text-zinc-300">
                   Thời lượng
                 </label>
                 <select
                   value={durationWeeks}
                   onChange={(e) => setDurationWeeks(Number(e.target.value))}
-                  className="mt-1.5 w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-3 py-2.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-white/[0.08] bg-[#090d14] px-3 py-2 text-xs text-white focus:border-white/20 focus:outline-none"
                 >
                   <option value={4}>4 Tuần</option>
                   <option value={8}>8 Tuần</option>
@@ -357,13 +357,13 @@ export function TrainerCustomerAiPlan() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-zinc-300">
+                <label className="text-xs font-medium text-zinc-300">
                   Tần suất/tuần
                 </label>
                 <select
                   value={daysPerWeek}
                   onChange={(e) => setDaysPerWeek(Number(e.target.value))}
-                  className="mt-1.5 w-full rounded-xl border border-zinc-700 bg-zinc-900/80 px-3 py-2.5 text-xs text-white focus:border-cyan-500 focus:outline-none"
+                  className="mt-1.5 w-full rounded-lg border border-white/[0.08] bg-[#090d14] px-3 py-2 text-xs text-white focus:border-white/20 focus:outline-none"
                 >
                   <option value={2}>2 buổi/tuần</option>
                   <option value={3}>3 buổi/tuần</option>
@@ -376,20 +376,20 @@ export function TrainerCustomerAiPlan() {
 
             {/* Vùng cơ ưu tiên */}
             <div>
-              <label className="text-xs font-semibold text-zinc-300">
+              <label className="text-xs font-medium text-zinc-300">
                 Nhóm cơ ưu tiên (Tùy chọn)
               </label>
               <Input
                 placeholder="VD: Cơ ngực trên, Lưng xô, Cơ đùi sau..."
                 value={focusMuscleGroup}
                 onChange={(e) => setFocusMuscleGroup(e.target.value)}
-                className="mt-1.5 bg-zinc-900/80 text-xs border-zinc-700"
+                className="mt-1.5 bg-[#090d14] text-xs border-white/[0.08] rounded-lg"
               />
             </div>
 
             {/* Ghi chú riêng */}
             <div>
-              <label className="text-xs font-semibold text-zinc-300">
+              <label className="text-xs font-medium text-zinc-300">
                 Ghi chú thêm từ Huấn luyện viên
               </label>
               <Textarea
@@ -397,7 +397,7 @@ export function TrainerCustomerAiPlan() {
                 placeholder="VD: Học viên từng đau gối khi squat, thích tập tạ đơn hơn máy..."
                 value={customNotes}
                 onChange={(e) => setCustomNotes(e.target.value)}
-                className="mt-1.5 bg-zinc-900/80 text-xs border-zinc-700"
+                className="mt-1.5 bg-[#090d14] text-xs border-white/[0.08] rounded-lg"
               />
             </div>
 
@@ -405,7 +405,7 @@ export function TrainerCustomerAiPlan() {
             <Button
               onClick={handleGeneratePlan}
               disabled={loading}
-              className="mt-2 w-full bg-gradient-to-r from-cyan-600 to-blue-600 font-bold hover:from-cyan-500 hover:to-blue-500 text-white shadow-lg shadow-cyan-900/40 py-5 rounded-xl"
+              className="mt-2 w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold py-2.5 rounded-lg text-xs shadow-xs cursor-pointer transition-all"
             >
               {loading ? (
                 <>
@@ -414,7 +414,7 @@ export function TrainerCustomerAiPlan() {
                 </>
               ) : (
                 <>
-                  <Sparkles className="mr-2 size-4 text-cyan-200" />
+                  <Sparkles className="mr-2 size-4 text-zinc-950" />
                   AI Phân Tích & Sinh Giáo Án
                 </>
               )}
@@ -425,16 +425,16 @@ export function TrainerCustomerAiPlan() {
         {/* CỘT PHẢI: KẾT QUẢ PHÂN TÍCH AI & KHUNG GIÁO ÁN (8 CỘT) */}
         <div className="lg:col-span-8 flex flex-col gap-5">
           {!aiResult && !loading && (
-            <div className="card-surface p-12 bg-[#0c1424]/60 border border-dashed border-zinc-800 rounded-2xl flex flex-col items-center justify-center text-center">
-              <div className="size-16 rounded-full bg-cyan-500/10 flex items-center justify-center text-cyan-400 mb-4">
-                <Sparkles className="size-8" />
+            <div className="card-surface p-12 bg-[#111622] border border-dashed border-white/[0.08] rounded-xl flex flex-col items-center justify-center text-center">
+              <div className="size-14 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-3">
+                <Sparkles className="size-6" />
               </div>
-              <h3 className="font-bold text-white text-base">
+              <h3 className="font-semibold text-white text-sm">
                 Chưa có dữ liệu giáo án đề xuất
               </h3>
               <p className="mt-1.5 text-xs text-zinc-400 max-w-md">
                 Hãy chọn các tham số mục tiêu ở bảng bên trái và nhấn{" "}
-                <span className="text-cyan-400 font-semibold">
+                <span className="text-emerald-400 font-medium">
                   &quot;AI Phân Tích &amp; Sinh Giáo Án&quot;
                 </span>{" "}
                 để Gemini AI quét thể trạng học viên và tạo khung giáo án tối ưu.
@@ -443,9 +443,9 @@ export function TrainerCustomerAiPlan() {
           )}
 
           {loading && (
-            <div className="card-surface p-14 bg-[#0c1424]/60 border border-cyan-500/20 rounded-2xl flex flex-col items-center justify-center text-center">
-              <Loader2 className="size-10 animate-spin text-cyan-400 mb-4" />
-              <h3 className="font-bold text-white text-base animate-pulse">
+            <div className="card-surface p-12 bg-[#111622] border border-white/[0.08] rounded-xl flex flex-col items-center justify-center text-center">
+              <Loader2 className="size-8 animate-spin text-emerald-400 mb-3" />
+              <h3 className="font-semibold text-white text-sm">
                 Google Gemini AI Đang Xử Lý Dữ Liệu Sinh Trắc...
               </h3>
               <p className="mt-2 text-xs text-zinc-400 max-w-md">
@@ -457,25 +457,25 @@ export function TrainerCustomerAiPlan() {
           {aiResult && !loading && (
             <>
               {/* Thẻ Phân tích Sinh trắc & AI Insights */}
-              <div className="card-surface p-5 bg-[#0c1424]/90 border border-cyan-500/30 rounded-2xl shadow-xl flex flex-col gap-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+              <div className="card-surface p-5 bg-[#111622] border border-white/[0.08] rounded-xl flex flex-col gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
                   <div>
-                    <h3 className="font-bold text-white text-sm flex items-center gap-2">
-                      <HeartPulse className="size-4 text-cyan-400" />
+                    <h3 className="font-semibold text-white text-xs flex items-center gap-2">
+                      <HeartPulse className="size-4 text-emerald-400" />
                       Phân Tích Thể Trạng: {aiResult.customerSummary.fullName}
                     </h3>
-                    <div className="flex flex-wrap items-center gap-3 mt-1.5 text-[11px] text-zinc-400">
+                    <div className="flex flex-wrap items-center gap-3 mt-1.5 text-[11px] text-zinc-400 tabular-nums">
                       <span>Tuổi: <strong className="text-zinc-200">{aiResult.customerSummary.age || 25}</strong></span>
                       <span>Chiều cao: <strong className="text-zinc-200">{aiResult.customerSummary.heightCm || 170} cm</strong></span>
                       <span>Cân nặng: <strong className="text-zinc-200">{aiResult.customerSummary.weightKg || 70} kg</strong></span>
-                      <span>BMI: <strong className="text-cyan-300">{aiResult.customerSummary.bmi || 24.2}</strong></span>
+                      <span>BMI: <strong className="text-emerald-400">{aiResult.customerSummary.bmi || 24.2}</strong></span>
                       {aiResult.customerSummary.bodyFatPercentage && (
-                        <span>Mỡ (Fat): <strong className="text-cyan-300">{aiResult.customerSummary.bodyFatPercentage}%</strong></span>
+                        <span>Mỡ (Fat): <strong className="text-emerald-400">{aiResult.customerSummary.bodyFatPercentage}%</strong></span>
                       )}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="flex items-center gap-1 rounded-lg bg-orange-500/10 border border-orange-500/30 px-2.5 py-1 text-xs font-semibold text-orange-400">
+                    <span className="flex items-center gap-1 rounded-full bg-orange-500/10 border border-orange-500/20 px-2.5 py-1 text-xs font-medium text-orange-400 tabular-nums">
                       <Flame className="size-3.5" />
                       {aiResult.aiInsights.estimatedCaloriesBurnPerSession || 350} kcal/buổi
                     </span>
@@ -484,8 +484,8 @@ export function TrainerCustomerAiPlan() {
 
                 {/* Cảnh báo an toàn chấn thương */}
                 {aiResult.aiInsights.safetyCautions && aiResult.aiInsights.safetyCautions.length > 0 && (
-                  <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs">
-                    <div className="flex items-center gap-2 font-bold text-amber-300">
+                  <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 p-3.5 text-xs">
+                    <div className="flex items-center gap-2 font-semibold text-amber-300">
                       <AlertTriangle className="size-4 shrink-0" />
                       Cảnh Báo An Toàn & Phòng Tránh Chấn Thương
                     </div>
@@ -499,8 +499,8 @@ export function TrainerCustomerAiPlan() {
 
                 {/* Chiến lược & Lời khuyên dinh dưỡng */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-xl bg-zinc-900/60 border border-zinc-800 p-3">
-                    <span className="font-semibold text-cyan-300 flex items-center gap-1.5 mb-1">
+                  <div className="rounded-lg bg-[#090d14] border border-white/[0.08] p-3">
+                    <span className="font-medium text-emerald-400 flex items-center gap-1.5 mb-1">
                       <ShieldCheck className="size-3.5" />
                       Chiến Lược Rèn Luyện
                     </span>
@@ -509,8 +509,8 @@ export function TrainerCustomerAiPlan() {
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-zinc-900/60 border border-zinc-800 p-3">
-                    <span className="font-semibold text-emerald-300 flex items-center gap-1.5 mb-1">
+                  <div className="rounded-lg bg-[#090d14] border border-white/[0.08] p-3">
+                    <span className="font-medium text-emerald-400 flex items-center gap-1.5 mb-1">
                       <Info className="size-3.5" />
                       Dinh Dưỡng & Phục Hồi
                     </span>
@@ -522,11 +522,11 @@ export function TrainerCustomerAiPlan() {
               </div>
 
               {/* KHUNG LỊCH TẬP CHI TIẾT THEO NGÀY */}
-              <div className="card-surface p-5 bg-[#0c1424]/90 border border-[#1a2438] rounded-2xl shadow-xl flex flex-col gap-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3">
+              <div className="card-surface p-5 bg-[#111622] border border-white/[0.08] rounded-xl flex flex-col gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
                   <div className="flex items-center gap-2">
-                    <Calendar className="size-4 text-cyan-400" />
-                    <h3 className="font-bold text-white text-sm">
+                    <Calendar className="size-4 text-emerald-400" />
+                    <h3 className="font-semibold text-white text-xs">
                       {aiResult.suggestedPlan.planName}
                     </h3>
                   </div>
@@ -540,10 +540,10 @@ export function TrainerCustomerAiPlan() {
                       key={idx}
                       onClick={() => setActiveDayIndex(idx)}
                       className={cn(
-                        "px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all",
+                        "px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer",
                         activeDayIndex === idx
-                          ? "bg-cyan-500 text-zinc-950 shadow-md font-bold shadow-cyan-500/20"
-                          : "bg-zinc-900/80 text-zinc-400 hover:text-white border border-zinc-800"
+                          ? "bg-emerald-500 text-zinc-950 font-semibold shadow-xs"
+                          : "bg-[#090d14] text-zinc-400 hover:text-white border border-white/[0.08]"
                       )}
                     >
                       {day.dayTitle.split(":")[0] || `Buổi ${idx + 1}`}
@@ -554,13 +554,13 @@ export function TrainerCustomerAiPlan() {
                 {/* Bảng bài tập của ngày đang chọn */}
                 {aiResult.suggestedPlan.schedule[activeDayIndex] && (
                   <div className="flex flex-col gap-3">
-                    <div className="text-xs font-semibold text-cyan-300">
+                    <div className="text-xs font-semibold text-emerald-400">
                       {aiResult.suggestedPlan.schedule[activeDayIndex].dayTitle}
                     </div>
 
-                    <div className="overflow-x-auto rounded-xl border border-zinc-800">
+                    <div className="overflow-x-auto rounded-lg border border-white/[0.08]">
                       <table className="w-full text-left text-xs">
-                        <thead className="bg-zinc-900/90 text-zinc-400 uppercase font-semibold text-[10px] border-b border-zinc-800">
+                        <thead className="bg-[#090d14] text-zinc-400 uppercase font-medium text-[10px] border-b border-white/[0.08]">
                           <tr>
                             <th className="py-2.5 px-3">Bài tập</th>
                             <th className="py-2.5 px-3">Nhóm cơ</th>
@@ -572,19 +572,19 @@ export function TrainerCustomerAiPlan() {
                             <th className="py-2.5 px-3">Ghi chú</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-zinc-800/60 bg-zinc-950/40">
+                        <tbody className="divide-y divide-white/[0.06] bg-[#111622]">
                           {aiResult.suggestedPlan.schedule[activeDayIndex].exercises.map(
                             (ex, eIdx) => (
-                              <tr key={eIdx} className="hover:bg-zinc-900/40 transition-colors">
+                              <tr key={eIdx} className="hover:bg-white/[0.02] transition-colors">
                                 <td className="py-2.5 px-3">
                                   <div className="flex flex-col">
                                     <button
                                       type="button"
                                       onClick={() => setSelectedExerciseForVideo(ex)}
                                       className={cn(
-                                        "font-semibold text-left transition-colors cursor-pointer",
+                                        "font-medium text-left transition-colors cursor-pointer",
                                         ex.videoUrl
-                                          ? "text-white hover:text-cyan-300 hover:underline"
+                                          ? "text-white hover:text-emerald-400 hover:underline"
                                           : "text-white"
                                       )}
                                       title={ex.videoUrl ? "Bấm để xem video thị phạm và kỹ thuật" : undefined}
@@ -592,14 +592,14 @@ export function TrainerCustomerAiPlan() {
                                       {ex.exerciseName}
                                     </button>
                                     {ex.videoUrl && (
-                                      <span className="text-[10px] text-cyan-400/80 flex items-center gap-1 mt-0.5">
+                                      <span className="text-[10px] text-emerald-400/80 flex items-center gap-1 mt-0.5">
                                         <Video className="size-2.5" /> Có video hướng dẫn
                                       </span>
                                     )}
                                   </div>
                                 </td>
                                 <td className="py-2.5 px-3 text-zinc-400">
-                                  <span className="inline-block rounded-md bg-zinc-900 px-2 py-0.5 text-[11px] border border-zinc-800 text-zinc-300">
+                                  <span className="inline-block rounded-md bg-[#090d14] px-2 py-0.5 text-[11px] border border-white/[0.08] text-zinc-300">
                                     {ex.muscleGroup}
                                   </span>
                                 </td>
@@ -609,17 +609,17 @@ export function TrainerCustomerAiPlan() {
                                       <button
                                         type="button"
                                         onClick={() => setSelectedExerciseForVideo(ex)}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 hover:border-cyan-500/60 transition cursor-pointer shadow-sm group/btn"
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition cursor-pointer shadow-xs group/btn"
                                         title="Xem video thị phạm động tác"
                                       >
-                                        <Play className="size-3 fill-cyan-400 text-cyan-400 group-hover/btn:scale-110 transition-transform" />
+                                        <Play className="size-3 fill-emerald-400 text-emerald-400 group-hover/btn:scale-110 transition-transform" />
                                         <span>Xem video</span>
                                       </button>
                                       <a
                                         href={ex.videoUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="p-1 rounded-md text-zinc-400 hover:text-cyan-300 hover:bg-zinc-800/80 transition"
+                                        className="p-1 rounded-md text-zinc-400 hover:text-emerald-400 hover:bg-white/[0.04] transition"
                                         title="Mở link video trong tab mới"
                                       >
                                         <ExternalLink className="size-3" />
@@ -631,22 +631,22 @@ export function TrainerCustomerAiPlan() {
                                     </span>
                                   )}
                                 </td>
-                                <td className="py-2.5 px-3 text-center font-bold text-cyan-300">
+                                <td className="py-2.5 px-3 text-center font-semibold text-emerald-400 tabular-nums">
                                   {ex.targetSets}
                                 </td>
-                                <td className="py-2.5 px-3 text-center font-semibold text-zinc-200">
+                                <td className="py-2.5 px-3 text-center font-medium text-zinc-200 tabular-nums">
                                   {ex.targetReps}
                                 </td>
-                                <td className="py-2.5 px-3 text-center text-amber-300 font-semibold">
+                                <td className="py-2.5 px-3 text-center text-amber-400 font-medium tabular-nums">
                                   {ex.targetWeightKg ? `${ex.targetWeightKg} kg` : "Bodyweight"}
                                 </td>
-                                <td className="py-2.5 px-3 text-center text-zinc-400">
+                                <td className="py-2.5 px-3 text-center text-zinc-400 tabular-nums">
                                   <span className="flex items-center justify-center gap-1">
                                     <Clock className="size-3" />
                                     {ex.restSeconds || 60}s
                                   </span>
                                 </td>
-                                <td className="py-2.5 px-3 text-[11px] text-zinc-400 italic">
+                                <td className="py-2.5 px-3 text-[11px] text-zinc-400">
                                   {ex.notes || "Kiểm soát nhịp thở"}
                                 </td>
                               </tr>
@@ -659,12 +659,12 @@ export function TrainerCustomerAiPlan() {
                 )}
 
                 {/* Các nút hành động lưu / kích hoạt */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-zinc-800 mt-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/[0.08] mt-2">
                   <Button
                     variant="outline"
                     onClick={handleGeneratePlan}
                     disabled={loading}
-                    className="text-xs border-zinc-700"
+                    className="text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 rounded-lg cursor-pointer"
                   >
                     <RotateCcw className="mr-1.5 size-3.5" />
                     Tạo lại với AI
@@ -675,7 +675,7 @@ export function TrainerCustomerAiPlan() {
                       variant="outline"
                       onClick={() => handleSavePlan(false)}
                       disabled={saving}
-                      className="text-xs border-zinc-700"
+                      className="text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 rounded-lg cursor-pointer"
                     >
                       <Save className="mr-1.5 size-3.5" />
                       Lưu Bản Nháp (Draft)
@@ -684,7 +684,7 @@ export function TrainerCustomerAiPlan() {
                     <Button
                       onClick={() => handleSavePlan(true)}
                       disabled={saving}
-                      className="bg-emerald-600 hover:bg-emerald-500 font-bold text-white text-xs shadow-lg shadow-emerald-900/30"
+                      className="bg-emerald-500 hover:bg-emerald-400 font-semibold text-zinc-950 text-xs shadow-xs rounded-lg cursor-pointer"
                     >
                       <CheckCircle2 className="mr-1.5 size-4" />
                       Kích Hoạt Giáo Án Cho Học Viên
@@ -702,26 +702,26 @@ export function TrainerCustomerAiPlan() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto overscroll-contain">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-slate-950/80 backdrop-blur-md transition-opacity overscroll-contain"
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity overscroll-contain"
             onClick={() => setSelectedExerciseForVideo(null)}
           />
 
           {/* Dialog Container */}
-          <div className="relative w-full max-w-3xl rounded-3xl bg-[#0c1424] border border-[#1a2438] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh] my-auto overscroll-contain">
+          <div className="relative w-full max-w-3xl rounded-xl bg-[#111622] border border-white/[0.08] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh] my-auto overscroll-contain">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#1a2438] bg-[#0a0f1d]/90 sticky top-0 z-20 backdrop-blur-sm">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08] bg-[#111622] sticky top-0 z-20">
               <div className="space-y-1 pr-4">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#121c32] text-zinc-300 border border-[#1a2b4b]/60">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#090d14] text-zinc-300 border border-white/[0.08]">
                     <Flame className="w-3 h-3 text-orange-400" />
                     {selectedExerciseForVideo.muscleGroup}
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
-                    <Video className="w-3 h-3 text-cyan-400" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <Video className="w-3 h-3 text-emerald-400" />
                     Video Thị Phạm Chuẩn OmniGym
                   </span>
                 </div>
-                <h2 className="text-lg sm:text-xl font-black text-white tracking-wide">
+                <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
                   {selectedExerciseForVideo.exerciseName}
                 </h2>
               </div>
@@ -729,10 +729,10 @@ export function TrainerCustomerAiPlan() {
               <button
                 type="button"
                 onClick={() => setSelectedExerciseForVideo(null)}
-                className="p-2 rounded-full bg-zinc-800/60 hover:bg-zinc-800 text-zinc-400 hover:text-white transition flex-shrink-0 cursor-pointer"
+                className="p-2 rounded-lg bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-400 hover:text-white transition flex-shrink-0 cursor-pointer"
                 aria-label="Đóng"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
@@ -741,7 +741,7 @@ export function TrainerCustomerAiPlan() {
               {/* Video Player */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <h4 className="text-xs font-semibold text-zinc-400 flex items-center gap-1.5">
                     <span>Thị phạm động tác trực quan</span>
                   </h4>
                   {selectedExerciseForVideo.videoUrl && (
@@ -749,7 +749,7 @@ export function TrainerCustomerAiPlan() {
                       href={selectedExerciseForVideo.videoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-cyan-400 hover:text-cyan-300 hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 hover:text-emerald-300 hover:underline"
                     >
                       Mở link video <ExternalLink className="size-3" />
                     </a>
@@ -762,28 +762,28 @@ export function TrainerCustomerAiPlan() {
               </div>
 
               {/* Thông số đề xuất */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-[#121c32]/50 border border-[#1a2b4b]/60 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-lg bg-[#090d14] border border-white/[0.08] text-xs tabular-nums">
                 <div>
                   <span className="text-zinc-500 font-medium block text-[11px]">Nhóm cơ</span>
-                  <span className="font-bold text-white mt-0.5 block">
+                  <span className="font-semibold text-white mt-0.5 block">
                     {selectedExerciseForVideo.muscleGroup}
                   </span>
                 </div>
                 <div>
                   <span className="text-zinc-500 font-medium block text-[11px]">Khối lượng đề xuất</span>
-                  <span className="font-bold text-cyan-300 mt-0.5 block">
+                  <span className="font-semibold text-emerald-400 mt-0.5 block">
                     {selectedExerciseForVideo.targetSets} hiệp × {selectedExerciseForVideo.targetReps}
                   </span>
                 </div>
                 <div>
                   <span className="text-zinc-500 font-medium block text-[11px]">Mức tạ đề xuất</span>
-                  <span className="font-bold text-amber-300 mt-0.5 block">
+                  <span className="font-semibold text-amber-400 mt-0.5 block">
                     {selectedExerciseForVideo.targetWeightKg ? `${selectedExerciseForVideo.targetWeightKg} kg` : "Bodyweight"}
                   </span>
                 </div>
                 <div>
                   <span className="text-zinc-500 font-medium block text-[11px]">Nghỉ giữa hiệp</span>
-                  <span className="font-bold text-zinc-300 mt-0.5 block">
+                  <span className="font-semibold text-zinc-300 mt-0.5 block">
                     {selectedExerciseForVideo.restSeconds || 60} giây
                   </span>
                 </div>
@@ -792,11 +792,11 @@ export function TrainerCustomerAiPlan() {
               {/* Hướng dẫn kỹ thuật chi tiết */}
               {selectedExerciseForVideo.instruction && (
                 <div className="space-y-2 pt-2">
-                  <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <h4 className="text-xs font-semibold text-zinc-400 flex items-center gap-1.5">
                     <Info className="w-4 h-4 text-emerald-400" />
                     <span>Hướng dẫn kỹ thuật chuyển động & Nhịp thở</span>
                   </h4>
-                  <div className="p-4 rounded-2xl bg-[#070b13]/60 border border-[#1a2438]">
+                  <div className="p-4 rounded-lg bg-[#090d14] border border-white/[0.08]">
                     <ExerciseTechnicalGuidance instruction={selectedExerciseForVideo.instruction} />
                   </div>
                 </div>
@@ -804,7 +804,7 @@ export function TrainerCustomerAiPlan() {
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-3.5 border-t border-[#1a2438] bg-[#0a0f1d]/90 flex items-center justify-between">
+            <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#111622] flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs text-zinc-500">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
                 <span>Kỹ thuật chuẩn kiểm định bởi OmniGym</span>
@@ -813,7 +813,7 @@ export function TrainerCustomerAiPlan() {
                 variant="outline"
                 size="sm"
                 onClick={() => setSelectedExerciseForVideo(null)}
-                className="text-xs border-zinc-700 cursor-pointer"
+                className="text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 rounded-lg cursor-pointer"
               >
                 Đóng
               </Button>

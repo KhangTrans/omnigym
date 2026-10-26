@@ -66,10 +66,10 @@ export default function SecurityTab({
   return (
     <div className="space-y-6">
       {/* Thay đổi mật khẩu */}
-      <div className="bg-[#1e293b] border border-zinc-800/40 rounded-2xl p-4 sm:p-6 space-y-5 shadow-md">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-6 space-y-5 shadow-md">
         <div>
-          <h3 className="text-base sm:text-lg font-extrabold text-white">
-            🔒 Thay Đổi Mật Khẩu
+          <h3 className="text-base sm:text-lg font-semibold text-white">
+            Thay Đổi Mật Khẩu
           </h3>
           <p className="text-xs text-zinc-400 mt-1">
             Cập nhật định kỳ mật khẩu để nâng cao tính bảo mật
@@ -78,14 +78,14 @@ export default function SecurityTab({
 
         <form onSubmit={onSavePassword} className="space-y-4">
           {passwordError && (
-            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-semibold flex items-center gap-2">
-              <span>⚠️</span>
+            <div className="p-3.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-medium flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{passwordError}</span>
             </div>
           )}
 
           <div className="space-y-1.5">
-            <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+            <label className="block text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
               Mật khẩu hiện tại
             </label>
             <div className="relative">
@@ -95,7 +95,7 @@ export default function SecurityTab({
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-4 pr-11 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
+                className="w-full pl-4 pr-11 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/25 rounded-lg text-xs text-white focus:outline-none transition-colors"
               />
               <button
                 type="button"
@@ -113,7 +113,7 @@ export default function SecurityTab({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+            <label className="block text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
               Mật khẩu mới
             </label>
             <div className="relative">
@@ -123,7 +123,7 @@ export default function SecurityTab({
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-4 pr-11 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
+                className="w-full pl-4 pr-11 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/25 rounded-lg text-xs text-white focus:outline-none transition-colors"
               />
               <button
                 type="button"
@@ -141,7 +141,7 @@ export default function SecurityTab({
 
             {newPassword && (
               <div className="space-y-1 pt-1.5">
-                <div className="flex justify-between items-center text-[10px] font-bold">
+                <div className="flex justify-between items-center text-[10px] font-medium">
                   <span className="text-zinc-400">Độ mạnh mật khẩu:</span>
                   <span
                     className={
@@ -155,7 +155,7 @@ export default function SecurityTab({
                     {passwordStrength.text}
                   </span>
                 </div>
-                <div className="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden">
+                <div className="h-1.5 w-full bg-white/[0.08] rounded-full overflow-hidden">
                   <div
                     className={`h-full transition-all duration-300 ${passwordStrength.color}`}
                     style={{ width: `${passwordStrength.percent}%` }}
@@ -166,7 +166,7 @@ export default function SecurityTab({
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+            <label className="block text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
               Xác nhận mật khẩu mới
             </label>
             <div className="relative">
@@ -176,7 +176,7 @@ export default function SecurityTab({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-4 pr-11 py-2.5 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none transition-colors"
+                className="w-full pl-4 pr-11 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/25 rounded-lg text-xs text-white focus:outline-none transition-colors"
               />
               <button
                 type="button"
@@ -193,34 +193,34 @@ export default function SecurityTab({
             </div>
           </div>
 
-          <div className="flex justify-end pt-3 border-t border-zinc-800/40">
+          <div className="flex justify-end pt-3 border-t border-white/[0.08]">
             <button
               type="submit"
               disabled={isChangingPassword}
-              className="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 bg-zinc-100 hover:bg-white disabled:opacity-50 text-zinc-950 font-semibold text-xs rounded-lg shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
             >
               {isChangingPassword && (
-                <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <span className="w-3.5 h-3.5 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin" />
               )}
-              <span>{isChangingPassword ? "Đang cập nhật..." : "Cập Nhật Mật Khẩu"}</span>
+              <span>{isChangingPassword ? "Đang cập nhật..." : "Cập nhật mật khẩu"}</span>
             </button>
           </div>
         </form>
       </div>
 
       {/* Xác thực 2 lớp & Liên kết MXH */}
-      <div className="bg-[#1e293b] border border-zinc-800/40 rounded-2xl p-4 sm:p-6 space-y-6 shadow-md">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-6 space-y-6 shadow-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-extrabold text-white uppercase tracking-wider">
+              <h3 className="text-sm font-semibold text-white uppercase tracking-wider">
                 Xác thực 2 lớp (2FA)
               </h3>
               <span
-                className={`px-2 py-0.5 rounded-md text-[8px] font-extrabold tracking-wider uppercase border ${
+                className={`px-2 py-0.5 rounded-full text-[10px] font-medium tracking-wider uppercase border ${
                   isTwoFactorEnabled
                     ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
-                    : "bg-zinc-800 border-zinc-700 text-zinc-400"
+                    : "bg-white/[0.05] border-white/[0.08] text-zinc-400"
                 }`}
               >
                 {isTwoFactorEnabled ? "Đang Bật" : "Đang Tắt"}
@@ -237,18 +237,18 @@ export default function SecurityTab({
               onChange={(e) => onToggle2FA(e.target.checked)}
               className="sr-only peer"
             />
-            <div className="w-10 h-6 bg-zinc-800 rounded-full peer peer-focus:ring-0 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-zinc-400 peer-checked:after:bg-emerald-500 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500/20"></div>
+            <div className="w-10 h-6 bg-white/[0.08] rounded-full peer peer-focus:ring-0 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-zinc-400 peer-checked:after:bg-emerald-500 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500/20"></div>
           </label>
         </div>
 
-        <div className="border-t border-zinc-800/80" />
+        <div className="border-t border-white/[0.08]" />
 
         <div className="space-y-4">
-          <h4 className="text-xs font-extrabold text-white uppercase tracking-wider">
+          <h4 className="text-xs font-semibold text-white uppercase tracking-wider">
             Liên Kết Tài Khoản Mạng Xã Hội
           </h4>
           <div className="space-y-3">
-            <div className="flex items-center justify-between p-3.5 bg-[#0f172a]/60 border border-zinc-800/60 rounded-xl gap-3">
+            <div className="flex items-center justify-between p-3.5 bg-[#090d14] border border-white/[0.08] rounded-lg gap-3">
               <div className="flex items-center gap-3">
                 <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                   <path
@@ -270,7 +270,7 @@ export default function SecurityTab({
                   />
                 </svg>
                 <div className="text-left">
-                  <p className="text-xs font-bold text-white">Google Account</p>
+                  <p className="text-xs font-semibold text-white">Google Account</p>
                   <p className="text-[10px] text-zinc-400">
                     Đã liên kết với {userEmail}
                   </p>
@@ -286,9 +286,9 @@ export default function SecurityTab({
                       : "Đã liên kết Google.",
                   );
                 }}
-                className={`px-3 py-1.5 text-[10px] font-bold rounded-lg border transition-colors cursor-pointer shrink-0 ${
+                className={`px-3 py-1.5 text-[10px] font-medium rounded-lg border transition-colors cursor-pointer shrink-0 ${
                   isGoogleLinked
-                    ? "border-zinc-800 hover:bg-red-500/10 text-red-400 hover:border-red-500/20"
+                    ? "border-white/[0.08] hover:bg-red-500/10 text-red-400 hover:border-red-500/20"
                     : "border-emerald-500/20 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400"
                 }`}
               >
@@ -296,13 +296,13 @@ export default function SecurityTab({
               </button>
             </div>
 
-            <div className="flex items-center justify-between p-3.5 bg-[#0f172a]/60 border border-zinc-800/60 rounded-xl gap-3">
+            <div className="flex items-center justify-between p-3.5 bg-[#090d14] border border-white/[0.08] rounded-lg gap-3">
               <div className="flex items-center gap-3">
                 <svg className="w-4 h-4 fill-white shrink-0" viewBox="0 0 24 24">
                   <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 4.17c.66-.81 1.11-1.93.99-3.06-.96.04-2.13.64-2.82 1.45-.6.7-1.13 1.84-.99 2.94.99.08 2.16-.52 2.82-1.33z" />
                 </svg>
                 <div className="text-left">
-                  <p className="text-xs font-bold text-white">Apple ID</p>
+                  <p className="text-xs font-semibold text-white">Apple ID</p>
                   <p className="text-[10px] text-zinc-400">
                     {isAppleLinked ? "Đã liên kết" : "Chưa liên kết"}
                   </p>
@@ -318,9 +318,9 @@ export default function SecurityTab({
                       : "Đã liên kết Apple ID.",
                   );
                 }}
-                className={`px-3 py-1.5 text-[10px] font-bold rounded-lg border transition-colors cursor-pointer shrink-0 ${
+                className={`px-3 py-1.5 text-[10px] font-medium rounded-lg border transition-colors cursor-pointer shrink-0 ${
                   isAppleLinked
-                    ? "border-zinc-800 hover:bg-red-500/10 text-red-400 hover:border-red-500/20"
+                    ? "border-white/[0.08] hover:bg-red-500/10 text-red-400 hover:border-red-500/20"
                     : "border-emerald-500/20 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400"
                 }`}
               >
@@ -332,9 +332,9 @@ export default function SecurityTab({
       </div>
 
       {/* Lịch Sử Đăng Nhập & Thiết Bị */}
-      <div className="bg-[#1e293b] border border-zinc-800/40 rounded-2xl p-4 sm:p-6 space-y-4 shadow-md overflow-hidden">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-6 space-y-4 shadow-md overflow-hidden">
         <div>
-          <h3 className="text-sm font-extrabold text-white uppercase tracking-wider">
+          <h3 className="text-sm font-semibold text-white uppercase tracking-wider">
             Lịch Sử Đăng Nhập & Thiết Bị
           </h3>
           <p className="text-xs text-zinc-400 mt-1">
@@ -342,55 +342,55 @@ export default function SecurityTab({
           </p>
         </div>
 
-        <div className="overflow-x-auto w-full border border-zinc-800/80 rounded-xl">
+        <div className="overflow-x-auto w-full border border-white/[0.08] rounded-lg">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-zinc-800/80 bg-slate-900/30">
-                <th className="p-3 sm:p-4 font-bold text-zinc-400 uppercase tracking-wider">
+              <tr className="border-b border-white/[0.08] bg-[#090d14]">
+                <th className="p-3 sm:p-4 font-medium text-zinc-400 uppercase tracking-wider">
                   Thiết bị / Trình duyệt
                 </th>
-                <th className="p-3 sm:p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                <th className="p-3 sm:p-4 font-medium text-zinc-400 uppercase tracking-wider">
                   Địa chỉ IP
                 </th>
-                <th className="p-3 sm:p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                <th className="p-3 sm:p-4 font-medium text-zinc-400 uppercase tracking-wider">
                   Vị trí
                 </th>
-                <th className="p-3 sm:p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                <th className="p-3 sm:p-4 font-medium text-zinc-400 uppercase tracking-wider">
                   Hoạt động cuối
                 </th>
-                <th className="p-3 sm:p-4 font-bold text-zinc-400 uppercase tracking-wider text-right">
+                <th className="p-3 sm:p-4 font-medium text-zinc-400 uppercase tracking-wider text-right">
                   Hành động
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-850">
+            <tbody className="divide-y divide-white/[0.05]">
               {sessions.map((s) => (
                 <tr
                   key={s.id}
-                  className="hover:bg-slate-900/20 transition-colors"
+                  className="hover:bg-white/[0.03] transition-colors"
                 >
-                  <td className="p-3 sm:p-4 font-semibold text-white flex items-center gap-2">
+                  <td className="p-3 sm:p-4 font-medium text-white flex items-center gap-2">
                     {s.icon}
                     <span>{s.device}</span>
                     {s.isCurrent && (
-                      <span className="px-1.5 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[8px] font-black rounded uppercase">
+                      <span className="px-1.5 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-medium rounded-full uppercase">
                         Hiện tại
                       </span>
                     )}
                   </td>
-                  <td className="p-3 sm:p-4 text-zinc-300">{s.ip}</td>
+                  <td className="p-3 sm:p-4 text-zinc-300 tabular-nums">{s.ip}</td>
                   <td className="p-3 sm:p-4 text-zinc-300">{s.location}</td>
                   <td className="p-3 sm:p-4 text-zinc-400">{s.lastActive}</td>
                   <td className="p-3 sm:p-4 text-right">
                     {s.isCurrent ? (
-                      <span className="text-zinc-500 text-[10px] font-semibold italic">
+                      <span className="text-zinc-500 text-[10px] font-normal italic">
                         Không thể xóa
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => onRemoteLogout(s.id)}
-                        className="p-1.5 hover:bg-red-500/15 text-zinc-400 hover:text-red-400 rounded-lg transition-all cursor-pointer"
+                        className="p-1.5 hover:bg-red-500/10 text-zinc-400 hover:text-red-400 rounded-lg transition-colors cursor-pointer"
                         title="Đăng xuất thiết bị này"
                       >
                         <Trash2 className="w-4 h-4" />

@@ -290,7 +290,7 @@ export function TrainerExerciseCreate() {
 
             <Field label="Nhóm cơ chính">
               <Select value={muscleGroup} onValueChange={(val) => setMuscleGroup(val)}>
-                <SelectTrigger className="bg-[#121c32]/80 border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
                   <SelectValue placeholder="Chọn nhóm cơ" />
                 </SelectTrigger>
                 <SelectContent className="max-h-80 overflow-y-auto">
@@ -305,7 +305,7 @@ export function TrainerExerciseCreate() {
 
             <Field label="Dụng cụ tập luyện">
               <Select value={equipment} onValueChange={(val) => setEquipment(val)}>
-                <SelectTrigger className="bg-[#121c32]/80 border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
                   <SelectValue placeholder="Chọn dụng cụ" />
                 </SelectTrigger>
                 <SelectContent className="max-h-80 overflow-y-auto">
@@ -328,7 +328,7 @@ export function TrainerExerciseCreate() {
 
             <Field label="Mức độ vận động">
               <Select value={level} onValueChange={(val) => setLevel(val)}>
-                <SelectTrigger className="bg-[#121c32]/80 border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
                   <SelectValue placeholder="Chọn cấp độ" />
                 </SelectTrigger>
                 <SelectContent>
@@ -422,8 +422,8 @@ export function TrainerExerciseCreate() {
               </div>
             ) : (
               <div className="space-y-3">
-                <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-[#1a2438] hover:border-emerald-500/50 rounded-xl cursor-pointer bg-[#121c32]/30 hover:bg-[#121c32]/60 transition text-center group">
-                  <div className="p-3 rounded-full bg-emerald-500/10 text-emerald-400 group-hover:scale-110 transition mb-2">
+                <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-white/[0.08] hover:border-white/20 rounded-xl cursor-pointer bg-[#090d14] hover:bg-white/[0.02] transition text-center group">
+                  <div className="p-3 rounded-full bg-emerald-500/10 text-emerald-400 group-hover:scale-105 transition mb-2 border border-emerald-500/20">
                     {isUploadingVideo ? (
                       <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
                     ) : (
@@ -447,7 +447,7 @@ export function TrainerExerciseCreate() {
 
                 {isUploadingVideo && (
                   <div className="space-y-1.5">
-                    <div className="flex justify-between text-[11px] text-zinc-400">
+                    <div className="flex justify-between text-[11px] text-zinc-400 tabular-nums">
                       <span>Đang tải lên Cloudinary CDN...</span>
                       <span>{uploadProgress}%</span>
                     </div>
@@ -462,7 +462,7 @@ export function TrainerExerciseCreate() {
               </div>
             )}
 
-            <div className="rounded-lg border border-[#1a2438] bg-[#121c32]/40 p-3 flex gap-2.5">
+            <div className="rounded-lg border border-white/[0.08] bg-[#090d14] p-3 flex gap-2.5">
               <Info className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               <p className="text-xs text-zinc-400 leading-relaxed">
                 Bài tập tùy chỉnh sẽ được lưu vào danh mục riêng của bạn và dùng để xây dựng giáo án cho học viên cá nhân.

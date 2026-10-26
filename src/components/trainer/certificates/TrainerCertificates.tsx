@@ -69,7 +69,7 @@ export function TrainerCertificates() {
         {(["approved", "pending", "rejected", "expired"] as const).map((s) => (
           <div
             key={s}
-            className="card-surface p-4 bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl"
+            className="card-surface p-4 bg-[#111622] border border-white/[0.08] rounded-xl shadow-xs"
           >
             <StatusBadge status={s} />
             <p className="mt-3 font-display text-3xl font-bold text-white">
@@ -83,7 +83,7 @@ export function TrainerCertificates() {
           <div
             key={c.id}
             className={cn(
-              "card-surface flex flex-col p-5 bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl",
+              "card-surface flex flex-col p-5 bg-[#111622] border border-white/[0.08] rounded-xl shadow-xs",
               c.status === "rejected" && "border-rose-500/40"
             )}
           >

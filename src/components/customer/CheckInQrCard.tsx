@@ -129,7 +129,7 @@ export default function CheckInQrCard({
       if (!res || !res.ok) {
         try {
           const rawBackend = (
-            process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5001"
+            process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000"
           ).replace(/\/+$/, "");
           const directUrl = `${rawBackend}/api/check-in/dynamic-qr`;
           const directRes = await authFetch(directUrl);
@@ -168,21 +168,21 @@ export default function CheckInQrCard({
 
   if (!isSignedIn) {
     return (
-      <div className="p-6 rounded-2xl bg-[#0d1527] border border-[#1a2438] text-center space-y-4">
+      <div className="p-6 rounded-xl bg-[#111622] border border-white/[0.08] text-center space-y-4">
         <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center mx-auto">
           <QrCode className="w-6 h-6" />
         </div>
         <div className="space-y-1">
-          <h3 className="text-white font-bold text-base">Thẻ Hội Viên Điện Tử</h3>
+          <h3 className="text-white font-semibold text-base">Thẻ hội viên điện tử</h3>
           <p className="text-xs text-zinc-400">
             Vui lòng đăng nhập tài khoản hội viên để hiển thị mã QR vào cửa.
           </p>
         </div>
         <Link
           href="/login"
-          className="inline-block px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md transition-all"
+          className="inline-block px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-all"
         >
-          Đăng Nhập Ngay
+          Đăng nhập ngay
         </Link>
       </div>
     );
@@ -197,80 +197,74 @@ export default function CheckInQrCard({
 
   return (
     <div
-      className={`glass-panel rounded-2xl flex flex-col justify-between items-center text-center bg-[#0a101f] border border-[#17223b] relative overflow-hidden shadow-xl w-full ${
+      className={`rounded-xl flex flex-col justify-between items-center text-center bg-[#111622] border border-white/[0.08] relative overflow-hidden shadow-xs w-full ${
         compact ? "p-3 sm:p-4 space-y-3" : "p-4 sm:p-5 space-y-4"
       }`}
     >
-      {/* Nền hiệu ứng nhận diện */}
-      <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none select-none">
-        <ShieldCheck className="w-36 h-36 fill-emerald-500 stroke-none" />
-      </div>
-
       {/* Header Thẻ: Thẻ hội viên & Đồng hồ thực */}
-      <div className="w-full flex justify-between items-center text-zinc-400 text-[11px] font-extrabold uppercase tracking-wider px-1">
-        <span className="flex items-center gap-1.5 text-emerald-400">
+      <div className="w-full flex justify-between items-center text-zinc-400 text-xs px-1">
+        <span className="flex items-center gap-1.5 font-medium text-zinc-200">
           <Smartphone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-          <span>THẺ HỘI VIÊN ĐIỆN TỬ</span>
+          <span>Thẻ hội viên</span>
         </span>
-        <span className="flex items-center gap-1 text-[10px] text-zinc-400 bg-zinc-800/80 px-2 py-0.5 rounded-full border border-zinc-700/60 font-mono shrink-0">
-          <Wifi className="w-3 h-3 text-emerald-400 animate-pulse shrink-0" />
+        <span className="flex items-center gap-1 text-[11px] text-zinc-400 bg-[#090d14] px-2 py-0.5 rounded-md border border-white/[0.07] tabular-nums shrink-0">
           {liveTime || "--:--:--"}
         </span>
       </div>
 
-      {/* Thông tin hội viên & gói tập - Bố cục thích ứng (Responsive Card) */}
-      <div className="w-full bg-[#0d162b]/95 border border-[#1b2742] rounded-xl p-3 sm:p-3.5 text-left space-y-2.5 shadow-sm">
+      {/* Thông tin hội viên & gói tập */}
+      <div className="w-full bg-[#090d14] border border-white/[0.07] rounded-lg p-3 text-left space-y-2">
         {/* Hàng 1: Avatar + Tên + Huy hiệu hội viên */}
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xs font-black text-emerald-400 shrink-0 shadow-inner">
+            <div className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xs font-bold text-emerald-400 shrink-0">
               {displayMemberName.slice(0, 2).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
-              <h4 className="text-xs sm:text-sm font-bold text-white truncate">
+              <h4 className="text-xs sm:text-sm font-semibold text-white truncate">
                 {displayMemberName}
               </h4>
               <div className="flex items-center gap-1 mt-0.5">
-                <span className="text-[10px] text-zinc-400 shrink-0">Mã:</span>
-                <span className="text-[11px] text-emerald-400 font-mono font-bold tracking-wider truncate">
+                <span className="text-[10px] text-zinc-500 shrink-0">Mã:</span>
+                <span className="text-[11px] text-zinc-300 font-medium tracking-wide truncate">
                   {displayMemberCode}
                 </span>
               </div>
             </div>
           </div>
-          <span className="shrink-0 px-2 py-0.5 rounded text-[9px] font-black uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-            <UserCheck className="w-2.5 h-2.5 text-emerald-400" />
+          <span className="shrink-0 px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+            <UserCheck className="w-3 h-3 text-emerald-400" />
             <span>Hội viên</span>
           </span>
         </div>
 
         {/* Hàng 2: Thông tin gói tập đang sở hữu */}
-        <div className="pt-2 border-t border-[#17243c] flex flex-wrap items-center justify-between gap-1.5 text-left">
+        <div className="pt-2 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-1.5 text-left">
           {hasActivePackage ? (
             <>
               <div className="flex items-center gap-1.5 min-w-0 flex-1">
                 <CreditCard className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span className="text-[11px] font-bold text-emerald-300 truncate max-w-[200px] sm:max-w-none">
-                  {qrData?.activePackage?.packageName || "GÓI THÀNH VIÊN"}
+                <span className="text-xs font-medium text-zinc-200 truncate max-w-[200px] sm:max-w-none">
+                  {qrData?.activePackage?.packageName || "Gói thành viên"}
                 </span>
               </div>
               {qrData?.activePackage?.remainingDays !== null &&
                 qrData?.activePackage?.remainingDays !== undefined && (
-                  <span className="text-[10px] text-zinc-400 shrink-0 whitespace-nowrap bg-[#081020] px-2 py-0.5 rounded border border-[#17243c]">
-                    Còn <strong className="text-emerald-400 font-bold">{qrData.activePackage.remainingDays}</strong> ngày
+                  <span className="text-[10px] text-zinc-400 shrink-0 whitespace-nowrap bg-[#111622] px-2 py-0.5 rounded border border-white/[0.07]">
+                    Còn <strong className="text-emerald-400 font-semibold tabular-nums">{qrData.activePackage.remainingDays}</strong> ngày
                   </span>
                 )}
             </>
           ) : (
             <div className="flex items-center justify-between w-full">
-              <span className="text-[10px] text-amber-400 font-bold">
+              <span className="text-[11px] text-amber-400 font-medium">
                 Chưa đăng ký gói tập
               </span>
               <Link
                 href="/goi-tap"
-                className="text-[10px] text-emerald-400 hover:underline font-bold"
+                className="text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold"
               >
-                Mua gói ngay &rarr;
+                Mua gói ngay
               </Link>
             </div>
           )}
@@ -280,103 +274,96 @@ export default function CheckInQrCard({
       {/* KHUNG MÃ QR CỐ ĐỊNH THEO GÓI THÀNH VIÊN */}
       <div className="relative my-auto py-1 flex flex-col items-center w-full">
         {loading && !qrImageSrc ? (
-          <div className="w-44 h-44 sm:w-48 sm:h-48 md:w-52 md:h-52 bg-zinc-900/60 rounded-2xl flex flex-col items-center justify-center gap-3 border border-zinc-800">
-            <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-            <p className="text-[11px] text-zinc-400 font-medium">Đang tải mã QR hội viên...</p>
+          <div className="w-44 h-44 sm:w-48 sm:h-48 md:w-52 md:h-52 bg-[#090d14] rounded-xl flex flex-col items-center justify-center gap-3 border border-white/[0.07]">
+            <div className="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+            <p className="text-xs text-zinc-400">Đang tải mã QR...</p>
           </div>
         ) : error && !qrImageSrc ? (
-          <div className="w-44 h-44 sm:w-48 sm:h-48 md:w-52 md:h-52 bg-red-950/20 border border-red-800/40 rounded-2xl flex flex-col items-center justify-center p-4 text-center">
-            <AlertTriangle className="w-8 h-8 text-red-400 mb-2" />
-            <p className="text-xs text-red-300 font-semibold mb-3">{error}</p>
+          <div className="w-44 h-44 sm:w-48 sm:h-48 md:w-52 md:h-52 bg-rose-950/20 border border-rose-800/30 rounded-xl flex flex-col items-center justify-center p-4 text-center">
+            <AlertTriangle className="w-6 h-6 text-rose-400 mb-2" />
+            <p className="text-xs text-rose-300 font-medium mb-3">{error}</p>
             <button
               onClick={() => fetchQr()}
-              className="px-3 py-1 bg-red-500/20 hover:bg-red-500/30 text-red-300 text-xs rounded-lg border border-red-500/40 cursor-pointer"
+              className="px-3 py-1 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs rounded-lg border border-rose-500/40 cursor-pointer"
             >
               Thử lại
             </button>
           </div>
         ) : (
-          <div className="relative p-2.5 sm:p-3 bg-white rounded-2xl shadow-2xl shadow-emerald-500/10 inline-block border-2 border-emerald-500/40 group max-w-full">
-            {/* Ảnh mã QR cố định theo mã hội viên */}
+          <div className="p-3 bg-white rounded-xl inline-block border border-zinc-200 shadow-sm max-w-full">
+            {/* Ảnh mã QR */}
             {qrImageSrc ? (
               <img
                 src={qrImageSrc}
                 alt="Member Check-in QR"
-                className="w-44 h-44 sm:w-48 sm:h-48 md:w-52 md:h-52 aspect-square object-contain rounded-lg select-none pointer-events-none"
+                className="w-44 h-44 sm:w-48 sm:h-48 md:w-52 md:h-52 aspect-square object-contain rounded-sm select-none pointer-events-none"
               />
             ) : (
-              <div className="w-44 h-44 sm:w-48 sm:h-48 md:w-52 md:h-52 flex items-center justify-center bg-zinc-100 rounded-lg">
-                <QrCode className="w-16 h-16 text-zinc-400" />
+              <div className="w-44 h-44 sm:w-48 sm:h-48 md:w-52 md:h-52 flex items-center justify-center bg-zinc-100 rounded-sm">
+                <QrCode className="w-14 h-14 text-zinc-400" />
               </div>
             )}
-
-            {/* Dấu watermark chìm */}
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-10">
-              <span className="text-[22px] sm:text-[26px] font-black text-black tracking-widest rotate-[-30deg]">
-                OMNIGYM MEMBER
-              </span>
-            </div>
           </div>
         )}
 
-        {/* Chú thích mã hội viên - Bố cục co giãn */}
-        <div className="mt-3 w-full flex flex-wrap items-center justify-between gap-2 px-2 text-left">
+        {/* Chú thích mã hội viên */}
+        <div className="mt-3 w-full flex items-center justify-between gap-2 px-1 text-left">
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-mono font-bold text-white tracking-widest truncate">
+            <p className="text-xs font-medium text-zinc-200 tracking-wider truncate">
               {displayMemberCode}
             </p>
-            <p className="text-[10px] text-zinc-400 mt-0.5 truncate">
-              Mã QR cố định theo gói thành viên
+            <p className="text-[10px] text-zinc-500 mt-0.5 truncate">
+              Quét mã tại quầy lễ tân hoặc cổng tự động
             </p>
           </div>
-          <span className="shrink-0 px-2.5 py-1 rounded-lg text-[9px] font-extrabold uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-            Thẻ Cố Định
+          <span className="shrink-0 px-2 py-0.5 rounded text-[10px] font-medium bg-[#090d14] text-zinc-400 border border-white/[0.07]">
+            Mã định danh
           </span>
         </div>
       </div>
 
       {/* CẢNH BÁO NẾU CHƯA CÓ GÓI TẬP */}
       {!hasActivePackage && (
-        <div className="w-full p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-left text-xs space-y-1">
-          <p className="font-bold text-amber-300 flex items-center gap-1.5">
-            <Lock className="w-4 h-4 shrink-0" /> Chưa kích hoạt gói thành viên
+        <div className="w-full p-3 rounded-lg bg-amber-950/20 border border-amber-500/20 text-left text-xs space-y-1">
+          <p className="font-semibold text-amber-300 flex items-center gap-1.5">
+            <Lock className="w-3.5 h-3.5 shrink-0" /> Chưa kích hoạt gói thành viên
           </p>
-          <p className="text-[11px] text-amber-200/80">
-            Cửa chỉ mở khi bạn sở hữu gói tập còn hiệu lực. Vui lòng đăng ký gói tập để vào phòng gym.
+          <p className="text-[11px] text-zinc-400">
+            Cửa chỉ mở khi bạn có gói tập còn hiệu lực. Vui lòng đăng ký gói tập để vào phòng gym.
           </p>
           <Link
             href="/goi-tap"
-            className="inline-block mt-1 text-xs text-emerald-400 hover:underline font-bold"
+            className="inline-block mt-1 text-xs text-emerald-400 hover:underline font-semibold"
           >
-            Đăng ký gói tập ngay &rarr;
+            Đăng ký gói tập ngay
           </Link>
         </div>
       )}
 
-      {/* TRẠNG THÁI CHECK-IN TRONG NGÀY (QUY ĐỊNH 1 LẦN/NGÀY) */}
+      {/* TRẠNG THÁI CHECK-IN TRONG NGÀY */}
       {hasActivePackage && (
         qrData?.cooldown?.todayCheckedIn ? (
-          <div className="w-full p-3 rounded-xl bg-blue-950/30 border border-blue-500/30 text-left space-y-1">
-            <div className="flex items-center justify-between text-blue-400 text-xs font-bold">
+          <div className="w-full p-2.5 rounded-lg bg-blue-950/20 border border-blue-500/20 text-left space-y-1">
+            <div className="flex items-center justify-between text-blue-400 text-xs font-semibold">
               <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                Đã điểm danh vào tập hôm nay
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                Đã điểm danh hôm nay
               </span>
-              <span className="text-[10px] bg-blue-500/20 px-2 py-0.5 rounded-lg border border-blue-500/30 text-blue-300 font-semibold">
+              <span className="text-[10px] bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20 text-blue-300 font-medium">
                 1/1 lượt
               </span>
             </div>
-            <p className="text-[11px] text-zinc-300 leading-relaxed">
-              {qrData.cooldown.message || "Hội viên đã điểm danh hôm nay. Mỗi tài khoản chỉ được phép check-in 1 lần mỗi ngày."}
+            <p className="text-[11px] text-zinc-400 leading-relaxed">
+              {qrData.cooldown.message || "Hội viên đã điểm danh hôm nay. Mỗi tài khoản được phép check-in 1 lần mỗi ngày."}
             </p>
           </div>
         ) : (
-          <div className="w-full p-2.5 rounded-xl bg-emerald-950/20 border border-emerald-500/30 text-left flex items-center gap-2.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0" />
+          <div className="w-full p-2.5 rounded-lg bg-emerald-950/15 border border-emerald-500/20 text-left flex items-center gap-2.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
             <div className="overflow-hidden min-w-0 flex-1">
-              <p className="text-xs font-bold text-emerald-300">Sẵn sàng Check-in hôm nay</p>
+              <p className="text-xs font-semibold text-emerald-300">Sẵn sàng check-in</p>
               <p className="text-[10px] text-zinc-400 truncate">
-                Đưa mã trước máy quét camera tại quầy lễ tân hoặc cổng tự động (1 lượt/ngày)
+                Đưa mã trước máy quét camera tại quầy lễ tân
               </p>
             </div>
           </div>
@@ -384,16 +371,16 @@ export default function CheckInQrCard({
       )}
 
       {/* Footer hướng dẫn */}
-      <div className="w-full flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-500 pt-1">
+      <div className="w-full flex items-center justify-between gap-2 text-[11px] text-zinc-500 pt-1">
         <span className="flex items-center gap-1 truncate">
-          <Info className="w-3 h-3 text-zinc-400 shrink-0" /> Xuất trình mã tại cổng check-in hoặc quầy lễ tân
+          <Info className="w-3 h-3 text-zinc-400 shrink-0" /> Xuất trình mã tại cổng check-in
         </span>
         {onOpenHistory && (
           <button
             onClick={onOpenHistory}
-            className="text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1 transition cursor-pointer shrink-0"
+            className="text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1 transition cursor-pointer shrink-0"
           >
-            Lịch sử check-in <ArrowRight className="w-3 h-3" />
+            Lịch sử
           </button>
         )}
       </div>

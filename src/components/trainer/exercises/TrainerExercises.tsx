@@ -344,7 +344,7 @@ export function TrainerExercises() {
             {/* Icon Xem Chi Tiết */}
             <Link
               href={`/trainer/exercises/${e.id}`}
-              className="p-1.5 rounded-lg border border-[#1a2438] bg-[#121c32]/60 hover:bg-emerald-500/10 hover:border-emerald-500/40 text-zinc-400 hover:text-emerald-400 transition"
+              className="p-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition"
               title="Xem chi tiết bài tập"
             >
               <Eye className="w-4 h-4" />
@@ -354,7 +354,7 @@ export function TrainerExercises() {
             {canEdit && (
               <Link
                 href={`/trainer/exercises/${e.id}/edit`}
-                className="p-1.5 rounded-lg border border-[#1a2438] bg-[#121c32]/60 hover:bg-blue-500/10 hover:border-blue-500/40 text-zinc-400 hover:text-blue-400 transition"
+                className="p-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition"
                 title="Chỉnh sửa bài tập"
               >
                 <Pencil className="w-4 h-4" />
@@ -366,7 +366,7 @@ export function TrainerExercises() {
               <button
                 type="button"
                 onClick={() => setDeletingExercise(e)}
-                className="p-1.5 rounded-lg border border-[#1a2438] bg-[#121c32]/60 hover:bg-rose-500/10 hover:border-rose-500/40 text-zinc-400 hover:text-rose-400 transition"
+                className="p-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-rose-500/10 hover:border-rose-500/30 text-zinc-400 hover:text-rose-400 transition"
                 title="Xóa bài tập tùy chỉnh"
               >
                 <Trash2 className="w-4 h-4" />
@@ -402,38 +402,38 @@ export function TrainerExercises() {
       <div className="space-y-4">
         {/* Summary KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="p-4 rounded-xl border border-[#1a2438] bg-[#0c1424]/60 backdrop-blur">
+          <div className="p-4 rounded-xl border border-white/[0.08] bg-[#111622]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-zinc-400">Tổng số bài tập</span>
-              <span className="p-1.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <Layers className="w-4 h-4" />
               </span>
             </div>
-            <div className="mt-2 text-2xl font-bold text-white">{totalCount}</div>
+            <div className="mt-2 text-2xl font-bold text-white tabular-nums">{totalCount}</div>
             <p className="mt-1 text-xs text-zinc-500">Bài tập đang hoạt động trong kho dữ liệu</p>
           </div>
 
-          <div className="p-4 rounded-xl border border-[#1a2438] bg-[#0c1424]/60 backdrop-blur">
+          <div className="p-4 rounded-xl border border-white/[0.08] bg-[#111622]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-zinc-400">Bài tập chuẩn hệ thống</span>
-              <span className="p-1.5 rounded-md bg-blue-500/10 text-blue-400 border border-blue-500/20">
+              <span className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
                 <CheckCircle2 className="w-4 h-4" />
               </span>
             </div>
-            <div className="mt-2 text-2xl font-bold text-blue-400">
+            <div className="mt-2 text-2xl font-bold text-blue-400 tabular-nums">
               {standardCount}
             </div>
             <p className="mt-1 text-xs text-zinc-500">Thư viện bài tập chuẩn dùng chung</p>
           </div>
 
-          <div className="p-4 rounded-xl border border-[#1a2438] bg-[#0c1424]/60 backdrop-blur">
+          <div className="p-4 rounded-xl border border-white/[0.08] bg-[#111622]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-zinc-400">Bài tập của tôi</span>
-              <span className="p-1.5 rounded-md bg-purple-500/10 text-purple-400 border border-purple-500/20">
+              <span className="p-1.5 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
                 <UserCheck className="w-4 h-4" />
               </span>
             </div>
-            <div className="mt-2 text-2xl font-bold text-purple-400">
+            <div className="mt-2 text-2xl font-bold text-purple-400 tabular-nums">
               {customCount}
             </div>
             <p className="mt-1 text-xs text-zinc-500">Bài tập tùy chỉnh do bạn tự tạo</p>
@@ -441,19 +441,19 @@ export function TrainerExercises() {
         </div>
 
         {/* Thanh Tabs phân loại phạm vi (Scope Tabs) */}
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#0c1424]/80 border border-[#1a2438] w-fit">
+        <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[#111622] border border-white/[0.08] w-fit">
           <button
             type="button"
             onClick={() => setActiveTab("all")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-2 ${
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition flex items-center gap-2 cursor-pointer ${
               activeTab === "all"
-                ? "bg-emerald-500 text-zinc-950 shadow"
-                : "text-zinc-400 hover:text-zinc-200 hover:bg-[#121c32]"
+                ? "bg-zinc-100 text-zinc-950 font-semibold shadow-xs"
+                : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04]"
             }`}
           >
             <span>Tất cả bài tập</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${
                 activeTab === "all"
                   ? "bg-zinc-950/20 text-zinc-950"
                   : "bg-zinc-800 text-zinc-300"
@@ -466,18 +466,18 @@ export function TrainerExercises() {
           <button
             type="button"
             onClick={() => setActiveTab("system")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-2 ${
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition flex items-center gap-2 cursor-pointer ${
               activeTab === "system"
-                ? "bg-blue-500 text-white shadow"
-                : "text-zinc-400 hover:text-zinc-200 hover:bg-[#121c32]"
+                ? "bg-zinc-100 text-zinc-950 font-semibold shadow-xs"
+                : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04]"
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>Thư viện hệ thống</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${
                 activeTab === "system"
-                  ? "bg-white/20 text-white"
+                  ? "bg-zinc-950/20 text-zinc-950"
                   : "bg-zinc-800 text-zinc-300"
               }`}
             >
@@ -488,18 +488,18 @@ export function TrainerExercises() {
           <button
             type="button"
             onClick={() => setActiveTab("custom")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-2 ${
+            className={`px-3 py-1.5 rounded-md text-xs font-medium transition flex items-center gap-2 cursor-pointer ${
               activeTab === "custom"
-                ? "bg-purple-600 text-white shadow"
-                : "text-zinc-400 hover:text-zinc-200 hover:bg-[#121c32]"
+                ? "bg-zinc-100 text-zinc-950 font-semibold shadow-xs"
+                : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04]"
             }`}
           >
             <UserCheck className="w-3.5 h-3.5" />
             <span>Bài tập của tôi</span>
             <span
-              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
+              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${
                 activeTab === "custom"
-                  ? "bg-white/20 text-white"
+                  ? "bg-zinc-950/20 text-zinc-950"
                   : "bg-zinc-800 text-zinc-300"
               }`}
             >
@@ -509,7 +509,7 @@ export function TrainerExercises() {
         </div>
 
         {/* Filter and Search Bar */}
-        <div className="p-4 rounded-xl border border-[#1a2438] bg-[#0c1424]/60 space-y-4">
+        <div className="p-4 rounded-xl border border-white/[0.08] bg-[#111622] space-y-4">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
@@ -518,7 +518,7 @@ export function TrainerExercises() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm bài tập theo tên hoặc hướng dẫn..."
-                className="w-full pl-10 pr-4 py-2 text-xs bg-[#121c32]/60 border border-[#1a2438] rounded-lg text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition"
+                className="w-full pl-10 pr-4 py-2 text-xs bg-[#090d14] border border-white/[0.08] rounded-lg text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-white/20 transition"
               />
             </div>
 
@@ -528,7 +528,7 @@ export function TrainerExercises() {
                   value={selectedMuscle}
                   onValueChange={(val) => setSelectedMuscle(val)}
                 >
-                  <SelectTrigger className="bg-[#121c32]/80 border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                  <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
                     <SelectValue placeholder="Nhóm cơ" />
                   </SelectTrigger>
                   <SelectContent className="max-h-80 overflow-y-auto">
@@ -547,7 +547,7 @@ export function TrainerExercises() {
                   value={selectedEquipment}
                   onValueChange={(val) => setSelectedEquipment(val)}
                 >
-                  <SelectTrigger className="bg-[#121c32]/80 border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                  <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
                     <SelectValue placeholder="Dụng cụ" />
                   </SelectTrigger>
                   <SelectContent className="max-h-80 overflow-y-auto">
@@ -566,7 +566,7 @@ export function TrainerExercises() {
                   value={selectedLevel}
                   onValueChange={(val) => setSelectedLevel(val)}
                 >
-                  <SelectTrigger className="bg-[#121c32]/80 border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                  <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
                     <SelectValue placeholder="Mức độ" />
                   </SelectTrigger>
                   <SelectContent className="max-h-80 overflow-y-auto">
