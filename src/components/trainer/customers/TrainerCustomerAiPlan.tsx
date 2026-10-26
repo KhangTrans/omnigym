@@ -148,6 +148,32 @@ interface AiResponseData {
   };
 }
 
+/**
+ * Chuẩn hóa và làm giàu ghi chú hướng dẫn từng hiệp tập,
+ * tránh lặp lại tên giai đoạn cộc lốc ("Khởi động", "Tăng tải")
+ * và đảm bảo nội dung chuyên nghiệp, dễ hiểu cho cả HLV lẫn học viên.
+ */
+function getEnrichedSetNote(
+  note?: string,
+  isWarmup?: boolean,
+  isMain?: boolean
+): string {
+  if (note && note.trim().length > 12) {
+    return note.trim();
+  }
+  const clean = (note || "").toLowerCase().trim();
+  if (isWarmup || clean.includes("khởi động")) {
+    return "Khởi động khớp & làm quen biên độ chuyển động";
+  }
+  if (clean.includes("nặng") || clean.includes("top")) {
+    return "Hiệp tải trọng nặng nhất (Top Set), tập trung cao độ";
+  }
+  if (isMain || clean.includes("chính")) {
+    return "Hiệp tải trọng chính, giữ form chuẩn và cảm nhận cơ đích";
+  }
+  return "Tăng tải vừa sức, chuẩn bị cho hiệp chính";
+}
+
 export function TrainerCustomerAiPlan() {
   const rawId = useId();
   const id = rawId ? rawId.replace(/^\$/, "") : "";
@@ -344,9 +370,9 @@ export function TrainerCustomerAiPlan() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-2">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-2 items-start">
         {/* CỘT TRÁI: BẢNG THIẾT LẬP THAM SỐ (4 CỘT) */}
-        <div className="lg:col-span-4 flex flex-col gap-5">
+        <div className="lg:col-span-4 min-w-0 lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto pr-1 flex flex-col gap-5">
           <div className="card-surface p-5 bg-[#111622] border border-white/[0.08] rounded-xl flex flex-col gap-4">
             <div className="flex items-center gap-2 border-b border-white/[0.08] pb-3">
               <Dumbbell className="size-4 text-emerald-400" />
@@ -611,7 +637,7 @@ export function TrainerCustomerAiPlan() {
         </div>
 
         {/* CỘT PHẢI: KẾT QUẢ ĐỀ XUẤT & KHUNG GIÁO ÁN CHI TIẾT */}
-        <div className="lg:col-span-8 flex flex-col gap-5">
+        <div className="lg:col-span-8 min-w-0 flex flex-col gap-5">
           {!aiResult && !loading && (
             <div className="card-surface p-12 bg-[#111622] border border-dashed border-white/[0.08] rounded-xl flex flex-col items-center justify-center text-center">
               <div className="size-14 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-3">
@@ -775,7 +801,7 @@ export function TrainerCustomerAiPlan() {
                           >
                             {/* Card Header: Tên bài tập, Nhóm cơ, Nghỉ, Nút Video */}
                             <div className="p-3.5 bg-[#111622]/70 border-b border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                              <div className="flex items-start sm:items-center gap-3">
+                              <div className="flex items-start sm:items-center gap-3 min-w-0">
                                 <span className="flex items-center justify-center size-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold text-xs shrink-0 mt-0.5 sm:mt-0">
                                   {String(eIdx + 1).padStart(2, "0")}
                                 </span>
@@ -803,42 +829,42 @@ export function TrainerCustomerAiPlan() {
 
                               {/* Nút xem video thị phạm */}
                               {ex.videoUrl ? (
-                                <div className="flex items-center gap-1.5 self-end sm:self-auto">
+                                <div className="flex items-center gap-1.5 self-start sm:self-auto shrink-0">
                                   <button
                                     type="button"
                                     onClick={() => setSelectedExerciseForVideo(ex)}
-                                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition cursor-pointer"
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition cursor-pointer whitespace-nowrap shrink-0"
                                   >
-                                    <Play className="size-3 fill-emerald-400 text-emerald-400" />
-                                    <span>Kỹ thuật động tác</span>
+                                    <Play className="size-3 fill-emerald-400 text-emerald-400 shrink-0" />
+                                    <span className="whitespace-nowrap">Kỹ thuật động tác</span>
                                   </button>
                                   <a
                                     href={ex.videoUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="p-1.5 rounded-lg text-zinc-400 hover:text-emerald-400 hover:bg-white/[0.04] transition"
+                                    className="p-1.5 rounded-lg text-zinc-400 hover:text-emerald-400 hover:bg-white/[0.04] transition shrink-0"
                                     title="Mở link video"
                                   >
-                                    <ExternalLink className="size-3" />
+                                    <ExternalLink className="size-3 shrink-0" />
                                   </a>
                                 </div>
                               ) : (
-                                <span className="text-[11px] text-zinc-500 italic self-end sm:self-auto">
+                                <span className="text-[11px] text-zinc-500 italic self-start sm:self-auto shrink-0 whitespace-nowrap">
                                   Chưa có video
                                 </span>
                               )}
                             </div>
 
                             {/* Desktop View: Bảng chi tiết từng hiệp (Set-by-Set) */}
-                            <div className="hidden sm:block overflow-x-auto">
-                              <table className="w-full text-left text-xs">
+                            <div className="hidden sm:block overflow-x-auto scrollbar-thin">
+                              <table className="w-full min-w-[620px] text-left text-xs table-auto">
                                 <thead>
                                   <tr className="bg-[#0b101b] text-zinc-400 uppercase text-[10px] font-semibold tracking-wider border-b border-white/[0.04]">
-                                    <th className="py-2 px-3.5 w-16 text-center">Hiệp</th>
-                                    <th className="py-2 px-3.5 w-28">Giai đoạn</th>
-                                    <th className="py-2 px-3.5 w-28 text-center">Số lần (Reps)</th>
-                                    <th className="py-2 px-3.5 w-32 text-center">Mức tạ đề xuất</th>
-                                    <th className="py-2 px-3.5">Mục tiêu & Hướng dẫn hiệp</th>
+                                    <th className="py-2.5 px-3.5 w-16 text-center whitespace-nowrap">Hiệp</th>
+                                    <th className="py-2.5 px-3.5 w-28 whitespace-nowrap">Giai đoạn</th>
+                                    <th className="py-2.5 px-3.5 w-32 text-center whitespace-nowrap">Số lần (Reps)</th>
+                                    <th className="py-2.5 px-3.5 w-36 text-center whitespace-nowrap">Mức tạ đề xuất</th>
+                                    <th className="py-2.5 px-3.5 min-w-[220px] whitespace-nowrap">Mục tiêu &amp; Hướng dẫn hiệp</th>
                                   </tr>
                                 </thead>
                                 <tbody className="divide-y divide-white/[0.04]">
@@ -849,33 +875,34 @@ export function TrainerCustomerAiPlan() {
                                         (sIdx === 0 && ex.setDetails!.length > 2);
                                       const isMain =
                                         s.note?.toLowerCase().includes("chính") ||
+                                        s.note?.toLowerCase().includes("nặng") ||
                                         sIdx === ex.setDetails!.length - 1;
                                       return (
                                         <tr
                                           key={sIdx}
                                           className="hover:bg-white/[0.02] transition-colors"
                                         >
-                                          <td className="py-2 px-3.5 text-center">
+                                          <td className="py-2.5 px-3.5 text-center whitespace-nowrap">
                                             <span className="inline-flex items-center justify-center size-5 rounded bg-white/[0.05] border border-white/[0.08] text-[11px] font-semibold text-zinc-200">
                                               {s.setNumber}
                                             </span>
                                           </td>
-                                          <td className="py-2 px-3.5">
+                                          <td className="py-2.5 px-3.5 whitespace-nowrap">
                                             {isWarmup ? (
-                                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 whitespace-nowrap">
                                                 Khởi động
                                               </span>
                                             ) : isMain ? (
-                                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
                                                 Tạ chính
                                               </span>
                                             ) : (
-                                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap">
                                                 Tăng tải
                                               </span>
                                             )}
                                           </td>
-                                          <td className="py-2 px-3.5 text-center">
+                                          <td className="py-2.5 px-3.5 text-center whitespace-nowrap">
                                             <span className="text-zinc-100 font-semibold text-xs tabular-nums">
                                               {s.reps}
                                             </span>
@@ -883,40 +910,38 @@ export function TrainerCustomerAiPlan() {
                                               lần
                                             </span>
                                           </td>
-                                          <td className="py-2 px-3.5 text-center">
+                                          <td className="py-2.5 px-3.5 text-center whitespace-nowrap">
                                             <span className="text-amber-400 font-bold text-xs tabular-nums">
                                               {s.weightKg > 0 ? `${s.weightKg} kg` : "Bodyweight"}
                                             </span>
                                           </td>
-                                          <td className="py-2 px-3.5 text-zinc-300 text-[11px]">
-                                            {s.note ||
-                                              ex.notes ||
-                                              "Kiểm soát chuyển động và nhịp thở đều"}
+                                          <td className="py-2.5 px-3.5 text-zinc-300 text-[11px] leading-relaxed">
+                                            {getEnrichedSetNote(s.note, isWarmup, isMain)}
                                           </td>
                                         </tr>
                                       );
                                     })
                                   ) : (
                                     <tr className="hover:bg-white/[0.02]">
-                                      <td className="py-2 px-3.5 text-center">
+                                      <td className="py-2.5 px-3.5 text-center whitespace-nowrap">
                                         <span className="inline-flex items-center justify-center size-5 rounded bg-white/[0.05] text-[11px] font-semibold text-zinc-200">
                                           {ex.targetSets}
                                         </span>
                                       </td>
-                                      <td className="py-2 px-3.5">
-                                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                      <td className="py-2.5 px-3.5 whitespace-nowrap">
+                                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
                                           Tiêu chuẩn
                                         </span>
                                       </td>
-                                      <td className="py-2 px-3.5 text-center font-semibold text-zinc-100 text-xs">
+                                      <td className="py-2.5 px-3.5 text-center font-semibold text-zinc-100 text-xs whitespace-nowrap">
                                         {ex.targetReps}
                                       </td>
-                                      <td className="py-2 px-3.5 text-center text-amber-400 font-bold text-xs">
+                                      <td className="py-2.5 px-3.5 text-center text-amber-400 font-bold text-xs whitespace-nowrap">
                                         {ex.targetWeightKg
                                           ? `${ex.targetWeightKg} kg`
                                           : "Bodyweight"}
                                       </td>
-                                      <td className="py-2 px-3.5 text-zinc-300 text-[11px]">
+                                      <td className="py-2.5 px-3.5 text-zinc-300 text-[11px] leading-relaxed">
                                         {ex.notes || "Kiểm soát nhịp thở, siết cơ đích"}
                                       </td>
                                     </tr>
@@ -934,6 +959,7 @@ export function TrainerCustomerAiPlan() {
                                     (sIdx === 0 && ex.setDetails!.length > 2);
                                   const isMain =
                                     s.note?.toLowerCase().includes("chính") ||
+                                    s.note?.toLowerCase().includes("nặng") ||
                                     sIdx === ex.setDetails!.length - 1;
                                   return (
                                     <div
@@ -946,15 +972,15 @@ export function TrainerCustomerAiPlan() {
                                             {s.setNumber}
                                           </span>
                                           {isWarmup ? (
-                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 whitespace-nowrap">
                                               Khởi động
                                             </span>
                                           ) : isMain ? (
-                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
                                               Tạ chính
                                             </span>
                                           ) : (
-                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap">
                                               Tăng tải
                                             </span>
                                           )}
@@ -967,11 +993,9 @@ export function TrainerCustomerAiPlan() {
                                           </span>
                                         </div>
                                       </div>
-                                      {s.note && (
-                                        <p className="text-[11px] text-zinc-400 pl-7 leading-relaxed">
-                                          {s.note}
-                                        </p>
-                                      )}
+                                      <p className="text-[11px] text-zinc-400 pl-7 leading-relaxed">
+                                        {getEnrichedSetNote(s.note, isWarmup, isMain)}
+                                      </p>
                                     </div>
                                   );
                                 })
@@ -1005,14 +1029,14 @@ export function TrainerCustomerAiPlan() {
 
                 {/* Các nút hành động lưu / kích hoạt (Tối ưu responsive mobile) */}
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-white/[0.08] mt-2">
-                  <div className="flex items-center gap-2 order-2 sm:order-1">
+                  <div className="flex items-center gap-2 order-2 sm:order-1 flex-wrap">
                     <Button
                       variant="outline"
                       onClick={handleGeneratePlan}
                       disabled={loading}
-                      className="flex-1 sm:flex-none text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 rounded-lg cursor-pointer h-10 sm:h-9"
+                      className="flex-1 sm:flex-none text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 rounded-lg cursor-pointer h-10 sm:h-9 whitespace-nowrap shrink-0"
                     >
-                      <RotateCcw className="mr-1.5 size-3.5" />
+                      <RotateCcw className="mr-1.5 size-3.5 shrink-0" />
                       Tạo Lại Đề Xuất
                     </Button>
 
@@ -1020,9 +1044,9 @@ export function TrainerCustomerAiPlan() {
                       variant="outline"
                       onClick={() => handleSavePlan(false)}
                       disabled={saving}
-                      className="flex-1 sm:flex-none text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 rounded-lg cursor-pointer h-10 sm:h-9"
+                      className="flex-1 sm:flex-none text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 rounded-lg cursor-pointer h-10 sm:h-9 whitespace-nowrap shrink-0"
                     >
-                      <Save className="mr-1.5 size-3.5" />
+                      <Save className="mr-1.5 size-3.5 shrink-0" />
                       Lưu Bản Nháp
                     </Button>
                   </div>
@@ -1030,10 +1054,10 @@ export function TrainerCustomerAiPlan() {
                   <Button
                     onClick={() => handleSavePlan(true)}
                     disabled={saving}
-                    className="order-1 sm:order-2 w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 font-semibold text-zinc-950 text-xs shadow-xs rounded-lg cursor-pointer h-10 sm:h-9"
+                    className="order-1 sm:order-2 w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 font-semibold text-zinc-950 text-xs shadow-xs rounded-lg cursor-pointer h-10 sm:h-9 whitespace-nowrap shrink-0 px-4"
                   >
-                    <CheckCircle2 className="mr-1.5 size-4" />
-                    Kích Hoạt Cho Học Viên
+                    <CheckCircle2 className="mr-1.5 size-4 shrink-0" />
+                    <span>Kích Hoạt Cho Học Viên</span>
                   </Button>
                 </div>
               </div>
