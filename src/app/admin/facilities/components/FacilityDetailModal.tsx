@@ -98,17 +98,17 @@ export default function FacilityDetailModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#0f172a] border border-[#1e293b] rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl animate-scale-up text-zinc-300">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl animate-scale-up text-zinc-300">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#1e293b] bg-[#131f37]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07] bg-[#111622]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-white">
               <Dumbbell className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-white tracking-wide">
+                <h2 className="text-base font-bold text-white tracking-wide">
                   Chi Tiết Hồ Sơ Thiết Bị & Cơ Sở Vật Chất
                 </h2>
               </div>
@@ -119,7 +119,7 @@ export default function FacilityDetailModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -130,7 +130,7 @@ export default function FacilityDetailModal({
           
           {/* Top Banner: Image & Primary Info */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-            <div className="md:col-span-5 relative rounded-xl overflow-hidden bg-black/40 border border-[#1e293b] aspect-video md:aspect-square flex items-center justify-center group">
+            <div className="md:col-span-5 relative rounded-xl overflow-hidden bg-black/40 border border-white/[0.08] aspect-video md:aspect-square flex items-center justify-center group">
               <img
                 src={
                   facility.imageUrl ||
@@ -162,14 +162,14 @@ export default function FacilityDetailModal({
                     {categoryMeta.label}
                   </span>
                   {facility.serialNumber && (
-                    <span className="text-xs font-mono bg-zinc-800/80 text-zinc-300 px-2 py-0.5 rounded border border-zinc-700 flex items-center gap-1">
+                    <span className="text-xs font-mono bg-[#090d14] text-zinc-300 px-2 py-0.5 rounded border border-white/[0.08] flex items-center gap-1">
                       <Hash className="w-3 h-3 text-zinc-400" />
                       {facility.serialNumber}
                     </span>
                   )}
                 </div>
 
-                <h1 className="text-xl font-black text-white tracking-tight leading-snug">
+                <h1 className="text-xl font-bold text-white tracking-tight leading-snug">
                   {facility.name}
                 </h1>
                 
@@ -181,19 +181,19 @@ export default function FacilityDetailModal({
               </div>
 
               {/* Key Quick Specs */}
-              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-[#1e293b]">
-                <div className="bg-[#121c32]/60 p-2.5 rounded-xl border border-[#1a2b4b]">
+              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white/[0.07]">
+                <div className="bg-[#090d14] p-2.5 rounded-xl border border-white/[0.08]">
                   <span className="text-[10px] text-zinc-400 uppercase font-semibold flex items-center gap-1">
-                    <Building className="w-3 h-3 text-sky-400" /> Nhà sản xuất
+                    <Building className="w-3 h-3 text-zinc-400" /> Nhà sản xuất
                   </span>
                   <p className="text-xs font-bold text-white mt-0.5">
                     {facility.manufacturer || "Chưa xác định"}
                   </p>
                 </div>
 
-                <div className="bg-[#121c32]/60 p-2.5 rounded-xl border border-[#1a2b4b]">
+                <div className="bg-[#090d14] p-2.5 rounded-xl border border-white/[0.08]">
                   <span className="text-[10px] text-zinc-400 uppercase font-semibold flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-emerald-400" /> Vị trí phòng gym
+                    <MapPin className="w-3 h-3 text-zinc-400" /> Vị trí phòng gym
                   </span>
                   <p className="text-xs font-bold text-white mt-0.5">
                     {facility.location || "Toàn bộ khu vực"}
@@ -204,28 +204,28 @@ export default function FacilityDetailModal({
           </div>
 
           {/* Section 2: Warranty & Purchasing details */}
-          <div className="bg-[#121c32]/40 rounded-2xl border border-[#1a2b4b] p-4 space-y-3">
+          <div className="bg-[#090d14] rounded-2xl border border-white/[0.08] p-4 space-y-3">
             <h3 className="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
               Thông Tin Mua Sắm & Bảo Hành
             </h3>
             
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3 rounded-xl bg-[#0f172a] border border-[#1e293b]">
+              <div className="p-3 rounded-xl bg-[#111622] border border-white/[0.07]">
                 <span className="text-[10px] text-zinc-400 block font-medium">Ngày mua / nhập kho</span>
-                <p className="text-sm font-bold text-white mt-1">
+                <p className="text-sm font-bold text-white mt-1 tabular-nums">
                   {formatDate(facility.purchaseDate)}
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#0f172a] border border-[#1e293b]">
+              <div className="p-3 rounded-xl bg-[#111622] border border-white/[0.07]">
                 <span className="text-[10px] text-zinc-400 block font-medium">Hạn bảo hành chính hãng</span>
-                <p className="text-sm font-bold text-white mt-1">
+                <p className="text-sm font-bold text-white mt-1 tabular-nums">
                   {formatDate(facility.warrantyExpiration)}
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#0f172a] border border-[#1e293b]">
+              <div className="p-3 rounded-xl bg-[#111622] border border-white/[0.07]">
                 <span className="text-[10px] text-zinc-400 block font-medium">Tình trạng bảo hành</span>
                 <p
                   className={`text-xs font-semibold mt-1 flex items-center gap-1 ${
@@ -244,7 +244,7 @@ export default function FacilityDetailModal({
           </div>
 
           {/* Section 3: Maintenance schedule & Lifecycle */}
-          <div className="bg-[#121c32]/40 rounded-2xl border border-[#1a2b4b] p-4 space-y-3">
+          <div className="bg-[#090d14] rounded-2xl border border-white/[0.08] p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-2">
                 <Wrench className="w-4 h-4 text-amber-400" />
@@ -266,30 +266,30 @@ export default function FacilityDetailModal({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-3 rounded-xl bg-[#0f172a] border border-[#1e293b]">
+              <div className="p-3 rounded-xl bg-[#111622] border border-white/[0.07]">
                 <span className="text-[10px] text-zinc-400 block font-medium">Chu kỳ bảo dưỡng</span>
-                <p className="text-sm font-bold text-white mt-1">
+                <p className="text-sm font-bold text-white mt-1 tabular-nums">
                   Mỗi {facility.maintenanceInterval || 90} ngày
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#0f172a] border border-[#1e293b]">
+              <div className="p-3 rounded-xl bg-[#111622] border border-white/[0.07]">
                 <span className="text-[10px] text-zinc-400 block font-medium">Lần bảo trì gần nhất</span>
-                <p className="text-sm font-bold text-white mt-1">
+                <p className="text-sm font-bold text-white mt-1 tabular-nums">
                   {formatDate(facility.lastMaintenanceDate)}
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#0f172a] border border-[#1e293b]">
+              <div className="p-3 rounded-xl bg-[#111622] border border-white/[0.07]">
                 <span className="text-[10px] text-zinc-400 block font-medium">Bảo trì kế tiếp dự kiến</span>
-                <p className="text-sm font-bold text-amber-400 mt-1">
+                <p className="text-sm font-bold text-amber-400 mt-1 tabular-nums">
                   {formatDate(facility.nextMaintenanceDate)}
                 </p>
               </div>
             </div>
 
             {/* Maintenance Notes */}
-            <div className="p-3 rounded-xl bg-[#0f172a] border border-[#1e293b] space-y-1">
+            <div className="p-3 rounded-xl bg-[#111622] border border-white/[0.07] space-y-1">
               <span className="text-[10px] text-zinc-400 font-medium uppercase tracking-wide flex items-center gap-1">
                 <FileText className="w-3 h-3 text-zinc-400" />
                 Ghi chú kỹ thuật & Nhật ký bảo trì
@@ -316,7 +316,7 @@ export default function FacilityDetailModal({
                 )}
               </span>
             </div>
-            <div>
+            <div className="tabular-nums">
               Cập nhật lần cuối:{" "}
               <span className="text-zinc-400">{formatDate(facility.updatedAt)}</span>
             </div>
@@ -324,10 +324,10 @@ export default function FacilityDetailModal({
         </div>
 
         {/* Modal Footer Actions */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-[#1e293b] bg-[#131f37]">
+        <div className="flex items-center justify-between px-6 py-4 border-t border-white/[0.07] bg-[#111622]">
           <button
             onClick={() => onDelete(facility)}
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/20 transition-all flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <Trash2 className="w-4 h-4" />
             Xóa / Thanh lý
@@ -336,7 +336,7 @@ export default function FacilityDetailModal({
           <div className="flex items-center gap-3">
             <button
               onClick={() => onToggleStatus(facility)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer ${
                 facility.status === "MAINT"
                   ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30"
                   : "bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30"
@@ -350,7 +350,7 @@ export default function FacilityDetailModal({
 
             <button
               onClick={() => onEdit(facility)}
-              className="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition-all flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Edit className="w-4 h-4" />
               Chỉnh Sửa Thông Tin

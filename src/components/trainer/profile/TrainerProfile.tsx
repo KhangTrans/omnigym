@@ -708,7 +708,7 @@ export function TrainerProfile() {
           </Panel>
 
           {/* Văn bằng & Chứng chỉ chuyên môn đã nộp (UC-44.1, UC-44.4) */}
-          <section className="card-surface p-5 bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl backdrop-blur-sm">
+          <section className="card-surface p-5 bg-[#111622] border border-white/[0.08] rounded-xl">
             <header className="mb-4 flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800/40">
               <h2 className="font-bold text-white text-base flex items-center gap-2">
                 <Award className="size-4 text-primary" />

@@ -157,20 +157,20 @@ export default function CreateManagerModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
       <div
-        className="relative w-full max-w-lg rounded-2xl border border-[#1e293b] bg-[#0b1329] p-6 shadow-2xl transition-all"
+        className="relative w-full max-w-lg rounded-2xl border border-white/[0.08] bg-[#111622] p-6 shadow-2xl transition-all"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header: Title + Close button */}
         <div className="flex items-center justify-between pb-3">
-          <h2 className="text-lg font-bold text-white tracking-tight">
+          <h2 className="text-base font-semibold text-white tracking-tight">
             Tạo tài khoản quản lý
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-[#121c32] transition-colors"
+            className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.05] transition-colors"
           >
             <X size={18} />
           </button>
@@ -183,7 +183,7 @@ export default function CreateManagerModal({
 
         {/* Error notification */}
         {formError && (
-          <div className="mb-4 rounded-lg bg-rose-500/10 border border-rose-500/30 p-3 text-xs text-rose-400">
+          <div className="mb-4 rounded-xl bg-rose-500/10 border border-rose-500/20 p-3 text-xs text-rose-400">
             {formError}
           </div>
         )}
@@ -192,7 +192,7 @@ export default function CreateManagerModal({
           {/* Row 1: Họ và tên & Email */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-zinc-200 mb-1.5">
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                 Họ và tên <span className="text-rose-500">*</span>
               </label>
               <input
@@ -202,13 +202,13 @@ export default function CreateManagerModal({
                   setFormData({ ...formData, fullName: e.target.value })
                 }
                 placeholder="Nhập họ và tên..."
-                className="w-full h-10 px-3.5 rounded-lg bg-[#0f172a] border border-emerald-500/50 text-white text-xs placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
+                className="w-full h-10 px-3.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-white text-xs placeholder:text-zinc-500 focus:outline-none focus:border-white/25 transition-all"
                 autoFocus
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-200 mb-1.5">
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                 Email <span className="text-rose-500">*</span>
               </label>
               <input
@@ -218,7 +218,7 @@ export default function CreateManagerModal({
                   setFormData({ ...formData, email: e.target.value })
                 }
                 placeholder="email@omnigym.com"
-                className="w-full h-10 px-3.5 rounded-lg bg-[#0f172a] border border-[#1e293b] text-white text-xs placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 transition-all"
+                className="w-full h-10 px-3.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-white text-xs placeholder:text-zinc-500 focus:outline-none focus:border-white/25 transition-all"
               />
             </div>
           </div>
@@ -226,7 +226,7 @@ export default function CreateManagerModal({
           {/* Row 2: Số điện thoại & Giới tính */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-zinc-200 mb-1.5">
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                 Số điện thoại <span className="text-rose-500">*</span>
               </label>
               <input
@@ -236,12 +236,12 @@ export default function CreateManagerModal({
                   setFormData({ ...formData, phone: e.target.value })
                 }
                 placeholder="0901234567"
-                className="w-full h-10 px-3.5 rounded-lg bg-[#0f172a] border border-[#1e293b] text-white text-xs placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 transition-all"
+                className="w-full h-10 px-3.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-white text-xs placeholder:text-zinc-500 focus:outline-none focus:border-white/25 transition-all"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-200 mb-1.5">
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                 Giới tính <span className="text-rose-500">*</span>
               </label>
               <select
@@ -252,10 +252,10 @@ export default function CreateManagerModal({
                     gender: e.target.value as "MALE" | "FEMALE",
                   })
                 }
-                className="w-full h-10 px-3.5 rounded-lg bg-[#0f172a] border border-[#1e293b] text-white text-xs focus:outline-none focus:border-emerald-500 transition-all cursor-pointer"
+                className="w-full h-10 px-3.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-white text-xs focus:outline-none focus:border-white/25 transition-all cursor-pointer"
               >
-                <option value="MALE" className="bg-[#0b1329] text-white">Nam</option>
-                <option value="FEMALE" className="bg-[#0b1329] text-white">Nữ</option>
+                <option value="MALE" className="bg-[#111622] text-white">Nam</option>
+                <option value="FEMALE" className="bg-[#111622] text-white">Nữ</option>
               </select>
             </div>
           </div>
@@ -263,7 +263,7 @@ export default function CreateManagerModal({
           {/* Row 3: Ngày tháng năm sinh & Quê quán */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-zinc-200 mb-1.5">
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                 Ngày sinh <span className="text-rose-500">*</span>
               </label>
               <input
@@ -272,12 +272,12 @@ export default function CreateManagerModal({
                 onChange={(e) =>
                   setFormData({ ...formData, dob: e.target.value })
                 }
-                className="w-full h-10 px-3.5 rounded-lg bg-[#0f172a] border border-[#1e293b] text-white text-xs placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500 transition-all scheme-dark"
+                className="w-full h-10 px-3.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-white text-xs placeholder:text-zinc-500 focus:outline-none focus:border-white/25 transition-all scheme-dark"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-200 mb-1.5">
+              <label className="block text-xs font-medium text-zinc-300 mb-1.5">
                 Quê quán <span className="text-rose-500">*</span>
               </label>
               <ProvinceSelect
@@ -300,14 +300,14 @@ export default function CreateManagerModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-5 py-2 rounded-lg border border-[#1e293b] bg-[#121c32] hover:bg-[#1a2b4b] text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.05] text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer"
             >
               Huỷ
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-zinc-950 font-bold text-xs shadow-md transition-all cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white disabled:opacity-50 text-zinc-950 font-semibold text-xs shadow-xs transition-all cursor-pointer"
             >
               {isSubmitting ? (
                 <>

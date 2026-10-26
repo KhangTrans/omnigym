@@ -82,7 +82,7 @@ export function TrainerExerciseDetail() {
   if (!exercise) {
     return (
       <OPage area="trainer" title="Không tìm thấy bài tập" parent={EX}>
-        <div className="p-16 rounded-2xl border border-zinc-800 bg-[#0c1424]/40 text-center space-y-4">
+        <div className="p-16 rounded-xl border border-white/[0.08] bg-[#111622] text-center space-y-4">
           <p className="text-sm text-zinc-300">
             Không tìm thấy thông tin bài tập trong kho dữ liệu hệ thống.
           </p>
@@ -90,7 +90,7 @@ export function TrainerExerciseDetail() {
             Bài tập có thể đã bị xóa hoặc đường dẫn truy cập không chính xác.
           </p>
           <div className="pt-2">
-            <ButtonLink variant="outline" to="/trainer/exercises">
+            <ButtonLink variant="outline" to="/trainer/exercises" className="border-white/[0.08] bg-[#090d14] text-zinc-300 rounded-lg">
               <ArrowLeft className="w-4 h-4 mr-1.5" />
               Quay lại danh sách bài tập
             </ButtonLink>
@@ -109,7 +109,7 @@ export function TrainerExerciseDetail() {
       parent={EX}
       actions={
         <div className="flex items-center gap-2">
-          <ButtonLink variant="outline" to="/trainer/exercises">
+          <ButtonLink variant="outline" to="/trainer/exercises" className="border-white/[0.08] bg-[#090d14] text-zinc-300 rounded-lg">
             <ArrowLeft className="w-4 h-4 mr-1" />
             Quay lại danh sách
           </ButtonLink>
@@ -130,19 +130,19 @@ export function TrainerExerciseDetail() {
         <div className="space-y-4">
           <Panel title="Thông tin tổng quan">
             <div className="space-y-3.5">
-              <div className="p-3.5 rounded-xl bg-[#121c32]/50 border border-[#1a2438]">
-                <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
+              <div className="p-3.5 rounded-lg bg-[#090d14] border border-white/[0.08]">
+                <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider block">
                   Nhóm cơ tác động chính
                 </span>
                 <div className="mt-1 flex items-center gap-1.5">
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                     {exercise.muscle_group}
                   </span>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#121c32]/50 border border-[#1a2438]">
-                <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
+              <div className="p-3.5 rounded-lg bg-[#090d14] border border-white/[0.08]">
+                <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider block">
                   Thiết bị / Dụng cụ yêu cầu
                 </span>
                 <span className="mt-1 text-sm font-semibold text-zinc-200 block">
@@ -151,18 +151,18 @@ export function TrainerExerciseDetail() {
               </div>
 
               {/* Mức độ vận động với 3 màu Xanh lá / Vàng / Đỏ */}
-              <div className="p-3.5 rounded-xl bg-[#121c32]/50 border border-[#1a2438]">
-                <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
+              <div className="p-3.5 rounded-lg bg-[#090d14] border border-white/[0.08]">
+                <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider block">
                   Mức độ
                 </span>
                 <div className="mt-1.5">
                   {exerciseLevel.toLowerCase().includes("mới") || exerciseLevel.toLowerCase().includes("bắt đầu") ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                       Mới bắt đầu
                     </span>
                   ) : exerciseLevel.toLowerCase().includes("nâng cao") || exerciseLevel.toLowerCase().includes("khó") ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">
                       <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
                       Nâng cao
                     </span>

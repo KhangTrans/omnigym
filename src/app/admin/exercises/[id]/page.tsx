@@ -116,8 +116,8 @@ export default function AdminExerciseDetailPage() {
           <span>/</span>
           <span className="text-zinc-200">Không tìm thấy bài tập</span>
         </div>
-        <div className="p-16 rounded-xl border border-[#1a2438] bg-[#0c1424]/40 text-center space-y-4">
-          <div className="inline-flex p-3 rounded-full bg-[#121c32] border border-[#1a2438] text-zinc-500">
+        <div className="p-16 rounded-2xl border border-white/[0.08] bg-[#111622] text-center space-y-4">
+          <div className="inline-flex p-3 rounded-full bg-[#090d14] border border-white/[0.08] text-zinc-500">
             <Inbox className="w-8 h-8" />
           </div>
           <div>
@@ -130,7 +130,7 @@ export default function AdminExerciseDetailPage() {
           </div>
           <Link
             href="/admin/exercises"
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-300 bg-[#121c32] border border-[#1a2b4b] hover:bg-[#1a2b4b] hover:text-white rounded-lg transition"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-300 bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] hover:text-white rounded-xl transition cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             Quay lại kho bài tập
@@ -145,12 +145,12 @@ export default function AdminExerciseDetailPage() {
   return (
     <div className="space-y-6 pb-12">
       {/* Breadcrumb & Navigation */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#1a2438] pb-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-white/[0.07] pb-6">
         <div>
           <div className="flex items-center gap-2 text-xs text-zinc-400 mb-2">
             <Link
               href="/admin/exercises"
-              className="hover:text-emerald-400 transition flex items-center gap-1"
+              className="hover:text-white transition flex items-center gap-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Kho bài tập chuẩn
@@ -159,7 +159,7 @@ export default function AdminExerciseDetailPage() {
             <span className="text-zinc-300 font-medium">Chi tiết bài tập</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span className="p-2 rounded-xl bg-white/[0.06] text-white border border-white/[0.08]">
               <Flame className="w-5 h-5" />
             </span>
             <h1 className="text-2xl font-bold text-white tracking-tight">
@@ -171,14 +171,14 @@ export default function AdminExerciseDetailPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/exercises"
-            className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-zinc-300 bg-[#121c32] border border-[#1a2b4b] rounded-lg hover:bg-[#1a2b4b] hover:text-white transition"
+            className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-zinc-300 bg-[#090d14] border border-white/[0.08] rounded-xl hover:bg-white/[0.06] hover:text-white transition cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Quay lại kho bài tập
           </Link>
           <Link
             href={`/admin/exercises/${id}/edit`}
-            className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-950 bg-emerald-500 hover:bg-emerald-400 rounded-lg shadow-lg shadow-emerald-500/20 transition active:scale-95"
+            className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-950 bg-zinc-100 hover:bg-white rounded-xl shadow-xs transition active:scale-95 cursor-pointer"
           >
             <Edit className="w-3.5 h-3.5" />
             Chỉnh Sửa Bài Tập
@@ -197,24 +197,24 @@ export default function AdminExerciseDetailPage() {
         </div>
 
         {/* Quick Specs Panel */}
-        <div className="p-5 rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 space-y-4 shadow-xl">
-          <h2 className="text-sm font-semibold text-white pb-3 border-b border-[#1a2438]">
+        <div className="p-5 rounded-2xl border border-white/[0.07] bg-[#111622] space-y-4 shadow-xl">
+          <h2 className="text-sm font-semibold text-white pb-3 border-b border-white/[0.07]">
             Thông tin tổng quan
           </h2>
 
           <div className="space-y-3.5">
-            <div className="p-3.5 rounded-xl bg-[#121c32]/50 border border-[#1a2438]">
+            <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.08]">
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
                 Nhóm cơ tác động chính
               </span>
               <div className="mt-1 flex items-center gap-1.5">
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/[0.06] text-zinc-200 border border-white/[0.08]">
                   {exercise.muscle_group}
                 </span>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-[#121c32]/50 border border-[#1a2438]">
+            <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.08]">
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
                 Thiết bị / Dụng cụ yêu cầu
               </span>
@@ -224,24 +224,24 @@ export default function AdminExerciseDetailPage() {
             </div>
 
             {/* Mức độ vận động với 3 màu Xanh lá / Vàng / Đỏ */}
-            <div className="p-3.5 rounded-xl bg-[#121c32]/50 border border-[#1a2438]">
+            <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.08]">
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
                 Mức độ
               </span>
               <div className="mt-1.5">
                 {exerciseLevel.toLowerCase().includes("mới") || exerciseLevel.toLowerCase().includes("bắt đầu") ? (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                     Mới bắt đầu
                   </span>
                 ) : exerciseLevel.toLowerCase().includes("nâng cao") || exerciseLevel.toLowerCase().includes("khó") ? (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                    <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
                     Nâng cao
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                     Trung bình
                   </span>
                 )}
@@ -252,7 +252,7 @@ export default function AdminExerciseDetailPage() {
       </div>
 
       {/* Technical Breakdown Section */}
-      <div className="p-6 rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 space-y-4 shadow-xl">
+      <div className="p-6 rounded-2xl border border-white/[0.07] bg-[#111622] space-y-4 shadow-xl">
         <div>
           <h2 className="text-base font-bold text-white tracking-tight">
             Hướng dẫn kỹ thuật chuyên sâu & Tiêu chuẩn vận động

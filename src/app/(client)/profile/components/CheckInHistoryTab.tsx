@@ -211,21 +211,16 @@ export default function CheckInHistoryTab({
 
   return (
     <div className="space-y-6">
-      {/* 1. Header Banner & Quick Action (Tối ưu giao diện hiện đại, bỏ hoàn toàn chữ UC) */}
-      <div className="bg-[#0e1628] border border-[#1b2742] rounded-2xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
-        {/* Nền hiệu ứng nhận diện */}
-        <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none select-none">
-          <History className="w-44 h-44 text-emerald-500" />
-        </div>
-
+      {/* 1. Header Banner & Quick Action */}
+      <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-5 sm:p-6 relative overflow-hidden">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shadow-inner">
+              <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <History className="w-5 h-5" />
               </div>
-              <h3 className="text-base sm:text-lg font-black text-white tracking-wide">
-                Lịch Sử Điểm Danh
+              <h3 className="text-base sm:text-lg font-semibold text-white tracking-tight">
+                Lịch sử điểm danh
               </h3>
             </div>
             <p className="text-xs text-zinc-400 max-w-2xl leading-relaxed">
@@ -239,7 +234,7 @@ export default function CheckInHistoryTab({
               type="button"
               onClick={() => fetchHistory(true)}
               disabled={isLoading || isRefreshing}
-              className="px-3.5 py-2 rounded-xl bg-[#131d33] hover:bg-[#1a2744] text-zinc-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer border border-[#223354] shadow-sm"
+              className="px-3.5 py-2 rounded-lg bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer border border-white/[0.08]"
               title="Làm mới dữ liệu"
             >
               <RefreshCw
@@ -254,90 +249,90 @@ export default function CheckInHistoryTab({
               <button
                 type="button"
                 onClick={onOpenQrModal}
-                className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 text-xs font-black flex items-center gap-1.5 transition shadow-lg shadow-emerald-500/20 cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold flex items-center gap-1.5 transition shadow-xs cursor-pointer"
               >
                 <QrCode className="w-3.5 h-3.5" />
-                <span>Mở Mã Check-in</span>
+                <span>Mở mã check-in</span>
               </button>
             )}
           </div>
         </div>
       </div>
 
-      {/* 2. KPI Summary Cards (Thiết kế đồng bộ thẻ chỉ số cao cấp) */}
+      {/* 2. KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Tổng lượt tập */}
-        <div className="p-4 rounded-2xl bg-[#0c1424] border border-[#1b2a47] shadow-lg relative overflow-hidden group hover:border-emerald-500/40 transition">
-          <div className="flex items-center justify-between text-zinc-400 text-xs font-bold">
+        <div className="p-4 rounded-xl bg-[#111622] border border-white/[0.07] relative overflow-hidden group hover:border-white/20 transition">
+          <div className="flex items-center justify-between text-zinc-400 text-xs font-medium">
             <span>Tổng lượt tập</span>
-            <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+            <div className="p-1.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
               <Dumbbell className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-2.5 flex items-baseline gap-1.5">
-            <span className="text-2xl sm:text-3xl font-black text-white font-mono tracking-tight">
+            <span className="text-2xl sm:text-3xl font-semibold text-white tabular-nums tracking-tight">
               {data?.summary?.totalCheckIns ?? 0}
             </span>
-            <span className="text-xs text-zinc-400 font-semibold">buổi</span>
+            <span className="text-xs text-zinc-500 font-medium">buổi</span>
           </div>
-          <p className="text-[11px] text-zinc-400 mt-1">
+          <p className="text-[11px] text-zinc-500 mt-1">
             Toàn bộ quá trình rèn luyện
           </p>
         </div>
 
         {/* Tháng này */}
-        <div className="p-4 rounded-2xl bg-[#0c1424] border border-[#1b2a47] shadow-lg relative overflow-hidden group hover:border-blue-500/40 transition">
-          <div className="flex items-center justify-between text-zinc-400 text-xs font-bold">
+        <div className="p-4 rounded-xl bg-[#111622] border border-white/[0.07] relative overflow-hidden group hover:border-white/20 transition">
+          <div className="flex items-center justify-between text-zinc-400 text-xs font-medium">
             <span>Tháng này</span>
-            <div className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/30">
+            <div className="p-1.5 rounded-md bg-sky-500/10 text-sky-400 border border-sky-500/20">
               <Calendar className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-2.5 flex items-baseline gap-1.5">
-            <span className="text-2xl sm:text-3xl font-black text-white font-mono tracking-tight">
+            <span className="text-2xl sm:text-3xl font-semibold text-white tabular-nums tracking-tight">
               {data?.summary?.thisMonthCheckIns ?? 0}
             </span>
-            <span className="text-xs text-zinc-400 font-semibold">buổi</span>
+            <span className="text-xs text-zinc-500 font-medium">buổi</span>
           </div>
-          <p className="text-[11px] text-zinc-400 mt-1">
+          <p className="text-[11px] text-zinc-500 mt-1 tabular-nums">
             Tháng {new Date().getMonth() + 1}/{new Date().getFullYear()}
           </p>
         </div>
 
         {/* Tuần này */}
-        <div className="p-4 rounded-2xl bg-[#0c1424] border border-[#1b2a47] shadow-lg relative overflow-hidden group hover:border-amber-500/40 transition">
-          <div className="flex items-center justify-between text-zinc-400 text-xs font-bold">
+        <div className="p-4 rounded-xl bg-[#111622] border border-white/[0.07] relative overflow-hidden group hover:border-white/20 transition">
+          <div className="flex items-center justify-between text-zinc-400 text-xs font-medium">
             <span>Tuần này</span>
-            <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30">
+            <div className="p-1.5 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20">
               <Zap className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-2.5 flex items-baseline gap-1.5">
-            <span className="text-2xl sm:text-3xl font-black text-white font-mono tracking-tight">
+            <span className="text-2xl sm:text-3xl font-semibold text-white tabular-nums tracking-tight">
               {data?.summary?.thisWeekCheckIns ?? 0}
             </span>
-            <span className="text-xs text-zinc-400 font-semibold">buổi</span>
+            <span className="text-xs text-zinc-500 font-medium">buổi</span>
           </div>
-          <p className="text-[11px] text-zinc-400 mt-1">
+          <p className="text-[11px] text-zinc-500 mt-1">
             Duy trì đều đặn 3-5 buổi/tuần
           </p>
         </div>
 
         {/* Chuỗi rèn luyện liên tiếp */}
-        <div className="p-4 rounded-2xl bg-[#0c1424] border border-[#1b2a47] shadow-lg relative overflow-hidden group hover:border-orange-500/40 transition">
-          <div className="flex items-center justify-between text-zinc-400 text-xs font-bold">
+        <div className="p-4 rounded-xl bg-[#111622] border border-white/[0.07] relative overflow-hidden group hover:border-white/20 transition">
+          <div className="flex items-center justify-between text-zinc-400 text-xs font-medium">
             <span>Chuỗi đều đặn</span>
-            <div className="p-1.5 rounded-lg bg-orange-500/10 text-orange-400 border border-orange-500/30">
+            <div className="p-1.5 rounded-md bg-orange-500/10 text-orange-400 border border-orange-500/20">
               <Flame className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-2.5 flex items-baseline gap-1.5">
-            <span className="text-2xl sm:text-3xl font-black text-white font-mono tracking-tight">
+            <span className="text-2xl sm:text-3xl font-semibold text-white tabular-nums tracking-tight">
               {data?.summary?.currentStreakDays ?? 0}
             </span>
-            <span className="text-xs text-zinc-400 font-semibold">ngày</span>
+            <span className="text-xs text-zinc-500 font-medium">ngày</span>
           </div>
-          <p className="text-[11px] text-zinc-400 mt-1 truncate">
+          <p className="text-[11px] text-zinc-500 mt-1 truncate tabular-nums">
             {data?.summary?.lastCheckInTime
               ? `Gần nhất: ${
                   formatFriendlyDate(data.summary.lastCheckInTime).dateStr
@@ -347,23 +342,23 @@ export default function CheckInHistoryTab({
         </div>
       </div>
 
-      {/* 3. Filter Bar (Hiện đại, có Preset chọn nhanh, không bị vỡ giao diện) */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#0e1628] border border-[#1b2742] space-y-4 shadow-lg">
+      {/* 3. Filter Bar */}
+      <div className="p-4 sm:p-5 rounded-xl bg-[#111622] border border-white/[0.07] space-y-4">
         {/* Hàng 1: Tiêu đề bộ lọc & Nút chọn nhanh (Presets) */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-zinc-300">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
             <Filter className="w-3.5 h-3.5 text-emerald-400" />
             <span>Bộ lọc tra cứu</span>
           </div>
 
           {/* Quick preset tabs */}
-          <div className="flex items-center gap-1.5 bg-[#090f1d] p-1 rounded-xl border border-zinc-800">
+          <div className="flex items-center gap-1 bg-[#090d14] p-1 rounded-lg border border-white/[0.08]">
             <button
               type="button"
               onClick={() => handleSelectPreset("all")}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition cursor-pointer ${
                 activePreset === "all"
-                  ? "bg-emerald-500 text-zinc-950 font-bold shadow-sm"
+                  ? "bg-zinc-100 text-zinc-950 font-semibold shadow-xs"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
@@ -372,9 +367,9 @@ export default function CheckInHistoryTab({
             <button
               type="button"
               onClick={() => handleSelectPreset("today")}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition cursor-pointer ${
                 activePreset === "today"
-                  ? "bg-emerald-500 text-zinc-950 font-bold shadow-sm"
+                  ? "bg-zinc-100 text-zinc-950 font-semibold shadow-xs"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
@@ -383,9 +378,9 @@ export default function CheckInHistoryTab({
             <button
               type="button"
               onClick={() => handleSelectPreset("week")}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition cursor-pointer ${
                 activePreset === "week"
-                  ? "bg-emerald-500 text-zinc-950 font-bold shadow-sm"
+                  ? "bg-zinc-100 text-zinc-950 font-semibold shadow-xs"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
@@ -394,9 +389,9 @@ export default function CheckInHistoryTab({
             <button
               type="button"
               onClick={() => handleSelectPreset("month")}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition cursor-pointer ${
                 activePreset === "month"
-                  ? "bg-emerald-500 text-zinc-950 font-bold shadow-sm"
+                  ? "bg-zinc-100 text-zinc-950 font-semibold shadow-xs"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
@@ -408,7 +403,7 @@ export default function CheckInHistoryTab({
             <button
               type="button"
               onClick={handleResetFilters}
-              className="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 cursor-pointer font-semibold transition"
+              className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer font-medium transition"
             >
               <XCircle className="w-3.5 h-3.5" />
               <span>Xóa bộ lọc</span>
@@ -420,7 +415,7 @@ export default function CheckInHistoryTab({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Từ ngày */}
           <div>
-            <label className="block text-[11px] text-zinc-400 mb-1 font-semibold">
+            <label className="block text-[11px] text-zinc-400 mb-1 font-medium">
               Từ ngày
             </label>
             <input
@@ -431,13 +426,13 @@ export default function CheckInHistoryTab({
                 setActivePreset("all");
                 setPage(1);
               }}
-              className="w-full bg-[#080d1a] border border-[#1d2a45] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition cursor-pointer"
+              className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-white/20 transition cursor-pointer"
             />
           </div>
 
           {/* Đến ngày */}
           <div>
-            <label className="block text-[11px] text-zinc-400 mb-1 font-semibold">
+            <label className="block text-[11px] text-zinc-400 mb-1 font-medium">
               Đến ngày
             </label>
             <input
@@ -448,13 +443,13 @@ export default function CheckInHistoryTab({
                 setActivePreset("all");
                 setPage(1);
               }}
-              className="w-full bg-[#080d1a] border border-[#1d2a45] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition cursor-pointer"
+              className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-white/20 transition cursor-pointer"
             />
           </div>
 
           {/* Phương thức quét */}
           <div>
-            <label className="block text-[11px] text-zinc-400 mb-1 font-semibold">
+            <label className="block text-[11px] text-zinc-400 mb-1 font-medium">
               Phương thức
             </label>
             <select
@@ -463,7 +458,7 @@ export default function CheckInHistoryTab({
                 setMethod(e.target.value);
                 setPage(1);
               }}
-              className="w-full bg-[#080d1a] border border-[#1d2a45] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition cursor-pointer"
+              className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-white/20 transition cursor-pointer"
             >
               <option value="ALL">Tất cả phương thức</option>
               <option value="QR">Mã QR Code</option>
@@ -474,7 +469,7 @@ export default function CheckInHistoryTab({
 
           {/* Trạng thái ghi nhận */}
           <div>
-            <label className="block text-[11px] text-zinc-400 mb-1 font-semibold">
+            <label className="block text-[11px] text-zinc-400 mb-1 font-medium">
               Trạng thái
             </label>
             <select
@@ -483,7 +478,7 @@ export default function CheckInHistoryTab({
                 setStatus(e.target.value);
                 setPage(1);
               }}
-              className="w-full bg-[#080d1a] border border-[#1d2a45] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition cursor-pointer"
+              className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-white/20 transition cursor-pointer"
             >
               <option value="ALL">Tất cả trạng thái</option>
               <option value="SUCCESS">Hợp lệ (SUCCESS)</option>
@@ -493,17 +488,17 @@ export default function CheckInHistoryTab({
         </div>
       </div>
 
-      {/* 4. Danh Sách Chi Tiết Điểm Danh (Bảng tối ưu, không lặp tên, không hiển thị mã ID rườm rà) */}
-      <div className="bg-[#0e1628] border border-[#1b2742] rounded-2xl overflow-hidden shadow-xl">
+      {/* 4. Danh Sách Chi Tiết Điểm Danh */}
+      <div className="bg-[#111622] border border-white/[0.07] rounded-xl overflow-hidden">
         {/* Header danh sách */}
-        <div className="p-4 sm:p-5 border-b border-[#1b2742] flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-white/[0.06] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <DoorOpen className="w-4 h-4 text-emerald-400" />
-            <h4 className="text-sm font-bold text-white tracking-wide">
-              Nhật Ký Đến Phòng Tập
+            <h4 className="text-sm font-semibold text-white tracking-wide">
+              Nhật ký đến phòng tập
             </h4>
             {data?.pagination?.total !== undefined && (
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 tabular-nums">
                 {data.pagination.total} lượt
               </span>
             )}
@@ -513,7 +508,7 @@ export default function CheckInHistoryTab({
         {/* Nội dung dữ liệu */}
         {isLoading ? (
           <div className="py-16 text-center space-y-3">
-            <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
+            <div className="w-7 h-7 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
             <p className="text-xs text-zinc-400">Đang tải lịch sử điểm danh...</p>
           </div>
         ) : error ? (
@@ -522,20 +517,20 @@ export default function CheckInHistoryTab({
             <p className="text-xs text-red-300">{error}</p>
             <button
               onClick={() => fetchHistory(false)}
-              className="px-4 py-1.5 rounded-xl bg-red-500/20 border border-red-500/30 text-red-300 text-xs font-semibold hover:bg-red-500/30 transition cursor-pointer"
+              className="px-4 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20 text-red-300 text-xs font-medium hover:bg-red-500/20 transition cursor-pointer"
             >
               Thử lại
             </button>
           </div>
         ) : !data || data.logs.length === 0 ? (
           <div className="p-12 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-zinc-800/60 border border-zinc-700/60 text-zinc-400 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-xl bg-white/[0.04] border border-white/[0.08] text-zinc-400 flex items-center justify-center mx-auto">
               <Calendar className="w-6 h-6" />
             </div>
-            <h5 className="text-sm font-bold text-white">
+            <h5 className="text-sm font-semibold text-white">
               Chưa có dữ liệu điểm danh
             </h5>
-            <p className="text-xs text-zinc-400 max-w-sm mx-auto">
+            <p className="text-xs text-zinc-400 max-w-sm mx-auto leading-relaxed">
               Chưa tìm thấy lượt check-in nào phù hợp với bộ lọc hiện tại. Hãy xuất
               trình mã QR khi đến phòng tập để ghi nhận lịch sử rèn luyện!
             </p>
@@ -543,10 +538,10 @@ export default function CheckInHistoryTab({
               <button
                 type="button"
                 onClick={onOpenQrModal}
-                className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 text-xs font-black transition cursor-pointer shadow-md shadow-emerald-500/10"
+                className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition cursor-pointer shadow-xs"
               >
                 <QrCode className="w-4 h-4" />
-                <span>Xem Thẻ Hội Viên & Mã QR</span>
+                <span>Xem thẻ hội viên & mã QR</span>
               </button>
             )}
           </div>
@@ -554,17 +549,17 @@ export default function CheckInHistoryTab({
           <div className="overflow-x-auto w-full">
             <table className="w-full text-left border-collapse min-w-[880px]">
               <thead>
-                <tr className="bg-[#090f1d] text-[11px] font-extrabold uppercase tracking-wider text-zinc-400 border-b border-[#1b2742]">
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[170px]">Ngày Tập</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[110px]">Giờ Vào (In)</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[140px]">Giờ Ra (Out)</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[100px]">Thời Lượng</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[210px]">Cổng Check-in / Quầy</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[110px]">Phương Thức</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[110px] text-right">Trạng Thái</th>
+                <tr className="bg-[#090d14] text-[11px] font-medium uppercase tracking-wider text-zinc-400 border-b border-white/[0.08]">
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[170px]">Ngày tập</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[110px]">Giờ vào (In)</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[140px]">Giờ ra (Out)</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[100px]">Thời lượng</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[210px]">Cổng check-in / quầy</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[110px]">Phương thức</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[110px] text-right">Trạng thái</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#172238] text-xs">
+              <tbody className="divide-y divide-white/[0.05] text-xs">
                 {data.logs.map((log) => {
                   const checkInTimeFormatted = formatFriendlyDate(
                     log.checkInTime
@@ -576,21 +571,21 @@ export default function CheckInHistoryTab({
                   return (
                     <tr
                       key={log.chkId}
-                      className="hover:bg-[#0c1424] transition-colors"
+                      className="hover:bg-white/[0.02] transition-colors"
                     >
                       {/* Ngày tập */}
                       <td className="py-3.5 px-4 whitespace-nowrap font-medium text-white">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                             <Calendar className="w-4 h-4" />
                           </div>
                           <div>
                             <div className="flex items-center gap-1.5">
-                              <p className="font-bold text-white whitespace-nowrap">
+                              <p className="font-semibold text-white whitespace-nowrap tabular-nums">
                                 {checkInTimeFormatted.dateStr}
                               </p>
                               {checkInTimeFormatted.isToday && (
-                                <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 whitespace-nowrap">
+                                <span className="px-1.5 py-0.2 rounded text-[9px] font-medium uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
                                   Hôm nay
                                 </span>
                               )}
@@ -603,7 +598,7 @@ export default function CheckInHistoryTab({
                       </td>
 
                       {/* Giờ vào */}
-                      <td className="py-3.5 px-4 whitespace-nowrap font-mono font-bold text-emerald-400">
+                      <td className="py-3.5 px-4 whitespace-nowrap font-medium text-emerald-400 tabular-nums">
                         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                           <Clock className="w-3.5 h-3.5 text-emerald-500/80 shrink-0" />
                           {checkInTimeFormatted.timeStr}
@@ -611,23 +606,23 @@ export default function CheckInHistoryTab({
                       </td>
 
                       {/* Giờ ra */}
-                      <td className="py-3.5 px-4 whitespace-nowrap font-mono text-zinc-300">
+                      <td className="py-3.5 px-4 whitespace-nowrap text-zinc-300 tabular-nums">
                         {checkOutTimeFormatted ? (
-                          <span className="inline-flex items-center gap-1.5 text-zinc-200 font-bold whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 text-zinc-200 font-medium whitespace-nowrap">
                             <Clock className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                             {checkOutTimeFormatted.timeStr}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium text-blue-300 bg-blue-500/10 border border-blue-500/20 font-sans whitespace-nowrap">
-                            <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse shrink-0" />
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium text-sky-400 bg-sky-500/10 border border-sky-500/20 whitespace-nowrap">
+                            <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse shrink-0" />
                             Đang tập luyện
                           </span>
                         )}
                       </td>
 
                       {/* Thời lượng */}
-                      <td className="py-3.5 px-4 whitespace-nowrap font-mono text-zinc-300">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-[#090f1d] border border-zinc-800 text-[11px] text-zinc-200 font-semibold whitespace-nowrap">
+                      <td className="py-3.5 px-4 whitespace-nowrap text-zinc-300 tabular-nums">
+                        <span className="px-2 py-0.5 rounded-md bg-[#090d14] border border-white/[0.08] text-[11px] text-zinc-200 font-medium whitespace-nowrap">
                           {formatDuration(log.durationMinutes)}
                         </span>
                       </td>
@@ -635,11 +630,11 @@ export default function CheckInHistoryTab({
                       {/* Cổng Check-in / Quầy */}
                       <td className="py-3.5 px-4 whitespace-nowrap text-zinc-300">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                          <div className="w-7 h-7 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                             <DoorOpen className="w-3.5 h-3.5" />
                           </div>
                           <div className="flex flex-col">
-                            <span className="font-semibold text-white whitespace-nowrap">
+                            <span className="font-medium text-white whitespace-nowrap">
                               {log.gateName}
                             </span>
                             {log.staffName ? (
@@ -658,21 +653,21 @@ export default function CheckInHistoryTab({
                       {/* Phương thức quét */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         {log.method === "QR" && (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
                             <QrCode className="w-3.5 h-3.5 shrink-0" />
                             <span>QR Code</span>
                           </span>
                         )}
                         {log.method === "FACE" && (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-purple-500/10 text-purple-400 border border-purple-500/30 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20 whitespace-nowrap">
                             <ScanFace className="w-3.5 h-3.5 shrink-0" />
                             <span>Face ID</span>
                           </span>
                         )}
                         {log.method === "MANUAL" && (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase bg-blue-500/10 text-blue-400 border border-blue-500/30 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20 whitespace-nowrap">
                             <UserCheck className="w-3.5 h-3.5 shrink-0" />
-                            <span>Thủ Công</span>
+                            <span>Thủ công</span>
                           </span>
                         )}
                         {log.method !== "QR" &&
@@ -687,12 +682,12 @@ export default function CheckInHistoryTab({
                       {/* Trạng thái hợp lệ */}
                       <td className="py-3.5 px-4 whitespace-nowrap text-right">
                         {log.status === "SUCCESS" ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-950/60 text-emerald-300 border border-emerald-500/40 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
                             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                             <span>Hợp lệ</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-950/60 text-red-300 border border-red-500/40 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-500/10 text-red-400 border border-red-500/20 whitespace-nowrap">
                             <AlertCircle className="w-3.5 h-3.5 text-red-400 shrink-0" />
                             <span>Không hợp lệ</span>
                           </span>
@@ -708,9 +703,9 @@ export default function CheckInHistoryTab({
 
         {/* Footer phân trang */}
         {data && data.pagination.totalPages > 1 && (
-          <div className="p-4 border-t border-[#1b2742] flex items-center justify-between text-xs text-zinc-400 bg-[#090f1d]">
-            <span>
-              Hiển thị trang <strong>{data.pagination.page}</strong> /{" "}
+          <div className="p-4 border-t border-white/[0.06] flex items-center justify-between text-xs text-zinc-400 bg-[#090d14]">
+            <span className="tabular-nums">
+              Hiển thị trang <strong className="text-white">{data.pagination.page}</strong> /{" "}
               {data.pagination.totalPages} (Tổng {data.pagination.total} lượt)
             </span>
 
@@ -719,12 +714,12 @@ export default function CheckInHistoryTab({
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1 || isLoading}
-                className="p-1.5 rounded-lg bg-[#141d33] hover:bg-[#1c2947] disabled:opacity-40 disabled:hover:bg-[#141d33] text-zinc-300 transition cursor-pointer border border-[#243353]"
+                className="p-1.5 rounded-lg bg-[#111622] hover:bg-white/[0.06] disabled:opacity-40 text-zinc-300 transition cursor-pointer border border-white/[0.08]"
                 title="Trang trước"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              <span className="font-mono px-2.5 py-1 rounded-lg bg-[#141d33] text-white border border-[#243353] text-xs font-bold">
+              <span className="tabular-nums px-2.5 py-1 rounded-lg bg-[#111622] text-white border border-white/[0.08] text-xs font-medium">
                 {page}
               </span>
               <button
@@ -733,7 +728,7 @@ export default function CheckInHistoryTab({
                   setPage((p) => Math.min(data.pagination.totalPages, p + 1))
                 }
                 disabled={page >= data.pagination.totalPages || isLoading}
-                className="p-1.5 rounded-lg bg-[#141d33] hover:bg-[#1c2947] disabled:opacity-40 disabled:hover:bg-[#141d33] text-zinc-300 transition cursor-pointer border border-[#243353]"
+                className="p-1.5 rounded-lg bg-[#111622] hover:bg-white/[0.06] disabled:opacity-40 text-zinc-300 transition cursor-pointer border border-white/[0.08]"
                 title="Trang kế tiếp"
               >
                 <ChevronRight className="w-4 h-4" />

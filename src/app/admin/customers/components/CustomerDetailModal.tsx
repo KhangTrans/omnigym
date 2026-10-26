@@ -37,9 +37,9 @@ export default function CustomerDetailModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">
-      <div className="bg-[#0b1329] border border-[#1e293b] rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100">
         {/* Header Modal */}
-        <div className="p-5 md:p-6 border-b border-[#1e293b] flex items-start justify-between bg-[#0b1329]">
+        <div className="p-5 md:p-6 border-b border-white/[0.07] flex items-start justify-between bg-[#111622]">
           <div className="space-y-1">
             <h3 className="text-lg md:text-xl font-bold text-white tracking-tight">
               Hồ sơ chi tiết khách hàng
@@ -51,7 +51,7 @@ export default function CustomerDetailModal({
 
           <button
             onClick={onClose}
-            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-[#121c32] transition-colors"
+            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors"
             title="Đóng"
           >
             <X className="w-5 h-5" />
@@ -73,7 +73,7 @@ export default function CustomerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Họ và tên
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white font-medium">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-sm text-white font-medium">
                   {customer.fullName}
                 </div>
               </div>
@@ -83,7 +83,7 @@ export default function CustomerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Mã khách hàng
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-emerald-400 font-mono font-medium">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-sm text-emerald-400 font-mono font-medium">
                   {customer.customerCode}
                 </div>
               </div>
@@ -93,7 +93,7 @@ export default function CustomerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5 flex items-center gap-1">
                   <Mail className="w-3.5 h-3.5" /> Email
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white truncate">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-sm text-white truncate">
                   {customer.email}
                 </div>
               </div>
@@ -103,7 +103,7 @@ export default function CustomerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5 flex items-center gap-1">
                   <Phone className="w-3.5 h-3.5" /> Số điện thoại
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white font-mono">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-sm text-white font-mono">
                   {customer.phone || "Chưa cập nhật"}
                 </div>
               </div>
@@ -113,7 +113,7 @@ export default function CustomerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Giới tính
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-sm text-white">
                   {GENDER_CONFIG[customer.gender]?.label || customer.gender}
                 </div>
               </div>
@@ -123,7 +123,7 @@ export default function CustomerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5 flex items-center gap-1">
                   <Calendar className="w-3.5 h-3.5" /> Ngày sinh
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-sm text-white">
                   {formatDate(customer.dob)}
                 </div>
               </div>
@@ -133,7 +133,7 @@ export default function CustomerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5 flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5" /> Địa chỉ cư trú
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-sm text-white">
                   {customer.address || "Chưa cập nhật"}
                 </div>
               </div>
@@ -141,7 +141,7 @@ export default function CustomerDetailModal({
           </div>
 
           {/* Nhóm 2: Tình trạng thành viên & Lịch sử */}
-          <div className="space-y-3.5 pt-2 border-t border-[#1e293b]">
+          <div className="space-y-3.5 pt-2 border-t border-white/[0.07]">
             <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
               <Activity className="w-4 h-4 text-emerald-400" />
               Tình trạng thẻ & Tập luyện
@@ -153,7 +153,7 @@ export default function CustomerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Trạng thái tài khoản
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm flex items-center">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-sm flex items-center">
                   <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusConfig.badge}`}>
                     <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot}`} />
                     {statusConfig.label}
@@ -166,7 +166,7 @@ export default function CustomerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Ngày tham gia hệ thống
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-sm text-white">
                   {formatDate(customer.createdAt)}
                 </div>
               </div>
@@ -176,7 +176,7 @@ export default function CustomerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Gói tập hiện tại
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-emerald-400 font-medium">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-sm text-emerald-400 font-medium">
                   {customer.currentPackage || "Chưa đăng ký gói"}
                 </div>
               </div>
@@ -186,7 +186,7 @@ export default function CustomerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
                   Số lượt check-in điểm danh
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-white font-mono">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-sm text-white font-mono tabular-nums">
                   {customer.checkInCount ?? 0} lượt
                 </div>
               </div>
@@ -196,7 +196,7 @@ export default function CustomerDetailModal({
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5 flex items-center gap-1">
                   <HeartPulse className="w-3.5 h-3.5 text-rose-400" /> Tiền sử / Ghi chú sức khỏe
                 </label>
-                <div className="w-full px-3.5 py-2.5 bg-[#0f172a] border border-[#1e293b] rounded-lg text-sm text-zinc-300">
+                <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-sm text-zinc-300">
                   {customer.health_notes || "Bình thường, không có ghi chú đặc biệt"}
                 </div>
               </div>
@@ -205,12 +205,12 @@ export default function CustomerDetailModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 md:p-5 border-t border-[#1e293b] bg-[#0b1329] flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 md:p-5 border-t border-white/[0.07] bg-[#111622] flex flex-wrap items-center justify-between gap-3">
           {onToggleStatus && (
             <button
               type="button"
               onClick={() => onToggleStatus(customer)}
-              className={`px-4 py-2 text-xs font-semibold rounded-lg transition-colors border ${
+              className={`px-4 py-2 text-xs font-semibold rounded-xl transition-colors border ${
                 customer.status === "ACTIVE"
                   ? "bg-rose-500/10 text-rose-400 border-rose-500/30 hover:bg-rose-500/20"
                   : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20"
@@ -223,7 +223,7 @@ export default function CustomerDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="ml-auto px-4 py-2 bg-[#1e293b] hover:bg-[#334155] text-zinc-200 text-xs font-semibold rounded-lg transition-colors"
+            className="ml-auto px-4 py-2 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-200 text-xs font-semibold rounded-xl transition-colors"
           >
             Đóng
           </button>

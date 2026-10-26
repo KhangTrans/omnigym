@@ -295,13 +295,11 @@ export default function StaffAdminProfilePage() {
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       {/* 1. Header Banner */}
-      <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-6 relative overflow-hidden shadow-xl">
-        <div className="absolute top-0 right-0 w-96 h-full bg-gradient-to-l from-emerald-500/10 to-transparent pointer-events-none" />
-
-        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative z-10">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 relative overflow-hidden shadow-xs">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 relative z-10">
           {/* Avatar with Camera Button */}
           <div className="relative group shrink-0">
-            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-emerald-500/40 bg-zinc-900 shadow-xl flex items-center justify-center">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden border border-white/10 bg-[#090d14] flex items-center justify-center">
               {profile.avatarUrl ? (
                 <img
                   src={profile.avatarUrl}
@@ -394,36 +392,36 @@ export default function StaffAdminProfilePage() {
 
       {/* 3. Tab Contents */}
       {activeTab === "info" && (
-        <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-6 sm:p-8 shadow-xl">
-          <div className="mb-6">
-            <h2 className="text-base font-extrabold text-white flex items-center gap-2">
+        <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 shadow-xs">
+          <div className="mb-5">
+            <h2 className="text-base font-semibold text-white flex items-center gap-2">
               <User className="w-5 h-5 text-emerald-400" />
-              Cập Nhật Thông Tin Cá Nhân
+              Cập nhật thông tin cá nhân
             </h2>
-            <p className="text-xs text-zinc-400 mt-1">
+            <p className="text-xs text-zinc-400 mt-0.5">
               Quản lý và điều chỉnh thông tin liên lạc phục vụ công tác tại quầy và ca trực.
             </p>
           </div>
 
           {errorMessage && (
-            <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-red-400 flex items-center gap-2">
+            <div className="mb-5 p-3.5 bg-red-500/10 border border-red-500/20 rounded-lg text-xs text-red-400 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               {errorMessage}
             </div>
           )}
 
           {successMessage && (
-            <div className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-xs text-emerald-400 flex items-center gap-2">
+            <div className="mb-5 p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-xs text-emerald-400 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               {successMessage}
             </div>
           )}
 
-          <form onSubmit={handleSaveProfile} className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <form onSubmit={handleSaveProfile} className="space-y-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Họ và tên */}
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
+                <label className="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
                   Họ và tên nhân viên *
                 </label>
                 <div className="relative">
@@ -438,14 +436,14 @@ export default function StaffAdminProfilePage() {
                       setProfile((prev) => ({ ...prev, fullName: val }));
                     }}
                     placeholder="Nhập họ và tên đầy đủ"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[#0f172a] border border-zinc-800 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                    className="w-full pl-10 pr-4 py-2 bg-[#090d14] border border-white/[0.08] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30 transition-colors"
                   />
                 </div>
               </div>
 
               {/* Số điện thoại */}
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
+                <label className="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
                   Số điện thoại liên lạc *
                 </label>
                 <div className="relative">
@@ -459,7 +457,7 @@ export default function StaffAdminProfilePage() {
                       setProfile((prev) => ({ ...prev, phone: val }));
                     }}
                     placeholder="0912345678"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[#0f172a] border border-zinc-800 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+                    className="w-full pl-10 pr-4 py-2 bg-[#090d14] border border-white/[0.08] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30 transition-colors font-mono tabular-nums"
                   />
                 </div>
                 <p className="text-[10px] text-zinc-500">
@@ -527,35 +525,35 @@ export default function StaffAdminProfilePage() {
       )}
 
       {activeTab === "security" && (
-        <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-6 sm:p-8 shadow-xl">
-          <div className="mb-6">
-            <h2 className="text-base font-extrabold text-white flex items-center gap-2">
+        <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 shadow-xs">
+          <div className="mb-5">
+            <h2 className="text-base font-semibold text-white flex items-center gap-2">
               <KeyRound className="w-5 h-5 text-emerald-400" />
-              Đổi Mật Khẩu Tài Khoản
+              Đổi mật khẩu tài khoản
             </h2>
-            <p className="text-xs text-zinc-400 mt-1">
+            <p className="text-xs text-zinc-400 mt-0.5">
               Định kỳ thay đổi mật khẩu giúp bảo vệ tài khoản nhân viên và dữ liệu hệ thống phòng gym.
             </p>
           </div>
 
           {passwordError && (
-            <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl text-xs text-red-400 flex items-center gap-2">
+            <div className="mb-5 p-3.5 bg-red-500/10 border border-red-500/20 rounded-lg text-xs text-red-400 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               {passwordError}
             </div>
           )}
 
           {passwordSuccess && (
-            <div className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-xs text-emerald-400 flex items-center gap-2">
+            <div className="mb-5 p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-xs text-emerald-400 flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               {passwordSuccess}
             </div>
           )}
 
-          <form onSubmit={handleChangePassword} className="space-y-5 max-w-lg">
+          <form onSubmit={handleChangePassword} className="space-y-4 max-w-lg">
             {/* Mật khẩu hiện tại */}
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
+              <label className="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
                 Mật khẩu hiện tại *
               </label>
               <div className="relative">
@@ -566,7 +564,7 @@ export default function StaffAdminProfilePage() {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Nhập mật khẩu đang dùng"
-                  className="w-full pl-10 pr-10 py-2.5 bg-[#0f172a] border border-zinc-800 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+                  className="w-full pl-10 pr-10 py-2 bg-[#090d14] border border-white/[0.08] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <button
                   type="button"
@@ -584,7 +582,7 @@ export default function StaffAdminProfilePage() {
 
             {/* Mật khẩu mới */}
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
+              <label className="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
                 Mật khẩu mới *
               </label>
               <div className="relative">
@@ -595,7 +593,7 @@ export default function StaffAdminProfilePage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Tối thiểu 8 ký tự"
-                  className="w-full pl-10 pr-10 py-2.5 bg-[#0f172a] border border-zinc-800 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+                  className="w-full pl-10 pr-10 py-2 bg-[#090d14] border border-white/[0.08] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <button
                   type="button"
@@ -613,7 +611,7 @@ export default function StaffAdminProfilePage() {
 
             {/* Xác nhận mật khẩu mới */}
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
+              <label className="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
                 Xác nhận mật khẩu mới *
               </label>
               <div className="relative">
@@ -624,7 +622,7 @@ export default function StaffAdminProfilePage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Nhập lại mật khẩu mới"
-                  className="w-full pl-10 pr-10 py-2.5 bg-[#0f172a] border border-zinc-800 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+                  className="w-full pl-10 pr-10 py-2 bg-[#090d14] border border-white/[0.08] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <button
                   type="button"
@@ -644,7 +642,7 @@ export default function StaffAdminProfilePage() {
               <button
                 type="submit"
                 disabled={isChangingPassword}
-                className="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl flex items-center gap-2 shadow-lg shadow-emerald-500/20 cursor-pointer transition-all disabled:opacity-50"
+                className="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50"
               >
                 {isChangingPassword ? (
                   <>
@@ -654,7 +652,7 @@ export default function StaffAdminProfilePage() {
                 ) : (
                   <>
                     <KeyRound className="w-4 h-4" />
-                    Cập Nhật Mật Khẩu
+                    Cập nhật mật khẩu
                   </>
                 )}
               </button>
@@ -665,24 +663,24 @@ export default function StaffAdminProfilePage() {
 
       {/* 4. Avatar Upload Modal */}
       {showAvatarModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#1e293b] border border-zinc-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl p-6 space-y-5 text-left text-zinc-100">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
-              <h3 className="text-sm font-extrabold uppercase text-white tracking-wider flex items-center gap-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-fade-in">
+          <div className="bg-[#111622] border border-white/[0.08] rounded-xl w-full max-w-md overflow-hidden shadow-2xl p-5 sm:p-6 space-y-4 text-left text-zinc-100">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.07]">
+              <h3 className="text-xs font-semibold uppercase text-white tracking-wider flex items-center gap-2">
                 <Camera className="w-4 h-4 text-emerald-400" />
-                Đổi Ảnh Đại Diện Nhân Viên
+                Đổi ảnh đại diện nhân viên
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAvatarModal(false)}
-                className="text-zinc-500 hover:text-white text-base"
+                className="text-zinc-400 hover:text-white text-base"
               >
                 ✕
               </button>
             </div>
 
             <div className="flex flex-col items-center gap-4">
-              <div className="w-32 h-32 rounded-2xl overflow-hidden border-2 border-emerald-500/50 bg-zinc-950 shadow-inner">
+              <div className="w-28 h-28 rounded-xl overflow-hidden border border-white/10 bg-[#090d14]">
                 {selectedAvatarPreview ? (
                   <img
                     src={selectedAvatarPreview}
@@ -697,7 +695,7 @@ export default function StaffAdminProfilePage() {
               </div>
 
               <div className="text-center space-y-1">
-                <label className="inline-block px-4 py-2 bg-[#0f172a] hover:bg-zinc-800 border border-zinc-700/80 rounded-xl text-xs font-bold text-emerald-400 cursor-pointer transition-colors">
+                <label className="inline-block px-4 py-2 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] rounded-lg text-xs font-medium text-emerald-400 cursor-pointer transition-colors">
                   Chọn tệp ảnh từ thiết bị
                   <input
                     type="file"
@@ -712,13 +710,13 @@ export default function StaffAdminProfilePage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-zinc-800">
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/[0.07]">
               <button
                 type="button"
                 onClick={() => setShowAvatarModal(false)}
-                className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold text-xs rounded-xl cursor-pointer"
+                className="px-3.5 py-1.5 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 font-medium text-xs rounded-lg cursor-pointer"
               >
-                Hủy Bỏ
+                Hủy bỏ
               </button>
               <button
                 type="button"

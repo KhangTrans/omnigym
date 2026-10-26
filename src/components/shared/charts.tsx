@@ -35,9 +35,9 @@ const axisProps = {
 
 const tooltipStyle = {
   contentStyle: {
-    background: "#0c1424",
-    border: "1px solid #1a2438",
-    borderRadius: "10px",
+    background: "#111622",
+    border: "1px solid rgba(255, 255, 255, 0.08)",
+    borderRadius: "8px",
     color: "#f4f4f5",
     fontSize: 12,
   },
@@ -56,9 +56,9 @@ export function ChartCard({
   className?: string;
 }) {
   return (
-    <section className={cn("card-surface p-5 bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl backdrop-blur-sm", className)}>
+    <section className={cn("card-surface p-5 bg-[#111622] border border-white/[0.08] rounded-xl", className)}>
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-bold text-white text-sm">{title}</h3>
+        <h3 className="font-semibold text-white text-sm">{title}</h3>
         {action}
       </header>
       <div className="h-64 w-full">{children}</div>
@@ -120,7 +120,7 @@ export function SimpleBarChart({
           <CartesianGrid strokeDasharray="3 3" stroke="#1f293d" vertical={false} />
           <XAxis dataKey={xKey} {...axisProps} />
           <YAxis {...axisProps} />
-          <Tooltip {...tooltipStyle} cursor={{ fill: "#1e293b55" }} />
+          <Tooltip {...tooltipStyle} cursor={{ fill: "rgba(255,255,255,0.04)" }} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
           {series.map((s, i) => (
             <Bar

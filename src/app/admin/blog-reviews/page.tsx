@@ -255,63 +255,62 @@ export default function AdminBlogReviewsPage() {
     <div className="space-y-6 animate-fade-in text-zinc-100">
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-[#1e293b] border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-xl shadow-2xl animate-slide-in">
-          <CheckCircle className="w-5 h-5 text-emerald-400" />
-          <span className="text-sm font-semibold">{toastMessage}</span>
+        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-[#111622] border border-emerald-500/30 text-emerald-400 px-4 py-2.5 rounded-lg shadow-xl animate-slide-in">
+          <CheckCircle className="w-4 h-4 text-emerald-400" />
+          <span className="text-xs font-medium">{toastMessage}</span>
         </div>
       )}
 
       {/* HEADER SECTION */}
       <div>
-        <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
-          <BookOpen className="w-7 h-7 text-emerald-400" />
-          Kiểm Duyệt Blog & Đánh Giá
+        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+          <BookOpen className="w-6 h-6 text-emerald-400" />
+          Kiểm duyệt Blog & Đánh giá
         </h1>
         <p className="text-xs text-zinc-400 mt-1">
-          Quản lý các bài viết kiến thức và tra cứu danh sách đánh giá thực tế
-          của hội viên (UC-52.1 & UC-52.2)
+          Quản lý các bài viết kiến thức và tra cứu danh sách đánh giá thực tế của hội viên
         </p>
       </div>
 
       {/* STATS OVERVIEW CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-[#1e293b] border border-zinc-800/40 rounded-2xl p-5 shadow-md flex items-center justify-between">
-          <div className="space-y-1 text-left">
-            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">
-              Blog Đã Xuất Bản
+        <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-5 shadow-xs flex items-center justify-between">
+          <div className="space-y-0.5 text-left">
+            <p className="text-[10px] text-zinc-400 font-medium uppercase tracking-wider">
+              Blog đã xuất bản
             </p>
-            <p className="text-xl font-black text-white">42 bài viết</p>
+            <p className="text-xl font-bold text-white tabular-nums">42 bài viết</p>
           </div>
-          <span className="p-3 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-xl">
+          <span className="p-2.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg">
             <BookOpen className="w-5 h-5" />
           </span>
         </div>
 
-        <div className="bg-[#1e293b] border border-zinc-800/40 rounded-2xl p-5 shadow-md flex items-center justify-between">
-          <div className="space-y-1 text-left">
-            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">
-              Điểm Đánh Giá Trung Bình
+        <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-5 shadow-xs flex items-center justify-between">
+          <div className="space-y-0.5 text-left">
+            <p className="text-[10px] text-zinc-400 font-medium uppercase tracking-wider">
+              Điểm đánh giá trung bình
             </p>
-            <div className="text-xl font-black text-white flex items-center gap-1.5">
-              <Star className="w-5 h-5 fill-amber-400 text-amber-400 shrink-0 stroke-none" />
+            <div className="text-xl font-bold text-white flex items-center gap-1.5 tabular-nums">
+              <Star className="w-4 h-4 fill-amber-400 text-amber-400 shrink-0 stroke-none" />
               <span>{reviewStats.averageRating} / 5.0</span>
             </div>
           </div>
-          <span className="p-3 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-xl">
+          <span className="p-2.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-lg">
             <Star className="w-5 h-5 fill-amber-400 stroke-none" />
           </span>
         </div>
 
-        <div className="bg-[#1e293b] border border-zinc-800/40 rounded-2xl p-5 shadow-md flex items-center justify-between">
-          <div className="space-y-1 text-left">
-            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">
-              Tổng Lượt Đánh Giá Phòng Tập
+        <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-5 shadow-xs flex items-center justify-between">
+          <div className="space-y-0.5 text-left">
+            <p className="text-[10px] text-zinc-400 font-medium uppercase tracking-wider">
+              Tổng lượt đánh giá phòng tập
             </p>
-            <p className="text-xl font-black text-white">
+            <p className="text-xl font-bold text-white tabular-nums">
               {reviewStats.totalReviews} lượt đánh giá
             </p>
           </div>
-          <span className="p-3 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-xl">
+          <span className="p-2.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-lg">
             <MessageSquare className="w-5 h-5" />
           </span>
         </div>
@@ -343,11 +342,11 @@ export default function AdminBlogReviewsPage() {
 
       {/* TAB 1: BLOG MODERATION */}
       {activeTab === "blog" && (
-        <div className="bg-[#1e293b] border border-zinc-850 rounded-2xl overflow-hidden shadow-md">
+        <div className="bg-[#111622] border border-white/[0.08] rounded-xl overflow-hidden shadow-xs">
           <div className="overflow-x-auto w-full">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-800/80 bg-slate-900/30">
+                <tr className="border-b border-white/[0.07] bg-[#090d14]">
                   <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
                     Ảnh bìa & Tiêu đề
                   </th>
@@ -437,7 +436,7 @@ export default function AdminBlogReviewsPage() {
       {activeTab === "review" && (
         <div className="space-y-4">
           {/* Search & Filter Toolbar */}
-          <div className="bg-[#1e293b] border border-zinc-850 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+          <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-3">
             <div className="relative w-full sm:w-80">
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
               <input
@@ -446,7 +445,7 @@ export default function AdminBlogReviewsPage() {
                 onChange={(e) => setReviewSearch(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && fetchGymReviews()}
                 placeholder="Tìm tên hội viên, nội dung..."
-                className="w-full bg-[#0c101d] border border-zinc-800 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
+                className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25"
               />
             </div>
 
@@ -492,11 +491,11 @@ export default function AdminBlogReviewsPage() {
           </div>
 
           {/* Table of Gym Reviews */}
-          <div className="bg-[#1e293b] border border-zinc-850 rounded-2xl overflow-hidden shadow-md">
+          <div className="bg-[#111622] border border-white/[0.08] rounded-xl overflow-hidden shadow-xs">
             <div className="overflow-x-auto w-full">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-zinc-800/80 bg-slate-900/30">
+                  <tr className="border-b border-white/[0.07] bg-[#090d14]">
                     <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
                       Hội viên
                     </th>
@@ -624,22 +623,22 @@ export default function AdminBlogReviewsPage() {
       {/* MODAL 1: XEM & DUYỆT BÀI VIẾT */}
       {selectedBlog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#1e293b] border border-zinc-800 rounded-2xl w-full max-w-[640px] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
-            <div className="p-5 border-b border-zinc-850 flex items-center justify-between">
-              <h3 className="text-sm font-extrabold uppercase text-white tracking-widest flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-emerald-400" />
+          <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-[640px] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
+            <div className="p-5 border-b border-white/[0.06] flex items-center justify-between">
+              <h3 className="text-xs font-semibold uppercase text-white tracking-wider flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-emerald-400" />
                 Kiểm duyệt bài viết PT
               </h3>
               <button
                 onClick={() => setSelectedBlog(null)}
-                className="text-zinc-500 hover:text-white cursor-pointer"
+                className="text-zinc-400 hover:text-white cursor-pointer p-1"
               >
                 ✕
               </button>
             </div>
 
             <div className="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
-              <div className="border border-zinc-800 rounded-xl overflow-hidden h-44 bg-zinc-900">
+              <div className="border border-white/[0.08] rounded-xl overflow-hidden h-44 bg-[#090d14]">
                 <img
                   src={selectedBlog.coverImage}
                   alt={selectedBlog.title}
@@ -648,54 +647,54 @@ export default function AdminBlogReviewsPage() {
               </div>
 
               <div className="space-y-1">
-                <span className="px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[9px] font-black rounded uppercase tracking-wider">
+                <span className="px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-medium rounded uppercase tracking-wider">
                   {selectedBlog.category}
                 </span>
-                <h4 className="text-lg font-black text-white leading-snug">
+                <h4 className="text-base font-semibold text-white leading-snug">
                   {selectedBlog.title}
                 </h4>
               </div>
 
-              <div className="flex items-center gap-2.5 pb-4 border-b border-zinc-850">
+              <div className="flex items-center gap-2.5 pb-4 border-b border-white/[0.06]">
                 <img
                   src={selectedBlog.authorAvatar}
                   alt={selectedBlog.authorName}
-                  className="w-8 h-8 rounded-full object-cover border border-zinc-800"
+                  className="w-8 h-8 rounded-full object-cover border border-white/[0.08]"
                 />
                 <div className="text-left">
-                  <p className="text-xs font-bold text-white">
+                  <p className="text-xs font-medium text-white">
                     Tác giả: {selectedBlog.authorName}
                   </p>
-                  <p className="text-[9px] text-zinc-500">
+                  <p className="text-[10px] text-zinc-500">
                     Ngày gửi: {selectedBlog.submittedDate}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-1">
-                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
+                <p className="text-[11px] font-medium text-zinc-400">
                   Nội dung bài viết
                 </p>
-                <p className="text-xs text-zinc-300 leading-relaxed bg-[#0c101d]/60 p-4 border border-zinc-850 rounded-xl whitespace-pre-line">
+                <p className="text-xs text-zinc-300 leading-relaxed bg-[#090d14] p-4 border border-white/[0.08] rounded-xl whitespace-pre-line">
                   {selectedBlog.content}
                 </p>
               </div>
             </div>
 
-            <div className="p-4 bg-slate-900/40 border-t border-zinc-850 flex justify-end gap-3">
+            <div className="p-4 bg-[#111622] border-t border-white/[0.06] flex justify-end gap-3">
               <button
                 type="button"
                 onClick={() => rejectBlog(selectedBlog.id, selectedBlog.title)}
-                className="px-4 py-2.5 bg-red-500/10 border border-red-500/20 hover:bg-red-500/25 text-red-400 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                className="px-4 py-2 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 text-rose-400 font-medium text-xs rounded-xl transition-colors cursor-pointer"
               >
                 Từ chối duyệt
               </button>
               <button
                 type="button"
                 onClick={() => approveBlog(selectedBlog.id, selectedBlog.title)}
-                className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/10 transition-colors cursor-pointer"
+                className="px-4 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
               >
-                Duyệt & Xuất Bản
+                Duyệt & xuất bản
               </button>
             </div>
           </div>
@@ -705,15 +704,15 @@ export default function AdminBlogReviewsPage() {
       {/* MODAL 2: PHẢN HỒI ĐÁNH GIÁ */}
       {selectedReview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#1e293b] border border-zinc-800 rounded-2xl w-full max-w-[440px] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
-            <div className="p-5 border-b border-zinc-850 flex items-center justify-between">
-              <h3 className="text-sm font-extrabold uppercase text-white tracking-widest flex items-center gap-2">
+          <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-[440px] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
+            <div className="p-5 border-b border-white/[0.06] flex items-center justify-between">
+              <h3 className="text-xs font-semibold uppercase text-white tracking-wider flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-emerald-400" />
                 Phản hồi đánh giá
               </h3>
               <button
                 onClick={() => setSelectedReview(null)}
-                className="text-zinc-500 hover:text-white cursor-pointer"
+                className="text-zinc-400 hover:text-white cursor-pointer p-1"
               >
                 ✕
               </button>
@@ -721,9 +720,9 @@ export default function AdminBlogReviewsPage() {
 
             <form onSubmit={submitReviewReply}>
               <div className="p-6 space-y-4">
-                <div className="bg-[#0c101d]/60 border border-zinc-850 p-4 rounded-xl space-y-2">
+                <div className="bg-[#090d14] border border-white/[0.08] p-4 rounded-xl space-y-2">
                   <div className="flex justify-between items-center">
-                    <span className="font-extrabold text-white text-xs">
+                    <span className="font-semibold text-white text-xs">
                       {selectedReview.memberName}
                     </span>
                     <div className="flex items-center gap-0.5 text-amber-400">
@@ -739,7 +738,7 @@ export default function AdminBlogReviewsPage() {
                   </div>
                   <p className="text-[10px] text-zinc-400">
                     Ngày đánh giá:{" "}
-                    <span className="font-bold text-zinc-300">
+                    <span className="font-medium text-zinc-300">
                       {selectedReview.formattedDate}
                     </span>
                   </p>
@@ -749,7 +748,7 @@ export default function AdminBlogReviewsPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-[9px] font-bold text-zinc-400 uppercase tracking-widest">
+                  <label className="block text-[11px] font-medium text-zinc-400">
                     Nội dung phản hồi chính thức của phòng gym
                   </label>
                   <textarea
@@ -758,22 +757,22 @@ export default function AdminBlogReviewsPage() {
                     value={replyInput}
                     onChange={(e) => setReplyInput(e.target.value)}
                     placeholder="Nhập nội dung phản hồi của phòng gym..."
-                    className="w-full px-4 py-3 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none resize-none"
+                    className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/25 rounded-xl text-xs text-white focus:outline-none resize-none"
                   />
                 </div>
               </div>
 
-              <div className="p-4 bg-slate-900/40 border-t border-zinc-850 flex justify-end gap-3">
+              <div className="p-4 bg-[#111622] border-t border-white/[0.06] flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setSelectedReview(null)}
-                  className="px-4 py-2 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 font-bold text-xs rounded-xl cursor-pointer"
+                  className="px-4 py-2 border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.05] text-zinc-300 font-medium text-xs rounded-xl cursor-pointer"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg transition-colors flex items-center gap-1 cursor-pointer"
+                  className="px-4 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" /> Gửi phản hồi
                 </button>
@@ -786,25 +785,25 @@ export default function AdminBlogReviewsPage() {
       {/* MODAL 3: XEM CHI TIẾT ĐÁNH GIÁ (UC-52.2: View Gym Reviews Detail - Staff) */}
       {selectedReviewDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#1e293b] border border-zinc-800 rounded-3xl w-full max-w-xl overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
+          <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
             {/* Header */}
-            <div className="p-5 border-b border-zinc-850 flex items-center justify-between bg-slate-900/40">
+            <div className="p-5 border-b border-white/[0.06] flex items-center justify-between bg-[#111622]">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center">
                   <Star className="w-4 h-4 fill-amber-400 stroke-none" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-black text-white">
-                    Chi Tiết Đánh Giá Phòng Gym
+                  <h3 className="text-sm font-semibold text-white">
+                    Chi tiết đánh giá phòng gym
                   </h3>
-                  <p className="text-[10px] text-zinc-400">
+                  <p className="text-[10px] text-zinc-400 font-mono">
                     Mã đánh giá: {selectedReviewDetail.id}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedReviewDetail(null)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.05] transition-colors cursor-pointer"
               >
                 ✕
               </button>
@@ -813,15 +812,15 @@ export default function AdminBlogReviewsPage() {
             {/* Modal Body */}
             <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
               {/* Member Card */}
-              <div className="bg-[#0c101d] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between">
+              <div className="bg-[#090d14] border border-white/[0.08] rounded-xl p-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-black text-base">
+                  <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] text-zinc-200 flex items-center justify-center font-semibold text-sm">
                     {selectedReviewDetail.customer?.fullName?.[0] || "H"}
                   </div>
                   <div>
-                    <h4 className="font-black text-sm text-white flex items-center gap-2">
+                    <h4 className="font-semibold text-sm text-white flex items-center gap-2">
                       {selectedReviewDetail.customer?.fullName}
-                      <span className="text-[10px] font-mono px-2 py-0.5 bg-zinc-900 text-zinc-400 rounded-md border border-zinc-800">
+                      <span className="text-[10px] font-mono px-2 py-0.5 bg-white/[0.04] text-zinc-400 rounded-md border border-white/[0.08]">
                         {selectedReviewDetail.customer?.customerCode}
                       </span>
                     </h4>
@@ -843,17 +842,17 @@ export default function AdminBlogReviewsPage() {
                 </div>
 
                 <div className="text-right">
-                  <span className="px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-lg flex items-center gap-1">
-                    <Package className="w-3 h-3" />
+                  <span className="px-2.5 py-1 bg-white/[0.04] border border-white/[0.08] text-zinc-300 text-[10px] font-medium rounded-lg flex items-center gap-1">
+                    <Package className="w-3 h-3 text-emerald-400" />
                     {selectedReviewDetail.customer?.packageName}
                   </span>
                 </div>
               </div>
 
               {/* Review Score & Time */}
-              <div className="flex items-center justify-between bg-zinc-900/60 border border-zinc-850 px-4 py-3 rounded-xl text-xs">
+              <div className="flex items-center justify-between bg-white/[0.02] border border-white/[0.06] px-4 py-3 rounded-xl text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-zinc-400">
+                  <span className="font-medium text-zinc-400">
                     Số sao đánh giá:
                   </span>
                   <div className="flex items-center gap-0.5 text-amber-400">
@@ -865,7 +864,7 @@ export default function AdminBlogReviewsPage() {
                         />
                       ),
                     )}
-                    <span className="font-black text-xs text-white ml-1.5">
+                    <span className="font-bold text-xs text-white ml-1.5 tabular-nums">
                       {selectedReviewDetail.rating} / 5 sao
                     </span>
                   </div>
@@ -879,19 +878,18 @@ export default function AdminBlogReviewsPage() {
 
               {/* Qualitative Comment */}
               <div className="space-y-1.5 text-xs text-left">
-                <label className="font-black text-zinc-400 uppercase tracking-widest text-[10px]">
-                  Nội dung phản ánh (Cơ sở vật chất & Vệ sinh)
+                <label className="font-medium text-zinc-400 text-[11px]">
+                  Nội dung phản ánh (Cơ sở vật chất & vệ sinh)
                 </label>
-                <div className="p-4 bg-[#0c101d] border border-zinc-800 rounded-2xl text-zinc-200 leading-relaxed whitespace-pre-line text-xs font-normal">
+                <div className="p-4 bg-[#090d14] border border-white/[0.08] rounded-xl text-zinc-200 leading-relaxed whitespace-pre-line text-xs font-normal">
                   {selectedReviewDetail.comment}
                 </div>
               </div>
 
               {/* Attached Images */}
               <div className="space-y-1.5 text-xs text-left">
-                <label className="font-black text-zinc-400 uppercase tracking-widest text-[10px] flex items-center gap-1">
-                  <ImageIcon className="w-3 h-3 text-zinc-500" /> Hình ảnh đính
-                  kèm
+                <label className="font-medium text-zinc-400 text-[11px] flex items-center gap-1">
+                  <ImageIcon className="w-3 h-3 text-zinc-500" /> Hình ảnh đính kèm
                 </label>
                 {selectedReviewDetail.images &&
                 selectedReviewDetail.images.length > 0 ? (
@@ -899,7 +897,7 @@ export default function AdminBlogReviewsPage() {
                     {selectedReviewDetail.images.map((imgUrl, idx) => (
                       <div
                         key={idx}
-                        className="h-24 rounded-xl overflow-hidden border border-zinc-800 bg-zinc-900"
+                        className="h-24 rounded-xl overflow-hidden border border-white/[0.08] bg-[#090d14]"
                       >
                         <img
                           src={imgUrl}
@@ -910,7 +908,7 @@ export default function AdminBlogReviewsPage() {
                     ))}
                   </div>
                 ) : (
-                  <div className="p-4 text-center bg-zinc-900/40 rounded-xl border border-zinc-850 text-zinc-500 text-[11px]">
+                  <div className="p-4 text-center bg-white/[0.02] rounded-xl border border-white/[0.06] text-zinc-400 text-[11px]">
                     Hội viên không đính kèm hình ảnh cho lượt đánh giá này.
                   </div>
                 )}
@@ -919,10 +917,10 @@ export default function AdminBlogReviewsPage() {
               {/* Official Response */}
               {selectedReviewDetail.replyComment && (
                 <div className="space-y-1.5 text-xs text-left">
-                  <label className="font-black text-emerald-400 uppercase tracking-widest text-[10px]">
+                  <label className="font-medium text-emerald-400 text-[11px]">
                     Phản hồi chính thức từ phòng gym
                   </label>
-                  <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/25 rounded-2xl text-emerald-300 leading-relaxed text-xs">
+                  <div className="p-3.5 bg-white/[0.03] border border-white/[0.08] rounded-xl text-zinc-300 leading-relaxed text-xs">
                     {selectedReviewDetail.replyComment}
                   </div>
                 </div>
@@ -930,11 +928,11 @@ export default function AdminBlogReviewsPage() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 bg-slate-900/40 border-t border-zinc-850 flex justify-end gap-3">
+            <div className="p-4 bg-[#111622] border-t border-white/[0.06] flex justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setSelectedReviewDetail(null)}
-                className="px-4 py-2 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 font-bold text-xs rounded-xl cursor-pointer"
+                className="px-4 py-2 border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.05] text-zinc-300 font-medium text-xs rounded-xl cursor-pointer"
               >
                 Đóng
               </button>
@@ -958,7 +956,7 @@ export default function AdminBlogReviewsPage() {
                   setSelectedReviewDetail(null);
                   setSelectedReview(targetRev);
                 }}
-                className="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <MessageSquare className="w-3.5 h-3.5" /> Soạn phản hồi
               </button>

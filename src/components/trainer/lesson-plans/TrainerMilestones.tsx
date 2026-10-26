@@ -41,7 +41,7 @@ export function TrainerMilestones() {
         {MILESTONES.map((m) => (
           <div
             key={m.id}
-            className="card-surface grid gap-4 p-5 md:grid-cols-[1fr_1fr_1.4fr] bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl"
+            className="card-surface grid gap-4 p-5 md:grid-cols-[1fr_1fr_1.4fr] bg-[#111622] border border-white/[0.08] rounded-xl"
           >
             <div>
               <div className="flex items-center gap-2">
@@ -50,20 +50,20 @@ export function TrainerMilestones() {
                   label={m.done ? "Đã đạt" : "Đang tiến hành"}
                 />
               </div>
-              <p className="mt-2 font-bold text-white text-sm">{m.title}</p>
+              <p className="mt-2 font-semibold text-white text-sm">{m.title}</p>
             </div>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div>
-                <p className="text-[10px] uppercase font-bold text-zinc-500">
+            <div className="grid grid-cols-2 gap-2 text-xs tabular-nums">
+              <div className="bg-[#090d14] p-2 rounded-lg border border-white/[0.08]">
+                <p className="text-[10px] font-medium text-zinc-500">
                   Mục tiêu
                 </p>
-                <p className="font-bold text-white text-sm">{m.target}</p>
+                <p className="font-semibold text-white text-sm mt-0.5">{m.target}</p>
               </div>
-              <div>
-                <p className="text-[10px] uppercase font-bold text-zinc-500">
+              <div className="bg-[#090d14] p-2 rounded-lg border border-white/[0.08]">
+                <p className="text-[10px] font-medium text-zinc-500">
                   Thực tế
                 </p>
-                <p className="font-bold text-white text-sm">{m.actual}</p>
+                <p className="font-semibold text-white text-sm mt-0.5">{m.actual}</p>
               </div>
             </div>
             <div className="flex gap-2">
@@ -74,10 +74,12 @@ export function TrainerMilestones() {
                 onChange={(e) =>
                   setNotes((n) => ({ ...n, [m.id]: e.target.value }))
                 }
+                className="bg-[#090d14] border-white/[0.08] text-xs"
               />
               <Button
                 variant="outline"
                 onClick={() => toast.success("Đã lưu nhận xét cột mốc.")}
+                className="border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 rounded-lg text-xs"
               >
                 Lưu
               </Button>

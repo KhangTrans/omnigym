@@ -49,31 +49,31 @@ export default function InitialAssessmentPage() {
   const currentRoleName = roleNameMap[role] || "Nhân sự nội bộ";
 
   return (
-    <div className="min-h-screen bg-[#070b13] py-8 sm:py-12 text-zinc-100">
+    <div className="min-h-screen bg-[#090d14] py-8 sm:py-12 text-zinc-100">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb & Navigation */}
         <div className="mb-6 flex items-center gap-2 text-xs text-zinc-400">
-          <Link href="/" className="hover:text-zinc-200 transition">
+          <Link href="/" className="hover:text-zinc-200 transition-colors">
             Trang chủ
           </Link>
           <span>/</span>
-          <Link href="/profile" className="hover:text-zinc-200 transition">
+          <Link href="/profile" className="hover:text-zinc-200 transition-colors">
             Hồ sơ hội viên
           </Link>
           <span>/</span>
-          <span className="text-emerald-400">Khảo sát thể trạng ban đầu</span>
+          <span className="text-zinc-200 font-medium">Khảo sát thể trạng ban đầu</span>
         </div>
 
         {/* Header giới thiệu chức năng */}
-        <div className="mb-8 rounded-2xl border border-[#1a2438] bg-gradient-to-r from-[#0c1424] via-[#101b33] to-[#0c1424] p-6 sm:p-8 shadow-lg">
+        <div className="mb-8 rounded-xl border border-white/[0.07] bg-[#111622] p-6 sm:p-8 shadow-xs">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
-                <HeartPulse className="h-3.5 w-3.5" />
-                HỒ SƠ THỂ TRẠNG & SỨC KHỎE HỘI VIÊN
+              <div className="inline-flex items-center gap-2 rounded-md border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-zinc-300">
+                <HeartPulse className="h-3.5 w-3.5 text-emerald-400" />
+                Hồ sơ thể trạng & sức khỏe hội viên
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-50">
-                Đánh Giá Thể Trạng Ban Đầu
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                Đánh giá thể trạng ban đầu
               </h1>
               <p className="max-w-2xl text-xs sm:text-sm leading-relaxed text-zinc-400">
                 Khảo sát sức khỏe là điều kiện tiên quyết giúp hệ thống và huấn luyện viên
@@ -86,36 +86,36 @@ export default function InitialAssessmentPage() {
 
         {/* Trạng thái Loading Auth */}
         {loading && (
-          <div className="flex min-h-[360px] flex-col items-center justify-center space-y-3 rounded-2xl border border-[#1a2438] bg-[#0c1424] p-8 text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
-            <p className="text-sm text-zinc-400">Đang xác thực thông tin tài khoản...</p>
+          <div className="flex min-h-[360px] flex-col items-center justify-center space-y-3 rounded-xl border border-white/[0.07] bg-[#111622] p-8 text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
+            <p className="text-sm text-zinc-400 font-medium">Đang xác thực thông tin tài khoản...</p>
           </div>
         )}
 
         {/* Trạng thái chưa đăng nhập */}
         {!loading && !isSignedIn && (
-          <div className="rounded-2xl border border-amber-500/30 bg-[#0c1424] p-8 sm:p-12 text-center shadow-xl">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-500/10 text-amber-400">
-              <AlertCircle className="h-8 w-8" />
+          <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-8 sm:p-12 text-center shadow-xs">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-zinc-300">
+              <AlertCircle className="h-6 w-6 text-zinc-300" />
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-zinc-100">
-              Yêu cầu đăng nhập tài khoản Hội viên
+            <h2 className="text-xl sm:text-2xl font-bold text-white">
+              Yêu cầu đăng nhập tài khoản hội viên
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-400">
-              Bạn cần đăng nhập tài khoản Hội viên để thông tin khảo sát y tế và mục tiêu thể hình
+              Bạn cần đăng nhập tài khoản hội viên để thông tin khảo sát y tế và mục tiêu thể hình
               được lưu trữ trực tiếp vào hồ sơ cá nhân của bạn.
             </p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/login?redirect=/khao-sat-suc-khoe"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400"
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-100 px-5 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-white shadow-xs"
               >
                 <LogIn className="h-4 w-4" />
                 Đăng nhập ngay
               </Link>
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-xl border border-[#1a2438] bg-[#121c32] px-6 py-3 text-sm font-medium text-zinc-200 transition hover:border-zinc-700 hover:text-white"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.04] px-5 py-2.5 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.08] hover:text-white"
               >
                 Đăng ký tài khoản
               </Link>
@@ -123,14 +123,14 @@ export default function InitialAssessmentPage() {
           </div>
         )}
 
-        {/* Trạng thái đăng nhập nhưng không phải Hội viên (Admin, Staff, Trainer...) */}
+        {/* Trạng thái đăng nhập nhưng không phải Hội viên */}
         {!loading && isInternalStaff && (
-          <div className="rounded-2xl border border-blue-500/30 bg-[#0c1424] p-8 sm:p-12 text-center shadow-xl">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blue-500/10 text-blue-400">
-              <ShieldAlert className="h-8 w-8" />
+          <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-8 sm:p-12 text-center shadow-xs">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-zinc-300">
+              <ShieldAlert className="h-6 w-6 text-zinc-300" />
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold text-zinc-100">
-              Chức năng dành riêng cho Hội viên (Customer)
+            <h2 className="text-xl sm:text-2xl font-bold text-white">
+              Chức năng dành riêng cho hội viên (Customer)
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-400">
               Bạn hiện đang đăng nhập với tài khoản <strong className="text-zinc-200">{currentRoleName}</strong>. Biểu mẫu khảo sát thể trạng này được dùng để thiết lập hồ sơ rèn luyện cho khách hàng hội viên.
@@ -138,7 +138,7 @@ export default function InitialAssessmentPage() {
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href={getRedirectPathByRole(user)}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400"
+                className="inline-flex items-center gap-2 rounded-xl bg-zinc-100 px-5 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-white shadow-xs"
               >
                 Về trang quản lý của bạn
                 <ArrowRight className="h-4 w-4" />
@@ -151,8 +151,8 @@ export default function InitialAssessmentPage() {
         {!loading && isSignedIn && !isInternalStaff && (
           <Suspense
             fallback={
-              <div className="flex min-h-[300px] flex-col items-center justify-center space-y-3 rounded-2xl border border-[#1a2438] bg-[#0c1424] p-8 text-center">
-                <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
+              <div className="flex min-h-[300px] flex-col items-center justify-center space-y-3 rounded-xl border border-white/[0.07] bg-[#111622] p-8 text-center">
+                <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
                 <p className="text-sm text-zinc-400">Đang khởi tạo biểu mẫu khảo sát...</p>
               </div>
             }

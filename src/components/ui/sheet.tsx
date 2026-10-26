@@ -98,7 +98,7 @@ export function SheetContent({
       {/* Drawer */}
       <div
         className={cn(
-          "fixed z-50 gap-4 bg-[#0c1424] p-6 shadow-2xl transition ease-in-out border-zinc-800 text-zinc-100",
+          "fixed z-50 gap-4 bg-[#111622] p-6 shadow-2xl transition ease-in-out border-white/[0.08] text-zinc-100",
           sideStyles,
           className
         )}
@@ -106,7 +106,7 @@ export function SheetContent({
         {children}
         <button
           onClick={() => ctx.setOpen(false)}
-          className="absolute right-4 top-4 rounded-md p-1 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+          className="absolute right-4 top-4 rounded-lg p-1.5 text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
         >
           <X className="h-4 w-4" />
           <span className="sr-only">Đóng</span>

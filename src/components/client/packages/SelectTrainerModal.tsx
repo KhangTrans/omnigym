@@ -325,37 +325,37 @@ export default function SelectTrainerModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-[#0d1527] border border-[#1a2438] rounded-3xl max-w-2xl w-full p-5 sm:p-7 space-y-5 shadow-2xl relative my-auto animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-200">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-5 shadow-2xl relative my-auto animate-in zoom-in-95 duration-200">
         {/* Nút đóng */}
         <button
           onClick={handleClose}
           disabled={isCheckingOut}
-          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+          className="absolute top-5 right-5 w-7 h-7 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* MÀN HÌNH 2: POPUP XÁC NHẬN ĐĂNG KÝ GÓI PT VỚI HLV ĐÃ CHỌN */}
         {confirmingTrainer ? (
-          <div className="space-y-6 animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center gap-2 pb-3 border-b border-zinc-800">
+          <div className="space-y-5 animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center gap-2 pb-3 border-b border-white/[0.07]">
               <button
                 type="button"
                 onClick={() => {
                   setConfirmingTrainer(null);
                 }}
                 disabled={isCheckingOut}
-                className="p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                className="p-1 rounded-lg hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
-              <h3 className="text-lg font-black text-white">
+              <h3 className="text-base font-semibold text-white">
                 Xác nhận đăng ký gói PT 1-kèm-1
               </h3>
             </div>
 
-            <div className="space-y-3 bg-[#070b13] p-4 rounded-2xl border border-zinc-800/80 text-xs">
+            <div className="space-y-3 bg-[#090d14] p-4 rounded-xl border border-white/[0.07] text-xs">
               <div className="flex justify-between">
                 <span className="text-zinc-400">Gói đăng ký:</span>
                 <span className="font-bold text-white text-right">{packageItem.name}</span>
@@ -447,36 +447,37 @@ export default function SelectTrainerModal({
             {/* Modal Header */}
             <div className="space-y-2 pr-8">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <Sparkles className="w-3 h-3" /> Bước chọn Huấn luyện viên
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <span>Bước chọn Huấn luyện viên</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-black text-white leading-tight">
+              <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
                 Chọn Huấn Luyện Viên Cá Nhân (PT)
               </h2>
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-                <span className="font-bold text-zinc-300">Gói đăng ký:</span>
-                <span className="px-2.5 py-0.5 rounded-lg bg-[#070b13] border border-zinc-800 text-emerald-400 font-extrabold">
+              <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
+                <span className="font-medium text-zinc-300">Gói đăng ký:</span>
+                <span className="px-2 py-0.5 rounded-md bg-[#090d14] border border-white/[0.07] text-emerald-400 font-semibold">
                   {packageItem.name}
                 </span>
                 {packageItem.totalSessions ? (
-                  <span className="text-zinc-400 font-medium">
+                  <span className="text-zinc-400 font-normal">
                     • {packageItem.totalSessions} buổi kèm 1-1
                   </span>
                 ) : null}
-                <span className="text-emerald-400 font-mono font-black ml-auto">
+                <span className="text-emerald-400 font-mono font-bold ml-auto tabular-nums">
                   {formatVND(packageItem.price)}
                 </span>
               </div>
             </div>
 
             {/* Search & Tier Filters (Chỉ 3 Tier: JUNIOR, SENIOR, MASTER) */}
-            <div className="space-y-3 pt-1">
+            <div className="space-y-2.5 pt-0.5">
               <div className="relative">
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Tìm kiếm theo tên HLV, chuyên môn (Tăng cơ, Giảm mỡ...)"
-                  className="w-full pl-9 pr-4 py-2.5 bg-[#070b13] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white placeholder:text-zinc-500 focus:outline-none transition-colors"
+                  className="w-full pl-9 pr-4 py-2 bg-[#090d14] border border-white/[0.08] focus:border-white/30 rounded-lg text-xs text-white placeholder:text-zinc-500 focus:outline-none transition-colors"
                 />
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500" />
               </div>
@@ -492,10 +493,10 @@ export default function SelectTrainerModal({
                     <button
                       key={tab.id}
                       onClick={() => setSelectedTier(tab.id)}
-                      className={`px-3 py-1 rounded-lg font-bold text-xs transition-all whitespace-nowrap cursor-pointer ${
+                      className={`px-3 py-1 rounded-md font-medium text-xs transition-all whitespace-nowrap cursor-pointer ${
                         selectedTier === tab.id
-                          ? "bg-emerald-500 text-zinc-950 font-black shadow-md shadow-emerald-500/20"
-                          : "bg-[#070b13] border border-zinc-800 text-zinc-400 hover:text-white"
+                          ? "bg-zinc-100 text-zinc-950 font-semibold shadow-xs"
+                          : "bg-[#090d14] border border-white/[0.08] text-zinc-400 hover:text-white"
                       }`}
                     >
                       {tab.label}
@@ -503,41 +504,41 @@ export default function SelectTrainerModal({
                   ))}
                 </div>
               ) : (
-                <div className="flex items-center gap-2 p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300">
+                <div className="flex items-center gap-2 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300">
                   <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-400" />
                   <span>
                     Gói tập này chỉ áp dụng cho Huấn luyện viên cấp bậc:{" "}
-                    <strong className="text-white uppercase font-black">{requiredTier}</strong>
+                    <strong className="text-white uppercase font-semibold">{requiredTier}</strong>
                   </span>
                 </div>
               )}
             </div>
 
             {/* Danh sách Huấn luyện viên */}
-            <div className="max-h-[50vh] overflow-y-auto space-y-3 pr-1 scrollbar-thin scrollbar-thumb-zinc-800">
+            <div className="max-h-[50vh] overflow-y-auto space-y-2.5 pr-1 scrollbar-thin scrollbar-thumb-zinc-800">
               {loading ? (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {[1, 2, 3].map((i) => (
                     <div
                       key={i}
-                      className="p-4 rounded-2xl bg-[#070b13]/60 border border-zinc-800/80 animate-pulse flex items-center gap-3"
+                      className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.07] animate-pulse flex items-center gap-3"
                     >
-                      <div className="w-14 h-14 rounded-xl bg-zinc-800" />
+                      <div className="w-12 h-12 rounded-lg bg-zinc-800" />
                       <div className="space-y-2 flex-1">
-                        <div className="h-4 bg-zinc-800 rounded w-1/3" />
-                        <div className="h-3 bg-zinc-800 rounded w-1/2" />
+                        <div className="h-3.5 bg-zinc-800 rounded w-1/3" />
+                        <div className="h-2.5 bg-zinc-800 rounded w-1/2" />
                       </div>
                     </div>
                   ))}
                 </div>
               ) : error ? (
-                <div className="p-6 text-center text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-2xl">
+                <div className="p-6 text-center text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl">
                   {error}
                 </div>
               ) : filteredTrainers.length === 0 ? (
-                <div className="p-8 text-center text-xs text-zinc-500 bg-[#070b13]/40 border border-zinc-800/60 rounded-2xl space-y-2">
-                  <Users className="w-8 h-8 mx-auto text-zinc-600" />
-                  <p className="font-bold text-zinc-400">Không tìm thấy huấn luyện viên phù hợp</p>
+                <div className="p-8 text-center text-xs text-zinc-500 bg-[#090d14] border border-white/[0.07] rounded-xl space-y-2">
+                  <Users className="w-7 h-7 mx-auto text-zinc-600" />
+                  <p className="font-semibold text-zinc-400">Không tìm thấy huấn luyện viên phù hợp</p>
                   <p className="text-[11px]">Vui lòng thử lại với từ khóa tìm kiếm hoặc cấp bậc khác.</p>
                 </div>
               ) : (
@@ -562,10 +563,10 @@ export default function SelectTrainerModal({
                   return (
                     <div
                       key={coach.id}
-                      className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group ${
+                      className={`p-3.5 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group ${
                         isCoachFullyBooked
-                          ? "bg-[#070b13]/40 border-zinc-800/50 opacity-70"
-                          : "bg-[#070b13] border border-zinc-800/80 hover:border-emerald-500/40"
+                          ? "bg-[#090d14]/60 border-white/[0.04] opacity-60"
+                          : "bg-[#090d14] border-white/[0.07] hover:border-white/20"
                       }`}
                     >
                       {/* Cột trái: Avatar + Tên + Chuyên môn */}
@@ -578,7 +579,7 @@ export default function SelectTrainerModal({
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center bg-gradient-to-tr from-emerald-500/20 to-emerald-600/30 text-white font-black text-sm">
+                            <div className="w-full h-full flex items-center justify-center bg-zinc-800 text-white font-semibold text-xs border border-white/[0.08]">
                               {getInitials(coach.fullName)}
                             </div>
                           )}
@@ -670,10 +671,10 @@ export default function SelectTrainerModal({
         )}
       </div>
 
-      {/* ================= MODAL CẢNH BÁO TƯƠNG THÍCH LỊCH THẤP (ĐỒNG NHẤT 100% VỚI TRANG HLV) ================= */}
+      {/* ================= MODAL CẢNH BÁO TƯƠNG THÍCH LỊCH THẤP ================= */}
       {showWarningModal && pendingTrainer && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="max-w-md w-full bg-[#0d1527] border border-amber-500/40 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 relative">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="max-w-md w-full bg-[#111622] border border-amber-500/30 rounded-2xl p-6 shadow-xl space-y-5 relative">
             <button
               onClick={() => {
                 setShowWarningModal(false);
@@ -684,12 +685,12 @@ export default function SelectTrainerModal({
               <X className="w-5 h-5" />
             </button>
 
-            <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto shadow-lg shadow-amber-500/10">
-              <AlertTriangle className="w-7 h-7" />
+            <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto">
+              <AlertTriangle className="w-6 h-6" />
             </div>
 
             <div className="text-center space-y-2">
-              <h3 className="text-lg font-black text-white">
+              <h3 className="text-base font-semibold text-white">
                 {memberSlots.length === 0
                   ? "Bạn Chưa Thiết Lập Giờ Rảnh"
                   : "Mức Độ Tương Thích Lịch Thấp"}
@@ -702,7 +703,7 @@ export default function SelectTrainerModal({
                 ) : (
                   <>
                     Khung giờ rảnh của bạn và Huấn luyện viên <strong>{pendingTrainer.fullName}</strong> chỉ trùng khớp{" "}
-                    <span className="text-amber-400 font-bold font-mono">
+                    <span className="text-amber-400 font-semibold font-mono tabular-nums">
                       {matchingSlotsCount} ca/tuần
                     </span>{" "}
                     (ít hơn 2 ca/tuần theo khuyến nghị).
@@ -718,20 +719,20 @@ export default function SelectTrainerModal({
 
             {/* Chi tiết lịch rảnh của bạn nếu đã có */}
             {memberSlots.length > 0 && (
-              <div className="p-3.5 rounded-2xl bg-[#070b13] border border-zinc-800 space-y-2 text-xs">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+              <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.07] space-y-2 text-xs">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
                   Lịch rảnh đã lưu của bạn:
                 </div>
                 <div className="space-y-1.5">
                   {memberSlots.map((s, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between text-[11px] text-zinc-300 py-0.5 border-b border-zinc-800/50 last:border-0"
+                      className="flex items-center justify-between text-[11px] text-zinc-300 py-0.5 border-b border-white/[0.05] last:border-0"
                     >
-                      <span className="font-semibold text-emerald-400">
+                      <span className="font-medium text-emerald-400">
                         {DAY_LABELS[s.dayOfWeek] || `Thứ ${s.dayOfWeek}`}:
                       </span>
-                      <span className="font-mono">
+                      <span className="font-mono tabular-nums">
                         {s.startTime} - {s.endTime}
                       </span>
                     </div>

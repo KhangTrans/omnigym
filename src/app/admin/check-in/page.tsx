@@ -17,6 +17,8 @@ import {
   ArrowRight,
   Search,
   TrendingUp,
+  Activity,
+  Clock,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import { useToast } from "@/components/ToastProvider";
@@ -183,31 +185,28 @@ export default function AdminStaffCheckInPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Top Banner & Control Actions */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#111827] border border-zinc-800 p-5 rounded-2xl shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#111622] border border-white/[0.08] p-4 sm:p-5 rounded-xl shadow-xs">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-              CỔNG CHECK-IN LỄ TÂN
+            <span className="text-xs font-semibold text-white">
+              Cổng soát vé & Điểm danh
             </span>
-            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-900 border border-zinc-800 text-zinc-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-900 border border-zinc-800 text-zinc-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               Turnstile Online
             </div>
           </div>
-          <h1 className="text-xl font-black text-white tracking-wide">
-            Cổng Soát Vé & Điểm Danh Hội Viên
-          </h1>
           <p className="text-xs text-zinc-400">
             Hệ thống đối soát tự động điều kiện gói tập thành viên và giới hạn 1 lượt vào mỗi ngày.
           </p>
         </div>
 
         {/* Quick controls */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => setSoundEnabled((prev) => !prev)}
-            className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors flex items-center gap-2 cursor-pointer ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors flex items-center gap-1.5 cursor-pointer ${
               soundEnabled
                 ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
                 : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200"
@@ -216,12 +215,12 @@ export default function AdminStaffCheckInPage() {
           >
             {soundEnabled ? (
               <>
-                <Volume2 className="w-4 h-4" />
+                <Volume2 className="w-3.5 h-3.5" />
                 <span>Âm thanh: Bật</span>
               </>
             ) : (
               <>
-                <VolumeX className="w-4 h-4" />
+                <VolumeX className="w-3.5 h-3.5" />
                 <span>Âm thanh: Tắt</span>
               </>
             )}
@@ -230,94 +229,90 @@ export default function AdminStaffCheckInPage() {
           <button
             type="button"
             onClick={handleReset}
-            className="px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Làm mới lượt quét
+            <span>Làm mới</span>
           </button>
         </div>
       </div>
 
       {/* Navigation Tabs Switcher */}
-      <div className="flex border-b border-zinc-800">
-        <div className="flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-bold text-white border-b-2 border-emerald-500 bg-emerald-500/5">
+      <div className="flex border-b border-white/[0.08] gap-4">
+        <div className="flex items-center gap-2 pb-2.5 text-xs sm:text-sm font-semibold text-white border-b-2 border-emerald-500">
           <QrCode className="w-4 h-4 text-emerald-400" />
-          <span>Quét Mã & Điểm Danh Trực Tiếp</span>
+          <span>Quét mã & Điểm danh trực tiếp</span>
         </div>
         <Link
           href="/admin/check-in/statistics"
-          className="flex items-center gap-2 px-5 py-3 text-xs sm:text-sm font-semibold text-zinc-400 hover:text-zinc-200 border-b-2 border-transparent transition-colors"
+          className="flex items-center gap-2 pb-2.5 text-xs sm:text-sm font-medium text-zinc-400 hover:text-zinc-200 border-b-2 border-transparent transition-colors"
         >
           <TrendingUp className="w-4 h-4 text-zinc-400" />
-          <span>Mật Độ & Khung Giờ Cao Điểm</span>
+          <span>Mật độ & Khung giờ cao điểm</span>
         </Link>
       </div>
 
-      {/* KPI Stats Row */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-[#111827] border border-zinc-800 rounded-2xl p-4 flex items-center gap-3 shadow-lg">
-          <div className="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl">
-            <Zap className="w-5 h-5" />
+      {/* KPI Stats Row (Clean 4 metrics, no rainbow boxes) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-zinc-400 text-xs">
+            <span className="font-medium">Lượt vào hôm nay</span>
+            <Activity className="w-4 h-4 text-zinc-500" />
           </div>
-          <div>
-            <p className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
-              Lượt vào hôm nay
-            </p>
-            <p className="text-xl font-black text-white mt-0.5">
+          <div className="mt-2">
+            <p className="text-2xl font-bold tracking-tight text-white tabular-nums">
               {stats.totalToday} <span className="text-xs font-normal text-zinc-400">lượt</span>
             </p>
+            <p className="text-[11px] text-zinc-500 mt-0.5">Thời gian thực trong ngày</p>
           </div>
         </div>
 
-        <div className="bg-[#111827] border border-zinc-800 rounded-2xl p-4 flex items-center gap-3 shadow-lg">
-          <div className="p-3 bg-blue-500/10 text-blue-400 rounded-xl">
-            <Users className="w-5 h-5" />
+        <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-zinc-400 text-xs">
+            <span className="font-medium">Hội viên duy nhất</span>
+            <Users className="w-4 h-4 text-zinc-500" />
           </div>
-          <div>
-            <p className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
-              Hội viên duy nhất
-            </p>
-            <p className="text-xl font-black text-white mt-0.5">
+          <div className="mt-2">
+            <p className="text-2xl font-bold tracking-tight text-white tabular-nums">
               {stats.uniqueMembers} <span className="text-xs font-normal text-zinc-400">người</span>
             </p>
+            <p className="text-[11px] text-zinc-500 mt-0.5">Khách hàng đến tập</p>
           </div>
         </div>
 
-        <div className="bg-[#111827] border border-zinc-800 rounded-2xl p-4 flex items-center gap-3 shadow-lg">
-          <div className="p-3 bg-purple-500/10 text-purple-400 rounded-xl">
-            <ShieldCheck className="w-5 h-5" />
+        <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-zinc-400 text-xs">
+            <span className="font-medium">Chế độ kiểm soát</span>
+            <ShieldCheck className="w-4 h-4 text-emerald-400" />
           </div>
-          <div>
-            <p className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
-              Chế độ kiểm soát
+          <div className="mt-2">
+            <p className="text-lg font-bold tracking-tight text-white">
+              1 lượt / ngày
             </p>
-            <p className="text-xs font-black text-purple-300 mt-1">
-              Tự động đối soát
-            </p>
+            <p className="text-[11px] text-emerald-400 font-medium mt-0.5">Tự động đối soát</p>
           </div>
         </div>
 
-        <div className="bg-[#111827] border border-zinc-800 rounded-2xl p-4 flex items-center gap-3 shadow-lg">
-          <div className="p-3 bg-amber-500/10 text-amber-400 rounded-xl">
-            <Sparkles className="w-5 h-5" />
+        <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 flex flex-col justify-between">
+          <div className="flex items-center justify-between text-zinc-400 text-xs">
+            <span className="font-medium">Độ trễ đối soát</span>
+            <Clock className="w-4 h-4 text-zinc-500" />
           </div>
-          <div>
-            <p className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
-              Thời gian đối soát
+          <div className="mt-2">
+            <p className="text-lg font-bold tracking-tight text-white tabular-nums">
+              &lt; 100ms
             </p>
-            <p className="text-sm font-black text-emerald-400 mt-1">
-              Tức thì (&lt; 0.1s)
-            </p>
+            <p className="text-[11px] text-emerald-400 font-medium mt-0.5">Xác thực tức thì</p>
           </div>
         </div>
       </div>
 
       {/* Main Interactive Check-in Split: Scanner & Manual on Left | Result HUD on Right */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left Column (7 cols): Camera Scanner + Fast Barcode Input */}
-        <div className="lg:col-span-7 flex flex-col gap-5">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        {/* Left Column (7 cols on XL): Camera Scanner + Fast Barcode Input */}
+        <div className="xl:col-span-7 flex flex-col gap-4">
           {/* Camera Scanner Viewport */}
-          <div className="flex-1 min-h-[380px]">
+          <div className="w-full">
             <QrCameraScanner
               onScanSuccess={(code) => handleVerify(code)}
               isProcessing={isProcessing}
@@ -328,15 +323,18 @@ export default function AdminStaffCheckInPage() {
           </div>
 
           {/* Fast Manual / Gun Barcode Input */}
-          <div className="bg-[#111827] border border-zinc-800 rounded-2xl p-5 shadow-xl">
-            <div className="flex items-center gap-2 mb-3">
-              <Keyboard className="w-4 h-4 text-emerald-400" />
-              <h3 className="text-xs font-black uppercase text-white tracking-wider">
-                Nhập Thủ Công / Quét Súng Barcode (USB)
-              </h3>
+          <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 shadow-xs">
+            <div className="flex items-center justify-between mb-2.5">
+              <div className="flex items-center gap-2">
+                <Keyboard className="w-4 h-4 text-zinc-400" />
+                <h3 className="text-xs font-semibold text-zinc-200">
+                  Nhập thủ công hoặc quét súng barcode USB
+                </h3>
+              </div>
+              <span className="text-[10px] text-zinc-500 font-mono hidden sm:inline">Phím tắt: Enter</span>
             </div>
 
-            <form onSubmit={handleManualSubmit} className="space-y-3">
+            <form onSubmit={handleManualSubmit} className="space-y-2">
               <div className="relative">
                 <input
                   ref={inputRef}
@@ -345,12 +343,12 @@ export default function AdminStaffCheckInPage() {
                   value={manualInput}
                   onChange={(e) => setManualInput(e.target.value)}
                   disabled={isProcessing}
-                  className="w-full bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/60 rounded-xl px-4 py-3 text-xs text-white focus:outline-none placeholder:text-zinc-500 transition-colors"
+                  className="w-full bg-[#090d14] border border-zinc-800 focus:border-emerald-500/60 rounded-lg px-3.5 py-2.5 text-xs text-white focus:outline-none placeholder:text-zinc-500 transition-colors"
                 />
                 <button
                   type="submit"
                   disabled={isProcessing || !manualInput.trim()}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 px-4 py-1.5 bg-emerald-500 hover:bg-emerald-600 disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 text-xs font-black rounded-lg transition-colors cursor-pointer shadow-md shadow-emerald-500/10"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-zinc-100 hover:bg-white disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 text-xs font-semibold rounded-md transition-colors cursor-pointer"
                 >
                   {isProcessing ? "Đang xử lý..." : "Xác nhận"}
                 </button>
@@ -359,8 +357,8 @@ export default function AdminStaffCheckInPage() {
           </div>
         </div>
 
-        {/* Right Column (5 cols): Dynamic Result HUD Card */}
-        <div className="lg:col-span-5 flex flex-col">
+        {/* Right Column (5 cols on XL): Dynamic Result HUD Card */}
+        <div className="xl:col-span-5 flex flex-col">
           <CheckInResultCard
             result={result}
             error={errorMsg}

@@ -69,20 +69,20 @@ export function TrainerCalendar() {
           }))}
         />
       ) : (
-        <div className="card-surface overflow-x-auto bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl">
+        <div className="card-surface overflow-x-auto bg-[#111622] border border-white/[0.08] rounded-xl shadow-xs">
           <table className="w-full min-w-[820px] text-sm">
             <thead>
-              <tr className="bg-zinc-900/40">
-                <th className="w-20 p-3 text-left text-xs font-semibold text-zinc-400">
+              <tr className="bg-[#090d14]">
+                <th className="w-20 p-3 text-left text-xs font-medium text-zinc-400">
                   Giờ
                 </th>
                 {days.map((d, i) => (
                   <th
                     key={d}
                     className={cn(
-                      "p-3 text-left text-xs font-semibold",
+                      "p-3 text-left text-xs font-medium",
                       dates[i] === "2026-09-25"
-                        ? "text-emerald-400 font-bold"
+                        ? "text-emerald-400 font-semibold"
                         : "text-zinc-400"
                     )}
                   >
@@ -93,7 +93,7 @@ export function TrainerCalendar() {
             </thead>
             <tbody>
               {hours.map((h) => (
-                <tr key={h} className="border-t border-[#1a2438]">
+                <tr key={h} className="border-t border-white/[0.07]">
                   <td className="p-3 text-xs font-mono text-zinc-400">{h}</td>
                   {dates.map((d) => {
                     const s = SESSIONS.find((x) => x.date === d && x.start === h);

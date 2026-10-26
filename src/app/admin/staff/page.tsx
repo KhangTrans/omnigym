@@ -158,7 +158,7 @@ export default function AdminStaffPage() {
 
           <button
             onClick={handleOpenCreate}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-semibold text-sm transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition shadow-xs cursor-pointer"
           >
             <Plus className="size-4" />
             <span>Tạo nhân viên</span>
@@ -167,7 +167,7 @@ export default function AdminStaffPage() {
       </div>
 
       {/* Toolbar Filter & Search Bar */}
-      <div className="p-4 rounded-2xl border border-[#1a2438] bg-[#0c1424]/70 backdrop-blur-md flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 rounded-2xl border border-white/[0.07] bg-[#111622] flex flex-wrap items-center justify-between gap-3">
         {/* Ô Tìm kiếm */}
         <div className="relative w-full sm:w-80">
           <Search
@@ -179,7 +179,7 @@ export default function AdminStaffPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Tìm theo tên, email, số điện thoại..."
-            className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl pl-10 pr-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
+            className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl pl-10 pr-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
           />
         </div>
 
@@ -191,17 +191,17 @@ export default function AdminStaffPage() {
               setStatusFilter(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full bg-[#121c32] border border-[#1a2b4b] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 transition-colors cursor-pointer"
+            className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/25 transition-colors cursor-pointer"
           >
-            <option value="ALL" className="bg-[#121c32]">Trạng thái: Tất cả</option>
-            <option value="ACTIVE" className="bg-[#121c32]">Đang làm việc</option>
-            <option value="LOCKED" className="bg-[#121c32]">Đã nghỉ</option>
+            <option value="ALL" className="bg-[#111622]">Trạng thái: Tất cả</option>
+            <option value="ACTIVE" className="bg-[#111622]">Đang làm việc</option>
+            <option value="LOCKED" className="bg-[#111622]">Đã nghỉ</option>
           </select>
         </div>
       </div>
 
       {/* Main Table Container */}
-      <div className="rounded-2xl border border-[#1a2438] bg-[#0c1424]/60 overflow-hidden shadow-xl">
+      <div className="rounded-2xl border border-white/[0.07] bg-[#111622] overflow-hidden">
         {/* Bảng Dữ Liệu (DataTable) */}
         {isInitialLoading ? (
           <div className="p-16 text-center flex flex-col items-center justify-center gap-3">
@@ -212,10 +212,10 @@ export default function AdminStaffPage() {
           </div>
         ) : staffList.length === 0 ? (
           <div className="p-12 text-center flex flex-col items-center justify-center gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-[#121c32] border border-[#1a2b4b] flex items-center justify-center text-zinc-500">
-              <Users className="w-7 h-7" />
+            <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-zinc-400">
+              <Users className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-bold text-white mt-1">Không tìm thấy nhân viên nào</h3>
+            <h3 className="text-base font-semibold text-white mt-1">Không tìm thấy nhân viên nào</h3>
             <p className="text-xs text-zinc-400 max-w-sm">
               Không có dữ liệu phù hợp với bộ lọc hoặc từ khoá tìm kiếm của bạn.
             </p>
@@ -224,7 +224,7 @@ export default function AdminStaffPage() {
                 setSearch("");
                 setStatusFilter("ALL");
               }}
-              className="mt-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white rounded-xl transition-all"
+              className="mt-2 px-4 py-2 bg-white/[0.06] hover:bg-white/[0.1] text-xs font-semibold text-white rounded-xl border border-white/[0.1] transition-all cursor-pointer"
             >
               Đặt lại bộ lọc
             </button>
@@ -233,15 +233,15 @@ export default function AdminStaffPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#1a2438] bg-[#121c32]/80 text-zinc-400 text-[11px] uppercase tracking-wider font-bold">
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[240px]">Nhân viên</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[140px]">Điện thoại</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[140px]">Ngày tạo</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[160px]">Trạng thái</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap text-right min-w-[130px]">Thao tác</th>
+                <tr className="border-b border-white/[0.07] bg-[#0c1017] text-zinc-400 text-[11px] uppercase tracking-wider font-semibold">
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[240px]">Nhân viên</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[140px]">Điện thoại</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[140px]">Ngày tạo</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[160px]">Trạng thái</th>
+                  <th className="py-3 px-4 whitespace-nowrap text-right min-w-[130px]">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1a2438]">
+              <tbody className="divide-y divide-white/[0.06]">
                 {staffList.map((staff) => {
                   const initials =
                     staff.fullName
@@ -255,18 +255,18 @@ export default function AdminStaffPage() {
                   return (
                     <tr
                       key={staff.staff_id}
-                      className="hover:bg-[#121c32]/40 transition-colors group"
+                      className="hover:bg-white/[0.02] transition-colors group"
                     >
                       {/* Cột Nhân viên: Avatar + Tên + Email */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-3 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center font-bold text-xs text-emerald-400 shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center font-semibold text-xs text-zinc-200 shrink-0">
                             {initials}
                           </div>
                           <div className="min-w-0">
                             <p
                               onClick={() => handleOpenDetail(staff)}
-                              className="font-bold text-white hover:text-emerald-400 cursor-pointer transition-colors truncate max-w-xs"
+                              className="font-semibold text-white hover:text-emerald-400 cursor-pointer transition-colors truncate max-w-xs"
                               title={staff.fullName}
                             >
                               {staff.fullName}
@@ -357,8 +357,8 @@ export default function AdminStaffPage() {
         )}
 
         {/* Footer Phân Trang */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1a2438] p-4 text-xs text-zinc-400 bg-[#0c1424]/80">
-          <p>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] p-4 text-xs text-zinc-400 bg-[#111622]">
+          <p className="tabular-nums">
             Hiển thị {staffList.length} / {totalCount} bản ghi
           </p>
 
@@ -366,17 +366,17 @@ export default function AdminStaffPage() {
             <button
               onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
               disabled={currentPage <= 1}
-              className="px-3 py-1 rounded-lg border border-[#1a2b4b] bg-[#121c32] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Trước
             </button>
-            <span className="px-1 text-zinc-300">
+            <span className="px-1 text-zinc-300 tabular-nums">
               Trang {currentPage} / {totalPages}
             </span>
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage >= totalPages}
-              className="px-3 py-1 rounded-lg border border-[#1a2b4b] bg-[#121c32] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Sau
             </button>

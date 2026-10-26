@@ -513,9 +513,9 @@ export function TrainerCustomerDetail() {
                   <button
                     type="button"
                     onClick={() => setShowAssessmentModal(true)}
-                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500/15 via-teal-500/15 to-emerald-500/15 border border-emerald-500/30 py-2.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 hover:border-emerald-500/50 transition shadow-sm cursor-pointer"
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] py-2 text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer"
                   >
-                    <HeartPulse className="size-4 text-emerald-400 animate-pulse" />
+                    <HeartPulse className="size-4 text-emerald-400" />
                     <span>Xem chi tiết khảo sát thể trạng</span>
                   </button>
                 )}
@@ -776,14 +776,14 @@ function TrainerAssessmentDetailModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-2xl rounded-2xl border border-zinc-800 bg-[#0c1424] text-zinc-100 shadow-2xl overflow-hidden z-10 max-h-[90vh] flex flex-col">
+      <div className="relative w-full max-w-2xl rounded-xl border border-white/[0.08] bg-[#111622] text-zinc-100 shadow-2xl overflow-hidden z-10 max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-800/80 px-6 py-4 bg-[#0a101f]">
+        <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-4 bg-[#111622]">
           <div className="flex items-center gap-3">
             <Avatar
               name={customerName}
               src={avatarUrl}
-              className="size-10 text-xs border border-emerald-500/30 shrink-0"
+              className="size-10 text-xs border border-white/[0.08] shrink-0"
             />
             <div>
               <h3 className="text-base font-bold text-white">Khảo Sát Thể Trạng Ban Đầu</h3>
@@ -793,7 +793,7 @@ function TrainerAssessmentDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition cursor-pointer"
+            className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/[0.04] hover:text-white transition cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
@@ -928,11 +928,11 @@ function TrainerAssessmentDetailModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end border-t border-zinc-800/80 bg-[#0a101f] px-6 py-3.5">
+        <div className="flex items-center justify-end border-t border-white/[0.08] bg-[#111622] px-6 py-3.5">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-zinc-700 bg-zinc-800/80 px-5 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-700 hover:text-white transition cursor-pointer"
+            className="rounded-lg border border-white/[0.08] bg-[#090d14] px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white transition cursor-pointer"
           >
             Đóng
           </button>

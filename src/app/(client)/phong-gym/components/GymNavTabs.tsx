@@ -103,22 +103,22 @@ export default function GymNavTabs({
     <div className="space-y-2">
       {/* 1. Mobile Quick Dropdown Selector (< 640px) */}
       <div className="sm:hidden relative">
-        <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-wider block mb-1">
+        <label className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider block mb-1">
           Chuyên mục đang xem:
         </label>
         <div className="relative">
           <select
             value={activeTab}
             onChange={(e) => setActiveTab(e.target.value as ClientGymTabType)}
-            className="w-full appearance-none bg-[#0e1628] border border-emerald-500/40 rounded-xl px-4 py-3 text-xs font-bold text-white pr-10 focus:outline-none focus:ring-1 focus:ring-emerald-500 shadow-lg"
+            className="w-full appearance-none bg-[#090d14] border border-white/[0.08] rounded-lg px-3.5 py-2.5 text-xs font-medium text-white pr-10 focus:outline-none focus:border-white/25"
           >
             {tabs.map((tab) => (
-              <option key={tab.id} value={tab.id} className="bg-[#0b101d] text-white">
+              <option key={tab.id} value={tab.id} className="bg-[#111622] text-white">
                 {tab.label}
               </option>
             ))}
           </select>
-          <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-emerald-400">
+          <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-400">
             <ChevronDown className="w-4 h-4" />
           </div>
         </div>
@@ -128,7 +128,7 @@ export default function GymNavTabs({
       <div className="relative">
         <div
           ref={scrollContainerRef}
-          className="flex gap-1.5 sm:gap-2 overflow-x-auto pb-1.5 pt-0.5 border-b border-zinc-800 text-[11px] sm:text-xs font-bold scrollbar-none snap-x snap-mandatory"
+          className="flex gap-1.5 sm:gap-2 overflow-x-auto pb-1.5 pt-0.5 border-b border-white/[0.08] text-[11px] sm:text-xs font-medium scrollbar-none snap-x snap-mandatory"
           style={{ WebkitOverflowScrolling: "touch" }}
         >
           {tabs.map((tab) => {
@@ -138,10 +138,10 @@ export default function GymNavTabs({
                 key={tab.id}
                 ref={isActive ? activeBtnRef : null}
                 onClick={() => setActiveTab(tab.id as ClientGymTabType)}
-                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl whitespace-nowrap transition-all cursor-pointer border shrink-0 snap-center ${
+                className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg whitespace-nowrap transition-colors cursor-pointer border shrink-0 snap-center ${
                   isActive
-                    ? "bg-emerald-500 text-zinc-950 font-black border-emerald-500 shadow-md shadow-emerald-500/20 scale-[1.02]"
-                    : "bg-[#0d1527] text-zinc-400 border-[#1a2438] hover:text-white hover:border-zinc-700 active:scale-95"
+                    ? "bg-zinc-100 text-zinc-950 font-semibold border-white/20 shadow-xs"
+                    : "bg-[#111622] text-zinc-400 border-white/[0.08] hover:text-white hover:bg-white/[0.04]"
                 }`}
               >
                 {tab.icon}

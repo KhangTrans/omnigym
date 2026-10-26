@@ -40,11 +40,11 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-3 pb-2 border-b border-[#1a2438]", className)}>
+    <div className={cn("flex flex-col gap-2.5 pb-3 border-b border-white/[0.07]", className)}>
       {breadcrumbs?.length ? <Breadcrumbs items={breadcrumbs} /> : null}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-2xl font-black tracking-tight text-white md:text-3xl">{title}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">{title}</h1>
           {description ? (
             <p className="max-w-2xl text-xs sm:text-sm text-zinc-400">{description}</p>
           ) : null}

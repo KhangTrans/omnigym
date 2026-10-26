@@ -354,10 +354,10 @@ export function TrainerExerciseEdit() {
   if (loadError) {
     return (
       <OPage area="trainer" title="Cập nhật bài tập tùy chỉnh" parent={EX}>
-        <div className="p-16 rounded-2xl border border-zinc-800 bg-[#0c1424]/40 text-center space-y-4">
+        <div className="p-16 rounded-xl border border-white/[0.08] bg-[#111622] text-center space-y-4">
           <p className="text-sm text-zinc-300">{loadError}</p>
           <div className="pt-2">
-            <ButtonLink variant="outline" to="/trainer/exercises">
+            <ButtonLink variant="outline" to="/trainer/exercises" className="border-white/[0.08] bg-[#090d14] text-zinc-300 rounded-lg">
               <ArrowLeft className="w-4 h-4 mr-1.5" />
               Quay lại danh sách bài tập
             </ButtonLink>
@@ -405,7 +405,7 @@ export function TrainerExerciseEdit() {
 
             <Field label="Nhóm cơ chính">
               <Select value={muscleGroup} onValueChange={(val) => setMuscleGroup(val)}>
-                <SelectTrigger className="bg-[#121c32]/80 border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
                   <SelectValue placeholder="Chọn nhóm cơ" />
                 </SelectTrigger>
                 <SelectContent className="max-h-80 overflow-y-auto">
@@ -420,7 +420,7 @@ export function TrainerExerciseEdit() {
 
             <Field label="Dụng cụ tập luyện">
               <Select value={equipment} onValueChange={(val) => setEquipment(val)}>
-                <SelectTrigger className="bg-[#121c32]/80 border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
                   <SelectValue placeholder="Chọn dụng cụ" />
                 </SelectTrigger>
                 <SelectContent className="max-h-80 overflow-y-auto">
@@ -443,7 +443,7 @@ export function TrainerExerciseEdit() {
 
             <Field label="Mức độ vận động">
               <Select value={level} onValueChange={(val) => setLevel(val)}>
-                <SelectTrigger className="bg-[#121c32]/80 border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
                   <SelectValue placeholder="Chọn cấp độ" />
                 </SelectTrigger>
                 <SelectContent>
@@ -536,8 +536,8 @@ export function TrainerExerciseEdit() {
               </div>
             ) : (
               <div className="space-y-3">
-                <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-[#1a2438] hover:border-emerald-500/50 rounded-xl cursor-pointer bg-[#121c32]/30 hover:bg-[#121c32]/60 transition text-center group">
-                  <div className="p-3 rounded-full bg-emerald-500/10 text-emerald-400 group-hover:scale-110 transition mb-2">
+                <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-white/[0.08] hover:border-white/20 rounded-xl cursor-pointer bg-[#090d14] hover:bg-white/[0.02] transition text-center group">
+                  <div className="p-3 rounded-full bg-emerald-500/10 text-emerald-400 group-hover:scale-105 transition mb-2 border border-emerald-500/20">
                     {isUploadingVideo ? (
                       <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
                     ) : (
@@ -561,7 +561,7 @@ export function TrainerExerciseEdit() {
 
                 {isUploadingVideo && (
                   <div className="space-y-1.5">
-                    <div className="flex justify-between text-[11px] text-zinc-400">
+                    <div className="flex justify-between text-[11px] text-zinc-400 tabular-nums">
                       <span>Đang tải lên Cloudinary CDN...</span>
                       <span>{uploadProgress}%</span>
                     </div>
@@ -576,7 +576,7 @@ export function TrainerExerciseEdit() {
               </div>
             )}
 
-            <div className="rounded-lg border border-[#1a2438] bg-[#121c32]/40 p-3 flex gap-2.5">
+            <div className="rounded-lg border border-white/[0.08] bg-[#090d14] p-3 flex gap-2.5">
               <Info className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               <p className="text-xs text-zinc-400 leading-relaxed">
                 Bài tập tuỳ chỉnh chỉ hiển thị cho học viên của bạn và được áp dụng ngay vào các giáo án đang liên kết.

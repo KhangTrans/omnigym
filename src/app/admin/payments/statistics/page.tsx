@@ -264,7 +264,7 @@ export default function PaymentStatisticsPage() {
             variant="outline"
             onClick={() => fetchStatistics()}
             disabled={loading}
-            className="h-9 border-[#1e2e4a] bg-[#0c1424] hover:bg-slate-800 text-slate-300 hover:text-white rounded-xl text-xs cursor-pointer"
+            className="h-9 border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 hover:text-white rounded-xl text-xs cursor-pointer"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`}
@@ -278,35 +278,35 @@ export default function PaymentStatisticsPage() {
               if (typeof window !== "undefined") window.print();
             }}
             disabled={loading || !data}
-            className="h-9 border-[#1e2e4a] bg-[#0c1424] hover:bg-slate-800 text-slate-300 hover:text-white rounded-xl text-xs cursor-pointer"
+            className="h-9 border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 hover:text-white rounded-xl text-xs cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5 mr-1.5" />
-            In Báo Cáo
+            In báo cáo
           </Button>
 
           <Button
             onClick={handleExportCSV}
             disabled={loading || !data}
-            className="h-9 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold text-xs rounded-xl shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
+            className="h-9 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 mr-1.5" />
-            Xuất Báo Cáo CSV
+            Xuất CSV
           </Button>
         </div>
       </div>
 
       {/* 2. Tab Navigation Switcher between Payment List and Statistics */}
-      <div className="flex items-center gap-2 border-b border-slate-800 overflow-x-auto no-scrollbar">
+      <div className="flex items-center gap-2 border-b border-white/[0.07] overflow-x-auto no-scrollbar">
         <Link
           href="/admin/payments"
-          className="pb-3 px-3 text-xs font-semibold border-b-2 border-transparent text-slate-400 hover:text-white transition-all flex items-center gap-2 whitespace-nowrap shrink-0"
+          className="pb-2.5 px-3 text-xs font-medium border-b-2 border-transparent text-zinc-400 hover:text-white transition-colors flex items-center gap-2 whitespace-nowrap shrink-0"
         >
           <Receipt className="w-4 h-4" />
-          Danh Sách Giao Dịch
+          Danh sách giao dịch
         </Link>
-        <div className="pb-3 px-3 text-xs font-semibold border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap shrink-0">
+        <div className="pb-2.5 px-3 text-xs font-semibold border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap shrink-0">
           <TrendingUp className="w-4 h-4" />
-          Báo Cáo Doanh Thu & Dòng Tiền
+          Báo cáo doanh thu & dòng tiền
         </div>
       </div>
 
@@ -394,14 +394,14 @@ export default function PaymentStatisticsPage() {
         </div>
 
         {/* Right: Detailed Breakdown by Time Period Table */}
-        <div className="lg:col-span-7 xl:col-span-7 p-4 sm:p-6 bg-gradient-to-b from-[#0c1424]/90 to-[#0a101d] border border-[#1a2438] rounded-2xl shadow-xl flex flex-col justify-between">
+        <div className="lg:col-span-7 xl:col-span-7 p-4 sm:p-5 bg-[#111622] border border-white/[0.07] rounded-xl shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
-                <h3 className="text-lg font-semibold text-white">
-                  Bảng Kê Chi Tiết Dòng Tiền Theo Mốc Thời Gian
+                <h3 className="text-base font-semibold text-white">
+                  Bảng kê chi tiết dòng tiền theo mốc thời gian
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-zinc-400">
                   Chi tiết doanh thu thu vào, tiền hoàn và dòng tiền ròng theo chu kỳ đã chọn
                 </p>
               </div>
@@ -410,10 +410,10 @@ export default function PaymentStatisticsPage() {
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   onClick={() => setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"))}
-                  className="px-2.5 py-1.5 bg-[#070e1b] border border-[#1e2e4a] hover:border-slate-600 rounded-xl text-xs text-slate-300 flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 bg-[#090d14] border border-white/[0.08] hover:border-white/20 rounded-lg text-xs text-zinc-300 flex items-center gap-1.5 transition-colors cursor-pointer"
                   title="Đổi thứ tự hiển thị"
                 >
-                  <ArrowUpDown className="w-3.5 h-3.5 text-emerald-400" />
+                  <ArrowUpDown className="w-3.5 h-3.5 text-zinc-400" />
                   <span>{sortOrder === "desc" ? "Mới nhất trước" : "Cũ nhất trước"}</span>
                 </button>
 
@@ -423,7 +423,7 @@ export default function PaymentStatisticsPage() {
                     setTablePageSize(Number(e.target.value));
                     setTablePage(1);
                   }}
-                  className="h-8 px-2 bg-[#070e1b] border border-[#1e2e4a] rounded-xl text-xs text-slate-300 focus:outline-none focus:border-emerald-500"
+                  className="h-8 px-2 bg-[#090d14] border border-white/[0.08] rounded-lg text-xs text-zinc-300 focus:outline-none focus:border-white/25 cursor-pointer"
                 >
                   <option value={5}>5 dòng</option>
                   <option value={8}>8 dòng</option>
@@ -435,19 +435,19 @@ export default function PaymentStatisticsPage() {
 
             <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
               <table className="w-full text-left text-xs min-w-[540px]">
-                <thead className="bg-[#070e1b] text-slate-400 font-semibold border-b border-slate-800">
+                <thead className="bg-white/[0.02] text-zinc-400 font-semibold border-b border-white/[0.07]">
                   <tr>
-                    <th className="py-3 px-3 sm:px-4 whitespace-nowrap">Mốc Thời Gian</th>
-                    <th className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">Doanh Thu Vào</th>
-                    <th className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">Tiền Hoàn Trả</th>
-                    <th className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">Dòng Tiền Ròng</th>
-                    <th className="py-3 px-3 sm:px-4 text-center whitespace-nowrap">Số Giao Dịch</th>
+                    <th className="py-3 px-3 sm:px-4 whitespace-nowrap">Mốc thời gian</th>
+                    <th className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">Doanh thu vào</th>
+                    <th className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">Tiền hoàn trả</th>
+                    <th className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">Dòng tiền ròng</th>
+                    <th className="py-3 px-3 sm:px-4 text-center whitespace-nowrap">Số giao dịch</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-white/[0.04]">
                   {paginatedTrend.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="py-8 text-center text-slate-500">
+                      <td colSpan={5} className="py-8 text-center text-zinc-500">
                         Không có dữ liệu trong khoảng thời gian này
                       </td>
                     </tr>
@@ -455,25 +455,25 @@ export default function PaymentStatisticsPage() {
                   {paginatedTrend.map((point) => (
                     <tr
                       key={point.period}
-                      className="hover:bg-slate-800/30 transition-colors"
+                      className="hover:bg-white/[0.02] transition-colors"
                     >
-                      <td className="py-3 px-3 sm:px-4 font-medium text-slate-200 whitespace-nowrap">
+                      <td className="py-3 px-3 sm:px-4 font-medium text-zinc-200 whitespace-nowrap">
                         {point.label}{" "}
-                        <span className="text-slate-500 text-[11px]">
+                        <span className="text-zinc-500 text-[11px] font-mono">
                           ({point.period})
                         </span>
                       </td>
-                      <td className="py-3 px-3 sm:px-4 text-right font-semibold text-emerald-400 whitespace-nowrap">
+                      <td className="py-3 px-3 sm:px-4 text-right font-semibold text-emerald-400 whitespace-nowrap tabular-nums">
                         {formatCurrency(point.inflow)}
                       </td>
-                      <td className="py-3 px-3 sm:px-4 text-right font-medium text-rose-400 whitespace-nowrap">
+                      <td className="py-3 px-3 sm:px-4 text-right font-medium text-rose-400 whitespace-nowrap tabular-nums">
                         {point.outflow > 0 ? `-${formatCurrency(point.outflow)}` : "0 ₫"}
                       </td>
-                      <td className="py-3 px-3 sm:px-4 text-right font-bold text-cyan-300 whitespace-nowrap">
+                      <td className="py-3 px-3 sm:px-4 text-right font-semibold text-zinc-100 whitespace-nowrap tabular-nums">
                         {formatCurrency(point.netFlow)}
                       </td>
-                      <td className="py-3 px-3 sm:px-4 text-center text-slate-300 font-medium whitespace-nowrap">
-                        <span className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700">
+                      <td className="py-3 px-3 sm:px-4 text-center text-zinc-300 font-medium whitespace-nowrap tabular-nums">
+                        <span className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.08]">
                           {point.transactionCount}
                         </span>
                       </td>
@@ -486,19 +486,19 @@ export default function PaymentStatisticsPage() {
 
           {/* Pagination Footer */}
           {sortedTrend.length > 0 && (
-            <div className="mt-4 pt-4 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+            <div className="mt-4 pt-3.5 border-t border-white/[0.07] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
               <div>
                 Hiển thị{" "}
-                <span className="text-white font-medium">
+                <span className="text-white font-medium tabular-nums">
                   {(tablePage - 1) * tablePageSize + 1}
                 </span>{" "}
                 -{" "}
-                <span className="text-white font-medium">
+                <span className="text-white font-medium tabular-nums">
                   {Math.min(tablePage * tablePageSize, sortedTrend.length)}
                 </span>{" "}
                 trên tổng số{" "}
-                <span className="text-white font-medium">{sortedTrend.length}</span>{" "}
-                mốc thời gian
+                <span className="text-white font-medium tabular-nums">{sortedTrend.length}</span>{" "}
+                mốc
               </div>
 
               <div className="flex items-center gap-2">
@@ -507,13 +507,13 @@ export default function PaymentStatisticsPage() {
                   size="sm"
                   onClick={() => setTablePage((p) => Math.max(p - 1, 1))}
                   disabled={tablePage <= 1}
-                  className="h-8 sm:h-9 px-2.5 sm:px-3 bg-[#070e1b] border-[#1e2e4a] text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-40 rounded-lg text-xs cursor-pointer"
+                  className="h-8 px-2.5 bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white disabled:opacity-40 rounded-lg text-xs cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5 mr-1" />
                   Trước
                 </Button>
 
-                <span className="px-3 py-1 sm:py-1.5 bg-[#070e1b] border border-[#1e2e4a] rounded-lg text-xs font-semibold text-slate-300">
+                <span className="px-2.5 py-1 bg-white/[0.04] border border-white/[0.08] rounded-lg text-xs font-medium text-zinc-300 tabular-nums">
                   {tablePage} / {totalTablePages}
                 </span>
 
@@ -522,7 +522,7 @@ export default function PaymentStatisticsPage() {
                   size="sm"
                   onClick={() => setTablePage((p) => Math.min(p + 1, totalTablePages))}
                   disabled={tablePage >= totalTablePages}
-                  className="h-8 sm:h-9 px-2.5 sm:px-3 bg-[#070e1b] border-[#1e2e4a] text-slate-300 hover:text-white hover:bg-slate-800 disabled:opacity-40 rounded-lg text-xs cursor-pointer"
+                  className="h-8 px-2.5 bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white disabled:opacity-40 rounded-lg text-xs cursor-pointer"
                 >
                   Sau
                   <ChevronRight className="w-3.5 h-3.5 ml-1" />

@@ -39,8 +39,8 @@ export default function AssessmentSummaryStep({
   return (
     <div className="space-y-4">
       {/* Khối 1: Tiền sử y tế */}
-      <div className="rounded-xl border border-[#1a2438] bg-[#0c1424] p-5 shadow-sm">
-        <div className="mb-4 flex items-center justify-between border-b border-[#1a2438]/80 pb-3">
+      <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm">
+        <div className="mb-4 flex items-center justify-between border-b border-white/[0.06] pb-3">
           <div className="flex items-center gap-2.5">
             <HeartPulse className="h-4 w-4 text-rose-400" />
             <h4 className="text-sm font-semibold text-zinc-100">
@@ -50,7 +50,7 @@ export default function AssessmentSummaryStep({
           <button
             type="button"
             onClick={() => onEditStep(0)}
-            className="flex items-center gap-1.5 rounded-lg border border-[#1a2438] bg-[#121c32] px-2.5 py-1 text-xs font-medium text-zinc-300 transition hover:border-emerald-500/50 hover:text-emerald-400"
+            className="flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#090d14] px-2.5 py-1 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.05] hover:text-white cursor-pointer"
           >
             <Edit2 className="h-3 w-3" />
             Chỉnh sửa
@@ -58,7 +58,7 @@ export default function AssessmentSummaryStep({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-6 text-xs">
-          <div className="flex items-center justify-between border-b border-zinc-800/40 pb-2">
+          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
             <span className="text-zinc-400">Tim mạch & tuần hoàn:</span>
             <span
               className={`font-medium ${
@@ -73,7 +73,7 @@ export default function AssessmentSummaryStep({
             </span>
           </div>
 
-          <div className="flex items-center justify-between border-b border-zinc-800/40 pb-2">
+          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
             <span className="text-zinc-400">Hô hấp / Hen suyễn:</span>
             <span
               className={`font-medium ${
@@ -88,7 +88,7 @@ export default function AssessmentSummaryStep({
             </span>
           </div>
 
-          <div className="flex items-center justify-between border-b border-zinc-800/40 pb-2">
+          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
             <span className="text-zinc-400">Huyết áp thường ngày:</span>
             <span
               className={`font-medium ${
@@ -107,7 +107,7 @@ export default function AssessmentSummaryStep({
             </span>
           </div>
 
-          <div className="flex items-center justify-between border-b border-zinc-800/40 pb-2">
+          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
             <span className="text-zinc-400">Cơ xương khớp:</span>
             <span
               className={`font-medium ${
@@ -124,14 +124,14 @@ export default function AssessmentSummaryStep({
         </div>
 
         {medicalHistory.hasSpineOrJointInjuries && medicalHistory.injuryDetails && (
-          <div className="mt-3 rounded-lg bg-[#121c32]/80 px-3.5 py-2 text-xs text-zinc-300">
+          <div className="mt-3 rounded-xl bg-[#090d14] border border-white/[0.08] px-3.5 py-2 text-xs text-zinc-300">
             <span className="font-medium text-amber-300">Vị trí chấn thương:</span>{" "}
             {medicalHistory.injuryDetails}
           </div>
         )}
 
         {medicalHistory.hasSevereInjury && (
-          <div className="mt-3 flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
             <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" />
             <span>
               <strong>Cảnh báo chấn thương nặng:</strong> Hệ thống sẽ tự động loại bỏ các bài tập dồn lực lên cột sống (Squat/Deadlift nặng).
@@ -141,8 +141,8 @@ export default function AssessmentSummaryStep({
       </div>
 
       {/* Khối 2: Mục tiêu thể hình & Chỉ số thể trạng */}
-      <div className="rounded-xl border border-[#1a2438] bg-[#0c1424] p-5 shadow-sm">
-        <div className="mb-4 flex items-center justify-between border-b border-[#1a2438]/80 pb-3">
+      <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm">
+        <div className="mb-4 flex items-center justify-between border-b border-white/[0.06] pb-3">
           <div className="flex items-center gap-2.5">
             <Target className="h-4 w-4 text-emerald-400" />
             <h4 className="text-sm font-semibold text-zinc-100">
@@ -152,7 +152,7 @@ export default function AssessmentSummaryStep({
           <button
             type="button"
             onClick={() => onEditStep(1)}
-            className="flex items-center gap-1.5 rounded-lg border border-[#1a2438] bg-[#121c32] px-2.5 py-1 text-xs font-medium text-zinc-300 transition hover:border-emerald-500/50 hover:text-emerald-400"
+            className="flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#090d14] px-2.5 py-1 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.05] hover:text-white cursor-pointer"
           >
             <Edit2 className="h-3 w-3" />
             Chỉnh sửa
@@ -160,7 +160,7 @@ export default function AssessmentSummaryStep({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-6 text-xs">
-          <div className="flex items-center justify-between border-b border-zinc-800/40 pb-2">
+          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
             <span className="text-zinc-400">Mục tiêu trọng tâm:</span>
             <span className="font-semibold text-emerald-400">
               {fitnessGoals.primaryGoal === "Fat Loss"
@@ -177,29 +177,29 @@ export default function AssessmentSummaryStep({
             </span>
           </div>
 
-          <div className="flex items-center justify-between border-b border-zinc-800/40 pb-2">
+          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
             <span className="text-zinc-400">Cân nặng mục tiêu:</span>
-            <span className="font-medium text-zinc-200">
+            <span className="font-medium text-zinc-200 tabular-nums">
               {fitnessGoals.targetWeightKg
                 ? `${fitnessGoals.targetWeightKg} kg`
                 : "Chưa đặt cụ thể"}
             </span>
           </div>
 
-          <div className="flex items-center justify-between border-b border-zinc-800/40 pb-2 sm:border-b-0 sm:pb-0">
+          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2 sm:border-b-0 sm:pb-0">
             <span className="text-zinc-400">Chiều cao:</span>
-            <span className="font-medium text-zinc-200">
+            <span className="font-medium text-zinc-200 tabular-nums">
               {bodyMetrics.heightCm} cm
             </span>
           </div>
 
           <div className="flex items-center justify-between">
             <span className="text-zinc-400">Cân nặng hiện tại:</span>
-            <span className="font-medium text-zinc-200">
+            <span className="font-medium text-zinc-200 tabular-nums">
               {bodyMetrics.weightKg} kg{" "}
               {bmi && (
                 <span className="text-zinc-400 font-normal">
-                  (BMI: <strong className="text-zinc-200">{bmi}</strong> — {bmiClassification})
+                  (BMI: <strong className="text-zinc-200 tabular-nums">{bmi}</strong> — {bmiClassification})
                 </span>
               )}
             </span>
@@ -208,10 +208,10 @@ export default function AssessmentSummaryStep({
       </div>
 
       {/* Khối 3: Thói quen sinh hoạt */}
-      <div className="rounded-xl border border-[#1a2438] bg-[#0c1424] p-5 shadow-sm">
-        <div className="mb-4 flex items-center justify-between border-b border-[#1a2438]/80 pb-3">
+      <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm">
+        <div className="mb-4 flex items-center justify-between border-b border-white/[0.06] pb-3">
           <div className="flex items-center gap-2.5">
-            <Activity className="h-4 w-4 text-indigo-400" />
+            <Activity className="h-4 w-4 text-emerald-400" />
             <h4 className="text-sm font-semibold text-zinc-100">
               3. Thói quen sinh hoạt & Vận động
             </h4>
@@ -219,7 +219,7 @@ export default function AssessmentSummaryStep({
           <button
             type="button"
             onClick={() => onEditStep(2)}
-            className="flex items-center gap-1.5 rounded-lg border border-[#1a2438] bg-[#121c32] px-2.5 py-1 text-xs font-medium text-zinc-300 transition hover:border-emerald-500/50 hover:text-emerald-400"
+            className="flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#090d14] px-2.5 py-1 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.05] hover:text-white cursor-pointer"
           >
             <Edit2 className="h-3 w-3" />
             Chỉnh sửa
@@ -227,7 +227,7 @@ export default function AssessmentSummaryStep({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-6 text-xs">
-          <div className="flex items-center justify-between border-b border-zinc-800/40 pb-2">
+          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
             <span className="text-zinc-400">Mức độ vận động:</span>
             <span className="font-medium text-zinc-200">
               {lifestyleHabits.activityLevel === "SEDENTARY"
@@ -240,16 +240,16 @@ export default function AssessmentSummaryStep({
             </span>
           </div>
 
-          <div className="flex items-center justify-between border-b border-zinc-800/40 pb-2">
+          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
             <span className="text-zinc-400">Thời lượng ngủ:</span>
-            <span className="font-medium text-zinc-200">
+            <span className="font-medium text-zinc-200 tabular-nums">
               {lifestyleHabits.sleepHoursPerNight} giờ / đêm
             </span>
           </div>
         </div>
 
         {lifestyleHabits.dietaryHabit && (
-          <div className="mt-3 rounded-lg bg-[#121c32]/80 px-3.5 py-2 text-xs text-zinc-300">
+          <div className="mt-3 rounded-xl bg-[#090d14] border border-white/[0.08] px-3.5 py-2 text-xs text-zinc-300">
             <span className="font-medium text-zinc-400">Thói quen ăn uống:</span>{" "}
             {lifestyleHabits.dietaryHabit}
           </div>

@@ -192,16 +192,16 @@ export default function TrainerDetailModal({
 
   return (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-        <div className="bg-[#162032] border border-zinc-700/80 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl animate-scale-in">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-fade-in">
+        <div className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
           {/* 1. Modal Header */}
-          <div className="p-5 border-b border-zinc-800 bg-[#121c2e] flex items-center justify-between shrink-0">
+          <div className="p-4 sm:p-5 border-b border-white/[0.07] bg-[#111622] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
                 <Award className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-extrabold text-white">
+                <h3 className="text-base font-semibold text-white">
                   Chi Tiết Hồ Sơ Huấn Luyện Viên
                 </h3>
                 <p className="text-xs text-zinc-400">
@@ -211,7 +211,7 @@ export default function TrainerDetailModal({
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
+              className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -226,7 +226,7 @@ export default function TrainerDetailModal({
           ) : (
             <div className="overflow-y-auto flex-1 p-6 space-y-6 text-xs custom-scrollbar">
               {/* Header Profile Card */}
-              <div className="p-4 bg-[#0f172a] rounded-2xl border border-zinc-800/80 flex flex-col sm:flex-row items-center sm:items-start gap-4">
+              <div className="p-4 bg-[#090d14] rounded-xl border border-white/[0.07] flex flex-col sm:flex-row items-center sm:items-start gap-4">
                 {trainer.avatarUrl ? (
                   <img
                     src={trainer.avatarUrl}
@@ -312,7 +312,7 @@ export default function TrainerDetailModal({
               */}
               {trainer.approvalStatus !== "PENDING" ? (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="p-3 bg-[#0f172a] rounded-xl border border-zinc-800/80 text-center">
+                  <div className="p-3 bg-[#090d14] rounded-xl border border-white/[0.07] text-center">
                     <div className="flex items-center justify-center gap-1 text-emerald-400 font-black text-sm">
                       <Star className="w-4 h-4 fill-emerald-500 text-emerald-500" />
                       <span>{trainer.ratingAvg}</span>
@@ -322,7 +322,7 @@ export default function TrainerDetailModal({
                     </p>
                   </div>
 
-                  <div className="p-3 bg-[#0f172a] rounded-xl border border-zinc-800/80 text-center">
+                  <div className="p-3 bg-[#090d14] rounded-xl border border-white/[0.07] text-center">
                     <div className="flex items-center justify-center gap-1 text-blue-400 font-black text-sm">
                       <Users className="w-4 h-4" />
                       <span>{trainer.activeClients}</span>
@@ -330,7 +330,7 @@ export default function TrainerDetailModal({
                     <p className="text-[10px] text-zinc-400 mt-0.5">Học viên đang kèm</p>
                   </div>
 
-                  <div className="p-3 bg-[#0f172a] rounded-xl border border-zinc-800/80 text-center">
+                  <div className="p-3 bg-[#090d14] rounded-xl border border-white/[0.07] text-center">
                     <div className="flex items-center justify-center gap-1 text-purple-400 font-black text-sm">
                       <Clock className="w-4 h-4" />
                       <span>{trainer.completedSessions}</span>
@@ -338,7 +338,7 @@ export default function TrainerDetailModal({
                     <p className="text-[10px] text-zinc-400 mt-0.5">Ca dạy hoàn thành</p>
                   </div>
 
-                  <div className="p-3 bg-[#0f172a] rounded-xl border border-zinc-800/80 text-center">
+                  <div className="p-3 bg-[#090d14] rounded-xl border border-white/[0.07] text-center">
                     <div className="flex items-center justify-center gap-1 text-amber-400 font-black text-sm">
                       <Award className="w-4 h-4" />
                       <span>{trainer.experienceYears} năm</span>
@@ -348,7 +348,7 @@ export default function TrainerDetailModal({
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3.5 bg-[#0f172a] rounded-xl border border-zinc-800/80 flex items-center gap-3">
+                  <div className="p-3.5 bg-[#090d14] rounded-xl border border-white/[0.07] flex items-center gap-3">
                     <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-400 shrink-0">
                       <Award className="w-5 h-5" />
                     </div>
@@ -360,7 +360,7 @@ export default function TrainerDetailModal({
                     </div>
                   </div>
 
-                  <div className="p-3.5 bg-[#0f172a] rounded-xl border border-zinc-800/80 flex items-center gap-3">
+                  <div className="p-3.5 bg-[#090d14] rounded-xl border border-white/[0.07] flex items-center gap-3">
                     <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 shrink-0">
                       <ShieldCheck className="w-5 h-5" />
                     </div>
@@ -429,7 +429,7 @@ export default function TrainerDetailModal({
                 {activeTab === "info" && (
                   <div className="space-y-4">
                     {/* 1. Giới thiệu / Tiểu sử */}
-                    <div className="p-4 bg-[#0f172a] rounded-xl border border-zinc-800/80">
+                    <div className="p-4 bg-[#090d14] rounded-xl border border-white/[0.07]">
                       <div className="flex items-center gap-2 pb-2.5 mb-3 border-b border-zinc-800/60">
                         <Quote className="w-4 h-4 text-emerald-400 shrink-0" />
                         <h5 className="font-bold text-white text-xs tracking-wide">
@@ -444,7 +444,7 @@ export default function TrainerDetailModal({
                     </div>
 
                     {/* 2. Căn cước công dân (CCCD) từ bảng trainer */}
-                    <div className="p-4 bg-[#0f172a] rounded-xl border border-zinc-800/80 space-y-3">
+                    <div className="p-4 bg-[#090d14] rounded-xl border border-white/[0.07] space-y-3">
                       <div className="flex items-center justify-between pb-2.5 border-b border-zinc-800/60">
                         <div className="flex items-center gap-2">
                           <CreditCard className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -567,7 +567,7 @@ export default function TrainerDetailModal({
 
                     {/* 3. Grid Thông số hệ thống */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      <div className="p-3 bg-[#0f172a] rounded-xl border border-zinc-800/80 flex items-center gap-3">
+                      <div className="p-3 bg-[#090d14] rounded-xl border border-white/[0.07] flex items-center gap-3">
                         <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 shrink-0">
                           <CalendarDays className="w-4 h-4" />
                         </div>
@@ -582,7 +582,7 @@ export default function TrainerDetailModal({
                       </div>
 
                       {trainer.approvalStatus !== "PENDING" && (
-                        <div className="p-3 bg-[#0f172a] rounded-xl border border-zinc-800/80 flex items-center gap-3">
+                        <div className="p-3 bg-[#090d14] rounded-xl border border-white/[0.07] flex items-center gap-3">
                           <div className="p-2 rounded-lg bg-blue-500/10 text-blue-400 shrink-0">
                             <Package className="w-4 h-4" />
                           </div>
@@ -597,7 +597,7 @@ export default function TrainerDetailModal({
                         </div>
                       )}
 
-                      <div className="p-3 bg-[#0f172a] rounded-xl border border-zinc-800/80 flex items-center gap-3 col-span-2 sm:col-span-1">
+                      <div className="p-3 bg-[#090d14] rounded-xl border border-white/[0.07] flex items-center gap-3 col-span-2 sm:col-span-1">
                         <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400 shrink-0">
                           <Hash className="w-4 h-4" />
                         </div>
@@ -624,7 +624,7 @@ export default function TrainerDetailModal({
                       trainer.certificates.map((cert) => (
                         <div
                           key={cert.id}
-                          className="p-3.5 bg-[#0f172a] rounded-xl border border-zinc-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                          className="p-3.5 bg-[#090d14] rounded-xl border border-white/[0.07] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
                         >
                           <div className="flex items-start gap-3 flex-1 min-w-0">
                             <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 shrink-0 mt-0.5">
@@ -714,7 +714,7 @@ export default function TrainerDetailModal({
                       trainer.reviews.map((rev) => (
                         <div
                           key={rev.id}
-                          className="p-3.5 bg-[#0f172a] rounded-xl border border-zinc-800/80 space-y-2"
+                          className="p-3.5 bg-[#090d14] rounded-xl border border-white/[0.07] space-y-2"
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
@@ -979,7 +979,7 @@ export default function TrainerDetailModal({
                 placeholder="Nhập lý do cụ thể (VD: Bằng cấp chưa hợp lệ, ảnh CCCD mờ không đối soát được...)"
                 rows={3}
                 disabled={isSubmitting}
-                className="w-full p-3 rounded-xl bg-[#0f172a] border border-zinc-700/80 text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-rose-500 transition-colors resize-none"
+                className="w-full p-3 rounded-lg bg-[#090d14] border border-white/[0.08] text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-rose-500 transition-colors resize-none"
               />
               {rejectError && (
                 <p className="text-[11px] text-rose-400 font-medium">
