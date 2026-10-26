@@ -21,6 +21,8 @@ import {
   X,
   Target,
   Layers,
+  PackageCheck,
+  CalendarCheck,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 
@@ -72,10 +74,23 @@ interface DaySchedule {
   exercises: ExerciseItem[];
 }
 
-interface AvailableDayItem {
+export interface AvailableDayItem {
   dayOfWeek: number;
   dayLabel: string;
   timeRange: string;
+}
+
+export interface ActivePackageItem {
+  cpkgId: string;
+  packageName: string;
+  packageType: string;
+  durationDays: number;
+  totalSessions: number;
+  remainingSessions: number;
+  packageWeeks: number;
+  status: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 interface CustomerProfile {
@@ -94,6 +109,9 @@ interface CustomerProfile {
   targetWeightKg?: number;
   hasAssessment?: boolean;
   availableDays: AvailableDayItem[];
+  activePackage?: ActivePackageItem;
+  recommendedDurationWeeks?: number;
+  recommendedDurationReason?: string;
 }
 
 interface AiResponseData {
@@ -110,6 +128,9 @@ interface AiResponseData {
     bodyFatPercentage?: number;
     healthNotes?: string;
     availableDays?: AvailableDayItem[];
+    activePackage?: ActivePackageItem;
+    recommendedDurationWeeks?: number;
+    recommendedDurationReason?: string;
   };
   aiInsights: {
     strategy: string;
@@ -165,8 +186,15 @@ export function TrainerCustomerAiPlan() {
               // Tự động gán mục tiêu đã khai báo từ khảo sát / thể trạng của học viên
               setGoal(data.customerGoal);
             }
+            if (data.activePackage && data.activePackage.packageWeeks) {
+              // Tự động gán thời lượng chuẩn xác theo gói tập học viên đã mua
+              setDurationWeeks(data.activePackage.packageWeeks);
+            } else if (data.recommendedDurationWeeks) {
+              // Hoặc gán theo đề xuất khoa học theo mục tiêu
+              setDurationWeeks(data.recommendedDurationWeeks);
+            }
             if (data.availableDays && data.availableDays.length > 0) {
-              // Tự động gán tần suất phù hợp với số ngày rảnh của học viên
+              // Tự động gán tần suất khớp 100% với số ngày rảnh của học viên
               setDaysPerWeek(Math.min(Math.max(data.availableDays.length, 2), 6));
             }
           }
@@ -325,26 +353,14 @@ export function TrainerCustomerAiPlan() {
               <h3 className="font-semibold text-white text-xs">Thiết Lập Lộ Trình</h3>
             </div>
 
-            {/* Ghi chú Lịch rảnh của học viên */}
-            <div className="px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-lg flex items-center gap-2.5 text-xs">
-              <Calendar className="size-4 text-emerald-400 shrink-0" />
-              <span className="text-zinc-300 text-xs">
-                {loadingProfile
-                  ? "Đang kiểm tra lịch rảnh của học viên..."
-                  : customerProfile?.availableDays && customerProfile.availableDays.length > 0
-                  ? "Giáo án đã lên theo lịch rảnh của học viên."
-                  : "Học viên chưa cài lịch rảnh cố định, giáo án sẽ lên theo lịch tiêu chuẩn."}
-              </span>
-            </div>
-
-            {/* Mục tiêu từ Khảo sát / Thể trạng Học viên */}
-            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex flex-col gap-2">
+            {/* 1. Mục tiêu từ Khảo sát / Thể trạng Học viên */}
+            <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.08] flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <Target className="size-3.5" /> Mục tiêu từ học viên
+                  <Target className="size-3.5" /> Mục tiêu rèn luyện
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">
-                  {customerProfile?.hasAssessment ? "Đã làm khảo sát" : "Tự động trích xuất"}
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-medium">
+                  {customerProfile?.hasAssessment ? "Từ khảo sát" : "Tự động trích xuất"}
                 </span>
               </div>
               <div className="text-sm font-bold text-white">
@@ -370,7 +386,7 @@ export function TrainerCustomerAiPlan() {
                 <select
                   value={goal}
                   onChange={(e) => setGoal(e.target.value)}
-                  className="w-full rounded-lg border border-white/[0.08] bg-[#090d14] px-2.5 py-1 text-xs text-white focus:border-white/20 focus:outline-none"
+                  className="w-full rounded-lg border border-white/[0.08] bg-[#111622] px-2.5 py-1 text-xs text-white focus:border-white/20 focus:outline-none"
                 >
                   <option value="FAT_LOSS">Giảm mỡ & săn chắc (Fat Loss)</option>
                   <option value="MUSCLE_GAIN">Tăng cơ & phì đại (Hypertrophy)</option>
@@ -380,37 +396,168 @@ export function TrainerCustomerAiPlan() {
               </div>
             </div>
 
-            {/* Thời lượng & Tần suất */}
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-xs font-medium text-zinc-300">
-                  Thời lượng
-                </label>
+            {/* 2. Gói Tập & Thời Lượng Giáo Án */}
+            <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.08] flex flex-col gap-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <PackageCheck className="size-3.5" /> Gói tập &amp; Thời lượng
+                </span>
+                {customerProfile?.activePackage && (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">
+                    {customerProfile.activePackage.status === "ACTIVE" ? "Đang hiệu lực" : "Chờ kích hoạt"}
+                  </span>
+                )}
+              </div>
+
+              {customerProfile?.activePackage ? (
+                <div className="space-y-1 rounded-lg bg-[#111622] p-2.5 border border-white/[0.04]">
+                  <div className="text-xs font-bold text-white flex items-center justify-between">
+                    <span>{customerProfile.activePackage.packageName}</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] text-zinc-400">
+                      {customerProfile.activePackage.packageType}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 text-[11px] text-zinc-400 flex-wrap">
+                    <span>Tổng: <strong className="text-zinc-200">{customerProfile.activePackage.totalSessions} buổi</strong></span>
+                    <span>•</span>
+                    <span>Còn lại: <strong className="text-emerald-400 font-semibold">{customerProfile.activePackage.remainingSessions} buổi</strong></span>
+                    <span>•</span>
+                    <span>Thời hạn: <strong className="text-zinc-200">{customerProfile.activePackage.durationDays} ngày</strong></span>
+                  </div>
+                  <div className="text-[11px] text-emerald-400 font-medium pt-0.5 flex items-center gap-1">
+                    <span>✓ Thời lượng theo gói mua:</span>
+                    <strong>{customerProfile.activePackage.packageWeeks} tuần</strong>
+                  </div>
+                </div>
+              ) : (
+                <div className="text-[11px] text-zinc-400 italic">
+                  Chưa ghi nhận gói tập PT hoạt động. Đang áp dụng thời lượng theo đề xuất khoa học.
+                </div>
+              )}
+
+              {/* Gợi ý đề xuất thời lượng sinh học */}
+              {customerProfile?.recommendedDurationWeeks && (
+                <div className="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-[11px] text-zinc-300 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-blue-400 flex items-center gap-1">
+                      <Info className="size-3" /> Đề xuất tối ưu: {customerProfile.recommendedDurationWeeks} tuần
+                    </span>
+                    {durationWeeks !== customerProfile.recommendedDurationWeeks && (
+                      <button
+                        type="button"
+                        onClick={() => setDurationWeeks(customerProfile.recommendedDurationWeeks!)}
+                        className="text-[10px] text-blue-400 hover:text-blue-300 underline font-medium cursor-pointer"
+                      >
+                        Áp dụng đề xuất
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-[10px] text-zinc-400 leading-tight">
+                    {customerProfile.recommendedDurationReason}
+                  </p>
+                </div>
+              )}
+
+              {/* Dropdown chọn thời lượng giáo án */}
+              <div className="space-y-1 pt-1">
+                <div className="flex items-center justify-between text-xs">
+                  <label className="font-medium text-zinc-300">Thời lượng giáo án</label>
+                  <span className="text-[10px] text-zinc-500">Số tuần</span>
+                </div>
                 <select
                   value={durationWeeks}
                   onChange={(e) => setDurationWeeks(Number(e.target.value))}
-                  className="mt-1.5 w-full rounded-lg border border-white/[0.08] bg-[#090d14] px-3 py-2 text-xs text-white focus:border-white/20 focus:outline-none"
+                  className="w-full rounded-lg border border-white/[0.08] bg-[#111622] px-3 py-2 text-xs text-white focus:border-white/20 focus:outline-none"
                 >
-                  <option value={4}>4 Tuần</option>
-                  <option value={8}>8 Tuần</option>
-                  <option value={12}>12 Tuần</option>
+                  {customerProfile?.activePackage && (
+                    <option value={customerProfile.activePackage.packageWeeks}>
+                      {customerProfile.activePackage.packageWeeks} Tuần (Theo gói {customerProfile.activePackage.packageName})
+                    </option>
+                  )}
+                  {customerProfile?.recommendedDurationWeeks &&
+                    customerProfile.recommendedDurationWeeks !== customerProfile?.activePackage?.packageWeeks && (
+                      <option value={customerProfile.recommendedDurationWeeks}>
+                        {customerProfile.recommendedDurationWeeks} Tuần (Đề xuất tối ưu theo mục tiêu)
+                      </option>
+                  )}
+                  <option value={4}>4 Tuần (Chu kỳ làm quen 1 tháng)</option>
+                  <option value={6}>6 Tuần (Chu kỳ thích ứng 1.5 tháng)</option>
+                  <option value={8}>8 Tuần (Chu kỳ chuyển hóa 2 tháng)</option>
+                  <option value={12}>12 Tuần (Chu kỳ phát triển 3 tháng)</option>
                 </select>
               </div>
+            </div>
 
-              <div>
-                <label className="text-xs font-medium text-zinc-300">
-                  Tần suất/tuần
-                </label>
+            {/* 3. Lịch Rảnh & Tần Suất Xếp Lịch */}
+            <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.08] flex flex-col gap-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <CalendarCheck className="size-3.5" /> Lịch rảnh của học viên
+                </span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.04] text-zinc-400 border border-white/[0.08]">
+                  {loadingProfile
+                    ? "Đang tải..."
+                    : customerProfile?.availableDays && customerProfile.availableDays.length > 0
+                    ? `${customerProfile.availableDays.length} ngày rảnh`
+                    : "Chưa setup"}
+                </span>
+              </div>
+
+              {/* Danh sách các ca rảnh */}
+              {customerProfile?.availableDays && customerProfile.availableDays.length > 0 ? (
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap gap-1.5">
+                    {customerProfile.availableDays.map((d, idx) => (
+                      <div
+                        key={idx}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#111622] border border-white/[0.08] text-[11px]"
+                      >
+                        <span className="font-bold text-emerald-400">{d.dayLabel}</span>
+                        <span className="text-zinc-400 text-[10px]">{d.timeRange}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-[10px] text-zinc-400 pt-0.5">
+                    ✓ Giáo án sẽ tự động xếp vào đúng các ngày rảnh này.
+                  </p>
+                </div>
+              ) : (
+                <div className="text-[11px] text-zinc-400 italic">
+                  Học viên chưa cài lịch rảnh cố định. Giáo án sẽ phân bổ cách ngày chuẩn (Thứ 2, 4, 6...).
+                </div>
+              )}
+
+              {/* Chọn tần suất buổi tập */}
+              <div className="space-y-1 pt-1">
+                <div className="flex items-center justify-between text-xs">
+                  <label className="font-medium text-zinc-300">Tần suất tập luyện</label>
+                  <span className="text-[10px] text-zinc-500">Số buổi/tuần</span>
+                </div>
                 <select
                   value={daysPerWeek}
                   onChange={(e) => setDaysPerWeek(Number(e.target.value))}
-                  className="mt-1.5 w-full rounded-lg border border-white/[0.08] bg-[#090d14] px-3 py-2 text-xs text-white focus:border-white/20 focus:outline-none"
+                  className="w-full rounded-lg border border-white/[0.08] bg-[#111622] px-3 py-2 text-xs text-white focus:border-white/20 focus:outline-none"
                 >
-                  <option value={2}>2 buổi/tuần</option>
-                  <option value={3}>3 buổi/tuần</option>
-                  <option value={4}>4 buổi/tuần (Chuẩn)</option>
-                  <option value={5}>5 buổi/tuần</option>
-                  <option value={6}>6 buổi/tuần</option>
+                  {customerProfile?.availableDays && customerProfile.availableDays.length > 0 ? (
+                    <>
+                      <option value={customerProfile.availableDays.length}>
+                        {customerProfile.availableDays.length} buổi/tuần (Khớp 100% lịch rảnh: {customerProfile.availableDays.map(d => d.dayLabel).join(', ')})
+                      </option>
+                      {[2, 3, 4, 5, 6].filter(n => n !== customerProfile.availableDays.length).map(n => (
+                        <option key={n} value={n}>
+                          {n} buổi/tuần {n < customerProfile.availableDays.length ? "(Chọn lọc ngày rảnh)" : "(Bổ sung thêm ngày)"}
+                        </option>
+                      ))}
+                    </>
+                  ) : (
+                    <>
+                      <option value={2}>2 buổi/tuần</option>
+                      <option value={3}>3 buổi/tuần (Chuẩn)</option>
+                      <option value={4}>4 buổi/tuần (Nâng cao)</option>
+                      <option value={5}>5 buổi/tuần</option>
+                      <option value={6}>6 buổi/tuần</option>
+                    </>
+                  )}
                 </select>
               </div>
             </div>
@@ -516,6 +663,12 @@ export function TrainerCustomerAiPlan() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
+                    {aiResult.customerSummary.activePackage && (
+                      <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 text-xs font-medium text-emerald-400">
+                        <PackageCheck className="size-3.5" />
+                        {aiResult.customerSummary.activePackage.packageName} ({aiResult.customerSummary.activePackage.packageWeeks} tuần)
+                      </span>
+                    )}
                     <span className="flex items-center gap-1 rounded-full bg-orange-500/10 border border-orange-500/20 px-2.5 py-1 text-xs font-medium text-orange-400 tabular-nums">
                       <Flame className="size-3.5" />
                       {aiResult.aiInsights.estimatedCaloriesBurnPerSession || 350} kcal/buổi
@@ -571,9 +724,15 @@ export function TrainerCustomerAiPlan() {
                       {aiResult.suggestedPlan.planName}
                     </h3>
                   </div>
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    Bản phác thảo giáo án
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/[0.05] text-zinc-300 border border-white/[0.08]">
+                      <Clock className="size-3 text-emerald-400" />
+                      {aiResult.suggestedPlan.durationWeeks} tuần • {aiResult.suggestedPlan.daysPerWeek} buổi/tuần
+                    </span>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      Lộ trình đề xuất
+                    </span>
+                  </div>
                 </div>
 
                 {/* Tab chọn ngày */}
