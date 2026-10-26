@@ -139,6 +139,24 @@ export interface PersonalScheduleApiResponse {
   dayOffs: PersonalDayOffItem[];
 }
 
+// Format ngày YYYY-MM-DD theo giờ địa phương (tránh lệch ngày do UTC của toISOString)
+function formatLocalDate(d: Date): string {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function getSessionLocalDateStr(isoString: string): string {
+  try {
+    const d = new Date(isoString);
+    if (isNaN(d.getTime())) return isoString.slice(0, 10);
+    return formatLocalDate(d);
+  } catch {
+    return isoString.slice(0, 10);
+  }
+}
+
 // Hàm format giờ HH:mm
 function formatTime(isoString: string): string {
   try {
@@ -352,16 +370,16 @@ export function TrainerCalendar() {
   const startStr = useMemo(
     () =>
       view === "month"
-        ? monthRange.firstDay.toISOString().slice(0, 10)
-        : weekRange.monday.toISOString().slice(0, 10),
+        ? formatLocalDate(monthRange.firstDay)
+        : formatLocalDate(weekRange.monday),
     [view, weekRange, monthRange]
   );
 
   const endStr = useMemo(
     () =>
       view === "month"
-        ? monthRange.lastDay.toISOString().slice(0, 10)
-        : weekRange.sunday.toISOString().slice(0, 10),
+        ? formatLocalDate(monthRange.lastDay)
+        : formatLocalDate(weekRange.sunday),
     [view, weekRange, monthRange]
   );
 
@@ -429,24 +447,27 @@ export function TrainerCalendar() {
       "Chủ Nhật",
     ];
     const shortNames = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = formatLocalDate(new Date());
 
     for (let i = 0; i < 7; i++) {
       const d = new Date(weekRange.monday);
       d.setDate(d.getDate() + i);
-      const dateStr = d.toISOString().slice(0, 10);
+      const dateStr = formatLocalDate(d);
       const isToday = dateStr === todayStr;
 
       // Tìm các ca tập trong ngày
       const daySessions =
-        data?.sessions.filter((s) => s.startTime.slice(0, 10) === dateStr) || [];
+        data?.sessions.filter(
+          (s) => getSessionLocalDateStr(s.startTime) === dateStr
+        ) || [];
 
       // Kiểm tra ngày nghỉ HLV
       const dayOfWeekJs = d.getDay(); // 0=CN, 1=T2...
       const isDayOff =
         data?.dayOffs.some(
           (off) =>
-            off.offDate?.slice(0, 10) === dateStr || off.dayOfWeek === dayOfWeekJs
+            (off.offDate ? getSessionLocalDateStr(off.offDate) === dateStr : false) ||
+            off.dayOfWeek === dayOfWeekJs
         ) || false;
 
       days.push({
@@ -1072,16 +1093,16 @@ export function TrainerCalendar() {
                   Đóng
                 </Button>
 
-                {/* Nút Xem giáo án hôm đó: Luôn luôn mở được cho mọi ca tập (sắp diễn ra, hoàn thành, chờ xác nhận) */}
+                {/* Nút Xem giáo án: Luôn luôn mở được cho mọi ca tập (sắp diễn ra, hoàn thành, chờ xác nhận) */}
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setViewingPlanSession(selectedSession)}
                   className="w-full h-10 border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/10 hover:text-cyan-300 font-semibold flex items-center justify-center gap-1.5 shadow-sm text-xs px-2 truncate"
-                  title="Xem giáo án hôm đó"
+                  title="Xem giáo án"
                 >
                   <Dumbbell className="size-3.5 text-cyan-400 shrink-0" />
-                  <span className="truncate">Xem giáo án hôm đó</span>
+                  <span className="truncate">Xem giáo án</span>
                 </Button>
 
                 {selectedSession.status === "SCHEDULED" ? (() => {
