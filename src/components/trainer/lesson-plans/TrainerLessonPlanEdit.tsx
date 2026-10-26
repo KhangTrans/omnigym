@@ -45,7 +45,7 @@ export function TrainerLessonPlanEdit() {
               status: plan.status,
             });
 
-            // Danh sách các bài tập của giáo án (quy đổi restSeconds sang phút cho form)
+            // Danh sách các bài tập của giáo án (quy đổi restSeconds sang phút cho form và khôi phục các hiệp riêng biệt)
             const items = (plan.details || []).map((d: any) => {
               let restDisplay = "1";
               if (d.restSeconds !== undefined && d.restSeconds !== null) {
@@ -54,12 +54,36 @@ export function TrainerLessonPlanEdit() {
                   ? String(mins)
                   : String(Number(mins.toFixed(1)));
               }
+
+              const setsNum = Math.max(1, Number(d.targetSets) || 3);
+              const setDetails =
+                Array.isArray(d.setDetails) && d.setDetails.length > 0
+                  ? d.setDetails.map((s: any, idx: number) => ({
+                      set: s.set || idx + 1,
+                      reps: String(s.reps || d.targetReps || "10-12").trim(),
+                      weight:
+                        s.weight !== undefined && s.weight !== null
+                          ? Number(s.weight)
+                          : d.targetWeightKg !== null && d.targetWeightKg !== undefined
+                          ? Number(d.targetWeightKg)
+                          : undefined,
+                    }))
+                  : Array.from({ length: setsNum }).map((_, idx) => ({
+                      set: idx + 1,
+                      reps: String(d.targetReps || "10-12").trim(),
+                      weight:
+                        d.targetWeightKg !== null && d.targetWeightKg !== undefined
+                          ? Number(d.targetWeightKg)
+                          : undefined,
+                    }));
+
               return {
                 exerciseId: d.exercise?.id || d.ex_id,
-                sets: d.targetSets,
+                sets: setDetails.length,
                 reps: d.targetReps,
                 weight: d.targetWeightKg !== null ? d.targetWeightKg : undefined,
                 rest: restDisplay,
+                setDetails,
               };
             });
 
