@@ -34,6 +34,12 @@ import {
 import { api } from "@/lib/api-client";
 import { useId } from "../useId";
 
+interface SetDetailItem {
+  set: number;
+  reps: string;
+  weight?: number | null;
+}
+
 interface ExerciseDetail {
   id: string;
   dayOfWeek: number;
@@ -41,6 +47,7 @@ interface ExerciseDetail {
   targetReps: string;
   targetWeightKg?: number | null;
   restSeconds?: number | null;
+  setDetails?: SetDetailItem[] | null;
   exercise: {
     id: string;
     name: string;
@@ -80,6 +87,51 @@ function formatRestTime(seconds?: number | null): string {
     return `${minutes} phút`;
   }
   return `${Number(minutes.toFixed(1))} phút`;
+}
+
+function getWeightSummary(item: ExerciseDetail): string {
+  if (Array.isArray(item.setDetails) && item.setDetails.length > 0) {
+    const weights = item.setDetails
+      .map((s) => s.weight)
+      .filter((w): w is number => w !== undefined && w !== null && w > 0);
+    if (weights.length === 0) return "Tạ tự do";
+    const minW = Math.min(...weights);
+    const maxW = Math.max(...weights);
+    return minW === maxW ? `${minW} kg` : `${minW} - ${maxW} kg`;
+  }
+  if (
+    item.targetWeightKg !== null &&
+    item.targetWeightKg !== undefined &&
+    item.targetWeightKg > 0
+  ) {
+    return `${item.targetWeightKg} kg`;
+  }
+  return "Tạ tự do";
+}
+
+function getRepsSummary(item: ExerciseDetail): string {
+  if (Array.isArray(item.setDetails) && item.setDetails.length > 0) {
+    const allReps = item.setDetails.map((s) => s.reps.trim()).filter(Boolean);
+    const uniqueReps = Array.from(new Set(allReps));
+    if (uniqueReps.length === 1) return uniqueReps[0]!;
+
+    // Nếu reps khác nhau (vd: "12", "10", "8" hoặc "10-12")
+    const numericReps = allReps.flatMap((r) => {
+      const parts = r
+        .split("-")
+        .map((p) => parseFloat(p.trim()))
+        .filter((n) => !isNaN(n));
+      return parts;
+    });
+
+    if (numericReps.length > 0) {
+      const minR = Math.min(...numericReps);
+      const maxR = Math.max(...numericReps);
+      return minR === maxR ? `${minR}` : `${minR} - ${maxR}`;
+    }
+    return uniqueReps.join(", ");
+  }
+  return item.targetReps || "10-12";
 }
 
 export function TrainerLessonPlanDetail() {
@@ -284,14 +336,14 @@ export function TrainerLessonPlanDetail() {
                   </div>
                 </div>
 
-                {/* Chi tiết thông số kỹ thuật tập luyện */}
+                {/* Thông số tập luyện tóm tắt gọn gàng trên thẻ bên ngoài */}
                 <div className="grid grid-cols-2 gap-2 pt-3 mt-2 border-t border-zinc-800/60 text-zinc-300 text-xs">
                   <div>
                     <span className="text-zinc-500 block text-[10px]">
                       Số hiệp & lần lặp
                     </span>
                     <span className="font-semibold text-white">
-                      {item.targetSets} hiệp × {item.targetReps}
+                      {item.targetSets} hiệp × {getRepsSummary(item)}
                     </span>
                   </div>
 
@@ -299,13 +351,8 @@ export function TrainerLessonPlanDetail() {
                     <span className="text-zinc-500 block text-[10px]">
                       Mức tạ & nghỉ
                     </span>
-                    <span>
-                      {item.targetWeightKg !== null &&
-                      item.targetWeightKg !== undefined &&
-                      item.targetWeightKg > 0
-                        ? `${item.targetWeightKg} kg`
-                        : "Tạ tự do"}{" "}
-                      · {formatRestTime(item.restSeconds)}
+                    <span className="truncate block" title={getWeightSummary(item)}>
+                      {getWeightSummary(item)} · {formatRestTime(item.restSeconds)}
                     </span>
                   </div>
                 </div>
@@ -322,8 +369,10 @@ export function TrainerLessonPlanDetail() {
           if (!open) setSelectedExercise(null);
         }}
       >
-        <DialogContent className="w-[95vw] max-w-6xl max-h-[90vh] overflow-hidden bg-zinc-950 border-zinc-800 text-white p-5 sm:p-6 shadow-2xl flex flex-col">
-          <DialogHeader className="shrink-0 border-b border-zinc-800/80 pb-3.5 pr-10">
+        <DialogContent
+          className="w-[95vw] max-w-6xl max-h-[90vh] !flex !flex-col !overflow-hidden bg-zinc-950 border-zinc-800 text-white p-5 sm:p-6 shadow-2xl"
+        >
+          <DialogHeader className="shrink-0 pb-3.5 pr-12 border-b border-zinc-800/80">
             <div>
               <DialogTitle className="text-xl font-bold text-white flex items-center gap-2.5">
                 <Dumbbell className="w-5 h-5 text-emerald-400 shrink-0" />
@@ -347,9 +396,14 @@ export function TrainerLessonPlanDetail() {
             </div>
           </DialogHeader>
 
-          <div className="mt-4 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-6 items-start overflow-hidden pb-1">
+          {/* Vùng thân nội dung cuộn mượt mà, thanh cuộn nằm gọn bên dưới Header không đè nút đóng */}
+          <div
+            style={{ colorScheme: "dark" }}
+            className="flex-1 min-h-0 overflow-y-auto mt-4 pr-2 scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-zinc-900/60"
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-6 items-start pb-4">
             {/* Cột trái: Video thị phạm & Thông số bài tập (Căn chuẩn cùng chiều ngang) */}
-            <div className="flex flex-col space-y-2 min-w-0">
+            <div className="flex flex-col space-y-3 min-w-0">
               <div className="flex items-center gap-2">
                 <Video className="w-4 h-4 text-emerald-400" />
                 <h4 className="text-sm font-semibold text-zinc-200">
@@ -357,7 +411,7 @@ export function TrainerLessonPlanDetail() {
                 </h4>
               </div>
 
-              <div className="w-full max-w-140 mx-auto space-y-2.5">
+              <div className="w-full max-w-140 mx-auto space-y-3">
                 <ExerciseVideoPlayer
                   videoUrl={selectedExercise?.exercise.videoUrl}
                   exerciseName={selectedExercise?.exercise.name || "Bài tập"}
@@ -385,8 +439,8 @@ export function TrainerLessonPlanDetail() {
                       <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block">
                         Lần lặp
                       </span>
-                      <span className="text-sm font-bold text-white mt-0.5">
-                        {selectedExercise.targetReps}
+                      <span className="text-sm font-bold text-white mt-0.5 truncate max-w-full" title={getRepsSummary(selectedExercise)}>
+                        {getRepsSummary(selectedExercise)}
                       </span>
                     </div>
 
@@ -397,12 +451,8 @@ export function TrainerLessonPlanDetail() {
                       <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block">
                         Mức tạ
                       </span>
-                      <span className="text-sm font-bold text-white mt-0.5 truncate max-w-full">
-                        {selectedExercise.targetWeightKg !== null &&
-                        selectedExercise.targetWeightKg !== undefined &&
-                        selectedExercise.targetWeightKg > 0
-                          ? `${selectedExercise.targetWeightKg} kg`
-                          : "Tự do"}
+                      <span className="text-sm font-bold text-white mt-0.5 truncate max-w-full" title={getWeightSummary(selectedExercise)}>
+                        {getWeightSummary(selectedExercise)}
                       </span>
                     </div>
 
@@ -416,6 +466,36 @@ export function TrainerLessonPlanDetail() {
                       <span className="text-sm font-bold text-white mt-0.5">
                         {formatRestTime(selectedExercise.restSeconds)}
                       </span>
+                    </div>
+                  </div>
+                ) : null}
+
+                {/* Chi tiết từng hiệp trong Dialog (Tăng / Hạ tạ riêng biệt, hiển thị đầy đủ và lướt cuộn tự do) */}
+                {selectedExercise?.setDetails && selectedExercise.setDetails.length > 0 ? (
+                  <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
+                        Cấu hình chi tiết ({selectedExercise.setDetails.length} hiệp):
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {selectedExercise.setDetails.map((s, sIdx) => (
+                        <div
+                          key={sIdx}
+                          className="flex items-center justify-between px-2.5 py-2 rounded-lg bg-zinc-950/70 border border-zinc-800/80 text-xs hover:border-zinc-700/80 transition-colors"
+                        >
+                          <span className="font-semibold text-emerald-400">
+                            Hiệp {s.set}
+                          </span>
+                          <span className="text-zinc-200">
+                            {s.reps} reps ·{" "}
+                            {s.weight !== undefined && s.weight !== null && s.weight > 0
+                              ? `${s.weight}kg`
+                              : "Tự do"}
+                          </span>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 ) : null}
@@ -438,6 +518,7 @@ export function TrainerLessonPlanDetail() {
               </div>
             </div>
           </div>
+        </div>
         </DialogContent>
       </Dialog>
     </OPage>
