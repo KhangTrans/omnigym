@@ -19,7 +19,12 @@ import {
   ShieldCheck,
   Calendar,
   Lock,
+  Dumbbell,
+  Video,
+  Info,
+  ExternalLink,
 } from "lucide-react";
+import { ExerciseVideoPlayer } from "@/components/shared/ExerciseComponents";
 import { toast } from "@/lib/toast";
 
 import { Avatar, ButtonLink, OPage } from "@/components/ops/kit";
@@ -28,7 +33,6 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { CUSTOMERS } from "@/lib/mock/trainer";
 
 // --- ĐỊNH NGHĨA 8 SLOT CHUẨN CỦA PHÒNG GYM OMNIGYM ---
 export interface StandardSlotDef {
@@ -67,6 +71,28 @@ export interface PersonalPackageInfo {
   totalSessions: number;
 }
 
+export interface PersonalSessionExerciseItem {
+  id: string;
+  dayOfWeek: number;
+  targetSets: number;
+  targetReps: string;
+  targetWeightKg?: number | null;
+  restSeconds?: number | null;
+  setDetails?: Array<{
+    set: number;
+    reps: string;
+    weight?: number | null;
+  }> | null;
+  exercise: {
+    id: string;
+    name: string;
+    muscleGroup: string;
+    equipment?: string | null;
+    videoUrl?: string | null;
+    instruction?: string | null;
+  };
+}
+
 export interface PersonalSessionItem {
   sessionId: string;
   startTime: string;
@@ -78,7 +104,9 @@ export interface PersonalSessionItem {
   rpeScore: number | null;
   customer: PersonalCustomerInfo;
   package: PersonalPackageInfo;
+  workoutPlanId?: string | null;
   workoutPlanTitle: string | null;
+  workoutPlanDetails?: PersonalSessionExerciseItem[];
   isAdvanceBookingCompliant: boolean;
   isVerifiedCompleted: boolean;
 }
@@ -148,6 +176,128 @@ function getSessionTimeStatus(startTime: string, endTime: string): SessionTimeSt
   }
 }
 
+function getSessionDayOfWeek(isoDateString: string): number {
+  try {
+    const d = new Date(isoDateString);
+    const day = d.getDay(); // 0 = Chủ nhật, 1 = T2, ..., 6 = T7
+    return day === 0 ? 8 : day + 1; // 2..8
+  } catch {
+    return 2;
+  }
+}
+
+function getDayOfWeekLabel(dayNum: number): string {
+  switch (dayNum) {
+    case 2:
+      return "Thứ Hai";
+    case 3:
+      return "Thứ Ba";
+    case 4:
+      return "Thứ Tư";
+    case 5:
+      return "Thứ Năm";
+    case 6:
+      return "Thứ Sáu";
+    case 7:
+      return "Thứ Bảy";
+    case 8:
+      return "Chủ Nhật";
+    default:
+      return `Thứ ${dayNum}`;
+  }
+}
+
+function formatRestTime(seconds?: number | null): string {
+  if (!seconds || seconds <= 0) return "60s";
+  if (seconds < 60) return `${seconds}s`;
+  const minutes = seconds / 60;
+  if (Number.isInteger(minutes)) return `${minutes} phút`;
+  return `${Number(minutes.toFixed(1))} phút`;
+}
+
+function getWeightSummary(item: PersonalSessionExerciseItem): string {
+  if (Array.isArray(item.setDetails) && item.setDetails.length > 0) {
+    const weights = item.setDetails
+      .map((s) => s.weight)
+      .filter((w): w is number => w !== undefined && w !== null && w > 0);
+    if (weights.length === 0) return "Tạ tự do";
+    const minW = Math.min(...weights);
+    const maxW = Math.max(...weights);
+    return minW === maxW ? `${minW} kg` : `${minW} - ${maxW} kg`;
+  }
+  if (
+    item.targetWeightKg !== null &&
+    item.targetWeightKg !== undefined &&
+    item.targetWeightKg > 0
+  ) {
+    return `${item.targetWeightKg} kg`;
+  }
+  return "Tạ tự do";
+}
+
+function getRepsSummary(item: PersonalSessionExerciseItem): string {
+  if (Array.isArray(item.setDetails) && item.setDetails.length > 0) {
+    const allReps = item.setDetails.map((s) => s.reps.trim()).filter(Boolean);
+    const uniqueReps = Array.from(new Set(allReps));
+    if (uniqueReps.length === 1) return uniqueReps[0]!;
+
+    const numericReps = allReps.flatMap((r) => {
+      const parts = r
+        .split("-")
+        .map((p) => parseFloat(p.trim()))
+        .filter((n) => !isNaN(n));
+      return parts;
+    });
+
+    if (numericReps.length > 0) {
+      const minR = Math.min(...numericReps);
+      const maxR = Math.max(...numericReps);
+      return minR === maxR ? `${minR}` : `${minR} - ${maxR}`;
+    }
+    return uniqueReps.join(", ");
+  }
+  return item.targetReps || "10-12";
+}
+
+// Bảng chi tiết các hiệp của bài tập (chuẩn hóa hiển thị từng hiệp tăng/hạ tạ)
+function getExerciseSetsTable(item: PersonalSessionExerciseItem) {
+  if (Array.isArray(item.setDetails) && item.setDetails.length > 0) {
+    return item.setDetails.map((s) => {
+      let repsText = `${s.reps}`.trim();
+      if (!repsText.toLowerCase().includes("rep")) {
+        repsText = `${repsText} reps`;
+      }
+      return {
+        set: s.set,
+        reps: repsText,
+        weight:
+          s.weight !== undefined && s.weight !== null && s.weight > 0
+            ? `${s.weight} kg`
+            : item.targetWeightKg && item.targetWeightKg > 0
+            ? `${item.targetWeightKg} kg`
+            : "Tự do",
+      };
+    });
+  }
+
+  const count = item.targetSets > 0 ? item.targetSets : 3;
+  const defaultReps = item.targetReps?.trim()
+    ? item.targetReps.toLowerCase().includes("rep")
+      ? item.targetReps
+      : `${item.targetReps} reps`
+    : "10 - 12 reps";
+  const defaultWeight =
+    item.targetWeightKg && item.targetWeightKg > 0
+      ? `${item.targetWeightKg} kg`
+      : "Tự do";
+
+  return Array.from({ length: count }, (_, i) => ({
+    set: i + 1,
+    reps: defaultReps,
+    weight: defaultWeight,
+  }));
+}
+
 // Khớp một ca tập vào 1 trong 8 Slot chuẩn
 function findSessionInSlot(
   daySessions: PersonalSessionItem[],
@@ -165,108 +315,14 @@ function findSessionInSlot(
   });
 }
 
-// Hàm sinh dữ liệu mẫu thích ứng với tuần/tháng hiện tại khi chưa đăng nhập vai trò HLV
-function generateMockSchedule(
-  startStr: string,
-  endStr: string,
-  filter: string,
-  search: string
-): PersonalScheduleApiResponse {
-  const startDate = new Date(startStr);
-  const samplePlans = [
-    "Giáo án Tăng cơ Chuyên sâu",
-    "Giáo án Giảm mỡ Nhanh",
-    "Phục hồi Thể lực & Sức bền",
-    "Cardio & Giảm mỡ Vùng bụng",
-  ];
-
-  // Khởi tạo các ca tập mẫu rơi đúng vào các Slot chuẩn (Slot 8 lúc 19:00 Thứ Năm, Slot 5 lúc 13:00 Thứ Bảy...)
-  const sampleTimes = [
-    { dayOffset: 3, slotDef: STANDARD_SLOTS[7], cusIdx: 1, status: "SCHEDULED" as const, pkgName: "Gói PT Trải Nghiệm - 10 buổi" }, // Thứ Năm Slot 8: 19:00 - 20:30
-    { dayOffset: 5, slotDef: STANDARD_SLOTS[4], cusIdx: 1, status: "SCHEDULED" as const, pkgName: "Gói PT Trải Nghiệm - 10 buổi" }, // Thứ Bảy Slot 5: 13:00 - 14:30
-    { dayOffset: 0, slotDef: STANDARD_SLOTS[1], cusIdx: 0, status: "COMPLETED" as const, pkgName: "PT 1 kèm 1 Tăng Cơ 24 buổi" }, // Thứ Hai Slot 2: 07:00 - 08:30
-    { dayOffset: 1, slotDef: STANDARD_SLOTS[2], cusIdx: 2, status: "SCHEDULED" as const, pkgName: "PT Giảm Mỡ Cấp Tốc 36 buổi" }, // Thứ Ba Slot 3: 09:00 - 10:30
-    { dayOffset: 4, slotDef: STANDARD_SLOTS[6], cusIdx: 3, status: "SCHEDULED" as const, pkgName: "PT Thể Lực & Sức Bền 24 buổi" }, // Thứ Sáu Slot 7: 17:00 - 18:30
-  ];
-
-  let rawList: PersonalSessionItem[] = sampleTimes.map((s, idx) => {
-    const sDate = new Date(startDate);
-    sDate.setDate(startDate.getDate() + s.dayOffset);
-    const datePart = sDate.toISOString().slice(0, 10);
-    const cus = CUSTOMERS[s.cusIdx % CUSTOMERS.length];
-
-    return {
-      sessionId: `mock-sess-${idx + 1}`,
-      startTime: `${datePart}T${s.slotDef.startTime}:00.000Z`,
-      endTime: `${datePart}T${s.slotDef.endTime}:00.000Z`,
-      status: s.status,
-      rescheduleTime: null,
-      rescheduleReason: null,
-      sessionNotes: "Tập trung kỹ thuật chuẩn và kiểm soát nhịp thở",
-      rpeScore: s.status === "COMPLETED" ? 8 : null,
-      customer: {
-        id: cus.id,
-        fullName: cus.name,
-        avatarUrl: null,
-        phone: cus.phone,
-        customerCode: `CUS-00${s.cusIdx + 1}`,
-      },
-      package: {
-        id: `pkg-${idx + 1}`,
-        name: s.pkgName,
-        remainingSessions: Math.max(2, cus.sessionsTotal - cus.sessionsDone),
-        totalSessions: cus.sessionsTotal,
-      },
-      workoutPlanTitle: samplePlans[idx % samplePlans.length],
-      isAdvanceBookingCompliant: true,
-      isVerifiedCompleted: s.status === "COMPLETED",
-    };
-  });
-
-  if (filter !== "ALL") {
-    rawList = rawList.filter((x) => x.status === filter);
-  }
-
-  if (search.trim()) {
-    const term = search.toLowerCase().trim();
-    rawList = rawList.filter(
-      (x) =>
-        x.customer.fullName.toLowerCase().includes(term) ||
-        x.customer.customerCode.toLowerCase().includes(term) ||
-        (x.customer.phone && x.customer.phone.includes(term))
-    );
-  }
-
-  return {
-    timeRange: { startDate: startStr, endDate: endStr },
-    kpi: {
-      totalSessions: rawList.length,
-      scheduledSessions: rawList.filter((s) => s.status === "SCHEDULED").length,
-      completedSessions: rawList.filter((s) => s.status === "COMPLETED").length,
-      rescheduledSessions: 0,
-      cancelledSessions: 0,
-      totalTeachingHours: rawList.length * 1.5,
-      activeClientsCount: 4,
-    },
-    sessions: rawList,
-    dayOffs: [
-      {
-        id: "mock-off-1",
-        offDate: null,
-        dayOfWeek: 0,
-        reason: "Nghỉ cố định Chủ Nhật",
-        status: "APPROVED",
-      },
-    ],
-  };
-}
-
 export function TrainerCalendar() {
   const [view, setView] = useState<"week" | "month">("week");
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedSession, setSelectedSession] = useState<PersonalSessionItem | null>(null);
+  const [viewingPlanSession, setViewingPlanSession] = useState<PersonalSessionItem | null>(null);
+  const [exerciseModalItem, setExerciseModalItem] = useState<PersonalSessionExerciseItem | null>(null);
 
   // Tính toán Thứ 2 đầu tuần và Chủ nhật cuối tuần của currentDate
   const weekRange = useMemo(() => {
@@ -324,9 +380,9 @@ export function TrainerCalendar() {
     return `/api/trainers/me/schedules?${params.toString()}`;
   }, [startStr, endStr, statusFilter, searchQuery]);
 
-  // SWR Fetch
+  // SWR Fetch - Gọi trực tiếp API lịch dạy thực tế của HLV
   const {
-    data: apiData,
+    data,
     error: apiError,
     isLoading,
     mutate,
@@ -334,14 +390,6 @@ export function TrainerCalendar() {
     shouldRetryOnError: false,
     revalidateOnFocus: true,
   });
-
-  // Dữ liệu fallback mẫu khi người dùng chưa đăng nhập tài khoản HLV
-  const fallbackData = useMemo(() => {
-    return generateMockSchedule(startStr, endStr, statusFilter, searchQuery);
-  }, [startStr, endStr, statusFilter, searchQuery]);
-
-  const data = apiData || (apiError ? fallbackData : null);
-  const isPreviewMode = !apiData && !!apiError;
 
   // Điều hướng thời gian
   const handlePrev = () => {
@@ -437,11 +485,6 @@ export function TrainerCalendar() {
       title="Lịch huấn luyện"
       actions={
         <div className="flex items-center gap-2">
-          {isPreviewMode && (
-            <span className="hidden sm:inline-block rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-300">
-              Chế độ xem trước
-            </span>
-          )}
           <Button
             variant={view === "week" ? "default" : "outline"}
             onClick={() => setView("week")}
@@ -884,7 +927,7 @@ export function TrainerCalendar() {
         {/* 4. MODAL CHI TIẾT CA TẬP (SESSION DETAIL MODAL) */}
         {selectedSession && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-in fade-in">
-            <div className="relative w-full max-w-lg rounded-3xl border border-zinc-800 bg-[#0c1424] p-6 shadow-2xl text-white">
+            <div className="relative w-full max-w-xl rounded-3xl border border-zinc-800 bg-[#0c1424] p-6 shadow-2xl text-white">
               {/* Nút đóng */}
               <button
                 type="button"
@@ -1018,14 +1061,29 @@ export function TrainerCalendar() {
                 )}
               </div>
 
-              {/* Nút hành động modal */}
-              <div className="mt-6 flex items-center justify-end gap-2.5">
+              {/* Nút hành động modal: Bố trí lưới 3 nút cách đều nhau, chiều rộng và chiều cao bằng nhau tuyệt đối */}
+              <div className="mt-6 pt-3.5 border-t border-zinc-800/80 grid grid-cols-3 gap-2.5 sm:gap-3 w-full">
                 <Button
+                  type="button"
                   variant="outline"
                   onClick={() => setSelectedSession(null)}
+                  className="w-full h-10 text-xs font-semibold flex items-center justify-center shadow-sm"
                 >
                   Đóng
                 </Button>
+
+                {/* Nút Xem giáo án hôm đó: Luôn luôn mở được cho mọi ca tập (sắp diễn ra, hoàn thành, chờ xác nhận) */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setViewingPlanSession(selectedSession)}
+                  className="w-full h-10 border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/10 hover:text-cyan-300 font-semibold flex items-center justify-center gap-1.5 shadow-sm text-xs px-2 truncate"
+                  title="Xem giáo án hôm đó"
+                >
+                  <Dumbbell className="size-3.5 text-cyan-400 shrink-0" />
+                  <span className="truncate">Xem giáo án hôm đó</span>
+                </Button>
+
                 {selectedSession.status === "SCHEDULED" ? (() => {
                   const modalTimeStatus = getSessionTimeStatus(
                     selectedSession.startTime,
@@ -1035,11 +1093,11 @@ export function TrainerCalendar() {
                     return (
                       <Button
                         disabled
-                        className="cursor-not-allowed bg-zinc-800 text-zinc-500 border border-zinc-700/60 font-semibold"
+                        className="w-full h-10 cursor-not-allowed bg-zinc-800/90 text-zinc-500 border border-zinc-700/60 font-semibold text-xs px-2 truncate flex items-center justify-center"
                         title="Chỉ mở trước giờ bắt đầu 15 phút"
                       >
-                        <Lock className="size-3.5 mr-1.5 text-zinc-500" />
-                        Chưa tới giờ tập ({formatTime(selectedSession.startTime)})
+                        <Lock className="size-3.5 mr-1 text-zinc-500 shrink-0" />
+                        <span className="truncate">Chưa tới giờ ({formatTime(selectedSession.startTime)})</span>
                       </Button>
                     );
                   }
@@ -1047,28 +1105,249 @@ export function TrainerCalendar() {
                     return (
                       <ButtonLink
                         to={`/trainer/sessions/${selectedSession.sessionId}/verify`}
-                        className="bg-amber-500 font-bold text-zinc-950 hover:bg-amber-400 shadow-md"
+                        className="w-full h-10 bg-amber-500 font-bold text-zinc-950 hover:bg-amber-400 shadow-md text-xs px-2 truncate text-center flex items-center justify-center"
                       >
-                        Xác nhận hoàn thành buổi tập
+                        <span className="truncate">Xác nhận hoàn thành</span>
                       </ButtonLink>
                     );
                   }
                   return (
                     <ButtonLink
                       to={`/trainer/live-sessions/${selectedSession.sessionId}`}
-                      className="bg-emerald-500 font-bold text-zinc-950 hover:bg-emerald-400 shadow-md"
+                      className="w-full h-10 bg-emerald-500 font-bold text-zinc-950 hover:bg-emerald-400 shadow-md text-xs px-2 truncate text-center flex items-center justify-center"
                     >
-                      Bắt đầu ca dạy
+                      <span className="truncate">Bắt đầu ca dạy</span>
                     </ButtonLink>
                   );
                 })() : selectedSession.status === "COMPLETED" ? (
                   <ButtonLink
                     to={`/trainer/sessions/${selectedSession.sessionId}/feedback`}
-                    className="bg-cyan-500 font-bold text-zinc-950 hover:bg-cyan-400 shadow-md"
+                    className="w-full h-10 bg-cyan-500 font-bold text-zinc-950 hover:bg-cyan-400 shadow-md text-xs px-2 truncate text-center flex items-center justify-center"
                   >
-                    Xem & Đánh giá buổi tập
+                    <span className="truncate">Xem & Đánh giá</span>
                   </ButtonLink>
-                ) : null}
+                ) : (
+                  <Button
+                    disabled
+                    className="w-full h-10 cursor-not-allowed bg-zinc-800/60 text-zinc-500 border border-zinc-700/50 font-semibold text-xs px-2 truncate flex items-center justify-center"
+                  >
+                    <span className="truncate">
+                      {selectedSession.status === "RESCHEDULED" ? "Ca tập đã dời" : "Ca tập đã hủy"}
+                    </span>
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 5. MODAL XEM GIÁO ÁN BUỔI TẬP (SESSION WORKOUT PLAN MODAL) */}
+        {viewingPlanSession && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-in fade-in">
+            <div className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl border border-zinc-800 bg-[#0c1424] p-5 sm:p-6 shadow-2xl text-white overflow-hidden">
+              {/* Nút đóng */}
+              <button
+                type="button"
+                onClick={() => setViewingPlanSession(null)}
+                className="absolute right-4 top-4 rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white z-10 cursor-pointer"
+              >
+                <X className="size-5" />
+              </button>
+
+              {/* Header Modal */}
+              <div className="flex items-start gap-3.5 pb-4 border-b border-zinc-800/80 shrink-0 pr-10">
+                <div className="flex size-11 items-center justify-center rounded-2xl bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 shrink-0">
+                  <Dumbbell className="size-6" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-lg font-bold text-white truncate">
+                      Giáo án: {viewingPlanSession.workoutPlanTitle || "Tự do theo giáo án HLV"}
+                    </h3>
+                  </div>
+                  <p className="text-xs text-zinc-400 mt-1 flex items-center gap-2 flex-wrap">
+                    <span className="text-cyan-400 font-medium">
+                      {formatFullDate(viewingPlanSession.startTime)} ({formatTime(viewingPlanSession.startTime)} – {formatTime(viewingPlanSession.endTime)})
+                    </span>
+                    <span>•</span>
+                    <span>Học viên: <strong className="text-zinc-200">{viewingPlanSession.customer.fullName}</strong></span>
+                  </p>
+                </div>
+              </div>
+
+              {/* Vùng bài tập cuộn mượt mà */}
+              <div
+                style={{ colorScheme: "dark" }}
+                className="flex-1 min-h-0 overflow-y-auto mt-4 pr-1.5 space-y-4 scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-zinc-900/60"
+              >
+                {/* Lọc các bài tập tương ứng với thứ trong tuần của ca tập này */}
+                {(() => {
+                  const sessionDay = getSessionDayOfWeek(viewingPlanSession.startTime);
+                  const allDetails = viewingPlanSession.workoutPlanDetails || [];
+                  const todayExercises = allDetails.filter((d) => d.dayOfWeek === sessionDay);
+                  const displayExercises = todayExercises.length > 0 ? todayExercises : allDetails;
+
+                  if (displayExercises.length === 0) {
+                    return (
+                      <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30">
+                        <Dumbbell className="size-10 mx-auto text-zinc-600 mb-3" />
+                        <h4 className="text-sm font-semibold text-zinc-300">
+                          Chưa có danh mục bài tập chỉ định sẵn
+                        </h4>
+                        <p className="text-xs text-zinc-500 mt-1 max-w-sm mx-auto">
+                          Buổi tập này chưa được thiết lập bài tập cụ thể trong giáo án. HLV có thể hướng dẫn bài tập tự do phù hợp thể trạng học viên.
+                        </p>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="space-y-3.5">
+                      <div className="flex items-center justify-between px-1">
+                        <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                          {todayExercises.length > 0
+                            ? `Danh sách bài tập hôm nay (${getDayOfWeekLabel(sessionDay)} - ${todayExercises.length} bài):`
+                            : `Danh sách bài tập trong giáo án (${displayExercises.length} bài):`}
+                        </span>
+                        <span className="text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full font-medium">
+                          {getDayOfWeekLabel(sessionDay)}
+                        </span>
+                      </div>
+
+                      {/* Lưới hiển thị bài tập chuẩn theo phong cách chi tiết từng hiệp (ảnh 27) */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {displayExercises.map((item, idx) => (
+                          <div
+                            key={item.id || idx}
+                            className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 shadow-sm hover:border-zinc-700/80 transition-all flex flex-col justify-between"
+                          >
+                            <div>
+                              <div className="flex items-start justify-between gap-2 mb-2">
+                                <div className="min-w-0 pr-1 flex-1">
+                                  <h4 className="font-bold text-white text-sm sm:text-base line-clamp-1">
+                                    {item.exercise.name}
+                                  </h4>
+                                  <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                                    <span className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">
+                                      {item.exercise.muscleGroup}
+                                    </span>
+                                    {item.exercise.equipment && (
+                                      <span className="text-[11px] text-zinc-300 bg-zinc-800/80 px-2 py-0.5 rounded-md">
+                                        {item.exercise.equipment}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {/* Nút xem video thị phạm nếu có video */}
+                                {item.exercise.videoUrl && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setExerciseModalItem(item)}
+                                    className="shrink-0 flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 px-2.5 py-1.5 rounded-xl transition-all cursor-pointer"
+                                  >
+                                    <Video className="size-3.5" />
+                                    <span>Xem video</span>
+                                  </button>
+                                )}
+                              </div>
+
+                              {/* Dòng tóm tắt thông số tập */}
+                              <div className="flex items-center gap-2 text-xs text-zinc-400 my-2.5 pt-1.5 border-t border-zinc-800/60 flex-wrap">
+                                <span className="font-medium text-white">{item.targetSets} hiệp</span>
+                                <span>•</span>
+                                <span>{getRepsSummary(item)} reps</span>
+                                <span>•</span>
+                                <span>Nghỉ: {formatRestTime(item.restSeconds)}</span>
+                              </div>
+
+                              {/* Bảng chi tiết từng hiệp chuẩn như ảnh 27 */}
+                              <div className="mt-2.5 overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-950/70">
+                                <table className="w-full text-xs">
+                                  <thead>
+                                    <tr className="border-b border-zinc-800/80 bg-zinc-900/60 text-zinc-400 font-medium">
+                                      <th className="py-2 px-3 text-left">Hiệp</th>
+                                      <th className="py-2 px-3 text-center">Lần lặp (reps)</th>
+                                      <th className="py-2 px-3 text-right">Mức tạ đề xuất</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody className="divide-y divide-zinc-800/50">
+                                    {getExerciseSetsTable(item).map((s) => (
+                                      <tr key={s.set} className="hover:bg-zinc-900/30 transition-colors">
+                                        <td className="py-2 px-3 font-semibold text-white">Hiệp {s.set}</td>
+                                        <td className="py-2 px-3 text-center text-zinc-300">{s.reps}</td>
+                                        <td className="py-2 px-3 text-right font-semibold text-emerald-400">
+                                          {s.weight}
+                                        </td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* Footer Modal */}
+              <div className="mt-5 pt-3.5 border-t border-zinc-800/80 flex items-center justify-between shrink-0 gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => setViewingPlanSession(null)}
+                >
+                  Đóng
+                </Button>
+                {viewingPlanSession.workoutPlanId && (
+                  <ButtonLink
+                    to={`/trainer/lesson-plans/${viewingPlanSession.workoutPlanId}`}
+                    className="bg-cyan-500 font-bold text-zinc-950 hover:bg-cyan-400 shadow-md flex items-center gap-1.5"
+                  >
+                    <span>Xem toàn bộ giáo án</span>
+                    <ChevronRight className="size-4" />
+                  </ButtonLink>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 6. MODAL VIDEO THỊ PHẠM BÀI TẬP */}
+        {exerciseModalItem && (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md animate-in fade-in">
+            <div className="relative w-full max-w-3xl rounded-3xl border border-zinc-800 bg-[#0c1424] p-5 sm:p-6 shadow-2xl text-white">
+              <button
+                type="button"
+                onClick={() => setExerciseModalItem(null)}
+                className="absolute right-4 top-4 rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white z-10 cursor-pointer"
+              >
+                <X className="size-5" />
+              </button>
+              <div className="flex items-center gap-2 mb-4">
+                <Dumbbell className="size-5 text-emerald-400" />
+                <h3 className="text-lg font-bold text-white">
+                  {exerciseModalItem.exercise.name}
+                </h3>
+              </div>
+              <div className="space-y-4">
+                <ExerciseVideoPlayer
+                  videoUrl={exerciseModalItem.exercise.videoUrl}
+                  exerciseName={exerciseModalItem.exercise.name}
+                />
+                {exerciseModalItem.exercise.instruction && (
+                  <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-4 max-h-48 overflow-y-auto scrollbar-thin scrollbar-thumb-zinc-700">
+                    <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                      <Info className="size-3.5 text-cyan-400" />
+                      Hướng dẫn kỹ thuật & Lưu ý
+                    </h4>
+                    <p className="text-xs text-zinc-300 leading-relaxed whitespace-pre-line">
+                      {exerciseModalItem.exercise.instruction}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
