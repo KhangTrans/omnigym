@@ -735,14 +735,14 @@ export function TrainerCustomerAiPlan() {
                   </div>
                 </div>
 
-                {/* Tab chọn ngày */}
-                <div className="flex flex-wrap gap-2">
+                {/* Tab chọn ngày (Hỗ trợ vuốt ngang mượt mà trên mobile) */}
+                <div className="flex gap-2 overflow-x-auto pb-1.5 sm:flex-wrap sm:pb-0 scrollbar-none snap-x">
                   {aiResult.suggestedPlan.schedule.map((day, idx) => (
                     <button
                       key={idx}
                       onClick={() => setActiveDayIndex(idx)}
                       className={cn(
-                        "px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer",
+                        "px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer shrink-0 snap-start",
                         activeDayIndex === idx
                           ? "bg-emerald-500 text-zinc-950 font-semibold shadow-xs"
                           : "bg-[#090d14] text-zinc-400 hover:text-white border border-white/[0.08]"
@@ -774,9 +774,9 @@ export function TrainerCustomerAiPlan() {
                             className="rounded-xl bg-[#090d14] border border-white/[0.08] overflow-hidden transition-all hover:border-white/[0.14]"
                           >
                             {/* Card Header: Tên bài tập, Nhóm cơ, Nghỉ, Nút Video */}
-                            <div className="p-3.5 bg-[#111622]/70 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
-                              <div className="flex items-center gap-3">
-                                <span className="flex items-center justify-center size-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold text-xs shrink-0">
+                            <div className="p-3.5 bg-[#111622]/70 border-b border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                              <div className="flex items-start sm:items-center gap-3">
+                                <span className="flex items-center justify-center size-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold text-xs shrink-0 mt-0.5 sm:mt-0">
                                   {String(eIdx + 1).padStart(2, "0")}
                                 </span>
                                 <div>
@@ -788,7 +788,7 @@ export function TrainerCustomerAiPlan() {
                                       {ex.muscleGroup}
                                     </span>
                                   </div>
-                                  <div className="flex items-center gap-2.5 mt-1 text-[11px] text-zinc-400">
+                                  <div className="flex items-center gap-2.5 mt-1 text-[11px] text-zinc-400 flex-wrap">
                                     <span className="flex items-center gap-1">
                                       <Clock className="size-3 text-zinc-500" />
                                       Nghỉ: <strong className="text-zinc-300 font-medium">{ex.restSeconds || 60}s</strong>
@@ -803,7 +803,7 @@ export function TrainerCustomerAiPlan() {
 
                               {/* Nút xem video thị phạm */}
                               {ex.videoUrl ? (
-                                <div className="flex items-center gap-1.5">
+                                <div className="flex items-center gap-1.5 self-end sm:self-auto">
                                   <button
                                     type="button"
                                     onClick={() => setSelectedExerciseForVideo(ex)}
@@ -823,14 +823,14 @@ export function TrainerCustomerAiPlan() {
                                   </a>
                                 </div>
                               ) : (
-                                <span className="text-[11px] text-zinc-500 italic">
+                                <span className="text-[11px] text-zinc-500 italic self-end sm:self-auto">
                                   Chưa có video
                                 </span>
                               )}
                             </div>
 
-                            {/* Bảng chi tiết từng hiệp (Set-by-Set) */}
-                            <div className="overflow-x-auto">
+                            {/* Desktop View: Bảng chi tiết từng hiệp (Set-by-Set) */}
+                            <div className="hidden sm:block overflow-x-auto">
                               <table className="w-full text-left text-xs">
                                 <thead>
                                   <tr className="bg-[#0b101b] text-zinc-400 uppercase text-[10px] font-semibold tracking-wider border-b border-white/[0.04]">
@@ -925,6 +925,68 @@ export function TrainerCustomerAiPlan() {
                               </table>
                             </div>
 
+                            {/* Mobile View: Danh sách hiệp tập tối ưu hiển thị trên màn hình nhỏ */}
+                            <div className="block sm:hidden divide-y divide-white/[0.04] p-3 space-y-2.5">
+                              {ex.setDetails && ex.setDetails.length > 0 ? (
+                                ex.setDetails.map((s, sIdx) => {
+                                  const isWarmup =
+                                    s.note?.toLowerCase().includes("khởi động") ||
+                                    (sIdx === 0 && ex.setDetails!.length > 2);
+                                  const isMain =
+                                    s.note?.toLowerCase().includes("chính") ||
+                                    sIdx === ex.setDetails!.length - 1;
+                                  return (
+                                    <div
+                                      key={sIdx}
+                                      className="pt-2.5 first:pt-0 flex flex-col gap-1.5"
+                                    >
+                                      <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                          <span className="inline-flex items-center justify-center size-5 rounded bg-white/[0.05] border border-white/[0.08] text-[11px] font-semibold text-zinc-200">
+                                            {s.setNumber}
+                                          </span>
+                                          {isWarmup ? (
+                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                                              Khởi động
+                                            </span>
+                                          ) : isMain ? (
+                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                              Tạ chính
+                                            </span>
+                                          ) : (
+                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                              Tăng tải
+                                            </span>
+                                          )}
+                                        </div>
+                                        <div className="flex items-center gap-2 font-semibold text-xs tabular-nums">
+                                          <span className="text-zinc-100">{s.reps} lần</span>
+                                          <span className="text-zinc-600">×</span>
+                                          <span className="text-amber-400 font-bold">
+                                            {s.weightKg > 0 ? `${s.weightKg} kg` : "Bodyweight"}
+                                          </span>
+                                        </div>
+                                      </div>
+                                      {s.note && (
+                                        <p className="text-[11px] text-zinc-400 pl-7 leading-relaxed">
+                                          {s.note}
+                                        </p>
+                                      )}
+                                    </div>
+                                  );
+                                })
+                              ) : (
+                                <div className="flex items-center justify-between text-xs py-1">
+                                  <span className="text-zinc-300">
+                                    {ex.targetSets} hiệp × {ex.targetReps}
+                                  </span>
+                                  <span className="text-amber-400 font-bold">
+                                    {ex.targetWeightKg ? `${ex.targetWeightKg} kg` : "Bodyweight"}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+
                             {/* Ghi chú chung kỹ thuật của bài tập nếu có */}
                             {ex.notes && (
                               <div className="px-3.5 py-2 bg-[#0c121e] border-t border-white/[0.04] flex items-center gap-2 text-[11px] text-zinc-400">
@@ -941,38 +1003,38 @@ export function TrainerCustomerAiPlan() {
                   </div>
                 )}
 
-                {/* Các nút hành động lưu / kích hoạt */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/[0.08] mt-2">
-                  <Button
-                    variant="outline"
-                    onClick={handleGeneratePlan}
-                    disabled={loading}
-                    className="text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 rounded-lg cursor-pointer"
-                  >
-                    <RotateCcw className="mr-1.5 size-3.5" />
-                    Tạo Lại Đề Xuất
-                  </Button>
+                {/* Các nút hành động lưu / kích hoạt (Tối ưu responsive mobile) */}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-white/[0.08] mt-2">
+                  <div className="flex items-center gap-2 order-2 sm:order-1">
+                    <Button
+                      variant="outline"
+                      onClick={handleGeneratePlan}
+                      disabled={loading}
+                      className="flex-1 sm:flex-none text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 rounded-lg cursor-pointer h-10 sm:h-9"
+                    >
+                      <RotateCcw className="mr-1.5 size-3.5" />
+                      Tạo Lại Đề Xuất
+                    </Button>
 
-                  <div className="flex gap-2">
                     <Button
                       variant="outline"
                       onClick={() => handleSavePlan(false)}
                       disabled={saving}
-                      className="text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 rounded-lg cursor-pointer"
+                      className="flex-1 sm:flex-none text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 rounded-lg cursor-pointer h-10 sm:h-9"
                     >
                       <Save className="mr-1.5 size-3.5" />
                       Lưu Bản Nháp
                     </Button>
-
-                    <Button
-                      onClick={() => handleSavePlan(true)}
-                      disabled={saving}
-                      className="bg-emerald-500 hover:bg-emerald-400 font-semibold text-zinc-950 text-xs shadow-xs rounded-lg cursor-pointer"
-                    >
-                      <CheckCircle2 className="mr-1.5 size-4" />
-                      Kích Hoạt Cho Học Viên
-                    </Button>
                   </div>
+
+                  <Button
+                    onClick={() => handleSavePlan(true)}
+                    disabled={saving}
+                    className="order-1 sm:order-2 w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 font-semibold text-zinc-950 text-xs shadow-xs rounded-lg cursor-pointer h-10 sm:h-9"
+                  >
+                    <CheckCircle2 className="mr-1.5 size-4" />
+                    Kích Hoạt Cho Học Viên
+                  </Button>
                 </div>
               </div>
             </>
@@ -982,7 +1044,7 @@ export function TrainerCustomerAiPlan() {
 
       {/* MODAL XEM VIDEO THỊ PHẠM BÀI TẬP */}
       {selectedExerciseForVideo && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto overscroll-contain">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 overflow-y-auto overscroll-contain">
           {/* Backdrop */}
           <div
             className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity overscroll-contain"
@@ -990,21 +1052,21 @@ export function TrainerCustomerAiPlan() {
           />
 
           {/* Dialog Container */}
-          <div className="relative w-full max-w-3xl rounded-xl bg-[#111622] border border-white/[0.08] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh] my-auto overscroll-contain">
+          <div className="relative w-full max-w-3xl rounded-xl bg-[#111622] border border-white/[0.08] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[92vh] sm:max-h-[90vh] my-auto overscroll-contain">
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.08] bg-[#111622] sticky top-0 z-20">
-              <div className="space-y-1 pr-4">
+            <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-white/[0.08] bg-[#111622] sticky top-0 z-20">
+              <div className="space-y-1 pr-3">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#090d14] text-zinc-300 border border-white/[0.08]">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-[#090d14] text-zinc-300 border border-white/[0.08]">
                     <Flame className="w-3 h-3 text-orange-400" />
                     {selectedExerciseForVideo.muscleGroup}
                   </span>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                     <Video className="w-3 h-3 text-emerald-400" />
-                    Video Thị Phạm Chuẩn OmniGym
+                    Video Thị Phạm OmniGym
                   </span>
                 </div>
-                <h2 className="text-base sm:text-lg font-bold text-white tracking-tight">
+                <h2 className="text-sm sm:text-lg font-bold text-white tracking-tight">
                   {selectedExerciseForVideo.exerciseName}
                 </h2>
               </div>
@@ -1012,7 +1074,7 @@ export function TrainerCustomerAiPlan() {
               <button
                 type="button"
                 onClick={() => setSelectedExerciseForVideo(null)}
-                className="p-2 rounded-lg bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-400 hover:text-white transition flex-shrink-0 cursor-pointer"
+                className="p-2 rounded-lg bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-400 hover:text-white transition flex-shrink-0 cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
                 aria-label="Đóng"
               >
                 <X className="w-4 h-4" />
@@ -1020,7 +1082,7 @@ export function TrainerCustomerAiPlan() {
             </div>
 
             {/* Scrollable Body */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6 overscroll-contain">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-6 overscroll-contain">
               {/* Video Player */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -1045,28 +1107,28 @@ export function TrainerCustomerAiPlan() {
               </div>
 
               {/* Thông số đề xuất */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3.5 rounded-lg bg-[#090d14] border border-white/[0.08] text-xs tabular-nums">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 p-3 sm:p-3.5 rounded-lg bg-[#090d14] border border-white/[0.08] text-xs tabular-nums">
                 <div>
-                  <span className="text-zinc-500 font-medium block text-[11px]">Nhóm cơ</span>
-                  <span className="font-semibold text-white mt-0.5 block">
+                  <span className="text-zinc-500 font-medium block text-[10px] sm:text-[11px]">Nhóm cơ</span>
+                  <span className="font-semibold text-white mt-0.5 block text-xs">
                     {selectedExerciseForVideo.muscleGroup}
                   </span>
                 </div>
                 <div>
-                  <span className="text-zinc-500 font-medium block text-[11px]">Khối lượng đề xuất</span>
-                  <span className="font-semibold text-emerald-400 mt-0.5 block">
+                  <span className="text-zinc-500 font-medium block text-[10px] sm:text-[11px]">Khối lượng đề xuất</span>
+                  <span className="font-semibold text-emerald-400 mt-0.5 block text-xs">
                     {selectedExerciseForVideo.targetSets} hiệp × {selectedExerciseForVideo.targetReps}
                   </span>
                 </div>
                 <div>
-                  <span className="text-zinc-500 font-medium block text-[11px]">Mức tạ đề xuất</span>
-                  <span className="font-semibold text-amber-400 mt-0.5 block">
+                  <span className="text-zinc-500 font-medium block text-[10px] sm:text-[11px]">Mức tạ đề xuất</span>
+                  <span className="font-semibold text-amber-400 mt-0.5 block text-xs">
                     {selectedExerciseForVideo.targetWeightKg ? `${selectedExerciseForVideo.targetWeightKg} kg` : "Bodyweight"}
                   </span>
                 </div>
                 <div>
-                  <span className="text-zinc-500 font-medium block text-[11px]">Nghỉ giữa hiệp</span>
-                  <span className="font-semibold text-zinc-300 mt-0.5 block">
+                  <span className="text-zinc-500 font-medium block text-[10px] sm:text-[11px]">Nghỉ giữa hiệp</span>
+                  <span className="font-semibold text-zinc-300 mt-0.5 block text-xs">
                     {selectedExerciseForVideo.restSeconds || 60} giây
                   </span>
                 </div>
@@ -1079,21 +1141,21 @@ export function TrainerCustomerAiPlan() {
                     <Layers className="w-4 h-4 text-emerald-400" />
                     <span>Chi tiết từng hiệp (Progressive Overload)</span>
                   </h4>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
                     {selectedExerciseForVideo.setDetails.map((set, sIdx) => (
                       <div
                         key={sIdx}
-                        className="p-3 rounded-lg bg-[#090d14] border border-white/[0.08] flex flex-col gap-1"
+                        className="p-2.5 sm:p-3 rounded-lg bg-[#090d14] border border-white/[0.08] flex flex-col gap-1"
                       >
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-emerald-400">Hiệp {set.setNumber}</span>
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.04] text-zinc-400 line-clamp-1">
+                          <span className="font-bold text-emerald-400 text-xs">Hiệp {set.setNumber}</span>
+                          <span className="text-[9px] sm:text-[10px] px-1.5 py-0.5 rounded bg-white/[0.04] text-zinc-400 line-clamp-1">
                             {set.note || `Hiệp ${set.setNumber}`}
                           </span>
                         </div>
-                        <div className="flex items-baseline gap-1 mt-1">
-                          <span className="text-lg font-black text-white">{set.reps}</span>
-                          <span className="text-xs text-zinc-400">cái (reps)</span>
+                        <div className="flex items-baseline gap-1 mt-0.5 sm:mt-1">
+                          <span className="text-base sm:text-lg font-black text-white">{set.reps}</span>
+                          <span className="text-[10px] sm:text-xs text-zinc-400">cái (reps)</span>
                         </div>
                         <div className="text-xs font-semibold text-amber-400">
                           {set.weightKg > 0 ? `${set.weightKg} kg` : "Bodyweight"}
@@ -1106,12 +1168,12 @@ export function TrainerCustomerAiPlan() {
 
               {/* Hướng dẫn kỹ thuật chi tiết */}
               {selectedExerciseForVideo.instruction && (
-                <div className="space-y-2 pt-2">
+                <div className="space-y-2 pt-1 sm:pt-2">
                   <h4 className="text-xs font-semibold text-zinc-400 flex items-center gap-1.5">
                     <Info className="w-4 h-4 text-emerald-400" />
                     <span>Hướng dẫn kỹ thuật chuyển động & Nhịp thở</span>
                   </h4>
-                  <div className="p-4 rounded-lg bg-[#090d14] border border-white/[0.08]">
+                  <div className="p-3 sm:p-4 rounded-lg bg-[#090d14] border border-white/[0.08]">
                     <ExerciseTechnicalGuidance instruction={selectedExerciseForVideo.instruction} />
                   </div>
                 </div>
@@ -1119,10 +1181,10 @@ export function TrainerCustomerAiPlan() {
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-3.5 border-t border-white/[0.08] bg-[#111622] flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-xs text-zinc-500">
+            <div className="px-4 py-3 sm:px-6 sm:py-3.5 border-t border-white/[0.08] bg-[#111622] flex items-center justify-between">
+              <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-zinc-500">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span>Kỹ thuật chuẩn kiểm định bởi OmniGym</span>
+                <span className="line-clamp-1">Kỹ thuật chuẩn OmniGym</span>
               </div>
               <Button
                 variant="outline"
