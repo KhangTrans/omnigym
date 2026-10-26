@@ -478,31 +478,31 @@ export default function AvailabilityTab({
       )}
 
       {/* THANH ĐIỀU KHIỂN CHÍNH (Header & Quick Actions) */}
-      <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-5 shadow-sm space-y-4">
         {/* HÀNG 1: TIÊU ĐỀ & CHUYỂN ĐỔI CHẾ ĐỘ XEM */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-emerald-400" />
-              <h3 className="text-sm font-bold text-white">
+              <h3 className="text-sm font-semibold text-white">
                 Lịch Rảnh Ghép Lịch Tập HLV
               </h3>
             </div>
             <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
               Chọn khung giờ rảnh để ghép lịch tối ưu với HLV. Ca tập chuẩn{" "}
-              <span className="text-zinc-200 font-semibold">90 phút</span> (nghỉ
+              <span className="text-zinc-200 font-medium">90 phút</span> (nghỉ
               30 phút giữa ca), có thể chọn từng slot hoặc cả tuần.
             </p>
           </div>
 
           {/* Chuyển đổi Chế độ xem: Theo Ngày / Toàn Tuần */}
-          <div className="flex items-center self-start sm:self-auto bg-[#0f172a] p-1 rounded-xl border border-zinc-800 shrink-0">
+          <div className="flex items-center self-start sm:self-auto bg-[#090d14] p-1 rounded-lg border border-white/[0.08] shrink-0">
             <button
               type="button"
               onClick={() => setViewMode("day")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 viewMode === "day"
-                  ? "bg-emerald-500 text-zinc-950 shadow-sm"
+                  ? "bg-white/[0.08] text-white border border-white/10"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
@@ -512,9 +512,9 @@ export default function AvailabilityTab({
             <button
               type="button"
               onClick={() => setViewMode("week")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 viewMode === "week"
-                  ? "bg-emerald-500 text-zinc-950 shadow-sm"
+                  ? "bg-white/[0.08] text-white border border-white/10"
                   : "text-zinc-400 hover:text-white"
               }`}
             >
@@ -525,13 +525,13 @@ export default function AvailabilityTab({
         </div>
 
         {/* HÀNG 2: THỐNG KÊ SLOT & CÁC NÚT THAO TÁC */}
-        <div className="pt-3 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-3">
+        <div className="pt-3 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
           {/* Trái: Badge thống kê + trạng thái đồng bộ */}
           <div className="flex items-center gap-2.5">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0f172a] border border-zinc-800 text-xs font-semibold text-emerald-400">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#090d14] border border-white/[0.08] text-xs font-medium text-emerald-400">
               <Sparkles className="w-3.5 h-3.5" />
               <span>
-                Đã chọn: <strong className="text-white font-mono text-sm">{slots.length}</strong> / 56 slot
+                Đã chọn: <strong className="text-white font-mono text-sm tabular-nums">{slots.length}</strong> / 56 slot
               </span>
             </div>
 
@@ -588,16 +588,16 @@ export default function AvailabilityTab({
                 setSelectedDay(d.value);
                 setViewMode("day");
               }}
-              className={`p-2 sm:p-3 rounded-2xl border text-center transition-all cursor-pointer flex flex-col items-center justify-between min-h-[64px] sm:min-h-[72px] ${
+              className={`p-2 sm:p-3 rounded-xl border text-center transition-colors cursor-pointer flex flex-col items-center justify-between min-h-[64px] sm:min-h-[72px] ${
                 isSelected
-                  ? "bg-emerald-500/15 border-emerald-500 text-white shadow-md ring-2 ring-emerald-500/20"
+                  ? "bg-emerald-500/15 border-emerald-500 text-white shadow-xs"
                   : hasSlots
-                  ? "bg-[#1e293b] border-emerald-500/30 hover:border-emerald-500/50 text-zinc-200"
-                  : "bg-[#1e293b]/70 border-zinc-800 hover:border-zinc-700 text-zinc-400"
+                  ? "bg-[#111622] border-emerald-500/30 hover:border-emerald-500/50 text-zinc-200"
+                  : "bg-[#111622] border-white/[0.08] hover:border-white/20 text-zinc-400"
               }`}
             >
               <span
-                className={`text-xs sm:text-sm font-black ${
+                className={`text-xs sm:text-sm font-semibold ${
                   isSelected ? "text-emerald-400" : "text-zinc-200"
                 }`}
               >
@@ -605,11 +605,11 @@ export default function AvailabilityTab({
               </span>
               <div className="mt-1">
                 {count === 8 ? (
-                  <span className="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                  <span className="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                     Full
                   </span>
                 ) : count > 0 ? (
-                  <span className="text-[10px] font-bold text-emerald-400">
+                  <span className="text-[10px] font-semibold text-emerald-400 tabular-nums">
                     {count}/8
                   </span>
                 ) : (
@@ -623,17 +623,17 @@ export default function AvailabilityTab({
 
       {/* CHẾ ĐỘ 1: XEM THEO NGÀY (THOÁNG ĐÃNG, RÕ RÀNG, CHIA THEO SÁNG - CHIỀU - TỐI) */}
       {viewMode === "day" && (
-        <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl p-5 sm:p-6 shadow-sm space-y-6">
+        <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 shadow-sm space-y-6">
           {/* Tiêu đề ngày & Nút chọn nhanh của ngày */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-zinc-800 gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-white/[0.08] gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-black text-sm">
+              <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">
                 {currentDayObj.short}
               </div>
               <div>
-                <h4 className="text-base font-black text-white flex items-center gap-2">
+                <h4 className="text-base font-semibold text-white flex items-center gap-2">
                   <span>{currentDayObj.full}</span>
-                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#0f172a] border border-zinc-800 text-zinc-400">
+                  <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#090d14] border border-white/[0.08] text-zinc-400 tabular-nums">
                     {currentDaySlots.length}/8 slot đã chọn
                   </span>
                 </h4>
@@ -650,7 +650,7 @@ export default function AvailabilityTab({
                   type="button"
                   onClick={() => handleSelectAllForDay(selectedDay)}
                   disabled={saving}
-                  className="px-3.5 py-2 rounded-xl bg-[#0f172a] hover:bg-emerald-500/20 text-emerald-400 hover:text-emerald-300 border border-zinc-800 hover:border-emerald-500/40 text-xs font-semibold whitespace-nowrap transition cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-[#090d14] hover:bg-white/[0.06] text-emerald-400 hover:text-emerald-300 border border-white/[0.08] hover:border-emerald-500/40 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer"
                 >
                   Chọn cả ngày
                 </button>
@@ -659,7 +659,7 @@ export default function AvailabilityTab({
                   type="button"
                   onClick={() => handleClearForDay(selectedDay)}
                   disabled={saving}
-                  className="px-3.5 py-2 rounded-xl bg-[#0f172a] hover:bg-rose-500/20 text-zinc-400 hover:text-rose-400 border border-zinc-800 hover:border-rose-500/40 text-xs font-semibold whitespace-nowrap transition cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-[#090d14] hover:bg-rose-500/10 text-zinc-400 hover:text-rose-400 border border-white/[0.08] hover:border-rose-500/20 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer"
                 >
                   Bỏ chọn ngày này
                 </button>
@@ -670,7 +670,7 @@ export default function AvailabilityTab({
                   type="button"
                   onClick={() => handleApplyCurrentDayToAllDays(selectedDay)}
                   disabled={saving}
-                  className="px-3.5 py-2 rounded-xl bg-[#0f172a] hover:bg-blue-500/20 text-blue-400 hover:text-blue-300 border border-zinc-800 hover:border-blue-500/40 text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded-lg bg-[#090d14] hover:bg-white/[0.06] text-blue-400 hover:text-blue-300 border border-white/[0.08] hover:border-blue-500/30 text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer"
                   title="Sao chép khung giờ ngày này cho tất cả các ngày khác trong tuần"
                 >
                   <Copy className="w-3.5 h-3.5 shrink-0" />
@@ -698,7 +698,7 @@ export default function AvailabilityTab({
                     className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
                       selected
                         ? "bg-emerald-500/15 border-emerald-500 text-white shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-500/30"
-                        : "bg-[#0f172a] border-zinc-800/90 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                        : "bg-[#090d14] border-white/[0.08] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -764,7 +764,7 @@ export default function AvailabilityTab({
                     className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
                       selected
                         ? "bg-emerald-500/15 border-emerald-500 text-white shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-500/30"
-                        : "bg-[#0f172a] border-zinc-800/90 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                        : "bg-[#090d14] border-white/[0.08] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -830,7 +830,7 @@ export default function AvailabilityTab({
                     className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
                       selected
                         ? "bg-emerald-500/15 border-emerald-500 text-white shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-500/30"
-                        : "bg-[#0f172a] border-zinc-800/90 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
+                        : "bg-[#090d14] border-white/[0.08] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -882,9 +882,9 @@ export default function AvailabilityTab({
 
       {/* CHẾ ĐỘ 2: BẢNG TỔNG QUAN TOÀN TUẦN (GRID TỐI GIẢN, KHÔNG BỪA BỘN) */}
       {viewMode === "week" && (
-        <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl overflow-hidden shadow-sm">
-          <div className="p-4 border-b border-zinc-800 flex items-center justify-between">
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
+        <div className="bg-[#111622] border border-white/[0.08] rounded-xl overflow-hidden shadow-sm">
+          <div className="p-4 border-b border-white/[0.08] flex items-center justify-between">
+            <h4 className="text-xs font-semibold text-white uppercase tracking-wider flex items-center gap-2">
               <LayoutGrid className="w-4 h-4 text-emerald-400" />
               <span>Ma Trận Lịch Rảnh 7 Ngày Trong Tuần</span>
             </h4>
@@ -896,17 +896,17 @@ export default function AvailabilityTab({
           <div className="overflow-x-auto w-full">
             <table className="w-full text-center border-collapse">
               <thead>
-                <tr className="border-b border-zinc-800 bg-[#121c32] text-xs text-zinc-400 font-bold uppercase">
+                <tr className="border-b border-white/[0.08] bg-[#090d14] text-xs text-zinc-400 font-medium uppercase">
                   <th className="py-3 px-3 text-left w-32 pl-4">Khung Giờ</th>
                   {DAYS_OF_WEEK.map((d) => {
                     const daySlotsCount = slots.filter((s) => s.dayOfWeek === d.value).length;
                     return (
                       <th key={d.value} className="py-3 px-2 min-w-[85px]">
                         <div className="flex flex-col items-center">
-                          <span className="text-white font-extrabold text-xs">{d.short}</span>
+                          <span className="text-white font-semibold text-xs">{d.short}</span>
                           <span
-                            className={`text-[10px] mt-0.5 ${
-                              daySlotsCount > 0 ? "text-emerald-400 font-bold" : "text-zinc-500"
+                            className={`text-[10px] mt-0.5 tabular-nums ${
+                              daySlotsCount > 0 ? "text-emerald-400 font-medium" : "text-zinc-500"
                             }`}
                           >
                             {daySlotsCount}/8
@@ -917,12 +917,12 @@ export default function AvailabilityTab({
                   })}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/60 text-xs">
+              <tbody className="divide-y divide-white/[0.05] text-xs">
                 {STANDARD_SLOTS.map((slotDef) => (
-                  <tr key={slotDef.id} className="hover:bg-[#142036]/50 transition-colors">
-                    <td className="py-2 px-3 text-left pl-4 bg-[#0f172a]/40 border-r border-zinc-800/50">
-                      <p className="font-bold text-white text-xs">{slotDef.name}</p>
-                      <p className="text-[10px] text-zinc-400 font-mono">
+                  <tr key={slotDef.id} className="hover:bg-white/[0.02] transition-colors">
+                    <td className="py-2 px-3 text-left pl-4 bg-[#090d14] border-r border-white/[0.08]">
+                      <p className="font-semibold text-white text-xs">{slotDef.name}</p>
+                      <p className="text-[10px] text-zinc-400 font-mono tabular-nums">
                         {slotDef.startTime} – {slotDef.endTime}
                       </p>
                     </td>
@@ -935,10 +935,10 @@ export default function AvailabilityTab({
                             type="button"
                             onClick={() => handleToggleSlot(day.value, slotDef)}
                             disabled={saving}
-                            className={`w-full py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border flex items-center justify-center gap-1 ${
+                            className={`w-full py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer border flex items-center justify-center gap-1 ${
                               selected
-                                ? "bg-emerald-500/20 border-emerald-500/60 text-emerald-300 shadow-sm"
-                                : "bg-[#0f172a] hover:bg-zinc-800/70 border-zinc-800 text-zinc-500 hover:text-zinc-300"
+                                ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300 shadow-xs"
+                                : "bg-[#090d14] hover:bg-white/[0.04] border-white/[0.08] text-zinc-500 hover:text-zinc-300"
                             }`}
                           >
                             {selected ? (
@@ -969,14 +969,14 @@ export default function AvailabilityTab({
             onClick={() => setShowGatekeeperModal(false)}
           />
 
-          <div className="relative w-full max-w-lg rounded-2xl border border-amber-500/30 bg-[#0c1424] text-zinc-100 shadow-2xl overflow-hidden animate-scale-up">
-            <div className="p-5 bg-gradient-to-r from-amber-500/20 via-transparent to-transparent border-b border-zinc-800 flex items-center justify-between">
+          <div className="relative w-full max-w-lg rounded-xl border border-white/[0.08] bg-[#111622] text-zinc-100 shadow-2xl overflow-hidden animate-scale-up">
+            <div className="p-5 border-b border-white/[0.08] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400">
                   <ShieldAlert className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white">
+                  <h3 className="text-sm font-semibold text-white">
                     Yêu Cầu Hoàn Thành Khảo Sát Thể Trạng
                   </h3>
                   <p className="text-[11px] text-zinc-400 mt-0.5">
@@ -987,7 +987,7 @@ export default function AvailabilityTab({
               <button
                 type="button"
                 onClick={() => setShowGatekeeperModal(false)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1010,11 +1010,11 @@ export default function AvailabilityTab({
               </p>
             </div>
 
-            <div className="p-4 bg-[#0a0f1d] border-t border-zinc-800 flex items-center justify-end gap-2.5">
+            <div className="p-4 bg-[#111622] border-t border-white/[0.08] flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setShowGatekeeperModal(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white hover:bg-zinc-800 transition"
+                className="px-4 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/[0.04] transition cursor-pointer"
               >
                 Để sau
               </button>
@@ -1025,7 +1025,7 @@ export default function AvailabilityTab({
                   const returnUrl = encodeURIComponent("/profile?tab=availability");
                   router.push(`/khao-sat-suc-khoe?returnUrl=${returnUrl}`);
                 }}
-                className="px-4 py-2 rounded-xl text-xs font-bold text-zinc-950 bg-amber-500 hover:bg-amber-400 transition flex items-center gap-1.5 shadow-md shadow-amber-500/20"
+                className="px-4 py-2 rounded-lg text-xs font-semibold text-zinc-950 bg-amber-500 hover:bg-amber-400 transition flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
                 <span>Làm khảo sát ngay</span>
                 <ArrowRight className="w-3.5 h-3.5" />

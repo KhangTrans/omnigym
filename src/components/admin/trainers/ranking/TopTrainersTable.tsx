@@ -92,10 +92,10 @@ export function TopTrainersTable({
   };
 
   return (
-    <div className="bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+    <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 sm:p-5 shadow-xl space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-white uppercase tracking-wider flex items-center gap-2">
             <Trophy className="w-4 h-4 text-emerald-400" />
             Bảng Xếp Hạng Chi Tiết Toàn Đội Ngũ PT
           </h3>
@@ -103,15 +103,15 @@ export function TopTrainersTable({
             Thứ tự sắp xếp được tính toán tự động dựa trên Điểm hiệu suất OPS hoặc tiêu chí lựa chọn
           </p>
         </div>
-        <span className="text-xs text-zinc-400 self-end sm:self-auto">
+        <span className="text-xs text-zinc-400 self-end sm:self-auto tabular-nums">
           Tổng cộng <strong className="text-white">{rankings.length}</strong> Huấn luyện viên
         </span>
       </div>
 
       {/* Table Container */}
-      <div className="overflow-x-auto no-scrollbar rounded-xl border border-zinc-800">
+      <div className="overflow-x-auto no-scrollbar rounded-lg border border-white/[0.08]">
         <table className="w-full text-left text-xs">
-          <thead className="bg-[#070e1b] text-zinc-400 font-semibold uppercase tracking-wider border-b border-zinc-800">
+          <thead className="bg-[#090d14] text-zinc-400 font-medium uppercase tracking-wider border-b border-white/[0.08]">
             <tr>
               <th className="py-3 px-3 sm:px-4 text-center w-12">Thứ hạng</th>
               <th className="py-3 px-3 sm:px-4">Huấn Luyện Viên</th>
@@ -123,7 +123,7 @@ export function TopTrainersTable({
               <th className="py-3 px-3 sm:px-4 text-center w-24">Thao tác</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-800/60 text-zinc-200">
+          <tbody className="divide-y divide-white/[0.05] text-zinc-200">
             {loading ? (
               <tr>
                 <td colSpan={8} className="py-12 text-center text-zinc-500">
@@ -134,7 +134,7 @@ export function TopTrainersTable({
               pagedItems.map((item) => (
                 <tr
                   key={item.id}
-                  className="hover:bg-zinc-800/30 transition-colors"
+                  className="hover:bg-white/[0.03] transition-colors"
                 >
                   {/* Rank */}
                   <td className="py-3 px-3 sm:px-4 text-center whitespace-nowrap">
@@ -144,7 +144,7 @@ export function TopTrainersTable({
                   {/* Trainer Profile */}
                   <td className="py-3 px-3 sm:px-4">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-full bg-zinc-800 overflow-hidden border border-zinc-700 shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-white/[0.05] overflow-hidden border border-white/[0.08] shrink-0">
                         {item.avatarUrl ? (
                           <img
                             src={item.avatarUrl}
@@ -152,13 +152,13 @@ export function TopTrainersTable({
                             className="w-full h-full object-cover"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center font-bold text-xs text-white">
+                          <div className="w-full h-full flex items-center justify-center font-semibold text-xs text-white">
                             {item.fullName.charAt(0)}
                           </div>
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="font-bold text-white truncate hover:text-emerald-400 transition-colors cursor-pointer"
+                        <p className="font-semibold text-white truncate hover:text-emerald-400 transition-colors cursor-pointer"
                            onClick={() => onSelectTrainer && onSelectTrainer(item.id)}>
                           {item.fullName}
                         </p>
@@ -177,12 +177,12 @@ export function TopTrainersTable({
                   {/* OPS Score */}
                   <td className="py-3 px-3 sm:px-4 text-center whitespace-nowrap">
                     <div className="flex flex-col items-center gap-1">
-                      <span className="font-black text-xs text-emerald-400">
+                      <span className="font-semibold text-xs text-emerald-400 tabular-nums">
                         {item.performanceScore}
                       </span>
-                      <div className="w-16 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+                      <div className="w-16 h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full"
+                          className="h-full bg-emerald-500 rounded-full"
                           style={{
                             width: `${Math.min(100, Math.max(5, item.performanceScore))}%`,
                           }}
@@ -193,31 +193,31 @@ export function TopTrainersTable({
 
                   {/* Teaching Hours */}
                   <td className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">
-                    <p className="font-bold text-white">
+                    <p className="font-semibold text-white tabular-nums">
                       {item.completedTeachingHours} giờ
                     </p>
-                    <p className="text-[11px] text-zinc-400">
+                    <p className="text-[11px] text-zinc-400 tabular-nums">
                       {item.completedSessionsCount} ca hoàn thành
                     </p>
                   </td>
 
                   {/* PT Revenue */}
                   <td className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">
-                    <p className="font-bold text-emerald-400">
+                    <p className="font-semibold text-emerald-400 tabular-nums">
                       {formatCurrency(item.ptRevenue)}
                     </p>
-                    <p className="text-[11px] text-zinc-400">
+                    <p className="text-[11px] text-zinc-400 tabular-nums">
                       {item.ptPackagesSold} gói đã bán
                     </p>
                   </td>
 
                   {/* Rating */}
                   <td className="py-3 px-3 sm:px-4 text-center whitespace-nowrap">
-                    <div className="inline-flex items-center gap-1 font-bold text-amber-300">
+                    <div className="inline-flex items-center gap-1 font-semibold text-amber-300 tabular-nums">
                       <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                       <span>{item.ratingAvg}</span>
                     </div>
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-[11px] text-zinc-500 tabular-nums">
                       {item.reviewCount} đánh giá
                     </p>
                   </td>
@@ -228,7 +228,7 @@ export function TopTrainersTable({
                       <button
                         type="button"
                         onClick={() => onSelectTrainer(item.id)}
-                        className="p-1.5 rounded-lg border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white transition-colors cursor-pointer"
                         title="Xem chi tiết hồ sơ thành tích"
                       >
                         <Eye className="w-3.5 h-3.5" />
@@ -251,7 +251,7 @@ export function TopTrainersTable({
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-400 pt-2">
-          <span>
+          <span className="tabular-nums">
             Trang {currentPage} / {totalPages} (Tổng cộng {rankings.length} HLV)
           </span>
           <div className="flex items-center gap-1.5 self-end sm:self-auto">
@@ -259,7 +259,7 @@ export function TopTrainersTable({
               type="button"
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="p-1.5 rounded-lg border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
+              className="p-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white disabled:opacity-40 cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -267,7 +267,7 @@ export function TopTrainersTable({
               type="button"
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="p-1.5 rounded-lg border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
+              className="p-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white disabled:opacity-40 cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

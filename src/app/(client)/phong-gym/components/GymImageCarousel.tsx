@@ -132,13 +132,13 @@ export default function GymImageCarousel({
       {/* Carousel Section Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+          <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
             <Camera className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-lg sm:text-xl font-black text-white tracking-tight flex items-center gap-2">
-              Bộ Sưu Tập Hình Ảnh Phòng Tập
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase tracking-widest">
+            <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight flex items-center gap-2">
+              Bộ sưu tập hình ảnh phòng tập
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase tracking-wider">
                 Slide Show
               </span>
             </h2>
@@ -150,20 +150,20 @@ export default function GymImageCarousel({
 
         {/* Counter Badge & Navigation Buttons */}
         <div className="hidden sm:flex items-center gap-2">
-          <span className="text-xs font-mono font-bold text-zinc-400 bg-[#070b13] px-3 py-1.5 rounded-xl border border-zinc-800">
-            <strong className="text-emerald-400">{currentIndex + 1}</strong> / {images.length}
+          <span className="text-xs font-mono font-medium text-zinc-400 bg-[#090d14] px-2.5 py-1 rounded-lg border border-white/[0.08] tabular-nums">
+            <strong className="text-emerald-400 font-semibold">{currentIndex + 1}</strong> / {images.length}
           </span>
-          <div className="flex items-center gap-1 bg-[#070b13] p-1 rounded-xl border border-zinc-800">
+          <div className="flex items-center gap-1 bg-[#090d14] p-1 rounded-lg border border-white/[0.08]">
             <button
               onClick={handlePrev}
-              className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+              className="p-1 rounded text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
               title="Ảnh trước"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={handleNext}
-              className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+              className="p-1 rounded text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
               title="Ảnh tiếp theo"
             >
               <ChevronRight className="w-4 h-4" />
@@ -174,7 +174,7 @@ export default function GymImageCarousel({
 
       {/* Main Carousel Container */}
       <div
-        className="relative rounded-2xl sm:rounded-3xl overflow-hidden border border-[#1a2438] bg-[#070b13] shadow-2xl group select-none"
+        className="relative rounded-xl overflow-hidden border border-white/[0.08] bg-[#090d14] group select-none"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
       >
@@ -193,23 +193,23 @@ export default function GymImageCarousel({
                 className="w-full h-full object-cover"
               />
               {/* Cinematic Vignette & Gradient Overlays */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-black/20" />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/30" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/20" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/30" />
             </div>
           ))}
 
           {/* Top Info Bar (Tag & Fullscreen) */}
           <div className="absolute top-3 sm:top-4 left-3 sm:left-4 right-3 sm:right-4 z-20 flex items-center justify-between pointer-events-none">
             {currentImage.tag && (
-              <span className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-black/70 backdrop-blur-md border border-emerald-500/30 text-emerald-400 text-[10px] sm:text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-lg">
-                <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+              <span className="px-2.5 py-1 rounded-md bg-black/70 backdrop-blur-md border border-white/10 text-white text-[10px] sm:text-xs font-medium uppercase tracking-wider flex items-center gap-1.5 shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 {currentImage.tag}
               </span>
             )}
 
             <button
               onClick={() => setIsFullscreen(true)}
-              className="pointer-events-auto p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-black/60 backdrop-blur-md border border-zinc-700 text-zinc-300 hover:text-white hover:bg-black/90 transition-all cursor-pointer shadow-lg"
+              className="pointer-events-auto p-1.5 sm:p-2 rounded-md bg-black/60 backdrop-blur-md border border-white/10 text-zinc-300 hover:text-white hover:bg-black/90 transition-all cursor-pointer shadow-sm"
               title="Phóng to ảnh"
             >
               <Maximize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -219,44 +219,44 @@ export default function GymImageCarousel({
           {/* Arrow Left Button */}
           <button
             onClick={handlePrev}
-            className="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-black/60 hover:bg-emerald-500 hover:text-zinc-950 text-white backdrop-blur-md border border-white/10 hover:border-emerald-400 flex items-center justify-center transition-all cursor-pointer shadow-xl opacity-90 sm:opacity-80 hover:opacity-100"
+            className="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-black/60 hover:bg-white hover:text-zinc-950 text-white backdrop-blur-md border border-white/10 flex items-center justify-center transition-all cursor-pointer opacity-90 sm:opacity-80 hover:opacity-100"
             title="Ảnh trước"
           >
-            <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+            <ChevronLeft className="w-5 h-5" />
           </button>
 
           {/* Arrow Right Button */}
           <button
             onClick={handleNext}
-            className="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-black/60 hover:bg-emerald-500 hover:text-zinc-950 text-white backdrop-blur-md border border-white/10 hover:border-emerald-400 flex items-center justify-center transition-all cursor-pointer shadow-xl opacity-90 sm:opacity-80 hover:opacity-100"
+            className="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-black/60 hover:bg-white hover:text-zinc-950 text-white backdrop-blur-md border border-white/10 flex items-center justify-center transition-all cursor-pointer opacity-90 sm:opacity-80 hover:opacity-100"
             title="Ảnh tiếp theo"
           >
-            <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+            <ChevronRight className="w-5 h-5" />
           </button>
 
           {/* Bottom Caption Overlay */}
-          <div className="absolute bottom-0 left-0 right-0 z-20 p-3.5 sm:p-8 space-y-1.5 sm:space-y-2">
-            <div className="max-w-2xl space-y-1 animate-fade-in">
-              <h3 className="text-sm sm:text-2xl lg:text-3xl font-black text-white leading-tight drop-shadow-md">
+          <div className="absolute bottom-0 left-0 right-0 z-20 p-3.5 sm:p-6 space-y-1 sm:space-y-1.5">
+            <div className="max-w-2xl space-y-1">
+              <h3 className="text-base sm:text-xl lg:text-2xl font-bold text-white leading-tight drop-shadow-md">
                 {currentImage.title}
               </h3>
               {currentImage.subtitle && (
-                <p className="text-[11px] sm:text-sm text-zinc-300 line-clamp-1 sm:line-clamp-2 leading-relaxed drop-shadow">
+                <p className="text-[11px] sm:text-xs text-zinc-300 line-clamp-1 sm:line-clamp-2 leading-relaxed">
                   {currentImage.subtitle}
                 </p>
               )}
             </div>
 
             {/* Pagination Dots */}
-            <div className="pt-3 flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
+            <div className="pt-2 flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
               {images.map((_, idx) => (
                 <button
                   key={idx}
                   onClick={() => setCurrentIndex(idx)}
-                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                     idx === currentIndex
-                      ? "w-8 bg-emerald-400 shadow-md shadow-emerald-400/50"
-                      : "w-2 bg-white/40 hover:bg-white/70"
+                      ? "w-6 bg-emerald-400"
+                      : "w-1.5 bg-white/40 hover:bg-white/70"
                   }`}
                   title={`Chuyển tới ảnh ${idx + 1}`}
                 />
@@ -266,14 +266,14 @@ export default function GymImageCarousel({
         </div>
 
         {/* Thumbnail Preview Strip */}
-        <div className="hidden md:flex items-center gap-2 p-3 bg-[#0c1322] border-t border-[#1a2438] overflow-x-auto scrollbar-none">
+        <div className="hidden md:flex items-center gap-2 p-3 bg-[#111622] border-t border-white/[0.07] overflow-x-auto scrollbar-none">
           {images.map((img, idx) => (
             <button
               key={img.id}
               onClick={() => setCurrentIndex(idx)}
-              className={`relative h-14 w-24 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
+              className={`relative h-12 w-20 rounded-lg overflow-hidden shrink-0 border transition-all cursor-pointer ${
                 idx === currentIndex
-                  ? "border-emerald-400 scale-105 shadow-md shadow-emerald-400/30"
+                  ? "border-emerald-400 opacity-100"
                   : "border-transparent opacity-50 hover:opacity-100"
               }`}
             >

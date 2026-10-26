@@ -453,7 +453,7 @@ export function AssignWorkoutPlanModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl w-full bg-[#0c1424] border border-zinc-800 text-zinc-100 p-5 sm:p-6 rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto overflow-x-hidden">
+      <DialogContent className="max-w-2xl w-full bg-[#111622] border border-white/[0.08] text-zinc-100 p-5 sm:p-6 rounded-xl shadow-2xl max-h-[92vh] overflow-y-auto overflow-x-hidden">
         <DialogHeader>
           <div className="flex items-center gap-2 text-blue-400 text-xs font-bold uppercase tracking-wider mb-1">
             <span>Gợi ý giáo án AI & Lên lịch lộ trình</span>
@@ -843,7 +843,7 @@ export function AssignWorkoutPlanModal({
         {/* MODAL XÁC NHẬN GHI ĐÈ GIÁO ÁN CŨ */}
         {showOverrideConfirm && previewData?.activePlanInfo && (
           <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in-0 duration-200">
-            <div className="bg-[#0c1424] border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4 text-zinc-100">
+            <div className="bg-[#111622] border border-white/[0.08] rounded-xl max-w-md w-full p-5 shadow-2xl space-y-4 text-zinc-100">
               <div className="flex items-start gap-3">
                 <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
                   <AlertCircle className="w-5 h-5" />

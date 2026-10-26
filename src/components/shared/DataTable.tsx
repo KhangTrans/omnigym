@@ -126,9 +126,9 @@ export function DataTable<T extends { id: string | number }>({
   }
 
   return (
-    <div className={cn("card-surface overflow-hidden bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl backdrop-blur-sm", className)}>
+    <div className={cn("card-surface overflow-hidden bg-[#111622] border border-white/[0.08] rounded-xl", className)}>
       {!hideToolbar && (
-        <div className="flex flex-wrap items-center gap-3 border-b border-[#1a2438] p-4">
+        <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.08] p-4">
           <div className="relative min-w-56 flex-1">
             <Search
               size={15}
@@ -153,7 +153,7 @@ export function DataTable<T extends { id: string | number }>({
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="bg-[#0c1424] border-[#1a2438] hover:border-zinc-700 text-xs text-zinc-200">
+                <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
                   <SelectValue placeholder={filter.label} />
                 </SelectTrigger>
                 <SelectContent className="max-h-80 overflow-y-auto">
@@ -182,11 +182,11 @@ export function DataTable<T extends { id: string | number }>({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[#1a2438] text-left bg-zinc-900/30">
+              <tr className="border-b border-white/[0.08] text-left bg-[#090d14]">
                 {columns.map((col) => (
                   <th
                     key={col.key}
-                    className={cn("px-4 py-3 text-xs font-semibold text-zinc-400 uppercase tracking-wider", col.className)}
+                    className={cn("px-4 py-3 text-[10px] font-medium text-zinc-400 uppercase tracking-wider", col.className)}
                   >
                     {col.sortable ? (
                       <button
@@ -258,7 +258,7 @@ export function DataTable<T extends { id: string | number }>({
       )}
 
       {!hidePagination && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1a2438] p-4 text-xs text-zinc-400">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] p-4 text-xs text-zinc-400 tabular-nums">
           <p>
             Hiển thị <span className="font-semibold text-zinc-200">{pageRows.length}</span> / {rows.length} bản ghi
           </p>

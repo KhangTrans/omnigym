@@ -140,12 +140,12 @@ export default function FitnessGoalStep({
                 onClick={() => onGoalsChange({ ...goals, primaryGoal: goal.id })}
                 className={`relative flex items-start gap-4 rounded-xl border p-4 text-left transition ${
                   isSelected
-                    ? "border-emerald-500 bg-[#0e1e36] ring-1 ring-emerald-500/50"
-                    : "border-[#1a2438] bg-[#0c1424] hover:border-zinc-700"
+                    ? "border-emerald-400 bg-white/[0.05]"
+                    : "border-white/[0.08] bg-[#090d14] hover:border-white/20"
                 }`}
               >
                 <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border bg-gradient-to-br ${goal.color}`}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-white/[0.04] border-white/[0.08] text-emerald-400`}
                 >
                   <IconComponent className="h-5 w-5" />
                 </div>
@@ -172,8 +172,8 @@ export default function FitnessGoalStep({
       </div>
 
       {/* 2. Chỉ số chiều cao, cân nặng hiện tại & Cân nặng kỳ vọng */}
-      <div className="rounded-xl border border-[#1a2438] bg-[#0c1424] p-5 shadow-sm">
-        <h3 className="mb-1 text-base font-semibold text-zinc-100">
+      <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm">
+        <h3 className="mb-1 text-sm font-semibold text-zinc-100">
           2. Chỉ số cơ thể hiện tại & Cân nặng kỳ vọng
         </h3>
         <p className="mb-4 text-xs text-zinc-400">
@@ -202,7 +202,7 @@ export default function FitnessGoalStep({
                   })
                 }
                 placeholder="170"
-                className="w-full rounded-lg border border-[#1a2438] bg-[#121c32] pl-3 pr-10 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-emerald-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-full rounded-xl border border-white/[0.08] bg-[#090d14] pl-3.5 pr-10 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-white/25 tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
               <span className="pointer-events-none absolute right-3 top-2.5 text-xs text-zinc-400">
                 cm
@@ -231,7 +231,7 @@ export default function FitnessGoalStep({
                   })
                 }
                 placeholder="65"
-                className="w-full rounded-lg border border-[#1a2438] bg-[#121c32] pl-3 pr-10 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-emerald-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-full rounded-xl border border-white/[0.08] bg-[#090d14] pl-3.5 pr-10 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-white/25 tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
               <span className="pointer-events-none absolute right-3 top-2.5 text-xs text-zinc-400">
                 kg
@@ -261,7 +261,7 @@ export default function FitnessGoalStep({
                   })
                 }
                 placeholder="Ví dụ: 60"
-                className="w-full rounded-lg border border-[#1a2438] bg-[#121c32] pl-3 pr-10 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-emerald-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-full rounded-xl border border-white/[0.08] bg-[#090d14] pl-3.5 pr-10 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-white/25 tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
               <span className="pointer-events-none absolute right-3 top-2.5 text-xs text-zinc-400">
                 kg
@@ -273,7 +273,7 @@ export default function FitnessGoalStep({
         {/* Gợi ý tương thích mục tiêu & cân nặng (nếu có) */}
         {targetWeightHint && (
           <div
-            className={`mt-3 rounded-lg border px-3.5 py-2 text-xs leading-relaxed ${targetWeightHint.color}`}
+            className={`mt-3 rounded-xl border px-3.5 py-2 text-xs leading-relaxed ${targetWeightHint.color}`}
           >
             {targetWeightHint.text}
           </div>
@@ -281,10 +281,10 @@ export default function FitnessGoalStep({
 
         {/* Phản hồi chỉ số BMI ước tính */}
         {calculatedBmi && bmiClassification && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#1a2438] bg-[#121c32] p-3 text-xs">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#090d14] p-3 text-xs">
             <div className="flex items-center gap-2">
               <span className="text-zinc-400">Chỉ số BMI ước tính ban đầu:</span>
-              <span className="text-sm font-bold text-zinc-100">
+              <span className="text-sm font-semibold text-zinc-100 tabular-nums">
                 {calculatedBmi}
               </span>
             </div>

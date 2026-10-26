@@ -23,7 +23,7 @@ export function TrainerSessionFeedback() {
     <OPage
       area="trainer"
       title="Phản hồi sau buổi tập"
-      parent={{ label: "Lịch hướng dẫn", to: "/trainer/calendar" }}
+      parent={{ label: "Lịch huấn luyện", to: "/trainer/calendar" }}
       description={`${c.name} · ${formatDate(s.date)} · ${s.focus}`}
     >
       <form

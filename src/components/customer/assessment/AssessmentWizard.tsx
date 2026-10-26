@@ -408,7 +408,7 @@ export default function AssessmentWizard() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center space-y-4 rounded-2xl border border-[#1a2438] bg-[#0c1424] p-8 text-center">
+      <div className="flex min-h-[400px] flex-col items-center justify-center space-y-4 rounded-2xl border border-white/[0.07] bg-[#111622] p-8 text-center">
         <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
         <p className="text-sm text-zinc-400">
           Đang nạp dữ liệu hồ sơ thể trạng của bạn...
@@ -420,12 +420,12 @@ export default function AssessmentWizard() {
   // Màn hình thành công sau khi gửi
   if (submitSuccess) {
     return (
-      <div className="rounded-2xl border border-emerald-500/30 bg-[#0c1424] p-8 sm:p-12 text-center shadow-xl">
-        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 ring-8 ring-emerald-500/5">
-          <Check className="h-10 w-10" />
+      <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-8 sm:p-12 text-center shadow-xl">
+        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-white/[0.04] border border-white/[0.08] text-emerald-400">
+          <Check className="h-8 w-8" />
         </div>
 
-        <h2 className="text-2xl sm:text-3xl font-bold text-zinc-100">
+        <h2 className="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">
           Ghi nhận hồ sơ thể trạng thành công!
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-zinc-400">
@@ -439,7 +439,7 @@ export default function AssessmentWizard() {
             <button
               type="button"
               onClick={() => router.push(returnUrl)}
-              className="flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 cursor-pointer shadow-lg shadow-emerald-500/20"
+              className="flex items-center gap-2 rounded-xl bg-zinc-100 px-6 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-white cursor-pointer shadow-xs"
             >
               Tiếp tục quay lại đặt lịch
               <ArrowRight className="h-4 w-4" />
@@ -448,7 +448,7 @@ export default function AssessmentWizard() {
             <button
               type="button"
               onClick={() => router.push("/profile")}
-              className="flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 cursor-pointer shadow-lg shadow-emerald-500/20"
+              className="flex items-center gap-2 rounded-xl bg-zinc-100 px-6 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-white cursor-pointer shadow-xs"
             >
               Về hồ sơ cá nhân
               <ArrowRight className="h-4 w-4" />
@@ -460,7 +460,7 @@ export default function AssessmentWizard() {
               setSubmitSuccess(false);
               setCurrentStep(0);
             }}
-            className="rounded-xl border border-[#1a2438] bg-[#121c32] px-6 py-3 text-sm font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white cursor-pointer"
+            className="rounded-xl border border-white/[0.08] bg-[#090d14] px-5 py-2.5 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.05] hover:text-white cursor-pointer"
           >
             Xem lại khảo sát
           </button>
@@ -473,7 +473,7 @@ export default function AssessmentWizard() {
     <div className="space-y-8">
       {/* Thông báo nếu đã từng hoàn tất khảo sát */}
       {hasCompletedBefore && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-5 py-3 text-xs text-emerald-300">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] px-5 py-3 text-xs text-zinc-300">
           <div className="flex items-center gap-2.5">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
             <span>
@@ -493,7 +493,7 @@ export default function AssessmentWizard() {
       )}
 
       {/* Stepper Progress Bar */}
-      <div className="rounded-2xl border border-[#1a2438] bg-[#0c1424] p-4 sm:p-6 shadow-sm">
+      <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-4 sm:p-6 shadow-sm">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {STEPS.map((step, idx) => {
             const isCurrent = currentStep === idx;
@@ -507,21 +507,21 @@ export default function AssessmentWizard() {
                 onClick={() => handleStepClick(idx)}
                 className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${
                   isCurrent
-                    ? "border-emerald-500 bg-[#0e1e36] ring-1 ring-emerald-500/50"
+                    ? "border-emerald-400/80 bg-white/[0.04]"
                     : isPast
-                    ? "border-emerald-500/30 bg-emerald-500/5 hover:border-emerald-500/50 cursor-pointer"
+                    ? "border-emerald-500/20 bg-emerald-500/5 hover:border-emerald-500/40 cursor-pointer"
                     : hasVisitedSummary
-                    ? "border-[#1a2438] bg-[#121c32] hover:border-zinc-700 cursor-pointer"
-                    : "border-[#1a2438] bg-[#121c32] opacity-60 hover:opacity-90"
+                    ? "border-white/[0.08] bg-[#090d14] hover:border-white/20 cursor-pointer"
+                    : "border-white/[0.08] bg-[#090d14] opacity-60 hover:opacity-90"
                 }`}
               >
                 <div
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                     isCurrent
-                      ? "bg-emerald-500 text-zinc-950 font-bold"
+                      ? "bg-zinc-100 text-zinc-950 font-bold"
                       : isPast
                       ? "bg-emerald-500/20 text-emerald-400"
-                      : "bg-[#1a2438] text-zinc-400"
+                      : "bg-white/[0.04] text-zinc-400"
                   }`}
                 >
                   {isPast ? (
@@ -558,9 +558,9 @@ export default function AssessmentWizard() {
         </div>
 
         {/* Thanh tiến trình phần trăm */}
-        <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-[#121c32]">
+        <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-[#090d14]">
           <div
-            className="h-full bg-emerald-500 transition-all duration-300"
+            className="h-full bg-emerald-400 transition-all duration-300"
             style={{
               width: `${((currentStep + 1) / STEPS.length) * 100}%`,
             }}
@@ -641,12 +641,12 @@ export default function AssessmentWizard() {
       )}
 
       {/* Thanh điều hướng chân trang (Back / Next / Save Draft / Submit) */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-[#1a2438] pt-6">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-white/[0.06] pt-6">
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={handleSaveDraft}
-            className="flex items-center gap-1.5 rounded-lg border border-[#1a2438] bg-[#0c1424] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white"
+            className="flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#090d14] px-3.5 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.05] hover:text-white cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
             Lưu nháp
@@ -654,7 +654,7 @@ export default function AssessmentWizard() {
           <button
             type="button"
             onClick={handleResetForm}
-            className="flex items-center gap-1.5 rounded-lg border border-[#1a2438] bg-[#0c1424] px-3 py-2 text-xs font-medium text-zinc-400 transition hover:border-zinc-700 hover:text-zinc-200"
+            className="flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#090d14] px-3.5 py-2 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.05] hover:text-zinc-200 cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Đặt lại
@@ -667,7 +667,7 @@ export default function AssessmentWizard() {
               type="button"
               onClick={handlePrev}
               disabled={isSubmitting}
-              className="flex items-center gap-1 rounded-lg border border-[#1a2438] bg-[#121c32] px-3 py-2 text-xs sm:text-sm font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white disabled:opacity-50"
+              className="flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#090d14] px-3.5 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.05] hover:text-white disabled:opacity-50 cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
               Quay lại
@@ -681,7 +681,7 @@ export default function AssessmentWizard() {
                 type="button"
                 onClick={handleReturnToSummary}
                 disabled={isSubmitting}
-                className="flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-50 whitespace-nowrap"
+                className="flex items-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.08] disabled:opacity-50 whitespace-nowrap cursor-pointer"
               >
                 Về Bước 4
               </button>
@@ -690,7 +690,7 @@ export default function AssessmentWizard() {
                 type="button"
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-xs sm:text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 disabled:opacity-60 whitespace-nowrap"
+                className="flex items-center gap-1.5 rounded-xl bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-white disabled:opacity-60 whitespace-nowrap shadow-xs cursor-pointer"
               >
                 {isSubmitting ? (
                   <>
@@ -711,7 +711,7 @@ export default function AssessmentWizard() {
             <button
               type="button"
               onClick={handleNext}
-              className="flex items-center gap-1 rounded-lg border border-[#1a2438] bg-[#121c32] px-3.5 py-2 text-xs sm:text-sm font-medium text-zinc-200 transition hover:border-zinc-700 hover:text-white whitespace-nowrap"
+              className="flex items-center gap-1 rounded-xl bg-zinc-100 hover:bg-white px-4 py-2 text-xs font-semibold text-zinc-950 transition whitespace-nowrap shadow-xs cursor-pointer"
             >
               Tiếp tục
               <ChevronRight className="h-4 w-4" />
@@ -721,7 +721,7 @@ export default function AssessmentWizard() {
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="flex items-center gap-2 rounded-lg bg-emerald-500 px-6 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 disabled:opacity-60"
+              className="flex items-center gap-2 rounded-xl bg-zinc-100 hover:bg-white px-6 py-2.5 text-xs font-semibold text-zinc-950 transition disabled:opacity-60 shadow-xs cursor-pointer"
             >
               {isSubmitting ? (
                 <>

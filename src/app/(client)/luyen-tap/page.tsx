@@ -245,8 +245,8 @@ export default function ClientWorkoutsPage() {
     <div className="min-h-screen bg-[#070b13] pb-24 text-zinc-100 antialiased relative">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-24 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 font-bold px-6 py-3 rounded-full shadow-lg shadow-emerald-500/20 z-50 flex items-center gap-2 animate-bounce">
-          <CheckCircle className="w-5 h-5" />
+        <div className="fixed top-24 left-1/2 -translate-x-1/2 bg-emerald-500 text-zinc-950 font-medium px-5 py-2.5 rounded-full shadow-lg z-50 flex items-center gap-2 text-xs animate-fade-in">
+          <CheckCircle className="w-4 h-4" />
           <span>{toastMessage}</span>
         </div>
       )}

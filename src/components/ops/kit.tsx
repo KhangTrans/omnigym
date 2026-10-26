@@ -160,10 +160,10 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
     neutral: "bg-zinc-500",
   };
   return (
-    <ol className="relative space-y-5 border-l border-[#1a2438] pl-5">
+    <ol className="relative space-y-5 border-l border-white/[0.08] pl-5">
       {items.map((it, i) => (
         <li key={i} className="relative">
-          <span className={cn("absolute top-1.5 -left-[25px] size-2.5 rounded-full ring-4 ring-[#0c1424]", dot[it.tone ?? "neutral"])} />
+          <span className={cn("absolute top-1.5 -left-[25px] size-2.5 rounded-full ring-4 ring-[#111622]", dot[it.tone ?? "neutral"])} />
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-sm font-semibold text-white">{it.title}</p>
             <p className="text-xs text-zinc-400">{it.time}</p>
@@ -424,21 +424,21 @@ export function ChatView({ contacts, threads }: { contacts: ChatContact[]; threa
     setText("");
   };
   return (
-    <div className="card-surface grid min-h-[560px] overflow-hidden md:grid-cols-[280px_1fr] bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl">
-      <aside className="border-b border-[#1a2438] md:border-r md:border-b-0 bg-[#080d18]">
-        <ul className="max-h-60 overflow-y-auto md:max-h-none divide-y divide-zinc-800/40">
+    <div className="card-surface grid min-h-[560px] overflow-hidden md:grid-cols-[280px_1fr] bg-[#111622] border border-white/[0.08] rounded-xl shadow-xs">
+      <aside className="border-b border-white/[0.08] md:border-r md:border-b-0 bg-[#090d14]">
+        <ul className="max-h-60 overflow-y-auto md:max-h-none divide-y divide-white/[0.04]">
           {contacts.map((c) => (
             <li key={c.id}>
               <button
                 onClick={() => setActive(c.id)}
                 className={cn(
-                  "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-zinc-800/50",
+                  "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-white/[0.04]",
                   c.id === active && "bg-emerald-500/10"
                 )}
               >
                 <Avatar name={c.name} />
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2 text-xs font-bold text-white">
+                  <span className="flex items-center gap-2 text-xs font-semibold text-white">
                     {c.name}
                     {c.online ? <span className="size-2 rounded-full bg-emerald-400" /> : null}
                   </span>
@@ -455,9 +455,9 @@ export function ChatView({ contacts, threads }: { contacts: ChatContact[]; threa
         </ul>
       </aside>
       <section className="flex flex-col">
-        <header className="border-b border-[#1a2438] px-5 py-3 flex items-center justify-between">
+        <header className="border-b border-white/[0.08] px-5 py-3 flex items-center justify-between">
           <div>
-            <p className="font-bold text-sm text-white">{current?.name}</p>
+            <p className="font-semibold text-sm text-white">{current?.name}</p>
             <p className="text-[11px] text-zinc-400">{current?.online ? "Đang trực tuyến" : "Ngoại tuyến"}</p>
           </div>
         </header>
@@ -466,10 +466,10 @@ export function ChatView({ contacts, threads }: { contacts: ChatContact[]; threa
             <div key={i} className={cn("flex", m.from === "me" ? "justify-end" : "justify-start")}>
               <div
                 className={cn(
-                  "max-w-[80%] rounded-2xl px-4 py-2.5 text-xs font-medium",
+                  "max-w-[80%] rounded-xl px-4 py-2.5 text-xs font-medium",
                   m.from === "me"
                     ? "bg-emerald-500 text-zinc-950 font-semibold"
-                    : "bg-zinc-800/80 text-zinc-200 border border-zinc-700/40"
+                    : "bg-[#090d14] text-zinc-200 border border-white/[0.08]"
                 )}
               >
                 {m.text}
@@ -479,7 +479,7 @@ export function ChatView({ contacts, threads }: { contacts: ChatContact[]; threa
           ))}
         </div>
         <form
-          className="flex gap-2 border-t border-[#1a2438] p-3"
+          className="flex gap-2 border-t border-white/[0.08] p-3 bg-[#090d14]"
           onSubmit={(e) => {
             e.preventDefault();
             send();

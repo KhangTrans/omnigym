@@ -25,7 +25,7 @@ export function TrainerSessionVerify() {
     <OPage
       area="trainer"
       title="Xác nhận hoàn thành buổi tập"
-      parent={{ label: "Lịch hướng dẫn", to: "/trainer/calendar" }}
+      parent={{ label: "Lịch huấn luyện", to: "/trainer/calendar" }}
       description={`${c.name} · ${formatDate(s.date)} ${s.start}–${s.end}`}
     >
       <div className="grid gap-6 lg:grid-cols-2">

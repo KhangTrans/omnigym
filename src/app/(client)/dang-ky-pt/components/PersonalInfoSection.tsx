@@ -79,14 +79,14 @@ export function PersonalInfoSection({
   loading,
 }: PersonalInfoSectionProps) {
   return (
-    <div className="bg-zinc-900/60 border border-zinc-800 rounded-xl sm:rounded-2xl p-4 sm:p-6 backdrop-blur-md">
+    <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 sm:p-6">
 
-      <div className="flex items-start sm:items-center gap-3 mb-5 sm:mb-6 pb-4 border-b border-zinc-800">
-        <div className="w-9 h-9 shrink-0 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center">
+      <div className="flex items-start sm:items-center gap-3 mb-5 sm:mb-6 pb-4 border-b border-white/[0.08]">
+        <div className="w-9 h-9 shrink-0 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center">
           <User className="w-5 h-5" />
         </div>
         <div>
-          <h3 className="text-base sm:text-lg font-bold text-white">
+          <h3 className="text-base sm:text-lg font-semibold text-white tracking-tight">
             1. Thông tin cá nhân & Tài khoản
           </h3>
           <p className="text-xs text-zinc-400 mt-0.5">
@@ -192,9 +192,9 @@ export function PersonalInfoSection({
 
           {/* Khối nhập mã OTP 6 số */}
           {isOtpSent && !isEmailVerified && (
-            <div className="mt-3 p-3.5 sm:p-4 rounded-xl bg-[#0c101d] border border-emerald-500/30 space-y-3 animate-in fade-in">
+            <div className="mt-3 p-3.5 sm:p-4 rounded-xl bg-[#090d14] border border-white/[0.08] space-y-3 animate-in fade-in">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
-                <div className="flex items-center gap-1.5 font-bold text-white">
+                <div className="flex items-center gap-1.5 font-medium text-white">
                   <ShieldCheck className="w-4 h-4 text-emerald-400" />
                   <span>Xác thực OTP</span>
                 </div>
@@ -216,7 +216,7 @@ export function PersonalInfoSection({
                       onChange={(e) => onOtpChange(idx, e.target.value)}
                       onKeyDown={(e) => onKeyDown(idx, e)}
                       onPaste={onPaste}
-                      className="w-10 h-12 sm:w-11 sm:h-13 bg-zinc-900 border border-zinc-750 focus:border-emerald-500 rounded-xl text-center text-lg sm:text-xl font-bold text-white focus:outline-none transition-all"
+                      className="w-10 h-12 sm:w-11 sm:h-12 bg-[#111622] border border-white/[0.08] focus:border-white/25 rounded-lg text-center text-lg sm:text-xl font-bold text-white focus:outline-none transition-all tabular-nums font-mono"
                       disabled={otpLoading}
                     />
                   ))}
@@ -226,22 +226,22 @@ export function PersonalInfoSection({
                   type="button"
                   onClick={onVerifyOtp}
                   disabled={otpLoading || otp.join("").length !== 6}
-                  className="px-4 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 disabled:opacity-50 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
+                  className="px-4 py-2.5 bg-zinc-100 hover:bg-white disabled:opacity-40 text-zinc-950 font-semibold text-xs rounded-lg shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed"
                 >
                   {otpLoading ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
                     <Check className="w-3.5 h-3.5" />
                   )}
-                  Xác Thực & Hoàn Tất
+                  Xác thực & hoàn tất
                 </button>
               </div>
 
-              <div className="flex items-center justify-between text-xs pt-2 border-t border-zinc-800">
+              <div className="flex items-center justify-between text-xs pt-2 border-t border-white/[0.06]">
                 <span className="text-zinc-500 text-[11px]">
                   Chưa nhận được mã?{" "}
                   {resendCooldown > 0 ? (
-                    <span className="text-zinc-400">
+                    <span className="text-zinc-400 tabular-nums">
                       Gửi lại sau {resendCooldown}s
                     </span>
                   ) : (
@@ -307,7 +307,7 @@ export function PersonalInfoSection({
       </div>
 
       {/* Ảnh chân dung gương mặt */}
-      <div className="pt-4 border-t border-zinc-800/80">
+      <div className="pt-4 border-t border-white/[0.08]">
         <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
           Ảnh chân dung / Gương mặt ứng viên <span className="text-red-400">*</span>
         </label>
@@ -320,8 +320,8 @@ export function PersonalInfoSection({
           onChange={onAvatarFile}
         />
 
-        <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 bg-zinc-950/40 p-3.5 sm:p-4 rounded-xl border border-zinc-800">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-zinc-900 border border-zinc-750 flex items-center justify-center overflow-hidden shrink-0 relative group">
+        <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 bg-[#090d14] p-3.5 sm:p-4 rounded-xl border border-white/[0.08]">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-[#111622] border border-white/[0.08] flex items-center justify-center overflow-hidden shrink-0 relative group">
             {isUploadingAvatar ? (
               <div className="flex flex-col items-center gap-1.5 text-emerald-400">
                 <Loader2 className="w-6 h-6 animate-spin" />
@@ -340,7 +340,7 @@ export function PersonalInfoSection({
                   <button
                     type="button"
                     onClick={() => avatarInputRef.current?.click()}
-                    className="p-1.5 bg-zinc-800 text-white rounded-full hover:bg-zinc-700 cursor-pointer"
+                    className="p-1.5 bg-[#111622] text-white rounded-full hover:bg-white/[0.1] cursor-pointer"
                     title="Thay đổi ảnh"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
@@ -358,7 +358,7 @@ export function PersonalInfoSection({
                 type="button"
                 disabled={isUploadingAvatar}
                 onClick={() => avatarInputRef.current?.click()}
-                className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-400 text-xs font-semibold flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2 rounded-lg bg-[#111622] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 hover:text-white text-xs font-medium flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer"
               >
                 <UploadCloud className="w-4 h-4 shrink-0" />
                 {avatarUrl ? "Thay đổi ảnh chân dung" : "Tải ảnh từ thiết bị"}

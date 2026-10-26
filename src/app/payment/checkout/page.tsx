@@ -103,22 +103,22 @@ function PaymentCheckoutContent() {
   if (error || !orderData) {
     return (
       <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-        <div className="max-w-md w-full bg-[#0d1527] border border-[#1a2438] rounded-3xl p-6 sm:p-8 text-center space-y-5">
-          <AlertCircle className="w-14 h-14 text-rose-400 mx-auto" />
-          <h2 className="text-xl font-black text-white">Lỗi Thanh Toán</h2>
+        <div className="max-w-md w-full bg-[#111622] border border-white/[0.07] rounded-2xl p-6 sm:p-8 text-center space-y-5">
+          <AlertCircle className="w-12 h-12 text-rose-400 mx-auto" />
+          <h2 className="text-xl font-bold text-white tracking-tight">Lỗi thanh toán</h2>
           <p className="text-xs text-zinc-400 leading-relaxed">
             {error || "Không tìm thấy thông tin đơn hàng."}
           </p>
           <div className="pt-2 flex flex-col gap-2">
             <Link
               href="/lich-su-giao-dich"
-              className="py-3 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white transition-colors"
+              className="py-2.5 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs font-medium text-white transition-colors border border-white/[0.08]"
             >
               Xem lịch sử đơn hàng
             </Link>
             <Link
               href="/goi-tap"
-              className="py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-black text-zinc-950 transition-colors"
+              className="py-2.5 px-4 rounded-xl bg-zinc-100 hover:bg-white text-xs font-semibold text-zinc-950 transition-colors shadow-xs"
             >
               Chọn lại gói tập
             </Link>
@@ -132,31 +132,31 @@ function PaymentCheckoutContent() {
   if (orderData.status === "CANCELLED") {
     return (
       <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-        <div className="max-w-md w-full bg-[#0d1527] border border-[#1a2438] rounded-3xl p-6 sm:p-9 shadow-2xl text-center space-y-6">
-          <div className="w-16 h-16 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400 flex items-center justify-center mx-auto">
-            <XCircle className="w-9 h-9" />
+        <div className="max-w-md w-full bg-[#111622] border border-white/[0.07] rounded-2xl p-6 sm:p-8 shadow-2xl text-center space-y-6">
+          <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/[0.08] text-rose-400 flex items-center justify-center mx-auto">
+            <XCircle className="w-7 h-7" />
           </div>
-          <div className="space-y-2">
-            <h1 className="text-xl sm:text-2xl font-black text-white">
-              Đơn Hàng Đã Bị Hủy
+          <div className="space-y-1.5">
+            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              Đơn hàng đã bị hủy
             </h1>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              Giao dịch <strong>INV-{orderData.orderCode}</strong> cho gói{" "}
-              <strong>{orderData.packageName}</strong> đã bị hủy trên cổng PayOS.
+              Giao dịch <strong className="text-white tabular-nums">INV-{orderData.orderCode}</strong> cho gói{" "}
+              <strong className="text-white">{orderData.packageName}</strong> đã bị hủy trên cổng PayOS.
             </p>
           </div>
 
           <div className="pt-2 flex flex-col gap-2.5">
             <Link
               href="/goi-tap"
-              className="py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-black text-zinc-950 transition-colors flex items-center justify-center gap-1.5"
+              className="py-2.5 px-4 rounded-xl bg-zinc-100 hover:bg-white text-xs font-semibold text-zinc-950 transition-colors flex items-center justify-center gap-1.5 shadow-xs"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Đặt mua lại gói tập</span>
             </Link>
             <Link
               href="/lich-su-giao-dich"
-              className="py-3 px-4 rounded-xl border border-zinc-800 hover:bg-zinc-800/60 text-xs font-bold text-zinc-300 transition-colors"
+              className="py-2.5 px-4 rounded-xl border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.04] text-xs font-medium text-zinc-300 transition-colors"
             >
               Quay lại danh sách gói đã mua
             </Link>
@@ -169,27 +169,27 @@ function PaymentCheckoutContent() {
   // Đơn hàng PENDING nhưng chưa tự động chuyển
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-      <div className="max-w-md w-full bg-[#0d1527] border border-[#1a2438] rounded-3xl p-6 sm:p-8 space-y-6">
+      <div className="max-w-md w-full bg-[#111622] border border-white/[0.07] rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="text-center space-y-2">
-          <CreditCard className="w-12 h-12 text-amber-400 mx-auto" />
-          <h1 className="text-xl font-black text-white">
-            Tiếp Tục Thanh Toán Đơn Hàng
+          <CreditCard className="w-10 h-10 text-amber-400 mx-auto" />
+          <h1 className="text-xl font-bold text-white tracking-tight">
+            Tiếp tục thanh toán đơn hàng
           </h1>
           <p className="text-xs text-zinc-400">
-            Mã hóa đơn: <strong>INV-{orderData.orderCode}</strong>
+            Mã hóa đơn: <strong className="text-white tabular-nums">INV-{orderData.orderCode}</strong>
           </p>
         </div>
 
-        <div className="bg-[#070b13] p-4 rounded-2xl border border-zinc-800 space-y-2 text-xs">
+        <div className="bg-[#090d14] p-4 rounded-xl border border-white/[0.08] space-y-2 text-xs">
           <div className="flex justify-between">
             <span className="text-zinc-400">Gói đăng ký:</span>
-            <span className="font-bold text-white text-right">
+            <span className="font-semibold text-white text-right">
               {orderData.packageName}
             </span>
           </div>
           <div className="flex justify-between">
             <span className="text-zinc-400">Số tiền thanh toán:</span>
-            <span className="font-mono font-black text-emerald-400 text-sm">
+            <span className="font-mono font-bold text-emerald-400 text-sm tabular-nums">
               {formatVND(orderData.amount)}
             </span>
           </div>
@@ -198,7 +198,7 @@ function PaymentCheckoutContent() {
         {orderData.checkoutUrl ? (
           <a
             href={orderData.checkoutUrl}
-            className="w-full py-3.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
+            className="w-full py-2.5 px-4 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
           >
             <span>Mở cổng thanh toán VietQR PayOS</span>
             <ExternalLink className="w-4 h-4" />
@@ -210,7 +210,7 @@ function PaymentCheckoutContent() {
             </p>
             <Link
               href="/goi-tap"
-              className="w-full py-3 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.04] text-white font-medium text-xs flex items-center justify-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Đặt mua lại gói</span>
@@ -218,7 +218,7 @@ function PaymentCheckoutContent() {
           </div>
         )}
 
-        <div className="text-center pt-2">
+        <div className="text-center pt-1">
           <Link
             href="/lich-su-giao-dich"
             className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors"

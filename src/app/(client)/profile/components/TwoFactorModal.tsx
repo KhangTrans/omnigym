@@ -41,36 +41,36 @@ export default function TwoFactorModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl w-full max-w-[480px] overflow-hidden shadow-2xl animate-scale-up text-left">
-        <div className="p-5 border-b border-zinc-850 flex items-center justify-between">
-          <h3 className="text-sm font-extrabold uppercase text-white tracking-wider flex items-center gap-2">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-fade-in">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-xl w-full max-w-[480px] overflow-hidden shadow-2xl animate-scale-up text-left">
+        <div className="p-4 sm:p-5 border-b border-white/[0.08] flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-white tracking-wide flex items-center gap-2">
             <QrCode className="w-5 h-5 text-emerald-400" />
-            Cấu Hình Xác Thực 2FA
+            Cấu hình xác thực 2FA
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 hover:bg-zinc-800 rounded-lg text-zinc-400 hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 hover:bg-white/[0.06] rounded-lg text-zinc-400 hover:text-white transition-colors cursor-pointer"
           >
-            <X className="w-4.5 h-4.5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         <form onSubmit={handleConfirm2FA}>
-          <div className="p-6 space-y-5">
+          <div className="p-5 sm:p-6 space-y-5">
             <div className="space-y-1">
-              <p className="text-xs font-bold text-white">
+              <p className="text-xs font-semibold text-white">
                 Bước 1: Quét mã QR
               </p>
-              <p className="text-[10px] text-zinc-400 leading-relaxed">
+              <p className="text-[11px] text-zinc-400 leading-relaxed">
                 Sử dụng ứng dụng Google Authenticator hoặc Microsoft Authenticator
                 trên điện thoại để quét mã QR dưới đây:
               </p>
             </div>
 
             <div className="flex justify-center py-2">
-              <div className="w-36 h-36 bg-white p-3.5 rounded-2xl shadow-xl flex items-center justify-center border-4 border-zinc-800">
+              <div className="w-36 h-36 bg-white p-3 rounded-xl shadow-lg flex items-center justify-center border border-white/20">
                 <svg
                   className="w-full h-full text-slate-900"
                   viewBox="0 0 100 100"
@@ -85,22 +85,22 @@ export default function TwoFactorModal({
             </div>
 
             <div className="space-y-1">
-              <p className="text-[10px] text-zinc-400 font-bold text-center">
+              <p className="text-[11px] text-zinc-400 text-center">
                 Hoặc tự nhập mã thủ công:{" "}
-                <code className="text-emerald-400 font-extrabold uppercase select-all tracking-wider font-mono">
+                <code className="text-emerald-400 font-mono font-semibold uppercase select-all tracking-wider ml-1">
                   OG26 OMNI GYM CTH
                 </code>
               </p>
             </div>
 
-            <div className="border-t border-zinc-800/80 my-3" />
+            <div className="border-t border-white/[0.08] my-3" />
 
             <div className="space-y-3.5">
               <div className="space-y-1">
-                <p className="text-xs font-bold text-white">
+                <p className="text-xs font-semibold text-white">
                   Bước 2: Nhập mã xác thực 6 chữ số
                 </p>
-                <p className="text-[10px] text-zinc-400 leading-relaxed">
+                <p className="text-[11px] text-zinc-400 leading-relaxed">
                   Nhập mã 6 chữ số do ứng dụng Authenticator của bạn tạo ra để kích hoạt:
                 </p>
               </div>
@@ -114,26 +114,26 @@ export default function TwoFactorModal({
                     value={data}
                     onChange={(e) => handleOtp2faChange(e.target, index)}
                     onFocus={(e) => e.target.select()}
-                    className="w-11 h-12 text-center bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-lg font-bold text-white focus:outline-none transition-colors"
+                    className="w-11 h-12 text-center bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-lg font-bold text-white focus:outline-none transition-colors tabular-nums font-mono"
                   />
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="p-4 bg-slate-900/40 border-t border-zinc-850 flex justify-end gap-3">
+          <div className="p-4 bg-[#090d14] border-t border-white/[0.08] flex justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+              className="px-4 py-2 bg-[#111622] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 font-medium text-xs rounded-lg transition-colors cursor-pointer"
             >
               Hủy bỏ
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl transition-all cursor-pointer"
+              className="px-5 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg shadow-xs transition-all cursor-pointer"
             >
-              Xác Nhận & Kích Hoạt
+              Xác nhận & kích hoạt
             </button>
           </div>
         </form>

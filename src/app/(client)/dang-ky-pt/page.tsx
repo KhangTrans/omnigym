@@ -620,7 +620,7 @@ export default function RegisterTrainerPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#070b13] text-zinc-100 py-6 sm:py-10 px-3.5 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#090d14] text-zinc-100 py-6 sm:py-10 px-3.5 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
         {/* Breadcrumb navigation */}
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs text-zinc-400 mb-4 sm:mb-6">
@@ -636,23 +636,22 @@ export default function RegisterTrainerPage() {
         </div>
 
         {/* Hero Header */}
-        <div className="bg-gradient-to-r from-emerald-950/40 via-zinc-900/60 to-blue-950/30 border border-emerald-500/20 rounded-xl sm:rounded-2xl p-4 sm:p-8 mb-6 sm:mb-8 backdrop-blur-md relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+        <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-8 mb-6 sm:mb-8 relative overflow-hidden">
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 mb-2.5 sm:mb-3">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2.5 sm:mb-3">
               <Sparkles className="w-3.5 h-3.5 shrink-0" /> Tuyển dụng Huấn luyện viên cá nhân (PT)
             </div>
-            <h1 className="text-xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight mb-2 sm:mb-3 leading-tight">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2 sm:mb-3 leading-tight">
               Gia nhập đội ngũ Huấn luyện viên OmniGym
             </h1>
-            <p className="text-zinc-300 text-xs sm:text-base max-w-2xl leading-relaxed">
+            <p className="text-zinc-400 text-xs sm:text-sm max-w-2xl leading-relaxed">
               Trở thành đối tác huấn luyện viên chuyên nghiệp tại hệ thống phòng tập OmniGym. Tải lên hình ảnh CCCD, ảnh chân dung và chứng chỉ chuyên môn trực tiếp từ thiết bị để hoàn tất hồ sơ ứng tuyển.
             </p>
           </div>
         </div>
 
         {/* Timeline 4 Bước (Mẫu Stepper Header chuyển màu theo bước) */}
-        <div className="bg-zinc-900/80 border border-zinc-800/90 rounded-2xl p-4 sm:p-6 mb-6 sm:mb-8 shadow-xl backdrop-blur-md">
+        <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-6 mb-6 sm:mb-8">
           <div className="flex items-center justify-between gap-1 sm:gap-2">
             {/* Step 1 */}
             <button

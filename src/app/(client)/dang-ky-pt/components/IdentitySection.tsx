@@ -224,12 +224,12 @@ export function IdentitySection({
       {/* KHUNG XÁC MINH eKYC TRUNG TÂM (GIAO DIỆN CHÍNH)          */}
       {/* ======================================================== */}
       {!kycVerified ? (
-        <div className="p-6 sm:p-8 rounded-2xl border border-emerald-500/30 bg-gradient-to-b from-zinc-950/80 via-zinc-900/60 to-emerald-950/20 text-center flex flex-col items-center justify-center mb-6">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mb-4 shadow-lg shadow-emerald-500/10">
-            <ShieldCheck className="w-8 h-8" />
+        <div className="p-6 sm:p-8 rounded-xl border border-white/[0.08] bg-[#111622] text-center flex flex-col items-center justify-center mb-6">
+          <div className="w-14 h-14 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mb-4">
+            <ShieldCheck className="w-7 h-7" />
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-semibold mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium mb-3">
             <Sparkles className="w-3.5 h-3.5" /> Xác thực tự động bảo mật cao
           </div>
 

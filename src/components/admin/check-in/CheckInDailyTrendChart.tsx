@@ -26,9 +26,9 @@ export function CheckInDailyTrendChart({
 
   if (loading) {
     return (
-      <div className="p-4 sm:p-6 bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl animate-pulse">
-        <div className="h-6 w-56 bg-zinc-800 rounded mb-4" />
-        <div className="h-64 sm:h-72 w-full bg-zinc-800/40 rounded-xl" />
+      <div className="p-4 sm:p-5 bg-[#111622] border border-white/[0.07] rounded-xl animate-pulse">
+        <div className="h-6 w-56 bg-white/[0.05] rounded mb-4" />
+        <div className="h-64 sm:h-72 w-full bg-white/[0.05] rounded-lg" />
       </div>
     );
   }
@@ -44,15 +44,15 @@ export function CheckInDailyTrendChart({
     data.length > 20 ? 3 : data.length > 10 ? 1 : 0;
 
   return (
-    <div className="p-4 sm:p-5 lg:p-6 bg-[#0c1424]/80 border border-[#1a2438] rounded-2xl backdrop-blur-sm shadow-xl space-y-4">
+    <div className="p-4 sm:p-5 bg-[#111622] border border-white/[0.07] rounded-xl space-y-4">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#1a2438]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
               <TrendingUp className="w-4 h-4" />
             </span>
-            <h3 className="text-sm sm:text-base font-bold text-white tracking-wide">
+            <h3 className="text-sm sm:text-base font-semibold text-white tracking-normal">
               Xu Hướng Lưu Lượng Theo Ngày
             </h3>
           </div>
@@ -68,8 +68,8 @@ export function CheckInDailyTrendChart({
             onClick={() => setShowExpired((prev) => !prev)}
             className={`px-3 py-1.5 rounded-lg font-medium border transition-colors flex items-center gap-1.5 cursor-pointer text-xs ${
               showExpired
-                ? "bg-rose-500/10 border-rose-500/30 text-rose-300"
-                : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200"
+                ? "bg-rose-500/10 border-rose-500/20 text-rose-300"
+                : "bg-[#090d14] border-white/[0.08] text-zinc-400 hover:text-zinc-200"
             }`}
           >
             <ShieldX className="w-3.5 h-3.5" />
@@ -87,29 +87,29 @@ export function CheckInDailyTrendChart({
           >
             <defs>
               <linearGradient id="successGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
+                <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
                 <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
               </linearGradient>
               <linearGradient id="expiredGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.4} />
+                <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.3} />
                 <stop offset="95%" stopColor="#f43f5e" stopOpacity={0} />
               </linearGradient>
             </defs>
 
-            <CartesianGrid strokeDasharray="3 3" stroke="#1f293d" vertical={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
             <XAxis
               dataKey="label"
-              stroke="#64748b"
+              stroke="#71717a"
               fontSize={10}
               tickLine={false}
-              axisLine={{ stroke: "#1e293b" }}
+              axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
               interval={tickInterval}
             />
             <YAxis
-              stroke="#64748b"
+              stroke="#71717a"
               fontSize={10}
               tickLine={false}
-              axisLine={{ stroke: "#1e293b" }}
+              axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
               allowDecimals={false}
             />
             <Tooltip
@@ -117,12 +117,12 @@ export function CheckInDailyTrendChart({
                 if (active && payload && payload.length > 0) {
                   const item = payload[0].payload as CheckInDailyTrendItem;
                   return (
-                    <div className="p-3 bg-[#0f172a] border border-zinc-700/80 rounded-xl shadow-2xl text-xs space-y-1.5 min-w-[200px]">
-                      <div className="flex items-center justify-between border-b border-zinc-800 pb-1.5 font-bold text-white">
+                    <div className="p-3 bg-[#111622] border border-white/[0.08] rounded-lg shadow-xl text-xs space-y-1.5 min-w-[200px]">
+                      <div className="flex items-center justify-between border-b border-white/[0.08] pb-1.5 font-semibold text-white">
                         <span>
                           {item.dayOfWeek}, {item.label}
                         </span>
-                        <span className="text-zinc-400 font-normal text-[11px]">
+                        <span className="text-zinc-400 font-normal text-[11px] tabular-nums">
                           {item.date}
                         </span>
                       </div>
@@ -131,7 +131,7 @@ export function CheckInDailyTrendChart({
                           <ShieldCheck className="w-3.5 h-3.5" />
                           Hợp lệ:
                         </span>
-                        <span className="font-black text-white">
+                        <span className="font-semibold text-white tabular-nums">
                           {item.successCount} lượt
                         </span>
                       </div>
@@ -141,18 +141,18 @@ export function CheckInDailyTrendChart({
                             <ShieldX className="w-3.5 h-3.5" />
                             Hết hạn/Từ chối:
                           </span>
-                          <span className="font-bold">{item.expiredCount} lượt</span>
+                          <span className="font-semibold tabular-nums">{item.expiredCount} lượt</span>
                         </div>
                       )}
-                      <div className="flex justify-between items-center text-zinc-400 pt-1 border-t border-zinc-800/80">
+                      <div className="flex justify-between items-center text-zinc-400 pt-1 border-t border-white/[0.08]">
                         <span>Hội viên độc lập:</span>
-                        <span className="font-semibold text-white">
+                        <span className="font-semibold text-white tabular-nums">
                           {item.uniqueMembers} người
                         </span>
                       </div>
                       <div className="flex justify-between items-center text-amber-400 text-[11px]">
                         <span>Giờ đỉnh trong ngày:</span>
-                        <span className="font-bold">{item.peakHour}</span>
+                        <span className="font-semibold tabular-nums">{item.peakHour}</span>
                       </div>
                     </div>
                   );
@@ -165,7 +165,7 @@ export function CheckInDailyTrendChart({
               dataKey="successCount"
               name="Lượt vào hợp lệ"
               stroke="#10b981"
-              strokeWidth={2.5}
+              strokeWidth={2}
               fill="url(#successGrad)"
             />
             {showExpired && (
@@ -184,7 +184,7 @@ export function CheckInDailyTrendChart({
       </div>
 
       {/* Footer Info Pill */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-[#1a2438] text-xs text-zinc-400">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-white/[0.08] text-xs text-zinc-400">
         <div className="flex items-center gap-2">
           <Calendar className="w-3.5 h-3.5 text-blue-400 shrink-0" />
           <span>
@@ -192,10 +192,10 @@ export function CheckInDailyTrendChart({
             <strong className="text-white">
               {highestDay.dayOfWeek} ({highestDay.label})
             </strong>{" "}
-            với <strong className="text-emerald-400">{highestDay.checkIns} lượt</strong>
+            với <strong className="text-emerald-400 tabular-nums">{highestDay.checkIns} lượt</strong>
           </span>
         </div>
-        <div>
+        <div className="tabular-nums">
           Tổng tích lũy: <strong className="text-white">{totalInPeriod} lượt</strong>
         </div>
       </div>

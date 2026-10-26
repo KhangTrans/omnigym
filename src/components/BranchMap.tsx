@@ -147,7 +147,7 @@ export default function BranchMap({
                   isHighlighted ? "bg-emerald-400/40 animate-ping" : "bg-emerald-500/20"
                 }"></div>
                 <div class="w-8 h-8 rounded-xl ${
-                  isHighlighted ? "bg-emerald-500 text-zinc-950 border-white" : "bg-[#0d1527] text-emerald-400 border-emerald-500/60"
+                  isHighlighted ? "bg-emerald-500 text-zinc-950 border-white" : "bg-[#111622] text-emerald-400 border-emerald-500/60"
                 } border-2 flex items-center justify-center shadow-lg transition-transform duration-200 hover:scale-110">
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M6 5v14"/>
@@ -177,22 +177,22 @@ export default function BranchMap({
           }).addTo(map);
 
           const popupContent = `
-            <div style="background: #0d1527; color: #fff; padding: 12px 14px; border-radius: 12px; border: 1px solid #1a2438; font-family: inherit; min-width: 230px;">
+            <div style="background: #111622; color: #fff; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); font-family: inherit; min-width: 230px;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                <span style="font-size: 9px; font-weight: 800; text-transform: uppercase; color: #10b981; letter-spacing: 0.05em; background: rgba(16,185,129,0.1); padding: 2px 6px; border-radius: 4px;">${
+                <span style="font-size: 9px; font-weight: 700; text-transform: uppercase; color: #10b981; letter-spacing: 0.05em; background: rgba(16,185,129,0.1); padding: 2px 6px; border-radius: 4px;">${
                   b.tag ? b.tag.toUpperCase() : "OMNIGYM"
                 }</span>
                 <span style="font-size: 10px; font-weight: 700; color: #fbbf24;">★ ${b.rating || "5.0"}</span>
               </div>
-              <h4 style="font-size: 13px; font-weight: 800; margin: 4px 0 6px 0; color: #ffffff;">${b.name}</h4>
-              <p style="font-size: 10.5px; color: #94a3b8; margin: 0 0 6px 0; line-height: 1.35;">📍 ${b.address}</p>
+              <h4 style="font-size: 13px; font-weight: 700; margin: 4px 0 6px 0; color: #ffffff;">${b.name}</h4>
+              <p style="font-size: 10.5px; color: #94a3b8; margin: 0 0 6px 0; line-height: 1.35;">${b.address}</p>
               ${
                 b.hours
-                  ? `<p style="font-size: 10.5px; color: #64748b; margin: 0 0 10px 0;">⏰ ${b.hours}</p>`
+                  ? `<p style="font-size: 10.5px; color: #64748b; margin: 0 0 10px 0;">${b.hours}</p>`
                   : ""
               }
               <div style="display: flex; gap: 6px; margin-top: 8px;">
-                <a href="https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}" target="_blank" rel="noopener noreferrer" style="flex: 1; text-align: center; background: #10b981; color: #022c22; font-size: 11px; font-weight: 800; padding: 7px 10px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 2px 6px rgba(16,185,129,0.3);">
+                <a href="https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}" target="_blank" rel="noopener noreferrer" style="flex: 1; text-align: center; background: #10b981; color: #022c22; font-size: 11px; font-weight: 700; padding: 7px 10px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;">
                   <span>Chỉ đường</span>
                   <span style="font-size: 12px;">↗</span>
                 </a>
@@ -269,7 +269,7 @@ export default function BranchMap({
               <div class="relative flex items-center justify-center">
                 <div class="absolute w-8 h-8 rounded-full bg-cyan-500/40 animate-ping"></div>
                 <div class="w-5 h-5 rounded-full bg-cyan-400 border-2 border-white shadow-lg flex items-center justify-center shadow-cyan-500/50">
-                  <div class="w-1.5 h-1.5 rounded-full bg-[#0d1527]"></div>
+                  <div class="w-1.5 h-1.5 rounded-full bg-[#111622]"></div>
                 </div>
               </div>
             `,
@@ -280,7 +280,7 @@ export default function BranchMap({
           userMarkerRef.current = L.marker([userLat, userLng], { icon: userIcon })
             .addTo(map)
             .bindPopup(
-              `<div style="background: #0d1527; color: #fff; padding: 8px 12px; border-radius: 8px; border: 1px solid #1a2438; font-size: 11px; font-weight: 700;">📍 Vị trí hiện tại của bạn</div>`,
+              `<div style="background: #111622; color: #fff; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); font-size: 11px; font-weight: 600;">Vị trí hiện tại của bạn</div>`,
               { closeButton: false }
             );
 
@@ -321,10 +321,10 @@ export default function BranchMap({
   };
 
   return (
-    <div className="relative w-full rounded-2xl overflow-hidden border border-[#1a2438] bg-[#070b13] shadow-xl">
+    <div className="relative w-full rounded-xl overflow-hidden border border-white/[0.08] bg-[#090d14] shadow-sm">
       {/* Loading overlay */}
       {isLoading && (
-        <div className="absolute inset-0 z-20 bg-[#070b13]/80 backdrop-blur-xs flex items-center justify-center gap-2 text-xs font-bold text-zinc-400">
+        <div className="absolute inset-0 z-20 bg-[#090d14]/80 backdrop-blur-xs flex items-center justify-center gap-2 text-xs font-medium text-zinc-400">
           <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
           <span>Đang tải bản đồ OmniGym...</span>
         </div>
@@ -335,12 +335,12 @@ export default function BranchMap({
         <div className="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
           {/* Nearest Gym Badge */}
           {nearestBranch ? (
-            <div className="pointer-events-auto bg-[#0d1527]/95 backdrop-blur-md border border-emerald-500/40 px-3.5 py-2 rounded-xl text-xs shadow-xl flex items-center gap-2.5 animate-fade-in">
+            <div className="pointer-events-auto bg-[#111622]/95 backdrop-blur-md border border-emerald-500/30 px-3.5 py-2 rounded-lg text-xs shadow-md flex items-center gap-2.5">
               <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <div>
-                <span className="text-[10px] text-zinc-400 block font-medium">Chi nhánh gần bạn nhất:</span>
-                <span className="font-extrabold text-white text-[12px]">{nearestBranch.branch.name}</span>
-                <span className="ml-2 px-1.5 py-0.5 bg-emerald-500/10 text-emerald-400 font-bold rounded text-[10px]">
+                <span className="text-[10px] text-zinc-400 block font-normal">Chi nhánh gần bạn nhất:</span>
+                <span className="font-semibold text-white text-[12px]">{nearestBranch.branch.name}</span>
+                <span className="ml-2 px-1.5 py-0.5 bg-emerald-500/10 text-emerald-400 font-medium rounded text-[10px] tabular-nums">
                   ~{nearestBranch.distance} km
                 </span>
               </div>
@@ -348,15 +348,15 @@ export default function BranchMap({
                 href={`https://www.google.com/maps/dir/?api=1&destination=${nearestBranch.branch.lat},${nearestBranch.branch.lng}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="ml-1 p-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold rounded-lg transition-colors"
+                className="ml-1 p-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold rounded-md transition-colors"
                 title="Chỉ đường Google Maps"
               >
                 <Navigation className="w-3.5 h-3.5" />
               </a>
             </div>
           ) : (
-            <div className="pointer-events-auto bg-[#0d1527]/90 backdrop-blur-md border border-[#1a2438] px-3 py-1.5 rounded-xl text-[11px] font-bold text-zinc-300 shadow-lg flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="pointer-events-auto bg-[#111622]/90 backdrop-blur-md border border-white/[0.08] px-3 py-1.5 rounded-lg text-[11px] font-medium text-zinc-300 shadow-sm flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-emerald-400" />
               <span>{branches.length} chi nhánh đạt chuẩn quốc tế</span>
             </div>
           )}
@@ -365,12 +365,12 @@ export default function BranchMap({
           <button
             onClick={handleLocateMe}
             disabled={isLocating}
-            className="pointer-events-auto flex items-center gap-1.5 px-3.5 py-2 bg-[#0d1527]/95 hover:bg-emerald-500 hover:text-zinc-950 text-emerald-400 font-bold text-xs rounded-xl border border-emerald-500/30 transition-all shadow-xl backdrop-blur-md disabled:opacity-50"
+            className="pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 bg-[#111622]/95 hover:bg-white/[0.08] text-zinc-200 hover:text-white font-medium text-xs rounded-lg border border-white/[0.08] transition-all shadow-sm backdrop-blur-md disabled:opacity-50 cursor-pointer"
           >
             {isLocating ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
-              <Locate className="w-3.5 h-3.5" />
+              <Locate className="w-3.5 h-3.5 text-emerald-400" />
             )}
             <span>{isLocating ? "Đang định vị..." : "Chi nhánh gần tôi"}</span>
           </button>
@@ -392,11 +392,11 @@ export default function BranchMap({
           line-height: normal !important;
         }
         .leaflet-popup-tip {
-          background: #0d1527 !important;
-          border: 1px solid #1a2438 !important;
+          background: #111622 !important;
+          border: 1px solid rgba(255, 255, 255, 0.08) !important;
         }
         .leaflet-container {
-          background: #070b13 !important;
+          background: #090d14 !important;
           font-family: inherit !important;
         }
       `}</style>

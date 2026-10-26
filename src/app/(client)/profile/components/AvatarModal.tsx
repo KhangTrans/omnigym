@@ -55,22 +55,22 @@ export default function AvatarModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#1e293b] border border-zinc-800/80 rounded-2xl w-full max-w-[480px] overflow-hidden shadow-2xl animate-scale-up text-left">
-        <div className="p-5 border-b border-zinc-850 flex items-center justify-between">
-          <h3 className="text-sm font-extrabold uppercase text-white tracking-wider">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-xl w-full max-w-[480px] overflow-hidden shadow-2xl animate-scale-up text-left">
+        <div className="p-5 border-b border-white/[0.08] flex items-center justify-between">
+          <h3 className="text-sm font-semibold uppercase text-white tracking-wider">
             Cập Nhật Ảnh Đại Diện
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 hover:bg-zinc-800 rounded-lg text-zinc-400 hover:text-white transition-colors cursor-pointer"
+            className="p-1 hover:bg-white/[0.06] rounded-lg text-zinc-400 hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-4.5 h-4.5" />
           </button>
         </div>
 
         <div className="p-6 space-y-6">
-          <div className="border-2 border-dashed border-zinc-800 hover:border-emerald-500/50 rounded-2xl p-6 bg-[#0c101d] text-center space-y-2 cursor-pointer transition-colors relative group">
+          <div className="border-2 border-dashed border-white/[0.12] hover:border-white/30 rounded-xl p-6 bg-[#090d14] text-center space-y-2 cursor-pointer transition-colors relative group">
             <input
               type="file"
               accept="image/*"
@@ -86,11 +86,11 @@ export default function AvatarModal({
               }}
               className="absolute inset-0 opacity-0 cursor-pointer"
             />
-            <div className="w-12 h-12 bg-zinc-900/60 rounded-full flex items-center justify-center mx-auto text-zinc-400 group-hover:text-emerald-400 transition-colors">
+            <div className="w-12 h-12 bg-white/[0.05] rounded-full flex items-center justify-center mx-auto text-zinc-400 group-hover:text-emerald-400 transition-colors">
               <Camera className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-xs font-bold text-white">
+              <p className="text-xs font-semibold text-white">
                 Nhấp để tải ảnh lên
               </p>
               <p className="text-[10px] text-zinc-400 mt-1">
@@ -101,7 +101,7 @@ export default function AvatarModal({
 
           <div className="space-y-4">
             <div className="flex justify-center">
-              <div className="w-36 h-36 rounded-full overflow-hidden border-2 border-emerald-500/30 bg-slate-800 flex items-center justify-center relative">
+              <div className="w-36 h-36 rounded-full overflow-hidden border-2 border-white/20 bg-white/[0.05] flex items-center justify-center relative">
                 <img
                   src={
                     selectedAvatarFile === "/avatar-placeholder.png"
@@ -116,9 +116,9 @@ export default function AvatarModal({
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex justify-between items-center text-[10px] font-bold text-zinc-400">
+              <div className="flex justify-between items-center text-[10px] font-medium text-zinc-400">
                 <span>Phóng to / Thu nhỏ:</span>
-                <span>{avatarZoom}%</span>
+                <span className="tabular-nums">{avatarZoom}%</span>
               </div>
               <input
                 type="range"
@@ -126,17 +126,17 @@ export default function AvatarModal({
                 max="100"
                 value={avatarZoom}
                 onChange={(e) => setAvatarZoom(Number(e.target.value))}
-                className="w-full h-1 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+                className="w-full h-1 bg-white/[0.1] rounded-lg appearance-none cursor-pointer accent-emerald-500"
               />
             </div>
           </div>
         </div>
 
-        <div className="p-4 bg-slate-900/40 border-t border-zinc-850 flex justify-end gap-3">
+        <div className="p-4 bg-[#111622] border-t border-white/[0.08] flex justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+            className="px-4 py-2 bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] text-zinc-300 font-medium text-xs rounded-lg transition-colors cursor-pointer"
           >
             Hủy
           </button>
@@ -144,9 +144,9 @@ export default function AvatarModal({
             type="button"
             disabled={isUploadingAvatar}
             onClick={handleSaveAvatar}
-            className="px-5 py-2 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-xs rounded-xl transition-all cursor-pointer"
+            className="px-5 py-2 bg-zinc-100 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed text-zinc-950 font-semibold text-xs rounded-lg shadow-xs transition-colors cursor-pointer"
           >
-            {isUploadingAvatar ? "Đang lưu ảnh..." : "Lưu Ảnh"}
+            {isUploadingAvatar ? "Đang lưu ảnh..." : "Lưu ảnh"}
           </button>
         </div>
       </div>

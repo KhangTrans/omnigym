@@ -222,31 +222,33 @@ export default function QrCameraScanner({
   }, [stopScanner]);
 
   return (
-    <div className="flex flex-col h-full bg-[#111827] border border-zinc-800 rounded-2xl p-5 shadow-xl">
+    <div className="flex flex-col h-full bg-[#111622] border border-white/[0.07] rounded-xl p-4 sm:p-5 shadow-xs">
       {/* Header controls */}
-      <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
-        <div className="flex items-center gap-2">
-          <div className="p-2 bg-emerald-500/10 text-emerald-400 rounded-xl">
-            <Camera className="w-5 h-5" />
+      <div className="flex items-center justify-between pb-3.5 border-b border-white/[0.08]">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 bg-emerald-500/10 text-emerald-400 rounded-lg">
+            <Camera className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-              Camera Quét Mã QR
+            <div className="flex items-center gap-2">
+              <h3 className="text-xs sm:text-sm font-semibold text-white">
+                Camera quét mã QR
+              </h3>
               {isScanning && !isPaused && (
-                <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                   Đang quét
                 </span>
               )}
               {isScanning && isPaused && (
-                <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/25">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                  Tạm dừng quét
+                  Tạm dừng
                 </span>
               )}
-            </h3>
-            <p className="text-[11px] text-zinc-400">
-              Nhận diện tự động mã QR thẻ thành viên qua webcam quầy lễ tân
+            </div>
+            <p className="text-[11px] text-zinc-400 mt-0.5">
+              Tự động nhận diện mã QR thẻ hội viên qua webcam
             </p>
           </div>
         </div>
@@ -256,29 +258,29 @@ export default function QrCameraScanner({
           <button
             type="button"
             onClick={stopScanner}
-            className="px-3 py-1.5 bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 hover:text-red-300 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <CameraOff className="w-3.5 h-3.5" />
-            Tắt Camera
+            <span>Tắt Camera</span>
           </button>
         ) : (
           <button
             type="button"
             onClick={() => startScanner()}
             disabled={!selectedCameraId || disabled}
-            className="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 text-xs font-black rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer shadow-md shadow-emerald-500/10"
+            className="px-3.5 py-1.5 bg-zinc-100 hover:bg-white disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Camera className="w-3.5 h-3.5" />
-            Bật Camera
+            <span>Bật Camera</span>
           </button>
         )}
       </div>
 
       {/* Camera device selector */}
       {cameras.length > 1 && (
-        <div className="pt-3 flex items-center gap-2">
+        <div className="pt-2.5 flex items-center gap-2">
           <Video className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-          <span className="text-[11px] text-zinc-400">Chọn thiết bị:</span>
+          <span className="text-[11px] text-zinc-400">Thiết bị:</span>
           <select
             value={selectedCameraId}
             onChange={(e) => {
@@ -288,7 +290,7 @@ export default function QrCameraScanner({
                 startScanner(newId);
               }
             }}
-            className="flex-1 bg-[#0c101d] border border-zinc-800 text-xs text-zinc-200 rounded-lg px-2.5 py-1 focus:outline-none focus:border-emerald-500/50"
+            className="flex-1 bg-[#090d14] border border-zinc-800 text-xs text-zinc-200 rounded-lg px-2.5 py-1 focus:outline-none focus:border-emerald-500/50"
           >
             {cameras.map((cam, idx) => (
               <option key={cam.id} value={cam.id}>
@@ -300,80 +302,77 @@ export default function QrCameraScanner({
       )}
 
       {/* Scanner Viewport */}
-      <div className="relative mt-4 flex-1 min-h-[300px] flex items-center justify-center bg-black/70 rounded-xl overflow-hidden border border-zinc-800/80">
+      <div className="relative mt-3.5 flex-1 min-h-[260px] sm:min-h-[300px] aspect-[4/3] sm:aspect-[16/10] max-h-[360px] flex items-center justify-center bg-black rounded-lg overflow-hidden border border-white/[0.08]">
         <div
           id={readerElementId}
-          className="w-full h-full max-w-[420px] aspect-square flex items-center justify-center [&_video]:rounded-xl [&_video]:object-cover [&>div]:hidden"
+          className="w-full h-full max-w-[420px] aspect-square flex items-center justify-center [&_video]:rounded-lg [&_video]:object-cover [&>div]:hidden"
         />
 
         {/* When camera is NOT active */}
         {!isScanning && (
           <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-zinc-950/80 backdrop-blur-xs">
-            <div className="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-500 mb-3 shadow-inner">
-              <Camera className="w-8 h-8 opacity-70" />
+            <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 mb-2.5">
+              <Camera className="w-6 h-6 opacity-80" />
             </div>
-            <p className="text-sm font-bold text-zinc-200">Camera chưa được kích hoạt</p>
+            <p className="text-xs sm:text-sm font-semibold text-zinc-200">Camera chưa được kích hoạt</p>
             <p className="text-xs text-zinc-400 mt-1 max-w-xs leading-relaxed">
-              Nhấn nút &ldquo;Bật Camera&rdquo; ở trên để bắt đầu nhận diện mã QR của khách hàng trực tiếp qua ống kính.
+              Nhấn &ldquo;Bật Camera&rdquo; để quét mã QR thẻ hội viên hoặc dùng đầu đọc mã vạch tại quầy.
             </p>
             <button
               type="button"
               onClick={() => startScanner()}
               disabled={!selectedCameraId || disabled}
-              className="mt-4 px-4 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-400 font-bold text-xs rounded-xl flex items-center gap-2 transition-all cursor-pointer"
+              className="mt-3.5 px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-200 font-medium text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Camera className="w-4 h-4" />
-              Khởi động Camera quét mã
+              <Camera className="w-3.5 h-3.5" />
+              Khởi động Camera
             </button>
           </div>
         )}
 
         {/* Paused HUD overlay when customer result or processing is active */}
         {isScanning && isPaused && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-black/85 backdrop-blur-sm animate-fade-in">
-            <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-3 shadow-lg">
-              <Pause className="w-7 h-7" />
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-black/80 backdrop-blur-xs animate-fade-in">
+            <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-300 mb-2">
+              <Pause className="w-5 h-5" />
             </div>
-            <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              ĐÃ NHẬN DIỆN MÃ • TẠM DỪNG QUÉT
+            <span className="text-xs font-semibold text-amber-300">
+              Đã nhận diện mã • Tạm dừng quét
             </span>
-            <p className="text-xs text-zinc-300 mt-2.5 max-w-xs leading-relaxed font-medium">
-              Camera tạm dừng quét để hiển thị kết quả đối soát và chống quét trùng lặp gây lỗi.
+            <p className="text-[11px] text-zinc-400 mt-1 max-w-xs leading-relaxed">
+              Camera tạm dừng để tránh quét lặp. Kết quả đối soát hiển thị ở khung bên cạnh.
             </p>
 
             <button
               type="button"
               onClick={handleManualResume}
-              className="mt-5 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl flex items-center gap-2 transition-all cursor-pointer shadow-lg shadow-emerald-500/20 active:scale-95"
+              className="mt-4 px-3.5 py-1.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <RotateCcw className="w-4 h-4" />
+              <RotateCcw className="w-3.5 h-3.5" />
               Tiếp tục quét lượt tiếp theo
             </button>
           </div>
         )}
 
-        {/* Laser scanner HUD when active and NOT paused */}
+        {/* Laser scanner HUD when active and NOT paused (Minimalist, No AI Laser Gimmick) */}
         {isScanning && !isPaused && (
-          <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center p-8">
-            <div className="w-64 h-64 border-2 border-dashed border-emerald-400/40 rounded-2xl relative flex items-center justify-center">
+          <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center p-6">
+            <div className="w-56 h-56 sm:w-60 sm:h-60 relative flex items-center justify-center">
               {/* Corner brackets */}
-              <span className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-emerald-400 rounded-tl-lg" />
-              <span className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-emerald-400 rounded-tr-lg" />
-              <span className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-emerald-400 rounded-bl-lg" />
-              <span className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-emerald-400 rounded-br-lg" />
-
-              {/* Laser beam */}
-              <div className="absolute left-2 right-2 h-0.5 bg-linear-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#10b981] animate-bounce" />
+              <span className="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 border-emerald-400 rounded-tl-sm" />
+              <span className="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 border-emerald-400 rounded-tr-sm" />
+              <span className="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-emerald-400 rounded-bl-sm" />
+              <span className="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 border-emerald-400 rounded-br-sm" />
 
               {isProcessing && (
-                <div className="bg-black/80 backdrop-blur-md px-4 py-2 rounded-xl border border-emerald-500/40 flex items-center gap-2 text-emerald-400 text-xs font-bold">
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                  Đang đối soát hệ thống...
+                <div className="bg-black/85 backdrop-blur-xs px-3.5 py-2 rounded-lg border border-white/10 flex items-center gap-2 text-emerald-400 text-xs font-medium">
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                  Đang đối soát...
                 </div>
               )}
             </div>
-            <p className="text-[11px] text-zinc-300 font-medium bg-black/60 px-3 py-1 rounded-full mt-4 backdrop-blur-sm">
-              Đưa mã QR trên ứng dụng OmniGym của khách vào khung ngắm
+            <p className="text-[11px] text-zinc-400 font-medium bg-black/70 px-3 py-0.5 rounded-full mt-3 backdrop-blur-xs">
+              Hướng mã QR vào khung ngắm
             </p>
           </div>
         )}
@@ -381,11 +380,11 @@ export default function QrCameraScanner({
 
       {/* Error alert */}
       {cameraError && (
-        <div className="mt-3 p-3 bg-red-500/10 border border-red-500/30 rounded-xl flex items-start gap-2.5 text-xs text-red-300">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
+        <div className="mt-3 p-3 bg-rose-500/10 border border-rose-500/25 rounded-lg flex items-start gap-2.5 text-xs text-rose-300">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
           <div className="flex-1">
-            <p className="font-bold">Lỗi truy cập máy ảnh</p>
-            <p className="text-[11px] text-red-300/80 mt-0.5">{cameraError}</p>
+            <p className="font-semibold">Lỗi truy cập máy ảnh</p>
+            <p className="text-[11px] text-rose-300/80 mt-0.5">{cameraError}</p>
           </div>
         </div>
       )}

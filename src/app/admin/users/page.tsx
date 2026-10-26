@@ -19,7 +19,11 @@ import {
   Phone,
   Bookmark,
   RefreshCw,
-  Star
+  Star,
+  FileText,
+  Play,
+  MapPin,
+  User
 } from "lucide-react";
 
 // Mock data structures
@@ -283,7 +287,7 @@ export default function AdminUsersPage() {
       
       {/* Toast */}
       {toastMessage && (
-        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-[#1e293b] border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-xl shadow-2xl animate-slide-in">
+        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-[#111622] border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-xl shadow-2xl animate-slide-in">
           <Check className="w-5 h-5 text-emerald-400" />
           <span className="text-sm font-semibold">{toastMessage}</span>
         </div>
@@ -291,7 +295,7 @@ export default function AdminUsersPage() {
 
       {/* HEADER BAR */}
       <div>
-        <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
           <UserCheck className="w-7 h-7 text-emerald-400" />
           Phê duyệt & Quản lý User
         </h1>
@@ -299,35 +303,35 @@ export default function AdminUsersPage() {
       </div>
 
       {/* TABS & FILTER BAR */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-zinc-800/60 pb-4">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-white/[0.07] pb-4">
         {/* Navigation Tabs */}
         <div className="flex flex-wrap gap-2.5">
           <button
             onClick={() => setActiveTab("pending")}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+            className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border cursor-pointer ${
               activeTab === "pending"
-                ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
-                : "bg-zinc-900 border-zinc-800/40 text-zinc-400 hover:text-zinc-200"
+                ? "bg-white/[0.08] border-white/[0.15] text-white"
+                : "bg-[#090d14] border-white/[0.08] text-zinc-400 hover:text-white"
             }`}
           >
             Chờ phê duyệt PT ({ptApplications.length})
           </button>
           <button
             onClick={() => setActiveTab("active_pt")}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+            className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border cursor-pointer ${
               activeTab === "active_pt"
-                ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
-                : "bg-zinc-900 border-zinc-800/40 text-zinc-400 hover:text-zinc-200"
+                ? "bg-white/[0.08] border-white/[0.15] text-white"
+                : "bg-[#090d14] border-white/[0.08] text-zinc-400 hover:text-white"
             }`}
           >
             Huấn luyện viên đang hoạt động ({activePTs.length})
           </button>
           <button
             onClick={() => setActiveTab("members")}
-            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+            className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition-all border cursor-pointer ${
               activeTab === "members"
-                ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
-                : "bg-zinc-900 border-zinc-800/40 text-zinc-400 hover:text-zinc-200"
+                ? "bg-white/[0.08] border-white/[0.15] text-white"
+                : "bg-[#090d14] border-white/[0.08] text-zinc-400 hover:text-white"
             }`}
           >
             Danh sách Hội viên ({members.length})
@@ -338,28 +342,28 @@ export default function AdminUsersPage() {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full xl:w-auto">
           {/* Quick Search */}
           <div className="relative flex-1 sm:w-64">
-            <Search className="absolute left-3.5 top-3 w-4 h-4 text-zinc-550" />
+            <Search className="absolute left-3.5 top-3 w-4 h-4 text-zinc-500" />
             <input
               type="text"
               placeholder={activeTab === "members" ? "Tìm theo tên, SĐT, mã thẻ..." : "Tìm kiếm tên..."}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl py-2.5 pl-9 pr-3 text-xs text-white placeholder-zinc-550 focus:outline-none"
+              className="w-full bg-[#090d14] border border-white/[0.08] focus:border-white/25 rounded-xl py-2.5 pl-9 pr-3 text-xs text-white placeholder-zinc-500 focus:outline-none"
             />
           </div>
 
           {/* Branch Filter (Hidden in Members Tab since it's client global list) */}
           {activeTab !== "members" && (
-            <div className="flex items-center gap-1.5 bg-[#0c101d] border border-zinc-800 rounded-xl px-3 py-2 text-xs font-bold text-zinc-400">
-              <Building className="w-3.5 h-3.5 text-emerald-500" />
+            <div className="flex items-center gap-1.5 bg-[#090d14] border border-white/[0.08] rounded-xl px-3 py-2 text-xs font-medium text-zinc-400">
+              <Building className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
               <select
                 value={selectedBranchFilter}
                 onChange={(e) => setSelectedBranchFilter(e.target.value)}
-                className="bg-transparent border-none text-[11px] text-white focus:outline-none font-bold cursor-pointer"
+                className="bg-transparent border-none text-[11px] text-white focus:outline-none font-medium cursor-pointer"
               >
-                <option value="Tất cả chi nhánh" className="bg-[#1e293b]">Tất cả chi nhánh</option>
-                <option value="Quận 1" className="bg-[#1e293b]">📍 Chi nhánh Quận 1</option>
-                <option value="Cần Thơ" className="bg-[#1e293b]">📍 Chi nhánh Cần Thơ</option>
+                <option value="Tất cả chi nhánh" className="bg-[#111622]">Tất cả chi nhánh</option>
+                <option value="Quận 1" className="bg-[#111622]">Chi nhánh Quận 1</option>
+                <option value="Cần Thơ" className="bg-[#111622]">Chi nhánh Cần Thơ</option>
               </select>
             </div>
           )}
@@ -373,31 +377,31 @@ export default function AdminUsersPage() {
             filteredPTApplications.map((app) => (
               <div
                 key={app.id}
-                className="bg-[#1e293b] border border-zinc-850 rounded-2xl p-5 hover:border-zinc-800 transition-all flex flex-col justify-between gap-4"
+                className="bg-[#111622] border border-white/[0.07] rounded-2xl p-5 hover:border-white/20 transition-all flex flex-col justify-between gap-4"
               >
                 <div className="flex items-start gap-4">
                   <img
                     src={app.avatar}
                     alt={app.name}
-                    className="w-14 h-14 rounded-full object-cover border border-zinc-800 shrink-0"
+                    className="w-14 h-14 rounded-full object-cover border border-white/[0.08] shrink-0"
                   />
                   <div className="space-y-1.5 text-left">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-sm font-extrabold text-white">{app.name}</h3>
-                      <span className="px-2 py-0.5 bg-orange-500/10 text-orange-400 border border-orange-500/20 text-[8px] font-black rounded-md uppercase tracking-wider">
+                      <h3 className="text-sm font-bold text-white">{app.name}</h3>
+                      <span className="px-2 py-0.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[9px] font-semibold rounded-md uppercase tracking-wider">
                         Chờ duyệt
                       </span>
                     </div>
-                    <p className="text-[10px] text-zinc-400 font-semibold flex items-center gap-1">
+                    <p className="text-[10px] text-zinc-400 font-medium flex items-center gap-1">
                       <GraduationCap className="w-3.5 h-3.5 text-emerald-400" /> {app.experience}
                     </p>
-                    <p className="text-[9px] text-zinc-500 flex items-center gap-1 font-bold">
-                      🏢 Đăng ký: {app.branch}
+                    <p className="text-[10px] text-zinc-400 flex items-center gap-1 font-medium">
+                      <Building className="w-3.5 h-3.5 text-zinc-500" /> Đăng ký: {app.branch}
                     </p>
                     
                     <div className="flex flex-wrap gap-1 pt-1">
                       {app.certifications.map((cert) => (
-                        <span key={cert} className="px-1.5 py-0.5 bg-[#0c101d] text-zinc-450 border border-zinc-850 text-[8px] font-extrabold rounded uppercase">
+                        <span key={cert} className="px-2 py-0.5 bg-[#090d14] text-zinc-300 border border-white/[0.08] text-[9px] font-medium rounded-md uppercase">
                           {cert}
                         </span>
                       ))}
@@ -405,23 +409,23 @@ export default function AdminUsersPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-zinc-850 pt-3 gap-2">
+                <div className="flex items-center justify-between border-t border-white/[0.07] pt-3 gap-2">
                   <button
                     onClick={() => setSelectedPTApp(app)}
-                    className="px-3.5 py-2 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 font-bold text-[10px] rounded-xl transition-colors flex items-center gap-1"
+                    className="px-3.5 py-2 border border-white/[0.08] hover:bg-white/[0.06] text-zinc-300 hover:text-white font-medium text-xs rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
-                    <Eye className="w-3.5 h-3.5 text-zinc-550" /> Chi tiết hồ sơ
+                    <Eye className="w-3.5 h-3.5 text-zinc-400" /> Chi tiết hồ sơ
                   </button>
                   <div className="flex gap-2">
                     <button
                       onClick={() => rejectPT(app.id, app.name)}
-                      className="px-3.5 py-2 bg-red-500/10 border border-red-500/20 hover:bg-red-500/25 text-red-400 font-bold text-[10px] rounded-xl transition-all"
+                      className="px-3.5 py-2 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 text-rose-400 font-medium text-xs rounded-xl transition-all cursor-pointer"
                     >
                       Từ chối
                     </button>
                     <button
                       onClick={() => approvePT(app.id, app.name)}
-                      className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-[10px] rounded-xl transition-all shadow-md shadow-emerald-500/10"
+                      className="px-3.5 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl transition-all shadow-xs cursor-pointer"
                     >
                       Phê duyệt
                     </button>
@@ -430,9 +434,9 @@ export default function AdminUsersPage() {
               </div>
             ))
           ) : (
-            <div className="col-span-full text-center py-16 border border-dashed border-zinc-800 rounded-2xl bg-zinc-900/30">
-              <Users className="w-8 h-8 text-zinc-650 mx-auto mb-2" />
-              <p className="text-zinc-500 text-xs font-bold">Không có hồ sơ PT ứng tuyển nào cần duyệt.</p>
+            <div className="col-span-full text-center py-16 border border-white/[0.08] rounded-2xl bg-[#111622]">
+              <Users className="w-8 h-8 text-zinc-500 mx-auto mb-2" />
+              <p className="text-zinc-400 text-xs font-medium">Không có hồ sơ PT ứng tuyển nào cần duyệt.</p>
             </div>
           )}
         </div>
@@ -440,43 +444,43 @@ export default function AdminUsersPage() {
 
       {/* TAB 2: ACTIVE PT LIST */}
       {activeTab === "active_pt" && (
-        <div className="overflow-hidden border border-zinc-800/80 rounded-2xl bg-[#1e293b]">
+        <div className="overflow-hidden border border-white/[0.07] rounded-2xl bg-[#111622]">
           <div className="overflow-x-auto w-full">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-800/80 bg-slate-900/30">
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">Họ tên HLV</th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">Đánh giá</th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">Học viên đang kèm</th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">Ca dạy trong tháng</th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">Chi nhánh</th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">Trạng thái</th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider text-right">Thao tác</th>
+                <tr className="border-b border-white/[0.07] bg-[#090d14]">
+                  <th className="p-4 font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">Họ tên HLV</th>
+                  <th className="p-4 font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">Đánh giá</th>
+                  <th className="p-4 font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">Học viên đang kèm</th>
+                  <th className="p-4 font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">Ca dạy trong tháng</th>
+                  <th className="p-4 font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">Chi nhánh</th>
+                  <th className="p-4 font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">Trạng thái</th>
+                  <th className="p-4 font-semibold text-zinc-400 uppercase tracking-wider text-[11px] text-right">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-850">
+              <tbody className="divide-y divide-white/[0.05]">
                 {filteredActivePTs.length > 0 ? (
                   filteredActivePTs.map((pt) => (
-                    <tr key={pt.id} className="hover:bg-slate-900/20 transition-colors">
+                    <tr key={pt.id} className="hover:bg-white/[0.03] transition-colors">
                       <td className="p-4">
                         <div className="flex items-center gap-3">
-                          <img src={pt.avatar} alt={pt.name} className="w-9 h-9 rounded-full object-cover border border-zinc-800" />
-                          <span className="font-extrabold text-white text-xs">{pt.name}</span>
+                          <img src={pt.avatar} alt={pt.name} className="w-9 h-9 rounded-full object-cover border border-white/[0.08]" />
+                          <span className="font-semibold text-white text-xs">{pt.name}</span>
                         </div>
                       </td>
                       <td className="p-4">
-                        <div className="flex items-center gap-1 text-emerald-400 font-extrabold">
+                        <div className="flex items-center gap-1 text-emerald-400 font-semibold tabular-nums">
                           <Star className="w-3.5 h-3.5 fill-emerald-500 text-emerald-500" /> {pt.rating}
                         </div>
                       </td>
-                      <td className="p-4 font-semibold text-zinc-300">{pt.clientsCount} học viên</td>
-                      <td className="p-4 text-zinc-350">{pt.sessionsCount} ca dạy</td>
-                      <td className="p-4 text-zinc-400 font-bold">{pt.branch}</td>
+                      <td className="p-4 font-medium text-zinc-300 tabular-nums">{pt.clientsCount} học viên</td>
+                      <td className="p-4 text-zinc-400 tabular-nums">{pt.sessionsCount} ca dạy</td>
+                      <td className="p-4 text-zinc-300 font-medium">{pt.branch}</td>
                       <td className="p-4">
-                        <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wider border ${
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${
                           pt.status === "Đang dạy" ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-400" :
                           pt.status === "Nghỉ phép" ? "bg-amber-500/10 border-amber-500/25 text-amber-400" :
-                          "bg-red-500/10 border-red-500/25 text-red-400"
+                          "bg-rose-500/10 border-rose-500/25 text-rose-400"
                         }`}>
                           {pt.status}
                         </span>
@@ -496,22 +500,22 @@ export default function AdminUsersPage() {
                               videoUrl: pt.videoUrl || "youtube.com/watch?v=pt_intro"
                             });
                           }}
-                          className="px-2.5 py-1.5 bg-[#0f172a] border border-zinc-800 hover:bg-zinc-850 text-zinc-300 text-[10px] font-bold rounded-lg transition-colors cursor-pointer"
+                          className="px-2.5 py-1.5 bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] text-zinc-300 hover:text-white text-xs font-medium rounded-xl transition-colors cursor-pointer"
                         >
                           Xem hồ sơ
                         </button>
                         <button
                           onClick={() => setIsBranchModalOpen(pt.id)}
-                          className="px-2.5 py-1.5 border border-zinc-800 hover:bg-zinc-850 text-zinc-350 text-[10px] font-bold rounded-lg transition-colors cursor-pointer"
+                          className="px-2.5 py-1.5 bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] text-zinc-300 hover:text-white text-xs font-medium rounded-xl transition-colors cursor-pointer"
                         >
                           Đổi chi nhánh
                         </button>
                         <button
                           onClick={() => togglePTLock(pt.id)}
-                          className={`px-2.5 py-1.5 text-[10px] font-bold rounded-lg transition-all cursor-pointer border ${
+                          className={`px-2.5 py-1.5 text-xs font-medium rounded-xl transition-all cursor-pointer border ${
                             pt.status === "Đang khóa"
                               ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
-                              : "bg-red-500/10 border-red-500/20 text-red-400 hover:bg-red-500/20"
+                              : "bg-rose-500/10 border-rose-500/20 text-rose-400 hover:bg-rose-500/20"
                           }`}
                         >
                           {pt.status === "Đang khóa" ? "Mở khóa" : "Khóa"}
@@ -521,7 +525,7 @@ export default function AdminUsersPage() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={7} className="text-center py-16 text-zinc-550 font-bold">
+                    <td colSpan={7} className="text-center py-16 text-zinc-500 font-medium">
                       Không tìm thấy huấn luyện viên nào hoạt động.
                     </td>
                   </tr>
@@ -534,42 +538,42 @@ export default function AdminUsersPage() {
 
       {/* TAB 3: MEMBERS LIST */}
       {activeTab === "members" && (
-        <div className="overflow-hidden border border-zinc-800/80 rounded-2xl bg-[#1e293b]">
+        <div className="overflow-hidden border border-white/[0.07] rounded-2xl bg-[#111622]">
           <div className="overflow-x-auto w-full">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-zinc-800/80 bg-slate-900/30">
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">Mã thẻ từ</th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">Họ tên hội viên</th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">Số điện thoại</th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">Gói tập</th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">Hạn sử dụng</th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">PT phụ trách</th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">Trạng thái</th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider text-right">Thao tác</th>
+                <tr className="border-b border-white/[0.07] bg-[#090d14]">
+                  <th className="p-4 font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">Mã thẻ từ</th>
+                  <th className="p-4 font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">Họ tên hội viên</th>
+                  <th className="p-4 font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">Số điện thoại</th>
+                  <th className="p-4 font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">Gói tập</th>
+                  <th className="p-4 font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">Hạn sử dụng</th>
+                  <th className="p-4 font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">PT phụ trách</th>
+                  <th className="p-4 font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">Trạng thái</th>
+                  <th className="p-4 font-semibold text-zinc-400 uppercase tracking-wider text-[11px] text-right">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-850">
+              <tbody className="divide-y divide-white/[0.05]">
                 {filteredMembers.length > 0 ? (
                   filteredMembers.map((m) => (
-                    <tr key={m.id} className="hover:bg-slate-900/20 transition-colors">
-                      <td className="p-4 font-bold text-emerald-400 tracking-wider uppercase">{m.cardCode}</td>
-                      <td className="p-4 font-extrabold text-white">{m.name}</td>
-                      <td className="p-4 text-zinc-450 font-semibold flex items-center gap-1">
-                        <Phone className="w-3.5 h-3.5 text-zinc-650" /> {m.phone}
+                    <tr key={m.id} className="hover:bg-white/[0.03] transition-colors">
+                      <td className="p-4 font-mono font-medium text-emerald-400 tracking-wider uppercase">{m.cardCode}</td>
+                      <td className="p-4 font-semibold text-white">{m.name}</td>
+                      <td className="p-4 text-zinc-400 font-medium flex items-center gap-1 font-mono">
+                        <Phone className="w-3.5 h-3.5 text-zinc-500" /> {m.phone}
                       </td>
-                      <td className="p-4 text-zinc-300">{m.plan}</td>
-                      <td className="p-4 text-zinc-400 font-bold">{m.expiryDate}</td>
+                      <td className="p-4 text-zinc-300 font-medium">{m.plan}</td>
+                      <td className="p-4 text-zinc-400 tabular-nums">{m.expiryDate}</td>
                       <td className="p-4 text-zinc-400">
-                        <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${m.ptAssigned !== "Không có" ? "bg-slate-800 text-zinc-300" : "text-zinc-550"}`}>
-                          👤 {m.ptAssigned}
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${m.ptAssigned !== "Không có" ? "bg-white/[0.06] text-zinc-300" : "text-zinc-500"}`}>
+                          <User className="w-3 h-3 text-zinc-400" /> {m.ptAssigned}
                         </span>
                       </td>
                       <td className="p-4">
-                        <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-wider border ${
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium border ${
                           m.status === "Đang tập" ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-400" :
                           m.status === "Bảo lưu" ? "bg-amber-500/10 border-amber-500/25 text-amber-400" :
-                          "bg-red-500/10 border-red-500/25 text-red-400"
+                          "bg-rose-500/10 border-rose-500/25 text-rose-400"
                         }`}>
                           {m.status}
                         </span>
@@ -577,7 +581,7 @@ export default function AdminUsersPage() {
                       <td className="p-4 text-right space-x-2">
                         <button
                           onClick={() => freezeMember(m.id)}
-                          className={`px-2.5 py-1.5 text-[10px] font-bold rounded-lg border transition-all cursor-pointer ${
+                          className={`px-2.5 py-1.5 text-xs font-medium rounded-xl border transition-all cursor-pointer ${
                             m.status === "Bảo lưu"
                               ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
                               : "bg-amber-500/10 border-amber-500/20 text-amber-400 hover:bg-amber-500/20"
@@ -587,7 +591,7 @@ export default function AdminUsersPage() {
                         </button>
                         <button
                           onClick={() => reissueCard(m.id)}
-                          className="px-2.5 py-1.5 border border-zinc-800 hover:bg-zinc-850 text-zinc-350 text-[10px] font-bold rounded-lg transition-colors cursor-pointer"
+                          className="px-2.5 py-1.5 bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] text-zinc-300 hover:text-white text-xs font-medium rounded-xl transition-colors cursor-pointer"
                         >
                           Cấp lại thẻ
                         </button>
@@ -596,7 +600,7 @@ export default function AdminUsersPage() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={8} className="text-center py-16 text-zinc-550 font-bold">
+                    <td colSpan={8} className="text-center py-16 text-zinc-500 font-medium">
                       Không tìm thấy hội viên nào.
                     </td>
                   </tr>
@@ -610,65 +614,68 @@ export default function AdminUsersPage() {
       {/* MODAL 1: CHI TIẾT HỒ SƠ PT */}
       {selectedPTApp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#1e293b] border border-zinc-800 rounded-2xl w-full max-w-[620px] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
-            <div className="p-5 border-b border-zinc-850 flex items-center justify-between">
-              <h3 className="text-sm font-extrabold uppercase text-white tracking-widest flex items-center gap-2">
+          <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-[620px] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
+            <div className="p-5 border-b border-white/[0.07] flex items-center justify-between">
+              <h3 className="text-sm font-bold uppercase text-white tracking-wider flex items-center gap-2">
                 <Award className="w-5 h-5 text-emerald-400" />
                 Hồ sơ xin phê duyệt PT
               </h3>
               <button
                 type="button"
                 onClick={() => setSelectedPTApp(null)}
-                className="p-1 hover:bg-zinc-800 rounded-lg text-zinc-400 hover:text-white transition-colors"
+                className="p-1.5 hover:bg-white/[0.06] rounded-lg text-zinc-400 hover:text-white transition-colors cursor-pointer"
               >
-                <X className="w-4.5 h-4.5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
-              <div className="flex items-center gap-4 pb-4 border-b border-zinc-850">
-                <img src={selectedPTApp.avatar} alt={selectedPTApp.name} className="w-16 h-16 rounded-full object-cover border-2 border-emerald-500/20" />
+              <div className="flex items-center gap-4 pb-4 border-b border-white/[0.07]">
+                <img src={selectedPTApp.avatar} alt={selectedPTApp.name} className="w-16 h-16 rounded-full object-cover border border-white/[0.08]" />
                 <div className="space-y-1">
-                  <h4 className="text-lg font-black text-white">{selectedPTApp.name}</h4>
-                  <p className="text-xs text-zinc-400 font-bold">{selectedPTApp.experience} - Đăng ký {selectedPTApp.branch}</p>
+                  <h4 className="text-lg font-bold text-white">{selectedPTApp.name}</h4>
+                  <p className="text-xs text-zinc-400 font-medium">{selectedPTApp.experience} - Đăng ký {selectedPTApp.branch}</p>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Giới thiệu bản thân (Bio)</p>
-                <p className="text-xs text-zinc-300 leading-relaxed bg-[#0c101d]/60 p-3 border border-zinc-850 rounded-xl">{selectedPTApp.bio}</p>
+                <p className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Giới thiệu bản thân (Bio)</p>
+                <p className="text-xs text-zinc-300 leading-relaxed bg-[#090d14] p-3 border border-white/[0.08] rounded-xl">{selectedPTApp.bio}</p>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Bằng cấp & Chứng chỉ</p>
+                  <p className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Bằng cấp & Chứng chỉ</p>
                   <div className="flex flex-col gap-1.5">
                     {selectedPTApp.certifications.map(cert => (
-                      <span key={cert} className="px-3 py-1.5 bg-[#0c101d] text-emerald-400 border border-emerald-500/10 text-[10px] font-bold rounded-xl text-center">
-                        📜 {cert}
+                      <span key={cert} className="px-3 py-2 bg-[#090d14] text-zinc-200 border border-white/[0.08] text-[11px] font-medium rounded-xl flex items-center justify-center gap-1.5">
+                        <FileText className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                        {cert}
                       </span>
                     ))}
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Video giới thiệu</p>
-                  <div className="bg-[#0c101d] border border-zinc-850 rounded-xl p-3 flex flex-col items-center justify-center h-20 text-center gap-1">
-                    <span className="text-[10px] text-zinc-450 font-bold truncate w-full">{selectedPTApp.videoUrl}</span>
-                    <span className="text-[9px] font-black text-emerald-400 uppercase tracking-wider bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded">▶️ Play Video</span>
+                  <p className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Video giới thiệu</p>
+                  <div className="bg-[#090d14] border border-white/[0.08] rounded-xl p-3 flex flex-col items-center justify-center h-20 text-center gap-1.5">
+                    <span className="text-[10px] text-zinc-400 font-mono truncate w-full">{selectedPTApp.videoUrl}</span>
+                    <span className="text-[10px] font-semibold text-zinc-200 bg-white/[0.08] border border-white/[0.1] px-2 py-0.5 rounded-lg flex items-center gap-1">
+                      <Play className="w-2.5 h-2.5 fill-current" /> Xem Video
+                    </span>
                   </div>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Hình ảnh chứng chỉ xác thực</p>
-                <div className="border border-zinc-800 rounded-xl overflow-hidden h-40 bg-zinc-900">
+                <p className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Hình ảnh chứng chỉ xác thực</p>
+                <div className="border border-white/[0.08] rounded-xl overflow-hidden h-40 bg-[#090d14]">
                   <img src={selectedPTApp.certImage} alt="Certifications Preview" className="w-full h-full object-cover" />
                 </div>
               </div>
             </div>
 
-            <div className="p-4 bg-slate-900/40 border-t border-zinc-850 flex justify-end gap-3">
+            <div className="p-4 bg-[#111622] border-t border-white/[0.07] flex justify-end gap-3">
               {selectedPTApp.id.startsWith("pt-") ? (
                 <>
                   <button
@@ -677,10 +684,10 @@ export default function AdminUsersPage() {
                       togglePTLock(selectedPTApp.id);
                       setSelectedPTApp(null);
                     }}
-                    className={`px-4 py-2.5 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                    className={`px-4 py-2.5 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
                       activePTs.find((p) => p.id === selectedPTApp.id)?.status === "Đang khóa"
                         ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
-                        : "bg-red-500/10 border-red-500/20 text-red-400 hover:bg-red-500/20"
+                        : "bg-rose-500/10 border-rose-500/20 text-rose-400 hover:bg-rose-500/20"
                     }`}
                   >
                     {activePTs.find((p) => p.id === selectedPTApp.id)?.status === "Đang khóa"
@@ -690,7 +697,7 @@ export default function AdminUsersPage() {
                   <button
                     type="button"
                     onClick={() => setSelectedPTApp(null)}
-                    className="px-5 py-2.5 bg-zinc-900 border border-zinc-850 hover:bg-zinc-800 text-zinc-350 font-bold text-xs rounded-xl transition-all"
+                    className="px-5 py-2.5 bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] text-zinc-300 hover:text-white font-semibold text-xs rounded-xl transition-all cursor-pointer"
                   >
                     Đóng
                   </button>
@@ -700,14 +707,14 @@ export default function AdminUsersPage() {
                   <button
                     type="button"
                     onClick={() => rejectPT(selectedPTApp.id, selectedPTApp.name)}
-                    className="px-4 py-2.5 bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 text-red-400 font-bold text-xs rounded-xl transition-colors"
+                    className="px-4 py-2.5 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 text-rose-400 font-semibold text-xs rounded-xl transition-colors cursor-pointer"
                   >
                     Từ chối ứng tuyển
                   </button>
                   <button
                     type="button"
                     onClick={() => approvePT(selectedPTApp.id, selectedPTApp.name)}
-                    className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/10 transition-colors"
+                    className="px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
                   >
                     Xác nhận phê duyệt HLV
                   </button>
@@ -721,13 +728,15 @@ export default function AdminUsersPage() {
       {/* MODAL 2: ĐỔI CHI NHÁNH HLV */}
       {isBranchModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#1e293b] border border-zinc-800 rounded-2xl w-full max-w-[380px] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
-            <div className="p-5 border-b border-zinc-850 flex items-center justify-between">
-              <h3 className="text-sm font-extrabold uppercase text-white tracking-widest flex items-center gap-2">
+          <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-[380px] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
+            <div className="p-5 border-b border-white/[0.07] flex items-center justify-between">
+              <h3 className="text-sm font-bold uppercase text-white tracking-wider flex items-center gap-2">
                 <Building className="w-4 h-4 text-emerald-400" />
                 Điều chuyển chi nhánh
               </h3>
-              <button onClick={() => setIsBranchModalOpen(null)} className="text-zinc-550 hover:text-white">✕</button>
+              <button onClick={() => setIsBranchModalOpen(null)} className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
             <div className="p-6 space-y-4">
@@ -735,16 +744,22 @@ export default function AdminUsersPage() {
               <div className="space-y-2">
                 <button
                   onClick={() => changePTBranch(isBranchModalOpen, "Chi nhánh Quận 1")}
-                  className="w-full p-3 bg-[#0c101d] border border-zinc-800 hover:border-emerald-500/40 text-xs font-bold text-white rounded-xl text-left hover:bg-zinc-900 transition-all flex items-center justify-between"
+                  className="w-full p-3 bg-[#090d14] border border-white/[0.08] hover:border-white/20 text-xs font-semibold text-white rounded-xl text-left hover:bg-white/[0.04] transition-all flex items-center justify-between cursor-pointer"
                 >
-                  <span>📍 Chi nhánh Quận 1 (Hồ Chí Minh)</span>
+                  <span className="flex items-center gap-2">
+                    <MapPin className="w-3.5 h-3.5 text-zinc-400" />
+                    Chi nhánh Quận 1 (Hồ Chí Minh)
+                  </span>
                   <Check className="w-4 h-4 text-emerald-400" />
                 </button>
                 <button
                   onClick={() => changePTBranch(isBranchModalOpen, "Chi nhánh Cần Thơ")}
-                  className="w-full p-3 bg-[#0c101d] border border-zinc-800 hover:border-emerald-500/40 text-xs font-bold text-white rounded-xl text-left hover:bg-zinc-900 transition-all flex items-center justify-between"
+                  className="w-full p-3 bg-[#090d14] border border-white/[0.08] hover:border-white/20 text-xs font-semibold text-white rounded-xl text-left hover:bg-white/[0.04] transition-all flex items-center justify-between cursor-pointer"
                 >
-                  <span>📍 Chi nhánh Cần Thơ</span>
+                  <span className="flex items-center gap-2">
+                    <MapPin className="w-3.5 h-3.5 text-zinc-400" />
+                    Chi nhánh Cần Thơ
+                  </span>
                   <Check className="w-4 h-4 text-emerald-400" />
                 </button>
               </div>

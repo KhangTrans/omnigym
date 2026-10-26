@@ -176,8 +176,8 @@ export function ExerciseVideoPlayer({
   // Trường hợp không có video đính kèm
   if (!videoUrl || !videoUrl.trim()) {
     return (
-      <div className="rounded-2xl border border-zinc-800 bg-[#0c1424]/60 aspect-video flex flex-col items-center justify-center p-6 text-center space-y-3">
-        <div className="p-3.5 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-500">
+      <div className="rounded-xl border border-white/[0.08] bg-[#111622] aspect-video flex flex-col items-center justify-center p-6 text-center space-y-3">
+        <div className="p-3.5 rounded-full bg-[#090d14] border border-white/[0.08] text-zinc-500">
           <VideoOff className="w-8 h-8" />
         </div>
         <div className="space-y-1">
@@ -263,7 +263,7 @@ export function ExerciseTechnicalGuidance({
   const renderStepsBlock = (isCompact = false) => (
     <div
       className={cn(
-        "rounded-2xl border border-zinc-800 bg-[#0c1424]/40 flex flex-col",
+        "rounded-xl border border-white/[0.08] bg-[#111622] flex flex-col",
         isCompact ? "p-4 h-88.75" : "p-5 space-y-4"
       )}
     >

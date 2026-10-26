@@ -45,47 +45,40 @@ export function TopTrainersPodium({
 
     const badgeConfig = {
       gold: {
-        border: "border-amber-500/50 shadow-amber-500/15",
-        bg: "bg-gradient-to-b from-amber-500/10 via-[#0c1424] to-[#0c1424]",
-        ribbonBg: "bg-gradient-to-r from-amber-500 to-yellow-400 text-zinc-950 font-black",
-        ringColor: "ring-amber-400",
-        medalText: "🥇 QUÁN QUÂN",
-        glow: "bg-amber-400/10",
+        border: "border-amber-500/30",
+        bg: "bg-[#111622]",
+        ribbonBg: "bg-amber-500/15 border border-amber-500/30 text-amber-300 font-semibold",
+        ringColor: "ring-amber-500/30",
+        medalText: "Quán quân • Hạng 1",
       },
       silver: {
-        border: "border-slate-400/40 shadow-slate-400/10",
-        bg: "bg-gradient-to-b from-slate-400/10 via-[#0c1424] to-[#0c1424]",
-        ribbonBg: "bg-gradient-to-r from-slate-300 to-slate-400 text-zinc-950 font-black",
-        ringColor: "ring-slate-300",
-        medalText: "🥈 Á QUÂN",
-        glow: "bg-slate-300/10",
+        border: "border-zinc-500/30",
+        bg: "bg-[#111622]",
+        ribbonBg: "bg-zinc-500/15 border border-zinc-500/30 text-zinc-200 font-semibold",
+        ringColor: "ring-zinc-400/30",
+        medalText: "Á quân • Hạng 2",
       },
       bronze: {
-        border: "border-amber-700/40 shadow-amber-700/10",
-        bg: "bg-gradient-to-b from-amber-700/10 via-[#0c1424] to-[#0c1424]",
-        ribbonBg: "bg-gradient-to-r from-amber-600 to-amber-700 text-white font-black",
-        ringColor: "ring-amber-600",
-        medalText: "🥉 QUÝ QUÂN",
-        glow: "bg-amber-700/10",
+        border: "border-amber-700/30",
+        bg: "bg-[#111622]",
+        ribbonBg: "bg-amber-700/15 border border-amber-700/30 text-amber-200 font-semibold",
+        ringColor: "ring-amber-700/30",
+        medalText: "Quý quân • Hạng 3",
       },
     }[position];
 
     return (
       <div
-        className={`flex-1 w-full flex flex-col justify-between rounded-2xl border ${badgeConfig.border} ${badgeConfig.bg} p-4 sm:p-5 shadow-xl relative overflow-hidden transition-all hover:border-opacity-80`}
+        className={`flex-1 w-full flex flex-col justify-between rounded-xl border ${badgeConfig.border} ${badgeConfig.bg} p-4 sm:p-5 shadow-xs relative overflow-hidden transition-all`}
       >
-        <div
-          className={`absolute -top-10 left-1/2 -translate-x-1/2 w-40 h-40 ${badgeConfig.glow} rounded-full blur-3xl pointer-events-none`}
-        />
-
         {/* Top Header: Badge & OPS score */}
         <div className="flex items-center justify-between gap-1.5 mb-3 h-7">
           <span
-            className={`px-2.5 py-1 rounded-full text-[10px] tracking-wider uppercase shrink-0 shadow-sm ${badgeConfig.ribbonBg}`}
+            className={`px-2.5 py-0.5 rounded-md text-[11px] shrink-0 ${badgeConfig.ribbonBg}`}
           >
             {badgeConfig.medalText}
           </span>
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-zinc-900/90 border border-zinc-700 text-zinc-300 shrink-0">
+          <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 shrink-0 tabular-nums">
             OPS: {item.performanceScore}
           </span>
         </div>
@@ -94,7 +87,7 @@ export function TopTrainersPodium({
         <div className="flex flex-col items-center text-center my-1">
           <div className="relative mb-2">
             <div
-              className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-zinc-800 border-2 ${badgeConfig.border} ring-4 ${badgeConfig.ringColor}/20 shrink-0`}
+              className={`w-16 h-16 sm:w-18 sm:h-18 rounded-full overflow-hidden bg-zinc-800 border-2 ${badgeConfig.border} ring-2 ${badgeConfig.ringColor} shrink-0`}
             >
               {item.avatarUrl ? (
                 <img
@@ -103,18 +96,18 @@ export function TopTrainersPodium({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center font-black text-lg sm:text-xl text-white">
+                <div className="w-full h-full flex items-center justify-center font-bold text-base sm:text-lg text-white">
                   {item.fullName.charAt(0)}
                 </div>
               )}
             </div>
-            <div className="absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full bg-zinc-950 border border-zinc-700 text-[10px] font-black text-white">
+            <div className="absolute -bottom-1 -right-1 px-1.5 py-0.2 rounded-full bg-[#090d14] border border-white/[0.1] text-[10px] font-bold text-white tabular-nums">
               #{item.rank}
             </div>
           </div>
 
-          {/* Name & Specialization with fixed heights to guarantee identical vertical alignment */}
-          <h4 className="text-sm sm:text-base font-black text-white truncate max-w-full px-1 h-6 flex items-center justify-center">
+          {/* Name & Specialization */}
+          <h4 className="text-sm font-semibold text-white truncate max-w-full px-1 h-6 flex items-center justify-center">
             {item.fullName}
           </h4>
           <p
@@ -124,38 +117,38 @@ export function TopTrainersPodium({
             {item.specialization || "Huấn luyện viên cá nhân"}
           </p>
           <div className="mt-1 h-6 flex items-center justify-center">
-            <span className="px-2.5 py-0.5 rounded text-[10px] font-bold bg-zinc-800/80 text-zinc-300">
+            <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-white/[0.05] border border-white/[0.08] text-zinc-300">
               {item.trainerTier}
             </span>
           </div>
         </div>
 
-        {/* 3 Metric Pills - Exactly equal height and spacing across all cards */}
-        <div className="space-y-1.5 my-3 pt-3 border-t border-zinc-800/80 text-xs">
-          <div className="flex items-center justify-between gap-1 text-zinc-300 bg-zinc-950/40 px-3 py-1.5 rounded-xl border border-zinc-800/50 h-9">
+        {/* 3 Metric Pills */}
+        <div className="space-y-1.5 my-3 pt-3 border-t border-white/[0.07] text-xs">
+          <div className="flex items-center justify-between gap-1 text-zinc-300 bg-[#090d14] px-3 py-1.5 rounded-lg border border-white/[0.07] h-9">
             <span className="flex items-center gap-1.5 text-[11px] text-zinc-400 shrink-0">
-              <DollarSign className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+              <DollarSign className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
               Doanh thu:
             </span>
-            <strong className="text-emerald-400 font-bold text-xs truncate">
+            <strong className="text-emerald-400 font-semibold text-xs truncate tabular-nums">
               {formatCurrency(item.ptRevenue)}
             </strong>
           </div>
-          <div className="flex items-center justify-between gap-1 text-zinc-300 bg-zinc-950/40 px-3 py-1.5 rounded-xl border border-zinc-800/50 h-9">
+          <div className="flex items-center justify-between gap-1 text-zinc-300 bg-[#090d14] px-3 py-1.5 rounded-lg border border-white/[0.07] h-9">
             <span className="flex items-center gap-1.5 text-[11px] text-zinc-400 shrink-0">
-              <Clock className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+              <Clock className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
               Giờ dạy:
             </span>
-            <strong className="text-white font-bold text-xs truncate">
+            <strong className="text-white font-semibold text-xs truncate tabular-nums">
               {item.completedTeachingHours}h <span className="text-[10px] text-zinc-400 font-normal">({item.completedSessionsCount} ca)</span>
             </strong>
           </div>
-          <div className="flex items-center justify-between gap-1 text-zinc-300 bg-zinc-950/40 px-3 py-1.5 rounded-xl border border-zinc-800/50 h-9">
+          <div className="flex items-center justify-between gap-1 text-zinc-300 bg-[#090d14] px-3 py-1.5 rounded-lg border border-white/[0.07] h-9">
             <span className="flex items-center gap-1.5 text-[11px] text-zinc-400 shrink-0">
               <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0" />
               Đánh giá:
             </span>
-            <strong className="text-amber-300 font-bold text-xs flex items-center gap-1 shrink-0">
+            <strong className="text-zinc-200 font-semibold text-xs flex items-center gap-1 shrink-0 tabular-nums">
               {item.ratingAvg} <span className="text-[10px] text-zinc-500 font-normal">({item.reviewCount})</span>
             </strong>
           </div>
@@ -166,7 +159,7 @@ export function TopTrainersPodium({
           <button
             type="button"
             onClick={() => onSelectTrainer(item.id)}
-            className="w-full mt-1 py-2 rounded-xl text-xs font-semibold bg-zinc-900/90 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white transition-all flex items-center justify-center gap-1 cursor-pointer h-9 shrink-0"
+            className="w-full mt-1 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] text-zinc-200 hover:text-white transition-colors flex items-center justify-center gap-1 cursor-pointer h-8 shrink-0"
           >
             <span>Chi tiết hồ sơ</span>
             <ChevronRight className="w-3.5 h-3.5" />
@@ -179,9 +172,9 @@ export function TopTrainersPodium({
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <Sparkles className="w-4 h-4 text-amber-400" />
-        <h3 className="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
-          Bục Vinh Danh Top 3 Huấn Luyện Viên Xuất Sắc
+        <Sparkles className="w-4 h-4 text-zinc-400" />
+        <h3 className="text-xs sm:text-sm font-semibold text-white">
+          Top 3 huấn luyện viên xuất sắc trong tháng
         </h3>
       </div>
 

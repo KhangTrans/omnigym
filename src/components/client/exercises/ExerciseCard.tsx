@@ -38,7 +38,7 @@ export function ExerciseCard({ exercise, onQuickView }: ExerciseCardProps) {
   return (
     <div
       onClick={() => onQuickView && onQuickView(exercise)}
-      className="group relative rounded-2xl bg-[#0c1424]/70 hover:bg-[#121c32]/80 border border-[#1a2438] hover:border-emerald-500/40 p-5 transition-all duration-300 shadow-lg hover:shadow-emerald-500/5 flex flex-col justify-between cursor-pointer"
+      className="group relative rounded-xl bg-[#111622] hover:bg-[#151c2b] border border-white/[0.07] hover:border-white/[0.18] p-5 transition-colors shadow-xs flex flex-col justify-between cursor-pointer"
     >
       <div className="space-y-3.5">
         {/* Top Badges: Media Status & Level */}
@@ -68,7 +68,7 @@ export function ExerciseCard({ exercise, onQuickView }: ExerciseCardProps) {
 
         {/* Exercise Title */}
         <div>
-          <h3 className="text-base font-bold text-white group-hover:text-emerald-300 transition-colors line-clamp-1">
+          <h3 className="text-sm sm:text-base font-semibold text-white group-hover:text-emerald-300 transition-colors line-clamp-1">
             {exercise.name}
           </h3>
           <p className="text-xs text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
@@ -78,14 +78,14 @@ export function ExerciseCard({ exercise, onQuickView }: ExerciseCardProps) {
         </div>
 
         {/* Muscle group & Equipment tags */}
-        <div className="flex items-center gap-2 flex-wrap pt-1">
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#121c32] text-zinc-300 border border-[#1a2b4b]/60">
-            <Flame className="w-3.5 h-3.5 text-orange-400" />
+        <div className="flex items-center gap-1.5 flex-wrap pt-1">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#090d14] text-zinc-300 border border-white/[0.08]">
+            <Flame className="w-3.5 h-3.5 text-zinc-400" />
             {exercise.muscle_group}
           </span>
 
           {exercise.equipment && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-[#0a0f1d] text-zinc-400 border border-[#1a2438]">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#090d14] text-zinc-400 border border-white/[0.08]">
               <Dumbbell className="w-3.5 h-3.5 text-zinc-500" />
               {exercise.equipment}
             </span>
@@ -94,13 +94,13 @@ export function ExerciseCard({ exercise, onQuickView }: ExerciseCardProps) {
       </div>
 
       {/* Footer Action */}
-      <div className="pt-4 mt-4 border-t border-[#1a2438]/80 flex items-center justify-between text-xs">
+      <div className="pt-3.5 mt-4 border-t border-white/[0.07] flex items-center justify-between text-xs">
         <span className="text-zinc-500 font-medium group-hover:text-zinc-400 transition-colors">
-          Xem kỹ thuật chuẩn
+          Kỹ thuật chuẩn
         </span>
-        <div className="flex items-center gap-1 text-emerald-400 font-semibold group-hover:translate-x-1 transition-transform">
+        <div className="flex items-center gap-1 text-zinc-300 font-medium group-hover:text-white transition-colors">
           <span>Chi tiết</span>
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className="w-3.5 h-3.5" />
         </div>
       </div>
     </div>
@@ -109,7 +109,7 @@ export function ExerciseCard({ exercise, onQuickView }: ExerciseCardProps) {
 
 export function ExerciseCardSkeleton() {
   return (
-    <div className="rounded-2xl bg-[#0c1424]/40 border border-[#1a2438] p-5 space-y-4 animate-pulse">
+    <div className="rounded-xl bg-[#111622] border border-white/[0.08] p-5 space-y-4 animate-pulse">
       <div className="flex items-center justify-between">
         <div className="h-5 w-28 bg-zinc-800/80 rounded-full" />
         <div className="h-5 w-16 bg-zinc-800/80 rounded-full" />

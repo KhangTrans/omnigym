@@ -59,9 +59,9 @@ export function ScheduleCalendar({
   } as const;
 
   return (
-    <section className={cn("card-surface p-5 bg-[#0c1424]/70 border border-[#1a2438] rounded-2xl backdrop-blur-sm", className)}>
+    <section className={cn("card-surface p-5 bg-[#111622] border border-white/[0.08] rounded-xl", className)}>
       <header className="mb-4 flex items-center justify-between gap-2">
-        <h3 className="font-bold text-white text-base">
+        <h3 className="font-semibold text-white text-sm">
           {MONTHS[cursor.getMonth()]} {cursor.getFullYear()}
         </h3>
         <div className="flex items-center gap-1">

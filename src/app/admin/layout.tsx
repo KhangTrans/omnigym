@@ -33,6 +33,7 @@ import {
   ChevronRight,
   Receipt,
   TrendingUp,
+  MapPin,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -53,10 +54,25 @@ export default function AdminLayout({
       const saved = localStorage.getItem("omnigym_admin_sidebar_collapsed");
       if (saved === "true") {
         setIsCollapsed(true);
+      } else if (saved === "false") {
+        setIsCollapsed(false);
+      } else if (typeof window !== "undefined" && window.innerWidth < 1280) {
+        // Tự động thu gọn trên màn hình trung bình (< 1280px hoặc chia đôi cửa sổ) để tối ưu không gian làm việc
+        setIsCollapsed(true);
       }
     } catch {
       // ignore
     }
+
+    const handleResize = () => {
+      // Khi thu nhỏ cửa sổ xuống dưới 1280px và chưa lưu sở thích, tự động collapse
+      if (typeof window !== "undefined" && window.innerWidth < 1280 && !localStorage.getItem("omnigym_admin_sidebar_collapsed")) {
+        setIsCollapsed(true);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   const toggleSidebarCollapse = () => {
@@ -296,10 +312,10 @@ export default function AdminLayout({
 
   if (loading || !isSignedIn) {
     return (
-      <div className="min-h-screen bg-[#0f172a] flex items-center justify-center text-zinc-400">
+      <div className="min-h-screen bg-[#090d14] flex items-center justify-center text-zinc-400">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs font-semibold tracking-wider uppercase">Đang kiểm tra quyền truy cập Admin...</p>
+          <div className="w-8 h-8 border-2 border-emerald-500/40 border-t-emerald-500 rounded-full animate-spin" />
+          <p className="text-xs font-medium tracking-wide text-zinc-400">Đang kiểm tra quyền truy cập Admin...</p>
         </div>
       </div>
     );
@@ -318,33 +334,33 @@ export default function AdminLayout({
     .toUpperCase() || "AD";
 
   return (
-    <div className="flex min-h-screen bg-[#0f172a] text-zinc-100 font-sans selection:bg-emerald-500/20 selection:text-emerald-400">
+    <div className="flex min-h-screen bg-[#090d14] text-zinc-100 font-sans selection:bg-emerald-500/20 selection:text-emerald-300">
 
       {/* SIDEBAR CONTAINER (Desktop) */}
       <aside
-        className={`border-r border-zinc-800/40 bg-[#0b1120] hidden lg:flex flex-col z-20 sticky top-0 h-screen transition-all duration-300 ease-in-out ${
-          isCollapsed ? "w-20" : "w-64"
+        className={`border-r border-white/[0.07] bg-[#0c1017] hidden lg:flex flex-col z-20 sticky top-0 h-screen transition-all duration-200 ease-in-out ${
+          isCollapsed ? "w-[72px]" : "w-60"
         }`}
       >
         {/* Brand Header */}
         <div
-          className={`h-[72px] flex items-center border-b border-zinc-800/40 transition-all ${
-            isCollapsed ? "justify-center px-2" : "justify-between px-5"
+          className={`h-15 flex items-center border-b border-white/[0.07] transition-all ${
+            isCollapsed ? "justify-center px-2" : "justify-between px-4"
           }`}
         >
           <Link
             href="/admin/dashboard"
-            className="flex items-center gap-3 overflow-hidden group cursor-pointer"
+            className="flex items-center gap-2.5 overflow-hidden group cursor-pointer"
             title="OMNIGYM Admin"
           >
-            <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center text-zinc-950 shadow-md shadow-emerald-500/25 bg-black shrink-0">
+            <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-black border border-white/10 shrink-0">
               <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
             </div>
             {!isCollapsed && (
-              <h1 className="font-black text-base text-white tracking-widest flex items-center gap-1">
+              <span className="font-bold text-sm text-white tracking-wider flex items-center gap-1.5">
                 OMNIGYM
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              </h1>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              </span>
             )}
           </Link>
 
@@ -352,7 +368,7 @@ export default function AdminLayout({
             <button
               onClick={toggleSidebarCollapse}
               title="Thu gọn thanh menu"
-              className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/60 transition-colors cursor-pointer"
+              className="p-1.5 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-800/60 transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -365,7 +381,7 @@ export default function AdminLayout({
             <button
               onClick={toggleSidebarCollapse}
               title="Mở rộng thanh menu"
-              className="w-full py-1.5 flex items-center justify-center rounded-lg bg-zinc-900/60 hover:bg-zinc-800 text-zinc-400 hover:text-emerald-400 transition-colors cursor-pointer border border-zinc-800/60"
+              className="w-full py-1.5 flex items-center justify-center rounded-md bg-zinc-900/60 hover:bg-zinc-800 text-zinc-400 hover:text-emerald-400 transition-colors cursor-pointer border border-zinc-800"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -373,15 +389,15 @@ export default function AdminLayout({
         )}
 
         {/* Sidebar Nav Items */}
-        <nav className={`flex-1 overflow-y-auto ${isCollapsed ? "p-2 space-y-3" : "p-3.5 space-y-4"}`}>
+        <nav className={`flex-1 overflow-y-auto ${isCollapsed ? "p-2 space-y-2" : "p-3 space-y-4"}`}>
           {filteredMenuGroups.map((group, gIdx) => (
-            <div key={group.title} className="space-y-1">
+            <div key={group.title} className="space-y-0.5">
               {!isCollapsed ? (
-                <span className="px-3 text-[9.5px] font-black text-zinc-500 uppercase tracking-wider block">
+                <span className="px-2.5 py-1 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block">
                   {group.title}
                 </span>
               ) : (
-                gIdx > 0 && <div className="border-t border-zinc-800/60 my-2 mx-1" />
+                gIdx > 0 && <div className="border-t border-white/[0.06] my-2 mx-1" />
               )}
               {group.items.map((item) => {
                 const isActive = pathname === item.href;
@@ -390,21 +406,21 @@ export default function AdminLayout({
                     key={item.href}
                     href={item.href}
                     title={isCollapsed ? item.name : undefined}
-                    className={`flex items-center text-xs font-bold rounded-xl transition-all duration-200 group relative ${
-                      isCollapsed ? "justify-center p-2.5" : "gap-3 px-3 py-2"
+                    className={`flex items-center text-xs font-medium rounded-lg transition-colors group relative ${
+                      isCollapsed ? "justify-center p-2.5" : "gap-2.5 px-2.5 py-2"
                     } ${
                       isActive
                         ? isCollapsed
-                          ? "bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/40 shadow-sm"
-                          : "bg-emerald-500/10 text-emerald-400 border-l-4 border-emerald-500"
-                        : "text-zinc-400 hover:bg-zinc-800/25 hover:text-white"
+                          ? "bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30"
+                          : "bg-emerald-500/10 text-emerald-400 font-semibold border-l-2 border-emerald-500"
+                        : "text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200"
                     }`}
                   >
                     <span
                       className={`${
                         isActive
                           ? "text-emerald-400"
-                          : "text-zinc-500 group-hover:text-zinc-300"
+                          : "text-zinc-400 group-hover:text-zinc-200"
                       }`}
                     >
                       {item.icon}
@@ -419,26 +435,26 @@ export default function AdminLayout({
 
         {/* Sidebar Footer Account Details */}
         <div
-          className={`border-t border-zinc-850 bg-[#070b14]/50 flex items-center transition-all ${
+          className={`border-t border-white/[0.07] bg-[#090d14]/70 flex items-center transition-all ${
             isCollapsed
-              ? "flex-col p-2.5 gap-2 justify-center"
-              : "p-4 justify-between gap-3"
+              ? "flex-col p-2 gap-2 justify-center"
+              : "p-3 justify-between gap-2"
           }`}
         >
           <Link
             href="/admin/profile"
             title={`${displayName} (${displayRole})`}
-            className="flex items-center gap-2.5 overflow-hidden group hover:opacity-90 transition-opacity"
+            className="flex items-center gap-2 overflow-hidden group hover:opacity-90 transition-opacity min-w-0"
           >
-            <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-xs font-extrabold text-emerald-400 shrink-0 group-hover:border-emerald-500/50">
+            <div className="w-7 h-7 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-[11px] font-bold text-emerald-400 shrink-0">
               {initials}
             </div>
             {!isCollapsed && (
-              <div className="text-left overflow-hidden">
-                <p className="text-xs font-black text-white truncate group-hover:text-emerald-400 transition-colors">
+              <div className="text-left overflow-hidden min-w-0">
+                <p className="text-xs font-semibold text-zinc-200 truncate group-hover:text-emerald-400 transition-colors">
                   {displayName}
                 </p>
-                <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider">
+                <p className="text-[10px] text-zinc-500 font-medium truncate">
                   {displayRole}
                 </p>
               </div>
@@ -447,7 +463,7 @@ export default function AdminLayout({
           <button
             onClick={logout}
             title="Đăng xuất"
-            className="p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all shrink-0 cursor-pointer"
+            className="p-1.5 text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors shrink-0 cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -457,34 +473,34 @@ export default function AdminLayout({
       {/* MOBILE DRAWER SIDEBAR */}
       {isSidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 lg:hidden"
+          className="fixed inset-0 bg-black/70 backdrop-blur-xs z-30 lg:hidden"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 left-0 w-64 border-r border-zinc-800 bg-[#0b1120] z-40 transform transition-transform duration-300 ease-in-out lg:hidden flex flex-col ${
+        className={`fixed top-0 bottom-0 left-0 w-64 border-r border-white/[0.08] bg-[#0c1017] z-40 transform transition-transform duration-200 ease-in-out lg:hidden flex flex-col ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="h-[72px] flex items-center px-6 justify-between border-b border-zinc-855">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center text-zinc-950 shadow-md shadow-emerald-500/25 bg-black shrink-0">
+        <div className="h-15 flex items-center px-4 justify-between border-b border-white/[0.08]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-black border border-white/10 shrink-0">
               <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
             </div>
-            <span className="font-extrabold text-sm text-white tracking-widest">OMNIGYM</span>
+            <span className="font-bold text-sm text-white tracking-wide">OMNIGYM</span>
           </div>
           <button
             onClick={() => setIsSidebarOpen(false)}
-            className="text-zinc-500 hover:text-zinc-300 text-lg p-1.5 hover:bg-zinc-800/30 rounded-lg"
+            className="text-zinc-400 hover:text-white p-1 hover:bg-zinc-800 rounded-md"
           >
-            ✕
+            <X className="w-4 h-4" />
           </button>
         </div>
-        <nav className="flex-1 p-4 space-y-4 overflow-y-auto">
+        <nav className="flex-1 p-3 space-y-3 overflow-y-auto">
           {filteredMenuGroups.map((group) => (
-            <div key={group.title} className="space-y-1">
-              <span className="px-3 text-[9.5px] font-black text-zinc-500 uppercase tracking-wider block">
+            <div key={group.title} className="space-y-0.5">
+              <span className="px-2.5 py-1 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block">
                 {group.title}
               </span>
               {group.items.map((item) => {
@@ -494,17 +510,17 @@ export default function AdminLayout({
                     key={item.href}
                     href={item.href}
                     onClick={() => setIsSidebarOpen(false)}
-                    className={`flex items-center gap-3 px-3.5 py-2.5 text-xs font-bold rounded-xl transition-all ${
+                    className={`flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium rounded-lg transition-colors ${
                       isActive
-                        ? "bg-emerald-500/10 text-emerald-400 border-l-4 border-emerald-500"
-                        : "text-zinc-400 hover:bg-zinc-850 hover:text-white"
+                        ? "bg-emerald-500/10 text-emerald-400 font-semibold border-l-2 border-emerald-500"
+                        : "text-zinc-400 hover:bg-zinc-800 hover:text-white"
                     }`}
                   >
                     <span
                       className={`${
                         isActive
                           ? "text-emerald-400"
-                          : "text-zinc-500"
+                          : "text-zinc-400"
                       }`}
                     >
                       {item.icon}
@@ -521,13 +537,13 @@ export default function AdminLayout({
       {/* MAIN CONTAINER */}
       <div className="flex-1 flex flex-col min-w-0">
 
-        {/* TOP HEADER (Height 72px) */}
-        <header className="h-[72px] border-b border-zinc-800/40 bg-[#0b1120]/95 backdrop-blur-md flex items-center justify-between px-6 sticky top-0 z-10">
-          <div className="flex items-center gap-4">
+        {/* TOP HEADER (Height 60px) */}
+        <header className="h-15 border-b border-white/[0.07] bg-[#0c1017]/90 backdrop-blur-md flex items-center justify-between px-4 sm:px-6 sticky top-0 z-10">
+          <div className="flex items-center gap-3">
             {/* Mobile menu trigger */}
             <button
               onClick={() => setIsSidebarOpen(true)}
-              className="p-2 -ml-2 rounded-lg text-zinc-400 hover:bg-zinc-800/30 lg:hidden flex items-center justify-center cursor-pointer"
+              className="p-1.5 -ml-1 rounded-md text-zinc-400 hover:bg-zinc-800 lg:hidden flex items-center justify-center cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -535,210 +551,208 @@ export default function AdminLayout({
             {/* Desktop Collapse Toggle */}
             <button
               onClick={toggleSidebarCollapse}
-              title={isCollapsed ? "Mở rộng thanh menu (Expand)" : "Thu gọn thanh menu (Collapse)"}
-              className="p-2 -ml-2 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800/50 hidden lg:flex items-center justify-center cursor-pointer transition-colors"
+              title={isCollapsed ? "Mở rộng thanh menu" : "Thu gọn thanh menu"}
+              className="p-1.5 -ml-1 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-800/60 hidden lg:flex items-center justify-center cursor-pointer transition-colors"
             >
               <Menu className="w-4 h-4" />
             </button>
 
-            {/* Title & Branch Dropdown */}
-            <div className="flex items-center gap-3">
-              <div className="hidden md:block">
-                <h2 className="text-xs font-black tracking-wider text-white uppercase">OmniGym Management</h2>
-              </div>
-              <div className="h-4 w-px bg-zinc-800 hidden md:block" />
-
-              {/* Gym center badge */}
-              <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#0f172a] border border-zinc-800 rounded-xl text-[10px] font-bold text-emerald-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>📍 OmniGym Fitness Center</span>
+            {/* Title & Gym Info */}
+            <div className="flex items-center gap-2.5">
+              <span className="text-xs font-semibold text-zinc-300 hidden md:inline">OmniGym Management</span>
+              <span className="text-zinc-700 hidden md:inline">•</span>
+              <div className="flex items-center gap-1.5 px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded-md text-[11px] font-medium text-zinc-300">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <MapPin className="w-3 h-3 text-zinc-400" />
+                <span>OmniGym Central</span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             {/* Search Box */}
-            <div className="hidden md:flex items-center gap-2 px-3.5 py-2 border border-zinc-800 rounded-xl bg-[#0f172a] text-xs text-zinc-500 w-56 group focus-within:border-zinc-700/80 transition-colors">
-              <Search className="w-3.5 h-3.5 text-zinc-500 group-focus-within:text-emerald-500" />
+            <div className="hidden lg:flex items-center gap-2 px-2.5 py-1.5 border border-zinc-800 rounded-lg bg-zinc-900/70 text-xs text-zinc-400 w-44 focus-within:w-60 focus-within:border-zinc-700 transition-all">
+              <Search className="w-3.5 h-3.5 text-zinc-500" />
               <input
                 type="text"
-                placeholder="Tìm nhanh (Ctrl+K)..."
-                className="bg-transparent border-none text-[10px] text-white focus:outline-none placeholder-zinc-500 w-full font-bold"
+                placeholder="Tìm nhanh..."
+                className="bg-transparent border-none text-xs text-zinc-200 focus:outline-none placeholder-zinc-500 w-full"
               />
+              <kbd className="hidden sm:inline-block px-1 py-0.5 text-[9px] font-mono text-zinc-500 bg-zinc-800 rounded border border-zinc-700/60">
+                ⌘K
+              </kbd>
             </div>
 
             {/* Quick Check-in Button */}
             <button
               onClick={() => setIsCheckinOpen(true)}
-              className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-[10px] rounded-xl flex items-center gap-1 shadow-md shadow-emerald-500/10 cursor-pointer uppercase tracking-wider"
+              className="h-8 px-3 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
             >
-              <Plus className="w-3.5 h-3.5 shrink-0" /> Điểm Danh Nhanh
+              <Plus className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">Điểm danh nhanh</span>
+              <span className="sm:hidden">Check-in</span>
             </button>
 
             {/* Notifications Trigger */}
-            <button className="p-2 text-zinc-500 hover:text-zinc-300 rounded-xl hover:bg-zinc-800/30 transition-colors relative">
+            <button className="p-1.5 text-zinc-400 hover:text-zinc-200 rounded-lg hover:bg-zinc-800/50 transition-colors relative">
               <Bell className="w-4 h-4" />
-              <span className="absolute top-1 right-1.5 w-1.5 h-1.5 rounded-full bg-orange-500" />
+              <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500" />
             </button>
 
             {/* User Profile Avatar Details */}
-            <Link href="/admin/profile" className="flex items-center gap-2.5 pl-3 border-l border-zinc-800/40 group hover:opacity-90 transition-opacity">
-              <div className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center font-extrabold text-[10px] text-emerald-400 shadow-sm group-hover:border-emerald-500">
+            <Link href="/admin/profile" className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-white/[0.08] hover:opacity-90 transition-opacity">
+              <div className="w-7 h-7 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center font-bold text-[11px] text-emerald-400 shadow-xs">
                 {initials}
               </div>
-              <div className="hidden lg:block text-left leading-none">
-                <p className="text-[10px] font-black text-white group-hover:text-emerald-400 transition-colors">{displayName}</p>
-                <p className="text-[8px] text-emerald-400 font-bold uppercase tracking-wider mt-0.5">{displayRole}</p>
+              <div className="hidden xl:block text-left leading-tight">
+                <p className="text-xs font-semibold text-zinc-200 truncate">{displayName}</p>
+                <p className="text-[10px] text-zinc-500 font-medium">{displayRole}</p>
               </div>
             </Link>
           </div>
         </header>
 
         {/* PAGE CONTENT ROUTER */}
-        <main className="flex-1 p-6 lg:p-8 overflow-y-auto bg-[#0f172a]">
+        <main className="flex-1 p-4 sm:p-6 lg:p-7 overflow-y-auto bg-[#090d14]">
           {children}
         </main>
       </div>
 
       {/* CHECKIN_MODAL */}
       {isCheckinOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#1e293b] border border-zinc-800 rounded-2xl w-full max-w-[460px] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
-            <div className="p-5 border-b border-zinc-850 flex items-center justify-between">
-              <h3 className="text-sm font-extrabold uppercase text-white tracking-widest flex items-center gap-2">
-                <QrCode className="w-5 h-5 text-emerald-400" />
-                Điểm Danh Quét Thẻ / Vào Cổng
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-fade-in">
+          <div className="bg-[#111622] border border-white/[0.08] rounded-xl w-full max-w-[460px] overflow-hidden shadow-2xl text-left text-zinc-100">
+            <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                <QrCode className="w-4 h-4 text-emerald-400" />
+                Điểm danh thẻ / Vào cổng
               </h3>
               <button
                 type="button"
                 onClick={() => { setIsCheckinOpen(false); resetCheckin(); }}
-                className="p-1 hover:bg-zinc-800 rounded-lg text-zinc-400 hover:text-white transition-colors"
+                className="p-1 hover:bg-zinc-800 rounded-md text-zinc-400 hover:text-white transition-colors"
               >
-                <X className="w-4.5 h-4.5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-6 space-y-5">
+            <div className="p-5 space-y-4">
               {!checkinResult ? (
                 <form onSubmit={handleQuickCheckinSubmit} className="space-y-4">
-                  <div className="space-y-2">
-                    <label className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
-                      Quét mã vạch thẻ từ / Nhập số điện thoại
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-medium text-zinc-400">
+                      Mã hội viên (CUS-...) hoặc số điện thoại
                     </label>
                     <input
                       type="text"
                       required
                       autoFocus
-                      placeholder="VD: CUS-2026-001 hoặc 0901234571"
+                      placeholder="VD: CUS-231781 hoặc 0901234571"
                       value={checkinInput}
                       onChange={(e) => setCheckinInput(e.target.value)}
                       disabled={isCheckinSubmitting}
-                      className="w-full px-4 py-3 bg-[#0c101d] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-white focus:outline-none focus:ring-0 transition-colors"
+                      className="w-full px-3.5 py-2.5 bg-[#090d14] border border-zinc-800 focus:border-emerald-500/50 rounded-lg text-xs text-white focus:outline-none transition-colors"
                     />
                   </div>
 
-                  <div className="p-4 bg-[#0c101d] rounded-xl border border-zinc-800/80 text-[10px] text-zinc-400 leading-relaxed space-y-1.5">
-                    <p className="font-bold text-zinc-300">💡 Gợi ý thử nghiệm nhanh:</p>
-                    <div className="flex flex-wrap gap-1.5 pt-1">
+                  <div className="p-3 bg-[#090d14] rounded-lg border border-white/[0.06] text-xs text-zinc-400 space-y-1.5">
+                    <p className="font-medium text-zinc-300 text-[11px]">Tài khoản thử nghiệm nhanh:</p>
+                    <div className="flex flex-wrap gap-1.5">
                       <button
                         type="button"
                         onClick={() => setCheckinInput("CUS-231781")}
-                        className="px-2 py-0.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-mono rounded border border-emerald-500/30"
-                        title="Khang CT: Có gói thành viên hợp lệ"
+                        className="px-2 py-0.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-mono text-[11px] rounded border border-emerald-500/20"
                       >
-                        CUS-231781 (Có gói Hội Viên)
+                        CUS-231781 (Khang CT • Có gói)
                       </button>
                       <button
                         type="button"
                         onClick={() => setCheckinInput("CUS-924169")}
-                        className="px-2 py-0.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 font-mono rounded border border-amber-500/30"
-                        title="Trần Dũy Khang: Chỉ có gói PT, chưa có gói Hội Viên"
+                        className="px-2 py-0.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 font-mono text-[11px] rounded border border-amber-500/20"
                       >
-                        CUS-924169 (Chỉ có gói PT)
+                        CUS-924169 (Chỉ có PT)
                       </button>
                       <button
                         type="button"
                         onClick={() => setCheckinInput("CUS-779706")}
-                        className="px-2 py-0.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 font-mono rounded border border-red-500/30"
-                        title="BeoMin: Tài khoản bị khóa"
+                        className="px-2 py-0.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-mono text-[11px] rounded border border-rose-500/20"
                       >
-                        CUS-779706 (Tài khoản khóa)
+                        CUS-779706 (Khóa)
                       </button>
                     </div>
                   </div>
 
-                  <div className="pt-2 text-center">
+                  <div className="pt-1 text-center">
                     <Link
                       href="/admin/check-in"
                       onClick={() => setIsCheckinOpen(false)}
-                      className="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 hover:underline flex items-center justify-center gap-1"
+                      className="text-xs font-medium text-emerald-400 hover:text-emerald-300 hover:underline flex items-center justify-center gap-1"
                     >
                       <QrCode className="w-3.5 h-3.5" />
-                      Mở màn hình Quầy Lễ Tân / Quét Camera toàn diện &rarr;
+                      Mở màn hình Quầy Lễ Tân & Quét Camera &rarr;
                     </Link>
                   </div>
 
-                  <div className="flex justify-end gap-3 pt-3 border-t border-zinc-850">
+                  <div className="flex justify-end gap-2.5 pt-3 border-t border-white/[0.08]">
                     <button
                       type="button"
                       onClick={() => setIsCheckinOpen(false)}
-                      className="px-4 py-2.5 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                      className="px-3.5 py-2 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 font-medium text-xs rounded-lg transition-colors cursor-pointer"
                     >
                       Đóng
                     </button>
                     <button
                       type="submit"
                       disabled={isCheckinSubmitting || !checkinInput.trim()}
-                      className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/10 transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 font-semibold text-xs rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       {isCheckinSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                      Điểm Danh
+                      Xác nhận vào cổng
                     </button>
                   </div>
                 </form>
               ) : (
-                <div className="space-y-5 text-center">
+                <div className="space-y-4 text-center py-2">
                   <div className="flex justify-center">
                     {checkinResult.status === "success" ? (
-                      <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-md">
-                        <CheckCircle2 className="w-10 h-10 animate-bounce" />
+                      <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                        <CheckCircle2 className="w-7 h-7" />
                       </div>
                     ) : (
-                      <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 shadow-md">
-                        <AlertTriangle className="w-10 h-10 animate-pulse" />
+                      <div className="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                        <AlertTriangle className="w-7 h-7" />
                       </div>
                     )}
                   </div>
 
                   <div className="space-y-1">
-                    <p className={`text-sm font-black ${checkinResult.status === "success" ? "text-emerald-400" : "text-red-400"}`}>
+                    <p className={`text-sm font-semibold ${checkinResult.status === "success" ? "text-emerald-400" : "text-rose-400"}`}>
                       {checkinResult.message}
                     </p>
                     {checkinResult.status === "success" && (
-                      <div className="bg-[#0c101d] p-4 border border-zinc-800/80 rounded-xl space-y-1 mt-3 text-left">
+                      <div className="bg-[#090d14] p-3.5 border border-white/[0.06] rounded-lg space-y-1 mt-3 text-left">
                         <p className="text-xs text-zinc-400">
-                          Tên thành viên: <span className="font-extrabold text-white text-sm">{checkinResult.memberName}</span>
+                          Hội viên: <span className="font-semibold text-white">{checkinResult.memberName}</span>
                         </p>
-                        <p className="text-xs text-zinc-400 mt-1">
-                          Hạng dịch vụ: <span className="font-bold text-emerald-400">{checkinResult.membershipTier}</span>
+                        <p className="text-xs text-zinc-400 mt-0.5">
+                          Gói dịch vụ: <span className="font-medium text-emerald-400">{checkinResult.membershipTier}</span>
                         </p>
-                        <p className="text-[10px] text-zinc-500 mt-2 text-center">⏱️ Nhật ký điểm danh đã được ghi nhận thành công.</p>
                       </div>
                     )}
                   </div>
 
-                  <div className="flex justify-center gap-3 pt-3 border-t border-zinc-850">
+                  <div className="flex justify-center gap-2.5 pt-3 border-t border-white/[0.08]">
                     <button
                       type="button"
                       onClick={resetCheckin}
-                      className="px-4 py-2.5 bg-zinc-900 border border-zinc-850 hover:bg-zinc-800 text-zinc-350 font-bold text-xs rounded-xl transition-colors"
+                      className="px-3.5 py-2 bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 font-medium text-xs rounded-lg transition-colors cursor-pointer"
                     >
                       Điểm danh tiếp
                     </button>
                     <button
                       type="button"
                       onClick={() => { setIsCheckinOpen(false); resetCheckin(); }}
-                      className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl transition-colors"
+                      className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-semibold text-xs rounded-lg transition-colors cursor-pointer"
                     >
                       Hoàn thành
                     </button>

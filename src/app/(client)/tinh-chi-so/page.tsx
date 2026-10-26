@@ -357,18 +357,17 @@ export default function CalculateFitnessPage() {
       )}
 
       {/* Header Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0c101d] via-[#090d18] to-[#060913] border border-[#17223b]/85 p-6 md:p-10">
-        <div className="absolute top-0 right-0 -mt-12 -mr-12 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden rounded-2xl bg-[#111622] border border-white/[0.07] p-6 md:p-8">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold tracking-wide uppercase">
-              <Sparkles className="w-3.5 h-3.5" />
-              Công Cụ Kiểm Tra Chỉ Số Cơ Thể
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] text-emerald-400 text-xs font-medium">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+              Công cụ kiểm tra chỉ số cơ thể
             </div>
-            <h1 className="text-2xl md:text-4xl font-black text-white tracking-tight">
-              Tính Toán Chỉ Số Thể Lực & Dinh Dưỡng
+            <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
+              Tính toán chỉ số thể lực & dinh dưỡng
             </h1>
-            <p className="text-sm md:text-base text-zinc-400 leading-relaxed">
+            <p className="text-sm text-zinc-400 leading-relaxed">
               Xác định tức thì chỉ số khối cơ thể (BMI), năng lượng trao đổi chất cơ bản (BMR) và tổng năng lượng tiêu hao mỗi ngày (TDEE) theo phương trình Mifflin-St Jeor chuẩn quốc tế.
             </p>
           </div>
@@ -376,35 +375,35 @@ export default function CalculateFitnessPage() {
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
             <Link
               href="/huan-luyen-vien"
-              className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
+              className="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-zinc-200 border border-white/[0.1] font-medium text-xs transition flex items-center justify-center gap-2"
             >
-              <Dumbbell className="w-4 h-4" />
-              Tư vấn cùng Huấn luyện viên
+              <Dumbbell className="w-4 h-4 text-emerald-400" />
+              Tư vấn cùng HLV
             </Link>
           </div>
         </div>
       </div>
 
       {/* Grid: Form Nhập Liệu (Trái) & Kết Quả Tính Toán (Phải) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Form nhập liệu */}
-        <div className="lg:col-span-5 bg-[#0c101d] border border-[#17223b]/85 rounded-3xl p-6 md:p-8 space-y-6 shadow-xl">
-          <div className="flex items-center justify-between pb-4 border-b border-zinc-800/80">
+        <div className="lg:col-span-5 bg-[#111622] border border-white/[0.07] rounded-2xl p-6 md:p-7 space-y-6">
+          <div className="flex items-center justify-between pb-4 border-b border-white/[0.06]">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                <HeartPulse className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-emerald-400">
+                <HeartPulse className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-white">Thông Số Cơ Thể</h2>
+                <h2 className="text-sm font-semibold text-white">Thông số cơ thể</h2>
                 <p className="text-xs text-zinc-400">
                   {isSignedIn
                     ? "Đồng bộ từ hồ sơ của bạn"
-                    : "Nhập số chỉ số cơ thể để tính toán"}
+                    : "Nhập các chỉ số để tính toán"}
                 </p>
               </div>
             </div>
             {isSignedIn && (
-              <label className="flex items-center gap-1.5 cursor-pointer select-none text-[11px] text-zinc-400 hover:text-emerald-400 bg-[#070b13] px-2.5 py-1.5 rounded-lg border border-zinc-800 transition shrink-0">
+              <label className="flex items-center gap-1.5 cursor-pointer select-none text-[11px] text-zinc-400 hover:text-white bg-[#090d14] px-2.5 py-1.5 rounded-lg border border-white/[0.08] transition shrink-0">
                 <input
                   type="checkbox"
                   checked={autoSaveToProfile}
@@ -420,115 +419,98 @@ export default function CalculateFitnessPage() {
           <form onSubmit={handleCalculate} className="space-y-5">
             {/* Giới tính */}
             <div className="space-y-2">
-              <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                Giới Tính
+              <label className="block text-xs font-medium text-zinc-400">
+                Giới tính
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setGender("male")}
-                  className={`py-3 px-4 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-2 ${
+                  className={`py-2.5 px-4 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-2 ${
                     gender === "male"
-                      ? "bg-emerald-500/15 border-emerald-500 text-emerald-400 shadow-md shadow-emerald-500/10"
-                      : "bg-[#070b13] border-zinc-800 text-zinc-400 hover:border-zinc-700"
+                      ? "bg-zinc-100 text-zinc-950 border-transparent shadow-xs"
+                      : "bg-[#090d14] border-white/[0.08] text-zinc-400 hover:text-zinc-200 hover:border-white/[0.15]"
                   }`}
                 >
-                  <span className="text-base">👨</span>
-                  <span>Nam </span>
+                  Nam
                 </button>
                 <button
                   type="button"
                   onClick={() => setGender("female")}
-                  className={`py-3 px-4 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-2 ${
+                  className={`py-2.5 px-4 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-2 ${
                     gender === "female"
-                      ? "bg-emerald-500/15 border-emerald-500 text-emerald-400 shadow-md shadow-emerald-500/10"
-                      : "bg-[#070b13] border-zinc-800 text-zinc-400 hover:border-zinc-700"
+                      ? "bg-zinc-100 text-zinc-950 border-transparent shadow-xs"
+                      : "bg-[#090d14] border-white/[0.08] text-zinc-400 hover:text-zinc-200 hover:border-white/[0.15]"
                   }`}
                 >
-                  <span className="text-base">👩</span>
-                  <span>Nữ</span>
+                  Nữ
                 </button>
               </div>
             </div>
 
             {/* Độ tuổi, Chiều cao, Cân nặng */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               {/* Tuổi */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">
+                <label className="block text-xs font-medium text-zinc-400">
                   Tuổi
                 </label>
-                <div className="relative">
-                  <input
-                    type="number"
-                    min={10}
-                    max={120}
-                    value={age}
-                    onChange={(e) => setAge(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-[#070b13] border border-zinc-800 focus:border-emerald-500/60 rounded-xl text-sm font-semibold text-white focus:outline-none transition"
-                    placeholder="VD: 25"
-                    required
-                  />
-                  <span className="absolute right-3 top-2.5 text-xs text-zinc-500 font-medium">
-
-                  </span>
-                </div>
+                <input
+                  type="number"
+                  min={10}
+                  max={120}
+                  value={age}
+                  onChange={(e) => setAge(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-[#090d14] border border-white/[0.08] focus:border-white/25 rounded-xl text-sm font-semibold text-white focus:outline-none transition tabular-nums"
+                  placeholder="25"
+                  required
+                />
               </div>
 
               {/* Chiều cao */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                  Chiều Cao (cm)
+                <label className="block text-xs font-medium text-zinc-400">
+                  Chiều cao (cm)
                 </label>
-                <div className="relative">
-                  <input
-                    type="number"
-                    step="any"
-                    min={50}
-                    max={250}
-                    value={heightCm}
-                    onChange={(e) => setHeightCm(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-[#070b13] border border-zinc-800 focus:border-emerald-500/60 rounded-xl text-sm font-semibold text-white focus:outline-none transition"
-                    placeholder="VD: 170"
-                    required
-                  />
-                  <span className="absolute right-3 top-2.5 text-xs text-zinc-500 font-medium">
-
-                  </span>
-                </div>
+                <input
+                  type="number"
+                  step="any"
+                  min={50}
+                  max={250}
+                  value={heightCm}
+                  onChange={(e) => setHeightCm(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-[#090d14] border border-white/[0.08] focus:border-white/25 rounded-xl text-sm font-semibold text-white focus:outline-none transition tabular-nums"
+                  placeholder="170"
+                  required
+                />
               </div>
 
               {/* Cân nặng */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                  Cân Nặng (kg)
+                <label className="block text-xs font-medium text-zinc-400">
+                  Cân nặng (kg)
                 </label>
-                <div className="relative">
-                  <input
-                    type="number"
-                    step="any"
-                    min={20}
-                    max={300}
-                    value={weightKg}
-                    onChange={(e) => setWeightKg(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-[#070b13] border border-zinc-800 focus:border-emerald-500/60 rounded-xl text-sm font-semibold text-white focus:outline-none transition"
-                    placeholder="VD: 65"
-                    required
-                  />
-                  <span className="absolute right-3 top-2.5 text-xs text-zinc-500 font-medium">
-
-                  </span>
-                </div>
+                <input
+                  type="number"
+                  step="any"
+                  min={20}
+                  max={300}
+                  value={weightKg}
+                  onChange={(e) => setWeightKg(e.target.value)}
+                  className="w-full px-3.5 py-2 bg-[#090d14] border border-white/[0.08] focus:border-white/25 rounded-xl text-sm font-semibold text-white focus:outline-none transition tabular-nums"
+                  placeholder="65"
+                  required
+                />
               </div>
             </div>
 
             {/* Mức độ vận động */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                  Mức Độ Vận Động Hàng Ngày
+                <label className="block text-xs font-medium text-zinc-400">
+                  Mức độ vận động hàng ngày
                 </label>
-                <span className="text-[11px] text-emerald-400 font-semibold">
+                <span className="text-[11px] text-zinc-400">
                   Hệ số TDEE
                 </span>
               </div>
@@ -541,8 +523,8 @@ export default function CalculateFitnessPage() {
                     }
                     className={`block p-3 rounded-xl border cursor-pointer transition text-left ${
                       activityLevel === opt.value
-                        ? "bg-emerald-500/10 border-emerald-500/60 shadow-sm"
-                        : "bg-[#070b13] border-zinc-800/80 hover:border-zinc-700"
+                        ? "bg-white/[0.05] border-white/20"
+                        : "bg-[#090d14] border-white/[0.06] hover:border-white/[0.12]"
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -560,7 +542,7 @@ export default function CalculateFitnessPage() {
                         </div>
                         <div>
                           <p
-                            className={`text-xs font-bold ${
+                            className={`text-xs font-medium ${
                               activityLevel === opt.value
                                 ? "text-white"
                                 : "text-zinc-300"
@@ -571,7 +553,7 @@ export default function CalculateFitnessPage() {
                           <p className="text-[11px] text-zinc-400">{opt.desc}</p>
                         </div>
                       </div>
-                      <span className="text-xs font-mono font-bold text-emerald-400/90 ml-2">
+                      <span className="text-xs font-mono font-semibold text-emerald-400/90 ml-2 tabular-nums">
                         x{opt.multiplier}
                       </span>
                     </div>
@@ -582,7 +564,7 @@ export default function CalculateFitnessPage() {
 
             {/* Thông báo lỗi nếu có */}
             {formError && (
-              <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-2">
+              <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{formError}</span>
               </div>
@@ -592,20 +574,20 @@ export default function CalculateFitnessPage() {
             <button
               type="submit"
               disabled={isCalculating}
-              className="w-full py-3.5 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-zinc-950 font-black text-sm transition shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="w-full py-3 px-5 rounded-xl bg-zinc-100 hover:bg-white active:scale-[0.99] text-zinc-950 font-semibold text-sm transition shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {isCalculating ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Đang tính toán chỉ số khoa học...</span>
+                  <span>Đang tính toán chỉ số...</span>
                 </>
               ) : (
                 <>
-                  <Zap className="w-4 h-4" />
+                  <Zap className="w-4 h-4 text-zinc-900" />
                   <span>
                     {isSignedIn && autoSaveToProfile
-                      ? "Tính Toán & Cập Nhật Hồ Sơ"
-                      : "Tính Toán Chỉ Số Thể Lực"}
+                      ? "Tính toán & Cập nhật hồ sơ"
+                      : "Tính toán chỉ số thể lực"}
                   </span>
                 </>
               )}
@@ -618,15 +600,15 @@ export default function CalculateFitnessPage() {
           {result ? (
             <div className="space-y-6 animate-fade-in">
               {/* Thẻ Điểm Số Chính: BMI, BMR, TDEE */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 {/* BMI Card */}
-                <div className="bg-[#0c101d] border border-[#17223b]/85 rounded-2xl p-5 space-y-2 relative overflow-hidden">
+                <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-4 sm:p-5 space-y-2 relative overflow-hidden">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
-                      Chỉ Số BMI
+                    <span className="text-[11px] font-medium text-zinc-400">
+                      Chỉ số BMI
                     </span>
                     <span
-                      className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                      className={`text-[11px] font-medium px-2 py-0.5 rounded-md border ${
                         getBmiCategoryBadge(result.bmiCategoryKey).bg
                       }`}
                     >
@@ -634,10 +616,10 @@ export default function CalculateFitnessPage() {
                     </span>
                   </div>
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl font-black text-white">
+                    <span className="text-2xl sm:text-3xl font-bold text-white tabular-nums">
                       {result.bmi}
                     </span>
-                    <span className="text-xs text-zinc-500">kg/m²</span>
+                    <span className="text-xs text-zinc-400">kg/m²</span>
                   </div>
                   <p className="text-[11px] text-zinc-400 line-clamp-2">
                     {result.advice.summary}
@@ -645,53 +627,53 @@ export default function CalculateFitnessPage() {
                 </div>
 
                 {/* BMR Card */}
-                <div className="bg-[#0c101d] border border-[#17223b]/85 rounded-2xl p-5 space-y-2 relative overflow-hidden">
+                <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-4 sm:p-5 space-y-2 relative overflow-hidden">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
-                      Chỉ Số BMR
+                    <span className="text-[11px] font-medium text-zinc-400">
+                      Chỉ số BMR
                     </span>
                     <Flame className="w-4 h-4 text-amber-400" />
                   </div>
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl font-black text-amber-400">
+                    <span className="text-2xl sm:text-3xl font-bold text-amber-400 tabular-nums">
                       {result.bmr.toLocaleString()}
                     </span>
-                    <span className="text-xs text-zinc-500">kcal/ngày</span>
+                    <span className="text-xs text-zinc-400">kcal/ngày</span>
                   </div>
                   <p className="text-[11px] text-zinc-400">
-                    Năng lượng trao đổi chất cơ bản khi nghỉ ngơi
+                    Trao đổi chất cơ bản khi nghỉ
                   </p>
                 </div>
 
                 {/* TDEE Card */}
-                <div className="bg-[#0c101d] border border-[#17223b]/85 rounded-2xl p-5 space-y-2 relative overflow-hidden">
+                <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-4 sm:p-5 space-y-2 relative overflow-hidden">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
-                      Chỉ Số TDEE
+                    <span className="text-[11px] font-medium text-zinc-400">
+                      Chỉ số TDEE
                     </span>
                     <Zap className="w-4 h-4 text-emerald-400" />
                   </div>
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl font-black text-emerald-400">
+                    <span className="text-2xl sm:text-3xl font-bold text-emerald-400 tabular-nums">
                       {result.tdee.toLocaleString()}
                     </span>
-                    <span className="text-xs text-zinc-500">kcal/ngày</span>
+                    <span className="text-xs text-zinc-400">kcal/ngày</span>
                   </div>
                   <p className="text-[11px] text-zinc-400">
-                    Tổng calo tiêu hao hàng ngày (x{result.activityMultiplier})
+                    Tổng calo tiêu hao hàng ngày
                   </p>
                 </div>
               </div>
 
               {/* Thước Đo Trực Quan BMI */}
-              <div className="bg-[#0c101d] border border-[#17223b]/85 rounded-3xl p-6 space-y-4">
+              <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-5 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-black uppercase text-zinc-300 tracking-wider">
-                    Thang Đo Chỉ Số Khối Cơ Thể (BMI Gauge)
+                  <h3 className="text-xs font-semibold text-zinc-300">
+                    Thang đo chỉ số khối cơ thể (BMI)
                   </h3>
-                  <span className="text-xs font-bold text-zinc-400">
-                    Vị trí hiện tại:{" "}
-                    <strong className="text-white">{result.bmi}</strong>
+                  <span className="text-xs text-zinc-400">
+                    Hiện tại:{" "}
+                    <strong className="text-white tabular-nums">{result.bmi}</strong>
                   </span>
                 </div>
 
@@ -705,31 +687,31 @@ export default function CalculateFitnessPage() {
                         left: `${getBmiPositionPercent(result.bmi)}%`,
                       }}
                     >
-                      <span className="px-2 py-0.5 rounded bg-white text-zinc-950 font-black text-[10px] shadow-lg">
+                      <span className="px-2 py-0.5 rounded bg-white text-zinc-950 font-bold text-[10px] tabular-nums shadow-sm">
                         {result.bmi}
                       </span>
                       <div className="w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-t-[5px] border-t-white mt-0.5" />
                     </div>
 
                     {/* Vạch màu 4 ngưỡng */}
-                    <div className="h-3 rounded-full flex overflow-hidden w-full bg-zinc-800">
+                    <div className="h-2 rounded-full flex overflow-hidden w-full bg-zinc-800">
                       <div
-                        className="bg-sky-400 h-full transition-all"
+                        className="bg-sky-400/80 h-full transition-all"
                         style={{ width: "20.45%" }}
                         title="Gầy (< 18.5)"
                       />
                       <div
-                        className="bg-emerald-500 h-full transition-all"
+                        className="bg-emerald-500/80 h-full transition-all"
                         style={{ width: "29.1%" }}
                         title="Bình thường (18.5 - 24.9)"
                       />
                       <div
-                        className="bg-amber-400 h-full transition-all"
+                        className="bg-amber-400/80 h-full transition-all"
                         style={{ width: "22.7%" }}
                         title="Thừa cân (25.0 - 29.9)"
                       />
                       <div
-                        className="bg-rose-500 h-full transition-all"
+                        className="bg-rose-500/80 h-full transition-all"
                         style={{ width: "27.75%" }}
                         title="Béo phì (≥ 30.0)"
                       />
@@ -737,28 +719,28 @@ export default function CalculateFitnessPage() {
                   </div>
 
                   {/* Nhãn chú giải 4 ngưỡng */}
-                  <div className="grid grid-cols-4 text-center text-[10px] font-bold">
+                  <div className="grid grid-cols-4 text-center text-[10px] font-medium">
                     <div className="text-sky-400">
                       Gầy
-                      <span className="block text-[9px] text-zinc-500 font-normal">
+                      <span className="block text-[9px] text-zinc-500 tabular-nums">
                         &lt; 18.5
                       </span>
                     </div>
                     <div className="text-emerald-400">
-                      Bình Thường
-                      <span className="block text-[9px] text-zinc-500 font-normal">
+                      Bình thường
+                      <span className="block text-[9px] text-zinc-500 tabular-nums">
                         18.5 - 24.9
                       </span>
                     </div>
                     <div className="text-amber-400">
-                      Thừa Cân
-                      <span className="block text-[9px] text-zinc-500 font-normal">
+                      Thừa cân
+                      <span className="block text-[9px] text-zinc-500 tabular-nums">
                         25.0 - 29.9
                       </span>
                     </div>
                     <div className="text-rose-400">
-                      Béo Phì
-                      <span className="block text-[9px] text-zinc-500 font-normal">
+                      Béo phì
+                      <span className="block text-[9px] text-zinc-500 tabular-nums">
                         ≥ 30.0
                       </span>
                     </div>
@@ -767,96 +749,96 @@ export default function CalculateFitnessPage() {
               </div>
 
               {/* Mục Tiêu Calo Theo Kế Hoạch */}
-              <div className="bg-[#0c101d] border border-[#17223b]/85 rounded-3xl p-6 space-y-4">
+              <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-5 sm:p-6 space-y-4">
                 <div className="flex items-center gap-2">
                   <Utensils className="w-4 h-4 text-emerald-400" />
-                  <h3 className="text-xs font-black uppercase text-zinc-300 tracking-wider">
-                    Mục Tiêu Dinh Dưỡng Calo Hàng Ngày
+                  <h3 className="text-xs font-semibold text-zinc-300">
+                    Mục tiêu dinh dưỡng calo hàng ngày
                   </h3>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   {/* Giữ cân */}
-                  <div className="p-4 rounded-2xl bg-[#070b13] border border-zinc-800 space-y-1.5">
+                  <div className="p-4 rounded-xl bg-[#090d14] border border-white/[0.06] space-y-1">
                     <div className="flex items-center justify-between text-zinc-400 text-xs">
-                      <span className="font-bold">Duy trì cân nặng</span>
-                      <Minus className="w-3.5 h-3.5 text-zinc-400" />
+                      <span>Duy trì cân nặng</span>
+                      <Minus className="w-3.5 h-3.5 text-zinc-500" />
                     </div>
-                    <div className="text-xl font-black text-white">
+                    <div className="text-lg font-bold text-white tabular-nums">
                       {result.caloriesTarget.maintain.toLocaleString()}{" "}
-                      <span className="text-xs text-zinc-500 font-normal">
+                      <span className="text-xs text-zinc-400 font-normal">
                         kcal
                       </span>
                     </div>
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-[11px] text-zinc-400">
                       Cân bằng năng lượng nạp và tiêu hao
                     </p>
                   </div>
 
                   {/* Giảm mỡ */}
-                  <div className="p-4 rounded-2xl bg-[#070b13] border border-amber-500/20 space-y-1.5">
+                  <div className="p-4 rounded-xl bg-[#090d14] border border-white/[0.06] space-y-1">
                     <div className="flex items-center justify-between text-amber-400 text-xs">
-                      <span className="font-bold">Giảm mỡ an toàn</span>
+                      <span>Giảm mỡ an toàn</span>
                       <TrendingDown className="w-3.5 h-3.5 text-amber-400" />
                     </div>
-                    <div className="text-xl font-black text-amber-400">
+                    <div className="text-lg font-bold text-amber-400 tabular-nums">
                       {result.caloriesTarget.weightLoss.toLocaleString()}{" "}
-                      <span className="text-xs text-zinc-500 font-normal">
+                      <span className="text-xs text-zinc-400 font-normal">
                         kcal
                       </span>
                     </div>
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-[11px] text-zinc-400">
                       Thâm hụt 500 kcal/ngày để giảm mỡ
                     </p>
                   </div>
 
                   {/* Tăng cơ */}
-                  <div className="p-4 rounded-2xl bg-[#070b13] border border-emerald-500/20 space-y-1.5">
+                  <div className="p-4 rounded-xl bg-[#090d14] border border-white/[0.06] space-y-1">
                     <div className="flex items-center justify-between text-emerald-400 text-xs">
-                      <span className="font-bold">Tăng cơ nạc</span>
+                      <span>Tăng cơ nạc</span>
                       <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
                     </div>
-                    <div className="text-xl font-black text-emerald-400">
+                    <div className="text-lg font-bold text-emerald-400 tabular-nums">
                       {result.caloriesTarget.muscleGain.toLocaleString()}{" "}
-                      <span className="text-xs text-zinc-500 font-normal">
+                      <span className="text-xs text-zinc-400 font-normal">
                         kcal
                       </span>
                     </div>
-                    <p className="text-[11px] text-zinc-500">
-                      Thặng dư 300 kcal/ngày để phát triển cơ
+                    <p className="text-[11px] text-zinc-400">
+                      Thặng dư 300 kcal/ngày phát triển cơ
                     </p>
                   </div>
                 </div>
 
                 {/* Tỷ lệ Macronutrients */}
-                <div className="pt-3 border-t border-zinc-800/80 space-y-2">
+                <div className="pt-3 border-t border-white/[0.06] space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-zinc-400">
+                    <span className="font-medium text-zinc-400">
                       Phân bổ Macros đề xuất ({result.macronutrients.ratio})
                     </span>
                   </div>
                   <div className="grid grid-cols-3 gap-3 text-center">
-                    <div className="p-2.5 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
-                      <span className="block text-[10px] text-zinc-400 font-bold uppercase">
-                        Chất đạm (Protein)
+                    <div className="p-2.5 rounded-xl bg-[#090d14] border border-white/[0.06]">
+                      <span className="block text-[10px] text-zinc-400 font-medium">
+                        Đạm (Protein)
                       </span>
-                      <span className="text-sm font-black text-white">
+                      <span className="text-sm font-bold text-white tabular-nums">
                         {result.macronutrients.proteinGrams}g
                       </span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
-                      <span className="block text-[10px] text-zinc-400 font-bold uppercase">
+                    <div className="p-2.5 rounded-xl bg-[#090d14] border border-white/[0.06]">
+                      <span className="block text-[10px] text-zinc-400 font-medium">
                         Tinh bột (Carbs)
                       </span>
-                      <span className="text-sm font-black text-white">
+                      <span className="text-sm font-bold text-white tabular-nums">
                         {result.macronutrients.carbGrams}g
                       </span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-zinc-900/60 border border-zinc-800/60">
-                      <span className="block text-[10px] text-zinc-400 font-bold uppercase">
-                        Chất béo tốt (Fat)
+                    <div className="p-2.5 rounded-xl bg-[#090d14] border border-white/[0.06]">
+                      <span className="block text-[10px] text-zinc-400 font-medium">
+                        Chất béo (Fat)
                       </span>
-                      <span className="text-sm font-black text-white">
+                      <span className="text-sm font-bold text-white tabular-nums">
                         {result.macronutrients.fatGrams}g
                       </span>
                     </div>
@@ -865,20 +847,20 @@ export default function CalculateFitnessPage() {
               </div>
 
               {/* Lời Khuyên Chuyên Gia */}
-              <div className="bg-[#0c101d] border border-[#17223b]/85 rounded-3xl p-6 space-y-4">
+              <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-5 sm:p-6 space-y-4">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-emerald-400" />
-                  <h3 className="text-xs font-black uppercase text-zinc-300 tracking-wider">
-                    Lời Khuyên Chuyên Môn Tùy Chỉnh
+                  <h3 className="text-xs font-semibold text-zinc-300">
+                    Lời khuyên chuyên môn
                   </h3>
                 </div>
 
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {/* Dinh dưỡng */}
-                  <div className="p-4 rounded-2xl bg-[#070b13] border border-zinc-800/80 space-y-1.5">
-                    <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold">
+                  <div className="p-4 rounded-xl bg-[#090d14] border border-white/[0.06] space-y-1">
+                    <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold">
                       <Utensils className="w-3.5 h-3.5" />
-                      <span>Chiến Lược Dinh Dưỡng</span>
+                      <span>Chiến lược dinh dưỡng</span>
                     </div>
                     <p className="text-xs text-zinc-300 leading-relaxed">
                       {result.advice.nutrition}
@@ -886,10 +868,10 @@ export default function CalculateFitnessPage() {
                   </div>
 
                   {/* Luyện tập */}
-                  <div className="p-4 rounded-2xl bg-[#070b13] border border-zinc-800/80 space-y-1.5">
-                    <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold">
+                  <div className="p-4 rounded-xl bg-[#090d14] border border-white/[0.06] space-y-1">
+                    <div className="flex items-center gap-2 text-emerald-400 text-xs font-semibold">
                       <Dumbbell className="w-3.5 h-3.5" />
-                      <span>Khuyến Nghị Tập Luyện</span>
+                      <span>Khuyến nghị tập luyện</span>
                     </div>
                     <p className="text-xs text-zinc-300 leading-relaxed">
                       {result.advice.workout}
@@ -901,14 +883,14 @@ export default function CalculateFitnessPage() {
               {/* Phân Quyền Hiển Thị (Guest CTA vs Customer Save) */}
               {!isSignedIn ? (
                 /* Khách vãng lai (Guest): Thẻ CTA mời đăng ký tài khoản */
-                <div className="p-6 rounded-3xl bg-gradient-to-r from-emerald-950/40 via-[#0c101d] to-[#070b13] border border-emerald-500/30 space-y-4">
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
-                      <UserCheck className="w-5 h-5" />
+                <div className="p-6 rounded-2xl bg-[#111622] border border-white/[0.07] space-y-4">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-emerald-400 shrink-0">
+                      <UserCheck className="w-4 h-4" />
                     </div>
                     <div className="space-y-1">
-                      <h4 className="text-sm font-bold text-white">
-                        Lưu Lại Tiến Trình Thể Trạng Vào Hồ Sơ Cá Nhân
+                      <h4 className="text-sm font-semibold text-white">
+                        Lưu lại tiến trình thể trạng vào hồ sơ cá nhân
                       </h4>
                       <p className="text-xs text-zinc-400 leading-relaxed">
                         Đăng ký tài khoản Hội viên OmniGym để tự động lưu lại các chỉ số sinh trắc học, theo dõi biểu đồ thay đổi vóc dáng định kỳ và nhận lộ trình tập luyện cá nhân hóa từ Huấn luyện viên chuyên nghiệp.
@@ -916,17 +898,17 @@ export default function CalculateFitnessPage() {
                     </div>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                  <div className="flex flex-col sm:flex-row gap-3 pt-1">
                     <Link
                       href="/register"
-                      className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
+                      className="px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition flex items-center justify-center gap-2 shadow-xs"
                     >
                       <span>Đăng ký tài khoản miễn phí</span>
                       <ArrowRight className="w-4 h-4" />
                     </Link>
                     <Link
                       href="/login"
-                      className="px-5 py-2.5 rounded-xl border border-zinc-800 bg-[#070b13] hover:bg-zinc-800 text-zinc-300 font-semibold text-xs transition flex items-center justify-center gap-2"
+                      className="px-4 py-2.5 rounded-xl border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.04] text-zinc-300 font-medium text-xs transition flex items-center justify-center gap-2"
                     >
                       <span>Đã có tài khoản? Đăng nhập</span>
                     </Link>
@@ -934,11 +916,11 @@ export default function CalculateFitnessPage() {
                 </div>
               ) : (
                 /* Hội viên đã đăng nhập (Customer): Nút bấm Lưu vào hồ sơ */
-                <div className="p-6 rounded-3xl bg-[#0c101d] border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
-                  <div className="space-y-1 text-center sm:text-left">
-                    <h4 className="text-sm font-bold text-white flex items-center justify-center sm:justify-start gap-2">
+                <div className="p-5 rounded-2xl bg-[#111622] border border-white/[0.07] flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="space-y-0.5 text-center sm:text-left">
+                    <h4 className="text-sm font-semibold text-white flex items-center justify-center sm:justify-start gap-2">
                       <BookmarkCheck className="w-4 h-4 text-emerald-400" />
-                      Lưu Vào Hồ Sơ Thể Trạng Cá Nhân
+                      Lưu vào hồ sơ thể trạng cá nhân
                     </h4>
                     <p className="text-xs text-zinc-400">
                       Ghi nhận kết quả này vào lịch sử cơ thể để theo dõi tiến trình và làm dữ liệu cho HLV của bạn.
@@ -948,10 +930,10 @@ export default function CalculateFitnessPage() {
                   <button
                     onClick={handleSaveToProfile}
                     disabled={isSaving || hasSaved}
-                    className={`px-6 py-3 rounded-xl font-bold text-xs transition flex items-center justify-center gap-2 shrink-0 cursor-pointer ${
+                    className={`px-5 py-2.5 rounded-xl font-semibold text-xs transition flex items-center justify-center gap-2 shrink-0 cursor-pointer ${
                       hasSaved
-                        ? "bg-zinc-800 text-emerald-400 border border-emerald-500/30 cursor-default"
-                        : "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-lg shadow-emerald-500/20 active:scale-95"
+                        ? "bg-white/[0.05] text-emerald-400 border border-emerald-500/20 cursor-default"
+                        : "bg-zinc-100 hover:bg-white text-zinc-950 shadow-xs active:scale-95"
                     }`}
                   >
                     {isSaving ? (
@@ -976,31 +958,31 @@ export default function CalculateFitnessPage() {
             </div>
           ) : (
             /* Trạng thái ban đầu khi chưa bấm tính */
-            <div className="bg-[#0c101d] border border-[#17223b]/85 rounded-3xl p-8 md:p-12 text-center space-y-4">
-              <div className="w-16 h-16 rounded-3xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mx-auto">
-                <Activity className="w-8 h-8" />
+            <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-8 md:p-12 text-center space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-emerald-400 mx-auto">
+                <Activity className="w-6 h-6" />
               </div>
-              <div className="space-y-2 max-w-md mx-auto">
-                <h3 className="text-lg font-bold text-white">
-                  Sẵn Sàng Đo Lường Thể Trạng
+              <div className="space-y-1.5 max-w-md mx-auto">
+                <h3 className="text-base font-semibold text-white">
+                  Sẵn sàng đo lường thể trạng
                 </h3>
                 <p className="text-xs text-zinc-400 leading-relaxed">
-                  Nhập giới tính, tuổi, chiều cao, cân nặng và mức độ vận động ở biểu mẫu bên cạnh, sau đó nhấn nút <strong>&ldquo;Tính Toán Chỉ Số Thể Lực&rdquo;</strong> để nhận ngay phân tích chi tiết.
+                  Nhập giới tính, tuổi, chiều cao, cân nặng và mức độ vận động ở biểu mẫu bên cạnh, sau đó nhấn nút <strong>&ldquo;Tính toán chỉ số thể lực&rdquo;</strong> để nhận ngay phân tích chi tiết.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-lg mx-auto pt-4 text-left">
-                <div className="p-3 rounded-xl bg-[#070b13] border border-zinc-800/80">
-                  <p className="text-[11px] font-bold text-emerald-400">BMI Chuẩn Hóa</p>
-                  <p className="text-[10px] text-zinc-500">Đánh giá gầy, cân đối hay thừa cân</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-lg mx-auto pt-2 text-left">
+                <div className="p-3 rounded-xl bg-[#090d14] border border-white/[0.06]">
+                  <p className="text-[11px] font-semibold text-emerald-400">BMI chuẩn hóa</p>
+                  <p className="text-[10px] text-zinc-400">Đánh giá gầy, cân đối hay thừa cân</p>
                 </div>
-                <div className="p-3 rounded-xl bg-[#070b13] border border-zinc-800/80">
-                  <p className="text-[11px] font-bold text-amber-400">BMR Sinh Học</p>
-                  <p className="text-[10px] text-zinc-500">Năng lượng tiêu thụ khi nghỉ ngơi</p>
+                <div className="p-3 rounded-xl bg-[#090d14] border border-white/[0.06]">
+                  <p className="text-[11px] font-semibold text-amber-400">BMR sinh học</p>
+                  <p className="text-[10px] text-zinc-400">Năng lượng tiêu thụ khi nghỉ ngơi</p>
                 </div>
-                <div className="p-3 rounded-xl bg-[#070b13] border border-zinc-800/80">
-                  <p className="text-[11px] font-bold text-sky-400">TDEE Năng Động</p>
-                  <p className="text-[10px] text-zinc-500">Tổng calo cần nạp mỗi ngày</p>
+                <div className="p-3 rounded-xl bg-[#090d14] border border-white/[0.06]">
+                  <p className="text-[11px] font-semibold text-sky-400">TDEE năng động</p>
+                  <p className="text-[10px] text-zinc-400">Tổng calo cần nạp mỗi ngày</p>
                 </div>
               </div>
             </div>

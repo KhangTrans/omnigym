@@ -1,42 +1,42 @@
 @import "tailwindcss";
 
 :root {
-  --background: #070b13;
-  --foreground: #f4f4f5;
-  --card-bg: #0d1527;
-  --border-color: #1a2438;
+  --background: #0b0d11;
+  --foreground: #ededef;
+  --card-bg: #12151b;
+  --border-color: #1f232b;
   --font-geist-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-geist-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  --card: #0c1424;
-  --card-foreground: #f4f4f5;
-  --popover: #0c1424;
-  --popover-foreground: #f4f4f5;
-  --border: #1a2438;
-  --border-strong: #2a3854;
-  --input: #1a2438;
+  --card: #12151b;
+  --card-foreground: #ededef;
+  --popover: #12151b;
+  --popover-foreground: #ededef;
+  --border: #1f232b;
+  --border-strong: #2e3440;
+  --input: #171b22;
   --primary: #10b981;
-  --primary-foreground: #070b13;
-  --secondary: #1e293b;
-  --secondary-foreground: #f4f4f5;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #1e293b;
-  --accent-foreground: #f4f4f5;
+  --primary-foreground: #0b0d11;
+  --secondary: #181c24;
+  --secondary-foreground: #ededef;
+  --muted: #161920;
+  --muted-foreground: #8a919e;
+  --accent: #1c212b;
+  --accent-foreground: #ededef;
   --warning: #f59e0b;
-  --warning-foreground: #070b13;
-  --destructive: #f43f5e;
+  --warning-foreground: #0b0d11;
+  --destructive: #ef4444;
   --destructive-foreground: #ffffff;
   --success: #10b981;
-  --success-foreground: #070b13;
+  --success-foreground: #0b0d11;
   --cyan: #06b6d4;
-  --cyan-foreground: #070b13;
+  --cyan-foreground: #0b0d11;
 
   --chart-1: #10b981;
   --chart-2: #06b6d4;
   --chart-3: #f59e0b;
   --chart-4: #8b5cf6;
-  --chart-5: #f43f5e;
+  --chart-5: #ef4444;
 }
 
 @theme {
@@ -56,27 +56,26 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom Card Surface Utility */
+::selection {
+  background-color: rgba(16, 185, 129, 0.25);
+  color: #ffffff;
+}
+
+/* Unified Surface Utilities */
 .card-surface {
-  background-color: rgba(12, 20, 36, 0.7);
+  background-color: var(--card);
   border: 1px solid var(--border);
-  border-radius: 1rem;
-  backdrop-filter: blur(8px);
+  border-radius: 0.875rem;
 }
 
-/* Custom Glassmorphism Utility */
 .glass-panel {
-  background: var(--card-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background-color: var(--card-bg);
   border: 1px solid var(--border-color);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
-}
-
-.dark .glass-panel {
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.2);
 }
 
 /* Custom Scrollbar for premium feel */

@@ -18,14 +18,14 @@ export function RegistrationSuccessCard({
   certificatesCount,
 }: RegistrationSuccessCardProps) {
   return (
-    <div className="min-h-screen bg-[#070b13] text-zinc-100 flex items-center justify-center p-3.5 sm:p-4">
-      <div className="max-w-lg w-full bg-zinc-900/80 border border-emerald-500/30 rounded-2xl p-4 sm:p-8 backdrop-blur-xl text-center space-y-4 sm:space-y-6 shadow-2xl shadow-emerald-500/10">
-        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto text-emerald-400">
+    <div className="min-h-screen bg-[#090d14] text-zinc-100 flex items-center justify-center p-3.5 sm:p-4">
+      <div className="max-w-lg w-full bg-[#111622] border border-white/[0.08] rounded-xl p-6 sm:p-8 text-center space-y-4 sm:space-y-6 shadow-xl">
+        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto text-emerald-400">
           <CheckCircle2 className="w-8 h-8 sm:w-10 sm:h-10" />
         </div>
 
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-white">
+          <h2 className="text-xl sm:text-2xl font-bold text-white">
             Hồ sơ Huấn luyện viên đã gửi thành công!
           </h2>
           <p className="text-xs sm:text-sm text-zinc-300 mt-2 leading-relaxed">
@@ -35,7 +35,7 @@ export function RegistrationSuccessCard({
           </p>
         </div>
 
-        <div className="bg-zinc-950/60 border border-zinc-800 rounded-xl p-3.5 sm:p-4 text-left space-y-2 sm:space-y-2.5">
+        <div className="bg-[#090d14] border border-white/[0.08] rounded-lg p-3.5 sm:p-4 text-left space-y-2 sm:space-y-2.5">
           <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-1 text-xs sm:text-sm">
             <span className="text-zinc-400">Trạng thái hồ sơ:</span>
             <span className="inline-flex items-center w-fit px-2.5 py-0.5 sm:py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">
