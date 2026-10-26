@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Eye, EyeOff, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Trash2, AlertCircle } from "lucide-react";
 import { SessionItem } from "../types";
 
 interface SecurityTabProps {

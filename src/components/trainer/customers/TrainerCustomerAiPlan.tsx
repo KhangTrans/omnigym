@@ -19,6 +19,8 @@ import {
   Video,
   ExternalLink,
   X,
+  Target,
+  Layers,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 
@@ -43,6 +45,13 @@ const getApiUrl = (path: string) => {
   return `${cleanBase}/api${path.startsWith("/") ? path : `/${path}`}`;
 };
 
+export interface SetDetailItem {
+  setNumber: number;
+  reps: number | string;
+  weightKg: number;
+  note?: string;
+}
+
 interface ExerciseItem {
   exerciseId: string;
   exerciseName: string;
@@ -54,6 +63,7 @@ interface ExerciseItem {
   notes?: string;
   videoUrl?: string;
   instruction?: string;
+  setDetails?: SetDetailItem[];
 }
 
 interface DaySchedule {
@@ -78,6 +88,11 @@ interface CustomerProfile {
   bmi: number;
   bodyFatPercentage?: number;
   healthNotes?: string;
+  customerGoal?: string;
+  customerGoalLabel?: string;
+  rawGoalText?: string;
+  targetWeightKg?: number;
+  hasAssessment?: boolean;
   availableDays: AvailableDayItem[];
 }
 
@@ -146,6 +161,10 @@ export function TrainerCustomerAiPlan() {
           const data: CustomerProfile = await res.json();
           if (isMounted) {
             setCustomerProfile(data);
+            if (data.customerGoal) {
+              // Tự động gán mục tiêu đã khai báo từ khảo sát / thể trạng của học viên
+              setGoal(data.customerGoal);
+            }
             if (data.availableDays && data.availableDays.length > 0) {
               // Tự động gán tần suất phù hợp với số ngày rảnh của học viên
               setDaysPerWeek(Math.min(Math.max(data.availableDays.length, 2), 6));
@@ -279,25 +298,21 @@ export function TrainerCustomerAiPlan() {
         to: `/trainer/customers/${id}`,
       }}
     >
-      {/* Banner AI thông minh */}
-      <div className="flex items-start gap-4 rounded-xl border border-white/[0.08] bg-[#111622] p-5 text-sm">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          <Sparkles className="size-5" />
-        </div>
-        <div className="flex-1">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-white text-sm">
-              Google Gemini Generative AI Engine
-            </span>
-            <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400 border border-emerald-500/20">
-              Live Copilot
-            </span>
-          </div>
-          <p className="mt-1 text-zinc-400 leading-relaxed text-xs">
-            Hệ thống phân tích chuyên sâu các chỉ số sinh trắc học InBody (BMI, tỷ lệ mỡ, cân nặng, chiều cao)
-            và <span className="text-amber-400 font-medium">tiền sử chấn thương xương khớp</span> của học viên để tự động
-            thiết kế lộ trình tập luyện cá nhân hóa, cân bằng khối lượng vận động và thời gian phục hồi cơ bắp.
+      {/* Header tổng quan lộ trình */}
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-white/[0.08] bg-[#111622] px-5 py-4">
+        <div>
+          <h2 className="font-semibold text-white text-sm tracking-tight flex items-center gap-2">
+            Thiết Kế Giáo Án Cá Nhân Hóa
+          </h2>
+          <p className="text-zinc-400 text-xs mt-0.5">
+            Tổng hợp thể trạng, tiền sử chấn thương và mục tiêu học viên để tối ưu hóa lộ trình tập luyện.
           </p>
+        </div>
+        <div className="hidden sm:flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 text-xs text-zinc-300">
+            <ShieldCheck className="size-3.5 text-emerald-400" />
+            Kiểm soát chấn thương
+          </span>
         </div>
       </div>
 
@@ -322,21 +337,47 @@ export function TrainerCustomerAiPlan() {
               </span>
             </div>
 
-            {/* Mục tiêu */}
-            <div>
-              <label className="text-xs font-medium text-zinc-300">
-                Mục tiêu rèn luyện
-              </label>
-              <select
-                value={goal}
-                onChange={(e) => setGoal(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-white/[0.08] bg-[#090d14] px-3 py-2 text-xs text-white focus:border-white/20 focus:outline-none"
-              >
-                <option value="FAT_LOSS">Giảm mỡ & săn chắc (Fat Loss)</option>
-                <option value="MUSCLE_GAIN">Tăng cơ & phì đại (Hypertrophy)</option>
-                <option value="STRENGTH">Tăng sức mạnh cực đại (Strength)</option>
-                <option value="GENERAL_FITNESS">Thể lực & sức khỏe toàn diện</option>
-              </select>
+            {/* Mục tiêu từ Khảo sát / Thể trạng Học viên */}
+            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex flex-col gap-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <Target className="size-3.5" /> Mục tiêu từ học viên
+                </span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">
+                  {customerProfile?.hasAssessment ? "Đã làm khảo sát" : "Tự động trích xuất"}
+                </span>
+              </div>
+              <div className="text-sm font-bold text-white">
+                {customerProfile?.customerGoalLabel || "Giảm Mỡ & Săn Chắc (Fat Loss)"}
+              </div>
+              {customerProfile?.rawGoalText ? (
+                <p className="text-[11px] text-zinc-300 italic">
+                  Khảo sát: &ldquo;{customerProfile.rawGoalText}&rdquo;
+                  {customerProfile.targetWeightKg && (
+                    <span className="text-emerald-400 font-medium">
+                      {" "}
+                      • Kỳ vọng: {customerProfile.targetWeightKg} kg
+                    </span>
+                  )}
+                </p>
+              ) : (
+                <p className="text-[11px] text-zinc-400">
+                  (Đã tự động trích xuất dựa trên hồ sơ &amp; thể trạng của học viên)
+                </p>
+              )}
+              <div className="mt-1 pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2">
+                <span className="text-[10px] text-zinc-400 shrink-0">Thay đổi nếu cần:</span>
+                <select
+                  value={goal}
+                  onChange={(e) => setGoal(e.target.value)}
+                  className="w-full rounded-lg border border-white/[0.08] bg-[#090d14] px-2.5 py-1 text-xs text-white focus:border-white/20 focus:outline-none"
+                >
+                  <option value="FAT_LOSS">Giảm mỡ & săn chắc (Fat Loss)</option>
+                  <option value="MUSCLE_GAIN">Tăng cơ & phì đại (Hypertrophy)</option>
+                  <option value="STRENGTH">Tăng sức mạnh cực đại (Strength)</option>
+                  <option value="GENERAL_FITNESS">Thể lực & sức khỏe toàn diện</option>
+                </select>
+              </div>
             </div>
 
             {/* Thời lượng & Tần suất */}
@@ -401,7 +442,7 @@ export function TrainerCustomerAiPlan() {
               />
             </div>
 
-            {/* Nút Kích Hoạt AI */}
+            {/* Nút Khởi Tạo Đề Xuất */}
             <Button
               onClick={handleGeneratePlan}
               disabled={loading}
@@ -410,34 +451,34 @@ export function TrainerCustomerAiPlan() {
               {loading ? (
                 <>
                   <Loader2 className="mr-2 size-4 animate-spin" />
-                  Gemini AI Đang Phân Tích...
+                  Đang Thiết Kế Lộ Trình...
                 </>
               ) : (
                 <>
-                  <Sparkles className="mr-2 size-4 text-zinc-950" />
-                  AI Phân Tích & Sinh Giáo Án
+                  <Dumbbell className="mr-2 size-4 text-zinc-950" />
+                  Khởi Tạo Giáo Án Đề Xuất
                 </>
               )}
             </Button>
           </div>
         </div>
 
-        {/* CỘT PHẢI: KẾT QUẢ PHÂN TÍCH AI & KHUNG GIÁO ÁN (8 CỘT) */}
+        {/* CỘT PHẢI: KẾT QUẢ ĐỀ XUẤT & KHUNG GIÁO ÁN CHI TIẾT */}
         <div className="lg:col-span-8 flex flex-col gap-5">
           {!aiResult && !loading && (
             <div className="card-surface p-12 bg-[#111622] border border-dashed border-white/[0.08] rounded-xl flex flex-col items-center justify-center text-center">
               <div className="size-14 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-3">
-                <Sparkles className="size-6" />
+                <Dumbbell className="size-6" />
               </div>
               <h3 className="font-semibold text-white text-sm">
-                Chưa có dữ liệu giáo án đề xuất
+                Chưa có bản thảo giáo án
               </h3>
               <p className="mt-1.5 text-xs text-zinc-400 max-w-md">
-                Hãy chọn các tham số mục tiêu ở bảng bên trái và nhấn{" "}
+                Kiểm tra thông số mục tiêu thể trạng của học viên ở bảng bên trái và nhấn{" "}
                 <span className="text-emerald-400 font-medium">
-                  &quot;AI Phân Tích &amp; Sinh Giáo Án&quot;
+                  &quot;Khởi Tạo Giáo Án Đề Xuất&quot;
                 </span>{" "}
-                để Gemini AI quét thể trạng học viên và tạo khung giáo án tối ưu.
+                để hệ thống xây dựng lộ trình từng hiệp và mức tạ chi tiết.
               </p>
             </div>
           )}
@@ -446,7 +487,7 @@ export function TrainerCustomerAiPlan() {
             <div className="card-surface p-12 bg-[#111622] border border-white/[0.08] rounded-xl flex flex-col items-center justify-center text-center">
               <Loader2 className="size-8 animate-spin text-emerald-400 mb-3" />
               <h3 className="font-semibold text-white text-sm">
-                Google Gemini AI Đang Xử Lý Dữ Liệu Sinh Trắc...
+                Đang Tính Toán &amp; Thiết Kế Giáo Án Chi Tiết...
               </h3>
               <p className="mt-2 text-xs text-zinc-400 max-w-md">
                 Đang đối chiếu chỉ số BMI, phân tích nguy cơ chấn thương và ánh xạ vào kho bài tập OmniGym...
@@ -456,7 +497,7 @@ export function TrainerCustomerAiPlan() {
 
           {aiResult && !loading && (
             <>
-              {/* Thẻ Phân tích Sinh trắc & AI Insights */}
+              {/* Thẻ Phân tích Sinh trắc & Chỉ số */}
               <div className="card-surface p-5 bg-[#111622] border border-white/[0.08] rounded-xl flex flex-col gap-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
                   <div>
@@ -530,7 +571,9 @@ export function TrainerCustomerAiPlan() {
                       {aiResult.suggestedPlan.planName}
                     </h3>
                   </div>
-                  <StatusBadge tone="success" label="AI Generated Plan" />
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    Bản phác thảo giáo án
+                  </span>
                 </div>
 
                 {/* Tab chọn ngày */}
@@ -551,109 +594,190 @@ export function TrainerCustomerAiPlan() {
                   ))}
                 </div>
 
-                {/* Bảng bài tập của ngày đang chọn */}
+                {/* Danh sách bài tập của ngày đang chọn dạng Card hiện đại */}
                 {aiResult.suggestedPlan.schedule[activeDayIndex] && (
-                  <div className="flex flex-col gap-3">
-                    <div className="text-xs font-semibold text-emerald-400">
-                      {aiResult.suggestedPlan.schedule[activeDayIndex].dayTitle}
+                  <div className="flex flex-col gap-3.5">
+                    <div className="flex items-center justify-between">
+                      <div className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
+                        <Dumbbell className="size-3.5" />
+                        {aiResult.suggestedPlan.schedule[activeDayIndex].dayTitle}
+                      </div>
+                      <span className="text-[11px] text-zinc-400">
+                        {aiResult.suggestedPlan.schedule[activeDayIndex].exercises.length} bài tập
+                      </span>
                     </div>
 
-                    <div className="overflow-x-auto rounded-lg border border-white/[0.08]">
-                      <table className="w-full text-left text-xs">
-                        <thead className="bg-[#090d14] text-zinc-400 uppercase font-medium text-[10px] border-b border-white/[0.08]">
-                          <tr>
-                            <th className="py-2.5 px-3">Bài tập</th>
-                            <th className="py-2.5 px-3">Nhóm cơ</th>
-                            <th className="py-2.5 px-3 text-center">Video thị phạm</th>
-                            <th className="py-2.5 px-3 text-center">Hiệp (Sets)</th>
-                            <th className="py-2.5 px-3 text-center">Số lần (Reps)</th>
-                            <th className="py-2.5 px-3 text-center">Mức tạ đề xuất</th>
-                            <th className="py-2.5 px-3 text-center">Nghỉ (s)</th>
-                            <th className="py-2.5 px-3">Ghi chú</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-white/[0.06] bg-[#111622]">
-                          {aiResult.suggestedPlan.schedule[activeDayIndex].exercises.map(
-                            (ex, eIdx) => (
-                              <tr key={eIdx} className="hover:bg-white/[0.02] transition-colors">
-                                <td className="py-2.5 px-3">
-                                  <div className="flex flex-col">
-                                    <button
-                                      type="button"
-                                      onClick={() => setSelectedExerciseForVideo(ex)}
-                                      className={cn(
-                                        "font-medium text-left transition-colors cursor-pointer",
-                                        ex.videoUrl
-                                          ? "text-white hover:text-emerald-400 hover:underline"
-                                          : "text-white"
-                                      )}
-                                      title={ex.videoUrl ? "Bấm để xem video thị phạm và kỹ thuật" : undefined}
-                                    >
+                    <div className="space-y-3.5">
+                      {aiResult.suggestedPlan.schedule[activeDayIndex].exercises.map(
+                        (ex, eIdx) => (
+                          <div
+                            key={eIdx}
+                            className="rounded-xl bg-[#090d14] border border-white/[0.08] overflow-hidden transition-all hover:border-white/[0.14]"
+                          >
+                            {/* Card Header: Tên bài tập, Nhóm cơ, Nghỉ, Nút Video */}
+                            <div className="p-3.5 bg-[#111622]/70 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-3">
+                              <div className="flex items-center gap-3">
+                                <span className="flex items-center justify-center size-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold text-xs shrink-0">
+                                  {String(eIdx + 1).padStart(2, "0")}
+                                </span>
+                                <div>
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <h4 className="font-bold text-xs sm:text-sm text-white">
                                       {ex.exerciseName}
-                                    </button>
-                                    {ex.videoUrl && (
-                                      <span className="text-[10px] text-emerald-400/80 flex items-center gap-1 mt-0.5">
-                                        <Video className="size-2.5" /> Có video hướng dẫn
-                                      </span>
-                                    )}
-                                  </div>
-                                </td>
-                                <td className="py-2.5 px-3 text-zinc-400">
-                                  <span className="inline-block rounded-md bg-[#090d14] px-2 py-0.5 text-[11px] border border-white/[0.08] text-zinc-300">
-                                    {ex.muscleGroup}
-                                  </span>
-                                </td>
-                                <td className="py-2.5 px-3 text-center">
-                                  {ex.videoUrl ? (
-                                    <div className="flex items-center justify-center gap-1.5">
-                                      <button
-                                        type="button"
-                                        onClick={() => setSelectedExerciseForVideo(ex)}
-                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition cursor-pointer shadow-xs group/btn"
-                                        title="Xem video thị phạm động tác"
-                                      >
-                                        <Play className="size-3 fill-emerald-400 text-emerald-400 group-hover/btn:scale-110 transition-transform" />
-                                        <span>Xem video</span>
-                                      </button>
-                                      <a
-                                        href={ex.videoUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="p-1 rounded-md text-zinc-400 hover:text-emerald-400 hover:bg-white/[0.04] transition"
-                                        title="Mở link video trong tab mới"
-                                      >
-                                        <ExternalLink className="size-3" />
-                                      </a>
-                                    </div>
-                                  ) : (
-                                    <span className="text-[11px] text-zinc-500 italic">
-                                      Chưa có video
+                                    </h4>
+                                    <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.05] text-zinc-300 border border-white/[0.08]">
+                                      {ex.muscleGroup}
                                     </span>
+                                  </div>
+                                  <div className="flex items-center gap-2.5 mt-1 text-[11px] text-zinc-400">
+                                    <span className="flex items-center gap-1">
+                                      <Clock className="size-3 text-zinc-500" />
+                                      Nghỉ: <strong className="text-zinc-300 font-medium">{ex.restSeconds || 60}s</strong>
+                                    </span>
+                                    <span>•</span>
+                                    <span>
+                                      Tổng: <strong className="text-emerald-400 font-medium">{ex.targetSets} hiệp</strong>
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Nút xem video thị phạm */}
+                              {ex.videoUrl ? (
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => setSelectedExerciseForVideo(ex)}
+                                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition cursor-pointer"
+                                  >
+                                    <Play className="size-3 fill-emerald-400 text-emerald-400" />
+                                    <span>Kỹ thuật động tác</span>
+                                  </button>
+                                  <a
+                                    href={ex.videoUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="p-1.5 rounded-lg text-zinc-400 hover:text-emerald-400 hover:bg-white/[0.04] transition"
+                                    title="Mở link video"
+                                  >
+                                    <ExternalLink className="size-3" />
+                                  </a>
+                                </div>
+                              ) : (
+                                <span className="text-[11px] text-zinc-500 italic">
+                                  Chưa có video
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Bảng chi tiết từng hiệp (Set-by-Set) */}
+                            <div className="overflow-x-auto">
+                              <table className="w-full text-left text-xs">
+                                <thead>
+                                  <tr className="bg-[#0b101b] text-zinc-400 uppercase text-[10px] font-semibold tracking-wider border-b border-white/[0.04]">
+                                    <th className="py-2 px-3.5 w-16 text-center">Hiệp</th>
+                                    <th className="py-2 px-3.5 w-28">Giai đoạn</th>
+                                    <th className="py-2 px-3.5 w-28 text-center">Số lần (Reps)</th>
+                                    <th className="py-2 px-3.5 w-32 text-center">Mức tạ đề xuất</th>
+                                    <th className="py-2 px-3.5">Mục tiêu & Hướng dẫn hiệp</th>
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-white/[0.04]">
+                                  {ex.setDetails && ex.setDetails.length > 0 ? (
+                                    ex.setDetails.map((s, sIdx) => {
+                                      const isWarmup =
+                                        s.note?.toLowerCase().includes("khởi động") ||
+                                        (sIdx === 0 && ex.setDetails!.length > 2);
+                                      const isMain =
+                                        s.note?.toLowerCase().includes("chính") ||
+                                        sIdx === ex.setDetails!.length - 1;
+                                      return (
+                                        <tr
+                                          key={sIdx}
+                                          className="hover:bg-white/[0.02] transition-colors"
+                                        >
+                                          <td className="py-2 px-3.5 text-center">
+                                            <span className="inline-flex items-center justify-center size-5 rounded bg-white/[0.05] border border-white/[0.08] text-[11px] font-semibold text-zinc-200">
+                                              {s.setNumber}
+                                            </span>
+                                          </td>
+                                          <td className="py-2 px-3.5">
+                                            {isWarmup ? (
+                                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                                                Khởi động
+                                              </span>
+                                            ) : isMain ? (
+                                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                                Tạ chính
+                                              </span>
+                                            ) : (
+                                              <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                                Tăng tải
+                                              </span>
+                                            )}
+                                          </td>
+                                          <td className="py-2 px-3.5 text-center">
+                                            <span className="text-zinc-100 font-semibold text-xs tabular-nums">
+                                              {s.reps}
+                                            </span>
+                                            <span className="text-zinc-500 text-[10px] ml-1">
+                                              lần
+                                            </span>
+                                          </td>
+                                          <td className="py-2 px-3.5 text-center">
+                                            <span className="text-amber-400 font-bold text-xs tabular-nums">
+                                              {s.weightKg > 0 ? `${s.weightKg} kg` : "Bodyweight"}
+                                            </span>
+                                          </td>
+                                          <td className="py-2 px-3.5 text-zinc-300 text-[11px]">
+                                            {s.note ||
+                                              ex.notes ||
+                                              "Kiểm soát chuyển động và nhịp thở đều"}
+                                          </td>
+                                        </tr>
+                                      );
+                                    })
+                                  ) : (
+                                    <tr className="hover:bg-white/[0.02]">
+                                      <td className="py-2 px-3.5 text-center">
+                                        <span className="inline-flex items-center justify-center size-5 rounded bg-white/[0.05] text-[11px] font-semibold text-zinc-200">
+                                          {ex.targetSets}
+                                        </span>
+                                      </td>
+                                      <td className="py-2 px-3.5">
+                                        <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                          Tiêu chuẩn
+                                        </span>
+                                      </td>
+                                      <td className="py-2 px-3.5 text-center font-semibold text-zinc-100 text-xs">
+                                        {ex.targetReps}
+                                      </td>
+                                      <td className="py-2 px-3.5 text-center text-amber-400 font-bold text-xs">
+                                        {ex.targetWeightKg
+                                          ? `${ex.targetWeightKg} kg`
+                                          : "Bodyweight"}
+                                      </td>
+                                      <td className="py-2 px-3.5 text-zinc-300 text-[11px]">
+                                        {ex.notes || "Kiểm soát nhịp thở, siết cơ đích"}
+                                      </td>
+                                    </tr>
                                   )}
-                                </td>
-                                <td className="py-2.5 px-3 text-center font-semibold text-emerald-400 tabular-nums">
-                                  {ex.targetSets}
-                                </td>
-                                <td className="py-2.5 px-3 text-center font-medium text-zinc-200 tabular-nums">
-                                  {ex.targetReps}
-                                </td>
-                                <td className="py-2.5 px-3 text-center text-amber-400 font-medium tabular-nums">
-                                  {ex.targetWeightKg ? `${ex.targetWeightKg} kg` : "Bodyweight"}
-                                </td>
-                                <td className="py-2.5 px-3 text-center text-zinc-400 tabular-nums">
-                                  <span className="flex items-center justify-center gap-1">
-                                    <Clock className="size-3" />
-                                    {ex.restSeconds || 60}s
-                                  </span>
-                                </td>
-                                <td className="py-2.5 px-3 text-[11px] text-zinc-400">
-                                  {ex.notes || "Kiểm soát nhịp thở"}
-                                </td>
-                              </tr>
-                            )
-                          )}
-                        </tbody>
-                      </table>
+                                </tbody>
+                              </table>
+                            </div>
+
+                            {/* Ghi chú chung kỹ thuật của bài tập nếu có */}
+                            {ex.notes && (
+                              <div className="px-3.5 py-2 bg-[#0c121e] border-t border-white/[0.04] flex items-center gap-2 text-[11px] text-zinc-400">
+                                <Info className="size-3 text-emerald-400 shrink-0" />
+                                <span>
+                                  <strong className="text-zinc-300">Lưu ý HLV:</strong> {ex.notes}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        )
+                      )}
                     </div>
                   </div>
                 )}
@@ -667,7 +791,7 @@ export function TrainerCustomerAiPlan() {
                     className="text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 rounded-lg cursor-pointer"
                   >
                     <RotateCcw className="mr-1.5 size-3.5" />
-                    Tạo lại với AI
+                    Tạo Lại Đề Xuất
                   </Button>
 
                   <div className="flex gap-2">
@@ -678,7 +802,7 @@ export function TrainerCustomerAiPlan() {
                       className="text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 rounded-lg cursor-pointer"
                     >
                       <Save className="mr-1.5 size-3.5" />
-                      Lưu Bản Nháp (Draft)
+                      Lưu Bản Nháp
                     </Button>
 
                     <Button
@@ -687,7 +811,7 @@ export function TrainerCustomerAiPlan() {
                       className="bg-emerald-500 hover:bg-emerald-400 font-semibold text-zinc-950 text-xs shadow-xs rounded-lg cursor-pointer"
                     >
                       <CheckCircle2 className="mr-1.5 size-4" />
-                      Kích Hoạt Giáo Án Cho Học Viên
+                      Kích Hoạt Cho Học Viên
                     </Button>
                   </div>
                 </div>
@@ -788,6 +912,38 @@ export function TrainerCustomerAiPlan() {
                   </span>
                 </div>
               </div>
+
+              {/* Lộ trình chi tiết từng hiệp (Progressive Overload / Pyramid) */}
+              {selectedExerciseForVideo.setDetails && selectedExerciseForVideo.setDetails.length > 0 && (
+                <div className="space-y-2">
+                  <h4 className="text-xs font-semibold text-zinc-400 flex items-center gap-1.5">
+                    <Layers className="w-4 h-4 text-emerald-400" />
+                    <span>Chi tiết từng hiệp (Progressive Overload)</span>
+                  </h4>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    {selectedExerciseForVideo.setDetails.map((set, sIdx) => (
+                      <div
+                        key={sIdx}
+                        className="p-3 rounded-lg bg-[#090d14] border border-white/[0.08] flex flex-col gap-1"
+                      >
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-bold text-emerald-400">Hiệp {set.setNumber}</span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.04] text-zinc-400 line-clamp-1">
+                            {set.note || `Hiệp ${set.setNumber}`}
+                          </span>
+                        </div>
+                        <div className="flex items-baseline gap-1 mt-1">
+                          <span className="text-lg font-black text-white">{set.reps}</span>
+                          <span className="text-xs text-zinc-400">cái (reps)</span>
+                        </div>
+                        <div className="text-xs font-semibold text-amber-400">
+                          {set.weightKg > 0 ? `${set.weightKg} kg` : "Bodyweight"}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Hướng dẫn kỹ thuật chi tiết */}
               {selectedExerciseForVideo.instruction && (
