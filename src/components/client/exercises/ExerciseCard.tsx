@@ -42,23 +42,23 @@ export function ExerciseCard({ exercise, onQuickView }: ExerciseCardProps) {
     >
       <div className="space-y-3.5">
         {/* Top Badges: Media Status & Level */}
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-between gap-1.5">
+          <div className="flex items-center gap-1.5 min-w-0">
             {hasVideo ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <Video className="w-3.5 h-3.5" />
-                Có video
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">
+                <Video className="w-3 h-3 shrink-0" />
+                Có video hướng dẫn
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-white/[0.04] text-zinc-400 border border-white/[0.08]">
-                <VideoOff className="w-3.5 h-3.5 text-zinc-500" />
-                Minh họa
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800/60 text-zinc-400 border border-zinc-700/40 whitespace-nowrap">
+                <VideoOff className="w-3 h-3 text-zinc-500 shrink-0" />
+                Hướng dẫn minh họa
               </span>
             )}
           </div>
 
           <span
-            className={`px-2 py-0.5 rounded-md text-[10px] font-medium border ${getLevelBadge(
+            className={`px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 whitespace-nowrap ${getLevelBadge(
               exercise.level
             )}`}
           >

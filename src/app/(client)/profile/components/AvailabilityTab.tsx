@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
+  LockKeyhole,
   Calendar,
   CheckCircle2,
   Loader2,
@@ -122,6 +123,17 @@ export default function AvailabilityTab({
   const [saving, setSaving] = useState(false);
   const [syncStatus, setSyncStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const [isLocked, setIsLocked] = useState(false);
+  const [lockReason, setLockReason] = useState<string | null>(null);
+  const [activePackageInfo, setActivePackageInfo] = useState<{
+    cpkgId: string;
+    packageName: string;
+    trainerName?: string | null;
+    totalSessions: number;
+    remainingSessions: number;
+    startDate: string;
+    endDate: string;
+  } | null>(null);
 
   // Chế độ xem: "day" (chi tiết từng ngày) hoặc "week" (toàn bộ tuần)
   const [viewMode, setViewMode] = useState<"day" | "week">("day");
@@ -176,8 +188,19 @@ export default function AvailabilityTab({
         const res = await api.get<any>(
           "/api/customer-availabilities/my-availability"
         );
-        if (isMounted && res?.data) {
-          setSlots(res.data);
+        if (isMounted && res) {
+          if (Array.isArray(res.data)) {
+            setSlots(res.data);
+          }
+          if (res.canEdit !== undefined) {
+            setIsLocked(!res.canEdit);
+          }
+          if (res.lockReason) {
+            setLockReason(res.lockReason);
+          }
+          if (res.activePackage) {
+            setActivePackageInfo(res.activePackage);
+          }
         }
       } catch (err: any) {
         console.error("Lỗi khi tải lịch rảnh của hội viên:", err);
@@ -208,6 +231,16 @@ export default function AvailabilityTab({
 
   // Đồng bộ danh sách slot lên server (Optimistic Update: Phản hồi giao diện 0ms tức thì)
   const saveSlotsToServer = async (newSlots: AvailabilitySlot[], message: string) => {
+    // Nếu đang bị khóa theo gói PT còn hiệu lực thì chặn tuyệt đối
+    if (isLocked) {
+      setErrorMsg(
+        lockReason ||
+          "Lịch rảnh đang bị khóa theo gói tập Huấn luyện viên còn hiệu lực."
+      );
+      onToast("Lịch rảnh đang bị khóa theo gói tập Huấn luyện viên.");
+      return;
+    }
+
     // 1. Cập nhật state giao diện ngay lập tức (0ms delay) để người dùng không phải chờ đợi
     setSlots(newSlots);
     setSyncStatus("saving");
@@ -261,6 +294,15 @@ export default function AvailabilityTab({
     dayOfWeek: number,
     slotDef: { id: number; name: string; startTime: string; endTime: string }
   ) => {
+    if (isLocked) {
+      setErrorMsg(
+        lockReason ||
+          "Lịch rảnh đang bị khóa theo gói tập Huấn luyện viên còn hiệu lực."
+      );
+      onToast("Lịch rảnh đang bị khóa theo gói tập Huấn luyện viên.");
+      return;
+    }
+
     if (!isAssessmentCompleted) {
       setShowGatekeeperModal(true);
       return;
@@ -311,6 +353,10 @@ export default function AvailabilityTab({
 
   // Chọn toàn bộ 8 slot trong ngày hiện tại
   const handleSelectAllForDay = async (dayOfWeek: number) => {
+    if (isLocked) {
+      onToast("Lịch rảnh đang bị khóa theo gói tập PT còn hiệu lực.");
+      return;
+    }
     if (!isAssessmentCompleted) {
       setShowGatekeeperModal(true);
       return;
@@ -342,6 +388,10 @@ export default function AvailabilityTab({
 
   // Xóa toàn bộ slot của ngày hiện tại
   const handleClearForDay = async (dayOfWeek: number) => {
+    if (isLocked) {
+      onToast("Lịch rảnh đang bị khóa theo gói tập PT còn hiệu lực.");
+      return;
+    }
     const dayObj = DAYS_OF_WEEK.find((d) => d.value === dayOfWeek);
     const dayLabel = dayObj?.label || `Thứ ${dayOfWeek}`;
 
@@ -354,6 +404,10 @@ export default function AvailabilityTab({
 
   // Sao chép các slot của ngày hiện tại áp dụng cho tất cả các ngày khác trong tuần
   const handleApplyCurrentDayToAllDays = async (sourceDayOfWeek: number) => {
+    if (isLocked) {
+      onToast("Lịch rảnh đang bị khóa theo gói tập PT còn hiệu lực.");
+      return;
+    }
     if (!isAssessmentCompleted) {
       setShowGatekeeperModal(true);
       return;
@@ -388,6 +442,10 @@ export default function AvailabilityTab({
 
   // Đăng ký toàn bộ 56 slot full tuần
   const handleSelectFullWeek = async () => {
+    if (isLocked) {
+      onToast("Lịch rảnh đang bị khóa theo gói tập PT còn hiệu lực.");
+      return;
+    }
     if (!isAssessmentCompleted) {
       setShowGatekeeperModal(true);
       return;
@@ -413,6 +471,10 @@ export default function AvailabilityTab({
 
   // Xóa toàn bộ
   const handleClearAll = async () => {
+    if (isLocked) {
+      onToast("Lịch rảnh đang bị khóa theo gói tập PT còn hiệu lực.");
+      return;
+    }
     if (slots.length === 0) return;
     await saveSlotsToServer([], "Đã xóa toàn bộ lịch rảnh trong tuần.");
   };
@@ -432,6 +494,106 @@ export default function AvailabilityTab({
     DAYS_OF_WEEK.find((d) => d.value === selectedDay) || DAYS_OF_WEEK[0];
   const currentDaySlots = slots.filter((s) => s.dayOfWeek === selectedDay);
 
+  // Render 1 ô slot khung giờ rảnh (có hỗ trợ khóa cứng khi đang trong gói tập PT)
+  const renderSlotCard = (slot: (typeof STANDARD_SLOTS)[0]) => {
+    const selected = isSlotSelected(selectedDay, slot.startTime, slot.endTime);
+
+    return (
+      <button
+        key={slot.id}
+        type="button"
+        onClick={() => handleToggleSlot(selectedDay, slot)}
+        disabled={isLocked || saving}
+        title={
+          isLocked
+            ? "Lịch rảnh đang bị khóa để đảm bảo lịch dạy với Huấn luyện viên"
+            : undefined
+        }
+        className={`p-4 rounded-2xl border text-left transition-all relative overflow-hidden group ${
+          isLocked
+            ? selected
+              ? "bg-emerald-500/10 border-emerald-500/40 text-white cursor-not-allowed shadow-inner"
+              : "bg-zinc-900/30 border-zinc-800/80 text-zinc-600 opacity-50 cursor-not-allowed"
+            : selected
+            ? "bg-emerald-500/15 border-emerald-500 text-white shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-500/30 cursor-pointer"
+            : "bg-[#090d14] border-white/[0.08] text-zinc-400 hover:border-white/20 hover:text-zinc-200 cursor-pointer"
+        }`}
+      >
+        <div className="flex items-center justify-between">
+          <span
+            className={`text-xs font-black tracking-wide ${
+              isLocked && !selected ? "text-zinc-600" : "text-zinc-300"
+            }`}
+          >
+            {slot.name}
+          </span>
+          <div
+            className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
+              isLocked
+                ? selected
+                  ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/40"
+                  : "bg-zinc-800/50 text-zinc-600"
+                : selected
+                ? "bg-emerald-500 text-zinc-950"
+                : "bg-zinc-800 text-zinc-500 group-hover:text-zinc-300"
+            }`}
+          >
+            {isLocked ? (
+              <LockKeyhole className="w-3 h-3 text-current" />
+            ) : selected ? (
+              <Check className="w-3.5 h-3.5 stroke-[3]" />
+            ) : (
+              <span className="text-xs font-bold">+</span>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-2.5">
+          <p
+            className={`text-lg font-black tracking-tight font-mono ${
+              selected
+                ? isLocked
+                  ? "text-emerald-300"
+                  : "text-emerald-400"
+                : isLocked
+                ? "text-zinc-600"
+                : "text-white"
+            }`}
+          >
+            {slot.startTime} – {slot.endTime}
+          </p>
+          <div className="flex items-center gap-2 mt-1">
+            <span
+              className={`text-[11px] ${
+                isLocked ? "text-zinc-600" : "text-zinc-500"
+              }`}
+            >
+              90 phút
+            </span>
+            <span className="text-zinc-700">•</span>
+            <span
+              className={`text-[11px] font-bold ${
+                selected
+                  ? "text-emerald-400"
+                  : isLocked
+                  ? "text-zinc-600"
+                  : "text-zinc-500"
+              }`}
+            >
+              {isLocked
+                ? selected
+                  ? "Cố định theo gói PT"
+                  : "Đã khóa"
+                : selected
+                ? "Đang rảnh"
+                : "Không rảnh"}
+            </span>
+          </div>
+        </div>
+      </button>
+    );
+  };
+
   // Nhóm slot theo 3 buổi: Sáng, Trưa/Chiều, Tối
   const morningSlots = STANDARD_SLOTS.filter((s) => s.period === "morning");
   const afternoonSlots = STANDARD_SLOTS.filter((s) => s.period === "afternoon");
@@ -444,6 +606,31 @@ export default function AvailabilityTab({
         <div className="flex items-start gap-2.5 p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 text-xs">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{errorMsg}</span>
+        </div>
+      )}
+
+      {/* Banner cảnh báo khóa lịch rảnh theo gói tập PT còn hiệu lực */}
+      {isLocked && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row items-start gap-4 shadow-sm animate-fade-in">
+          <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0 mt-0.5">
+            <LockKeyhole className="w-5 h-5" />
+          </div>
+          <div className="space-y-1.5 flex-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h4 className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+                <span>Lịch rảnh đang được khóa theo gói tập Huấn luyện viên</span>
+              </h4>
+              {activePackageInfo && (
+                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 border border-amber-500/30">
+                  Còn {activePackageInfo.remainingSessions}/{activePackageInfo.totalSessions} buổi · Hạn đến {activePackageInfo.endDate}
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-zinc-300 leading-relaxed">
+              {lockReason ||
+                "Bạn đang trong thời hạn gói tập PT. Lịch rảnh cố định được bảo lưu để tránh xung đột với lịch dạy của Huấn luyện viên và đảm bảo các buổi tập được book đúng slot. Bạn chỉ có thể cập nhật lại khi gói tập này hết hạn."}
+            </p>
+          </div>
         </div>
       )}
 
@@ -687,62 +874,7 @@ export default function AvailabilityTab({
               <span>Buổi Sáng (05:00 – 10:30)</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {morningSlots.map((slot) => {
-                const selected = isSlotSelected(selectedDay, slot.startTime, slot.endTime);
-                return (
-                  <button
-                    key={slot.id}
-                    type="button"
-                    onClick={() => handleToggleSlot(selectedDay, slot)}
-                    disabled={saving}
-                    className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
-                      selected
-                        ? "bg-emerald-500/15 border-emerald-500 text-white shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-500/30"
-                        : "bg-[#090d14] border-white/[0.08] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-black tracking-wide text-zinc-300 group-hover:text-white">
-                        {slot.name}
-                      </span>
-                      <div
-                        className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
-                          selected
-                            ? "bg-emerald-500 text-zinc-950"
-                            : "bg-zinc-800 text-zinc-500 group-hover:text-zinc-300"
-                        }`}
-                      >
-                        {selected ? (
-                          <Check className="w-3.5 h-3.5 stroke-[3]" />
-                        ) : (
-                          <span className="text-xs font-bold">+</span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="mt-2.5">
-                      <p
-                        className={`text-lg font-black tracking-tight font-mono ${
-                          selected ? "text-emerald-400" : "text-white"
-                        }`}
-                      >
-                        {slot.startTime} – {slot.endTime}
-                      </p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[11px] text-zinc-500">90 phút</span>
-                        <span className="text-zinc-700">•</span>
-                        <span
-                          className={`text-[11px] font-bold ${
-                            selected ? "text-emerald-400" : "text-zinc-500"
-                          }`}
-                        >
-                          {selected ? "Đang rảnh" : "Không rảnh"}
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
+              {morningSlots.map((slot) => renderSlotCard(slot))}
             </div>
           </div>
 
@@ -753,62 +885,7 @@ export default function AvailabilityTab({
               <span>Buổi Trưa & Chiều (11:00 – 16:30)</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {afternoonSlots.map((slot) => {
-                const selected = isSlotSelected(selectedDay, slot.startTime, slot.endTime);
-                return (
-                  <button
-                    key={slot.id}
-                    type="button"
-                    onClick={() => handleToggleSlot(selectedDay, slot)}
-                    disabled={saving}
-                    className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
-                      selected
-                        ? "bg-emerald-500/15 border-emerald-500 text-white shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-500/30"
-                        : "bg-[#090d14] border-white/[0.08] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-black tracking-wide text-zinc-300 group-hover:text-white">
-                        {slot.name}
-                      </span>
-                      <div
-                        className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
-                          selected
-                            ? "bg-emerald-500 text-zinc-950"
-                            : "bg-zinc-800 text-zinc-500 group-hover:text-zinc-300"
-                        }`}
-                      >
-                        {selected ? (
-                          <Check className="w-3.5 h-3.5 stroke-[3]" />
-                        ) : (
-                          <span className="text-xs font-bold">+</span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="mt-2.5">
-                      <p
-                        className={`text-lg font-black tracking-tight font-mono ${
-                          selected ? "text-emerald-400" : "text-white"
-                        }`}
-                      >
-                        {slot.startTime} – {slot.endTime}
-                      </p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[11px] text-zinc-500">90 phút</span>
-                        <span className="text-zinc-700">•</span>
-                        <span
-                          className={`text-[11px] font-bold ${
-                            selected ? "text-emerald-400" : "text-zinc-500"
-                          }`}
-                        >
-                          {selected ? "Đang rảnh" : "Không rảnh"}
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
+              {afternoonSlots.map((slot) => renderSlotCard(slot))}
             </div>
           </div>
 
@@ -819,62 +896,7 @@ export default function AvailabilityTab({
               <span>Buổi Tối (17:00 – 20:30)</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {eveningSlots.map((slot) => {
-                const selected = isSlotSelected(selectedDay, slot.startTime, slot.endTime);
-                return (
-                  <button
-                    key={slot.id}
-                    type="button"
-                    onClick={() => handleToggleSlot(selectedDay, slot)}
-                    disabled={saving}
-                    className={`p-4 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden group ${
-                      selected
-                        ? "bg-emerald-500/15 border-emerald-500 text-white shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-500/30"
-                        : "bg-[#090d14] border-white/[0.08] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-black tracking-wide text-zinc-300 group-hover:text-white">
-                        {slot.name}
-                      </span>
-                      <div
-                        className={`w-6 h-6 rounded-full flex items-center justify-center transition-all ${
-                          selected
-                            ? "bg-emerald-500 text-zinc-950"
-                            : "bg-zinc-800 text-zinc-500 group-hover:text-zinc-300"
-                        }`}
-                      >
-                        {selected ? (
-                          <Check className="w-3.5 h-3.5 stroke-[3]" />
-                        ) : (
-                          <span className="text-xs font-bold">+</span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="mt-2.5">
-                      <p
-                        className={`text-lg font-black tracking-tight font-mono ${
-                          selected ? "text-emerald-400" : "text-white"
-                        }`}
-                      >
-                        {slot.startTime} – {slot.endTime}
-                      </p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[11px] text-zinc-500">90 phút</span>
-                        <span className="text-zinc-700">•</span>
-                        <span
-                          className={`text-[11px] font-bold ${
-                            selected ? "text-emerald-400" : "text-zinc-500"
-                          }`}
-                        >
-                          {selected ? "Đang rảnh" : "Không rảnh"}
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
+              {eveningSlots.map((slot) => renderSlotCard(slot))}
             </div>
           </div>
         </div>
@@ -934,17 +956,26 @@ export default function AvailabilityTab({
                           <button
                             type="button"
                             onClick={() => handleToggleSlot(day.value, slotDef)}
-                            disabled={saving}
-                            className={`w-full py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer border flex items-center justify-center gap-1 ${
-                              selected
-                                ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300 shadow-xs"
-                                : "bg-[#090d14] hover:bg-white/[0.04] border-white/[0.08] text-zinc-500 hover:text-zinc-300"
+                            disabled={isLocked || saving}
+                            title={isLocked ? "Lịch rảnh đang bị khóa theo gói tập Huấn luyện viên" : undefined}
+                            className={`w-full py-2 rounded-lg text-xs font-medium transition-colors border flex items-center justify-center gap-1 ${
+                              isLocked
+                                ? selected
+                                  ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300 cursor-not-allowed"
+                                  : "bg-zinc-900/30 border-zinc-800/80 text-zinc-600 opacity-40 cursor-not-allowed"
+                                : selected
+                                ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300 shadow-xs cursor-pointer"
+                                : "bg-[#090d14] hover:bg-white/[0.04] border-white/[0.08] text-zinc-500 hover:text-zinc-300 cursor-pointer"
                             }`}
                           >
                             {selected ? (
                               <>
-                                <Check className="w-3 h-3 text-emerald-400 stroke-[3]" />
-                                <span className="text-[11px]">Rảnh</span>
+                                {isLocked ? (
+                                  <LockKeyhole className="w-3 h-3 text-emerald-400" />
+                                ) : (
+                                  <Check className="w-3 h-3 text-emerald-400 stroke-[3]" />
+                                )}
+                                <span className="text-[11px]">{isLocked ? "Cố định" : "Rảnh"}</span>
                               </>
                             ) : (
                               <span className="text-[11px] font-normal opacity-40">—</span>
