@@ -13,6 +13,7 @@ import {
   CalendarCheck,
   Sparkles,
   Info,
+  Coffee,
 } from "lucide-react";
 import { Avatar } from "@/components/ops/kit";
 import { cn } from "@/lib/utils";
@@ -79,6 +80,13 @@ interface CustomerScheduleCalendarProps {
   selectedSessionId?: string | null;
 }
 
+function formatLocalDate(d: Date): string {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 // 8 Slot cố định theo quy chuẩn hệ thống
 const STANDARD_SLOTS = [
   { slotNumber: 1, startTime: "07:00", endTime: "08:30" },
@@ -117,12 +125,12 @@ export function CustomerScheduleCalendar({
     }> = [];
 
     const base = new Date(startDate);
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = formatLocalDate(new Date());
 
     for (let i = 0; i < numDays; i++) {
       const d = new Date(base);
       d.setDate(base.getDate() + i);
-      const dateStr = d.toISOString().slice(0, 10);
+      const dateStr = formatLocalDate(d);
       const jsDay = d.getDay();
       const omniDay = jsDay === 0 ? 8 : jsDay + 1;
       const dayLabel = omniDay === 8 ? "Chủ Nhật" : `Thứ ${omniDay}`;
@@ -270,22 +278,32 @@ export function CustomerScheduleCalendar({
                 <div
                   key={day.dateStr}
                   className={cn(
-                    "min-h-[160px] p-2 flex flex-col gap-1.5 transition-colors border-b border-zinc-800/60",
+                    "min-h-[190px] p-2 flex flex-col gap-1.5 transition-colors border-b border-zinc-800/60",
                     day.isToday ? "bg-emerald-950/10" : "hover:bg-zinc-900/20"
                   )}
                 >
-                  {/* Nhãn ngày */}
+                  {/* Nhãn ngày & Badge nhiều ca tập */}
                   <div className="flex items-center justify-between pb-1 border-b border-zinc-800/40">
-                    <span
-                      className={cn(
-                        "inline-flex items-center justify-center size-6 rounded-full text-xs font-bold font-mono",
-                        day.isToday
-                          ? "bg-emerald-500 text-slate-950 font-black shadow-sm shadow-emerald-500/30"
-                          : "text-zinc-300"
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={cn(
+                          "inline-flex items-center justify-center size-6 rounded-full text-xs font-bold font-mono",
+                          day.isToday
+                            ? "bg-emerald-500 text-slate-950 font-black shadow-sm shadow-emerald-500/30"
+                            : "text-zinc-300"
+                        )}
+                      >
+                        {day.dayNum}
+                      </span>
+                      {daySessions.length > 1 && (
+                        <span
+                          className="text-[9px] font-bold text-amber-400 bg-amber-500/15 px-1.5 py-0.5 rounded border border-amber-500/30 font-mono"
+                          title={`Ngày tập cường độ cao: ${daySessions.length} ca tập`}
+                        >
+                          {daySessions.length} ca
+                        </span>
                       )}
-                    >
-                      {day.dayNum}
-                    </span>
+                    </div>
                     {day.isToday && (
                       <span className="text-[9px] font-bold text-emerald-400 uppercase tracking-wider">
                         Hôm nay
@@ -305,7 +323,7 @@ export function CustomerScheduleCalendar({
                           key={session.id}
                           onClick={() => onSelectSession?.(session)}
                           className={cn(
-                            "group text-left rounded-xl p-2.5 border transition-all cursor-pointer relative",
+                            "group text-left rounded-xl p-2.5 border transition-all cursor-pointer relative flex flex-col justify-between gap-2.5",
                             isSelected
                               ? "bg-[#142036] border-emerald-500/70 shadow-md ring-1 ring-emerald-500/40"
                               : isCompleted
@@ -315,90 +333,79 @@ export function CustomerScheduleCalendar({
                               : "bg-[#0b1322] border-zinc-700/60 hover:border-emerald-500/50 hover:bg-[#101b30]"
                           )}
                         >
-                          {/* 1. Khung giờ ca tập */}
-                          <div className="flex items-center justify-between gap-1 font-mono text-[11px] font-semibold text-zinc-300">
-                            <div className="flex items-center gap-1">
-                              <Clock className="size-3 text-zinc-400 shrink-0" />
+                          {/* Phần trên: Huấn luyện viên trên cùng, Trạng thái, Khung giờ, Tên bài tập */}
+                          <div className="space-y-1.5">
+                            {/* 1. Header trên cùng: Avatar + Toàn bộ tên Huấn Luyện Viên (100% chiều ngang) */}
+                            <div className="flex items-center gap-2 pb-1.5 border-b border-zinc-800/70">
+                              <Avatar
+                                name={session.trainerName}
+                                src={session.trainer?.avatarUrl || undefined}
+                                className="size-5 shrink-0 border border-zinc-700/80 shadow-sm"
+                              />
+                              <span
+                                className="text-xs font-bold text-zinc-100 truncate flex-1 tracking-tight"
+                                title={session.trainerName}
+                              >
+                                {session.trainerName}
+                              </span>
+                            </div>
+
+                            {/* 2. Badge Trạng thái & Số bài tập */}
+                            <div className="flex items-center justify-between gap-1 pt-0.5">
+                              <span
+                                className={cn(
+                                  "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] font-medium border",
+                                  isCompleted
+                                    ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
+                                    : session.status === "SCHEDULED"
+                                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                                    : session.status === "RESCHEDULED"
+                                    ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                                    : "border-zinc-700 bg-zinc-800 text-zinc-400"
+                                )}
+                              >
+                                <span className="size-1 rounded-full bg-current" />
+                                {isCompleted
+                                  ? "Hoàn thành"
+                                  : session.status === "SCHEDULED"
+                                  ? "Sắp diễn ra"
+                                  : session.status === "RESCHEDULED"
+                                  ? "Đã dời"
+                                  : "Đã hủy"}
+                              </span>
+
+                              {session.exercisesCount > 0 && (
+                                <span
+                                  className="inline-flex items-center gap-1 text-[9px] font-mono font-medium text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded-md shrink-0"
+                                  title={session.exercisesCount + " bài tập"}
+                                >
+                                  <Dumbbell className="size-2.5 shrink-0" />
+                                  <span>{session.exercisesCount} bài</span>
+                                </span>
+                              )}
+                            </div>
+
+                            {/* 3. Khung giờ ca tập */}
+                            <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-zinc-200">
+                              <Clock className="size-3 text-cyan-400 shrink-0" />
                               <span>{session.startTime} – {session.endTime}</span>
                             </div>
-                            {session.slotNumber && (
-                              <span className="text-[9px] text-zinc-500">S{session.slotNumber}</span>
-                            )}
+
+                            {/* 4. Tên bài tập / Tiêu điểm buổi tập */}
+                            <p className="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors line-clamp-2 leading-snug">
+                              {session.planName}
+                            </p>
                           </div>
-
-                          {/* 2. Badge trạng thái */}
-                          <div className="mt-1">
-                            <span
-                              className={cn(
-                                "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[9px] font-medium border",
-                                isCompleted
-                                  ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
-                                  : session.status === "SCHEDULED"
-                                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-                                  : session.status === "RESCHEDULED"
-                                  ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
-                                  : "border-zinc-700 bg-zinc-800 text-zinc-400"
-                              )}
-                            >
-                              <span className="size-1 rounded-full bg-current" />
-                              {isCompleted
-                                ? "Hoàn thành"
-                                : session.status === "SCHEDULED"
-                                ? "Sắp diễn ra"
-                                : session.status === "RESCHEDULED"
-                                ? "Đã dời"
-                                : "Đã hủy"}
-                            </span>
-                          </div>
-
-                          {/* 3. Tên bài tập / Tiêu điểm buổi tập */}
-                          <p className="mt-1.5 text-xs font-bold text-white group-hover:text-emerald-300 transition-colors line-clamp-1">
-                            {session.planName}
-                          </p>
-
-                          {/* 4. Huấn luyện viên phụ trách */}
-                          <div className="mt-1.5 flex items-center gap-1.5">
-                            <Avatar
-                              name={session.trainerName}
-                              src={session.trainer.avatarUrl || undefined}
-                              className="size-5 shrink-0 border border-zinc-700"
-                            />
-                            <span className="truncate text-[10px] text-zinc-400">
-                              {session.trainerName}
-                            </span>
-                          </div>
-
-                          {/* Số lượng bài tập */}
-                          {session.exercisesCount > 0 && (
-                            <div className="mt-1.5 flex items-center gap-1 text-[10px] text-zinc-500 font-mono">
-                              <Dumbbell className="size-2.5 text-zinc-500" />
-                              <span>{session.exercisesCount} bài tập</span>
-                            </div>
-                          )}
                         </div>
                       );
                     })}
 
-                    {/* Hiển thị khung giờ rảnh hàng tuần nếu chưa có ca tập nào */}
-                    {daySessions.length === 0 && dayFreeSlots.length > 0 && (
-                      <div className="rounded-lg border border-dashed border-zinc-800 bg-zinc-900/20 p-2 text-center">
-                        <span className="text-[10px] text-zinc-500 font-mono block">
-                          Khung giờ rảnh:
+                    {daySessions.length === 0 && (
+                      <div className="flex-1 flex flex-col items-center justify-center py-6 text-zinc-600 gap-1.5 select-none">
+                        <Coffee className="size-4 opacity-35 stroke-[1.5]" />
+                        <span className="text-[11px] font-medium text-zinc-500 tracking-wide">
+                          Nghỉ ngơi
                         </span>
-                        {dayFreeSlots.map((fs) => (
-                          <span
-                            key={fs.id}
-                            className="inline-block mt-0.5 text-[10px] text-zinc-400 font-mono bg-zinc-800/40 px-1.5 py-0.5 rounded"
-                          >
-                            {fs.startTime} - {fs.endTime}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    {daySessions.length === 0 && dayFreeSlots.length === 0 && (
-                      <div className="flex-1 grid place-items-center py-4">
-                        <span className="text-[10px] text-zinc-600 font-mono">-- Trống --</span>
                       </div>
                     )}
                   </div>
