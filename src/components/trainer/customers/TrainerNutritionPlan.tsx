@@ -9,12 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useId } from "../useId";
 
-// Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/trainer/customers/[id]/nutrition)
-import { findCustomer } from "@/lib/mock/trainer";
-
 export function TrainerNutritionPlan() {
   const id = useId();
-  const c = findCustomer(id);
   const [kcal, setKcal] = useState(1650);
   const [macro, setMacro] = useState({ p: 30, c: 45, f: 25 });
 
@@ -35,7 +31,7 @@ export function TrainerNutritionPlan() {
     <OPage
       area="trainer"
       title="Kế hoạch dinh dưỡng"
-      parent={{ label: c.name, to: `/trainer/customers/${c.id}` }}
+      parent={{ label: "Hồ sơ học viên", to: `/trainer/customers/${id}` }}
     >
       <form
         className="grid gap-6 lg:grid-cols-3"

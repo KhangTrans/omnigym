@@ -33,7 +33,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useId } from "../useId";
-import { findCustomer } from "@/lib/mock/trainer";
 import { authFetch } from "@/app/AuthProvider";
 import {
   ExerciseVideoPlayer,
@@ -177,7 +176,6 @@ function getEnrichedSetNote(
 export function TrainerCustomerAiPlan() {
   const rawId = useId();
   const id = rawId ? rawId.replace(/^\$/, "") : "";
-  const c = findCustomer(id);
 
   // Tham số cấu hình gửi cho AI
   const [goal, setGoal] = useState<string>("FAT_LOSS");
@@ -348,7 +346,7 @@ export function TrainerCustomerAiPlan() {
       area="trainer"
       title="Trợ Lý AI Đề Xuất Giáo Án (AI Copilot Workout Planner)"
       parent={{
-        label: aiResult?.customerSummary?.fullName || c.name || "Hồ sơ học viên",
+        label: aiResult?.customerSummary?.fullName || customerProfile?.fullName || "Hồ sơ học viên",
         to: `/trainer/customers/${id}`,
       }}
     >
