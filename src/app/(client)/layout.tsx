@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import CheckInQrModal from "@/components/customer/CheckInQrModal";
 import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
+import { NotificationPopover } from "@/components/shared/NotificationPopover";
 
 export default function ClientLayout({
   children,
@@ -548,12 +549,7 @@ export default function ClientLayout({
             </div>
 
             {/* Notification Bell - chỉ hiện khi đã đăng nhập */}
-            {isSignedIn && (
-              <button className="relative p-2 text-zinc-400 hover:text-zinc-200 bg-[#151820] border border-[#1f232b] rounded-lg flex items-center justify-center transition-colors">
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-rose-500" />
-                <Bell className="w-4 h-4" />
-              </button>
-            )}
+            {isSignedIn && <NotificationPopover />}
 
             {/* Dynamic QR Check-in button - Responsive (chỉ hiện khi đã đăng nhập) */}
             {isSignedIn && (
