@@ -265,13 +265,16 @@ export default function AdminLayout({
   const menuItems = filteredMenuGroups.flatMap((g) => g.items);
 
   // Kiểm tra quyền truy cập route hiện tại đối với vai trò của người dùng
-  const currentRouteItem = menuGroups
-    .flatMap((g) => g.items)
-    .find(
-      (item) =>
-        pathname === item.href ||
-        (item.href !== "/admin/dashboard" && pathname.startsWith(item.href + "/"))
-    );
+  const allRouteItems = menuGroups.flatMap((g) => g.items);
+  // Ưu tiên so khớp chính xác (exact match) trước các đường dẫn dài hơn để tránh nhầm route cha
+  const currentRouteItem =
+    allRouteItems.find((item) => pathname === item.href) ||
+    allRouteItems
+      .filter(
+        (item) =>
+          item.href !== "/admin/dashboard" && pathname.startsWith(item.href + "/")
+      )
+      .sort((a, b) => b.href.length - a.href.length)[0];
 
   const isRouteUnauthorized = Boolean(
     currentRouteItem?.roles &&

@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/app/AuthProvider";
 import {
   ChevronRight,
   ChevronLeft,
@@ -62,9 +64,25 @@ interface StatisticsResponseData {
 }
 
 export default function PaymentStatisticsPage() {
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
+  const role = (user?.role || "").toUpperCase();
+  const roles = (user?.roles || []).map((r) => r.toUpperCase());
+  const allRoles = Array.from(new Set([role, ...roles]));
+  const canViewStatistics =
+    allRoles.includes("ADMIN") ||
+    allRoles.includes("SYSTEM_ADMIN") ||
+    allRoles.includes("MANAGER");
+
   const [data, setData] = useState<StatisticsResponseData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!authLoading && !canViewStatistics) {
+      router.replace("/admin/payments");
+    }
+  }, [authLoading, canViewStatistics, router]);
 
   const [filters, setFilters] = useState<FilterState>({
     timeRange: "LAST_30_DAYS",
@@ -102,6 +120,7 @@ export default function PaymentStatisticsPage() {
   }, [data?.timeRangeInfo]);
 
   const fetchStatistics = useCallback(async (currentFilters = filters) => {
+    if (!canViewStatistics) return;
     setLoading(true);
     setError(null);
 
@@ -226,6 +245,17 @@ export default function PaymentStatisticsPage() {
       maximumFractionDigits: 0,
     }).format(val);
   };
+
+  if (authLoading || !canViewStatistics) {
+    return (
+      <div className="min-h-[400px] flex items-center justify-center text-zinc-400">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-emerald-500/40 border-t-emerald-500 rounded-full animate-spin" />
+          <p className="text-xs font-medium tracking-wide text-zinc-400">Đang kiểm tra quyền truy cập...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

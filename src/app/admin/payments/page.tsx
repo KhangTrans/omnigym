@@ -16,6 +16,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
+import { useAuth } from "@/app/AuthProvider";
 import { DataTable, Column } from "@/components/shared/DataTable";
 import { Button } from "@/components/ui/button";
 import {
@@ -53,6 +54,15 @@ interface PaginationState {
 }
 
 export default function AdminPaymentListPage() {
+  const { user } = useAuth();
+  const role = (user?.role || "").toUpperCase();
+  const roles = (user?.roles || []).map((r) => r.toUpperCase());
+  const allRoles = Array.from(new Set([role, ...roles]));
+  const canViewStatistics =
+    allRoles.includes("ADMIN") ||
+    allRoles.includes("SYSTEM_ADMIN") ||
+    allRoles.includes("MANAGER");
+
   const [data, setData] = useState<PaymentTransactionItem[]>([]);
   const [summary, setSummary] = useState<PaymentSummaryData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -485,19 +495,21 @@ export default function AdminPaymentListPage() {
       </div>
 
       {/* Tab Navigation Switcher between Payment List and Statistics */}
-      <div className="flex items-center gap-2 border-b border-white/[0.07] overflow-x-auto no-scrollbar">
-        <div className="pb-2.5 px-3 text-xs font-semibold border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap shrink-0">
-          <Receipt className="w-4 h-4" />
-          Danh sách giao dịch
+      {canViewStatistics && (
+        <div className="flex items-center gap-2 border-b border-white/[0.07] overflow-x-auto no-scrollbar">
+          <div className="pb-2.5 px-3 text-xs font-semibold border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap shrink-0">
+            <Receipt className="w-4 h-4" />
+            Danh sách giao dịch
+          </div>
+          <Link
+            href="/admin/payments/statistics"
+            className="pb-2.5 px-3 text-xs font-medium border-b-2 border-transparent text-zinc-400 hover:text-white transition-colors flex items-center gap-2 whitespace-nowrap shrink-0"
+          >
+            <TrendingUp className="w-4 h-4" />
+            Báo cáo doanh thu & dòng tiền
+          </Link>
         </div>
-        <Link
-          href="/admin/payments/statistics"
-          className="pb-2.5 px-3 text-xs font-medium border-b-2 border-transparent text-zinc-400 hover:text-white transition-colors flex items-center gap-2 whitespace-nowrap shrink-0"
-        >
-          <TrendingUp className="w-4 h-4" />
-          Báo cáo doanh thu & dòng tiền
-        </Link>
-      </div>
+      )}
 
       {/* Thẻ thống kê tóm tắt nhanh */}
       <PaymentSummaryCards summary={summary} loading={loading} />
