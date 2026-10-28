@@ -84,11 +84,7 @@ export default function ClientLayout({
           router.replace("/trainer/dashboard");
         }
       } else if (isAdminOrStaff) {
-        if (isStaffOnly) {
-          router.replace("/admin/check-in");
-        } else {
-          router.replace("/admin/dashboard");
-        }
+        router.replace("/admin/dashboard");
       }
     } else if (!loading && !isSignedIn && isCustomerOnlyRoute) {
       router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
@@ -105,7 +101,7 @@ export default function ClientLayout({
             {isTrainer
               ? "Đang chuyển hướng tới Không gian Huấn luyện viên..."
               : isStaffOnly
-              ? "Đang chuyển hướng tới Quầy Lễ tân Check-in..."
+              ? "Đang chuyển hướng tới Dashboard Lễ tân..."
               : isAdminOrStaff
               ? "Đang chuyển hướng tới Không gian Quản trị..."
               : !isSignedIn && isCustomerOnlyRoute

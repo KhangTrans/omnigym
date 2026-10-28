@@ -18,17 +18,7 @@ export default function AdminIndexPage() {
       const roles = (user?.roles || []).map((r) => r.toUpperCase());
       const allRoles = Array.from(new Set([role, ...roles]));
 
-      const isStaffOnly =
-        allRoles.includes("STAFF") &&
-        !allRoles.includes("ADMIN") &&
-        !allRoles.includes("SYSTEM_ADMIN") &&
-        !allRoles.includes("MANAGER");
-
-      if (isStaffOnly) {
-        router.replace("/admin/check-in");
-      } else {
-        router.replace("/admin/dashboard");
-      }
+      router.replace("/admin/dashboard");
     }
   }, [user, loading, isSignedIn, router]);
 

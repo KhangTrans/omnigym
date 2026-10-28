@@ -32,13 +32,11 @@ export function getRedirectPathByRole(user: User | null | undefined): string {
     allRoles.includes("SYSTEM_ADMIN") ||
     allRoles.includes("MANAGER");
 
-  if (isAdminOrManager) {
-    return "/admin/dashboard";
-  }
+  const isStaff = allRoles.includes("STAFF");
 
-  // Nhan vien le tan (STAFF) duoc chuyen thang toi man hinh Quet Ma Check-in
-  if (allRoles.includes("STAFF")) {
-    return "/admin/check-in";
+  // Quan tri vien, Quan ly hoac Nhan vien le tan (STAFF) deu chuyen vao Dashboard tuong ung
+  if (isAdminOrManager || isStaff) {
+    return "/admin/dashboard";
   }
 
   if (role === "TRAINER" || roles.includes("TRAINER")) {

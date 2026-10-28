@@ -115,9 +115,8 @@ export default function AdminLayout({
           } else {
             router.push("/");
           }
-        } else if (isStaffOnly && (pathname === "/admin" || pathname === "/admin/dashboard")) {
-          // Nhân viên lễ tân (STAFF) không có quyền vào trang Dashboard tổng quan, chuyển thẳng tới Quét Mã Check-in
-          router.replace("/admin/check-in");
+        } else if (pathname === "/admin") {
+          router.replace("/admin/dashboard");
         }
       }
     }
@@ -150,10 +149,10 @@ export default function AdminLayout({
       title: "Tổng quan & Hội viên",
       items: [
         {
-          name: "Trang Quản Trị",
+          name: isStaffOnly ? "Tổng Quan Lễ Tân" : "Trang Quản Trị",
           href: "/admin/dashboard",
           icon: <LayoutDashboard className="w-4 h-4" />,
-          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
+          roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Quét Mã Check-in",
@@ -332,18 +331,6 @@ export default function AdminLayout({
     );
   }
 
-  // Chuyển hướng trực tiếp khi tài khoản Staff vào /admin hoặc /admin/dashboard
-  if (isStaffOnly && (pathname === "/admin" || pathname === "/admin/dashboard")) {
-    return (
-      <div className="min-h-screen bg-[#090d14] flex items-center justify-center text-zinc-400">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-emerald-500/40 border-t-emerald-500 rounded-full animate-spin" />
-          <p className="text-xs font-medium tracking-wide text-zinc-400">Đang chuyển hướng tới Quét Mã Check-in...</p>
-        </div>
-      </div>
-    );
-  }
-
   const displayName = user?.fullName || "Quản trị viên";
   const isStaff = user?.role === "STAFF" || user?.roles?.includes("STAFF");
   const isManager = user?.role === "MANAGER" || user?.roles?.includes("MANAGER");
@@ -372,9 +359,9 @@ export default function AdminLayout({
           }`}
         >
           <Link
-            href={isStaffOnly ? "/admin/check-in" : "/admin/dashboard"}
+            href="/admin/dashboard"
             className="flex items-center gap-2.5 overflow-hidden group cursor-pointer"
-            title={isStaffOnly ? "OMNIGYM Check-in" : "OMNIGYM Admin"}
+            title="OMNIGYM"
           >
             <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-black border border-white/10 shrink-0">
               <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
@@ -510,7 +497,7 @@ export default function AdminLayout({
       >
         <div className="h-15 flex items-center px-4 justify-between border-b border-white/[0.08]">
           <Link
-            href={isStaffOnly ? "/admin/check-in" : "/admin/dashboard"}
+            href="/admin/dashboard"
             onClick={() => setIsSidebarOpen(false)}
             className="flex items-center gap-2.5"
           >
