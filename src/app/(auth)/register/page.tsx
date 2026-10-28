@@ -401,13 +401,13 @@ export default function RegisterPage() {
         </button>
       </div>
 
-      {/* Social Sign Up Placeholders */}
-      <div className="grid grid-cols-2 gap-3">
+      {/* Social Sign Up (Google Only - Facebook Removed) */}
+      <div>
         <button
           type="button"
           onClick={handleGoogleClick}
           disabled={loading || googleLoading}
-          className="py-2.5 px-4 border border-white/[0.08] hover:border-white/[0.15] bg-[#111622] hover:bg-white/[0.04] text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+          className="w-full h-11 px-4 border border-white/[0.1] hover:border-emerald-500/40 bg-[#111522] hover:bg-[#161c2d] text-white text-xs sm:text-sm font-medium rounded-xl flex items-center justify-center gap-3 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:shadow-emerald-500/5 active:scale-[0.99] disabled:opacity-50"
         >
           {googleLoading ? (
             <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
@@ -431,18 +431,7 @@ export default function RegisterPage() {
               />
             </svg>
           )}
-          <span>{googleLoading ? "Đang xử lý..." : "Google"}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => alert("Đăng ký bằng Facebook đang được hoàn thiện.")}
-          className="py-2.5 px-4 border border-white/[0.08] bg-[#111622] opacity-50 cursor-not-allowed text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2"
-        >
-          <svg className="w-4 h-4 fill-current text-[#1877F2]" viewBox="0 0 24 24">
-            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-          </svg>
-          Facebook
+          <span>{googleLoading ? "Đang xử lý Google..." : "Đăng ký nhanh với tài khoản Google"}</span>
         </button>
       </div>
 

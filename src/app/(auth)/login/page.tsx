@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, AlertCircle, Loader2, Dumbbell } from "lucide-react";
+import { Eye, EyeOff, AlertCircle, Loader2, Dumbbell, Mail, Lock, Sparkles, ArrowRight } from "lucide-react";
 import { useAuth, getRedirectPathByRole } from "../../AuthProvider";
 
 export default function LoginPage() {
@@ -209,33 +209,40 @@ export default function LoginPage() {
 
   return (
     <div className="space-y-6 text-zinc-300">
-      {/* Title */}
-      <div className="text-center lg:text-left space-y-1.5">
-        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-          Chào mừng trở lại
+      {/* Title & Badge */}
+      <div className="text-center lg:text-left space-y-2">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>Cổng đăng nhập hệ thống</span>
+        </div>
+        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          Chào mừng trở lại!
         </h2>
         <p className="text-xs sm:text-sm text-zinc-400">
-          Đăng nhập để tiếp tục hành trình tập luyện của bạn
+          Đăng nhập để tiếp tục hành trình tập luyện & bứt phá giới hạn
         </p>
       </div>
 
-      {/* Auth Tabs */}
-      <div className="p-1 bg-[#111622] rounded-lg flex gap-1 border border-white/[0.08]">
-        <button className="flex-1 py-1.5 text-xs font-semibold rounded-md bg-zinc-800 text-white shadow-xs">
+      {/* Segmented Auth Tabs */}
+      <div className="p-1 bg-[#10131c] rounded-xl flex gap-1 border border-white/[0.08] shadow-inner">
+        <button className="flex-1 py-2 text-xs font-semibold rounded-lg bg-zinc-800 text-white shadow-sm border border-white/[0.08] transition-all">
           Đăng nhập
         </button>
-        <Link href="/register" className="flex-1 py-1.5 text-xs font-medium rounded-md text-zinc-400 hover:text-zinc-200 text-center transition-colors">
-          Đăng ký
+        <Link
+          href="/register"
+          className="flex-1 py-2 text-xs font-medium rounded-lg text-zinc-400 hover:text-zinc-100 text-center transition-colors"
+        >
+          Đăng ký tài khoản
         </Link>
       </div>
 
-      {/* Social Login Buttons */}
-      <div className="grid grid-cols-2 gap-3">
+      {/* Social Login Button (Google Only - Facebook Removed) */}
+      <div>
         <button
           type="button"
           onClick={handleGoogleClick}
           disabled={loading || googleLoading}
-          className="py-2.5 px-4 border border-zinc-800 hover:border-zinc-700 bg-[#090d14] hover:bg-zinc-900/60 text-white text-xs font-medium rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+          className="w-full h-11 px-4 border border-white/[0.1] hover:border-emerald-500/40 bg-[#111522] hover:bg-[#161c2d] text-white text-xs sm:text-sm font-medium rounded-xl flex items-center justify-center gap-3 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:shadow-emerald-500/5 active:scale-[0.99] disabled:opacity-50"
         >
           {googleLoading ? (
             <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
@@ -259,56 +266,52 @@ export default function LoginPage() {
               />
             </svg>
           )}
-          <span>{googleLoading ? "Đang xử lý..." : "Google"}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => alert("Đăng nhập bằng Facebook đang được hoàn thiện.")}
-          className="py-2.5 px-4 border border-zinc-800 bg-[#090d14] opacity-50 cursor-not-allowed text-white text-xs font-medium rounded-lg flex items-center justify-center gap-2"
-        >
-          <svg className="w-4 h-4 fill-current text-[#1877F2]" viewBox="0 0 24 24">
-            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-          </svg>
-          Facebook
+          <span>{googleLoading ? "Đang xác thực Google..." : "Tiếp tục với tài khoản Google"}</span>
         </button>
       </div>
 
       {/* Divider */}
-      <div className="relative flex items-center justify-center my-5">
+      <div className="relative flex items-center justify-center my-6">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-white/[0.08]"></div>
         </div>
-        <span className="relative px-3 text-[11px] font-medium text-zinc-500 bg-[#090d14]">
-          Hoặc đăng nhập bằng email
+        <span className="relative px-3 text-[11px] font-medium text-zinc-500 bg-[#07090e]">
+          hoặc đăng nhập bằng email
         </span>
       </div>
 
       {/* Alerts */}
       {errorMsg && (
-        <div className="p-3 bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs font-medium rounded-lg flex items-center gap-2 animate-fade-in">
-          <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
-          <span>{errorMsg}</span>
+        <div className="p-3.5 bg-rose-500/10 border border-rose-500/25 text-rose-300 text-xs font-medium rounded-xl flex items-start gap-2.5 animate-in fade-in slide-in-from-top-1 duration-200">
+          <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
+          <span className="leading-relaxed">{errorMsg}</span>
         </div>
       )}
 
       {/* Form */}
       <form onSubmit={handleLoginSubmit} className="space-y-4">
+        {/* Email Field */}
         <div>
           <label className="block text-xs font-medium text-zinc-300 mb-1.5">
             Địa chỉ email
           </label>
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-3.5 py-2.5 bg-[#090d14] border border-zinc-800 focus:border-emerald-500/50 rounded-lg text-xs text-white focus:outline-none transition-colors"
-            placeholder="email@gmail.com"
-            disabled={loading || googleLoading}
-          />
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+              <Mail className="w-4 h-4" />
+            </div>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full h-11 pl-10 pr-3.5 bg-[#0e121b] border border-white/[0.09] hover:border-white/[0.18] focus:border-emerald-500/70 focus:ring-4 focus:ring-emerald-500/10 rounded-xl text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-all duration-200"
+              placeholder="tenban@gmail.com"
+              disabled={loading || googleLoading}
+            />
+          </div>
         </div>
 
+        {/* Password Field */}
         <div>
           <div className="flex justify-between items-center mb-1.5">
             <label className="block text-xs font-medium text-zinc-300">
@@ -316,68 +319,81 @@ export default function LoginPage() {
             </label>
           </div>
           <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+              <Lock className="w-4 h-4" />
+            </div>
             <input
               type={showPassword ? "text" : "password"}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-[#090d14] border border-zinc-800 focus:border-emerald-500/50 rounded-lg text-xs text-white focus:outline-none pr-10 transition-colors"
-              placeholder="••••••••"
+              className="w-full h-11 pl-10 pr-10 bg-[#0e121b] border border-white/[0.09] hover:border-white/[0.18] focus:border-emerald-500/70 focus:ring-4 focus:ring-emerald-500/10 rounded-xl text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-all duration-200"
+              placeholder="Nhập mật khẩu của bạn"
               disabled={loading || googleLoading}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 p-1 flex items-center justify-center cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 p-1 flex items-center justify-center cursor-pointer transition-colors"
               disabled={loading || googleLoading}
+              title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
-        {/* Checkbox and Forgot Password */}
-        <div className="flex justify-between items-center text-xs">
-          <label className="flex items-center gap-2 cursor-pointer select-none">
+        {/* Remember me & Forgot Password */}
+        <div className="flex justify-between items-center text-xs pt-0.5">
+          <label className="flex items-center gap-2 cursor-pointer select-none group">
             <input
               type="checkbox"
-              className="w-3.5 h-3.5 border border-zinc-800 bg-[#090d14] rounded text-emerald-500 focus:ring-0"
+              className="w-4 h-4 border border-zinc-700 rounded bg-[#0e121b] text-emerald-500 focus:ring-emerald-500/20 focus:ring-offset-0 transition-colors accent-emerald-500"
               disabled={loading || googleLoading}
             />
-            <span className="text-zinc-400 font-normal">Ghi nhớ đăng nhập</span>
+            <span className="text-zinc-400 group-hover:text-zinc-300 transition-colors">
+              Ghi nhớ đăng nhập
+            </span>
           </label>
-          <Link href="/forgot-password" className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors">
+          <Link
+            href="/forgot-password"
+            className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors hover:underline"
+          >
             Quên mật khẩu?
           </Link>
         </div>
 
-        {/* Submit */}
+        {/* Primary Submit Button */}
         <button
           type="submit"
-          className="w-full py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer shadow-xs"
+          className="w-full h-11 bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black font-bold text-xs sm:text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 active:scale-[0.99] disabled:opacity-50 cursor-pointer mt-2"
           disabled={loading || googleLoading}
         >
-          {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-          <span>Đăng nhập</span>
+          {loading ? (
+            <Loader2 className="w-4 h-4 animate-spin text-black" />
+          ) : (
+            <ArrowRight className="w-4 h-4 text-black" />
+          )}
+          <span>{loading ? "Đang xử lý đăng nhập..." : "Đăng nhập ngay"}</span>
         </button>
       </form>
 
-      {/* Banner đăng ký Huấn luyện viên */}
-      <div className="p-3.5 bg-[#111622] border border-white/[0.07] rounded-xl flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="size-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+      {/* Banner Huấn luyện viên Tuyển dụng */}
+      <div className="p-3.5 bg-gradient-to-r from-[#101420] to-[#121827] border border-emerald-500/20 rounded-xl flex items-center justify-between gap-3 shadow-sm hover:border-emerald-500/30 transition-all">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="size-9 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center shrink-0 shadow-sm">
             <Dumbbell className="size-4 text-emerald-400" />
           </div>
           <div className="text-left min-w-0">
             <p className="text-xs font-semibold text-white truncate">Bạn là Huấn luyện viên?</p>
-            <p className="text-[10px] text-zinc-400 truncate">Ứng tuyển gia nhập đội ngũ PT OmniGym</p>
+            <p className="text-[11px] text-zinc-400 truncate">Ứng tuyển gia nhập đội ngũ PT OmniGym</p>
           </div>
         </div>
         <Link
           href="/dang-ky-pt"
-          className="px-3 py-1.5 bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-zinc-200 hover:text-white text-xs font-medium rounded-lg transition-colors shrink-0 cursor-pointer"
+          className="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 hover:border-emerald-500/50 text-emerald-300 hover:text-emerald-200 text-xs font-semibold rounded-lg transition-all shrink-0 cursor-pointer"
         >
-          Đăng ký
+          Ứng tuyển →
         </Link>
       </div>
     </div>
