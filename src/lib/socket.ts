@@ -25,6 +25,7 @@ export function getChatSocket(): Socket | null {
   // Tái sử dụng socket instance đã có nếu token không đổi
   if (chatSocket && currentToken === token) {
     if (!chatSocket.connected && !chatSocket.active) {
+      chatSocket.auth = { token: `Bearer ${token}` };
       chatSocket.connect();
     }
     return chatSocket;
@@ -40,8 +41,14 @@ export function getChatSocket(): Socket | null {
     process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
 
   chatSocket = io(`${backendUrl}/chat`, {
-    auth: {
-      token: `Bearer ${token}`,
+    auth: (cb) => {
+      const latestToken =
+        typeof window !== "undefined"
+          ? localStorage.getItem("omnigym_token") ||
+            localStorage.getItem("accessToken") ||
+            localStorage.getItem("token")
+          : null;
+      cb({ token: latestToken ? `Bearer ${latestToken}` : "" });
     },
     transports: ["websocket", "polling"],
     reconnection: true,
