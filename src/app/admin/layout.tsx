@@ -198,16 +198,14 @@ export default function AdminLayout({
       title: "Tài chính & Vận hành",
       items: [
         {
-          name: "Danh Sách Thanh Toán",
+          name: isStaffOnly ? "Danh Sách Thanh Toán" : "Báo Cáo Doanh Thu",
           href: "/admin/payments",
-          icon: <Receipt className="w-4 h-4" />,
+          icon: isStaffOnly ? (
+            <Receipt className="w-4 h-4" />
+          ) : (
+            <TrendingUp className="w-4 h-4 text-emerald-400" />
+          ),
           roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
-        },
-        {
-          name: "Báo Cáo Doanh Thu & Dòng Tiền",
-          href: "/admin/payments/statistics",
-          icon: <TrendingUp className="w-4 h-4 text-emerald-400" />,
-          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Doanh Thu & Hoa Hồng",

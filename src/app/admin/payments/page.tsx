@@ -68,17 +68,25 @@ function AdminPaymentContent() {
     allRoles.includes("SYSTEM_ADMIN") ||
     allRoles.includes("MANAGER");
 
-  // Tab State: "transactions" (Danh sách giao dịch) | "statistics" (Báo cáo doanh thu & dòng tiền)
-  const [activeTab, setActiveTab] = useState<"transactions" | "statistics">(
-    tabParam === "statistics" && canViewStatistics ? "statistics" : "transactions"
-  );
+  // Tab State: "statistics" (Báo cáo doanh thu & dòng tiền) | "transactions" (Danh sách giao dịch)
+  // Với Manager/Admin, mặc định vào tab Báo cáo doanh thu ("statistics")
+  // Với Staff (hoặc khi có query param ?tab=transactions), vào tab Danh sách giao dịch ("transactions")
+  const defaultTab = canViewStatistics
+    ? tabParam === "transactions"
+      ? "transactions"
+      : "statistics"
+    : "transactions";
+
+  const [activeTab, setActiveTab] = useState<"transactions" | "statistics">(defaultTab);
 
   // Đồng bộ tab từ URL query param nếu có
   useEffect(() => {
-    if (tabParam === "statistics" && canViewStatistics) {
-      setActiveTab("statistics");
-    } else if (tabParam === "transactions" || !tabParam) {
+    if (tabParam === "transactions") {
       setActiveTab("transactions");
+    } else if (tabParam === "statistics" && canViewStatistics) {
+      setActiveTab("statistics");
+    } else if (!tabParam) {
+      setActiveTab(canViewStatistics ? "statistics" : "transactions");
     }
   }, [tabParam, canViewStatistics]);
 
@@ -88,8 +96,8 @@ function AdminPaymentContent() {
     if (typeof window !== "undefined") {
       const url =
         tab === "statistics"
-          ? "/admin/payments?tab=statistics"
-          : "/admin/payments";
+          ? "/admin/payments"
+          : "/admin/payments?tab=transactions";
       window.history.replaceState(null, "", url);
     }
   };
@@ -468,21 +476,9 @@ function AdminPaymentContent() {
         </div>
       </div>
 
-      {/* Tab Navigation Switcher between Payment List and Statistics */}
+      {/* Tab Navigation Switcher between Statistics and Payment List */}
       {canViewStatistics && (
         <div className="flex items-center gap-2 border-b border-white/[0.07] overflow-x-auto no-scrollbar">
-          <button
-            type="button"
-            onClick={() => handleTabChange("transactions")}
-            className={`pb-2.5 px-3 text-xs font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-              activeTab === "transactions"
-                ? "border-emerald-500 text-emerald-400"
-                : "border-transparent text-zinc-400 hover:text-white"
-            }`}
-          >
-            <Receipt className="w-4 h-4" />
-            Danh sách giao dịch
-          </button>
           <button
             type="button"
             onClick={() => handleTabChange("statistics")}
@@ -494,6 +490,18 @@ function AdminPaymentContent() {
           >
             <TrendingUp className="w-4 h-4" />
             Báo cáo doanh thu & dòng tiền
+          </button>
+          <button
+            type="button"
+            onClick={() => handleTabChange("transactions")}
+            className={`pb-2.5 px-3 text-xs font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              activeTab === "transactions"
+                ? "border-emerald-500 text-emerald-400"
+                : "border-transparent text-zinc-400 hover:text-white"
+            }`}
+          >
+            <Receipt className="w-4 h-4" />
+            Danh sách giao dịch
           </button>
         </div>
       )}
