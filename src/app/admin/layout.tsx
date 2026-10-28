@@ -689,39 +689,12 @@ export default function AdminLayout({
                       type="text"
                       required
                       autoFocus
-                      placeholder="VD: CUS-231781 hoặc 0901234571"
+                      placeholder="VD: CUS-0001 hoặc 0901234567"
                       value={checkinInput}
                       onChange={(e) => setCheckinInput(e.target.value)}
                       disabled={isCheckinSubmitting}
                       className="w-full px-3.5 py-2.5 bg-[#090d14] border border-zinc-800 focus:border-emerald-500/50 rounded-lg text-xs text-white focus:outline-none transition-colors"
                     />
-                  </div>
-
-                  <div className="p-3 bg-[#090d14] rounded-lg border border-white/[0.06] text-xs text-zinc-400 space-y-1.5">
-                    <p className="font-medium text-zinc-300 text-[11px]">Tài khoản thử nghiệm nhanh:</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setCheckinInput("CUS-231781")}
-                        className="px-2 py-0.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-mono text-[11px] rounded border border-emerald-500/20"
-                      >
-                        CUS-231781 (Khang CT • Có gói)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCheckinInput("CUS-924169")}
-                        className="px-2 py-0.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 font-mono text-[11px] rounded border border-amber-500/20"
-                      >
-                        CUS-924169 (Chỉ có PT)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCheckinInput("CUS-779706")}
-                        className="px-2 py-0.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-mono text-[11px] rounded border border-rose-500/20"
-                      >
-                        CUS-779706 (Khóa)
-                      </button>
-                    </div>
                   </div>
 
                   <div className="pt-1 text-center">
