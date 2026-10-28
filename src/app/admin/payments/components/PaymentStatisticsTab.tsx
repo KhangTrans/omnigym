@@ -2,8 +2,6 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
-  Download,
-  Printer,
   RefreshCw,
   AlertCircle,
   Calendar,
@@ -178,44 +176,6 @@ export default function PaymentStatisticsTab() {
     fetchStatistics(resetValues);
   };
 
-  // Xuất file CSV báo cáo dòng tiền
-  const handleExportCSV = () => {
-    if (!data || !data.trend.length) return;
-
-    const headers = [
-      "Mốc thời gian",
-      "Nhãn",
-      "Doanh thu vào (VNĐ)",
-      "Tiền hoàn trả (VNĐ)",
-      "Dòng tiền ròng (VNĐ)",
-      "Số lượng giao dịch",
-    ];
-
-    const rows = data.trend.map((point) => [
-      point.period,
-      point.label,
-      point.inflow,
-      point.outflow,
-      point.netFlow,
-      point.transactionCount,
-    ]);
-
-    const csvContent =
-      "data:text/csv;charset=utf-8,\uFEFF" +
-      [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute(
-      "download",
-      `OmniGym_Payment_Statistics_${data.timeRangeInfo.timeRange}_${new Date().toISOString().slice(0, 10)}.csv`
-    );
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat("vi-VN", {
       style: "currency",
@@ -237,43 +197,18 @@ export default function PaymentStatisticsTab() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => fetchStatistics()}
-            disabled={loading}
-            className="h-8 border-white/[0.08] bg-[#090d14] hover:bg-white/[0.08] text-zinc-300 hover:text-white rounded-lg text-xs cursor-pointer"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`}
-            />
-            Làm mới
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              if (typeof window !== "undefined") window.print();
-            }}
-            disabled={loading || !data}
-            className="h-8 border-white/[0.08] bg-[#090d14] hover:bg-white/[0.08] text-zinc-300 hover:text-white rounded-lg text-xs cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5 mr-1.5 text-sky-400" />
-            In báo cáo
-          </Button>
-
-          <Button
-            size="sm"
-            onClick={handleExportCSV}
-            disabled={loading || !data}
-            className="h-8 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg shadow-xs transition-colors cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 mr-1.5 text-emerald-600" />
-            Xuất CSV
-          </Button>
-        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => fetchStatistics()}
+          disabled={loading}
+          className="h-8 border-white/[0.08] bg-[#090d14] hover:bg-white/[0.08] text-zinc-300 hover:text-white rounded-lg text-xs cursor-pointer self-end sm:self-auto shrink-0"
+        >
+          <RefreshCw
+            className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`}
+          />
+          Làm mới
+        </Button>
       </div>
 
       {/* Error Banner */}
