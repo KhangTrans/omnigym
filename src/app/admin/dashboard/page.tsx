@@ -35,8 +35,10 @@ import {
   Cell,
 } from "recharts";
 import { api } from "@/lib/api-client";
+import { useAuth } from "@/app/AuthProvider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TopTrainersPodium } from "@/components/admin/trainers/ranking/TopTrainersPodium";
+import StaffDashboardView from "./components/StaffDashboardView";
 import {
   TopTrainersResponse,
   TopTrainerItem,
@@ -84,6 +86,18 @@ interface DashboardPaymentStats {
 const SOURCE_COLORS = ["#10b981", "#6366f1", "#f59e0b"];
 
 export default function AdminDashboardPage() {
+  const { user, loading: authLoading } = useAuth();
+  const role = (user?.role || "").toUpperCase();
+  const roles = (user?.roles || []).map((r) => r.toUpperCase());
+  const allRoles = Array.from(new Set([role, ...roles]));
+
+  const isManagerOrAdmin =
+    allRoles.includes("ADMIN") ||
+    allRoles.includes("SYSTEM_ADMIN") ||
+    allRoles.includes("MANAGER");
+
+  const isStaffOnly = allRoles.includes("STAFF") && !isManagerOrAdmin;
+
   const [stats, setStats] = useState<DashboardPaymentStats | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [timeRange, setTimeRange] = useState<string>("THIS_MONTH");
@@ -97,6 +111,7 @@ export default function AdminDashboardPage() {
   const [isCheckInLoading, setIsCheckInLoading] = useState<boolean>(true);
 
   const fetchDashboardStats = useCallback(async (preset = timeRange) => {
+    if (isStaffOnly) return;
     setLoading(true);
     try {
       const res = await api.get<any>("/api/payments/statistics", {
@@ -108,9 +123,10 @@ export default function AdminDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [timeRange]);
+  }, [timeRange, isStaffOnly]);
 
   const fetchTodayCheckIns = useCallback(async () => {
+    if (isStaffOnly) return;
     try {
       setIsCheckInLoading(true);
       const res = await api.get<any>("/api/check-in/statistics", {
@@ -128,15 +144,23 @@ export default function AdminDashboardPage() {
     } finally {
       setIsCheckInLoading(false);
     }
-  }, []);
+  }, [isStaffOnly]);
 
   useEffect(() => {
-    fetchDashboardStats(timeRange);
-  }, [timeRange, fetchDashboardStats]);
+    if (!authLoading && !isStaffOnly) {
+      fetchDashboardStats(timeRange);
+    }
+  }, [timeRange, fetchDashboardStats, authLoading, isStaffOnly]);
 
   useEffect(() => {
-    fetchTodayCheckIns();
-  }, [fetchTodayCheckIns]);
+    if (!authLoading && !isStaffOnly) {
+      fetchTodayCheckIns();
+    }
+  }, [fetchTodayCheckIns, authLoading, isStaffOnly]);
+
+  if (isStaffOnly) {
+    return <StaffDashboardView />;
+  }
 
   // Top 3 Trainers (UC-57.4)
   const [topTrainers, setTopTrainers] = useState<TopTrainerItem[]>([]);
@@ -204,7 +228,7 @@ export default function AdminDashboardPage() {
 
         <div className="flex items-center gap-2.5">
           <Link
-            href="/admin/payments/statistics"
+            href="/admin/payments?tab=statistics"
             className="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors"
           >
             <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
@@ -454,7 +478,7 @@ export default function AdminDashboardPage() {
             </div>
 
             <Link
-              href="/admin/payments/statistics"
+              href="/admin/payments?tab=statistics"
               className="text-zinc-300 hover:text-white font-medium flex items-center gap-1 transition-colors"
             >
               Xem đầy đủ biểu đồ cơ cấu <ChevronRight className="w-3.5 h-3.5" />

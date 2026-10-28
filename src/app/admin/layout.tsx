@@ -34,6 +34,7 @@ import {
   Receipt,
   TrendingUp,
   MapPin,
+  ShieldAlert,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -87,6 +88,17 @@ export default function AdminLayout({
     });
   };
 
+  const userRole = (user?.role || "").toUpperCase();
+  const userRoles = (user?.roles || []).map((r) => r.toUpperCase());
+  const allUserRoles = Array.from(new Set([userRole, ...userRoles]));
+
+  const isManagerOrAdmin =
+    allUserRoles.includes("ADMIN") ||
+    allUserRoles.includes("SYSTEM_ADMIN") ||
+    allUserRoles.includes("MANAGER");
+
+  const isStaffOnly = allUserRoles.includes("STAFF") && !isManagerOrAdmin;
+
   // Kiểm tra phân quyền truy cập Admin & Staff
   useEffect(() => {
     if (!loading) {
@@ -95,28 +107,20 @@ export default function AdminLayout({
           router.push("/login");
         }
       } else {
-        const role = (user?.role || "").toUpperCase();
-        const roles = (user?.roles || []).map((r) => r.toUpperCase());
-        const isAllowed =
-          role === "ADMIN" ||
-          role === "SYSTEM_ADMIN" ||
-          role === "MANAGER" ||
-          role === "STAFF" ||
-          roles.includes("ADMIN") ||
-          roles.includes("SYSTEM_ADMIN") ||
-          roles.includes("MANAGER") ||
-          roles.includes("STAFF");
+        const isAllowed = isManagerOrAdmin || isStaffOnly;
 
         if (!isAllowed) {
-          if (role === "TRAINER" || roles.includes("TRAINER")) {
+          if (userRole === "TRAINER" || userRoles.includes("TRAINER")) {
             router.push("/trainer/dashboard");
           } else {
             router.push("/");
           }
+        } else if (pathname === "/admin") {
+          router.replace("/admin/dashboard");
         }
       }
     }
-  }, [loading, isSignedIn, user, router]);
+  }, [loading, isSignedIn, user, isManagerOrAdmin, isStaffOnly, pathname, router, userRole, userRoles]);
 
   // Quick Check-in Modal state
   const [isCheckinOpen, setIsCheckinOpen] = useState(false);
@@ -145,20 +149,15 @@ export default function AdminLayout({
       title: "Tổng quan & Hội viên",
       items: [
         {
-          name: "Trang Quản Trị",
+          name: isStaffOnly ? "Tổng Quan Lễ Tân" : "Trang Quản Trị",
           href: "/admin/dashboard",
           icon: <LayoutDashboard className="w-4 h-4" />,
+          roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Quét Mã Check-in",
           href: "/admin/check-in",
           icon: <QrCode className="w-4 h-4 text-emerald-400" />,
-        },
-        {
-          name: "Mật Độ Check-in",
-          href: "/admin/check-in/statistics",
-          icon: <TrendingUp className="w-4 h-4 text-rose-400" />,
-          roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Quản Lý Khách Hàng",
@@ -199,16 +198,14 @@ export default function AdminLayout({
       title: "Tài chính & Vận hành",
       items: [
         {
-          name: "Danh Sách Thanh Toán",
+          name: isStaffOnly ? "Danh Sách Thanh Toán" : "Báo Cáo Doanh Thu",
           href: "/admin/payments",
-          icon: <Receipt className="w-4 h-4" />,
+          icon: isStaffOnly ? (
+            <Receipt className="w-4 h-4" />
+          ) : (
+            <TrendingUp className="w-4 h-4 text-emerald-400" />
+          ),
           roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
-        },
-        {
-          name: "Báo Cáo Doanh Thu & Dòng Tiền",
-          href: "/admin/payments/statistics",
-          icon: <TrendingUp className="w-4 h-4 text-emerald-400" />,
-          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Doanh Thu & Hoa Hồng",
@@ -253,10 +250,6 @@ export default function AdminLayout({
     },
   ];
 
-  const userRole = (user?.role || "").toUpperCase();
-  const userRoles = (user?.roles || []).map((r) => r.toUpperCase());
-  const allUserRoles = Array.from(new Set([userRole, ...userRoles]));
-
   const filteredMenuGroups = menuGroups
     .map((group) => ({
       ...group,
@@ -268,6 +261,24 @@ export default function AdminLayout({
     .filter((group) => group.items.length > 0);
 
   const menuItems = filteredMenuGroups.flatMap((g) => g.items);
+
+  // Kiểm tra quyền truy cập route hiện tại đối với vai trò của người dùng
+  const allRouteItems = menuGroups.flatMap((g) => g.items);
+  // Ưu tiên so khớp chính xác (exact match) trước các đường dẫn dài hơn để tránh nhầm route cha
+  const currentRouteItem =
+    allRouteItems.find((item) => pathname === item.href) ||
+    allRouteItems
+      .filter(
+        (item) =>
+          item.href !== "/admin/dashboard" && pathname.startsWith(item.href + "/")
+      )
+      .sort((a, b) => b.href.length - a.href.length)[0];
+
+  const isRouteUnauthorized = Boolean(
+    currentRouteItem?.roles &&
+    currentRouteItem.roles.length > 0 &&
+    !currentRouteItem.roles.some((r) => allUserRoles.includes(r))
+  );
 
   const [isCheckinSubmitting, setIsCheckinSubmitting] = useState(false);
 
@@ -351,7 +362,7 @@ export default function AdminLayout({
           <Link
             href="/admin/dashboard"
             className="flex items-center gap-2.5 overflow-hidden group cursor-pointer"
-            title="OMNIGYM Admin"
+            title="OMNIGYM"
           >
             <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-black border border-white/10 shrink-0">
               <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
@@ -400,7 +411,9 @@ export default function AdminLayout({
                 gIdx > 0 && <div className="border-t border-white/[0.06] my-2 mx-1" />
               )}
               {group.items.map((item) => {
-                const isActive = pathname === item.href;
+                const isActive =
+                  pathname === item.href ||
+                  (item.href === "/admin/check-in" && pathname.startsWith("/admin/check-in"));
                 return (
                   <Link
                     key={item.href}
@@ -484,12 +497,16 @@ export default function AdminLayout({
         }`}
       >
         <div className="h-15 flex items-center px-4 justify-between border-b border-white/[0.08]">
-          <div className="flex items-center gap-2.5">
+          <Link
+            href="/admin/dashboard"
+            onClick={() => setIsSidebarOpen(false)}
+            className="flex items-center gap-2.5"
+          >
             <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-black border border-white/10 shrink-0">
               <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
             </div>
             <span className="font-bold text-sm text-white tracking-wide">OMNIGYM</span>
-          </div>
+          </Link>
           <button
             onClick={() => setIsSidebarOpen(false)}
             className="text-zinc-400 hover:text-white p-1 hover:bg-zinc-800 rounded-md"
@@ -504,7 +521,9 @@ export default function AdminLayout({
                 {group.title}
               </span>
               {group.items.map((item) => {
-                const isActive = pathname === item.href;
+                const isActive =
+                  pathname === item.href ||
+                  (item.href === "/admin/check-in" && pathname.startsWith("/admin/check-in"));
                 return (
                   <Link
                     key={item.href}
@@ -614,7 +633,31 @@ export default function AdminLayout({
 
         {/* PAGE CONTENT ROUTER */}
         <main className="flex-1 p-4 sm:p-6 lg:p-7 overflow-y-auto bg-[#090d14]">
-          {children}
+          {isRouteUnauthorized ? (
+            <div className="flex-1 min-h-[500px] flex items-center justify-center p-6 text-zinc-300">
+              <div className="max-w-md w-full p-8 rounded-2xl bg-zinc-900/90 border border-white/10 text-center space-y-4 shadow-2xl backdrop-blur-xl">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-500/10">
+                  <ShieldAlert className="w-7 h-7" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-white tracking-wide">Quyền truy cập bị từ chối</h3>
+                  <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
+                    Tài khoản của bạn ({displayRole}) không có quyền truy cập vào chức năng này.
+                  </p>
+                </div>
+                <div className="pt-2">
+                  <Link
+                    href={isStaffOnly ? "/admin/check-in" : "/admin/dashboard"}
+                    className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold tracking-wide transition shadow-lg shadow-emerald-600/20"
+                  >
+                    {isStaffOnly ? "Về Màn Hình Quét Mã Check-in" : "Về Trang Quản Trị"}
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ) : (
+            children
+          )}
         </main>
       </div>
 
@@ -647,39 +690,12 @@ export default function AdminLayout({
                       type="text"
                       required
                       autoFocus
-                      placeholder="VD: CUS-231781 hoặc 0901234571"
+                      placeholder="VD: CUS-0001 hoặc 0901234567"
                       value={checkinInput}
                       onChange={(e) => setCheckinInput(e.target.value)}
                       disabled={isCheckinSubmitting}
                       className="w-full px-3.5 py-2.5 bg-[#090d14] border border-zinc-800 focus:border-emerald-500/50 rounded-lg text-xs text-white focus:outline-none transition-colors"
                     />
-                  </div>
-
-                  <div className="p-3 bg-[#090d14] rounded-lg border border-white/[0.06] text-xs text-zinc-400 space-y-1.5">
-                    <p className="font-medium text-zinc-300 text-[11px]">Tài khoản thử nghiệm nhanh:</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setCheckinInput("CUS-231781")}
-                        className="px-2 py-0.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 font-mono text-[11px] rounded border border-emerald-500/20"
-                      >
-                        CUS-231781 (Khang CT • Có gói)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCheckinInput("CUS-924169")}
-                        className="px-2 py-0.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 font-mono text-[11px] rounded border border-amber-500/20"
-                      >
-                        CUS-924169 (Chỉ có PT)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCheckinInput("CUS-779706")}
-                        className="px-2 py-0.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-mono text-[11px] rounded border border-rose-500/20"
-                      >
-                        CUS-779706 (Khóa)
-                      </button>
-                    </div>
                   </div>
 
                   <div className="pt-1 text-center">
