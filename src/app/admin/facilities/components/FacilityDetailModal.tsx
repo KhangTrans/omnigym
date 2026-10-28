@@ -28,6 +28,7 @@ interface FacilityDetailModalProps {
   onEdit: (facility: Facility) => void;
   onDelete: (facility: Facility) => void;
   onToggleStatus: (facility: Facility) => void;
+  canManage?: boolean;
 }
 
 export default function FacilityDetailModal({
@@ -37,6 +38,7 @@ export default function FacilityDetailModal({
   onEdit,
   onDelete,
   onToggleStatus,
+  canManage = true,
 }: FacilityDetailModalProps) {
   if (!isOpen || !facility) return null;
 
@@ -325,37 +327,53 @@ export default function FacilityDetailModal({
 
         {/* Modal Footer Actions */}
         <div className="flex items-center justify-between px-6 py-4 border-t border-white/[0.07] bg-[#111622]">
-          <button
-            onClick={() => onDelete(facility)}
-            className="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
-          >
-            <Trash2 className="w-4 h-4" />
-            Xóa / Thanh lý
-          </button>
+          {canManage ? (
+            <>
+              <button
+                onClick={() => onDelete(facility)}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+                Xóa / Thanh lý
+              </button>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => onToggleStatus(facility)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer ${
-                facility.status === "MAINT"
-                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30"
-                  : "bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30"
-              }`}
-            >
-              <Wrench className="w-4 h-4" />
-              {facility.status === "MAINT"
-                ? "Khôi phục hoạt động"
-                : "Chuyển sang bảo trì"}
-            </button>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => onToggleStatus(facility)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 cursor-pointer ${
+                    facility.status === "MAINT"
+                      ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30"
+                      : "bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30"
+                  }`}
+                >
+                  <Wrench className="w-4 h-4" />
+                  {facility.status === "MAINT"
+                    ? "Khôi phục hoạt động"
+                    : "Chuyển sang bảo trì"}
+                </button>
 
-            <button
-              onClick={() => onEdit(facility)}
-              className="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
-            >
-              <Edit className="w-4 h-4" />
-              Chỉnh Sửa Thông Tin
-            </button>
-          </div>
+                <button
+                  onClick={() => onEdit(facility)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Edit className="w-4 h-4" />
+                  Chỉnh Sửa Thông Tin
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="flex items-center justify-between w-full">
+              <span className="text-xs text-zinc-400 italic">
+                Chế độ tra cứu cơ sở vật chất dành cho nhân viên (Staff).
+              </span>
+              <button
+                onClick={onClose}
+                className="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors cursor-pointer"
+              >
+                Đóng
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
