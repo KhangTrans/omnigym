@@ -161,12 +161,6 @@ export default function AdminLayout({
           icon: <QrCode className="w-4 h-4 text-emerald-400" />,
         },
         {
-          name: "Mật Độ Check-in",
-          href: "/admin/check-in/statistics",
-          icon: <TrendingUp className="w-4 h-4 text-rose-400" />,
-          roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
-        },
-        {
           name: "Quản Lý Khách Hàng",
           href: "/admin/customers",
           icon: <Users2 className="w-4 h-4" />,
@@ -429,7 +423,9 @@ export default function AdminLayout({
                 gIdx > 0 && <div className="border-t border-white/[0.06] my-2 mx-1" />
               )}
               {group.items.map((item) => {
-                const isActive = pathname === item.href;
+                const isActive =
+                  pathname === item.href ||
+                  (item.href === "/admin/check-in" && pathname.startsWith("/admin/check-in"));
                 return (
                   <Link
                     key={item.href}
@@ -537,7 +533,9 @@ export default function AdminLayout({
                 {group.title}
               </span>
               {group.items.map((item) => {
-                const isActive = pathname === item.href;
+                const isActive =
+                  pathname === item.href ||
+                  (item.href === "/admin/check-in" && pathname.startsWith("/admin/check-in"));
                 return (
                   <Link
                     key={item.href}
