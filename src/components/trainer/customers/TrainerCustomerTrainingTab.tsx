@@ -28,6 +28,12 @@ const getApiUrl = (path: string) => {
 
 export type CalendarViewMode = "1week" | "2weeks" | "4weeks";
 
+export interface SetDetailItem {
+  set: number;
+  reps: string;
+  weight?: number;
+}
+
 export interface ExerciseItem {
   id: string;
   name: string;
@@ -36,6 +42,7 @@ export interface ExerciseItem {
   reps: string;
   weightKg: number | null;
   restSeconds?: number | null;
+  setDetails?: SetDetailItem[] | null;
 }
 
 export interface WorkoutSessionItem {
@@ -493,31 +500,7 @@ export function TrainerCustomerTrainingTab({
             )}
           </div>
 
-          {/* Bộ chọn Tab gói PT nếu học viên có từ 2 loại gói khác nhau trở lên */}
-          {calendarData?.availablePackages && calendarData.availablePackages.length > 1 && (
-            <div className="pt-2 border-t border-zinc-800/80 flex items-center gap-1.5 overflow-x-auto">
-              <span className="text-[10px] text-zinc-400 shrink-0">Chọn gói áp dụng:</span>
-              {calendarData.availablePackages.map((pkg) => {
-                const isSelected = pkg.isSelected || pkg.cpkgId === (selectedCpkgId || calendarData?.ptPackage?.cpkgId);
-                return (
-                  <button
-                    key={pkg.cpkgId}
-                    type="button"
-                    onClick={() => {
-                      if (onSelectPackage) onSelectPackage(pkg.cpkgId);
-                    }}
-                    className={`text-[11px] px-2.5 py-1 rounded-lg border font-medium transition-all whitespace-nowrap ${
-                      isSelected
-                        ? "bg-blue-600/20 border-blue-500 text-blue-300 font-bold"
-                        : "bg-zinc-800/70 border-zinc-700/60 text-zinc-400 hover:text-zinc-200"
-                    }`}
-                  >
-                    {pkg.packageName} ({pkg.remainingSessions}/{pkg.totalSessions} buổi)
-                  </button>
-                );
-              })}
-            </div>
-          )}
+
         </div>
 
         {/* Card 2: Thống kê số ca tập trong khung nhìn */}

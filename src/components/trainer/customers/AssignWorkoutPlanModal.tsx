@@ -288,12 +288,21 @@ export function AssignWorkoutPlanModal({
                 const isRecValid =
                   ds.recommendedSlot &&
                   !recSlot?.isBooked &&
+                  !recSlot?.hasTrainerConflict &&
+                  !recSlot?.isTrainerBusy &&
                   (!hasAvail || recSlot?.isCustomerAvailable);
 
                 const chosenSlot =
                   (isRecValid ? ds.recommendedSlot : null) ||
                   ds.availableSlots?.find(
-                    (a) => (!hasAvail || a.isCustomerAvailable) && !a.isBooked
+                    (a) =>
+                      (!hasAvail || a.isCustomerAvailable) &&
+                      !a.isBooked &&
+                      !a.hasTrainerConflict &&
+                      !a.isTrainerBusy
+                  ) ||
+                  ds.availableSlots?.find(
+                    (a) => !a.isBooked && !a.hasTrainerConflict && !a.isTrainerBusy
                   ) ||
                   ds.availableSlots?.find((a) => !a.isBooked) ||
                   ds.availableSlots?.[0];
@@ -365,6 +374,18 @@ export function AssignWorkoutPlanModal({
           const slotAvail = ds.availableSlots?.find(
             (a) => a.slotNumber === selected.slotNumber
           );
+          if (slotAvail?.isTrainerBusy) {
+            toast.error(
+              `Khung giờ [Slot ${selected.slotNumber}: ${selected.startTime} - ${selected.endTime}] vào ${ds.dayLabel} bị trùng ca dạy của bạn với học viên khác. Vui lòng chọn khung giờ khác.`
+            );
+            return;
+          }
+          if (slotAvail?.hasTrainerConflict) {
+            toast.error(
+              `Khung giờ [Slot ${selected.slotNumber}: ${selected.startTime} - ${selected.endTime}] vào ${ds.dayLabel} trùng vào ngày nghỉ phép của bạn. Vui lòng chọn khung giờ khác.`
+            );
+            return;
+          }
           if (slotAvail?.isBooked) {
             toast.error(
               `Khung giờ [Slot ${selected.slotNumber}: ${selected.startTime} - ${selected.endTime}] vào ${ds.dayLabel} đã có ca tập được xếp trước đó. Vui lòng chọn slot khác.`
