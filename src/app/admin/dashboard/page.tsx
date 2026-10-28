@@ -228,7 +228,7 @@ export default function AdminDashboardPage() {
 
         <div className="flex items-center gap-2.5">
           <Link
-            href="/admin/payments/statistics"
+            href="/admin/payments?tab=statistics"
             className="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors"
           >
             <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
@@ -478,7 +478,7 @@ export default function AdminDashboardPage() {
             </div>
 
             <Link
-              href="/admin/payments/statistics"
+              href="/admin/payments?tab=statistics"
               className="text-zinc-300 hover:text-white font-medium flex items-center gap-1 transition-colors"
             >
               Xem đầy đủ biểu đồ cơ cấu <ChevronRight className="w-3.5 h-3.5" />

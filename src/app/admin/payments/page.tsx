@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ChevronRight,
   Receipt,
@@ -28,6 +29,7 @@ import {
   PaymentFilters,
 } from "@/components/admin/payments/PaymentFilterBar";
 import { PaymentDetailModal } from "@/components/admin/payments/PaymentDetailModal";
+import PaymentStatisticsTab from "./components/PaymentStatisticsTab";
 
 export interface PaymentTransactionItem {
   id: string; // Map từ pay_id để tương thích DataTable
@@ -53,8 +55,11 @@ interface PaginationState {
   totalPages: number;
 }
 
-export default function AdminPaymentListPage() {
+function AdminPaymentContent() {
   const { user } = useAuth();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+
   const role = (user?.role || "").toUpperCase();
   const roles = (user?.roles || []).map((r) => r.toUpperCase());
   const allRoles = Array.from(new Set([role, ...roles]));
@@ -62,6 +67,32 @@ export default function AdminPaymentListPage() {
     allRoles.includes("ADMIN") ||
     allRoles.includes("SYSTEM_ADMIN") ||
     allRoles.includes("MANAGER");
+
+  // Tab State: "transactions" (Danh sách giao dịch) | "statistics" (Báo cáo doanh thu & dòng tiền)
+  const [activeTab, setActiveTab] = useState<"transactions" | "statistics">(
+    tabParam === "statistics" && canViewStatistics ? "statistics" : "transactions"
+  );
+
+  // Đồng bộ tab từ URL query param nếu có
+  useEffect(() => {
+    if (tabParam === "statistics" && canViewStatistics) {
+      setActiveTab("statistics");
+    } else if (tabParam === "transactions" || !tabParam) {
+      setActiveTab("transactions");
+    }
+  }, [tabParam, canViewStatistics]);
+
+  const handleTabChange = (tab: "transactions" | "statistics") => {
+    if (tab === "statistics" && !canViewStatistics) return;
+    setActiveTab(tab);
+    if (typeof window !== "undefined") {
+      const url =
+        tab === "statistics"
+          ? "/admin/payments?tab=statistics"
+          : "/admin/payments";
+      window.history.replaceState(null, "", url);
+    }
+  };
 
   const [data, setData] = useState<PaymentTransactionItem[]>([]);
   const [summary, setSummary] = useState<PaymentSummaryData | null>(null);
@@ -128,104 +159,53 @@ export default function AdminPaymentListPage() {
           data: PaymentTransactionItem[];
           pagination: { total: number; page: number; limit: number; totalPages: number };
           summary: PaymentSummaryData;
-        }>("/api/payments/transactions", { params: queryParams });
+        }>("/api/payments/transactions", {
+          params: queryParams,
+        });
 
-        if (res) {
-          const formatted = (res.data || []).map((item) => ({
-            ...item,
-            id: item.pay_id,
-          }));
+        const mappedData = (res.data || []).map((item) => ({
+          ...item,
+          id: item.pay_id,
+        }));
 
-          setData(formatted);
-          if (res.pagination) {
-            setPagination({
-              page: res.pagination.page,
-              limit: res.pagination.limit,
-              total: res.pagination.total,
-              totalPages: res.pagination.totalPages,
-            });
-          }
-          if (res.summary) {
-            setSummary(res.summary);
-          }
-        }
+        setData(mappedData);
+        setPagination({
+          page: res.pagination?.page || 1,
+          limit: res.pagination?.limit || 10,
+          total: res.pagination?.total || 0,
+          totalPages: res.pagination?.totalPages || 1,
+        });
+        setSummary(res.summary || null);
       } catch (err: unknown) {
-        console.error("Lỗi khi tải danh sách giao dịch thanh toán:", err);
-        setError(
-          err instanceof ApiError
-            ? err.message
-            : "Không thể kết nối đến máy chủ. Vui lòng thử lại sau."
-        );
+        console.error("Lỗi khi tải danh sách thanh toán:", err);
+        if (err instanceof ApiError) {
+          setError(err.message || "Không thể tải danh sách giao dịch.");
+        } else if (err instanceof Error) {
+          setError(err.message || "Lỗi kết nối máy chủ.");
+        } else {
+          setError("Đã xảy ra lỗi không xác định.");
+        }
       } finally {
         setLoading(false);
       }
     },
-    [filters, pagination.limit, pagination.page]
+    [pagination.limit, pagination.page, filters]
   );
 
-  // Tải dữ liệu ban đầu
   useEffect(() => {
-    let ignore = false;
-    const init = async () => {
-      try {
-        const queryParams: Record<string, string | number> = {
-          page: 1,
-          limit: 10,
-        };
-        const res = await api.get<{
-          data: PaymentTransactionItem[];
-          pagination: { total: number; page: number; limit: number; totalPages: number };
-          summary: PaymentSummaryData;
-        }>("/api/payments/transactions", { params: queryParams });
+    fetchTransactions(1, filters);
+  }, []); // Run on mount
 
-        if (!ignore && res) {
-          const formatted = (res.data || []).map((item) => ({
-            ...item,
-            id: item.pay_id,
-          }));
-          setData(formatted);
-          if (res.pagination) {
-            setPagination({
-              page: res.pagination.page,
-              limit: res.pagination.limit,
-              total: res.pagination.total,
-              totalPages: res.pagination.totalPages,
-            });
-          }
-          if (res.summary) {
-            setSummary(res.summary);
-          }
-        }
-      } catch (err: unknown) {
-        if (!ignore) {
-          setError(
-            err instanceof ApiError
-              ? err.message
-              : "Không thể kết nối đến máy chủ. Vui lòng thử lại sau."
-          );
-        }
-      } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
-      }
-    };
-    init();
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  const handleFilterChange = (updated: Partial<PaymentFilters>) => {
-    const nextFilters = { ...filters, ...updated };
-    setFilters(nextFilters);
-    fetchTransactions(1, nextFilters);
+  const handleFilterChange = (newFilters: PaymentFilters) => {
+    setFilters(newFilters);
+    fetchTransactions(1, newFilters);
   };
 
   const handleResetFilters = () => {
     const resetValues: PaymentFilters = {
       search: "",
       status: "ALL",
+      paymentMethod: "ALL",
       startDate: "",
       endDate: "",
     };
@@ -331,67 +311,47 @@ export default function AdminPaymentListPage() {
     }
   };
 
-  // Cấu hình các cột hiển thị trong bảng
+  // Cấu hình các cột hiển thị trong DataTable
   const columns: Column<PaymentTransactionItem>[] = [
     {
       key: "invoice_code",
       header: "Mã hóa đơn",
-      className: "whitespace-nowrap min-w-[130px]",
+      className: "whitespace-nowrap font-mono font-medium text-white min-w-[130px]",
       value: (row) => row.invoice_code,
       cell: (row) => (
-        <div className="space-y-1">
-          <button
-            type="button"
-            onClick={() => handleOpenDetail(row.pay_id)}
-            className="inline-block font-mono text-xs font-semibold text-emerald-400 bg-emerald-950/40 hover:bg-emerald-900/60 hover:text-emerald-300 border border-emerald-800/40 hover:border-emerald-600/60 px-2 py-0.5 rounded transition-all cursor-pointer text-left group"
-            title="Nhấn để xem chi tiết hóa đơn"
-          >
-            <span className="group-hover:underline">{row.invoice_code}</span>
-          </button>
-          {row.transaction_ref && (
-            <p className="text-[11px] text-zinc-500 truncate max-w-[140px]" title={row.transaction_ref}>
-              Ref: {row.transaction_ref}
-            </p>
-          )}
-        </div>
+        <span className="px-2 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] text-emerald-300 font-mono text-xs">
+          {row.invoice_code}
+        </span>
       ),
     },
     {
       key: "customerName",
       header: "Khách hàng",
-      className: "whitespace-nowrap min-w-[160px]",
+      className: "min-w-[160px]",
       value: (row) => row.customerName,
       cell: (row) => (
-        <div className="space-y-0.5">
-          <p className="font-medium text-white">{row.customerName}</p>
-          <div className="flex items-center gap-2 text-[11px] text-zinc-400">
-            <span className="font-mono text-zinc-400">{row.customerCode}</span>
-            {row.customerPhone && (
-              <>
-                <span className="text-zinc-600">•</span>
-                <span>{row.customerPhone}</span>
-              </>
-            )}
-          </div>
+        <div className="flex flex-col">
+          <span className="font-medium text-white">{row.customerName}</span>
+          <span className="text-[11px] text-zinc-400">
+            {row.customerPhone ? row.customerPhone : row.customerCode}
+          </span>
         </div>
       ),
     },
     {
       key: "packageName",
       header: "Gói dịch vụ",
-      className: "whitespace-nowrap min-w-[170px]",
+      className: "min-w-[160px]",
       value: (row) => row.packageName,
       cell: (row) => (
-        <div className="space-y-1">
-          <p className="text-zinc-200 font-medium">{row.packageName}</p>
-          <span
-            className={`inline-block px-1.5 py-0.5 text-[10px] rounded font-medium whitespace-nowrap ${
-              row.packageType === "PT"
-                ? "bg-purple-500/10 text-purple-400 border border-purple-500/20"
-                : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
-            }`}
-          >
-            {row.packageType === "PT" ? "Huấn luyện viên (PT)" : "Thẻ hội viên"}
+        <div className="flex flex-col">
+          <span className="text-zinc-200 line-clamp-1">{row.packageName}</span>
+          <span className="text-[10px] uppercase font-semibold tracking-wider text-zinc-500">
+            {row.packageType === "MEMBERSHIP"
+              ? "Gói Hội Viên"
+              : row.packageType === "TRAINER"
+              ? "Gói Huấn Luyện Viên PT"
+              : row.packageType}
           </span>
         </div>
       ),
@@ -462,154 +422,202 @@ export default function AdminPaymentListPage() {
         <nav aria-label="Đường dẫn" className="flex items-center gap-1.5 text-xs text-zinc-400">
           <span className="hover:text-zinc-200 transition-colors">Tài chính & vận hành</span>
           <ChevronRight size={13} className="text-zinc-600" />
-          <span className="text-white font-medium">Danh sách thanh toán</span>
+          <span className="text-white font-medium">
+            {activeTab === "statistics"
+              ? "Báo cáo doanh thu & dòng tiền"
+              : "Danh sách thanh toán"}
+          </span>
         </nav>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-300 flex items-center justify-center">
-                <Receipt className="w-4.5 h-4.5" />
+                {activeTab === "statistics" ? (
+                  <TrendingUp className="w-4.5 h-4.5 text-emerald-400" />
+                ) : (
+                  <Receipt className="w-4.5 h-4.5" />
+                )}
               </span>
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                Danh sách giao dịch thanh toán
+                {activeTab === "statistics"
+                  ? "Báo cáo tổng doanh thu & dòng tiền phòng tập"
+                  : "Danh sách giao dịch thanh toán"}
               </h1>
             </div>
             <p className="max-w-3xl text-xs text-zinc-400 pl-0 sm:pl-11">
-              Theo dõi và đối soát toàn bộ các khoản thu tiền mua gói thẻ hội viên và gói PT của phòng gym theo ca trực và ngày giao dịch.
+              {activeTab === "statistics"
+                ? "Giám sát tổng doanh thu theo kỳ báo cáo, cơ cấu nguồn thu Thẻ hội viên & Huấn luyện viên PT, luân chuyển dòng tiền và xuất dữ liệu tài chính."
+                : "Theo dõi và đối soát toàn bộ các khoản thu tiền mua gói thẻ hội viên và gói PT của phòng gym theo ca trực và ngày giao dịch."}
             </p>
           </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => fetchTransactions(pagination.page, filters)}
-            disabled={loading}
-            className="h-9 px-3 gap-1.5 bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.08] rounded-xl self-start sm:self-auto shrink-0 cursor-pointer"
-          >
-            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-            Làm mới danh sách
-          </Button>
+          {activeTab === "transactions" && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => fetchTransactions(pagination.page, filters)}
+              disabled={loading}
+              className="h-9 px-3 gap-1.5 bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.08] rounded-xl self-start sm:self-auto shrink-0 cursor-pointer"
+            >
+              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+              Làm mới danh sách
+            </Button>
+          )}
         </div>
       </div>
 
       {/* Tab Navigation Switcher between Payment List and Statistics */}
       {canViewStatistics && (
         <div className="flex items-center gap-2 border-b border-white/[0.07] overflow-x-auto no-scrollbar">
-          <div className="pb-2.5 px-3 text-xs font-semibold border-b-2 border-emerald-500 text-emerald-400 flex items-center gap-2 whitespace-nowrap shrink-0">
+          <button
+            type="button"
+            onClick={() => handleTabChange("transactions")}
+            className={`pb-2.5 px-3 text-xs font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              activeTab === "transactions"
+                ? "border-emerald-500 text-emerald-400"
+                : "border-transparent text-zinc-400 hover:text-white"
+            }`}
+          >
             <Receipt className="w-4 h-4" />
             Danh sách giao dịch
-          </div>
-          <Link
-            href="/admin/payments/statistics"
-            className="pb-2.5 px-3 text-xs font-medium border-b-2 border-transparent text-zinc-400 hover:text-white transition-colors flex items-center gap-2 whitespace-nowrap shrink-0"
+          </button>
+          <button
+            type="button"
+            onClick={() => handleTabChange("statistics")}
+            className={`pb-2.5 px-3 text-xs font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              activeTab === "statistics"
+                ? "border-emerald-500 text-emerald-400"
+                : "border-transparent text-zinc-400 hover:text-white"
+            }`}
           >
             <TrendingUp className="w-4 h-4" />
             Báo cáo doanh thu & dòng tiền
-          </Link>
+          </button>
         </div>
       )}
 
-      {/* Thẻ thống kê tóm tắt nhanh */}
-      <PaymentSummaryCards summary={summary} loading={loading} />
+      {/* Tab Content */}
+      {activeTab === "transactions" ? (
+        <>
+          {/* Thẻ thống kê tóm tắt nhanh */}
+          <PaymentSummaryCards summary={summary} loading={loading} />
 
-      {/* Bộ lọc thanh toán */}
-      <PaymentFilterBar
-        filters={filters}
-        onChange={handleFilterChange}
-        onReset={handleResetFilters}
-      />
+          {/* Bộ lọc thanh toán */}
+          <PaymentFilterBar
+            filters={filters}
+            onChange={handleFilterChange}
+            onReset={handleResetFilters}
+          />
 
-      {/* Báo lỗi kết nối nếu có */}
-      {error && (
-        <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <AlertCircle size={18} className="shrink-0 text-rose-400" />
-            <span className="text-sm">{error}</span>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => fetchTransactions(pagination.page, filters)}
-            className="h-8 text-xs bg-rose-950/40 border-rose-800/50 text-rose-200 hover:bg-rose-900/50"
-          >
-            Thử lại
-          </Button>
-        </div>
-      )}
-
-      {/* Bảng dữ liệu giao dịch */}
-      <div className="relative z-10 space-y-3">
-        <DataTable
-          data={data}
-          columns={columns}
-          hideToolbar={true} // Đã dùng PaymentFilterBar tùy chỉnh ở trên
-          hidePagination={true} // Dùng thanh phân trang Server-side chính xác bên dưới
-          loading={loading}
-          emptyTitle="Không có giao dịch thanh toán nào phù hợp với bộ lọc"
-          emptyDescription="Hãy thử điều chỉnh từ khóa tìm kiếm, phương thức thanh toán hoặc khoảng ngày đối soát ca trực."
-        />
-
-        {/* Thanh điều hướng phân trang Server-side */}
-        {!loading && pagination.total > 0 && (
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-[#111622] border border-white/[0.07] rounded-xl text-xs text-zinc-400">
-            <div>
-              Hiển thị{" "}
-              <span className="font-semibold text-zinc-200 tabular-nums">
-                {(pagination.page - 1) * pagination.limit + 1}
-              </span>{" "}
-              -{" "}
-              <span className="font-semibold text-zinc-200 tabular-nums">
-                {Math.min(pagination.page * pagination.limit, pagination.total)}
-              </span>{" "}
-              trên tổng số{" "}
-              <span className="font-semibold text-zinc-200 tabular-nums">
-                {pagination.total}
-              </span>{" "}
-              giao dịch
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="text-zinc-500 tabular-nums">
-                Trang {pagination.page} / {pagination.totalPages}
-              </span>
-              <div className="flex items-center gap-1">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handlePageChange(pagination.page - 1)}
-                  disabled={pagination.page <= 1}
-                  className="h-8 px-2.5 bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white disabled:opacity-40 cursor-pointer rounded-lg"
-                >
-                  <ChevronLeft size={14} />
-                  Trước
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handlePageChange(pagination.page + 1)}
-                  disabled={pagination.page >= pagination.totalPages}
-                  className="h-8 px-2.5 bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white disabled:opacity-40 cursor-pointer rounded-lg"
-                >
-                  Sau
-                  <ChevronRight size={14} />
-                </Button>
+          {/* Báo lỗi kết nối nếu có */}
+          {error && (
+            <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <AlertCircle size={18} className="shrink-0 text-rose-400" />
+                <span className="text-sm">{error}</span>
               </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => fetchTransactions(pagination.page, filters)}
+                className="h-8 text-xs bg-rose-950/40 border-rose-800/50 text-rose-200 hover:bg-rose-900/50"
+              >
+                Thử lại
+              </Button>
             </div>
-          </div>
-        )}
-      </div>
+          )}
 
-      {/* Modal xem chi tiết hóa đơn giao dịch thanh toán (UC-50.2) */}
-      <PaymentDetailModal
-        isOpen={isDetailModalOpen}
-        transactionId={selectedTransactionId}
-        onClose={handleCloseDetail}
-      />
+          {/* Bảng dữ liệu giao dịch */}
+          <div className="relative z-10 space-y-3">
+            <DataTable
+              data={data}
+              columns={columns}
+              hideToolbar={true} // Đã dùng PaymentFilterBar tùy chỉnh ở trên
+              hidePagination={true} // Dùng thanh phân trang Server-side chính xác bên dưới
+              loading={loading}
+              emptyTitle="Không có giao dịch thanh toán nào phù hợp với bộ lọc"
+              emptyDescription="Hãy thử điều chỉnh từ khóa tìm kiếm, phương thức thanh toán hoặc khoảng ngày đối soát ca trực."
+            />
+
+            {/* Thanh điều hướng phân trang Server-side */}
+            {!loading && pagination.total > 0 && (
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-[#111622] border border-white/[0.07] rounded-xl text-xs text-zinc-400">
+                <div>
+                  Hiển thị{" "}
+                  <span className="font-semibold text-zinc-200 tabular-nums">
+                    {(pagination.page - 1) * pagination.limit + 1}
+                  </span>{" "}
+                  -{" "}
+                  <span className="font-semibold text-zinc-200 tabular-nums">
+                    {Math.min(pagination.page * pagination.limit, pagination.total)}
+                  </span>{" "}
+                  trên tổng số{" "}
+                  <span className="font-semibold text-zinc-200 tabular-nums">
+                    {pagination.total}
+                  </span>{" "}
+                  giao dịch
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="text-zinc-500 tabular-nums">
+                    Trang {pagination.page} / {pagination.totalPages}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handlePageChange(pagination.page - 1)}
+                      disabled={pagination.page <= 1}
+                      className="h-8 px-2.5 bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white disabled:opacity-40 cursor-pointer rounded-lg"
+                    >
+                      <ChevronLeft size={14} />
+                      Trước
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handlePageChange(pagination.page + 1)}
+                      disabled={pagination.page >= pagination.totalPages}
+                      className="h-8 px-2.5 bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white disabled:opacity-40 cursor-pointer rounded-lg"
+                    >
+                      Sau
+                      <ChevronRight size={14} />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Modal xem chi tiết hóa đơn giao dịch thanh toán (UC-50.2) */}
+          <PaymentDetailModal
+            isOpen={isDetailModalOpen}
+            transactionId={selectedTransactionId}
+            onClose={handleCloseDetail}
+          />
+        </>
+      ) : (
+        <PaymentStatisticsTab />
+      )}
     </div>
+  );
+}
+
+export default function AdminPaymentListPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[400px] flex items-center justify-center text-zinc-400">
+          <div className="w-8 h-8 border-2 border-emerald-500/40 border-t-emerald-500 rounded-full animate-spin" />
+        </div>
+      }
+    >
+      <AdminPaymentContent />
+    </Suspense>
   );
 }
