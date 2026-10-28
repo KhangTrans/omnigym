@@ -229,6 +229,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     router.refresh();
   }, [router]);
 
+  // Lắng nghe sự kiện storage để đồng bộ trạng thái đăng nhập giữa các Tab
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "omnigym_user" && e.newValue) {
+        try {
+          const updatedUser = JSON.parse(e.newValue);
+          setUser(updatedUser);
+          setIsSignedIn(true);
+        } catch {
+          // ignore
+        }
+      } else if (e.key === "omnigym_token" && !e.newValue) {
+        setUser(null);
+        setIsSignedIn(false);
+      }
+    };
+    window.addEventListener("storage", handleStorageChange);
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+    };
+  }, []);
+
   // Lắng nghe sự kiện phiên đăng nhập hết hạn từ api-client hoặc refreshTokens
   useEffect(() => {
     const handleAuthExpired = () => {
