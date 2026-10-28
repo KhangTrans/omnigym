@@ -44,15 +44,13 @@ export default function ClientLayout({
 
   const role = (user?.role || "").toUpperCase();
   const roles = (user?.roles || []).map((r) => r.toUpperCase());
-  const isAdminOrStaff =
-    role === "ADMIN" ||
-    role === "SYSTEM_ADMIN" ||
-    role === "MANAGER" ||
-    role === "STAFF" ||
-    roles.includes("ADMIN") ||
-    roles.includes("SYSTEM_ADMIN") ||
-    roles.includes("MANAGER") ||
-    roles.includes("STAFF");
+  const allRoles = Array.from(new Set([role, ...roles]));
+  const isAdminOrManager =
+    allRoles.includes("ADMIN") ||
+    allRoles.includes("SYSTEM_ADMIN") ||
+    allRoles.includes("MANAGER");
+  const isStaffOnly = allRoles.includes("STAFF") && !isAdminOrManager;
+  const isAdminOrStaff = isAdminOrManager || isStaffOnly;
   const isTrainer = role === "TRAINER" || roles.includes("TRAINER");
 
   // Danh sách các trang yêu cầu đăng nhập tài khoản Hội viên (Customer-only)
@@ -86,12 +84,16 @@ export default function ClientLayout({
           router.replace("/trainer/dashboard");
         }
       } else if (isAdminOrStaff) {
-        router.replace("/admin/dashboard");
+        if (isStaffOnly) {
+          router.replace("/admin/check-in");
+        } else {
+          router.replace("/admin/dashboard");
+        }
       }
     } else if (!loading && !isSignedIn && isCustomerOnlyRoute) {
       router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
     }
-  }, [loading, isSignedIn, user, isTrainer, isAdminOrStaff, isCustomerOnlyRoute, pathname, router]);
+  }, [loading, isSignedIn, user, isTrainer, isAdminOrStaff, isStaffOnly, isCustomerOnlyRoute, pathname, router]);
 
   // Ngăn chặn hiển thị nhầm giao diện Học viên cho Huấn luyện viên hoặc Quản trị, hoặc khách chưa đăng nhập truy cập trang hội viên
   if (loading || (isSignedIn && (isTrainer || isAdminOrStaff)) || (!isSignedIn && isCustomerOnlyRoute)) {
@@ -102,6 +104,8 @@ export default function ClientLayout({
           <p className="text-xs font-semibold tracking-wider uppercase text-zinc-400">
             {isTrainer
               ? "Đang chuyển hướng tới Không gian Huấn luyện viên..."
+              : isStaffOnly
+              ? "Đang chuyển hướng tới Quầy Lễ tân Check-in..."
               : isAdminOrStaff
               ? "Đang chuyển hướng tới Không gian Quản trị..."
               : !isSignedIn && isCustomerOnlyRoute

@@ -25,19 +25,22 @@ export function getRedirectPathByRole(user: User | null | undefined): string {
   if (!user) return "/login";
   const role = (user.role || "").toUpperCase();
   const roles = (user.roles || []).map((r) => r.toUpperCase());
+  const allRoles = Array.from(new Set([role, ...roles]));
 
-  if (
-    role === "ADMIN" ||
-    role === "SYSTEM_ADMIN" ||
-    role === "MANAGER" ||
-    role === "STAFF" ||
-    roles.includes("ADMIN") ||
-    roles.includes("SYSTEM_ADMIN") ||
-    roles.includes("MANAGER") ||
-    roles.includes("STAFF")
-  ) {
+  const isAdminOrManager =
+    allRoles.includes("ADMIN") ||
+    allRoles.includes("SYSTEM_ADMIN") ||
+    allRoles.includes("MANAGER");
+
+  if (isAdminOrManager) {
     return "/admin/dashboard";
   }
+
+  // Nhan vien le tan (STAFF) duoc chuyen thang toi man hinh Quet Ma Check-in
+  if (allRoles.includes("STAFF")) {
+    return "/admin/check-in";
+  }
+
   if (role === "TRAINER" || roles.includes("TRAINER")) {
     // Nếu hồ sơ HLV đang chờ duyệt (PENDING) hoặc chưa kích hoạt, điều hướng tới xem hồ sơ cá nhân thay vì Dashboard
     const approvalStatus = (user.approvalStatus || "").toUpperCase();
