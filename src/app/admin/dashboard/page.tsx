@@ -553,14 +553,8 @@ export default function AdminDashboardPage() {
           </Link>
         </div>
 
-        {isTopTrainersLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
-            <Skeleton className="h-64 rounded-2xl bg-zinc-900/50" />
-            <Skeleton className="h-72 rounded-2xl bg-zinc-900/50" />
-            <Skeleton className="h-64 rounded-2xl bg-zinc-900/50" />
-          </div>
-        ) : topTrainers.length > 0 ? (
-          <TopTrainersPodium rankings={topTrainers} />
+        {isTopTrainersLoading || topTrainers.length > 0 ? (
+          <TopTrainersPodium rankings={topTrainers} isLoading={isTopTrainersLoading} />
         ) : (
           <div className="py-8 text-center text-zinc-500 text-xs">
             Chưa có đủ dữ liệu xếp hạng huấn luyện viên trong tháng này.

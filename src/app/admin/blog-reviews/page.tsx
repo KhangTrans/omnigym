@@ -587,7 +587,7 @@ export default function AdminBlogReviewsPage() {
                             <button
                               onClick={() => handleOpenReviewDetail(r.id)}
                               className="px-2.5 py-1.5 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 hover:text-white text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
-                              title="Xem chi tiết (UC-52.2)"
+                              title="Xem chi tiết"
                             >
                               <Eye className="w-3.5 h-3.5 text-zinc-400" /> Chi
                               tiết

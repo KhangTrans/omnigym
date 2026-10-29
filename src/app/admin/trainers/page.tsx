@@ -372,10 +372,11 @@ export default function AdminTrainersPage() {
       {!isManager || currentTab === "trainers" ? (
         <>
           {/* Top 3 Huấn Luyện Viên Xuất Sắc Nhất Tháng (UC-57.4) */}
-          {topTrainers.length > 0 && (
+          {(topTrainers.length > 0 || isTopTrainersLoading) && (
             <div className="mb-2">
               <TopTrainersPodium
                 rankings={topTrainers}
+                isLoading={isTopTrainersLoading}
                 onSelectTrainer={(id) => handleViewDetail(id)}
               />
             </div>
