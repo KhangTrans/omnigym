@@ -247,12 +247,15 @@ export default function AdminTopTrainersPage() {
       )}
 
       {/* Summary KPI Cards */}
-      {data && <TopTrainersKPI summary={data.summary} loading={loading} />}
+      {(loading || data) && (
+        <TopTrainersKPI summary={data?.summary as any} loading={loading} />
+      )}
 
       {/* Top 3 Podium Honor Roll */}
-      {data && data.rankings.length > 0 && (
+      {(loading || (data && data.rankings.length > 0)) && (
         <TopTrainersPodium
-          rankings={data.rankings}
+          rankings={data?.rankings || []}
+          isLoading={loading}
           onSelectTrainer={handleOpenTrainerDetail}
         />
       )}

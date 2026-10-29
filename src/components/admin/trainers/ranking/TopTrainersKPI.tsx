@@ -15,6 +15,31 @@ interface TopTrainersKPIProps {
 }
 
 export function TopTrainersKPI({ summary, loading }: TopTrainersKPIProps) {
+  if (loading || !summary) {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {[1, 2, 3, 4].map((i) => (
+          <div
+            key={i}
+            className="rounded-xl bg-[#111622] border border-white/[0.07] p-4 sm:p-5 shadow-xs flex flex-col justify-between animate-pulse min-h-[130px]"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="h-3.5 w-28 rounded bg-zinc-800" />
+                <div className="w-7 h-7 rounded-md bg-zinc-800/80" />
+              </div>
+              <div className="h-7 w-32 rounded bg-zinc-800 my-1" />
+            </div>
+            <div className="mt-3 pt-2.5 border-t border-white/[0.07] flex items-center justify-between">
+              <div className="h-3 w-20 rounded bg-zinc-800/60" />
+              <div className="h-3 w-16 rounded bg-zinc-800/60" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat("vi-VN", {
       style: "currency",
