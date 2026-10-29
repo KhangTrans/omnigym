@@ -678,9 +678,6 @@ export function ScheduleSingleSessionModal({
           <DialogTitle className="text-lg font-bold text-white">
             Thêm ca tập cho {customerName || "học viên"}
           </DialogTitle>
-          <DialogDescription className="text-xs text-zinc-400">
-            Chọn khung giờ rảnh và gắn giáo án có sẵn hoặc tự soạn nhanh các bài tập cho riêng ca tập này.
-          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-1">
