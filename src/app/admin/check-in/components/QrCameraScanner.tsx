@@ -126,9 +126,9 @@ export default function QrCameraScanner({
           },
           (decodedText: string) => {
             const now = Date.now();
-            // Chống quét trùng lặp cùng một mã trong vòng 15 giây
+            // Chống quét trùng lặp cùng một mã trong vòng 2.5 giây
             if (
-              now - lastScanTimeRef.current < 15000 &&
+              now - lastScanTimeRef.current < 2500 &&
               lastScannedCodeRef.current === decodedText
             ) {
               return;
@@ -143,14 +143,15 @@ export default function QrCameraScanner({
             lastScannedCodeRef.current = decodedText;
             setLastScannedCode(decodedText);
 
-            // Ngưng quét liên tục ngay lập tức sau khi bắt được mã
+            // Tạm dừng decode trong khi xử lý nhưng TUYỆT ĐỐI KHÔNG DỪNG VIDEO
             isPausedRef.current = true;
             try {
               if (
                 scannerRef.current &&
                 scannerRef.current.getState() === Html5QrcodeScannerState.SCANNING
               ) {
-                scannerRef.current.pause(true);
+                // QUAN TRỌNG: Truyền false để video feed tiếp tục chạy mượt mà, không bị đóng băng/đơ
+                scannerRef.current.pause(false);
               }
             } catch (err) {
               console.warn("Error pausing camera scanner:", err);
@@ -184,9 +185,16 @@ export default function QrCameraScanner({
       const state = scannerRef.current.getState();
       if (isPaused) {
         if (state === Html5QrcodeScannerState.SCANNING) {
-          scannerRef.current.pause(true);
+          // Chỉ pause decoding, KHÔNG pause video stream
+          scannerRef.current.pause(false);
         }
       } else {
+        // Khi unpause: Reset sạch bộ nhớ cache và timer để sẵn sàng quét mã mới ngay lập tức
+        lastScannedCodeRef.current = null;
+        lastScanTimeRef.current = 0;
+        setLastScannedCode(null);
+        isPausedRef.current = false;
+
         if (state === Html5QrcodeScannerState.PAUSED) {
           scannerRef.current.resume();
         }
@@ -196,21 +204,25 @@ export default function QrCameraScanner({
     }
   }, [isPaused]);
 
-  // Tiếp tục quét thủ công
+  // Tiếp tục quét thủ công hoặc tự động reset
   const handleManualResume = useCallback(() => {
     lastScannedCodeRef.current = null;
+    lastScanTimeRef.current = 0;
     setLastScannedCode(null);
-    if (onResumeScan) {
-      onResumeScan();
-    } else if (scannerRef.current) {
+    isPausedRef.current = false;
+
+    if (scannerRef.current) {
       try {
         if (scannerRef.current.getState() === Html5QrcodeScannerState.PAUSED) {
           scannerRef.current.resume();
         }
-        isPausedRef.current = false;
       } catch (err) {
         console.warn("Lỗi khi resume scanner:", err);
       }
+    }
+
+    if (onResumeScan) {
+      onResumeScan();
     }
   }, [onResumeScan]);
 
@@ -305,7 +317,7 @@ export default function QrCameraScanner({
       <div className="relative mt-3.5 flex-1 min-h-[260px] sm:min-h-[300px] aspect-[4/3] sm:aspect-[16/10] max-h-[360px] flex items-center justify-center bg-black rounded-lg overflow-hidden border border-white/[0.08]">
         <div
           id={readerElementId}
-          className="w-full h-full max-w-[420px] aspect-square flex items-center justify-center [&_video]:rounded-lg [&_video]:object-cover [&>div]:hidden"
+          className="w-full h-full max-w-[420px] aspect-square flex items-center justify-center [&_video]:rounded-lg [&_video]:object-cover [&_video]:w-full [&_video]:h-full [&>div]:hidden [&_span]:hidden"
         />
 
         {/* When camera is NOT active */}
@@ -332,21 +344,21 @@ export default function QrCameraScanner({
 
         {/* Paused HUD overlay when customer result or processing is active */}
         {isScanning && isPaused && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-black/80 backdrop-blur-xs animate-fade-in">
-            <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-300 mb-2">
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-black/50 backdrop-blur-xs animate-fade-in">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300 mb-2">
               <Pause className="w-5 h-5" />
             </div>
-            <span className="text-xs font-semibold text-amber-300">
-              Code Detected • Scanning Paused
+            <span className="text-xs font-semibold text-white">
+              Pass Verified • Standby
             </span>
-            <p className="text-[11px] text-zinc-400 mt-1 max-w-xs leading-relaxed">
-              Camera paused to prevent duplicate scans. Verification results are displayed on the side panel.
+            <p className="text-[11px] text-zinc-300 mt-1 max-w-xs leading-relaxed">
+              Decoding is paused while reviewing member entry status.
             </p>
 
             <button
               type="button"
               onClick={handleManualResume}
-              className="mt-4 px-3.5 py-1.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="mt-3.5 px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Scan Next Member

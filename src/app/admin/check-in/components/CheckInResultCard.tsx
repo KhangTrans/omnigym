@@ -86,7 +86,7 @@ export default function CheckInResultCard({
       return;
     }
 
-    const duration = error ? Math.max(autoDismissSeconds, 8) : autoDismissSeconds;
+    const duration = error ? 4 : autoDismissSeconds;
     setCountdown(duration);
 
     const timer = setTimeout(() => {

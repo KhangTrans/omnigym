@@ -400,6 +400,8 @@ function CheckInDashboardContent() {
                   <QrCameraScanner
                     onScanSuccess={handleVerify}
                     isProcessing={isProcessing}
+                    isPaused={isProcessing || Boolean(result || errorMsg)}
+                    onResumeScan={handleReset}
                   />
                 </div>
               </div>
