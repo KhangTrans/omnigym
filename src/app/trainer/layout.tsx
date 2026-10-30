@@ -82,8 +82,8 @@ export default function TrainerLayout({
   useEffect(() => {
     if (!loading) {
       if (!isSignedIn) {
-        if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
-          router.push("/login");
+        if (typeof window !== "undefined" && !window.location.pathname.startsWith("/admin/login") && !window.location.pathname.startsWith("/login")) {
+          router.push("/admin/login");
         }
       } else {
         const role = (user?.role || "").toUpperCase();

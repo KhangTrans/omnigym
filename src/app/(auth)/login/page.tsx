@@ -175,6 +175,7 @@ export default function LoginPage() {
         body: JSON.stringify({
           email,
           password,
+          portal: "CLIENT",
         }),
       });
 
@@ -392,6 +393,19 @@ export default function LoginPage() {
           className="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 hover:border-emerald-500/50 text-emerald-300 hover:text-emerald-200 text-xs font-semibold rounded-lg transition-all shrink-0 cursor-pointer"
         >
           Apply Now →
+        </Link>
+      </div>
+
+      {/* Staff & Coach Portal Gateway Link */}
+      <div className="text-center pt-1 border-t border-white/[0.06]">
+        <Link
+          href="/admin/login"
+          className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-emerald-400 transition-colors group py-1"
+        >
+          <span>Huấn luyện viên hoặc Nhân viên phòng tập?</span>
+          <span className="font-semibold underline underline-offset-4 group-hover:text-emerald-300">
+            Đăng nhập Cổng Nội Bộ ➔
+          </span>
         </Link>
       </div>
     </div>
