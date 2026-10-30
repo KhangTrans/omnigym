@@ -420,11 +420,11 @@ export function TrainerExercises() {
           <div className="p-4 rounded-xl border border-white/[0.08] bg-[#111622]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-zinc-400">My Custom Exercises</span>
-              <span className="p-1.5 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
+              <span className="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
                 <UserCheck className="w-4 h-4" />
               </span>
             </div>
-            <div className="mt-2 text-2xl font-bold text-purple-400 tabular-nums">
+            <div className="mt-2 text-2xl font-bold text-cyan-400 tabular-nums">
               {customCount}
             </div>
             <p className="mt-1 text-xs text-zinc-500">Custom exercises authored by you</p>

@@ -730,7 +730,7 @@ export default function AdminLayout({
                     <button
                       type="submit"
                       disabled={isCheckinSubmitting || !checkinInput.trim()}
-                      className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 font-semibold text-xs rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 disabled:opacity-40 disabled:pointer-events-none font-semibold text-xs rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       {isCheckinSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                       Confirm Entry

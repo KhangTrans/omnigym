@@ -371,10 +371,10 @@ export default function QrCameraScanner({
           <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center p-6">
             <div className="w-56 h-56 sm:w-60 sm:h-60 relative flex items-center justify-center">
               {/* Corner brackets */}
-              <span className="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 border-emerald-400 rounded-tl-sm" />
-              <span className="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 border-emerald-400 rounded-tr-sm" />
-              <span className="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-emerald-400 rounded-bl-sm" />
-              <span className="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 border-emerald-400 rounded-br-sm" />
+              <span className="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 border-emerald-400" />
+              <span className="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 border-emerald-400" />
+              <span className="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-emerald-400" />
+              <span className="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 border-emerald-400" />
 
               {isProcessing && (
                 <div className="bg-black/85 backdrop-blur-xs px-3.5 py-2 rounded-lg border border-white/10 flex items-center gap-2 text-emerald-400 text-xs font-medium">
