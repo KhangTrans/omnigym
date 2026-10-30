@@ -288,12 +288,21 @@ export function AssignWorkoutPlanModal({
                 const isRecValid =
                   ds.recommendedSlot &&
                   !recSlot?.isBooked &&
+                  !recSlot?.hasTrainerConflict &&
+                  !recSlot?.isTrainerBusy &&
                   (!hasAvail || recSlot?.isCustomerAvailable);
 
                 const chosenSlot =
                   (isRecValid ? ds.recommendedSlot : null) ||
                   ds.availableSlots?.find(
-                    (a) => (!hasAvail || a.isCustomerAvailable) && !a.isBooked
+                    (a) =>
+                      (!hasAvail || a.isCustomerAvailable) &&
+                      !a.isBooked &&
+                      !a.hasTrainerConflict &&
+                      !a.isTrainerBusy
+                  ) ||
+                  ds.availableSlots?.find(
+                    (a) => !a.isBooked && !a.hasTrainerConflict && !a.isTrainerBusy
                   ) ||
                   ds.availableSlots?.find((a) => !a.isBooked) ||
                   ds.availableSlots?.[0];
@@ -365,6 +374,18 @@ export function AssignWorkoutPlanModal({
           const slotAvail = ds.availableSlots?.find(
             (a) => a.slotNumber === selected.slotNumber
           );
+          if (slotAvail?.isTrainerBusy) {
+            toast.error(
+              `Khung giờ [Slot ${selected.slotNumber}: ${selected.startTime} - ${selected.endTime}] vào ${ds.dayLabel} bị trùng ca dạy của bạn với học viên khác. Vui lòng chọn khung giờ khác.`
+            );
+            return;
+          }
+          if (slotAvail?.hasTrainerConflict) {
+            toast.error(
+              `Khung giờ [Slot ${selected.slotNumber}: ${selected.startTime} - ${selected.endTime}] vào ${ds.dayLabel} trùng vào ngày nghỉ phép của bạn. Vui lòng chọn khung giờ khác.`
+            );
+            return;
+          }
           if (slotAvail?.isBooked) {
             toast.error(
               `Khung giờ [Slot ${selected.slotNumber}: ${selected.startTime} - ${selected.endTime}] vào ${ds.dayLabel} đã có ca tập được xếp trước đó. Vui lòng chọn slot khác.`
@@ -461,11 +482,7 @@ export function AssignWorkoutPlanModal({
           <DialogTitle className="text-lg font-bold text-white flex items-center gap-2">
             <span>Gán giáo án AI cho {customerName || "học viên"}</span>
           </DialogTitle>
-          <DialogDescription className="text-xs text-zinc-400">
-            Hệ thống tự động đối chiếu các ngày tập trong lộ trình AI với khung giờ rảnh hàng tuần của học viên để tự động phủ kín lịch tập tối ưu nhất.
-          </DialogDescription>
         </DialogHeader>
-
         {loadingPlans ? (
           <div className="py-12 flex flex-col items-center justify-center gap-2 text-zinc-400">
             <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
@@ -582,9 +599,6 @@ export function AssignWorkoutPlanModal({
                             <span className="font-bold text-white text-xs truncate">
                               {pkg.packageName}
                             </span>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-amber-300 border border-zinc-700 font-semibold shrink-0">
-                              {pkg.trainerTier}
-                            </span>
                           </div>
                           <div className="flex items-center gap-3 shrink-0 text-[11px]">
                             <span className="text-zinc-400">Hạn: {pkg.endDate}</span>
@@ -691,11 +705,6 @@ export function AssignWorkoutPlanModal({
                               {ds.exercisesCount > 0
                                 ? `${ds.exercisesCount} bài tập`
                                 : selectedPlan?.planName}
-                              {ds.exerciseNames.length > 0 && (
-                                <span className="text-zinc-400 font-normal ml-1 text-[11px]">
-                                  ({ds.exerciseNames.slice(0, 2).join(", ")}{ds.exerciseNames.length > 2 ? "..." : ""})
-                                </span>
-                              )}
                             </p>
                           </div>
                         </div>
@@ -720,7 +729,7 @@ export function AssignWorkoutPlanModal({
                                 }));
                               }
                             }}
-                            className="w-[195px] sm:w-[215px] px-2 py-1.5 bg-zinc-950 border border-zinc-700 rounded-lg text-xs text-white focus:border-blue-500 cursor-pointer"
+                            className="w-[220px] sm:w-[245px] px-2 py-1.5 bg-zinc-950 border border-zinc-700 rounded-lg text-xs text-white focus:border-blue-500 cursor-pointer"
                           >
                             {STANDARD_SLOTS.map((sl) => {
                               const slotAvail = ds.availableSlots?.find(
@@ -802,7 +811,7 @@ export function AssignWorkoutPlanModal({
                     </div>
 
                     <div className="p-2.5 bg-blue-950/20 border border-blue-900/40 rounded-xl text-[11px] text-zinc-300">
-                      ℹ️ <strong>Quy định báo trước:</strong> Ca tập phải cách thời điểm hiện tại tối thiểu 12 tiếng. Các ca tập quá sát giờ (dưới 12 tiếng) sẽ tự động được dời sang buổi tiếp theo để học viên kịp sắp xếp.
+                      <strong>Quy định báo trước:</strong> Ca tập phải cách thời điểm hiện tại tối thiểu 12 tiếng. Các ca tập quá sát giờ (dưới 12 tiếng) sẽ tự động được dời sang buổi tiếp theo để học viên kịp sắp xếp.
                     </div>
                   </div>
                 </div>
@@ -863,7 +872,7 @@ export function AssignWorkoutPlanModal({
                   Học viên đang theo giáo án <strong className="text-white">&quot;{previewData.activePlanInfo.planName}&quot;</strong> với <strong className="text-amber-400">{previewData.activePlanInfo.futureScheduledSessionsCount} ca tập chưa diễn ra</strong>.
                 </p>
                 <p className="text-zinc-400 text-[11px] leading-relaxed">
-                  Việc kích hoạt lộ trình mới sẽ tự động lưu trữ giáo án cũ và hủy các ca tập này để xếp lịch cho giáo án mới theo quy định BR-047 và BR-109.
+                  Việc kích hoạt lộ trình mới sẽ tự động lưu trữ giáo án cũ và hủy các ca tập này để xếp lịch cho giáo án mới.
                 </p>
               </div>
 

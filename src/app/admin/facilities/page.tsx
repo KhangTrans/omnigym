@@ -47,6 +47,14 @@ export default function AdminFacilitiesPage() {
   const { getAccessToken, user } = useAuth();
   const { toast } = useToast();
 
+  const role = (user?.role || "").toUpperCase();
+  const roles = (user?.roles || []).map((r) => r.toUpperCase());
+  const allRoles = Array.from(new Set([role, ...roles]));
+  const canManageFacilities =
+    allRoles.includes("ADMIN") ||
+    allRoles.includes("SYSTEM_ADMIN") ||
+    allRoles.includes("MANAGER");
+
   // Data & State
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [stats, setStats] = useState<FacilityStats>({
@@ -232,16 +240,18 @@ export default function AdminFacilitiesPage() {
             <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
           </button>
 
-          <button
-            onClick={() => {
-              setFacilityToEdit(null);
-              setIsFormOpen(true);
-            }}
-            className="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Thêm Thiết Bị Mới</span>
-          </button>
+          {canManageFacilities && (
+            <button
+              onClick={() => {
+                setFacilityToEdit(null);
+                setIsFormOpen(true);
+              }}
+              className="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Thêm Thiết Bị Mới</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -410,19 +420,21 @@ export default function AdminFacilitiesPage() {
           <p className="text-xs text-zinc-400 max-w-md">
             Hiện không có thiết bị nào khớp với tiêu chí tìm kiếm hoặc kho vật tư đang trống.
           </p>
-          <button
-            onClick={() => {
-              setSearch("");
-              setCategoryFilter("ALL");
-              setStatusFilter("ALL");
-              setFacilityToEdit(null);
-              setIsFormOpen(true);
-            }}
-            className="mt-2 px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-xs"
-          >
-            <Plus className="w-4 h-4" />
-            Thêm Thiết Bị Mới Ngay
-          </button>
+          {canManageFacilities && (
+            <button
+              onClick={() => {
+                setSearch("");
+                setCategoryFilter("ALL");
+                setStatusFilter("ALL");
+                setFacilityToEdit(null);
+                setIsFormOpen(true);
+              }}
+              className="mt-2 px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+            >
+              <Plus className="w-4 h-4" />
+              Thêm Thiết Bị Mới Ngay
+            </button>
+          )}
         </div>
       ) : viewMode === "table" ? (
         /* TABLE VIEW (UC-56.1 Normal Flow Step 4) */
@@ -551,27 +563,29 @@ export default function AdminFacilitiesPage() {
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           {/* Quick Toggle Status */}
-                          <button
-                            type="button"
-                            onClick={() => handleQuickToggleStatus(item)}
-                            disabled={togglingId === item.id}
-                            className={`p-1.5 rounded-lg border transition-all ${
-                              item.status === "MAINT"
-                                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20"
-                                : "border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"
-                            } ${togglingId === item.id ? "opacity-60 cursor-not-allowed" : ""}`}
-                            title={
-                              item.status === "MAINT"
-                                ? "Khôi phục hoạt động"
-                                : "Chuyển sang bảo trì"
-                            }
-                          >
-                            {togglingId === item.id ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            ) : (
-                              <Wrench className="w-3.5 h-3.5" />
-                            )}
-                          </button>
+                          {canManageFacilities && (
+                            <button
+                              type="button"
+                              onClick={() => handleQuickToggleStatus(item)}
+                              disabled={togglingId === item.id}
+                              className={`p-1.5 rounded-lg border transition-all ${
+                                item.status === "MAINT"
+                                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20"
+                                  : "border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"
+                              } ${togglingId === item.id ? "opacity-60 cursor-not-allowed" : ""}`}
+                              title={
+                                item.status === "MAINT"
+                                  ? "Khôi phục hoạt động"
+                                  : "Chuyển sang bảo trì"
+                              }
+                            >
+                              {togglingId === item.id ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <Wrench className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          )}
 
                           {/* View Detail */}
                           <button
@@ -586,31 +600,34 @@ export default function AdminFacilitiesPage() {
                             <Eye className="w-3.5 h-3.5" />
                           </button>
 
-                          {/* Edit */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setFacilityToEdit(item);
-                              setIsFormOpen(true);
-                            }}
-                            className="p-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-all"
-                            title="Chỉnh sửa"
-                          >
-                            <Edit className="w-3.5 h-3.5" />
-                          </button>
+                          {/* Edit & Delete */}
+                          {canManageFacilities && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setFacilityToEdit(item);
+                                  setIsFormOpen(true);
+                                }}
+                                className="p-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-all"
+                                title="Chỉnh sửa"
+                              >
+                                <Edit className="w-3.5 h-3.5" />
+                              </button>
 
-                          {/* Delete */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setFacilityToDelete(item);
-                              setIsDeleteOpen(true);
-                            }}
-                            className="p-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-all"
-                            title="Xóa thiết bị"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setFacilityToDelete(item);
+                                  setIsDeleteOpen(true);
+                                }}
+                                className="p-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-all"
+                                title="Xóa thiết bị"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -716,56 +733,60 @@ export default function AdminFacilitiesPage() {
                       setSelectedFacilityForDetail(item);
                       setIsDetailOpen(true);
                     }}
-                    className="text-xs font-semibold text-sky-400 hover:text-sky-300 flex items-center gap-1"
+                    className={`text-xs font-semibold text-sky-400 hover:text-sky-300 flex items-center justify-center gap-1 transition-colors ${
+                      canManageFacilities ? "" : "w-full py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/20 hover:bg-sky-500/20"
+                    }`}
                   >
                     <Eye className="w-3.5 h-3.5" /> Chi tiết
                   </button>
 
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleQuickToggleStatus(item)}
-                      disabled={togglingId === item.id}
-                      className={`p-1.5 rounded-lg border transition-all ${
-                        item.status === "MAINT"
-                          ? "border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20"
-                          : "border-amber-500/30 text-amber-400 hover:bg-amber-500/20"
-                      } ${togglingId === item.id ? "opacity-60 cursor-not-allowed" : ""}`}
-                      title={
-                        item.status === "MAINT"
-                          ? "Khôi phục hoạt động"
-                          : "Chuyển sang bảo trì"
-                      }
-                    >
-                      {togglingId === item.id ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Wrench className="w-3.5 h-3.5" />
-                      )}
-                    </button>
+                  {canManageFacilities && (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleQuickToggleStatus(item)}
+                        disabled={togglingId === item.id}
+                        className={`p-1.5 rounded-lg border transition-all ${
+                          item.status === "MAINT"
+                            ? "border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20"
+                            : "border-amber-500/30 text-amber-400 hover:bg-amber-500/20"
+                        } ${togglingId === item.id ? "opacity-60 cursor-not-allowed" : ""}`}
+                        title={
+                          item.status === "MAINT"
+                            ? "Khôi phục hoạt động"
+                            : "Chuyển sang bảo trì"
+                        }
+                      >
+                        {togglingId === item.id ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Wrench className="w-3.5 h-3.5" />
+                        )}
+                      </button>
 
-                    <button
-                      onClick={() => {
-                        setFacilityToEdit(item);
-                        setIsFormOpen(true);
-                      }}
-                      className="p-1.5 rounded-lg bg-[#1a2b4b] hover:bg-[#233860] text-emerald-400 transition-colors"
-                      title="Chỉnh sửa"
-                    >
-                      <Edit className="w-3.5 h-3.5" />
-                    </button>
+                      <button
+                        onClick={() => {
+                          setFacilityToEdit(item);
+                          setIsFormOpen(true);
+                        }}
+                        className="p-1.5 rounded-lg bg-[#1a2b4b] hover:bg-[#233860] text-emerald-400 transition-colors"
+                        title="Chỉnh sửa"
+                      >
+                        <Edit className="w-3.5 h-3.5" />
+                      </button>
 
-                    <button
-                      onClick={() => {
-                        setFacilityToDelete(item);
-                        setIsDeleteOpen(true);
-                      }}
-                      className="p-1.5 rounded-lg bg-[#1a2b4b] hover:bg-rose-500/20 text-rose-400 transition-colors"
-                      title="Xóa thiết bị"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                      <button
+                        onClick={() => {
+                          setFacilityToDelete(item);
+                          setIsDeleteOpen(true);
+                        }}
+                        className="p-1.5 rounded-lg bg-[#1a2b4b] hover:bg-rose-500/20 text-rose-400 transition-colors"
+                        title="Xóa thiết bị"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             );
@@ -828,6 +849,7 @@ export default function AdminFacilitiesPage() {
       <FacilityDetailModal
         isOpen={isDetailOpen}
         facility={selectedFacilityForDetail}
+        canManage={canManageFacilities}
         onClose={() => setIsDetailOpen(false)}
         onEdit={(item) => {
           setIsDetailOpen(false);

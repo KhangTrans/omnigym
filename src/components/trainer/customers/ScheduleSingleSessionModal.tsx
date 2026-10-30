@@ -15,6 +15,8 @@ import {
   Sparkles,
   Layers,
   UserCheck,
+  ArrowUp,
+  ArrowDown,
 } from "lucide-react";
 import {
   Dialog,
@@ -56,7 +58,13 @@ interface ExerciseLibraryItem {
   isCustom: boolean;
 }
 
-interface SelectedExerciseConfig {
+export interface SetDetailItem {
+  set: number;
+  reps: string;
+  weight?: number;
+}
+
+export interface SelectedExerciseConfig {
   exerciseId: string;
   exerciseName: string;
   muscleGroup: string;
@@ -64,6 +72,7 @@ interface SelectedExerciseConfig {
   reps: string;
   weightKg?: number;
   restSeconds: number;
+  setDetails?: SetDetailItem[];
 }
 
 
@@ -126,6 +135,10 @@ export function ScheduleSingleSessionModal({
   // State bài tập tự soạn riêng cho ca này
   const [customWorkoutTitle, setCustomWorkoutTitle] = useState("Ngực và tay sau");
   const [selectedExercises, setSelectedExercises] = useState<SelectedExerciseConfig[]>([]);
+
+  // State lịch ca dạy khác và ngày nghỉ của HLV
+  const [trainerBusySessions, setTrainerBusySessions] = useState<any[]>([]);
+  const [trainerHasDayOff, setTrainerHasDayOff] = useState<boolean>(false);
 
   // Form chung: Giờ tập & ghi chú
   const [slotNumber, setSlotNumber] = useState<number>(1);
@@ -215,6 +228,50 @@ export function ScheduleSingleSessionModal({
     fetchExercises();
   }, [open]);
 
+  // 3. Tải lịch làm việc và ngày nghỉ của HLV trong ngày được chọn để chặn trùng ca dạy học viên khác
+  useEffect(() => {
+    if (!open || !selectedDate) return;
+
+    async function fetchTrainerSchedule() {
+      try {
+        const res = await authFetch(
+          getApiUrl(`/trainers/me/schedules?startDate=${selectedDate}&endDate=${selectedDate}`)
+        );
+        if (res.ok) {
+          const json = await res.json();
+          const sessList = json?.data?.sessions || [];
+          // Lọc các ca dạy học viên KHÁC trong ngày
+          const otherClientSessions = sessList.filter(
+            (s: any) =>
+              s.status !== "CANCELLED" &&
+              s.customer?.id &&
+              s.customer?.id !== customerId
+          );
+          setTrainerBusySessions(otherClientSessions);
+
+          // Kiểm tra ngày nghỉ của HLV
+          const dayOffs = json?.data?.dayOffs || [];
+          const hasOff = dayOffs.some((d: any) => {
+            if (d.status !== "APPROVED") return false;
+            if (d.offDate) {
+              const offDStr = new Date(d.offDate).toISOString().split("T")[0];
+              return offDStr === selectedDate;
+            }
+            if (d.dayOfWeek != null) {
+              return d.dayOfWeek === dayOfWeekNumber;
+            }
+            return false;
+          });
+          setTrainerHasDayOff(hasOff);
+        }
+      } catch (err) {
+        console.error("Lỗi khi tải lịch làm việc của HLV:", err);
+      }
+    }
+
+    fetchTrainerSchedule();
+  }, [open, selectedDate, customerId, dayOfWeekNumber]);
+
   // 1. Tính toán trạng thái của từng Slot trong 8 slot cố định
   // - Rule 1: Học viên ĐÃ SETUP lịch rảnh trong ngày -> Chỉ slot rảnh mới được chọn (isAvailable), slot khác bị khóa cứng (isLockedBusy)
   // - Rule 2: Học viên CHƯA SETUP lịch rảnh trong ngày -> Mở cả 8 slot tự do (isOpen)
@@ -245,6 +302,24 @@ export function ScheduleSingleSessionModal({
         );
       });
       const isBooked = !!bookedSession;
+
+      // Kiểm tra HLV bận dạy học viên khác trong slot này
+      const trainerBusySess = (trainerBusySessions || []).find((s: any) => {
+        const sStart = new Date(s.startTime).toLocaleTimeString("en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        });
+        const sEnd = new Date(s.endTime).toLocaleTimeString("en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        });
+        return sStart < slot.endTime && sEnd > slot.startTime;
+      });
+      const isTrainerBusy = !!trainerBusySess;
+      const isTrainerDayOff = trainerHasDayOff;
+      const hasTrainerConflict = isTrainerBusy || isTrainerDayOff;
 
       // Kiểm tra quy tắc 12 tiếng báo trước (Advance Booking Policy)
       let isUnder12hNotice = false;
@@ -279,20 +354,27 @@ export function ScheduleSingleSessionModal({
         }
       }
 
-      const isSelectable = !isBooked && !isUnder12hNotice && (isAvailable || isOpen);
+      const isSelectable =
+        !isBooked &&
+        !isUnder12hNotice &&
+        !hasTrainerConflict &&
+        (isAvailable || isOpen);
 
       return {
         ...slot,
         isBooked,
         bookedSession,
         isUnder12hNotice,
+        isTrainerBusy,
+        trainerBusySess,
+        isTrainerDayOff,
         isAvailable,
         isLockedBusy,
         isOpen,
         isSelectable,
       };
     });
-  }, [matchingAvailabilities, existingSessions, selectedDate]);
+  }, [matchingAvailabilities, existingSessions, selectedDate, trainerBusySessions, trainerHasDayOff]);
 
   // Tự động chọn slot đầu tiên hợp lệ (chưa bị book và học viên rảnh)
   useEffect(() => {
@@ -342,6 +424,12 @@ export function ScheduleSingleSessionModal({
       return;
     }
 
+    const defaultSets: SetDetailItem[] = [
+      { set: 1, reps: "10-12", weight: undefined },
+      { set: 2, reps: "10-12", weight: undefined },
+      { set: 3, reps: "10-12", weight: undefined },
+    ];
+
     setSelectedExercises((prev) => [
       ...prev,
       {
@@ -352,6 +440,7 @@ export function ScheduleSingleSessionModal({
         reps: "10-12",
         weightKg: undefined,
         restSeconds: 60,
+        setDetails: defaultSets,
       },
     ]);
   };
@@ -363,17 +452,106 @@ export function ScheduleSingleSessionModal({
     );
   };
 
-  // Cập nhật thông số hiệp/lặp/tạ
-  const handleUpdateExerciseConfig = (
-    exerciseId: string,
-    field: keyof SelectedExerciseConfig,
-    value: any
+  // Thêm hiệp cho bài tập
+  const addSetToExercise = (exerciseIndex: number) => {
+    setSelectedExercises((prev) =>
+      prev.map((item, idx) => {
+        if (idx !== exerciseIndex) return item;
+        const currentSets = item.setDetails || [];
+        const lastSet = currentSets[currentSets.length - 1];
+        const newSetNumber = currentSets.length + 1;
+        const newSet: SetDetailItem = {
+          set: newSetNumber,
+          reps: lastSet?.reps ? lastSet.reps : "10-12",
+          weight: lastSet?.weight !== undefined ? lastSet.weight : undefined,
+        };
+        const nextSets = [...currentSets, newSet];
+        return {
+          ...item,
+          sets: nextSets.length,
+          setDetails: nextSets,
+        };
+      })
+    );
+  };
+
+  // Xóa hiệp của bài tập
+  const removeSetFromExercise = (exerciseIndex: number, setIndex: number) => {
+    setSelectedExercises((prev) =>
+      prev.map((item, idx) => {
+        if (idx !== exerciseIndex) return item;
+        const currentSets = item.setDetails || [];
+        if (currentSets.length <= 1) {
+          toast.error("Mỗi bài tập cần duy trì ít nhất 1 hiệp");
+          return item;
+        }
+        const updated = currentSets
+          .filter((_, sIdx) => sIdx !== setIndex)
+          .map((s, sIdx) => ({ ...s, set: sIdx + 1 }));
+        return {
+          ...item,
+          sets: updated.length,
+          setDetails: updated,
+        };
+      })
+    );
+  };
+
+  // Cập nhật thông số hiệp (reps hoặc weight)
+  const updateSetInExercise = (
+    exerciseIndex: number,
+    setIndex: number,
+    field: "reps" | "weight",
+    value: string | number | undefined
   ) => {
     setSelectedExercises((prev) =>
-      prev.map((item) =>
-        item.exerciseId === exerciseId ? { ...item, [field]: value } : item
+      prev.map((item, idx) => {
+        if (idx !== exerciseIndex) return item;
+        const currentSets = [...(item.setDetails || [])];
+        if (!currentSets[setIndex]) return item;
+
+        if (field === "reps") {
+          currentSets[setIndex] = {
+            ...currentSets[setIndex],
+            reps: String(value ?? ""),
+          };
+        } else if (field === "weight") {
+          currentSets[setIndex] = {
+            ...currentSets[setIndex],
+            weight:
+              value === "" || value === undefined ? undefined : Number(value),
+          };
+        }
+        return {
+          ...item,
+          reps: currentSets[0]?.reps || item.reps,
+          weightKg: currentSets[0]?.weight ?? item.weightKg,
+          setDetails: currentSets,
+        };
+      })
+    );
+  };
+
+  // Cập nhật thời gian nghỉ của bài tập
+  const updateExerciseRest = (exerciseIndex: number, restSeconds: number) => {
+    setSelectedExercises((prev) =>
+      prev.map((item, idx) =>
+        idx === exerciseIndex ? { ...item, restSeconds } : item
       )
     );
+  };
+
+  // Di chuyển thứ tự bài tập lên/xuống
+  const moveExercise = (exerciseIndex: number, direction: -1 | 1) => {
+    setSelectedExercises((prev) => {
+      const targetIndex = exerciseIndex + direction;
+      if (targetIndex < 0 || targetIndex >= prev.length) return prev;
+      const copy = [...prev];
+      const temp = copy[exerciseIndex];
+      copy[exerciseIndex] = copy[targetIndex];
+      copy[targetIndex] = temp;
+      return copy;
+    });
   };
 
   // Kiểm tra ngày trong quá khứ
@@ -396,7 +574,11 @@ export function ScheduleSingleSessionModal({
 
     const currentSlotStatus = slotStatuses.find((s) => s.slotNumber === slotNumber);
     if (!currentSlotStatus || !currentSlotStatus.isSelectable) {
-      if (currentSlotStatus?.isUnder12hNotice) {
+      if (currentSlotStatus?.isTrainerBusy) {
+        toast.error("Bạn đã có ca dạy với học viên khác trong khung giờ này. Vui lòng chọn slot khác.");
+      } else if (currentSlotStatus?.isTrainerDayOff) {
+        toast.error("Khung giờ này rơi vào ngày nghỉ phép của bạn. Vui lòng chọn ngày hoặc slot khác.");
+      } else if (currentSlotStatus?.isUnder12hNotice) {
         toast.error("Ca tập phải được lên lịch trước giờ bắt đầu tối thiểu 12 tiếng để học viên kịp sắp xếp.");
       } else {
         toast.error("Khung giờ slot này không khả dụng (đã có ca tập hoặc học viên bận). Vui lòng chọn slot khác.");
@@ -435,10 +617,23 @@ export function ScheduleSingleSessionModal({
         if (selectedExercises.length > 0) {
           payload.customExercises = selectedExercises.map((ex) => ({
             exerciseId: ex.exerciseId,
-            sets: Number(ex.sets) || 3,
-            reps: String(ex.reps || "10-12"),
-            weightKg: ex.weightKg != null ? Number(ex.weightKg) : undefined,
+            sets: ex.setDetails?.length || Number(ex.sets) || 3,
+            reps: String(ex.setDetails?.[0]?.reps || ex.reps || "10-12"),
+            weightKg:
+              ex.setDetails?.[0]?.weight !== undefined
+                ? Number(ex.setDetails[0].weight)
+                : ex.weightKg != null
+                ? Number(ex.weightKg)
+                : undefined,
             restSeconds: Number(ex.restSeconds) || 60,
+            setDetails: (ex.setDetails || []).map((s, idx) => ({
+              set: idx + 1,
+              reps: String(s.reps || "10-12").trim(),
+              weight:
+                s.weight !== undefined && s.weight !== null && !isNaN(Number(s.weight))
+                  ? Number(s.weight)
+                  : undefined,
+            })),
           }));
         }
       }
@@ -483,9 +678,6 @@ export function ScheduleSingleSessionModal({
           <DialogTitle className="text-lg font-bold text-white">
             Thêm ca tập cho {customerName || "học viên"}
           </DialogTitle>
-          <DialogDescription className="text-xs text-zinc-400">
-            Chọn khung giờ rảnh và gắn giáo án có sẵn hoặc tự soạn nhanh các bài tập cho riêng ca tập này.
-          </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-1">
@@ -546,6 +738,56 @@ export function ScheduleSingleSessionModal({
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {group.slots.map((slot) => {
                       const isSelected = slotNumber === slot.slotNumber;
+
+                      // Trường hợp: HLV bận dạy học viên khác
+                      if (slot.isTrainerBusy) {
+                        return (
+                          <div
+                            key={slot.slotNumber}
+                            className="p-2.5 rounded-xl border border-rose-900/40 bg-rose-950/20 text-left opacity-75 flex flex-col justify-between min-h-[64px] cursor-not-allowed"
+                            title={`Bạn đã có ca dạy học viên khác (${slot.trainerBusySess?.customer?.fullName || "Khách hàng khác"}) trong khung giờ này`}
+                          >
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="font-bold text-xs text-rose-400/90">{slot.name}</span>
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 shrink-0">
+                                HLV trùng ca dạy
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between text-[11px] mt-1 gap-1">
+                              <span className="truncate max-w-[130px] text-zinc-400 text-[10px]">
+                                {slot.trainerBusySess?.customer?.fullName
+                                  ? `Dạy: ${slot.trainerBusySess.customer.fullName}`
+                                  : "Đã có ca dạy khác"}
+                              </span>
+                              <span className="font-mono text-[10px] text-zinc-500 shrink-0">
+                                {slot.startTime} - {slot.endTime}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      // Trường hợp: HLV nghỉ phép
+                      if (slot.isTrainerDayOff) {
+                        return (
+                          <div
+                            key={slot.slotNumber}
+                            className="p-2.5 rounded-xl border border-zinc-900 bg-zinc-950/40 text-left opacity-40 cursor-not-allowed flex flex-col justify-between min-h-[64px]"
+                            title="Ngày này là ngày nghỉ phép của bạn"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-bold text-xs text-zinc-500">{slot.name}</span>
+                              <span className="text-[10px] font-semibold text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
+                                HLV nghỉ phép
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between text-[11px] font-mono text-zinc-600 mt-1">
+                              <span>{slot.startTime} - {slot.endTime}</span>
+                              <span className="text-[10px]">90p</span>
+                            </div>
+                          </div>
+                        );
+                      }
 
                       // Trường hợp 1: Slot đã có ca tập được xếp trước đó trong ngày (isBooked)
                       if (slot.isBooked) {
@@ -838,118 +1080,186 @@ export function ScheduleSingleSessionModal({
                   />
                 </div>
 
-                {/* Danh sách bài tập đã chọn */}
+                {/* Danh sách bài tập đã chọn (1 bài nhiều set theo format tạo plan) */}
                 {selectedExercises.length > 0 && (
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-emerald-400 flex items-center justify-between">
-                      <span>Bài tập đã chọn ({selectedExercises.length}):</span>
-                      <span className="text-[11px] text-zinc-400 font-normal">
-                        Điền số hiệp / lần lặp / mức tạ / nghỉ
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span className="text-emerald-400">
+                        Bài tập đã chọn ({selectedExercises.length}):
                       </span>
-                    </label>
+                      <span className="text-[11px] text-zinc-400 font-normal">
+                        Mỗi bài tập có thể thiết lập nhiều hiệp riêng biệt
+                      </span>
+                    </div>
 
-                    <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
-                      {selectedExercises.map((item, idx) => (
+                    <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+                      {selectedExercises.map((item, i) => (
                         <div
-                          key={item.exerciseId}
-                          className="p-2.5 bg-zinc-900 border border-zinc-800 rounded-xl flex items-center justify-between gap-2"
+                          key={item.exerciseId + "-" + i}
+                          className="rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-3 space-y-2.5 hover:border-zinc-700/80 transition-all shadow-sm"
                         >
-                          <div className="flex items-center gap-2">
-                            <span className="w-5 h-5 rounded bg-zinc-800 text-[10px] font-bold text-zinc-400 flex items-center justify-center">
-                              {idx + 1}
-                            </span>
-                            <div>
-                              <p className="text-xs font-bold text-white">
-                                {item.exerciseName}
-                              </p>
-                              <span className="text-[10px] text-blue-400">
-                                {item.muscleGroup}
+                          {/* Header bài tập */}
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="w-5 h-5 rounded-lg bg-zinc-800 text-zinc-300 flex items-center justify-center text-[10px] font-mono font-bold shrink-0">
+                                {i + 1}
                               </span>
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold text-white truncate">
+                                  {item.exerciseName}
+                                </p>
+                                <span className="text-[10px] text-emerald-400 font-medium">
+                                  {item.muscleGroup}
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Nút Lên / Xuống / Xóa bài */}
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                disabled={i === 0}
+                                onClick={() => moveExercise(i, -1)}
+                                className={`p-1 rounded text-zinc-400 hover:text-white transition-colors ${
+                                  i === 0 ? "opacity-30 cursor-not-allowed" : "cursor-pointer hover:bg-zinc-800"
+                                }`}
+                                title="Di chuyển lên"
+                              >
+                                <ArrowUp className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={i === selectedExercises.length - 1}
+                                onClick={() => moveExercise(i, 1)}
+                                className={`p-1 rounded text-zinc-400 hover:text-white transition-colors ${
+                                  i === selectedExercises.length - 1 ? "opacity-30 cursor-not-allowed" : "cursor-pointer hover:bg-zinc-800"
+                                }`}
+                                title="Di chuyển xuống"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveExercise(item.exerciseId)}
+                                className="p-1 rounded text-rose-400 hover:bg-rose-500/10 cursor-pointer ml-0.5"
+                                title="Xóa bài tập"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2">
-                            <div className="flex items-center gap-1 text-[11px] text-zinc-400">
-                              <span>Hiệp:</span>
-                              <input
-                                type="number"
-                                min={1}
-                                max={20}
-                                value={item.sets}
-                                onChange={(e) =>
-                                  handleUpdateExerciseConfig(
-                                    item.exerciseId,
-                                    "sets",
-                                    Number(e.target.value)
-                                  )
-                                }
-                                className="w-12 px-1.5 py-0.5 bg-zinc-950 border border-zinc-700 rounded text-center text-xs text-white font-mono"
-                              />
-                            </div>
-
-                            <div className="flex items-center gap-1 text-[11px] text-zinc-400">
-                              <span>Lần:</span>
-                              <input
-                                type="text"
-                                value={item.reps}
-                                onChange={(e) =>
-                                  handleUpdateExerciseConfig(
-                                    item.exerciseId,
-                                    "reps",
-                                    e.target.value
-                                  )
-                                }
-                                className="w-14 px-1.5 py-0.5 bg-zinc-950 border border-zinc-700 rounded text-center text-xs text-white font-mono"
-                              />
-                            </div>
-
-                            <div className="flex items-center gap-1 text-[11px] text-zinc-400">
-                              <span>Tạ(kg):</span>
-                              <input
-                                type="number"
-                                value={item.weightKg ?? ""}
-                                placeholder="0"
-                                onChange={(e) =>
-                                  handleUpdateExerciseConfig(
-                                    item.exerciseId,
-                                    "weightKg",
-                                    e.target.value ? Number(e.target.value) : undefined
-                                  )
-                                }
-                                className="w-12 px-1.5 py-0.5 bg-zinc-950 border border-zinc-700 rounded text-center text-xs text-white font-mono"
-                              />
-                            </div>
-
-                            <div className="flex items-center gap-1 text-[11px] text-zinc-400">
-                              <span>Nghỉ(phút):</span>
-                              <input
-                                type="number"
-                                min={0}
-                                max={10}
-                                step={0.5}
-                                value={item.restSeconds != null ? item.restSeconds / 60 : 1}
-                                placeholder="1"
-                                onChange={(e) => {
-                                  const mins = parseFloat(e.target.value);
-                                  const secs = isNaN(mins) || mins < 0 ? 60 : Math.round(mins * 60);
-                                  handleUpdateExerciseConfig(
-                                    item.exerciseId,
-                                    "restSeconds",
-                                    secs
-                                  );
-                                }}
-                                className="w-14 px-1.5 py-0.5 bg-zinc-950 border border-zinc-700 rounded text-center text-xs text-white font-mono"
-                              />
+                          {/* Thanh công cụ bài tập: Nghỉ giữa hiệp & Thêm hiệp */}
+                          <div className="flex items-center justify-between gap-3 pt-2 border-t border-zinc-800/60 flex-wrap">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[11px] text-zinc-400 font-medium whitespace-nowrap">
+                                Nghỉ giữa hiệp:
+                              </span>
+                              <div className="flex items-center gap-1 w-24">
+                                <input
+                                  type="number"
+                                  step={0.5}
+                                  min={0}
+                                  max={10}
+                                  value={
+                                    item.restSeconds != null
+                                      ? Number((item.restSeconds / 60).toFixed(1))
+                                      : 1
+                                  }
+                                  placeholder="1"
+                                  onChange={(e) => {
+                                    const mins = parseFloat(e.target.value);
+                                    const secs =
+                                      isNaN(mins) || mins < 0 ? 60 : Math.round(mins * 60);
+                                    updateExerciseRest(i, secs);
+                                  }}
+                                  className="h-6 w-14 px-1.5 text-xs font-medium text-center bg-zinc-950 border border-zinc-800 rounded text-white font-mono focus:outline-none focus:border-emerald-500"
+                                />
+                                <span className="text-[10px] text-zinc-400">phút</span>
+                              </div>
                             </div>
 
                             <button
                               type="button"
-                              onClick={() => handleRemoveExercise(item.exerciseId)}
-                              className="text-zinc-500 hover:text-red-400 p-1 transition-colors"
-                              title="Xóa bài tập"
+                              onClick={() => addSetToExercise(i)}
+                              className="h-6 px-2 text-[11px] font-medium border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:border-emerald-500/50 rounded-lg cursor-pointer flex items-center gap-1 transition-colors"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Plus className="w-3 h-3" />
+                              <span>Thêm hiệp</span>
                             </button>
+                          </div>
+
+                          {/* BẢNG CÁC HIỆP TẬP RIÊNG BIỆT */}
+                          <div className="space-y-1.5 pt-1">
+                            <div className="grid grid-cols-[70px_1fr_1fr_32px] gap-2 px-1 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
+                              <span>Hiệp</span>
+                              <span>Số reps *</span>
+                              <span>Mức tạ (kg)</span>
+                              <span className="text-center">Xóa</span>
+                            </div>
+
+                            <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                              {(item.setDetails || []).map((s, sIdx) => {
+                                const canDelete = (item.setDetails || []).length > 1;
+                                return (
+                                  <div
+                                    key={sIdx}
+                                    className="grid grid-cols-[70px_1fr_1fr_32px] gap-2 items-center bg-zinc-950/60 border border-zinc-800/60 rounded-xl px-2 py-1 hover:border-zinc-700/60 transition-colors"
+                                  >
+                                    <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-zinc-800 text-zinc-200 border border-zinc-700/50 whitespace-nowrap">
+                                      Hiệp {s.set}
+                                    </span>
+
+                                    <input
+                                      type="text"
+                                      value={s.reps}
+                                      placeholder="10-12"
+                                      onChange={(e) =>
+                                        updateSetInExercise(i, sIdx, "reps", e.target.value)
+                                      }
+                                      className="h-6 text-xs px-2 font-medium bg-zinc-900 border border-zinc-800 rounded focus:outline-none focus:border-emerald-500 text-white font-mono text-center"
+                                    />
+
+                                    <input
+                                      type="number"
+                                      min={0}
+                                      step={0.5}
+                                      placeholder="Tự do"
+                                      value={
+                                        s.weight !== undefined && s.weight !== null
+                                          ? s.weight
+                                          : ""
+                                      }
+                                      onChange={(e) =>
+                                        updateSetInExercise(
+                                          i,
+                                          sIdx,
+                                          "weight",
+                                          e.target.value === "" ? undefined : e.target.value
+                                        )
+                                      }
+                                      className="h-6 text-xs px-2 font-medium bg-zinc-900 border border-zinc-800 rounded focus:outline-none focus:border-emerald-500 text-white font-mono text-center"
+                                    />
+
+                                    <div className="flex justify-center">
+                                      <button
+                                        type="button"
+                                        disabled={!canDelete}
+                                        onClick={() => removeSetFromExercise(i, sIdx)}
+                                        className={`h-6 w-6 rounded flex items-center justify-center transition-colors ${
+                                          canDelete
+                                            ? "text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                                            : "text-zinc-700 opacity-30 cursor-not-allowed"
+                                        }`}
+                                        title={canDelete ? "Xóa hiệp này" : "Tối thiểu 1 hiệp"}
+                                      >
+                                        <Trash2 className="w-3 h-3" />
+                                      </button>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
                           </div>
                         </div>
                       ))}

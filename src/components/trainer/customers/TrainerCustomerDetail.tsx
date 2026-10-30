@@ -42,12 +42,7 @@ import { ScheduleSingleSessionModal } from "./ScheduleSingleSessionModal";
 import { AssignWorkoutPlanModal } from "./AssignWorkoutPlanModal";
 import type { MyTrainerCustomer } from "./types";
 
-// Data Source: Dữ liệu mẫu làm fallback khi không tìm thấy API hoặc demo ID
-import {
-  LESSON_PLANS,
-  METRIC_HISTORY,
-  findCustomer,
-} from "@/lib/mock/trainer";
+// Data Source: Dữ liệu thực tế từ API /api/trainers/me/customers/:id
 
 export interface CustomerProfileData {
   id: string;
@@ -181,9 +176,6 @@ export function TrainerCustomerDetail() {
   const [assignPlanModalOpen, setAssignPlanModalOpen] = useState(false);
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
 
-  // Fallback sang mock data nếu ID không phải UUID hoặc API trả về lỗi
-  const mockC = findCustomer(id);
-
   if (isLoading && isUuid) {
     return (
       <OPage area="trainer" title="Đang tải dữ liệu..." parent={CUS}>
@@ -195,18 +187,18 @@ export function TrainerCustomerDetail() {
     );
   }
 
-  // Sử dụng dữ liệu thực tế nếu có, ngược lại fallback sang mock
+  // Sử dụng dữ liệu thực tế từ API / Context
   const hasRealData = Boolean(apiData?.profile);
   const customerName =
     hasRealData
       ? apiData!.profile.fullName
       : (matchedCustomer?.fullName ||
          calendarCustomer?.fullName ||
-         (id && id !== "c1" ? `Học viên (${id.slice(0, 8)})` : mockC.name));
-  const customerId = hasRealData ? apiData!.profile.id : (id || mockC.id);
+         (id ? `Học viên (${id.slice(0, 8)})` : "Học viên"));
+  const customerId = hasRealData ? apiData!.profile.id : (id || "");
 
   // Phân tích mục tiêu & cân nặng mục tiêu
-  let primaryGoal = hasRealData ? (apiData?.profile?.goal || "Rèn luyện thể lực") : (matchedCustomer?.packageName || mockC.goal);
+  let primaryGoal = hasRealData ? (apiData?.profile?.goal || "Rèn luyện thể lực") : (matchedCustomer?.packageName || "Rèn luyện thể lực");
   let targetWeight: string | null = null;
 
   if (hasRealData && apiData?.profile?.assessment?.fitnessGoals) {
@@ -224,7 +216,7 @@ export function TrainerCustomerDetail() {
   }
 
   // Phân tích tiền sử chấn thương
-  const rawInjuries = hasRealData ? apiData?.profile?.injuries : mockC.injuries;
+  const rawInjuries = hasRealData ? apiData?.profile?.injuries : "";
   const sanitizedInjuries = sanitizeText(rawInjuries, "Không có chấn thương");
   const isInjuryFree =
     !sanitizedInjuries ||
@@ -234,23 +226,23 @@ export function TrainerCustomerDetail() {
   // 4 thẻ chỉ số
   const weightVal = hasRealData
     ? apiData!.metrics.weight
-    : (matchedCustomer?.latestWeight ?? mockC.weight);
+    : (matchedCustomer?.latestWeight ?? 0);
   const trendVal = hasRealData
     ? apiData!.metrics.trend
-    : (mockC.weight - mockC.startWeight);
-  const bodyFatVal = hasRealData ? apiData!.metrics.bodyFat : mockC.bodyFat;
-  const muscleVal = hasRealData ? apiData!.metrics.muscle : mockC.muscle;
+    : 0;
+  const bodyFatVal = hasRealData ? apiData!.metrics.bodyFat : 0;
+  const muscleVal = hasRealData ? apiData!.metrics.muscle : 0;
   const sessionsDone = hasRealData
     ? apiData!.metrics.sessionsDone
-    : (matchedCustomer?.completedSessions ?? mockC.sessionsDone);
+    : (matchedCustomer?.completedSessions ?? 0);
   const sessionsTotal = hasRealData
     ? apiData!.metrics.sessionsTotal
-    : (matchedCustomer?.totalSessions ?? mockC.sessionsTotal);
+    : (matchedCustomer?.totalSessions ?? 0);
 
   // Lịch sử đo InBody
-  const chartData = hasRealData
-    ? (apiData!.metricHistory.length > 0 ? apiData!.metricHistory : [])
-    : METRIC_HISTORY;
+  const chartData = hasRealData && apiData!.metricHistory.length > 0
+    ? apiData!.metricHistory
+    : [];
 
   // Chỉ hiển thị series mỡ / cơ trên biểu đồ nếu thực sự đã có dữ liệu đo lường InBody
   const hasAnyBodyFat = chartData.some(
@@ -267,9 +259,7 @@ export function TrainerCustomerDetail() {
   ];
 
   // Danh sách giáo án
-  const lessonPlans = hasRealData
-    ? apiData!.lessonPlans
-    : LESSON_PLANS.filter((p) => p.customerId === (id || mockC.id));
+  const lessonPlans = hasRealData && apiData!.lessonPlans ? apiData!.lessonPlans : [];
 
   // Chỉ hiển thị nhãn biến động cân nặng khi có sự thay đổi thực tế (>= 0.1 kg)
   const hasMeaningfulTrend = weightVal > 0 && Math.abs(trendVal) >= 0.1;
@@ -413,10 +403,10 @@ export function TrainerCustomerDetail() {
                       </span>
                     </div>
                     <p className="mt-0.5 text-xs text-zinc-400 truncate">
-                      {hasRealData && apiData?.profile?.phone ? apiData.profile.phone : (matchedCustomer?.phone || mockC.phone)}
+                      {hasRealData && apiData?.profile?.phone ? apiData.profile.phone : (matchedCustomer?.phone || "Chưa cập nhật")}
                     </p>
                     <p className="mt-0.5 text-[11px] text-zinc-500 truncate">
-                      {hasRealData && apiData?.profile?.package ? apiData.profile.package : (matchedCustomer?.packageName || mockC.package)}
+                      {hasRealData && apiData?.profile?.package ? apiData.profile.package : (matchedCustomer?.packageName || "Chưa đăng ký")}
                     </p>
                   </div>
                 </div>
@@ -431,8 +421,8 @@ export function TrainerCustomerDetail() {
                     </div>
                     <span className="text-xs font-medium text-zinc-200">
                       {hasRealData
-                        ? `${apiData!.profile.age ? `${apiData!.profile.age} tuổi` : "Chưa cập nhật"} · ${apiData!.profile.gender}`
-                        : `${mockC.age} · ${mockC.gender}`}
+                        ? `${apiData!.profile.age ? `${apiData!.profile.age} tuổi` : "Chưa cập nhật"} · ${apiData!.profile.gender || "—"}`
+                        : "Chưa cập nhật"}
                     </span>
                   </div>
 
@@ -443,7 +433,7 @@ export function TrainerCustomerDetail() {
                       <span>Điện thoại</span>
                     </div>
                     <span className="font-mono text-xs font-medium text-zinc-200">
-                      {hasRealData && apiData?.profile?.phone ? apiData.profile.phone : (matchedCustomer?.phone || mockC.phone)}
+                      {hasRealData && apiData?.profile?.phone ? apiData.profile.phone : (matchedCustomer?.phone || "Chưa cập nhật")}
                     </span>
                   </div>
 
@@ -491,7 +481,7 @@ export function TrainerCustomerDetail() {
                       <span>Gói tập</span>
                     </div>
                     <span className="inline-flex items-center rounded-md bg-indigo-500/10 border border-indigo-500/25 px-2 py-0.5 text-xs font-semibold text-indigo-300">
-                      {hasRealData ? apiData?.profile?.package : (matchedCustomer?.packageName || mockC.package)}
+                      {hasRealData ? apiData?.profile?.package : (matchedCustomer?.packageName || "Chưa đăng ký")}
                     </span>
                   </div>
 
@@ -504,7 +494,7 @@ export function TrainerCustomerDetail() {
                     <span className="text-xs text-zinc-400">
                       {hasRealData
                         ? (apiData!.profile.lastSession ? formatDate(apiData!.profile.lastSession) : "Chưa có buổi tập")
-                        : (matchedCustomer?.lastSessionDate ? formatDate(matchedCustomer.lastSessionDate) : formatDate(mockC.lastSession))}
+                        : (matchedCustomer?.lastSessionDate ? formatDate(matchedCustomer.lastSessionDate) : "Chưa có buổi tập")}
                     </span>
                   </div>
                 </div>
