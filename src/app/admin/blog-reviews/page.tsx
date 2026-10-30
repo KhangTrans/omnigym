@@ -430,7 +430,7 @@ export default function AdminBlogReviewsPage() {
         </div>
       )}
 
-      {/* TAB 2: REVIEWS & FEEDBACK (UC-52.1: View Gym Reviews List - Staff) */}
+      {/* TAB 2: REVIEWS & FEEDBACK  */}
       {activeTab === "review" && (
         <div className="space-y-4">
           {/* Search & Filter Toolbar */}
@@ -779,7 +779,7 @@ export default function AdminBlogReviewsPage() {
         </div>
       )}
 
-      {/* MODAL 3: VIEW REVIEW DETAILS (UC-52.2: View Gym Reviews Detail - Staff) */}
+      {/* MODAL 3: VIEW REVIEW DETAILS  */}
       {selectedReviewDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
           <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">

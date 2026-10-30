@@ -872,7 +872,7 @@ export function TrainerCustomerTrainingTab({
                   <h3 className="text-base font-extrabold text-white">
                     {isCancellable ? "Confirm Session Cancellation" : "Cannot Cancel Session"}
                   </h3>
-                  <span className="text-[11px] text-zinc-400">UC-48.11 · 12-Hour Cancellation Rule</span>
+                  <span className="text-[11px] text-zinc-400">12-Hour Cancellation Rule</span>
                 </div>
               </div>
               <button
@@ -916,7 +916,7 @@ export function TrainerCustomerTrainingTab({
               <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 space-y-1.5">
                 <div className="flex items-center gap-1.5 font-bold text-rose-400">
                   <ShieldAlert className="w-4 h-4 shrink-0" />
-                  <span>12-Hour Rule Violation (BR-107)</span>
+                  <span>12-Hour Rule Violation</span>
                 </div>
                 <p className="text-[11px] text-rose-200/90 leading-relaxed">
                   This session is scheduled to start in <strong className="text-white">{Math.max(0, hoursRemainingForDelete).toFixed(1)} hours</strong>. Per gym policy, trainers may only cancel sessions at least 12 hours prior to start time to prevent last-minute schedule disruption for clients.

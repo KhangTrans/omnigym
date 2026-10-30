@@ -160,7 +160,7 @@ export function TrainerLessonPlanEdit() {
       parent={PLANS}
       description={
         isCurrentActive
-          ? `${planInfo?.name} · Currently at v${planInfo?.version} (ACTIVE). Saving modifications will automatically increment to v${(planInfo?.version || 1) + 1} and archive previous version (BR-046).`
+          ? `${planInfo?.name} · Currently at v${planInfo?.version} (ACTIVE). Saving modifications will automatically increment to v${(planInfo?.version || 1) + 1} and archive previous version.`
           : `${planInfo?.name} · Currently in Draft status. You can edit and update directly.`
       }
     >

@@ -20,7 +20,7 @@ export default function AdminSchedulePage() {
         </div>
       </div>
 
-      {/* TRAINER SCHEDULE MASTER VIEW (UC-55.5) */}
+      {/* TRAINER SCHEDULE MASTER VIEW  */}
       <Suspense
         fallback={
           <div className="p-16 text-center text-zinc-400 bg-[#131b2e] rounded-2xl border border-zinc-800/80 flex flex-col items-center justify-center gap-3">

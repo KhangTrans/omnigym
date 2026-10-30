@@ -121,7 +121,7 @@ function AdminPaymentContent() {
     endDate: "",
   });
 
-  // State quản lý Modal xem chi tiết hóa đơn (UC-50.2)
+  // State quản lý Modal xem chi tiết hóa đơn 
   const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState<boolean>(false);
 
@@ -603,7 +603,7 @@ function AdminPaymentContent() {
             )}
           </div>
 
-          {/* Modal xem chi tiết hóa đơn transactions thanh toán (UC-50.2) */}
+          {/* Modal xem chi tiết hóa đơn transactions thanh toán  */}
           <PaymentDetailModal
             isOpen={isDetailModalOpen}
             transactionId={selectedTransactionId}

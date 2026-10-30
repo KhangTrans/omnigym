@@ -36,7 +36,7 @@ export default function AdminCustomersPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const limit = 8;
 
-  // Modal Khóa / Mở khóa tài khoản (UC-60.2)
+  // Modal Khóa / Mở khóa tài khoản 
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
   const [customerToToggle, setCustomerToToggle] = useState<Customer | null>(null);
 
@@ -86,7 +86,7 @@ export default function AdminCustomersPage() {
     }
   };
 
-  // Handlers mở modal khóa/mở khóa (UC-60.2)
+  // Handlers mở modal khóa/mở khóa 
   const handleOpenToggleStatus = (customer: Customer) => {
     setCustomerToToggle(customer);
     setIsStatusModalOpen(true);
@@ -419,7 +419,7 @@ export default function AdminCustomersPage() {
         </div>
       </div>
 
-      {/* Modal xác nhận Khóa / Mở khóa tài khoản (UC-60.2) */}
+      {/* Modal xác nhận Khóa / Mở khóa tài khoản  */}
       <CustomerStatusModal
         customer={customerToToggle}
         isOpen={isStatusModalOpen}

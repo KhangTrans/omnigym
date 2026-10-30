@@ -568,7 +568,7 @@ function PackageDetailContent({
               <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300 flex items-start gap-2 leading-relaxed">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
                 <span>
-                  You currently have 2 active {isPT ? "PT" : "membership"} packages (including 1 in-use package and 1 continuous renewal under policy BR-025). Please complete your current packages before purchasing additional ones.
+                  You currently have 2 active {isPT ? "PT" : "membership"} packages (including 1 in-use package and 1 continuous renewal under gym policy). Please complete your current packages before purchasing additional ones.
                 </span>
               </div>
             )}

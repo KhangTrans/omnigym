@@ -162,7 +162,7 @@ export default function AdminDashboardPage() {
     return <StaffDashboardView />;
   }
 
-  // Top 3 Trainers (UC-57.4)
+  // Top 3 Trainers 
   const [topTrainers, setTopTrainers] = useState<TopTrainerItem[]>([]);
   const [isTopTrainersLoading, setIsTopTrainersLoading] = useState(false);
 
@@ -525,7 +525,7 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Top 3 Huấn Luyện Viên Xuất Sắc Nhất Tháng (UC-57.4) */}
+      {/* Top 3 Huấn Luyện Viên Xuất Sắc Nhất Tháng  */}
       <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
           <div className="flex items-center gap-3">
