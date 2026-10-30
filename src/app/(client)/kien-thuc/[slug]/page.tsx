@@ -34,13 +34,13 @@ export default function ArticleDetailPage({ params }: PageProps) {
   if (!article) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] text-center space-y-4">
-        <h2 className="text-2xl font-black text-white">Không tìm thấy bài viết</h2>
-        <p className="text-sm text-zinc-500">Bài viết bạn yêu cầu không tồn tại hoặc đã bị xóa.</p>
+        <h2 className="text-2xl font-black text-white">Article Not Found</h2>
+        <p className="text-sm text-zinc-500">The requested article does not exist or has been removed.</p>
         <Link 
           href="/kien-thuc"
           className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-black text-xs rounded-xl transition-all"
         >
-          Quay lại Cẩm nang
+          Back to Knowledge Hub
         </Link>
       </div>
     );
@@ -64,7 +64,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
         href="/kien-thuc"
         className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400 hover:text-white transition-colors uppercase tracking-wider"
       >
-        <ArrowLeft className="w-4 h-4" /> Quay lại cẩm nang
+        <ArrowLeft className="w-4 h-4" /> Back to Knowledge Hub
       </Link>
 
       {/* Main Container */}
@@ -75,7 +75,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
             {article.category}
           </span>
           <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-wide flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5" /> {article.readTime} đọc
+            <Clock className="w-3.5 h-3.5" /> {article.readTime} read
           </span>
         </div>
 
@@ -95,7 +95,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
                 <span className="text-sm font-medium text-zinc-200">{article.author}</span>
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
               </div>
-              <span className="text-[11px] text-zinc-500 block mt-0.5">Tác giả chuyên môn • Đăng ngày {article.date}</span>
+              <span className="text-[11px] text-zinc-500 block mt-0.5">Expert Author • Published {article.date}</span>
             </div>
           </div>
 
@@ -107,13 +107,13 @@ export default function ArticleDetailPage({ params }: PageProps) {
               }`}
             >
               <ThumbsUp className={`w-3.5 h-3.5 ${liked ? "fill-current" : ""}`} /> 
-              <span className="tabular-nums">{likeCount} thích</span>
+              <span className="tabular-nums">{likeCount} likes</span>
             </button>
             <button 
-              onClick={() => alert("Đã copy liên kết bài viết vào clipboard!")}
+              onClick={() => alert("Article link copied to clipboard!")}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] hover:text-white cursor-pointer transition-all"
             >
-              <Share2 className="w-3.5 h-3.5" /> <span>Chia sẻ</span>
+              <Share2 className="w-3.5 h-3.5" /> <span>Share</span>
             </button>
           </div>
         </div>
@@ -133,9 +133,9 @@ export default function ArticleDetailPage({ params }: PageProps) {
             {article.authorAvatar}
           </div>
           <div className="space-y-0.5">
-            <h4 className="font-medium text-xs text-white">Viết bởi {article.author}</h4>
+            <h4 className="font-medium text-xs text-white">Written by {article.author}</h4>
             <p className="text-[11px] text-zinc-500 leading-normal">
-              Huấn luyện viên tại hệ thống OmniGym. Chuyên về lập lộ trình dinh dưỡng và kế hoạch tập nâng cao.
+              Personal Trainer at OmniGym. Specializing in nutritional programming and advanced athletic training.
             </p>
           </div>
         </div>
@@ -144,7 +144,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
 
       {/* Recommended Reads */}
       <div className="space-y-4">
-        <h3 className="text-xs font-semibold text-white tracking-wider uppercase">Bài viết liên quan</h3>
+        <h3 className="text-xs font-semibold text-white tracking-wider uppercase">Related Articles</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {latestArticles
             .filter(art => art.slug !== slug)
@@ -164,7 +164,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
                   </h4>
                 </div>
                 <span className="text-[10px] text-zinc-500 flex items-center gap-1 font-medium">
-                  <Clock className="w-3 h-3" /> {art.readTime} đọc
+                  <Clock className="w-3 h-3" /> {art.readTime} read
                 </span>
               </Link>
             ))}
@@ -174,9 +174,9 @@ export default function ArticleDetailPage({ params }: PageProps) {
       {/* Newsletter signup */}
       <div className="p-6 rounded-xl bg-[#111622] border border-white/[0.07] space-y-3 max-w-xl mx-auto text-center">
         <div>
-          <h3 className="font-semibold text-sm text-white tracking-wide">Nhận thêm cẩm nang hữu ích</h3>
+          <h3 className="font-semibold text-sm text-white tracking-wide">Receive More Helpful Guides</h3>
           <p className="text-[11px] text-zinc-400 mt-1 max-w-xs mx-auto">
-            Nhận công thức nấu ăn lành mạnh và giáo án tập luyện chuyên sâu hàng tuần.
+            Get healthy recipes and in-depth workout routines every week.
           </p>
         </div>
         
@@ -184,7 +184,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
           <input
             type="email"
             required
-            placeholder="Email của bạn..."
+            placeholder="Your email address..."
             className="w-full pl-4 pr-12 py-2 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white focus:outline-none transition-colors"
           />
           <button 

@@ -71,7 +71,7 @@ export default function PaymentStatisticsTab() {
   const [tablePageSize, setTablePageSize] = useState<number>(8);
   const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
 
-  // Dữ liệu bảng kê đã sắp xếp (mặc định mốc mới nhất hiển thị trước)
+  // Dữ liệu bảng kê đã sắp xếp (mặc định periods mới nhất hiển thị trước)
   const sortedTrend = useMemo(() => {
     if (!data?.trend) return [];
     const list = [...data.trend];
@@ -136,11 +136,11 @@ export default function PaymentStatisticsTab() {
         setData(res);
       } catch (err: unknown) {
         if (err instanceof ApiError) {
-          setError(err.message || "Không thể tải số liệu thống kê thanh toán.");
+          setError(err.message || "Unable to load payment statistics.");
         } else if (err instanceof Error) {
-          setError(err.message || "Đã xảy ra lỗi không xác định.");
+          setError(err.message || "An unknown error occurred.");
         } else {
-          setError("Đã xảy ra lỗi không xác định.");
+          setError("An unknown error occurred.");
         }
       } finally {
         setLoading(false);
@@ -189,10 +189,10 @@ export default function PaymentStatisticsTab() {
       {/* Quick Action Toolbar for Statistics */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#111622] p-3.5 sm:px-4 rounded-xl border border-white/[0.07]">
         <div className="text-xs text-zinc-400">
-          Phân tích biến động doanh thu, nguồn thu và luân chuyển dòng tiền
+          Analyze revenue fluctuations, income sources, and cash flow movements
           {data && (
             <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">
-              Tổng {formatCurrency(data.summary.totalRevenue)}
+              Total {formatCurrency(data.summary.grossRevenue)}
             </span>
           )}
         </div>
@@ -207,7 +207,7 @@ export default function PaymentStatisticsTab() {
           <RefreshCw
             className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`}
           />
-          Làm mới
+          Refresh
         </Button>
       </div>
 
@@ -220,7 +220,7 @@ export default function PaymentStatisticsTab() {
             onClick={() => fetchStatistics()}
             className="ml-auto underline hover:text-white font-medium cursor-pointer"
           >
-            Thử lại
+            Retry
           </button>
         </div>
       )}
@@ -239,29 +239,29 @@ export default function PaymentStatisticsTab() {
           <div className="flex items-center gap-2">
             <Calendar className="w-3.5 h-3.5 text-emerald-400" />
             <span>
-              Đang thống kê từ{" "}
+              Reporting from{" "}
               <strong className="text-white">
                 {new Date(data.timeRangeInfo.startDate).toLocaleDateString("vi-VN")}
               </strong>{" "}
-              đến{" "}
+              to{" "}
               <strong className="text-white">
                 {new Date(data.timeRangeInfo.endDate).toLocaleDateString("vi-VN")}
               </strong>{" "}
-              (Chu kỳ nhóm: {data.timeRangeInfo.groupBy === "DAY" ? "Theo ngày" : data.timeRangeInfo.groupBy === "WEEK" ? "Theo tuần" : "Theo tháng"})
+              (Group cycle: {data.timeRangeInfo.groupBy === "DAY" ? "By Day" : data.timeRangeInfo.groupBy === "WEEK" ? "By Week" : "By Month"})
             </span>
           </div>
           <div className="flex items-center gap-3 text-slate-300">
             <span>
-              Thành công:{" "}
+              Completed:{" "}
               <strong className="text-emerald-400">
-                {data.summary.totalPaidTransactions} đơn
+                {data.summary.totalPaidTransactions} orders
               </strong>
             </span>
             <span>•</span>
             <span>
-              Chờ thanh toán:{" "}
+              Pending:{" "}
               <strong className="text-amber-400">
-                {data.summary.pendingTransactions} đơn
+                {data.summary.pendingTransactions} orders
               </strong>
             </span>
           </div>
@@ -300,10 +300,10 @@ export default function PaymentStatisticsTab() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
                 <h3 className="text-base font-semibold text-white">
-                  Bảng kê chi tiết dòng tiền theo mốc thời gian
+                  Cash Flow Breakdown by Time Period
                 </h3>
                 <p className="text-xs text-zinc-400">
-                  Chi tiết doanh thu thu vào, tiền hoàn và dòng tiền ròng theo chu kỳ đã chọn
+                  Itemized incoming revenue, refunds, and net cash flow by selected cycle
                 </p>
               </div>
 
@@ -312,10 +312,10 @@ export default function PaymentStatisticsTab() {
                 <button
                   onClick={() => setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"))}
                   className="px-2.5 py-1.5 bg-[#090d14] border border-white/[0.08] hover:border-white/20 rounded-lg text-xs text-zinc-300 flex items-center gap-1.5 transition-colors cursor-pointer"
-                  title="Đổi thứ tự hiển thị"
+                  title="Change sort order"
                 >
                   <ArrowUpDown className="w-3.5 h-3.5 text-zinc-400" />
-                  <span>{sortOrder === "desc" ? "Mới nhất trước" : "Cũ nhất trước"}</span>
+                  <span>{sortOrder === "desc" ? "Newest first" : "Oldest first"}</span>
                 </button>
 
                 <select
@@ -326,10 +326,10 @@ export default function PaymentStatisticsTab() {
                   }}
                   className="h-8 px-2 bg-[#090d14] border border-white/[0.08] rounded-lg text-xs text-zinc-300 focus:outline-none focus:border-white/25 cursor-pointer"
                 >
-                  <option value={5}>5 dòng</option>
-                  <option value={8}>8 dòng</option>
-                  <option value={12}>12 dòng</option>
-                  <option value={20}>20 dòng</option>
+                  <option value={5}>5 rows</option>
+                  <option value={8}>8 rows</option>
+                  <option value={12}>12 rows</option>
+                  <option value={20}>20 rows</option>
                 </select>
               </div>
             </div>
@@ -338,18 +338,18 @@ export default function PaymentStatisticsTab() {
               <table className="w-full text-left text-xs min-w-[540px]">
                 <thead className="bg-white/[0.02] text-zinc-400 font-semibold border-b border-white/[0.07]">
                   <tr>
-                    <th className="py-3 px-3 sm:px-4 whitespace-nowrap">Mốc thời gian</th>
-                    <th className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">Doanh thu vào</th>
-                    <th className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">Tiền hoàn trả</th>
-                    <th className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">Dòng tiền ròng</th>
-                    <th className="py-3 px-3 sm:px-4 text-center whitespace-nowrap">Số giao dịch</th>
+                    <th className="py-3 px-3 sm:px-4 whitespace-nowrap">Time Period</th>
+                    <th className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">Inflow</th>
+                    <th className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">Refunds</th>
+                    <th className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">Net Flow</th>
+                    <th className="py-3 px-3 sm:px-4 text-center whitespace-nowrap">Transactions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/[0.04]">
                   {paginatedTrend.length === 0 && (
                     <tr>
                       <td colSpan={5} className="py-8 text-center text-zinc-500">
-                        Không có dữ liệu trong khoảng thời gian này
+                        No data available for this time range
                       </td>
                     </tr>
                   )}
@@ -389,7 +389,7 @@ export default function PaymentStatisticsTab() {
           {sortedTrend.length > 0 && (
             <div className="mt-4 pt-3.5 border-t border-white/[0.07] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
               <div>
-                Hiển thị{" "}
+                Showing{" "}
                 <span className="text-white font-medium tabular-nums">
                   {(tablePage - 1) * tablePageSize + 1}
                 </span>{" "}
@@ -397,9 +397,9 @@ export default function PaymentStatisticsTab() {
                 <span className="text-white font-medium tabular-nums">
                   {Math.min(tablePage * tablePageSize, sortedTrend.length)}
                 </span>{" "}
-                trên tổng số{" "}
+                of{" "}
                 <span className="text-white font-medium tabular-nums">{sortedTrend.length}</span>{" "}
-                mốc
+                periods
               </div>
 
               <div className="flex items-center gap-2">
@@ -411,7 +411,7 @@ export default function PaymentStatisticsTab() {
                   className="h-8 px-2.5 bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white disabled:opacity-40 rounded-lg text-xs cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5 mr-1" />
-                  Trước
+                  Previous
                 </Button>
 
                 <span className="px-2.5 py-1 bg-white/[0.04] border border-white/[0.08] rounded-lg text-xs font-medium text-zinc-300 tabular-nums">
@@ -425,7 +425,7 @@ export default function PaymentStatisticsTab() {
                   disabled={tablePage >= totalTablePages}
                   className="h-8 px-2.5 bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white disabled:opacity-40 rounded-lg text-xs cursor-pointer"
                 >
-                  Sau
+                  Next
                   <ChevronRight className="w-3.5 h-3.5 ml-1" />
                 </Button>
               </div>

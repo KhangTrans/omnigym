@@ -7,7 +7,7 @@ export type Crumb = { label: string; to?: string };
 
 export function Breadcrumbs({ items, className }: { items: Crumb[]; className?: string }) {
   return (
-    <nav aria-label="Đường dẫn" className={cn("flex items-center gap-1 text-xs", className)}>
+    <nav aria-label="Breadcrumb" className={cn("flex items-center gap-1 text-xs", className)}>
       {items.map((item, i) => (
         <span key={`${item.label}-${i}`} className="flex items-center gap-1">
           {i > 0 ? <ChevronRight size={13} className="text-zinc-600" /> : null}

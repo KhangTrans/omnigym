@@ -24,12 +24,12 @@ interface CheckInStatisticsFilterProps {
 }
 
 const PRESET_OPTIONS: { label: string; value: CheckInFilterState["timeRange"] }[] = [
-  { label: "Hôm nay", value: "TODAY" },
-  { label: "7 ngày qua", value: "LAST_7_DAYS" },
-  { label: "30 ngày qua", value: "LAST_30_DAYS" },
-  { label: "Tháng này", value: "THIS_MONTH" },
-  { label: "Tháng trước", value: "LAST_MONTH" },
-  { label: "Tùy chọn ngày", value: "CUSTOM" },
+  { label: "Today", value: "TODAY" },
+  { label: "Last 7 Days", value: "LAST_7_DAYS" },
+  { label: "Last 30 Days", value: "LAST_30_DAYS" },
+  { label: "This Month", value: "THIS_MONTH" },
+  { label: "Last Month", value: "LAST_MONTH" },
+  { label: "Custom Range", value: "CUSTOM" },
 ];
 
 export function CheckInStatisticsFilter({
@@ -89,7 +89,7 @@ export function CheckInStatisticsFilter({
     const s = localStartDate || defaultPast7Str;
     const e = localEndDate || todayStr;
     if (s > e) {
-      alert("Ngày bắt đầu không được lớn hơn ngày kết thúc.");
+      alert("Start date cannot be after end date.");
       return;
     }
     onChange({
@@ -150,7 +150,7 @@ export function CheckInStatisticsFilter({
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-2 text-xs font-semibold text-zinc-300 uppercase tracking-wider shrink-0">
             <Calendar className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Thời gian:</span>
+            <span>Time Range:</span>
           </div>
 
           <div className="flex items-center gap-1 bg-[#090d14] border border-white/[0.08] p-1 rounded-lg overflow-x-auto no-scrollbar max-w-full">
@@ -182,18 +182,18 @@ export function CheckInStatisticsFilter({
             onClick={onRefresh}
             disabled={loading}
             className="h-8 px-3 rounded-lg text-xs font-medium bg-[#090d14] border border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.06] transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            title="Làm mới số liệu"
+            title="Refresh statistics"
           >
             <RotateCcw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-            <span>Làm mới</span>
+            <span>Refresh</span>
           </button>
           <button
             type="button"
             onClick={handleReset}
             className="h-8 px-2.5 rounded-lg text-xs font-medium bg-[#090d14] border border-white/[0.08] text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.06] transition-colors cursor-pointer"
-            title="Đặt lại bộ lọc về mặc định"
+            title="Reset filters to default"
           >
-            Đặt lại
+            Reset
           </button>
         </div>
       </div>
@@ -204,7 +204,7 @@ export function CheckInStatisticsFilter({
           <div className="flex items-center gap-2">
             <CalendarDays className="w-4 h-4 text-amber-400 shrink-0" />
             <span>
-              Đang soi lưu lượng 24 giờ của ngày cụ thể:{" "}
+              Viewing 24-hour traffic density for:{" "}
               <strong className="text-white font-mono">{filters.specificDate}</strong>
             </span>
           </div>
@@ -214,7 +214,7 @@ export function CheckInStatisticsFilter({
             className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-[11px] font-medium cursor-pointer transition-colors"
           >
             <X className="w-3 h-3" />
-            <span>Xóa lọc</span>
+            <span>Clear filter</span>
           </button>
         </div>
       )}
@@ -232,7 +232,7 @@ export function CheckInStatisticsFilter({
                   onChange={(e) => setLocalStartDate(e.target.value)}
                   className="w-full px-2.5 py-1.5 rounded-md bg-[#111622] border border-white/[0.08] text-xs text-white focus:outline-none focus:border-white/25"
                 />
-                <span className="text-zinc-500 text-xs shrink-0">đến</span>
+                <span className="text-zinc-500 text-xs shrink-0">to</span>
                 <input
                   type="date"
                   value={localEndDate}
@@ -245,22 +245,22 @@ export function CheckInStatisticsFilter({
                 onClick={handleApplyCustomDates}
                 className="px-3.5 py-1.5 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold cursor-pointer transition-colors shrink-0 shadow-xs"
               >
-                Áp dụng
+                Apply
               </button>
             </div>
           ) : (
             <div className="flex items-center gap-2 bg-[#090d14] p-1.5 rounded-lg border border-white/[0.08]">
               <span className="text-xs text-zinc-400 pl-1 shrink-0 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-emerald-400" />
-                Xem riêng ngày:
+                Inspect Date:
               </span>
               <input
                 type="date"
                 value={filters.specificDate || ""}
                 onChange={handleSpecificDateSelect}
                 className="flex-1 px-2.5 py-1 rounded-md bg-[#111622] border border-white/[0.08] text-xs text-white focus:outline-none focus:border-white/25"
-                placeholder="Chọn ngày..."
-                title="Chọn một ngày cụ thể để xem chi tiết 24 giờ của ngày đó"
+                placeholder="Select date..."
+                title="Select a specific date to view 24-hour hourly density"
               />
             </div>
           )}
@@ -274,9 +274,9 @@ export function CheckInStatisticsFilter({
               onChange={handleMethodChange}
               className="w-full px-3 py-2 rounded-lg bg-[#090d14] border border-white/[0.08] text-xs text-zinc-200 focus:outline-none focus:border-white/25 cursor-pointer appearance-none"
             >
-              <option value="ALL">Tất cả phương thức</option>
-              <option value="QR">Mã QR Động</option>
-              <option value="MANUAL">Thủ công (Lễ tân)</option>
+              <option value="ALL">All Methods</option>
+              <option value="QR">Dynamic QR Code</option>
+              <option value="MANUAL">Manual (Front Desk)</option>
             </select>
             <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 text-[10px]">
               ▼
@@ -292,9 +292,9 @@ export function CheckInStatisticsFilter({
               onChange={handleStatusChange}
               className="w-full px-3 py-2 rounded-lg bg-[#090d14] border border-white/[0.08] text-xs text-zinc-200 focus:outline-none focus:border-white/25 cursor-pointer appearance-none"
             >
-              <option value="ALL">Tất cả trạng thái</option>
-              <option value="SUCCESS">Chỉ lượt Hợp lệ</option>
-              <option value="EXPIRED">Chỉ Hết hạn / Từ chối</option>
+              <option value="ALL">All Statuses</option>
+              <option value="SUCCESS">Valid Only</option>
+              <option value="EXPIRED">Expired / Denied Only</option>
             </select>
             <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 text-[10px]">
               ▼

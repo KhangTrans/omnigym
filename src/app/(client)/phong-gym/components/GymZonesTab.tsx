@@ -28,7 +28,6 @@ export default function GymZonesTab({
   onSelectZone,
   onOpenBooking,
 }: GymZonesTabProps) {
-  // Icon mapper for amenities
   const renderAmenityIcon = (iconName: string) => {
     switch (iconName) {
       case "dumbbell":
@@ -56,10 +55,10 @@ export default function GymZonesTab({
       <div className="space-y-4">
         <div>
           <h2 className="text-lg font-semibold text-white tracking-tight flex items-center gap-2">
-            <Layers className="w-5 h-5 text-emerald-400" /> Các khu vực tập luyện
+            <Layers className="w-5 h-5 text-emerald-400" /> Training Zones & Studios
           </h2>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Không gian thiết kế mở, đạt tiêu chuẩn quốc tế phân chia chuyên biệt từng nhóm chức năng
+            Open-concept layout meeting international standards with designated functional training zones
           </p>
         </div>
 
@@ -120,14 +119,14 @@ export default function GymZonesTab({
                     onClick={() => onSelectZone(zone)}
                     className="text-xs font-medium text-emerald-400 hover:text-emerald-300 flex items-center gap-1 cursor-pointer"
                   >
-                    <span>Xem chi tiết khu vực</span> <ChevronRight className="w-3.5 h-3.5" />
+                    <span>View Zone Details</span> <ChevronRight className="w-3.5 h-3.5" />
                   </button>
 
                   <button
                     onClick={onOpenBooking}
                     className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-all cursor-pointer"
                   >
-                    Tập thử khu này
+                    Try This Zone
                   </button>
                 </div>
               </div>
@@ -141,10 +140,10 @@ export default function GymZonesTab({
         <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 lg:p-8 space-y-5">
           <div>
             <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400" /> Hệ thống tiện ích đi kèm
+              <CheckCircle2 className="w-5 h-5 text-emerald-400" /> Included Amenities & Services
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Phục vụ miễn phí cho toàn bộ học viên và hội viên đang tập luyện tại OmniGym
+              Complimentary access for all members and clients currently training at OmniGym
             </p>
           </div>
 

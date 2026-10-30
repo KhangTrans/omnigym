@@ -20,7 +20,7 @@ export interface ProvinceSelectProps {
 export default function ProvinceSelect({
   value = "",
   onChange,
-  placeholder = "-- Chọn tỉnh / thành phố --",
+  placeholder = "-- Select province / city --",
   className = "",
   hasError = false,
   disabled = false,
@@ -119,18 +119,18 @@ export default function ProvinceSelect({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm nhanh tỉnh, thành..."
+                placeholder="Search province, city..."
                 className="w-full h-8 pl-8 pr-2.5 bg-[#111622] border border-white/[0.08] rounded-md text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-white/30 transition-colors"
                 onClick={(e) => e.stopPropagation()}
               />
             </div>
           </div>
 
-          {/* Options List với thanh cuộn mượt */}
+          {/* Options List */}
           <div className="max-h-52 overflow-y-auto divide-y divide-white/[0.04] py-1">
             {filteredProvinces.length === 0 ? (
               <div className="px-3 py-4 text-center text-xs text-zinc-500">
-                Không tìm thấy tỉnh thành phù hợp
+                No matching province or city found
               </div>
             ) : (
               filteredProvinces.map((prov) => {

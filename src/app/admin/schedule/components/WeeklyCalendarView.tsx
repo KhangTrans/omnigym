@@ -53,37 +53,37 @@ export default function WeeklyCalendarView({
     if (status === "CANCELLED") {
       return {
         bg: "bg-rose-500/10 text-rose-400 border-rose-500/20",
-        text: "Đã hủy",
+        text: "Cancelled",
       };
     }
     if (status === "RESCHEDULED") {
       return {
         bg: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-        text: "Đã dời",
+        text: "Rescheduled",
       };
     }
     if (status === "COMPLETED") {
       return {
         bg: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-        text: "Hoàn thành",
+        text: "Completed",
       };
     }
     if (isPast) {
       return {
         bg: "bg-zinc-800 text-zinc-400 border-zinc-700/60",
-        text: "Đã qua",
+        text: "Past",
       };
     }
     return {
       bg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/25",
-      text: "Sắp tới",
+      text: "Upcoming",
     };
   };
 
   const formatTime = (isoString: string) => {
     try {
       const d = new Date(isoString);
-      return d.toLocaleTimeString("vi-VN", {
+      return d.toLocaleTimeString("en-US", {
         hour: "2-digit",
         minute: "2-digit",
       });
@@ -96,7 +96,7 @@ export default function WeeklyCalendarView({
     return (
       <div className="bg-[#131b2e] border border-zinc-800/80 rounded-2xl p-16 text-center text-zinc-400 flex flex-col items-center justify-center gap-3">
         <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-        <p className="text-xs font-bold text-zinc-300">Đang tải thời khóa biểu tuần của Huấn luyện viên...</p>
+        <p className="text-xs font-bold text-zinc-300">Loading weekly trainer schedule...</p>
       </div>
     );
   }
@@ -131,7 +131,7 @@ export default function WeeklyCalendarView({
                   </span>
                   {day.isToday ? (
                     <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-zinc-950 text-[10px] font-black uppercase tracking-wider">
-                      Hôm nay
+                      Today
                     </span>
                   ) : (
                     <span className="text-[11px] font-bold text-zinc-400">
@@ -147,18 +147,18 @@ export default function WeeklyCalendarView({
                     }`}
                   >
                     {day.isToday && `${day.displayDate} • `}
-                    {totalSessions === 0 ? "0 ca" : `${totalSessions} ca dạy`}
+                    {totalSessions === 0 ? "0 sessions" : `${totalSessions} sessions`}
                   </span>
 
                   {day.dayOffs.length > 0 && (
                     <span
                       title={day.dayOffs
-                        .map((o) => `HLV ${cleanTrainerName(o.trainerName)} nghỉ phép`)
+                        .map((o) => `Trainer ${cleanTrainerName(o.trainerName)} on leave`)
                         .join(", ")}
                       className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1 cursor-help"
                     >
                       <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
-                      <span>{day.dayOffs.length} nghỉ</span>
+                      <span>{day.dayOffs.length} on leave</span>
                     </span>
                   )}
                 </div>
@@ -170,7 +170,7 @@ export default function WeeklyCalendarView({
                   <div className="h-full min-h-[160px] flex flex-col items-center justify-center text-center p-3 text-zinc-600">
                     <CalendarDays className="w-6 h-6 stroke-[1.5] mb-1 opacity-50" />
                     <p className="text-[11px] font-medium text-zinc-500">
-                      Không có ca dạy
+                      No sessions scheduled
                     </p>
                   </div>
                 ) : (
@@ -213,7 +213,7 @@ export default function WeeklyCalendarView({
                         <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-200">
                           <Award className="w-3.5 h-3.5 text-purple-400 shrink-0" />
                           <span className="truncate" title={sess.trainer.fullName}>
-                            HLV {cleanTrainerName(sess.trainer.fullName)}
+                            PT {cleanTrainerName(sess.trainer.fullName)}
                           </span>
                         </div>
 
@@ -221,7 +221,7 @@ export default function WeeklyCalendarView({
                         <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
                           <User className="w-3.5 h-3.5 text-blue-400 shrink-0" />
                           <span className="truncate font-medium text-zinc-300" title={sess.customer.fullName}>
-                            HV: {sess.customer.fullName}
+                            Member: {sess.customer.fullName}
                           </span>
                         </div>
 

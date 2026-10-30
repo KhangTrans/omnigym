@@ -12,13 +12,13 @@ interface ScheduleHeatmapProps {
 }
 
 const DOW_LABELS = [
-  "Chủ Nhật",
-  "Thứ Hai",
-  "Thứ Ba",
-  "Thứ Tư",
-  "Thứ Năm",
-  "Thứ Sáu",
-  "Thứ Bảy",
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
 ];
 
 const TIME_SLOTS = [
@@ -136,10 +136,10 @@ export default function ScheduleHeatmap({
           </div>
           <div>
             <h3 className="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
-              Bản Đồ Nhiệt Mật Độ Ca Dạy (Hourly Heatmap)
+              Hourly Session Density Heatmap
             </h3>
             <p className="text-[11px] text-zinc-400">
-              Nhấp vào ô ca tập để xem chi tiết các ca • Các ca đã qua thời gian được làm mờ riêng biệt
+              Click on any cell to view session details • Past time slots are distinctly dimmed
             </p>
           </div>
         </div>
@@ -148,26 +148,26 @@ export default function ScheduleHeatmap({
         <div className="flex items-center gap-3">
           <div className="hidden lg:flex items-center gap-2.5 text-[10px] font-semibold text-zinc-400">
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded bg-slate-800 border border-slate-600 inline-block" /> Ca đã qua
+              <span className="w-2.5 h-2.5 rounded bg-slate-800 border border-slate-600 inline-block" /> Past sessions
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded bg-emerald-500/25 border border-emerald-500/50 inline-block" /> 1-2 ca (Sắp tới)
+              <span className="w-2.5 h-2.5 rounded bg-emerald-500/25 border border-emerald-500/50 inline-block" /> 1-2 sessions (Upcoming)
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded bg-blue-500/25 border border-blue-500/50 inline-block" /> 3-5 ca
+              <span className="w-2.5 h-2.5 rounded bg-blue-500/25 border border-blue-500/50 inline-block" /> 3-5 sessions
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded bg-amber-500/30 border border-amber-500/60 inline-block" /> 6-8 ca
+              <span className="w-2.5 h-2.5 rounded bg-amber-500/30 border border-amber-500/60 inline-block" /> 6-8 sessions
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded bg-rose-500/40 border border-rose-500/70 inline-block" /> ≥9 ca (Đỉnh)
+              <span className="w-2.5 h-2.5 rounded bg-rose-500/40 border border-rose-500/70 inline-block" /> ≥9 sessions (Peak)
             </span>
           </div>
 
           <button
             onClick={() => setIsExpanded(!isExpanded)}
             className="p-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
-            title={isExpanded ? "Thu gọn bản đồ nhiệt" : "Mở rộng bản đồ nhiệt"}
+            title={isExpanded ? "Collapse heatmap" : "Expand heatmap"}
           >
             {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
@@ -183,7 +183,7 @@ export default function ScheduleHeatmap({
               <thead>
                 <tr>
                   <th className="p-2 text-[11px] font-bold text-zinc-400 text-left w-32 border-b border-zinc-800/80">
-                    Khung Giờ
+                    Time Slot
                   </th>
                   {groupedData.map((d) => {
                     const isToday = isTodayDate(d.date);
@@ -199,7 +199,7 @@ export default function ScheduleHeatmap({
                         <div className="flex flex-col items-center gap-0.5">
                           {isToday && (
                             <span className="px-1.5 py-0.5 rounded-full bg-emerald-500 text-zinc-950 text-[8px] font-black uppercase tracking-wider mb-0.5">
-                              Hôm nay
+                              Today
                             </span>
                           )}
                           <span
@@ -287,15 +287,15 @@ export default function ScheduleHeatmap({
                                         : "bg-emerald-500/20 text-emerald-300"
                                     }`}
                                   >
-                                    {isPast ? "Đã diễn ra" : "Chưa diễn ra"}
+                                    {isPast ? "Past Session" : "Upcoming Session"}
                                   </span>
                                 </div>
-                                <div className="text-zinc-300">Khung giờ: {timeSlot}</div>
+                                <div className="text-zinc-300">Time slot: {timeSlot}</div>
                                 <div className="text-zinc-200 font-semibold">
-                                  {count} ca tập ({trainerCount} HLV phụ trách)
+                                  {count} sessions ({trainerCount} PTs assigned)
                                 </div>
                                 <div className="text-[9px] text-emerald-400 font-bold underline pt-0.5">
-                                  👉 Nhấp để mở xem chi tiết các ca này
+                                  👉 Click to view session details
                                 </div>
                               </div>
                             </div>

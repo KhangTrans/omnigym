@@ -59,7 +59,7 @@ export default function CoachDetailDrawer({
 
         <div className="p-5 md:p-6 space-y-5 flex-1 overflow-y-auto">
           <div className="space-y-1.5">
-            <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Tiểu sử & Kinh nghiệm</h4>
+            <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Bio & Experience</h4>
             <p className="text-xs text-zinc-300 leading-relaxed bg-[#090d14] p-3.5 rounded-lg border border-white/[0.08]">
               {coach.bio}
             </p>
@@ -67,7 +67,7 @@ export default function CoachDetailDrawer({
 
           {coach.certs && Array.isArray(coach.certs) && coach.certs.length > 0 && (
             <div className="space-y-2 bg-[#090d14] p-3.5 rounded-lg border border-white/[0.08]">
-              <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Chứng chỉ quốc tế</h4>
+              <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">International Certifications</h4>
               <div className="space-y-1.5">
                 {coach.certs.map((cert: string, i: number) => (
                   <div key={i} className="flex items-center gap-2 text-xs text-zinc-200">
@@ -81,7 +81,7 @@ export default function CoachDetailDrawer({
 
           {coach.specs && Array.isArray(coach.specs) && coach.specs.length > 0 && (
             <div className="space-y-2 bg-[#090d14] p-3.5 rounded-lg border border-white/[0.08]">
-              <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Chuyên môn sâu</h4>
+              <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Specializations</h4>
               <div className="flex flex-wrap gap-1.5">
                 {coach.specs.map((spec: string, i: number) => (
                   <span
@@ -96,7 +96,7 @@ export default function CoachDetailDrawer({
           )}
 
           <div className="p-3.5 bg-[#090d14] rounded-lg border border-white/[0.08] text-xs space-y-1">
-            <span className="text-zinc-400 uppercase font-semibold text-[10px]">Khung giờ trực sàn:</span>
+            <span className="text-zinc-400 uppercase font-semibold text-[10px]">Floor Coaching Hours:</span>
             <p className="font-mono font-medium text-white text-sm tabular-nums">{coach.schedule || "06:00 - 21:00"}</p>
           </div>
         </div>
@@ -109,7 +109,7 @@ export default function CoachDetailDrawer({
             }}
             className="w-full py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-lg text-xs shadow-xs transition-colors cursor-pointer"
           >
-            Đăng ký tập cùng HLV
+            Book Training with This Coach
           </button>
         </div>
       </div>

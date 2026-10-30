@@ -60,7 +60,7 @@ export default function VerifyCertificateModal({
         onClose();
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
-      setErrorMsg(error.response?.data?.message || "Lỗi khi phê duyệt chứng chỉ.");
+      setErrorMsg(error.response?.data?.message || "Error approving certificate.");
     }finally{
               setIsSubmitting(false);
 
@@ -69,7 +69,7 @@ export default function VerifyCertificateModal({
 
   const handleReject = async () => {
     if (!rejectReason.trim()) {
-      setErrorMsg("Vui lòng nhập lý do từ chối.");
+      setErrorMsg("Please enter a rejection reason.");
       return;
     }
     setIsSubmitting(true);
@@ -83,7 +83,7 @@ export default function VerifyCertificateModal({
       onClose();
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
-      setErrorMsg(error.response?.data?.message || "Lỗi khi từ chối chứng chỉ.");
+      setErrorMsg(error.response?.data?.message || "Error rejecting certificate.");
     } finally {
       setIsSubmitting(false);
     }
@@ -99,8 +99,8 @@ export default function VerifyCertificateModal({
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-white text-base">Thẩm Định Chứng Chỉ HLV</h3>
-              <p className="text-xs text-zinc-400">HLV: {cert.trainer.fullName} ({cert.trainer.email})</p>
+              <h3 className="font-bold text-white text-base">PT Certificate Verification</h3>
+              <p className="text-xs text-zinc-400">Trainer: {cert.trainer.fullName} ({cert.trainer.email})</p>
             </div>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer">
@@ -120,30 +120,30 @@ export default function VerifyCertificateModal({
           {/* Thông tin chứng chỉ */}
           <div className="grid grid-cols-2 gap-3 p-4 rounded-xl bg-[#090d14] border border-white/[0.08] text-xs">
             <div>
-              <span className="text-zinc-500 block">Tên chứng chỉ:</span>
+              <span className="text-zinc-500 block">Certificate Name:</span>
               <span className="font-bold text-white">{cert.certificateName}</span>
             </div>
             <div>
-              <span className="text-zinc-500 block">Đơn vị cấp:</span>
+              <span className="text-zinc-500 block">Issuing Body:</span>
               <span className="font-bold text-white">{cert.issuingOrg}</span>
             </div>
             <div>
-              <span className="text-zinc-500 block">Ngày cấp:</span>
-              <span className="text-zinc-300 tabular-nums">{new Date(cert.issueDate).toLocaleDateString("vi-VN")}</span>
+              <span className="text-zinc-500 block">Issued Date:</span>
+              <span className="text-zinc-300 tabular-nums">{new Date(cert.issueDate).toLocaleDateString("en-US")}</span>
             </div>
             <div>
-              <span className="text-zinc-500 block">Hạn chứng chỉ:</span>
-              <span className="text-zinc-300 tabular-nums">{cert.expiryDate ? new Date(cert.expiryDate).toLocaleDateString("vi-VN") : "Vô thời hạn"}</span>
+              <span className="text-zinc-500 block">Expiry Date:</span>
+              <span className="text-zinc-300 tabular-nums">{cert.expiryDate ? new Date(cert.expiryDate).toLocaleDateString("en-US") : "Lifetime / No Expiry"}</span>
             </div>
           </div>
 
           {/* Ảnh chứng chỉ */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold text-zinc-300">Ảnh scan bản gốc:</label>
+              <label className="text-xs font-semibold text-zinc-300">Original Certificate Scan:</label>
               {cert.certificateUrl && (
                 <a href={cert.certificateUrl} target="_blank" rel="noreferrer" className="text-[11px] text-zinc-300 hover:text-white hover:underline flex items-center gap-1">
-                  Mở ảnh gốc <ExternalLink className="w-3 h-3" />
+                  Open Full Image <ExternalLink className="w-3 h-3" />
                 </a>
               )}
             </div>
@@ -152,19 +152,19 @@ export default function VerifyCertificateModal({
                 <img src={cert.certificateUrl} alt={cert.certificateName} className="max-h-80 w-auto object-contain" />
               </div>
             ) : (
-              <p className="text-xs text-zinc-500 italic">Không có ảnh đính kèm.</p>
+              <p className="text-xs text-zinc-500 italic">No image attached.</p>
             )}
           </div>
 
           {/* Ô nhập lý do từ chối nếu bấm từ chối */}
           {rejectMode && (
             <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2">
-              <label className="text-xs font-semibold text-rose-300 block">Lý do từ chối chứng chỉ (*):</label>
+              <label className="text-xs font-semibold text-rose-300 block">Rejection reason (*):</label>
               <textarea
                 rows={3}
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
-                placeholder="Nhập lý do chi tiết để HLV nắm được thông tin..."
+                placeholder="Enter detailed reason to inform the trainer..."
                 className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-rose-500"
               />
             </div>
@@ -174,7 +174,7 @@ export default function VerifyCertificateModal({
         {/* Footer Actions */}
         <div className="p-4 bg-[#111622] border-t border-white/[0.07] flex items-center justify-end gap-2.5">
           <button type="button" onClick={onClose} disabled={isSubmitting} className="px-4 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:text-white bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] transition-colors cursor-pointer">
-            Đóng
+            Close
           </button>
 
           {!rejectMode ? (
@@ -186,7 +186,7 @@ export default function VerifyCertificateModal({
                 className="px-4 py-2 rounded-xl text-xs font-semibold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <XCircle className="w-4 h-4" />
-                Từ Chối
+                Reject
               </button>
               <button
                 type="button"
@@ -195,7 +195,7 @@ export default function VerifyCertificateModal({
                 className="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-950 bg-emerald-500 hover:bg-emerald-400 shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
-                Phê Duyệt
+                Approve
               </button>
             </>
           ) : (
@@ -206,7 +206,7 @@ export default function VerifyCertificateModal({
               className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-500 flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
-              Xác Nhận Từ Chối
+              Confirm Rejection
             </button>
           )}
         </div>

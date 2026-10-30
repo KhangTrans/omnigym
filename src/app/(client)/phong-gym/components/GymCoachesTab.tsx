@@ -14,16 +14,16 @@ export default function GymCoachesTab({ coaches, onSelectCoach }: GymCoachesTabP
       <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 lg:p-8 space-y-6">
         <div>
           <h2 className="text-lg font-semibold text-white tracking-tight flex items-center gap-2">
-            <Users className="w-5 h-5 text-emerald-400" /> Đội ngũ huấn luyện viên tại OmniGym
+            <Users className="w-5 h-5 text-emerald-400" /> OmniGym Personal Trainers & Coaches
           </h2>
           <p className="text-xs text-zinc-400 mt-1">
-            Đội ngũ HLV sở hữu chứng chỉ quốc tế uy tín, giàu kinh nghiệm thực chiến và tận tâm với từng học viên.
+            Certified trainers holding international credentials with hands-on coaching experience dedicated to each member.
           </p>
         </div>
 
         {coaches.length === 0 ? (
           <div className="p-12 text-center text-zinc-500 text-xs">
-            Đang cập nhật danh sách huấn luyện viên...
+            Updating trainer directory...
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
@@ -93,7 +93,7 @@ export default function GymCoachesTab({ coaches, onSelectCoach }: GymCoachesTabP
                       <span className="tabular-nums font-mono">{coach.schedule || "06:00 - 21:00"}</span>
                     </span>
                     <span className="text-emerald-400 font-medium flex items-center gap-1 group-hover:underline">
-                      Xem hồ sơ & Đặt lịch <ChevronRight className="w-3.5 h-3.5" />
+                      View Profile & Book <ChevronRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
                 </div>

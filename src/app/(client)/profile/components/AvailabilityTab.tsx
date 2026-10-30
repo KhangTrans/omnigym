@@ -32,13 +32,13 @@ export interface AvailabilitySlot {
 }
 
 export const DAYS_OF_WEEK = [
-  { value: 2, label: "Thứ 2", short: "T2", full: "Thứ Hai" },
-  { value: 3, label: "Thứ 3", short: "T3", full: "Thứ Ba" },
-  { value: 4, label: "Thứ 4", short: "T4", full: "Thứ Tư" },
-  { value: 5, label: "Thứ 5", short: "T5", full: "Thứ Năm" },
-  { value: 6, label: "Thứ 6", short: "T6", full: "Thứ Sáu" },
-  { value: 7, label: "Thứ 7", short: "T7", full: "Thứ Bảy" },
-  { value: 8, label: "Chủ nhật", short: "CN", full: "Chủ Nhật" },
+  { value: 2, label: "Mon", short: "Mon", full: "Monday" },
+  { value: 3, label: "Tue", short: "Tue", full: "Tuesday" },
+  { value: 4, label: "Wed", short: "Wed", full: "Wednesday" },
+  { value: 5, label: "Thu", short: "Thu", full: "Thursday" },
+  { value: 6, label: "Fri", short: "Fri", full: "Friday" },
+  { value: 7, label: "Sat", short: "Sat", full: "Saturday" },
+  { value: 8, label: "Sun", short: "Sun", full: "Sunday" },
 ];
 
 export const STANDARD_SLOTS = [
@@ -48,7 +48,7 @@ export const STANDARD_SLOTS = [
     startTime: "05:00",
     endTime: "06:30",
     period: "morning",
-    periodLabel: "Buổi Sáng",
+    periodLabel: "Morning",
   },
   {
     id: 2,
@@ -56,7 +56,7 @@ export const STANDARD_SLOTS = [
     startTime: "07:00",
     endTime: "08:30",
     period: "morning",
-    periodLabel: "Buổi Sáng",
+    periodLabel: "Morning",
   },
   {
     id: 3,
@@ -64,7 +64,7 @@ export const STANDARD_SLOTS = [
     startTime: "09:00",
     endTime: "10:30",
     period: "morning",
-    periodLabel: "Buổi Sáng",
+    periodLabel: "Morning",
   },
   {
     id: 4,
@@ -72,7 +72,7 @@ export const STANDARD_SLOTS = [
     startTime: "11:00",
     endTime: "12:30",
     period: "afternoon",
-    periodLabel: "Trưa & Chiều",
+    periodLabel: "Afternoon",
   },
   {
     id: 5,
@@ -80,7 +80,7 @@ export const STANDARD_SLOTS = [
     startTime: "13:00",
     endTime: "14:30",
     period: "afternoon",
-    periodLabel: "Trưa & Chiều",
+    periodLabel: "Afternoon",
   },
   {
     id: 6,
@@ -88,7 +88,7 @@ export const STANDARD_SLOTS = [
     startTime: "15:00",
     endTime: "16:30",
     period: "afternoon",
-    periodLabel: "Trưa & Chiều",
+    periodLabel: "Afternoon",
   },
   {
     id: 7,
@@ -96,7 +96,7 @@ export const STANDARD_SLOTS = [
     startTime: "17:00",
     endTime: "18:30",
     period: "evening",
-    periodLabel: "Buổi Tối",
+    periodLabel: "Evening",
   },
   {
     id: 8,
@@ -104,7 +104,7 @@ export const STANDARD_SLOTS = [
     startTime: "19:00",
     endTime: "20:30",
     period: "evening",
-    periodLabel: "Buổi Tối",
+    periodLabel: "Evening",
   },
 ];
 
@@ -135,9 +135,9 @@ export default function AvailabilityTab({
     endDate: string;
   } | null>(null);
 
-  // Chế độ xem: "day" (chi tiết từng ngày) hoặc "week" (toàn bộ tuần)
+  // View Mode: "day" or "week"
   const [viewMode, setViewMode] = useState<"day" | "week">("day");
-  // Ngày đang được chọn trong chế độ "day" (2 = Thứ 2 đến 8 = Chủ nhật)
+  // Selected day in "day" view mode (2 = Monday to 8 = Sunday)
   const [selectedDay, setSelectedDay] = useState<number>(2);
 
   // Precondition & Gatekeeper State
@@ -147,14 +147,14 @@ export default function AvailabilityTab({
   const [checkingAssessment, setCheckingAssessment] = useState(true);
   const [showGatekeeperModal, setShowGatekeeperModal] = useState(false);
 
-  // Đồng bộ prop hasCompletedAssessment
+  // Sync prop hasCompletedAssessment
   useEffect(() => {
     if (hasCompletedAssessment !== undefined) {
       setIsAssessmentCompleted(Boolean(hasCompletedAssessment));
     }
   }, [hasCompletedAssessment]);
 
-  // Kiểm tra trạng thái khảo sát từ API
+  // Check assessment status from API
   useEffect(() => {
     let isMounted = true;
 
@@ -178,7 +178,7 @@ export default function AvailabilityTab({
     };
   }, []);
 
-  // Tải danh sách lịch rảnh từ server
+  // Load availability from server
   useEffect(() => {
     let isMounted = true;
 
@@ -203,9 +203,9 @@ export default function AvailabilityTab({
           }
         }
       } catch (err: any) {
-        console.error("Lỗi khi tải lịch rảnh của hội viên:", err);
+        console.error("Failed to load customer availability:", err);
         if (isMounted) {
-          setErrorMsg("Không thể tải thông tin lịch rảnh từ máy chủ.");
+          setErrorMsg("Unable to load availability schedule from server.");
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -219,7 +219,7 @@ export default function AvailabilityTab({
     };
   }, []);
 
-  // Kiểm tra xem slot có đang được chọn hay không
+  // Check if slot is selected
   const isSlotSelected = (dayOfWeek: number, startTime: string, endTime: string) => {
     return slots.some(
       (s) =>
@@ -229,19 +229,17 @@ export default function AvailabilityTab({
     );
   };
 
-  // Đồng bộ danh sách slot lên server (Optimistic Update: Phản hồi giao diện 0ms tức thì)
+  // Sync slots to server
   const saveSlotsToServer = async (newSlots: AvailabilitySlot[], message: string) => {
-    // Nếu đang bị khóa theo gói PT còn hiệu lực thì chặn tuyệt đối
     if (isLocked) {
       setErrorMsg(
         lockReason ||
-          "Lịch rảnh đang bị khóa theo gói tập Huấn luyện viên còn hiệu lực."
+          "Availability schedule is locked under your active PT package."
       );
-      onToast("Lịch rảnh đang bị khóa theo gói tập Huấn luyện viên.");
+      onToast("Availability schedule is locked under your active PT package.");
       return;
     }
 
-    // 1. Cập nhật state giao diện ngay lập tức (0ms delay) để người dùng không phải chờ đợi
     setSlots(newSlots);
     setSyncStatus("saving");
     setErrorMsg("");
@@ -273,9 +271,9 @@ export default function AvailabilityTab({
         setSyncStatus("idle");
       }, 1500);
     } catch (err: any) {
-      console.error("Lỗi khi lưu lịch rảnh:", err);
+      console.error("Failed to save availability:", err);
       setSyncStatus("idle");
-      let msg = "Không thể lưu khung giờ rảnh. Vui lòng thử lại.";
+      let msg = "Unable to save availability slots. Please try again.";
       if (err?.data?.message) {
         msg = Array.isArray(err.data.message)
           ? err.data.message.join(", ")
@@ -289,7 +287,7 @@ export default function AvailabilityTab({
     }
   };
 
-  // Bật/tắt 1 slot
+  // Toggle single slot
   const handleToggleSlot = async (
     dayOfWeek: number,
     slotDef: { id: number; name: string; startTime: string; endTime: string }
@@ -297,9 +295,9 @@ export default function AvailabilityTab({
     if (isLocked) {
       setErrorMsg(
         lockReason ||
-          "Lịch rảnh đang bị khóa theo gói tập Huấn luyện viên còn hiệu lực."
+          "Availability schedule is locked under your active PT package."
       );
-      onToast("Lịch rảnh đang bị khóa theo gói tập Huấn luyện viên.");
+      onToast("Availability schedule is locked under your active PT package.");
       return;
     }
 
@@ -309,7 +307,7 @@ export default function AvailabilityTab({
     }
 
     const dayObj = DAYS_OF_WEEK.find((d) => d.value === dayOfWeek);
-    const dayLabel = dayObj?.label || `Thứ ${dayOfWeek}`;
+    const dayLabel = dayObj?.full || dayObj?.label || `Day ${dayOfWeek}`;
 
     const exists = slots.find(
       (s) =>
@@ -330,7 +328,7 @@ export default function AvailabilityTab({
             s.endTime === slotDef.endTime
           )
       );
-      toastMessage = `Đã bỏ chọn ${slotDef.name} (${slotDef.startTime} – ${slotDef.endTime}) ngày ${dayLabel}`;
+      toastMessage = `Unselected ${slotDef.name} (${slotDef.startTime} – ${slotDef.endTime}) on ${dayLabel}`;
     } else {
       const newSlot: AvailabilitySlot = {
         dayOfWeek,
@@ -345,16 +343,16 @@ export default function AvailabilityTab({
         }
         return a.dayOfWeek - b.dayOfWeek;
       });
-      toastMessage = `Đã chọn ${slotDef.name} (${slotDef.startTime} – ${slotDef.endTime}) ngày ${dayLabel}`;
+      toastMessage = `Selected ${slotDef.name} (${slotDef.startTime} – ${slotDef.endTime}) on ${dayLabel}`;
     }
 
     await saveSlotsToServer(updatedSlots, toastMessage);
   };
 
-  // Chọn toàn bộ 8 slot trong ngày hiện tại
+  // Select all 8 slots for a day
   const handleSelectAllForDay = async (dayOfWeek: number) => {
     if (isLocked) {
-      onToast("Lịch rảnh đang bị khóa theo gói tập PT còn hiệu lực.");
+      onToast("Availability schedule is locked under your active PT package.");
       return;
     }
     if (!isAssessmentCompleted) {
@@ -363,7 +361,7 @@ export default function AvailabilityTab({
     }
 
     const dayObj = DAYS_OF_WEEK.find((d) => d.value === dayOfWeek);
-    const dayLabel = dayObj?.label || `Thứ ${dayOfWeek}`;
+    const dayLabel = dayObj?.full || dayObj?.label || `Day ${dayOfWeek}`;
 
     const otherSlots = slots.filter((s) => s.dayOfWeek !== dayOfWeek);
     const newDaySlots: AvailabilitySlot[] = STANDARD_SLOTS.map((s) => ({
@@ -382,30 +380,30 @@ export default function AvailabilityTab({
 
     await saveSlotsToServer(
       updatedSlots,
-      `Đã chọn toàn bộ 8 khung giờ ngày ${dayLabel}!`
+      `Selected all 8 slots for ${dayLabel}!`
     );
   };
 
-  // Xóa toàn bộ slot của ngày hiện tại
+  // Clear all slots for a day
   const handleClearForDay = async (dayOfWeek: number) => {
     if (isLocked) {
-      onToast("Lịch rảnh đang bị khóa theo gói tập PT còn hiệu lực.");
+      onToast("Availability schedule is locked under your active PT package.");
       return;
     }
     const dayObj = DAYS_OF_WEEK.find((d) => d.value === dayOfWeek);
-    const dayLabel = dayObj?.label || `Thứ ${dayOfWeek}`;
+    const dayLabel = dayObj?.full || dayObj?.label || `Day ${dayOfWeek}`;
 
     const updatedSlots = slots.filter((s) => s.dayOfWeek !== dayOfWeek);
     await saveSlotsToServer(
       updatedSlots,
-      `Đã xóa lịch rảnh ngày ${dayLabel}`
+      `Cleared availability for ${dayLabel}`
     );
   };
 
-  // Sao chép các slot của ngày hiện tại áp dụng cho tất cả các ngày khác trong tuần
+  // Copy slots of current day to all days
   const handleApplyCurrentDayToAllDays = async (sourceDayOfWeek: number) => {
     if (isLocked) {
-      onToast("Lịch rảnh đang bị khóa theo gói tập PT còn hiệu lực.");
+      onToast("Availability schedule is locked under your active PT package.");
       return;
     }
     if (!isAssessmentCompleted) {
@@ -415,12 +413,12 @@ export default function AvailabilityTab({
 
     const sourceDaySlots = slots.filter((s) => s.dayOfWeek === sourceDayOfWeek);
     if (sourceDaySlots.length === 0) {
-      onToast("Ngày này hiện chưa có khung giờ rảnh nào để sao chép.");
+      onToast("This day does not have any active slots to copy.");
       return;
     }
 
     const dayObj = DAYS_OF_WEEK.find((d) => d.value === sourceDayOfWeek);
-    const dayLabel = dayObj?.label || `Thứ ${sourceDayOfWeek}`;
+    const dayLabel = dayObj?.full || dayObj?.label || `Day ${sourceDayOfWeek}`;
 
     const newAllSlots: AvailabilitySlot[] = [];
     for (const d of DAYS_OF_WEEK) {
@@ -436,14 +434,14 @@ export default function AvailabilityTab({
 
     await saveSlotsToServer(
       newAllSlots,
-      `Đã áp dụng các khung giờ rảnh của ${dayLabel} cho tất cả các ngày trong tuần!`
+      `Applied availability slots from ${dayLabel} to all days of the week!`
     );
   };
 
-  // Đăng ký toàn bộ 56 slot full tuần
+  // Select full week (56 slots)
   const handleSelectFullWeek = async () => {
     if (isLocked) {
-      onToast("Lịch rảnh đang bị khóa theo gói tập PT còn hiệu lực.");
+      onToast("Availability schedule is locked under your active PT package.");
       return;
     }
     if (!isAssessmentCompleted) {
@@ -465,18 +463,18 @@ export default function AvailabilityTab({
 
     await saveSlotsToServer(
       fullSlots,
-      "Đã đăng ký rảnh toàn bộ các khung giờ trong tuần (56 slot)!"
+      "Registered available for all weekly slots (56 slots)!"
     );
   };
 
-  // Xóa toàn bộ
+  // Clear all slots
   const handleClearAll = async () => {
     if (isLocked) {
-      onToast("Lịch rảnh đang bị khóa theo gói tập PT còn hiệu lực.");
+      onToast("Availability schedule is locked under your active PT package.");
       return;
     }
     if (slots.length === 0) return;
-    await saveSlotsToServer([], "Đã xóa toàn bộ lịch rảnh trong tuần.");
+    await saveSlotsToServer([], "Cleared all availability slots for the week.");
   };
 
   if (loading) {
@@ -484,7 +482,7 @@ export default function AvailabilityTab({
       <div className="flex flex-col items-center justify-center min-h-[350px] text-zinc-400">
         <Loader2 className="w-7 h-7 text-emerald-500 animate-spin mb-3" />
         <p className="text-xs font-semibold uppercase tracking-wider">
-          Đang tải lịch rảnh của bạn...
+          Loading your availability schedule...
         </p>
       </div>
     );
@@ -494,7 +492,7 @@ export default function AvailabilityTab({
     DAYS_OF_WEEK.find((d) => d.value === selectedDay) || DAYS_OF_WEEK[0];
   const currentDaySlots = slots.filter((s) => s.dayOfWeek === selectedDay);
 
-  // Render 1 ô slot khung giờ rảnh (có hỗ trợ khóa cứng khi đang trong gói tập PT)
+  // Render single slot card
   const renderSlotCard = (slot: (typeof STANDARD_SLOTS)[0]) => {
     const selected = isSlotSelected(selectedDay, slot.startTime, slot.endTime);
 
@@ -506,7 +504,7 @@ export default function AvailabilityTab({
         disabled={isLocked || saving}
         title={
           isLocked
-            ? "Lịch rảnh đang bị khóa để đảm bảo lịch dạy với Huấn luyện viên"
+            ? "Availability schedule is locked to align with trainer schedule"
             : undefined
         }
         className={`p-4 rounded-2xl border text-left transition-all relative overflow-hidden group ${
@@ -568,7 +566,7 @@ export default function AvailabilityTab({
                 isLocked ? "text-zinc-600" : "text-zinc-500"
               }`}
             >
-              90 phút
+              90 mins
             </span>
             <span className="text-zinc-700">•</span>
             <span
@@ -582,11 +580,11 @@ export default function AvailabilityTab({
             >
               {isLocked
                 ? selected
-                  ? "Cố định theo gói PT"
-                  : "Đã khóa"
+                  ? "Fixed to PT"
+                  : "Locked"
                 : selected
-                ? "Đang rảnh"
-                : "Không rảnh"}
+                ? "Available"
+                : "Unavailable"}
             </span>
           </div>
         </div>
@@ -594,14 +592,14 @@ export default function AvailabilityTab({
     );
   };
 
-  // Nhóm slot theo 3 buổi: Sáng, Trưa/Chiều, Tối
+  // Group slots into 3 periods
   const morningSlots = STANDARD_SLOTS.filter((s) => s.period === "morning");
   const afternoonSlots = STANDARD_SLOTS.filter((s) => s.period === "afternoon");
   const eveningSlots = STANDARD_SLOTS.filter((s) => s.period === "evening");
 
   return (
     <div className="space-y-5">
-      {/* Thông báo lỗi nếu có */}
+      {/* Error alert */}
       {errorMsg && (
         <div className="flex items-start gap-2.5 p-3.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-300 text-xs">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -609,7 +607,7 @@ export default function AvailabilityTab({
         </div>
       )}
 
-      {/* Banner cảnh báo khóa lịch rảnh theo gói tập PT còn hiệu lực */}
+      {/* Lock banner for active PT package */}
       {isLocked && (
         <div className="p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row items-start gap-4 shadow-sm animate-fade-in">
           <div className="p-2.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0 mt-0.5">
@@ -618,23 +616,23 @@ export default function AvailabilityTab({
           <div className="space-y-1.5 flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h4 className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
-                <span>Lịch rảnh đang được khóa theo gói tập Huấn luyện viên</span>
+                <span>Availability schedule is locked under active PT package</span>
               </h4>
               {activePackageInfo && (
                 <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 border border-amber-500/30">
-                  Còn {activePackageInfo.remainingSessions}/{activePackageInfo.totalSessions} buổi · Hạn đến {activePackageInfo.endDate}
+                  {activePackageInfo.remainingSessions}/{activePackageInfo.totalSessions} sessions left · Valid until {activePackageInfo.endDate}
                 </span>
               )}
             </div>
             <p className="text-xs text-zinc-300 leading-relaxed">
               {lockReason ||
-                "Bạn đang trong thời hạn gói tập PT. Lịch rảnh cố định được bảo lưu để tránh xung đột với lịch dạy của Huấn luyện viên và đảm bảo các buổi tập được book đúng slot. Bạn chỉ có thể cập nhật lại khi gói tập này hết hạn."}
+                "You are currently in an active PT package. Fixed availability is preserved to avoid scheduling conflicts with your personal trainer. You can update this once the package expires."}
             </p>
           </div>
         </div>
       )}
 
-      {/* Banner nhắc nhở khảo sát thể trạng nếu chưa làm */}
+      {/* Fitness assessment banner if pending */}
       {!isAssessmentCompleted && !checkingAssessment && (
         <div className="p-4 rounded-2xl bg-amber-950/20 border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm animate-fade-in">
           <div className="flex items-start gap-3">
@@ -643,10 +641,10 @@ export default function AvailabilityTab({
             </div>
             <div className="space-y-1">
               <h4 className="text-xs font-bold text-amber-300 uppercase tracking-wider">
-                Yêu cầu an toàn thể chất trước khi hẹn lịch
+                Physical safety assessment required before scheduling
               </h4>
               <p className="text-xs text-zinc-300 leading-relaxed max-w-xl">
-                Vui lòng hoàn thành khảo sát sức khỏe để Huấn luyện viên nắm rõ thể trạng và thiết kế lộ trình an toàn nhất cho bạn.
+                Please complete the fitness assessment so your trainer understands your condition and can design the safest training program.
               </p>
             </div>
           </div>
@@ -658,31 +656,31 @@ export default function AvailabilityTab({
             }}
             className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition shrink-0 flex items-center gap-1.5 shadow-md shadow-amber-500/10 cursor-pointer w-full sm:w-auto justify-center"
           >
-            <span>Làm khảo sát ngay</span>
+            <span>Take Assessment Now</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {/* THANH ĐIỀU KHIỂN CHÍNH (Header & Quick Actions) */}
+      {/* MAIN CONTROLS BAR (Header & Quick Actions) */}
       <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-5 shadow-sm space-y-4">
-        {/* HÀNG 1: TIÊU ĐỀ & CHUYỂN ĐỔI CHẾ ĐỘ XEM */}
+        {/* ROW 1: TITLE & VIEW MODE SWITCH */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-emerald-400" />
               <h3 className="text-sm font-semibold text-white">
-                Lịch Rảnh Ghép Lịch Tập HLV
+                Trainer Matching Availability
               </h3>
             </div>
             <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-              Chọn khung giờ rảnh để ghép lịch tối ưu với HLV. Ca tập chuẩn{" "}
-              <span className="text-zinc-200 font-medium">90 phút</span> (nghỉ
-              30 phút giữa ca), có thể chọn từng slot hoặc cả tuần.
+              Select your available time slots for optimal PT scheduling. Standard session is{" "}
+              <span className="text-zinc-200 font-medium">90 mins</span> (with 30-min break
+              between shifts), selectable per slot or across the full week.
             </p>
           </div>
 
-          {/* Chuyển đổi Chế độ xem: Theo Ngày / Toàn Tuần */}
+          {/* View Mode Toggle: By Day / Full Week */}
           <div className="flex items-center self-start sm:self-auto bg-[#090d14] p-1 rounded-lg border border-white/[0.08] shrink-0">
             <button
               type="button"
@@ -694,7 +692,7 @@ export default function AvailabilityTab({
               }`}
             >
               <CalendarDays className="w-3.5 h-3.5" />
-              <span>Theo Ngày</span>
+              <span>By Day</span>
             </button>
             <button
               type="button"
@@ -706,37 +704,37 @@ export default function AvailabilityTab({
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
-              <span>Toàn Tuần</span>
+              <span>Full Week</span>
             </button>
           </div>
         </div>
 
-        {/* HÀNG 2: THỐNG KÊ SLOT & CÁC NÚT THAO TÁC */}
+        {/* ROW 2: STATS & ACTION BUTTONS */}
         <div className="pt-3 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
-          {/* Trái: Badge thống kê + trạng thái đồng bộ */}
+          {/* Left: Stats badge + sync status */}
           <div className="flex items-center gap-2.5">
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#090d14] border border-white/[0.08] text-xs font-medium text-emerald-400">
               <Sparkles className="w-3.5 h-3.5" />
               <span>
-                Đã chọn: <strong className="text-white font-mono text-sm tabular-nums">{slots.length}</strong> / 56 slot
+                Selected: <strong className="text-white font-mono text-sm tabular-nums">{slots.length}</strong> / 56 slots
               </span>
             </div>
 
             {syncStatus === "saving" && (
               <span className="flex items-center gap-1.5 text-[11px] text-zinc-400 animate-pulse">
                 <Loader2 className="w-3 h-3 animate-spin text-emerald-400" />
-                Đang lưu...
+                Saving...
               </span>
             )}
             {syncStatus === "saved" && (
               <span className="flex items-center gap-1 text-[11px] text-emerald-400">
                 <CheckCircle2 className="w-3 h-3" />
-                Đã lưu vào hệ thống
+                Saved to server
               </span>
             )}
           </div>
 
-          {/* Phải: Cụm nút thao tác (Chọn Cả Tuần, Xóa tất cả) */}
+          {/* Right: Actions */}
           <div className="flex items-center gap-2">
             {slots.length > 0 && (
               <button
@@ -744,23 +742,22 @@ export default function AvailabilityTab({
                 onClick={handleClearAll}
                 className="px-3.5 py-1.5 rounded-xl bg-zinc-800/90 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-400 border border-zinc-700 hover:border-rose-500/30 text-xs font-semibold transition cursor-pointer"
               >
-                Xóa tất cả
+                Clear All
               </button>
             )}
-
             <button
               type="button"
               onClick={handleSelectFullWeek}
               disabled={slots.length === 56}
               className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-sm shadow-emerald-950/20"
             >
-              Chọn Cả Tuần
+              Select Full Week
             </button>
           </div>
         </div>
       </div>
 
-      {/* THANH CHỌN 7 NGÀY TRONG TUẦN (Day Selector Pills) */}
+      {/* 7 DAYS SELECTOR PILLS */}
       <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
         {DAYS_OF_WEEK.map((d) => {
           const count = slots.filter((s) => s.dayOfWeek === d.value).length;
@@ -800,7 +797,7 @@ export default function AvailabilityTab({
                     {count}/8
                   </span>
                 ) : (
-                  <span className="text-[10px] text-zinc-500">Trống</span>
+                  <span className="text-[10px] text-zinc-500">Empty</span>
                 )}
               </div>
             </button>
@@ -808,10 +805,10 @@ export default function AvailabilityTab({
         })}
       </div>
 
-      {/* CHẾ ĐỘ 1: XEM THEO NGÀY (THOÁNG ĐÃNG, RÕ RÀNG, CHIA THEO SÁNG - CHIỀU - TỐI) */}
+      {/* MODE 1: DAY VIEW */}
       {viewMode === "day" && (
         <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 shadow-sm space-y-6">
-          {/* Tiêu đề ngày & Nút chọn nhanh của ngày */}
+          {/* Day Title & Day Actions */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-white/[0.08] gap-3">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">
@@ -821,16 +818,16 @@ export default function AvailabilityTab({
                 <h4 className="text-base font-semibold text-white flex items-center gap-2">
                   <span>{currentDayObj.full}</span>
                   <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#090d14] border border-white/[0.08] text-zinc-400 tabular-nums">
-                    {currentDaySlots.length}/8 slot đã chọn
+                    {currentDaySlots.length}/8 slots selected
                   </span>
                 </h4>
                 <p className="text-[11px] text-zinc-400 mt-0.5">
-                  Nhấp vào từng khung giờ bên dưới để bật/tắt lịch rảnh của bạn trong ngày này.
+                  Click each slot below to toggle your availability for this day.
                 </p>
               </div>
             </div>
 
-            {/* Các nút thao tác ngày */}
+            {/* Day action buttons */}
             <div className="flex items-center gap-2 shrink-0">
               {currentDaySlots.length < 8 ? (
                 <button
@@ -839,7 +836,7 @@ export default function AvailabilityTab({
                   disabled={saving}
                   className="px-3.5 py-2 rounded-lg bg-[#090d14] hover:bg-white/[0.06] text-emerald-400 hover:text-emerald-300 border border-white/[0.08] hover:border-emerald-500/40 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer"
                 >
-                  Chọn cả ngày
+                  Select Entire Day
                 </button>
               ) : (
                 <button
@@ -848,7 +845,7 @@ export default function AvailabilityTab({
                   disabled={saving}
                   className="px-3.5 py-2 rounded-lg bg-[#090d14] hover:bg-rose-500/10 text-zinc-400 hover:text-rose-400 border border-white/[0.08] hover:border-rose-500/20 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer"
                 >
-                  Bỏ chọn ngày này
+                  Clear This Day
                 </button>
               )}
 
@@ -858,42 +855,42 @@ export default function AvailabilityTab({
                   onClick={() => handleApplyCurrentDayToAllDays(selectedDay)}
                   disabled={saving}
                   className="px-3.5 py-2 rounded-lg bg-[#090d14] hover:bg-white/[0.06] text-blue-400 hover:text-blue-300 border border-white/[0.08] hover:border-blue-500/30 text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 cursor-pointer"
-                  title="Sao chép khung giờ ngày này cho tất cả các ngày khác trong tuần"
+                  title="Copy this day's availability to all days of the week"
                 >
                   <Copy className="w-3.5 h-3.5 shrink-0" />
-                  <span>Áp dụng cả tuần</span>
+                  <span>Apply All Week</span>
                 </button>
               )}
             </div>
           </div>
 
-          {/* NHÓM 1: BUỔI SÁNG (Slot 1, 2, 3) */}
+          {/* GROUP 1: MORNING (Slot 1, 2, 3) */}
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold text-amber-400 uppercase tracking-wider">
               <Sunrise className="w-4 h-4" />
-              <span>Buổi Sáng (05:00 – 10:30)</span>
+              <span>Morning (05:00 – 10:30)</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {morningSlots.map((slot) => renderSlotCard(slot))}
             </div>
           </div>
 
-          {/* NHÓM 2: TRƯA & CHIỀU (Slot 4, 5, 6) */}
+          {/* GROUP 2: AFTERNOON (Slot 4, 5, 6) */}
           <div className="space-y-3 pt-2">
             <div className="flex items-center gap-2 text-xs font-bold text-orange-400 uppercase tracking-wider">
               <Sun className="w-4 h-4" />
-              <span>Buổi Trưa & Chiều (11:00 – 16:30)</span>
+              <span>Afternoon (11:00 – 16:30)</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {afternoonSlots.map((slot) => renderSlotCard(slot))}
             </div>
           </div>
 
-          {/* NHÓM 3: BUỔI TỐI (Slot 7, 8) */}
+          {/* GROUP 3: EVENING (Slot 7, 8) */}
           <div className="space-y-3 pt-2">
             <div className="flex items-center gap-2 text-xs font-bold text-indigo-400 uppercase tracking-wider">
               <Moon className="w-4 h-4" />
-              <span>Buổi Tối (17:00 – 20:30)</span>
+              <span>Evening (17:00 – 20:30)</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {eveningSlots.map((slot) => renderSlotCard(slot))}
@@ -902,16 +899,16 @@ export default function AvailabilityTab({
         </div>
       )}
 
-      {/* CHẾ ĐỘ 2: BẢNG TỔNG QUAN TOÀN TUẦN (GRID TỐI GIẢN, KHÔNG BỪA BỘN) */}
+      {/* MODE 2: FULL WEEK GRID */}
       {viewMode === "week" && (
         <div className="bg-[#111622] border border-white/[0.08] rounded-xl overflow-hidden shadow-sm">
           <div className="p-4 border-b border-white/[0.08] flex items-center justify-between">
             <h4 className="text-xs font-semibold text-white uppercase tracking-wider flex items-center gap-2">
               <LayoutGrid className="w-4 h-4 text-emerald-400" />
-              <span>Ma Trận Lịch Rảnh 7 Ngày Trong Tuần</span>
+              <span>7-Day Availability Matrix</span>
             </h4>
             <span className="text-[11px] text-zinc-400">
-              Nhấp trực tiếp vào ô để Bật / Tắt khung giờ rảnh
+              Click any cell to toggle your availability
             </span>
           </div>
 
@@ -919,7 +916,7 @@ export default function AvailabilityTab({
             <table className="w-full text-center border-collapse">
               <thead>
                 <tr className="border-b border-white/[0.08] bg-[#090d14] text-xs text-zinc-400 font-medium uppercase">
-                  <th className="py-3 px-3 text-left w-32 pl-4">Khung Giờ</th>
+                  <th className="py-3 px-3 text-left w-32 pl-4">Time Slot</th>
                   {DAYS_OF_WEEK.map((d) => {
                     const daySlotsCount = slots.filter((s) => s.dayOfWeek === d.value).length;
                     return (
@@ -957,7 +954,7 @@ export default function AvailabilityTab({
                             type="button"
                             onClick={() => handleToggleSlot(day.value, slotDef)}
                             disabled={isLocked || saving}
-                            title={isLocked ? "Lịch rảnh đang bị khóa theo gói tập Huấn luyện viên" : undefined}
+                            title={isLocked ? "Availability schedule is locked under active PT package" : undefined}
                             className={`w-full py-2 rounded-lg text-xs font-medium transition-colors border flex items-center justify-center gap-1 ${
                               isLocked
                                 ? selected
@@ -975,7 +972,7 @@ export default function AvailabilityTab({
                                 ) : (
                                   <Check className="w-3 h-3 text-emerald-400 stroke-[3]" />
                                 )}
-                                <span className="text-[11px]">{isLocked ? "Cố định" : "Rảnh"}</span>
+                                <span className="text-[11px]">{isLocked ? "Fixed" : "Free"}</span>
                               </>
                             ) : (
                               <span className="text-[11px] font-normal opacity-40">—</span>
@@ -992,7 +989,7 @@ export default function AvailabilityTab({
         </div>
       )}
 
-      {/* GATEKEEPER MODAL - CẢNH BÁO AN TOÀN Y TẾ THỂ THAO */}
+      {/* GATEKEEPER MODAL */}
       {showGatekeeperModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
@@ -1008,10 +1005,10 @@ export default function AvailabilityTab({
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold text-white">
-                    Yêu Cầu Hoàn Thành Khảo Sát Thể Trạng
+                    Physical Assessment Required
                   </h3>
                   <p className="text-[11px] text-zinc-400 mt-0.5">
-                    Tiêu chuẩn an toàn y tế thể thao bắt buộc
+                    Mandatory sports medical safety standard
                   </p>
                 </div>
               </div>
@@ -1026,18 +1023,18 @@ export default function AvailabilityTab({
 
             <div className="p-5 space-y-4 text-xs text-zinc-300 leading-relaxed">
               <p>
-                Hệ thống nhận thấy bạn <strong>chưa hoàn thành bảng khảo sát thể trạng ban đầu</strong>.
+                The system detected that you <strong>have not completed the initial physical assessment</strong>.
               </p>
               <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 space-y-1.5">
-                <p className="font-bold">Lợi ích khi hoàn thành khảo sát:</p>
+                <p className="font-bold">Benefits of completing the assessment:</p>
                 <ul className="list-disc list-inside space-y-1 text-[11px] text-amber-200/90">
-                  <li>HLV biết chính xác tiền sử tim mạch, huyết áp hoặc chấn thương cột sống, khớp gối.</li>
-                  <li>Loại trừ triệt để các bài tập chống chỉ định nguy hiểm.</li>
-                  <li>Thiết kế giáo án tập luyện chuẩn xác theo mục tiêu cá nhân.</li>
+                  <li>Your trainer knows your cardiovascular history, blood pressure, and spine/joint conditions.</li>
+                  <li>Prevents contraindicated or unsafe exercises.</li>
+                  <li>Customizes workout plans precisely to your fitness goals.</li>
                 </ul>
               </div>
               <p className="text-zinc-400 text-[11px]">
-                Khảo sát chỉ mất khoảng 2 phút để hoàn thành. Bạn có muốn thực hiện ngay bây giờ không?
+                The survey takes only about 2 minutes to complete. Would you like to take it now?
               </p>
             </div>
 
@@ -1047,7 +1044,7 @@ export default function AvailabilityTab({
                 onClick={() => setShowGatekeeperModal(false)}
                 className="px-4 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/[0.04] transition cursor-pointer"
               >
-                Để sau
+                Later
               </button>
               <button
                 type="button"
@@ -1058,7 +1055,7 @@ export default function AvailabilityTab({
                 }}
                 className="px-4 py-2 rounded-lg text-xs font-semibold text-zinc-950 bg-amber-500 hover:bg-amber-400 transition flex items-center gap-1.5 shadow-xs cursor-pointer"
               >
-                <span>Làm khảo sát ngay</span>
+                <span>Take Assessment Now</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>

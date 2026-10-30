@@ -15,88 +15,87 @@ export interface Article {
   content: string[];
 }
 
-
 export const latestArticles: Article[] = [
   {
     id: "featured-1",
-    category: "DINH DƯỠNG",
+    category: "NUTRITION",
     categoryColor: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5",
-    date: "Hôm nay",
-    title: "Top 5 thực phẩm giúp phục hồi cơ bắp thần tốc sau tập",
-    author: "Coach Minh Tú",
+    date: "Today",
+    title: "Top 5 Post-Workout Foods for Rapid Muscle Recovery",
+    author: "Coach Minh Tu",
     authorAvatar: "MT",
     avatarBg: "from-emerald-500 to-teal-500",
-    readTime: "8 phút",
+    readTime: "8 min",
     type: "nutrition",
     slug: "top-5-thuc-pham-giup-phuc-hoi-co-bap-than-toc-sau-tap",
     content: [
-      "Dinh dưỡng sau tập đóng vai trò quyết định đến 70% kết quả tăng cơ giảm mỡ của bạn. Khi tập luyện nặng, các sợi cơ sẽ bị rách siêu vi (micro-tears) và lượng glycogen tích trữ cạn kiệt.",
-      "Dưới đây là 5 thực phẩm vàng giúp bù đắp năng lượng và tái tạo tế bào cơ bắp nhanh nhất:",
-      "1. Whey Protein: Cung cấp nguồn amino acid tinh khiết hấp thu siêu nhanh, kích hoạt quá trình tổng hợp protein (muscle protein synthesis) tức thì.",
-      "2. Chuối tiêu chín: Chứa carbohydrate hấp thu nhanh giúp nạp lại lượng Glycogen thiếu hụt, đồng thời bổ sung Kali phòng ngừa co thắt và chuột rút cơ.",
-      "3. Trứng gà toàn phần: Lòng đỏ trứng giàu cholesterol tốt, Vitamin D và chất béo bão hòa giúp thúc đẩy tổng hợp hormone testosterone tự nhiên cực kỳ có lợi cho cơ bắp.",
-      "4. Ức gà kết hợp Khoai lang: Sự kết hợp kinh điển của giới thể hình giữa carbohydrate phức hợp hấp thu chậm và nguồn protein nạc dồi dào.",
-      "5. Quả việt quất: Chứa hàm lượng chất chống oxy hóa anthocyanin cực cao giúp giảm mức độ viêm nhiễm, giảm các cơn đau nhức cơ sau tập (DOMS) hiệu quả."
+      "Post-workout nutrition accounts for up to 70% of your muscle-building and fat-loss results. After intense resistance training, muscle fibers experience micro-tears and intramuscular glycogen stores are depleted.",
+      "Here are 5 golden foods to replenish energy and trigger optimal protein synthesis as quickly as possible:",
+      "1. Whey Protein: Delivers fast-absorbing essential amino acids directly to muscle tissue, instantly stimulating muscle protein synthesis (MPS).",
+      "2. Ripe Bananas: Provide rapidly digestible simple carbohydrates that restock depleted glycogen stores while supplying potassium to prevent cramps.",
+      "3. Whole Eggs: Egg yolks are packed with bioavailable micronutrients, Vitamin D, and healthy dietary fats that support natural testosterone production.",
+      "4. Chicken Breast with Sweet Potato: The classic bodybuilding pairing of slow-digesting complex carbohydrates with lean, complete protein.",
+      "5. Blueberries: High in anthocyanin antioxidants that neutralize exercise-induced free radicals and reduce delayed onset muscle soreness (DOMS)."
     ]
   },
   {
     id: "art-1",
-    category: "TẬP LUYỆN",
+    category: "WORKOUT",
     categoryColor: "text-cyan-400 border-cyan-500/20 bg-cyan-500/5",
-    date: "12 TH05",
-    title: "Lịch tập Push–Pull–Leg cho người bận rộn",
-    author: "PT. Hoàng Nam",
+    date: "May 12",
+    title: "Push-Pull-Legs Routine for Busy Professionals",
+    author: "PT. Hoang Nam",
     authorAvatar: "HN",
     avatarBg: "from-blue-500 to-indigo-500",
-    readTime: "12 phút",
+    readTime: "12 min",
     type: "workout",
     slug: "lich-tap-push-pull-leg-cho-nguoi-ban-ron",
     content: [
-      "Lịch tập PPL (Đẩy - Kéo - Chân) là phương án phân chia nhóm cơ tối ưu nhất để cân bằng phục hồi giữa các nhóm cơ đối kháng.",
-      "Lịch tập dưới đây được rút gọn chỉ còn 3 buổi/tuần, mỗi buổi kéo dài từ 45-60 phút lý tưởng cho người đi làm bận rộn:",
-      "• Buổi 1 (Push - Đẩy): Tập trung các nhóm cơ Ngực, Vai và Tay sau. Bài tập chủ đạo: Bench Press, Overhead Press, Dumbbell Tricep Extension.",
-      "• Buổi 2 (Pull - Kéo): Tập trung các nhóm cơ Lưng, Xô và Tay trước. Bài tập chủ đạo: Lat Pulldown, Barbell Row, Bicep Hammer Curl.",
-      "• Buổi 3 (Legs - Chân/Mông): Tập trung Đùi trước, Đùi sau và Bắp chân. Bài tập chủ đạo: Barbell Back Squat, Romanian Deadlift, Standing Calf Raise.",
-      "Lưu ý: Hãy ưu tiên chất lượng bài tập (Intensity) thay vì thể tích bài tập (Volume) để đạt hiệu quả kích thích cơ bắp tối ưu trong thời gian ngắn."
+      "The Push-Pull-Legs (PPL) split is one of the most effective workout structures to balance hypertrophy stimulus with adequate antagonistic muscle recovery.",
+      "This routine is condensed into 3 focused sessions per week, lasting 45-60 minutes each—ideal for professionals with limited schedule flexibility:",
+      "• Day 1 (Push): Emphasizes chest, anterior/lateral deltoids, and triceps. Core movements: Bench Press, Overhead Press, Dumbbell Triceps Extensions.",
+      "• Day 2 (Pull): Targets back width and thickness, rear delts, and biceps. Core movements: Lat Pulldowns, Barbell Rows, Bicep Hammer Curls.",
+      "• Day 3 (Legs): Focuses on quadriceps, hamstrings, glutes, and calves. Core movements: Barbell Back Squats, Romanian Deadlifts, Standing Calf Raises.",
+      "Key Tip: Prioritize training intensity and progressive overload over sheer volume to maximize muscle adaptation in minimal time."
     ]
   },
   {
     id: "art-2",
-    category: "TÂM LÝ",
+    category: "MINDSET",
     categoryColor: "text-purple-400 border-purple-500/20 bg-purple-500/5",
-    date: "10 TH05",
-    title: "Cách duy trì động lực tập luyện mỗi ngày",
+    date: "May 10",
+    title: "How to Build Sustainable Workout Consistency Daily",
     author: "Coach Lan Anh",
     authorAvatar: "LA",
     avatarBg: "from-pink-500 to-rose-500",
-    readTime: "10 phút",
+    readTime: "10 min",
     type: "mindset",
     slug: "cach-duy-tri-dong-luc-tap-luyen-moi-ngay",
     content: [
-      "Động lực (Motivation) chỉ là chất xúc tác để bạn bắt đầu, nhưng sự Kỷ luật (Discipline) mới chính là chìa khóa đưa bạn đi xa trên hành trình thể chất.",
-      "Để không bỏ cuộc giữa chừng, bạn có thể áp dụng các mẹo tâm lý học sau:",
-      "• Áp dụng nguyên tắc 5 phút: Khi lười biếng, hãy tự nhủ chỉ mặc đồ tập và di chuyển tới phòng gym. Tập nhẹ 5 phút, nếu vẫn thấy mệt bạn có thể ra về. Thực tế, 90% bạn sẽ tiếp tục tập hết buổi.",
-      "• Đặt mục tiêu nhỏ (Micro-goals): Thay vì đặt mục tiêu giảm ngay 10kg, hãy chia nhỏ thành việc hoàn thành tốt 3 buổi tập trong tuần này.",
-      "• Ghi chép nhật ký tạ: Việc nhìn thấy các mức tạ của mình tăng tiến (progressive overload) qua từng tuần là nguồn động lực tự nhiên cực kỳ mạnh mẽ."
+      "Motivation is merely the initial spark to get you moving, but discipline is the vehicle that carries you across the finish line of your fitness journey.",
+      "To prevent burnout and build unbreakable training habits, implement these behavioral science strategies:",
+      "• The 5-Minute Rule: On low-energy days, commit only to changing into workout attire and stepping into the gym. Warm up for 5 minutes. If you still want to leave, you can. Over 90% of the time, momentum will carry you through the full session.",
+      "• Set Micro-Goals: Instead of focusing exclusively on losing 10kg, focus on hitting 3 planned workouts this week with zero excuses.",
+      "• Keep a Training Log: Watching your weights, reps, and sets progress week over week creates an intrinsic psychological reward loop."
     ]
   },
   {
     id: "art-3",
-    category: "DINH DƯỠNG",
+    category: "NUTRITION",
     categoryColor: "text-emerald-400 border-emerald-500/20 bg-emerald-500/5",
-    date: "08 TH05",
-    title: "Sự thật về Whey Protein và Creatine",
-    author: "PT. Quốc Bảo",
+    date: "May 08",
+    title: "The Science Behind Whey Protein and Creatine",
+    author: "PT. Quoc Bao",
     authorAvatar: "QB",
     avatarBg: "from-emerald-500 to-teal-500",
-    readTime: "5 phút",
+    readTime: "5 min",
     type: "nutrition",
     slug: "su-that-ve-whey-protein-va-creatine",
     content: [
-      "Rất nhiều bạn mới gia nhập bộ môn thể hình thường thần thánh hóa whey protein hoặc ngược lại, lo sợ các tác dụng phụ của creatine. Dưới đây là góc nhìn khoa học thực tế:",
-      "1. Whey Protein không phải là thuốc tăng cơ thần kỳ: Whey bản chất chỉ là đạm sữa tách béo, giúp bạn bổ sung đạm nhanh và tiện lợi. Nó không có khả năng thay thế đạm tự nhiên từ thịt, cá, trứng.",
-      "2. Creatine giúp tăng sức mạnh bộc phát: Creatine tăng tích trữ phân tử năng lượng ATP giúp cơ bắp có thêm lực bộc phát trong các hiệp tập nặng. Nó vô hại nếu bạn uống đủ nước mỗi ngày (khoảng 3 lít).",
-      "3. Sử dụng đúng liều lượng không gây hại thận: Ở những người có chức năng gan thận bình thường, việc nạp 2-3 scoop whey và 5g creatine hàng ngày hoàn toàn không ảnh hưởng tiêu cực đến sức khỏe."
+      "Many fitness beginners either treat protein powder like magic muscle dust or fear potential side effects from creatine supplementation. Here is what peer-reviewed research actually shows:",
+      "1. Whey Protein is simply convenient dietary protein: Derived from milk during cheese production, it provides a clean, fast amino acid profile. It complements, but does not replace, nutrient-dense whole foods like lean beef, poultry, and fish.",
+      "2. Creatine Monohydrate increases explosive power: Creatine saturates intracellular phosphocreatine stores to rapidly regenerate ATP during heavy sets. It is safe and thoroughly tested when paired with proper hydration (~3 liters daily).",
+      "3. Safe for healthy individuals: In individuals with healthy renal and hepatic function, standard daily dosages of 1-2 scoops of whey and 5g of creatine monohydrate present zero adverse health risks."
     ]
   }
 ];

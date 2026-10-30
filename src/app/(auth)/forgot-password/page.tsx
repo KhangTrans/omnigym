@@ -46,25 +46,25 @@ export default function ForgotPasswordPage() {
     return () => clearTimeout(timer);
   }, [resendCooldown]);
 
-  // Đánh giá độ mạnh mật khẩu
+  // Evaluate password strength
   const getPasswordStrength = () => {
-    if (!newPassword) return { percent: 0, text: "Chưa nhập", color: "bg-zinc-800" };
+    if (!newPassword) return { percent: 0, text: "Empty", color: "bg-zinc-800" };
     if (newPassword.length < 6)
-      return { percent: 25, text: "Yếu (tối thiểu 6 ký tự)", color: "bg-red-500" };
+      return { percent: 25, text: "Weak (min 6 characters)", color: "bg-red-500" };
     if (newPassword.length < 10)
-      return { percent: 65, text: "Khá", color: "bg-yellow-500" };
-    return { percent: 100, text: "Rất mạnh", color: "bg-emerald-500" };
+      return { percent: 65, text: "Medium", color: "bg-yellow-500" };
+    return { percent: 100, text: "Very Strong", color: "bg-emerald-500" };
   };
   const passwordStrength = getPasswordStrength();
 
-  // BƯỚC 1: Gửi yêu cầu OTP
+  // STEP 1: Request OTP
   const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
     setSuccessMsg("");
 
     if (!email.trim()) {
-      setErrorMsg("Vui lòng nhập địa chỉ email.");
+      setErrorMsg("Please enter your email address.");
       return;
     }
 
@@ -78,20 +78,20 @@ export default function ForgotPasswordPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || "Không thể gửi mã OTP. Vui lòng thử lại.");
+        throw new Error(data.message || "Unable to send OTP code. Please try again.");
       }
 
-      setSuccessMsg(data.message || "Mã xác thực OTP đã được gửi đến email của bạn.");
+      setSuccessMsg(data.message || "An OTP code has been sent to your email address.");
       setResendCooldown(60);
       setStep("RESET");
     } catch (err: any) {
-      setErrorMsg(err.message || "Đã xảy ra lỗi kết nối tới máy chủ.");
+      setErrorMsg(err.message || "Unable to connect to the server.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Gửi lại mã OTP
+  // Resend OTP code
   const handleResendOtp = async () => {
     if (resendCooldown > 0 || loading) return;
     setErrorMsg("");
@@ -106,41 +106,41 @@ export default function ForgotPasswordPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || "Gửi lại OTP thất bại.");
+        throw new Error(data.message || "Failed to resend OTP.");
       }
 
-      setSuccessMsg("Mã OTP mới đã được gửi lại vào email của bạn!");
+      setSuccessMsg("A new OTP code has been sent to your email!");
       setResendCooldown(60);
     } catch (err: any) {
-      setErrorMsg(err.message || "Không thể gửi lại mã OTP.");
+      setErrorMsg(err.message || "Unable to resend OTP code.");
     } finally {
       setLoading(false);
     }
   };
 
-  // BƯỚC 2: Xác thực OTP & Đặt mật khẩu mới
+  // STEP 2: Verify OTP & Set New Password
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
 
     if (!otp.trim()) {
-      setErrorMsg("Vui lòng nhập mã OTP 6 chữ số.");
+      setErrorMsg("Please enter the 6-digit OTP code.");
       return;
     }
     if (otp.trim().length !== 6) {
-      setErrorMsg("Mã OTP phải gồm đúng 6 chữ số.");
+      setErrorMsg("OTP code must be exactly 6 digits.");
       return;
     }
     if (!newPassword) {
-      setErrorMsg("Vui lòng nhập mật khẩu mới.");
+      setErrorMsg("Please enter your new password.");
       return;
     }
     if (newPassword.length < 6) {
-      setErrorMsg("Mật khẩu mới phải có ít nhất 6 ký tự.");
+      setErrorMsg("New password must be at least 6 characters.");
       return;
     }
     if (newPassword !== confirmPassword) {
-      setErrorMsg("Mật khẩu xác nhận không trùng khớp.");
+      setErrorMsg("Password confirmation does not match.");
       return;
     }
 
@@ -158,12 +158,12 @@ export default function ForgotPasswordPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || "Đặt lại mật khẩu thất bại.");
+        throw new Error(data.message || "Failed to reset password.");
       }
 
       setStep("SUCCESS");
     } catch (err: any) {
-      setErrorMsg(err.message || "Đã xảy ra lỗi khi đặt lại mật khẩu.");
+      setErrorMsg(err.message || "An error occurred while resetting your password.");
     } finally {
       setLoading(false);
     }
@@ -184,17 +184,17 @@ export default function ForgotPasswordPage() {
         </div>
         <h2 className="text-2xl font-bold text-white tracking-tight">
           {step === "SUCCESS"
-            ? "Đổi mật khẩu thành công"
+            ? "Password Reset Successful"
             : step === "RESET"
-            ? "Đặt lại mật khẩu mới"
-            : "Quên mật khẩu"}
+            ? "Set New Password"
+            : "Forgot Password"}
         </h2>
         <p className="text-xs text-zinc-400 max-w-sm mx-auto leading-relaxed">
           {step === "SUCCESS"
-            ? "Mật khẩu tài khoản OmniGym của bạn đã được cập nhật an toàn. Hãy đăng nhập ngay."
+            ? "Your OmniGym account password has been safely updated. Please sign in now."
             : step === "RESET"
-            ? `Nhập mã xác thực 6 số gửi tới ${email} cùng mật khẩu mới của bạn.`
-            : "Nhập địa chỉ email đăng ký để nhận mã xác thực đặt lại mật khẩu."}
+            ? `Enter the 6-digit verification code sent to ${email} and your new password.`
+            : "Enter your registered email address to receive a password reset verification code."}
         </p>
       </div>
 
@@ -214,12 +214,12 @@ export default function ForgotPasswordPage() {
         </div>
       )}
 
-      {/* STEP 1: FORM NHẬP EMAIL */}
+      {/* STEP 1: ENTER EMAIL */}
       {step === "EMAIL" && (
         <form onSubmit={handleRequestOtp} className="space-y-4">
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-zinc-300">
-              Địa chỉ email
+              Email address
             </label>
             <div className="relative">
               <input
@@ -242,23 +242,23 @@ export default function ForgotPasswordPage() {
             {loading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin text-zinc-950" />
-                <span>Đang gửi mã...</span>
+                <span>Sending code...</span>
               </>
             ) : (
-              <span>Gửi mã xác thực</span>
+              <span>Send Verification Code</span>
             )}
           </button>
         </form>
       )}
 
-      {/* STEP 2: FORM NHẬP OTP & ĐẶT MẬT KHẨU MỚI */}
+      {/* STEP 2: ENTER OTP & NEW PASSWORD */}
       {step === "RESET" && (
         <form onSubmit={handleResetPassword} className="space-y-4">
           {/* OTP Input */}
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
               <label className="block text-xs font-medium text-zinc-300">
-                Mã xác thực (6 chữ số)
+                Verification Code (6 digits)
               </label>
               <button
                 type="button"
@@ -269,7 +269,7 @@ export default function ForgotPasswordPage() {
                 }}
                 className="text-[11px] text-zinc-400 hover:text-white font-medium cursor-pointer transition-colors"
               >
-                Đổi email khác
+                Use different email
               </button>
             </div>
             <div className="relative">
@@ -289,7 +289,7 @@ export default function ForgotPasswordPage() {
           {/* New Password */}
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-zinc-300">
-              Mật khẩu mới
+              New Password
             </label>
             <div className="relative">
               <input
@@ -297,7 +297,7 @@ export default function ForgotPasswordPage() {
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Tối thiểu 6 ký tự"
+                placeholder="Minimum 6 characters"
                 className="w-full pl-10 pr-10 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none transition-colors"
               />
               <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3" />
@@ -314,7 +314,7 @@ export default function ForgotPasswordPage() {
             {newPassword && (
               <div className="space-y-1 pt-1">
                 <div className="flex justify-between items-center text-[10px] font-medium">
-                  <span className="text-zinc-500">Độ mạnh mật khẩu:</span>
+                  <span className="text-zinc-500">Password strength:</span>
                   <span
                     className={
                       passwordStrength.percent === 25
@@ -340,7 +340,7 @@ export default function ForgotPasswordPage() {
           {/* Confirm Password */}
           <div className="space-y-1.5">
             <label className="block text-xs font-medium text-zinc-300">
-              Xác nhận mật khẩu mới
+              Confirm New Password
             </label>
             <div className="relative">
               <input
@@ -348,7 +348,7 @@ export default function ForgotPasswordPage() {
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Nhập lại mật khẩu mới"
+                placeholder="Re-enter new password"
                 className="w-full pl-10 pr-10 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none transition-colors"
               />
               <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3" />
@@ -373,8 +373,8 @@ export default function ForgotPasswordPage() {
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               <span>
                 {resendCooldown > 0
-                  ? `Gửi lại mã sau ${resendCooldown}s`
-                  : "Chưa nhận được mã? Gửi lại"}
+                  ? `Resend code in ${resendCooldown}s`
+                  : "Didn't receive code? Resend"}
               </span>
             </button>
           </div>
@@ -387,10 +387,10 @@ export default function ForgotPasswordPage() {
             {loading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin text-zinc-950" />
-                <span>Đang đặt lại mật khẩu...</span>
+                <span>Resetting password...</span>
               </>
             ) : (
-              <span>Xác nhận & đổi mật khẩu</span>
+              <span>Confirm & Reset Password</span>
             )}
           </button>
         </form>
@@ -400,14 +400,14 @@ export default function ForgotPasswordPage() {
       {step === "SUCCESS" && (
         <div className="space-y-6 text-center py-2">
           <div className="p-4 rounded-xl bg-white/[0.04] border border-white/[0.08] text-zinc-200 text-sm">
-            Mật khẩu mới đã được kích hoạt. Hãy đăng nhập lại để tiếp tục trải nghiệm OmniGym.
+            Your new password is now active. Please sign in to continue using OmniGym.
           </div>
           <button
             type="button"
             onClick={() => router.push("/login")}
             className="w-full py-3 px-4 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-sm rounded-xl shadow-xs transition-colors cursor-pointer"
           >
-            Đăng nhập ngay
+            Sign In Now
           </button>
         </div>
       )}
@@ -419,7 +419,7 @@ export default function ForgotPasswordPage() {
           className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Quay lại trang Đăng nhập</span>
+          <span>Back to Sign In</span>
         </Link>
       </div>
     </div>

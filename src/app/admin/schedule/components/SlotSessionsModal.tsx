@@ -72,22 +72,22 @@ export default function SlotSessionsModal({
       case "COMPLETED":
         return {
           bg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
-          text: "Đã hoàn thành",
+          text: "Completed",
         };
       case "SCHEDULED":
         return {
           bg: "bg-blue-500/10 text-blue-400 border-blue-500/30",
-          text: "Sắp diễn ra",
+          text: "Upcoming",
         };
       case "RESCHEDULED":
         return {
           bg: "bg-amber-500/10 text-amber-400 border-amber-500/30",
-          text: "Đã dời lịch",
+          text: "Rescheduled",
         };
       case "CANCELLED":
         return {
           bg: "bg-rose-500/10 text-rose-400 border-rose-500/30",
-          text: "Đã bị hủy",
+          text: "Cancelled",
         };
       default:
         return {
@@ -115,7 +115,7 @@ export default function SlotSessionsModal({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-black text-white uppercase tracking-wider">
-                  Ca Dạy Trong Khung Giờ
+                  Sessions in Time Slot
                 </h3>
                 <span
                   className={`text-[9px] font-black px-2 py-0.5 rounded-full border ${
@@ -124,7 +124,7 @@ export default function SlotSessionsModal({
                       : "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
                   }`}
                 >
-                  {isPast ? "Đã Qua Thời Gian" : "Sắp Tới"}
+                  {isPast ? "Past Slot" : "Upcoming Slot"}
                 </span>
               </div>
               <p className="text-xs text-zinc-300 font-semibold mt-0.5">
@@ -144,7 +144,7 @@ export default function SlotSessionsModal({
         <div className="p-5 overflow-y-auto space-y-3">
           {sessions.length === 0 ? (
             <div className="p-8 text-center text-zinc-400">
-              <p className="text-xs">Không có ca tập nào trong khung giờ này.</p>
+              <p className="text-xs">No sessions scheduled in this time slot.</p>
             </div>
           ) : (
             sessions.map((sess) => {
@@ -175,7 +175,7 @@ export default function SlotSessionsModal({
                       </span>
                       {isPast && (
                         <span className="text-[10px] text-zinc-400 italic">
-                          (Ca tập đã diễn ra)
+                          (Session has ended)
                         </span>
                       )}
                     </div>
@@ -209,7 +209,7 @@ export default function SlotSessionsModal({
                           HLV {cleanTrainerName(sess.trainer.fullName)}
                         </div>
                         <div className="text-[10px] text-zinc-400 line-clamp-1">
-                          {sess.trainer.specialization || "HLV Thể hình"}
+                          {sess.trainer.specialization || "Fitness Coach"}
                         </div>
                       </div>
                     </div>
@@ -232,10 +232,10 @@ export default function SlotSessionsModal({
                       </div>
                       <div>
                         <div className="text-xs font-black text-emerald-400">
-                          HV {sess.customer.fullName}
+                          {sess.customer.fullName}
                         </div>
                         <div className="text-[10px] text-zinc-400">
-                          {sess.customer.phone || "Hội viên OmniGym"}
+                          {sess.customer.phone || "OmniGym Member"}
                         </div>
                       </div>
                     </div>
@@ -244,12 +244,12 @@ export default function SlotSessionsModal({
                   {/* Package & Action */}
                   <div className="pt-2 border-t border-zinc-800/60 flex items-center justify-between gap-2">
                     <div className="text-[11px] text-zinc-300">
-                      <span>Gói: </span>
+                      <span>Plan: </span>
                       <strong className="text-white font-semibold">
                         {sess.package.name}
                       </strong>{" "}
                       <span className="text-blue-400 font-bold">
-                        (Còn {sess.package.remainingSessions}/{sess.package.totalSessions} buổi)
+                        ({sess.package.remainingSessions}/{sess.package.totalSessions} sessions left)
                       </span>
                     </div>
 
@@ -273,7 +273,7 @@ export default function SlotSessionsModal({
             onClick={onClose}
             className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
           >
-            Đóng
+            Close
           </button>
         </div>
       </div>

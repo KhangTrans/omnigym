@@ -116,7 +116,7 @@ export function SelectValue({
 
   return (
     <span className="truncate">
-      {placeholder ? `${placeholder}: Tất cả` : "Tất cả"}
+      {placeholder ? `${placeholder}: All` : "All"}
     </span>
   );
 }

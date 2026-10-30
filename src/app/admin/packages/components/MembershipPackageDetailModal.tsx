@@ -51,7 +51,7 @@ export default function MembershipPackageDetailModal({
         const result = await api.get(`/api/packages/membership/${packageId}`);
         setPackageDetail(result.data);
       } catch (err: any) {
-        setErrorMsg(err.message || "Đã xảy ra lỗi khi lấy thông tin chi tiết.");
+        setErrorMsg(err.message || "An error occurred while loading package details.");
       } finally {
         setIsLoading(false);
       }
@@ -63,17 +63,17 @@ export default function MembershipPackageDetailModal({
   if (!isOpen) return null;
 
   const formatPrice = (price?: string | number) => {
-    if (!price) return "0 VNĐ";
+    if (!price) return "0 VND";
     const num = Number(price);
-    if (isNaN(num)) return "0 VNĐ";
-    return `${num.toLocaleString("vi-VN")} VNĐ`;
+    if (isNaN(num)) return "0 VND";
+    return `${num.toLocaleString("en-US")} VND`;
   };
 
   const formatDuration = (days?: number) => {
     if (!days) return "—";
-    if (days === 365) return "12 tháng (1 năm)";
-    if (days % 30 === 0) return `${days / 30} tháng (${days} ngày)`;
-    return `${days} ngày`;
+    if (days === 365) return "12 months (1 year)";
+    if (days % 30 === 0) return `${days / 30} months (${days} days)`;
+    return `${days} days`;
   };
 
   return (
@@ -87,10 +87,10 @@ export default function MembershipPackageDetailModal({
             </div>
             <div>
               <h2 className="text-base md:text-lg font-extrabold text-white tracking-wide">
-                Chi tiết gói hội viên
+                Membership Package Details
               </h2>
               <p className="text-xs text-zinc-400">
-                Hồ sơ thông số kỹ thuật, đặc quyền tiện ích và phân khu sử dụng
+                Specifications, service privileges, and facility access zones
               </p>
             </div>
           </div>
@@ -108,7 +108,7 @@ export default function MembershipPackageDetailModal({
           {isLoading ? (
             <div className="py-12 text-center flex flex-col items-center justify-center gap-2 text-zinc-400">
               <Loader2 className="w-7 h-7 animate-spin text-emerald-400" />
-              <span className="text-xs">Đang tải thông tin chi tiết gói...</span>
+              <span className="text-xs">Loading package details...</span>
             </div>
           ) : errorMsg ? (
             <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-start gap-2.5">
@@ -122,17 +122,17 @@ export default function MembershipPackageDetailModal({
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#141d2e] border border-zinc-700/60 text-zinc-300">
-                      Gói hội viên
+                      Membership Package
                     </span>
                     {packageDetail.isActive ? (
                       <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#07271e] border border-emerald-800 text-emerald-400">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                        Đang bán
+                        Active
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#141e33] border border-zinc-700 text-zinc-400">
                         <span className="w-1.5 h-1.5 rounded-full bg-zinc-500" />
-                        Ngừng bán
+                        Inactive
                       </span>
                     )}
                   </div>
@@ -143,7 +143,7 @@ export default function MembershipPackageDetailModal({
                 </div>
 
                 <div className="text-right">
-                  <span className="text-xs text-zinc-400 block font-medium">Giá niêm yết</span>
+                  <span className="text-xs text-zinc-400 block font-medium">Listed Price</span>
                   <span className="text-xl font-black text-emerald-400">
                     {formatPrice(packageDetail.price)}
                   </span>
@@ -155,7 +155,7 @@ export default function MembershipPackageDetailModal({
                 <div className="p-3.5 rounded-xl bg-[#0d1627] border border-zinc-800/80 text-xs">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block mb-1 flex items-center gap-1.5">
                     <FileText className="w-3.5 h-3.5 text-zinc-500" />
-                    Mô tả tổng quan:
+                    Overview Description:
                   </span>
                   <p className="text-zinc-300 leading-relaxed">
                     {packageDetail.description}
@@ -163,17 +163,17 @@ export default function MembershipPackageDetailModal({
                 </div>
               )}
 
-              {/* 2 Stats Mini Cards: Đã bán & Đang hiệu lực */}
+              {/* 2 Stats Mini Cards: Đã bán & Active Now */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3.5 rounded-xl bg-[#0d1627] border border-zinc-800/80 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider block">
-                      Đã bán ra
+                      Total Sold
                     </span>
                     <span className="text-xl font-black text-white mt-0.5 block">
                       {packageDetail.soldCount ?? 0}
                     </span>
-                    <span className="text-[10px] text-zinc-500">Hợp đồng đăng ký</span>
+                    <span className="text-[10px] text-zinc-500">Registered contracts</span>
                   </div>
                   <div className="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center">
                     <ShoppingBag className="w-4 h-4" />
@@ -183,12 +183,12 @@ export default function MembershipPackageDetailModal({
                 <div className="p-3.5 rounded-xl bg-[#0d1627] border border-zinc-800/80 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider block">
-                      Đang hiệu lực
+                      Active Now
                     </span>
                     <span className="text-xl font-black text-emerald-400 mt-0.5 block">
                       {packageDetail.activeCount ?? 0}
                     </span>
-                    <span className="text-[10px] text-zinc-500">Hội viên đang tập</span>
+                    <span className="text-[10px] text-zinc-500">Current active members</span>
                   </div>
                   <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
                     <Activity className="w-4 h-4" />
@@ -201,7 +201,7 @@ export default function MembershipPackageDetailModal({
                 <div className="rounded-xl border border-zinc-800/80 bg-[#0d1627] p-4 space-y-2 text-xs">
                   <h4 className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
-                    Đặc quyền dịch vụ & Tiện ích đi kèm
+                    Service Privileges & Included Amenities
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {packageDetail.benefits.map((b: string, idx: number) => (
@@ -219,7 +219,7 @@ export default function MembershipPackageDetailModal({
                 <div className="rounded-xl border border-zinc-800/80 bg-[#0d1627] p-4 space-y-2 text-xs">
                   <h4 className="text-[11px] font-bold text-sky-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5" />
-                    Phân khu & Khu vực tập luyện được phép vào
+                    Allowed Workout Zones & Facilities
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {packageDetail.facilityPrivileges.map((p: string, idx: number) => (
@@ -235,13 +235,13 @@ export default function MembershipPackageDetailModal({
               {/* Detailed Spec Attributes */}
               <div className="rounded-xl border border-zinc-800/80 bg-[#0d1627] p-4 space-y-3 text-xs">
                 <h4 className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2">
-                  Quy cách & Điều khoản sử dụng
+                  Terms & Specifications
                 </h4>
 
                 <div className="flex items-center justify-between py-2 border-b border-zinc-800/60">
                   <span className="text-zinc-400 flex items-center gap-2">
                     <Calendar className="w-4 h-4 text-zinc-500" />
-                    Thời hạn hiệu lực:
+                    Validity Duration:
                   </span>
                   <span className="font-bold text-white">
                     {formatDuration(packageDetail.durationDays)}
@@ -251,34 +251,34 @@ export default function MembershipPackageDetailModal({
                 <div className="flex items-center justify-between py-2 border-b border-zinc-800/60">
                   <span className="text-zinc-400 flex items-center gap-2">
                     <Clock className="w-4 h-4 text-zinc-500" />
-                    Số buổi / lượt vào phòng:
+                    Sessions / Gym Check-ins:
                   </span>
                   <span className="font-bold text-emerald-400">
                     {packageDetail.totalSessions && packageDetail.totalSessions > 0
-                      ? `${packageDetail.totalSessions} buổi`
-                      : "Không giới hạn lượt tập"}
+                      ? `${packageDetail.totalSessions} sessions`
+                      : "Unlimited check-ins"}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between py-2 border-b border-zinc-800/60">
                   <span className="text-zinc-400 flex items-center gap-2">
                     <Tag className="w-4 h-4 text-zinc-500" />
-                    Loại dịch vụ:
+                    Service Type:
                   </span>
                   <span className="font-bold text-zinc-200">
-                    Thẻ hội viên phòng tập tự do
+                    Gym Access Membership Card
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between py-2">
                   <span className="text-zinc-400 flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-zinc-500" />
-                    Tình trạng kinh doanh:
+                    Business Status:
                   </span>
                   <span className="font-bold text-zinc-200">
                     {packageDetail.isActive
-                      ? "Đang mở bán công khai"
-                      : "Tạm dừng kinh doanh / Ẩn"}
+                      ? "Publicly Available / Active"
+                      : "Suspended / Inactive"}
                   </span>
                 </div>
               </div>
@@ -293,7 +293,7 @@ export default function MembershipPackageDetailModal({
             onClick={onClose}
             className="px-5 py-2 bg-[#101b30] hover:bg-[#162542] text-zinc-300 font-medium rounded-lg border border-zinc-800 transition-colors text-xs cursor-pointer"
           >
-            Đóng
+            Close
           </button>
         </div>
       </div>

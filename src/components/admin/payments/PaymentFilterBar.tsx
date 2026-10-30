@@ -51,7 +51,7 @@ export function PaymentFilterBar({
           <Input
             value={filters.search}
             onChange={(e) => onChange({ search: e.target.value })}
-            placeholder="Tìm theo mã hóa đơn, tên khách hàng hoặc mã hội viên..."
+            placeholder="Search by invoice code, customer name, or member ID..."
             className="pl-9 bg-[#090d14] border-white/[0.08] text-xs text-zinc-200 placeholder:text-zinc-500 focus:border-white/25 rounded-lg"
           />
         </div>
@@ -65,14 +65,14 @@ export function PaymentFilterBar({
             <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
               <div className="flex items-center gap-1.5 truncate">
                 <Activity size={14} className="text-zinc-400 shrink-0" />
-                <SelectValue placeholder="Trạng thái giao dịch" />
+                <SelectValue placeholder="Transaction status" />
               </div>
             </SelectTrigger>
             <SelectContent className="bg-[#111622] border-white/[0.08] text-xs shadow-xl">
-              <SelectItem value="ALL">Tất cả trạng thái</SelectItem>
-              <SelectItem value="PAID">Đã thanh toán thành công</SelectItem>
-              <SelectItem value="PENDING">Chờ thanh toán</SelectItem>
-              <SelectItem value="REFUNDED">Đã hoàn tiền</SelectItem>
+              <SelectItem value="ALL">All Statuses</SelectItem>
+              <SelectItem value="PAID">Paid Successfully</SelectItem>
+              <SelectItem value="PENDING">Pending Payment</SelectItem>
+              <SelectItem value="REFUNDED">Refunded</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -88,7 +88,7 @@ export function PaymentFilterBar({
               value={filters.startDate}
               onChange={(e) => onChange({ startDate: e.target.value })}
               className="w-32 sm:w-36 h-8 text-xs bg-[#090d14] border-white/[0.08] text-zinc-300 [color-scheme:dark] rounded-lg"
-              title="Từ ngày"
+              title="Start date"
             />
             <span className="text-zinc-500">—</span>
             <Input
@@ -96,12 +96,12 @@ export function PaymentFilterBar({
               value={filters.endDate}
               onChange={(e) => onChange({ endDate: e.target.value })}
               className="w-32 sm:w-36 h-8 text-xs bg-[#090d14] border-white/[0.08] text-zinc-300 [color-scheme:dark] rounded-lg"
-              title="Đến ngày"
+              title="End date"
             />
           </div>
 
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            {/* Nút lọc nhanh: Hôm nay */}
+            {/* Nút lọc nhanh: Today */}
             <Button
               type="button"
               variant="outline"
@@ -112,10 +112,10 @@ export function PaymentFilterBar({
               }}
               className="h-8 text-xs px-2.5 bg-[#090d14] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.05] shrink-0 cursor-pointer rounded-lg"
             >
-              Hôm nay
+              Today
             </Button>
 
-            {/* Nút lọc nhanh: Tuần này */}
+            {/* Nút lọc nhanh: This Week */}
             <Button
               type="button"
               variant="outline"
@@ -134,10 +134,10 @@ export function PaymentFilterBar({
               }}
               className="h-8 text-xs px-2.5 bg-[#090d14] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.05] shrink-0 cursor-pointer rounded-lg"
             >
-              Tuần này
+              This Week
             </Button>
 
-            {/* Nút lọc nhanh: Tháng này */}
+            {/* Nút lọc nhanh: This Month */}
             <Button
               type="button"
               variant="outline"
@@ -154,7 +154,7 @@ export function PaymentFilterBar({
               }}
               className="h-8 text-xs px-2.5 bg-[#090d14] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.05] shrink-0 cursor-pointer rounded-lg"
             >
-              Tháng này
+              This Month
             </Button>
           </div>
         </div>
@@ -169,7 +169,7 @@ export function PaymentFilterBar({
               className="h-8 text-xs text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 gap-1.5 cursor-pointer"
             >
               <RotateCcw size={13} />
-              Đặt lại bộ lọc
+              Reset Filters
             </Button>
           </div>
         )}

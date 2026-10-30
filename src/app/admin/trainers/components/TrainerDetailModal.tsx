@@ -109,9 +109,9 @@ export default function TrainerDetailModal({
   if (!isOpen) return null;
 
   const formatDate = (dateStr?: string | null) => {
-    if (!dateStr) return "Chưa cập nhật";
+    if (!dateStr) return "Not updated";
     const d = new Date(dateStr);
-    return isNaN(d.getTime()) ? "Chưa cập nhật" : d.toLocaleDateString("vi-VN");
+    return isNaN(d.getTime()) ? "Not updated" : d.toLocaleDateString("en-US");
   };
 
   const getInitials = (name: string) => {
@@ -132,8 +132,8 @@ export default function TrainerDetailModal({
       });
 
       toast.success(
-        "Thành công",
-        "Phê duyệt hồ sơ Huấn luyện viên thành công!"
+        "Success",
+        "Personal Trainer profile approved successfully!"
       );
 
       // Cập nhật trạng thái ngay trên Modal
@@ -143,8 +143,8 @@ export default function TrainerDetailModal({
     } catch (err: any) {
       console.error("Lỗi duyệt hồ sơ HLV:", err);
       toast.error(
-        "Lỗi phê duyệt",
-        err.message || "Đã xảy ra lỗi khi phê duyệt hồ sơ."
+        "Approval Error",
+        err.message || "An error occurred while approving profile."
       );
     } finally {
       setIsSubmitting(false);
@@ -157,7 +157,7 @@ export default function TrainerDetailModal({
 
     // Ràng buộc EX-03: Bắt buộc phải có lý do từ chối
     if (!rejectReason.trim()) {
-      setRejectError("Vui lòng nhập lý do từ chối hồ sơ (EX-03).");
+      setRejectError("Please enter a rejection reason (EX-03).");
       return;
     }
 
@@ -170,8 +170,8 @@ export default function TrainerDetailModal({
       });
 
       toast.success(
-        "Thành công",
-        "Đã từ chối hồ sơ Huấn luyện viên."
+        "Success",
+        "Trainer profile rejected."
       );
 
       // Cập nhật trạng thái ngay trên Modal
@@ -182,8 +182,8 @@ export default function TrainerDetailModal({
     } catch (err: any) {
       console.error("Lỗi từ chối hồ sơ HLV:", err);
       toast.error(
-        "Lỗi từ chối",
-        err.message || "Đã xảy ra lỗi khi từ chối hồ sơ."
+        "Rejection Error",
+        err.message || "An error occurred while rejecting profile."
       );
     } finally {
       setIsSubmitting(false);
@@ -202,10 +202,10 @@ export default function TrainerDetailModal({
               </div>
               <div>
                 <h3 className="text-base font-semibold text-white">
-                  Chi Tiết Hồ Sơ Huấn Luyện Viên
+                  Personal Trainer Profile Details
                 </h3>
                 <p className="text-xs text-zinc-400">
-                  {trainer ? `Mã HLV: ${trainer.id.slice(0, 8)}...` : "Đang tải dữ liệu..."}
+                  {trainer ? `Trainer ID: ${trainer.id.slice(0, 8)}...` : "Loading data..."}
                 </p>
               </div>
             </div>
@@ -221,7 +221,7 @@ export default function TrainerDetailModal({
           {isLoading || !trainer ? (
             <div className="p-16 flex flex-col items-center justify-center gap-3 text-zinc-400">
               <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs font-semibold">Đang truy xuất thông tin chi tiết HLV...</p>
+              <p className="text-xs font-semibold">Retrieving trainer details...</p>
             </div>
           ) : (
             <div className="overflow-y-auto flex-1 p-6 space-y-6 text-xs custom-scrollbar">
@@ -235,10 +235,10 @@ export default function TrainerDetailModal({
                     onClick={() =>
                       setPreviewImage({
                         url: trainer.avatarUrl!,
-                        title: `Ảnh đại diện - ${trainer.fullName}`,
+                        title: `Avatar - ${trainer.fullName}`,
                       })
                     }
-                    title="Nhấn để xem ảnh lớn"
+                    title="Click to expand"
                   />
                 ) : (
                   <div className="w-20 h-20 rounded-full bg-emerald-500/10 border-2 border-emerald-500/30 text-emerald-400 font-black text-xl flex items-center justify-center shrink-0">
@@ -273,15 +273,15 @@ export default function TrainerDetailModal({
                       {/* Badge Duyệt Hồ Sơ */}
                       {trainer.approvalStatus === "APPROVED" ? (
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-emerald-500/10 border-emerald-500/30 text-emerald-400">
-                          <ShieldCheck className="w-3.5 h-3.5" /> Đã duyệt
+                          <ShieldCheck className="w-3.5 h-3.5" /> Approved
                         </span>
                       ) : trainer.approvalStatus === "PENDING" ? (
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-amber-500/10 border-amber-500/30 text-amber-400">
-                          <Sparkles className="w-3.5 h-3.5" /> Chờ duyệt
+                          <Sparkles className="w-3.5 h-3.5" /> Pending
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-rose-500/10 border-rose-500/30 text-rose-400">
-                          <XCircle className="w-3.5 h-3.5" /> Từ chối
+                          <XCircle className="w-3.5 h-3.5" /> Rejected
                         </span>
                       )}
                     </div>
@@ -318,7 +318,7 @@ export default function TrainerDetailModal({
                       <span>{trainer.ratingAvg}</span>
                     </div>
                     <p className="text-[10px] text-zinc-400 mt-0.5">
-                      Điểm đánh giá ({trainer.reviewCount})
+                      Rating Score ({trainer.reviewCount})
                     </p>
                   </div>
 
@@ -327,7 +327,7 @@ export default function TrainerDetailModal({
                       <Users className="w-4 h-4" />
                       <span>{trainer.activeClients}</span>
                     </div>
-                    <p className="text-[10px] text-zinc-400 mt-0.5">Học viên đang kèm</p>
+                    <p className="text-[10px] text-zinc-400 mt-0.5">Active Clients</p>
                   </div>
 
                   <div className="p-3 bg-[#090d14] rounded-xl border border-white/[0.07] text-center">
@@ -335,15 +335,15 @@ export default function TrainerDetailModal({
                       <Clock className="w-4 h-4" />
                       <span>{trainer.completedSessions}</span>
                     </div>
-                    <p className="text-[10px] text-zinc-400 mt-0.5">Ca dạy hoàn thành</p>
+                    <p className="text-[10px] text-zinc-400 mt-0.5">Completed Sessions</p>
                   </div>
 
                   <div className="p-3 bg-[#090d14] rounded-xl border border-white/[0.07] text-center">
                     <div className="flex items-center justify-center gap-1 text-amber-400 font-black text-sm">
                       <Award className="w-4 h-4" />
-                      <span>{trainer.experienceYears} năm</span>
+                      <span>{trainer.experienceYears} yrs</span>
                     </div>
-                    <p className="text-[10px] text-zinc-400 mt-0.5">Kinh nghiệm</p>
+                    <p className="text-[10px] text-zinc-400 mt-0.5">Experience</p>
                   </div>
                 </div>
               ) : (
@@ -353,9 +353,9 @@ export default function TrainerDetailModal({
                       <Award className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] text-zinc-400 font-medium">Kinh nghiệm chuyên môn</p>
+                      <p className="text-[10px] text-zinc-400 font-medium">Professional Experience</p>
                       <p className="text-sm font-black text-amber-400 mt-0.5">
-                        {trainer.experienceYears} năm huấn luyện
+                        {trainer.experienceYears} years coaching
                       </p>
                     </div>
                   </div>
@@ -365,9 +365,9 @@ export default function TrainerDetailModal({
                       <ShieldCheck className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-[10px] text-zinc-400 font-medium">Bằng cấp & Chứng chỉ</p>
+                      <p className="text-[10px] text-zinc-400 font-medium">Degrees & Certificates</p>
                       <p className="text-sm font-black text-emerald-400 mt-0.5">
-                        {trainer.certificates?.length || 0} chứng chỉ nộp kèm
+                        {trainer.certificates?.length || 0} certificates attached
                       </p>
                     </div>
                   </div>
@@ -385,7 +385,7 @@ export default function TrainerDetailModal({
                       : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
-                  Tiểu sử & CCCD
+                  Biography & National ID
                   {activeTab === "info" && (
                     <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-500 rounded-full" />
                   )}
@@ -399,7 +399,7 @@ export default function TrainerDetailModal({
                       : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
-                  Chứng chỉ chuyên môn ({trainer.certificates?.length || 0})
+                  Professional Certificates ({trainer.certificates?.length || 0})
                   {activeTab === "certs" && (
                     <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-500 rounded-full" />
                   )}
@@ -415,7 +415,7 @@ export default function TrainerDetailModal({
                         : "text-zinc-400 hover:text-zinc-200"
                     }`}
                   >
-                    Đánh giá từ học viên ({trainer.reviews?.length || 0})
+                    Client Reviews ({trainer.reviews?.length || 0})
                     {activeTab === "reviews" && (
                       <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-emerald-500 rounded-full" />
                     )}
@@ -433,13 +433,13 @@ export default function TrainerDetailModal({
                       <div className="flex items-center gap-2 pb-2.5 mb-3 border-b border-zinc-800/60">
                         <Quote className="w-4 h-4 text-emerald-400 shrink-0" />
                         <h5 className="font-bold text-white text-xs tracking-wide">
-                          Tiểu sử & Phong cách huấn luyện
+                          Biography & Coaching Philosophy
                         </h5>
                       </div>
                       <p className="text-zinc-300 leading-relaxed text-xs whitespace-pre-line italic bg-slate-900/40 p-3 rounded-lg border border-zinc-800/40">
                         {trainer.bio?.trim()
                           ? `"${trainer.bio.trim()}"`
-                          : "Huấn luyện viên chưa cập nhật phần giới thiệu bản thân."}
+                          : "Trainer has not provided a self-introduction yet."}
                       </p>
                     </div>
 
@@ -449,12 +449,12 @@ export default function TrainerDetailModal({
                         <div className="flex items-center gap-2">
                           <CreditCard className="w-4 h-4 text-emerald-400 shrink-0" />
                           <h5 className="font-bold text-white text-xs tracking-wide">
-                            Hình ảnh Căn cước công dân (CCCD)
+                            Citizen Identity Card (National ID)
                           </h5>
                         </div>
                         {trainer.identityNumber && (
                           <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-zinc-800 text-emerald-400 border border-zinc-700">
-                            Số CCCD: {trainer.identityNumber}
+                            National ID: {trainer.identityNumber}
                           </span>
                         )}
                       </div>
@@ -465,7 +465,7 @@ export default function TrainerDetailModal({
                         <div className="p-3 bg-slate-900/60 rounded-xl border border-zinc-800/60 flex flex-col space-y-2">
                           <div className="flex items-center justify-between">
                             <span className="font-bold text-zinc-300 text-[11px]">
-                              CCCD Mặt trước
+                              National ID (Front)
                             </span>
                             {trainer.identityCardFront && (
                               <button
@@ -473,13 +473,13 @@ export default function TrainerDetailModal({
                                 onClick={() =>
                                   setPreviewImage({
                                     url: trainer.identityCardFront!,
-                                    title: `CCCD Mặt trước - ${trainer.fullName}`,
+                                    title: `National ID (Front) - ${trainer.fullName}`,
                                   })
                                 }
                                 className="inline-flex items-center gap-1 text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer"
                               >
                                 <ZoomIn className="w-3.5 h-3.5" />
-                                Xem lớn
+                                View Full
                               </button>
                             )}
                           </div>
@@ -489,25 +489,25 @@ export default function TrainerDetailModal({
                               onClick={() =>
                                 setPreviewImage({
                                   url: trainer.identityCardFront!,
-                                  title: `CCCD Mặt trước - ${trainer.fullName}`,
+                                  title: `National ID (Front) - ${trainer.fullName}`,
                                 })
                               }
                               className="relative group h-36 rounded-lg overflow-hidden border border-zinc-700/80 bg-black/40 cursor-pointer"
                             >
                               <img
                                 src={trainer.identityCardFront}
-                                alt="CCCD Mặt trước"
+                                alt="National ID (Front)"
                                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                               />
                               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1 text-white font-bold text-xs">
                                 <ZoomIn className="w-4 h-4" />
-                                Nhấn xem ảnh lớn
+                                Click to view full image
                               </div>
                             </div>
                           ) : (
                             <div className="h-36 rounded-lg border border-dashed border-zinc-800 bg-zinc-950/40 flex flex-col items-center justify-center text-zinc-500 text-[11px] gap-1">
                               <CreditCard className="w-6 h-6 text-zinc-600" />
-                              <span>Chưa có ảnh CCCD mặt trước</span>
+                              <span>No front ID image uploaded</span>
                             </div>
                           )}
                         </div>
@@ -516,7 +516,7 @@ export default function TrainerDetailModal({
                         <div className="p-3 bg-slate-900/60 rounded-xl border border-zinc-800/60 flex flex-col space-y-2">
                           <div className="flex items-center justify-between">
                             <span className="font-bold text-zinc-300 text-[11px]">
-                              CCCD Mặt sau
+                              National ID (Back)
                             </span>
                             {trainer.identityCardBack && (
                               <button
@@ -524,13 +524,13 @@ export default function TrainerDetailModal({
                                 onClick={() =>
                                   setPreviewImage({
                                     url: trainer.identityCardBack!,
-                                    title: `CCCD Mặt sau - ${trainer.fullName}`,
+                                    title: `National ID (Back) - ${trainer.fullName}`,
                                   })
                                 }
                                 className="inline-flex items-center gap-1 text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer"
                               >
                                 <ZoomIn className="w-3.5 h-3.5" />
-                                Xem lớn
+                                View Full
                               </button>
                             )}
                           </div>
@@ -540,25 +540,25 @@ export default function TrainerDetailModal({
                               onClick={() =>
                                 setPreviewImage({
                                   url: trainer.identityCardBack!,
-                                  title: `CCCD Mặt sau - ${trainer.fullName}`,
+                                  title: `National ID (Back) - ${trainer.fullName}`,
                                 })
                               }
                               className="relative group h-36 rounded-lg overflow-hidden border border-zinc-700/80 bg-black/40 cursor-pointer"
                             >
                               <img
                                 src={trainer.identityCardBack}
-                                alt="CCCD Mặt sau"
+                                alt="National ID (Back)"
                                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                               />
                               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1 text-white font-bold text-xs">
                                 <ZoomIn className="w-4 h-4" />
-                                Nhấn xem ảnh lớn
+                                Click to view full image
                               </div>
                             </div>
                           ) : (
                             <div className="h-36 rounded-lg border border-dashed border-zinc-800 bg-zinc-950/40 flex flex-col items-center justify-center text-zinc-500 text-[11px] gap-1">
                               <CreditCard className="w-6 h-6 text-zinc-600" />
-                              <span>Chưa có ảnh CCCD mặt sau</span>
+                              <span>No back ID image uploaded</span>
                             </div>
                           )}
                         </div>
@@ -573,7 +573,7 @@ export default function TrainerDetailModal({
                         </div>
                         <div className="min-w-0">
                           <p className="text-[10px] text-zinc-400 font-medium truncate">
-                            Ngày gia nhập
+                            Joined Date
                           </p>
                           <p className="text-xs font-bold text-white truncate mt-0.5">
                             {formatDate(trainer.joinedDate)}
@@ -588,10 +588,10 @@ export default function TrainerDetailModal({
                           </div>
                           <div className="min-w-0">
                             <p className="text-[10px] text-zinc-400 font-medium truncate">
-                              Gói PT mở bán
+                              PT Packages
                             </p>
                             <p className="text-xs font-bold text-white truncate mt-0.5">
-                              {trainer.packages?.length || 0} gói dịch vụ
+                              {trainer.packages?.length || 0} service packages
                             </p>
                           </div>
                         </div>
@@ -603,7 +603,7 @@ export default function TrainerDetailModal({
                         </div>
                         <div className="min-w-0">
                           <p className="text-[10px] text-zinc-400 font-medium truncate">
-                            Mã định danh
+                            Identifier Code
                           </p>
                           <p
                             className="text-xs font-mono font-bold text-zinc-300 truncate mt-0.5"
@@ -635,26 +635,26 @@ export default function TrainerDetailModal({
                                 <p className="font-bold text-white text-xs">{cert.name}</p>
                                 {cert.status === "APPROVED" ? (
                                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 border border-emerald-500/30 text-emerald-400">
-                                    Đã duyệt
+                                    Approved
                                   </span>
                                 ) : cert.status === "PENDING" ? (
                                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 border border-amber-500/30 text-amber-400">
-                                    Chờ duyệt
+                                    Pending
                                   </span>
                                 ) : (
                                   <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 border border-rose-500/30 text-rose-400">
-                                    Từ chối
+                                    Rejected
                                   </span>
                                 )}
                               </div>
                               <p className="text-[11px] text-zinc-400 mt-0.5">
-                                Tổ chức cấp: {cert.issuer}
+                                Issuing Body: {cert.issuer}
                               </p>
                               <p className="text-[10px] text-zinc-500 mt-0.5">
-                                Cấp ngày: {formatDate(cert.issueDate)}
+                                Issued: {formatDate(cert.issueDate)}
                                 {cert.expiryDate
-                                  ? ` - Hạn: ${formatDate(cert.expiryDate)}`
-                                  : " (Vô thời hạn)"}
+                                  ? ` - Expires: ${formatDate(cert.expiryDate)}`
+                                  : " (Lifetime / No Expiry)"}
                               </p>
                             </div>
                           </div>
@@ -667,11 +667,11 @@ export default function TrainerDetailModal({
                                 onClick={() =>
                                   setPreviewImage({
                                     url: cert.certificateUrl!,
-                                    title: `Chứng chỉ: ${cert.name}`,
+                                    title: `Certificate: ${cert.name}`,
                                   })
                                 }
                                 className="relative group w-20 h-14 rounded-lg overflow-hidden border border-zinc-700 bg-black/40 cursor-pointer shrink-0"
-                                title="Nhấn để xem ảnh phóng to"
+                                title="Click to zoom in"
                               >
                                 <img
                                   src={cert.certificateUrl}
@@ -689,19 +689,19 @@ export default function TrainerDetailModal({
                                 className="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-[11px] font-semibold flex items-center gap-1 transition-colors"
                               >
                                 <ExternalLink className="w-3 h-3" />
-                                Mở ảnh
+                                View Image
                               </a>
                             </div>
                           ) : (
                             <span className="text-[10px] text-zinc-500 italic shrink-0">
-                              Chưa có hình ảnh
+                              No image available
                             </span>
                           )}
                         </div>
                       ))
                     ) : (
                       <p className="text-center py-8 text-zinc-500 font-medium">
-                        Huấn luyện viên chưa có chứng chỉ nào trong hệ thống.
+                        Trainer does not have any certificates registered yet.
                       </p>
                     )}
                   </div>
@@ -741,14 +741,14 @@ export default function TrainerDetailModal({
                           </div>
 
                           <p className="text-zinc-300 text-xs pl-9">
-                            {rev.comment || "Học viên không để lại nhận xét bằng lời."}
+                            {rev.comment || "Client did not leave a written review."}
                           </p>
 
                           <div className="flex justify-between items-center text-[10px] text-zinc-500 pl-9 pt-1">
                             <span>{formatDate(rev.createdAt)}</span>
                             {rev.replyComment && (
                               <span className="text-emerald-400 font-medium">
-                                Đã phản hồi
+                                Replied
                               </span>
                             )}
                           </div>
@@ -756,7 +756,7 @@ export default function TrainerDetailModal({
                       ))
                     ) : (
                       <p className="text-center py-8 text-zinc-500 font-medium">
-                        Chưa có đánh giá nào từ học viên dành cho Huấn luyện viên này.
+                        No client reviews for this trainer yet.
                       </p>
                     )}
                   </div>
@@ -771,7 +771,7 @@ export default function TrainerDetailModal({
               {trainer && trainer.approvalStatus === "PENDING" && (
                 <span className="text-xs text-amber-400 font-semibold flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" />
-                  Hồ sơ đang ở trạng thái chờ duyệt
+                  Profile is currently awaiting verification
                 </span>
               )}
             </div>
@@ -791,7 +791,7 @@ export default function TrainerDetailModal({
                     className="px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-600 text-rose-400 hover:text-white border border-rose-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <XCircle className="w-4 h-4" />
-                    <span>Từ chối</span>
+                    <span>Reject</span>
                   </button>
 
                   <button
@@ -801,7 +801,7 @@ export default function TrainerDetailModal({
                     className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-lg shadow-emerald-900/30 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                   >
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>Chấp Nhận</span>
+                    <span>Approve</span>
                   </button>
                 </>
               )}
@@ -810,10 +810,10 @@ export default function TrainerDetailModal({
                 <Link
                   href={`/admin/schedule?trainerId=${trainer.id}`}
                   className="px-4 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
-                  title="Xem thời khóa biểu và mật độ ca dạy của HLV này"
+                  title="View teaching schedule and shift density"
                 >
                   <CalendarDays className="w-4 h-4" />
-                  <span>Xem Lịch Dạy</span>
+                  <span>View Schedule</span>
                 </Link>
               )}
 
@@ -823,7 +823,7 @@ export default function TrainerDetailModal({
                 disabled={isSubmitting}
                 className="px-5 py-2 bg-zinc-800 hover:bg-zinc-700 text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
               >
-                Đóng
+                Close
               </button>
             </div>
           </div>
@@ -878,16 +878,16 @@ export default function TrainerDetailModal({
               </div>
               <div>
                 <h4 className="text-base font-extrabold text-white">
-                  Phê duyệt hồ sơ Huấn luyện viên
+                  Approve Personal Trainer Profile
                 </h4>
                 <p className="text-xs text-zinc-400">
-                  Kích hoạt tài khoản và tiếp nhận nhân sự
+                  Activate account and onboard personnel
                 </p>
               </div>
             </div>
 
             <p className="text-xs text-zinc-300 leading-relaxed">
-              Bạn có chắc chắn muốn phê duyệt hồ sơ cho Huấn luyện viên{" "}
+              Are you sure you want to approve the profile for trainer{" "}
               <strong className="text-emerald-400 font-bold">
                 {trainer.fullName}
               </strong>
@@ -895,10 +895,10 @@ export default function TrainerDetailModal({
             </p>
 
             <div className="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/20 text-[11px] text-emerald-300 space-y-1">
-              <p className="font-semibold">• Hồ sơ chuyển trạng thái ĐÃ DUYỆT (APPROVED).</p>
-              <p className="font-semibold">• Tài khoản đăng nhập được kích hoạt (ACTIVE).</p>
-              <p className="font-semibold">• Các chứng chỉ đính kèm hợp lệ được xác thực.</p>
-              <p className="font-semibold">• Hệ thống tự động gửi email thông báo chúc mừng.</p>
+              <p className="font-semibold">• Profile status changes to APPROVED.</p>
+              <p className="font-semibold">• Login account is set to ACTIVE.</p>
+              <p className="font-semibold">• Attached certificates are marked as verified.</p>
+              <p className="font-semibold">• System automatically dispatches welcome notification email.</p>
             </div>
 
             <div className="flex items-center justify-end gap-2.5 pt-2">
@@ -908,7 +908,7 @@ export default function TrainerDetailModal({
                 disabled={isSubmitting}
                 className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-bold transition-colors cursor-pointer"
               >
-                Hủy bỏ
+                Cancel
               </button>
               <button
                 type="button"
@@ -919,12 +919,12 @@ export default function TrainerDetailModal({
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Đang duyệt...</span>
+                    <span>Approving...</span>
                   </>
                 ) : (
                   <>
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>Xác nhận duyệt</span>
+                    <span>Confirm Approval</span>
                   </>
                 )}
               </button>
@@ -949,16 +949,16 @@ export default function TrainerDetailModal({
               </div>
               <div>
                 <h4 className="text-base font-extrabold text-white">
-                  Từ chối hồ sơ Huấn luyện viên
+                  Reject Personal Trainer Profile
                 </h4>
                 <p className="text-xs text-zinc-400">
-                  Gửi thông báo kết quả thẩm định cho ứng viên
+                  Send review results and feedback to candidate
                 </p>
               </div>
             </div>
 
             <p className="text-xs text-zinc-300 leading-relaxed">
-              Bạn đang thực hiện từ chối hồ sơ của Huấn luyện viên{" "}
+              You are rejecting the profile of trainer{" "}
               <strong className="text-rose-400 font-bold">
                 {trainer.fullName}
               </strong>
@@ -967,7 +967,7 @@ export default function TrainerDetailModal({
 
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-zinc-300 flex items-center justify-between">
-                <span>Lý do từ chối (bắt buộc):</span>
+                <span>Rejection reason (required):</span>
                 <span className="text-[10px] text-zinc-500">EX-03</span>
               </label>
               <textarea
@@ -976,7 +976,7 @@ export default function TrainerDetailModal({
                   setRejectReason(e.target.value);
                   if (e.target.value.trim()) setRejectError("");
                 }}
-                placeholder="Nhập lý do cụ thể (VD: Bằng cấp chưa hợp lệ, ảnh CCCD mờ không đối soát được...)"
+                placeholder="Enter specific reason (e.g., Invalid certification, unreadable National ID card...)"
                 rows={3}
                 disabled={isSubmitting}
                 className="w-full p-3 rounded-lg bg-[#090d14] border border-white/[0.08] text-white placeholder-zinc-500 text-xs focus:outline-none focus:border-rose-500 transition-colors resize-none"
@@ -995,7 +995,7 @@ export default function TrainerDetailModal({
                 disabled={isSubmitting}
                 className="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-bold transition-colors cursor-pointer"
               >
-                Hủy bỏ
+                Cancel
               </button>
               <button
                 type="button"
@@ -1006,12 +1006,12 @@ export default function TrainerDetailModal({
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Đang xử lý...</span>
+                    <span>Processing...</span>
                   </>
                 ) : (
                   <>
                     <XCircle className="w-4 h-4" />
-                    <span>Xác nhận từ chối</span>
+                    <span>Confirm Rejection</span>
                   </>
                 )}
               </button>

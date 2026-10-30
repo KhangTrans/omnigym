@@ -23,7 +23,7 @@ export default function TrainerWorkloadList({
   if (!workloads || workloads.length === 0) {
     return (
       <div className="bg-[#131b2e] border border-zinc-800/80 rounded-2xl p-6 text-center text-zinc-400">
-        <p className="text-xs">Không có dữ liệu ca dạy của Huấn luyện viên trong kỳ này.</p>
+        <p className="text-xs">No trainer workload data available for this period.</p>
       </div>
     );
   }
@@ -37,10 +37,10 @@ export default function TrainerWorkloadList({
           </div>
           <div>
             <h3 className="text-sm font-black text-white uppercase tracking-wider">
-              Khối Lượng Huấn Luyện Từng HLV (Trainer Workload)
+              Trainer Coaching Workload
             </h3>
             <p className="text-[11px] text-zinc-400">
-              Thống kê số ca, tổng giờ dạy và số lượng học viên đang kèm trong kỳ
+              Breakdown of session count, total hours, and active clients coached in this period
             </p>
           </div>
         </div>
@@ -50,7 +50,7 @@ export default function TrainerWorkloadList({
             onClick={() => onSelectTrainer(null)}
             className="text-[10px] font-bold text-emerald-400 hover:text-emerald-300 underline cursor-pointer"
           >
-            Hiển thị tất cả HLV
+            Show all trainers
           </button>
         )}
       </div>
@@ -91,7 +91,7 @@ export default function TrainerWorkloadList({
                       HLV {cleanTrainerName(w.fullName)}
                     </h4>
                     <p className="text-[10px] text-zinc-400 line-clamp-1">
-                      {w.specialization || "HLV Thể hình cá nhân"}
+                      {w.specialization || "Personal Trainer"}
                     </p>
                   </div>
                 </div>
@@ -114,15 +114,15 @@ export default function TrainerWorkloadList({
               {/* Workload Stats Grid */}
               <div className="grid grid-cols-3 gap-2 py-2 border-y border-zinc-800/60 text-center">
                 <div>
-                  <div className="text-[9px] text-zinc-400 font-medium">Số ca</div>
+                  <div className="text-[9px] text-zinc-400 font-medium">Sessions</div>
                   <div className="text-xs font-black text-white">{w.sessionCount}</div>
                 </div>
                 <div>
-                  <div className="text-[9px] text-zinc-400 font-medium">Giờ dạy</div>
+                  <div className="text-[9px] text-zinc-400 font-medium">Hours</div>
                   <div className="text-xs font-black text-blue-400">{w.totalHours}h</div>
                 </div>
                 <div>
-                  <div className="text-[9px] text-zinc-400 font-medium">Học viên</div>
+                  <div className="text-[9px] text-zinc-400 font-medium">Clients</div>
                   <div className="text-xs font-black text-emerald-400">{w.activeClientsCount}</div>
                 </div>
               </div>
@@ -130,9 +130,9 @@ export default function TrainerWorkloadList({
               {/* Breakdown & Action */}
               <div className="mt-2.5 flex items-center justify-between text-[10px]">
                 <div className="flex items-center gap-1.5 text-zinc-400">
-                  <span className="text-emerald-400 font-semibold">{w.completedCount} đã xong</span>
+                  <span className="text-emerald-400 font-semibold">{w.completedCount} completed</span>
                   <span>•</span>
-                  <span className="text-zinc-300 font-semibold">{w.scheduledCount} sắp tới</span>
+                  <span className="text-zinc-300 font-semibold">{w.scheduledCount} upcoming</span>
                 </div>
 
                 <span
@@ -141,7 +141,7 @@ export default function TrainerWorkloadList({
                   }`}
                 >
                   <Filter className="w-3 h-3" />
-                  {isSelected ? "Đang lọc" : "Lọc lịch"}
+                  {isSelected ? "Filtering" : "Filter"}
                 </span>
               </div>
             </div>

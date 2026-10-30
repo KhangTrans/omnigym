@@ -21,7 +21,6 @@ export default function CreateManagerModal({
   isOpen,
   onClose,
   onSuccess,
-  getAccessToken,
   showToast,
 }: CreateManagerModalProps) {
   const [formData, setFormData] = useState({
@@ -57,61 +56,59 @@ export default function CreateManagerModal({
     e.preventDefault();
     setFormError(null);
 
-    // Client-side validations (Không được để trống bất kỳ trường nào)
     const trimmedFullName = formData.fullName.trim();
     if (!trimmedFullName) {
-      setFormError("Vui lòng nhập họ và tên quản lý.");
+      setFormError("Please enter manager's full name.");
       return;
     }
-    // Chỉ cho phép chữ cái tiếng Việt/quốc tế, mỗi từ cách nhau đúng 1 dấu cách, không số, không ký tự đặc biệt
     const fullNameRegex = /^[\p{L}]+( [\p{L}]+)*$/u;
     if (!fullNameRegex.test(trimmedFullName)) {
       setFormError(
-        "Họ và tên chỉ được chứa chữ cái, mỗi từ chỉ cách nhau đúng 1 khoảng trắng, không được chứa số hoặc ký tự đặc biệt."
+        "Full name may only contain letters and single spaces between words."
       );
       return;
     }
 
     if (!formData.email.trim()) {
-      setFormError("Vui lòng nhập địa chỉ email công vụ.");
+      setFormError("Please enter an official work email address.");
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email.trim())) {
-      setFormError("Định dạng email không hợp lệ.");
+      setFormError("Invalid email address format.");
       return;
     }
 
     if (!formData.phone.trim()) {
-      setFormError("Vui lòng nhập số điện thoại liên lạc.");
+      setFormError("Please enter contact phone number.");
       return;
     }
 
     const phoneRegex = /^(0|\+84)[3|5|7|8|9][0-9]{8}$/;
     if (!phoneRegex.test(formData.phone.trim())) {
-      setFormError("Số điện thoại không đúng định dạng số di động Việt Nam (10 số, bắt đầu bằng 03, 05, 07, 08, 09).");
+      setFormError("Phone number must be a valid Vietnam mobile format (e.g. 0901234567 or +84901234567).");
       return;
     }
 
     if (!formData.gender) {
-      setFormError("Vui lòng chọn giới tính.");
+      setFormError("Please select gender.");
       return;
     }
 
     if (!formData.dob) {
-      setFormError("Vui lòng chọn ngày tháng năm sinh.");
+      setFormError("Please select date of birth.");
       return;
     }
     const birthDate = new Date(formData.dob);
     if (isNaN(birthDate.getTime())) {
-      setFormError("Ngày sinh không hợp lệ.");
+      setFormError("Invalid date of birth.");
       return;
     }
     const today = new Date();
     const currentYear = today.getFullYear();
-    const minBirthYear = currentYear - 65 + 1; // Nhỏ hơn 65 tuổi
-    const maxBirthYear = currentYear - 18;     // Từ đủ 18 tuổi trở lên
+    const minBirthYear = currentYear - 65 + 1;
+    const maxBirthYear = currentYear - 18;
 
     let age = currentYear - birthDate.getFullYear();
     const monthDiff = today.getMonth() - birthDate.getMonth();
@@ -119,12 +116,12 @@ export default function CreateManagerModal({
       age--;
     }
     if (age < 18 || age >= 65) {
-      setFormError(`Năm sinh của quản lý phải từ năm ${minBirthYear} đến năm ${maxBirthYear} (từ 18 đến dưới 65 tuổi).`);
+      setFormError(`Manager birth year must be between ${minBirthYear} and ${maxBirthYear} (from 18 to 65 years old).`);
       return;
     }
 
     if (!formData.hometown.trim()) {
-      setFormError("Vui lòng chọn quê quán.");
+      setFormError("Please select hometown / province.");
       return;
     }
 
@@ -143,14 +140,14 @@ export default function CreateManagerModal({
       const result = await api.post("/api/managers", payload);
 
       showToast.success(
-        "Tạo tài khoản quản lý thành công",
-        "Mật khẩu tạm thời đã được tự động gửi qua email quản lý."
+        "Manager Created Successfully",
+        "A temporary login password has been sent to the manager's email."
       );
 
       onSuccess(result.data);
       onClose();
     } catch (err: any) {
-      setFormError(err.message || "Đã xảy ra lỗi khi tạo tài khoản quản lý.");
+      setFormError(err.message || "An error occurred while creating manager account.");
     } finally {
       setIsSubmitting(false);
     }
@@ -165,12 +162,12 @@ export default function CreateManagerModal({
         {/* Header: Title + Close button */}
         <div className="flex items-center justify-between pb-3">
           <h2 className="text-base font-semibold text-white tracking-tight">
-            Tạo tài khoản quản lý
+            Create Manager Account
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.05] transition-colors"
+            className="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.05] transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -178,7 +175,7 @@ export default function CreateManagerModal({
 
         {/* Subtitle */}
         <p className="text-xs text-zinc-400 mb-5 font-normal">
-          Thông tin tài khoản
+          Account Profile Information
         </p>
 
         {/* Error notification */}
@@ -189,11 +186,11 @@ export default function CreateManagerModal({
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Row 1: Họ và tên & Email */}
+          {/* Row 1: Name & Email */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                Họ và tên <span className="text-rose-500">*</span>
+                Full Name <span className="text-rose-500">*</span>
               </label>
               <input
                 type="text"
@@ -201,7 +198,7 @@ export default function CreateManagerModal({
                 onChange={(e) =>
                   setFormData({ ...formData, fullName: e.target.value })
                 }
-                placeholder="Nhập họ và tên..."
+                placeholder="e.g. Michael Scott"
                 className="w-full h-10 px-3.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-white text-xs placeholder:text-zinc-500 focus:outline-none focus:border-white/25 transition-all"
                 autoFocus
               />
@@ -209,7 +206,7 @@ export default function CreateManagerModal({
 
             <div>
               <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                Email <span className="text-rose-500">*</span>
+                Work Email <span className="text-rose-500">*</span>
               </label>
               <input
                 type="email"
@@ -217,17 +214,17 @@ export default function CreateManagerModal({
                 onChange={(e) =>
                   setFormData({ ...formData, email: e.target.value })
                 }
-                placeholder="email@omnigym.com"
+                placeholder="manager@omnigym.com"
                 className="w-full h-10 px-3.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-white text-xs placeholder:text-zinc-500 focus:outline-none focus:border-white/25 transition-all"
               />
             </div>
           </div>
 
-          {/* Row 2: Số điện thoại & Giới tính */}
+          {/* Row 2: Phone & Gender */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                Số điện thoại <span className="text-rose-500">*</span>
+                Phone Number <span className="text-rose-500">*</span>
               </label>
               <input
                 type="tel"
@@ -236,13 +233,13 @@ export default function CreateManagerModal({
                   setFormData({ ...formData, phone: e.target.value })
                 }
                 placeholder="0901234567"
-                className="w-full h-10 px-3.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-white text-xs placeholder:text-zinc-500 focus:outline-none focus:border-white/25 transition-all"
+                className="w-full h-10 px-3.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-white text-xs placeholder:text-zinc-500 focus:outline-none focus:border-white/25 transition-all font-mono"
               />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                Giới tính <span className="text-rose-500">*</span>
+                Gender <span className="text-rose-500">*</span>
               </label>
               <select
                 value={formData.gender}
@@ -254,17 +251,17 @@ export default function CreateManagerModal({
                 }
                 className="w-full h-10 px-3.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-white text-xs focus:outline-none focus:border-white/25 transition-all cursor-pointer"
               >
-                <option value="MALE" className="bg-[#111622] text-white">Nam</option>
-                <option value="FEMALE" className="bg-[#111622] text-white">Nữ</option>
+                <option value="MALE" className="bg-[#111622] text-white">Male</option>
+                <option value="FEMALE" className="bg-[#111622] text-white">Female</option>
               </select>
             </div>
           </div>
 
-          {/* Row 3: Ngày tháng năm sinh & Quê quán */}
+          {/* Row 3: Date of birth & Hometown */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                Ngày sinh <span className="text-rose-500">*</span>
+                Date of Birth <span className="text-rose-500">*</span>
               </label>
               <input
                 type="date"
@@ -278,7 +275,7 @@ export default function CreateManagerModal({
 
             <div>
               <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                Quê quán <span className="text-rose-500">*</span>
+                Hometown / Province <span className="text-rose-500">*</span>
               </label>
               <ProvinceSelect
                 value={formData.hometown}
@@ -291,10 +288,10 @@ export default function CreateManagerModal({
 
           {/* Bottom Security Note */}
           <p className="text-[11px] text-zinc-400 pt-1 leading-relaxed">
-            Mật khẩu tạm được gửi qua email. Tài khoản ở trạng thái &ldquo;Chưa xác minh&rdquo; cho tới khi quản lý kích hoạt.
+            A temporary password will be sent via email. Account will remain in &ldquo;Unverified&rdquo; state until activated by the manager.
           </p>
 
-          {/* Action Buttons: Hủy & Tạo tài khoản */}
+          {/* Action Buttons: Cancel & Submit */}
           <div className="flex items-center justify-end gap-3 pt-4">
             <button
               type="button"
@@ -302,7 +299,7 @@ export default function CreateManagerModal({
               disabled={isSubmitting}
               className="px-4 py-2 rounded-xl border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.05] text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer"
             >
-              Huỷ
+              Cancel
             </button>
             <button
               type="submit"
@@ -312,10 +309,10 @@ export default function CreateManagerModal({
               {isSubmitting ? (
                 <>
                   <Loader2 size={13} className="animate-spin" />
-                  <span>Đang xử lý...</span>
+                  <span>Processing...</span>
                 </>
               ) : (
-                <span>Tạo tài khoản</span>
+                <span>Create Account</span>
               )}
             </button>
           </div>

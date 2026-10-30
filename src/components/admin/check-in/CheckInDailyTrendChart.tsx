@@ -53,11 +53,11 @@ export function CheckInDailyTrendChart({
               <TrendingUp className="w-4 h-4" />
             </span>
             <h3 className="text-sm sm:text-base font-semibold text-white tracking-normal">
-              Xu Hướng Lưu Lượng Theo Ngày
+              Daily Traffic Trend
             </h3>
           </div>
           <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
-            Biến động số lượng khách hàng điểm danh theo từng ngày trong chu kỳ.
+            Daily fluctuations in member check-in volume across the period.
           </p>
         </div>
 
@@ -73,7 +73,7 @@ export function CheckInDailyTrendChart({
             }`}
           >
             <ShieldX className="w-3.5 h-3.5" />
-            <span>{showExpired ? "Hiện từ chối/hết hạn" : "Ẩn từ chối"}</span>
+            <span>{showExpired ? "Hide Denied" : "Show Denied/Expired"}</span>
           </button>
         </div>
       </div>
@@ -129,29 +129,29 @@ export function CheckInDailyTrendChart({
                       <div className="flex justify-between items-center text-zinc-300">
                         <span className="flex items-center gap-1 text-emerald-400 font-medium">
                           <ShieldCheck className="w-3.5 h-3.5" />
-                          Hợp lệ:
+                          Valid:
                         </span>
                         <span className="font-semibold text-white tabular-nums">
-                          {item.successCount} lượt
+                          {item.successCount} visits
                         </span>
                       </div>
                       {showExpired && item.expiredCount > 0 && (
                         <div className="flex justify-between items-center text-rose-300">
                           <span className="flex items-center gap-1 font-medium">
                             <ShieldX className="w-3.5 h-3.5" />
-                            Hết hạn/Từ chối:
+                            Expired / Denied:
                           </span>
-                          <span className="font-semibold tabular-nums">{item.expiredCount} lượt</span>
+                          <span className="font-semibold tabular-nums">{item.expiredCount} visits</span>
                         </div>
                       )}
                       <div className="flex justify-between items-center text-zinc-400 pt-1 border-t border-white/[0.08]">
-                        <span>Hội viên độc lập:</span>
+                        <span>Unique Members:</span>
                         <span className="font-semibold text-white tabular-nums">
-                          {item.uniqueMembers} người
+                          {item.uniqueMembers} members
                         </span>
                       </div>
                       <div className="flex justify-between items-center text-amber-400 text-[11px]">
-                        <span>Giờ đỉnh trong ngày:</span>
+                        <span>Daily Peak Hour:</span>
                         <span className="font-semibold tabular-nums">{item.peakHour}</span>
                       </div>
                     </div>
@@ -163,7 +163,7 @@ export function CheckInDailyTrendChart({
             <Area
               type="monotone"
               dataKey="successCount"
-              name="Lượt vào hợp lệ"
+              name="Valid Visits"
               stroke="#10b981"
               strokeWidth={2}
               fill="url(#successGrad)"
@@ -172,7 +172,7 @@ export function CheckInDailyTrendChart({
               <Area
                 type="monotone"
                 dataKey="expiredCount"
-                name="Thẻ hết hạn / Từ chối"
+                name="Expired / Denied Passes"
                 stroke="#f43f5e"
                 strokeWidth={1.5}
                 strokeDasharray="4 4"
@@ -188,15 +188,15 @@ export function CheckInDailyTrendChart({
         <div className="flex items-center gap-2">
           <Calendar className="w-3.5 h-3.5 text-blue-400 shrink-0" />
           <span>
-            Ngày cao điểm nhất:{" "}
+            Busiest Day:{" "}
             <strong className="text-white">
               {highestDay.dayOfWeek} ({highestDay.label})
             </strong>{" "}
-            với <strong className="text-emerald-400 tabular-nums">{highestDay.checkIns} lượt</strong>
+            with <strong className="text-emerald-400 tabular-nums">{highestDay.checkIns} visits</strong>
           </span>
         </div>
         <div className="tabular-nums">
-          Tổng tích lũy: <strong className="text-white">{totalInPeriod} lượt</strong>
+          Total Cumulative: <strong className="text-white">{totalInPeriod} visits</strong>
         </div>
       </div>
     </div>

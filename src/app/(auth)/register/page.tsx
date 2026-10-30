@@ -63,16 +63,15 @@ export default function RegisterPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message || "Đăng ký/Đăng nhập bằng Google thất bại.");
+        throw new Error(data.message || "Google registration/sign-in failed.");
       }
 
-      // Luu thong tin dang nhap va token JWT RSA
+      // Save user session and tokens
       login(data.user, data.accessToken, data.refreshToken);
 
-      // Chuyen huong theo vai tro (Customer -> /, Admin/Staff -> /admin/dashboard, Trainer -> /trainer/dashboard)
       router.push(getRedirectPathByRole(data.user));
     } catch (err: any) {
-      setErrorMsg(err.message || "Đã xảy ra lỗi khi đăng ký bằng tài khoản Google.");
+      setErrorMsg(err.message || "An error occurred while registering with Google.");
     } finally {
       setGoogleLoading(false);
     }
@@ -140,7 +139,7 @@ export default function RegisterPage() {
     } else if (typeof window !== "undefined" && (window as any).google?.accounts?.id) {
       (window as any).google.accounts.id.prompt();
     } else {
-      setErrorMsg("Dịch vụ Google đang được tải, vui lòng thử lại sau vài giây.");
+      setErrorMsg("Google services are loading, please try again in a few seconds.");
     }
   };
 
@@ -167,14 +166,14 @@ export default function RegisterPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Đăng ký thất bại. Vui lòng kiểm tra lại thông tin.");
+        throw new Error(data.message || "Registration failed. Please check your information.");
       }
 
       setIsOtpSent(true);
       setResendCooldown(60);
-      setSuccessMsg(data.message || "Mã OTP đã được gửi đến email của bạn.");
+      setSuccessMsg(data.message || "An OTP code has been sent to your email address.");
     } catch (err: any) {
-      setErrorMsg(err.message || "Đã xảy ra lỗi kết nối tới máy chủ.");
+      setErrorMsg(err.message || "Unable to connect to the server.");
     } finally {
       setLoading(false);
     }
@@ -222,7 +221,7 @@ export default function RegisterPage() {
     e.preventDefault();
     const otpCode = otp.join("");
     if (otpCode.length !== 6) {
-      setErrorMsg("Vui lòng nhập đầy đủ mã OTP 6 chữ số.");
+      setErrorMsg("Please enter the complete 6-digit OTP code.");
       return;
     }
 
@@ -245,15 +244,15 @@ export default function RegisterPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Xác thực OTP thất bại.");
+        throw new Error(data.message || "OTP verification failed.");
       }
 
-      setSuccessMsg("Kích hoạt tài khoản thành công! Đang chuyển đến trang đăng nhập...");
+      setSuccessMsg("Account activated successfully! Redirecting to sign in...");
       setTimeout(() => {
         router.push("/login");
       }, 1500);
     } catch (err: any) {
-      setErrorMsg(err.message || "Đã xảy ra lỗi kết nối tới máy chủ.");
+      setErrorMsg(err.message || "Unable to connect to the server.");
     } finally {
       setLoading(false);
     }
@@ -281,13 +280,13 @@ export default function RegisterPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Không thể gửi lại mã OTP.");
+        throw new Error(data.message || "Unable to resend OTP code.");
       }
 
       setResendCooldown(60);
-      setSuccessMsg("Mã OTP mới đã được gửi tới email của bạn.");
+      setSuccessMsg("A new OTP code has been sent to your email.");
     } catch (err: any) {
-      setErrorMsg(err.message || "Đã xảy ra lỗi kết nối.");
+      setErrorMsg(err.message || "Connection error occurred.");
     } finally {
       setLoading(false);
     }
@@ -298,10 +297,10 @@ export default function RegisterPage() {
       <div className="space-y-6 text-zinc-300">
         <div className="text-center lg:text-left space-y-2">
           <h2 className="text-3xl font-extrabold tracking-tight text-white">
-            Xác thực OTP
+            OTP Verification
           </h2>
           <p className="text-sm text-zinc-400">
-            Chúng tôi đã gửi mã xác thực 6 chữ số tới địa chỉ email{" "}
+            We have sent a 6-digit verification code to{" "}
             <span className="text-emerald-400 font-medium">{registrationData.email}</span>
           </p>
         </div>
@@ -344,22 +343,22 @@ export default function RegisterPage() {
             disabled={loading}
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin text-zinc-950" />}
-            Xác thực & hoàn tất
+            Verify & Complete
           </button>
         </form>
 
         <div className="flex flex-col items-center gap-3 text-xs">
           <div className="text-zinc-500">
-            Chưa nhận được mã?{" "}
+            Didn't receive code?{" "}
             {resendCooldown > 0 ? (
-              <span className="text-zinc-400">Gửi lại sau {resendCooldown}s</span>
+              <span className="text-zinc-400">Resend in {resendCooldown}s</span>
             ) : (
               <button
                 onClick={handleResendOtp}
                 className="text-emerald-400 hover:underline font-bold cursor-pointer"
                 disabled={loading}
               >
-                Gửi lại ngay
+                Resend Now
               </button>
             )}
           </div>
@@ -368,7 +367,7 @@ export default function RegisterPage() {
             className="text-zinc-400 hover:text-zinc-200 font-medium transition-colors cursor-pointer"
             disabled={loading}
           >
-            Quay lại chỉnh sửa thông tin
+            Back to edit details
           </button>
         </div>
       </div>
@@ -381,23 +380,23 @@ export default function RegisterPage() {
       <div className="text-center lg:text-left space-y-2">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          Tài khoản Hội viên / Khách hàng (Customer)
+          Member / Client Account
         </div>
         <h2 className="text-3xl font-extrabold tracking-tight text-white">
-          Tạo tài khoản mới
+          Create an Account
         </h2>
         <p className="text-sm text-zinc-400">
-          Đăng ký tài khoản hội viên để bắt đầu hành trình tập luyện của bạn tại OmniGym
+          Sign up for a member account to start your training journey at OmniGym
         </p>
       </div>
 
       {/* Auth Tabs */}
       <div className="p-1 bg-[#111622] rounded-xl flex gap-1 border border-white/[0.07]">
         <Link href="/login" className="flex-1 py-2 text-xs font-semibold rounded-lg text-zinc-400 hover:text-zinc-200 text-center transition-colors">
-          Đăng nhập
+          Sign In
         </Link>
         <button className="flex-1 py-2 text-xs font-semibold rounded-lg bg-white/[0.08] text-white">
-          Đăng ký
+          Sign Up
         </button>
       </div>
 
@@ -431,7 +430,7 @@ export default function RegisterPage() {
               />
             </svg>
           )}
-          <span>{googleLoading ? "Đang xử lý Google..." : "Đăng ký nhanh với tài khoản Google"}</span>
+          <span>{googleLoading ? "Processing Google..." : "Quick sign up with Google"}</span>
         </button>
       </div>
 
@@ -441,7 +440,7 @@ export default function RegisterPage() {
           <div className="w-full border-t border-white/[0.07]"></div>
         </div>
         <span className="relative px-3 text-[11px] font-medium text-zinc-500 bg-[#090d14]">
-          Hoặc điền thông tin đăng ký
+          Or fill in your registration details
         </span>
       </div>
 
@@ -457,7 +456,7 @@ export default function RegisterPage() {
       <form onSubmit={handleRegisterSubmit} className="space-y-4">
         <div>
           <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-            Họ và tên
+            Full name
           </label>
           <input
             type="text"
@@ -465,14 +464,14 @@ export default function RegisterPage() {
             value={registrationData.fullName}
             onChange={(e) => setRegistrationData({ ...registrationData, fullName: e.target.value })}
             className="w-full px-4 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-sm text-white focus:outline-none transition-colors"
-            placeholder="Nguyễn Văn A"
+            placeholder="John Doe"
             disabled={loading || googleLoading}
           />
         </div>
 
         <div>
           <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-            Địa chỉ email
+            Email address
           </label>
           <input
             type="email"
@@ -480,13 +479,13 @@ export default function RegisterPage() {
             value={registrationData.email}
             onChange={(e) => setRegistrationData({ ...registrationData, email: e.target.value })}
             className="w-full px-4 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-sm text-white focus:outline-none transition-colors"
-            placeholder="email@gmail.com"
+            placeholder="email@example.com"
             disabled={loading || googleLoading}
           />
         </div>
         <div>
           <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-            Số điện thoại
+            Phone number
           </label>
           <input
             type="tel"
@@ -501,7 +500,7 @@ export default function RegisterPage() {
 
         <div>
           <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-            Mật khẩu
+            Password
           </label>
           <div className="relative">
             <input
@@ -533,15 +532,15 @@ export default function RegisterPage() {
             disabled={loading || googleLoading}
           />
           <span>
-            Tôi đồng ý với{" "}
+            I agree to the{" "}
             <a href="#" className="text-zinc-300 font-medium hover:underline">
-              Điều khoản dịch vụ
+              Terms of Service
             </a>{" "}
-            và{" "}
+            and{" "}
             <a href="#" className="text-zinc-300 font-medium hover:underline">
-              Chính sách bảo mật
+              Privacy Policy
             </a>{" "}
-            của OmniGym.
+            of OmniGym.
           </span>
         </label>
 
@@ -552,26 +551,26 @@ export default function RegisterPage() {
           disabled={loading || googleLoading}
         >
           {loading && <Loader2 className="w-4 h-4 animate-spin text-zinc-950" />}
-          Đăng ký ngay
+          Sign Up Now
         </button>
       </form>
 
-      {/* Banner đăng ký Huấn luyện viên */}
+      {/* Banner Personal Trainer */}
       <div className="p-4 bg-[#111622] border border-white/[0.07] rounded-xl flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="size-9 rounded-lg bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0">
             <Dumbbell className="size-4.5 text-zinc-300" />
           </div>
           <div className="text-left">
-            <p className="text-xs font-semibold text-white">Bạn là Huấn luyện viên?</p>
-            <p className="text-[11px] text-zinc-400 mt-0.5">Ứng tuyển gia nhập đội ngũ PT OmniGym</p>
+            <p className="text-xs font-semibold text-white">Are you a Personal Trainer?</p>
+            <p className="text-[11px] text-zinc-400 mt-0.5">Apply to join the OmniGym coaching team</p>
           </div>
         </div>
         <Link
           href="/dang-ky-pt"
           className="px-3 py-1.5 bg-white/[0.06] border border-white/[0.1] hover:bg-white/[0.1] text-zinc-200 text-xs font-medium rounded-lg transition-colors shrink-0 cursor-pointer"
         >
-          Đăng ký ngay
+          Apply Now
         </Link>
       </div>
     </div>

@@ -87,9 +87,9 @@ export default function TrainerPackageListTab({
   // Convert durationDays to clean month / day display
   const formatDuration = (days: number) => {
     if (!days) return "—";
-    if (days === 365) return "12 tháng";
-    if (days % 30 === 0) return `${days / 30} tháng`;
-    return `${days} ngày`;
+    if (days === 365) return "12 months";
+    if (days % 30 === 0) return `${days / 30} months`;
+    return `${days} days`;
   };
 
   // Render badge cấp bậc Huấn luyện viên
@@ -118,7 +118,7 @@ export default function TrainerPackageListTab({
       default:
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-zinc-700/40 text-zinc-300 border border-zinc-600/40 whitespace-nowrap">
-            Tất cả
+            All
           </span>
         );
     }
@@ -135,7 +135,7 @@ export default function TrainerPackageListTab({
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm tên gói tập PT (VD: Giảm Mỡ, Tăng Cơ, 24 Buổi...)"
+            placeholder="Search trainer packages (e.g., Fat Loss, Hypertrophy, 24 Sessions...)"
             className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg pl-9 pr-3.5 py-2 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
           />
         </div>
@@ -152,8 +152,8 @@ export default function TrainerPackageListTab({
               }}
               className="appearance-none w-full bg-[#090d14] border border-white/[0.08] rounded-lg pl-3 pr-8 py-2 text-xs text-zinc-200 focus:outline-none focus:border-white/25 cursor-pointer"
             >
-              <option value="ALL_TIERS">Cấp bậc: Tất cả</option>
-              <option value="ALL">Tất cả cấp bậc</option>
+              <option value="ALL_TIERS">Tier: All</option>
+              <option value="ALL">All Tiers</option>
               <option value="JUNIOR">Junior</option>
               <option value="SENIOR">Senior</option>
               <option value="MASTER">Master</option>
@@ -171,9 +171,9 @@ export default function TrainerPackageListTab({
               }}
               className="appearance-none w-full bg-[#090d14] border border-white/[0.08] rounded-lg pl-3 pr-8 py-2 text-xs text-zinc-200 focus:outline-none focus:border-white/25 cursor-pointer"
             >
-              <option value="ALL">Trạng thái: Tất cả</option>
-              <option value="true">Đang bán</option>
-              <option value="false">Ngừng bán</option>
+              <option value="ALL">Status: All</option>
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
             </select>
             <ChevronDown className="w-4 h-4 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
@@ -188,39 +188,39 @@ export default function TrainerPackageListTab({
               <tr>
                 <th className="py-3 px-4 min-w-[200px] whitespace-nowrap">
                   <div className="flex items-center gap-1 cursor-pointer select-none hover:text-white">
-                    <span>Tên gói tập PT</span>
+                    <span>Package Name</span>
                     <ArrowUpDown className="w-3 h-3 text-zinc-500" />
                   </div>
                 </th>
-                <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">Cấp bậc HLV</th>
+                <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">Trainer Tier</th>
                 <th className="py-3 px-4 min-w-[140px] whitespace-nowrap">
                   <div className="flex items-center gap-1 cursor-pointer select-none hover:text-white">
-                    <span>Giá trọn gói</span>
+                    <span>Package Price</span>
                     <ArrowUpDown className="w-3 h-3 text-zinc-500" />
                   </div>
                 </th>
-                <th className="py-3 px-4 min-w-[110px] whitespace-nowrap">Số buổi tập</th>
-                <th className="py-3 px-4 min-w-[130px] whitespace-nowrap">Đơn giá / Buổi</th>
+                <th className="py-3 px-4 min-w-[110px] whitespace-nowrap">Sessions</th>
+                <th className="py-3 px-4 min-w-[130px] whitespace-nowrap">Unit Price / Session</th>
                 <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">
                   <div className="flex items-center gap-1 cursor-pointer select-none hover:text-white">
-                    <span>Thời hạn</span>
+                    <span>Duration</span>
                     <ArrowUpDown className="w-3 h-3 text-zinc-500" />
                   </div>
                 </th>
                 <th className="py-3 px-4 min-w-[100px] whitespace-nowrap">
                   <div className="flex items-center gap-1 cursor-pointer select-none hover:text-white">
-                    <span>Đã bán</span>
+                    <span>Sold</span>
                     <ArrowUpDown className="w-3 h-3 text-zinc-500" />
                   </div>
                 </th>
                 <th className="py-3 px-4 min-w-[110px] whitespace-nowrap">
                   <div className="flex items-center gap-1 cursor-pointer select-none hover:text-white">
-                    <span>Đang tập</span>
+                    <span>Active</span>
                     <ArrowUpDown className="w-3 h-3 text-zinc-500" />
                   </div>
                 </th>
-                <th className="py-3 px-4 min-w-[130px] whitespace-nowrap text-center">Trạng thái</th>
-                <th className="py-3 px-4 min-w-[100px] whitespace-nowrap text-center">Thao tác</th>
+                <th className="py-3 px-4 min-w-[130px] whitespace-nowrap text-center">Status</th>
+                <th className="py-3 px-4 min-w-[100px] whitespace-nowrap text-center">Actions</th>
               </tr>
             </thead>
 
@@ -230,7 +230,7 @@ export default function TrainerPackageListTab({
                   <td colSpan={10} className="py-12 text-center text-zinc-400">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
-                      <span className="text-xs">Đang tải danh sách gói tập huấn luyện viên...</span>
+                      <span className="text-xs">Loading trainer packages...</span>
                     </div>
                   </td>
                 </tr>
@@ -239,7 +239,7 @@ export default function TrainerPackageListTab({
                   <td colSpan={10} className="py-12 text-center text-zinc-400">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <Inbox className="w-8 h-8 text-zinc-500" />
-                      <span className="text-xs font-medium">Không tìm thấy gói huấn luyện viên nào phù hợp</span>
+                      <span className="text-xs font-medium">No matching trainer packages found</span>
                     </div>
                   </td>
                 </tr>
@@ -258,7 +258,7 @@ export default function TrainerPackageListTab({
                       <td
                         onClick={() => onViewDetail && onViewDetail(pkg.id)}
                         className="py-3.5 px-4 font-bold text-white group-hover:text-emerald-400 cursor-pointer transition-colors whitespace-nowrap"
-                        title="Bấm để xem chi tiết gói"
+                        title="Click to view package details"
                       >
                         {pkg.name}
                       </td>
@@ -270,19 +270,19 @@ export default function TrainerPackageListTab({
 
                       {/* Giá trọn gói */}
                       <td className="py-3 px-4 font-semibold text-white leading-tight whitespace-nowrap tabular-nums">
-                        <div>{formatPrice(pkg.price)} <span className="text-[11px] font-normal text-zinc-400">VNĐ</span></div>
+                        <div>{formatPrice(pkg.price)} <span className="text-[11px] font-normal text-zinc-400">VND</span></div>
                       </td>
 
                       {/* Số buổi tập */}
                       <td className="py-3 px-4 font-medium text-white whitespace-nowrap tabular-nums">
                         <span className="inline-flex items-center px-2 py-0.5 rounded bg-white/[0.04] text-zinc-200 border border-white/[0.08]">
-                          {pkg.totalSessions} buổi
+                          {pkg.totalSessions} sessions
                         </span>
                       </td>
 
                       {/* Đơn giá / buổi */}
                       <td className="py-3 px-4 font-medium text-zinc-300 whitespace-nowrap tabular-nums">
-                        {pricePerSession > 0 ? `${formatPrice(pricePerSession)} đ` : "—"}
+                        {pricePerSession > 0 ? `${formatPrice(pricePerSession)} VND` : "—"}
                       </td>
 
                       {/* Thời hạn */}
@@ -305,12 +305,12 @@ export default function TrainerPackageListTab({
                         {pkg.isActive ? (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                            <span>Đang bán</span>
+                            <span>Active</span>
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-white/[0.05] text-zinc-400 border border-white/[0.08] whitespace-nowrap">
                             <span className="w-1.5 h-1.5 rounded-full bg-zinc-500 shrink-0" />
-                            <span>Ngừng bán</span>
+                            <span>Inactive</span>
                           </span>
                         )}
                       </td>
@@ -322,7 +322,7 @@ export default function TrainerPackageListTab({
                             type="button"
                             onClick={() => onViewDetail && onViewDetail(pkg.id)}
                             className="p-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
-                            title="Xem chi tiết gói PT"
+                            title="View trainer package details"
                           >
                             <Eye className="w-4 h-4" />
                           </button>
@@ -331,7 +331,7 @@ export default function TrainerPackageListTab({
                             type="button"
                             onClick={() => onOpenEdit && onOpenEdit(pkg.id)}
                             className="p-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
-                            title="Chỉnh sửa gói PT"
+                            title="Edit trainer package"
                           >
                             <Edit className="w-4 h-4" />
                           </button>
@@ -348,7 +348,7 @@ export default function TrainerPackageListTab({
         {/* 3. Pagination Footer */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] p-3.5 text-xs text-zinc-400 bg-white/[0.01]">
           <div>
-            Hiển thị <span className="tabular-nums font-medium text-white">{packages.length}</span> / <span className="tabular-nums font-medium text-white">{totalCount}</span> bản ghi
+            Showing <span className="tabular-nums font-medium text-white">{packages.length}</span> of <span className="tabular-nums font-medium text-white">{totalCount}</span> records
           </div>
 
           <div className="flex items-center gap-3">
@@ -357,17 +357,17 @@ export default function TrainerPackageListTab({
               disabled={currentPage <= 1 || isLoading}
               className="px-3 py-1 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white disabled:opacity-40 transition-colors"
             >
-              Trước
+              Previous
             </button>
             <span className="text-zinc-400 font-medium tabular-nums">
-              Trang {currentPage} / {totalPages || 1}
+              Page {currentPage} of {totalPages || 1}
             </span>
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage >= totalPages || isLoading}
               className="px-3 py-1 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white disabled:opacity-40 transition-colors"
             >
-              Sau
+              Next
             </button>
           </div>
         </div>

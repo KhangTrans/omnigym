@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import SelectTrainerModal from "@/components/client/packages/SelectTrainerModal";
 import { useAuth } from "@/app/AuthProvider";
 import { api } from "@/lib/api-client";
+import { formatCurrency } from "@/lib/format";
 import {
   ArrowLeft,
   ArrowRight,
@@ -30,9 +31,6 @@ interface PolicyItem {
   content: string;
 }
 
-/**
- * Model chi tiết gói tập lấy 100% từ Database do Admin quản trị
- */
 interface PackageDetail {
   id: string;
   name: string;
@@ -49,9 +47,6 @@ interface PackageDetail {
   termsAndPolicies?: PolicyItem[];
 }
 
-/**
- * Giao diện hiển thị chi tiết gói tập (PackageDetailPage - Hỗ trợ cả Membership & PT)
- */
 function PackageDetailContent({
   packageId,
 }: {
@@ -124,15 +119,15 @@ function PackageDetailContent({
       }
 
       if (!res.ok) {
-        throw new Error(`Máy chủ phản hồi mã lỗi ${res.status}`);
+        throw new Error(`Server responded with error ${res.status}`);
       }
 
       const data: PackageDetail = await res.json();
       setPkg(data);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Đã xảy ra lỗi";
-      console.error("Lỗi khi tải thông tin gói tập:", message);
-      setError("Không thể tải thông tin chi tiết gói tập từ máy chủ.");
+      const message = err instanceof Error ? err.message : "An error occurred";
+      console.error("Error loading package details:", message);
+      setError("Unable to load package details from the server.");
     } finally {
       setLoading(false);
     }
@@ -160,11 +155,7 @@ function PackageDetailContent({
   }, [loading]);
 
   const formatVND = (amount: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(amount);
+    return formatCurrency(amount);
   };
 
   const handleActionClick = () => {
@@ -213,20 +204,19 @@ function PackageDetailContent({
       if (res?.data?.checkoutUrl) {
         window.location.href = res.data.checkoutUrl;
       } else {
-        throw new Error(res?.message || "Không thể tạo liên kết thanh toán");
+        throw new Error(res?.message || "Failed to generate checkout link");
       }
     } catch (err: unknown) {
-      console.error("Lỗi khi tiến hành thanh toán:", err);
-      const message = err instanceof Error ? err.message : "Đã xảy ra lỗi";
+      console.error("Error creating checkout:", err);
+      const message = err instanceof Error ? err.message : "An error occurred";
       setCheckoutError(
         message ||
-          "Đã xảy ra lỗi khi tạo liên kết thanh toán PayOS. Vui lòng thử lại sau."
+          "An error occurred while creating PayOS payment link. Please try again later."
       );
       setIsCheckingOut(false);
     }
   };
 
-  // 1. Trạng thái Loading (Skeleton)
   if (loading) {
     return (
       <div className="space-y-6 max-w-6xl mx-auto pb-16 animate-pulse">
@@ -244,7 +234,6 @@ function PackageDetailContent({
     );
   }
 
-  // 2. Trạng thái Không tìm thấy
   if (isNotFound) {
     return (
       <div className="max-w-2xl mx-auto py-16 px-4 text-center space-y-6">
@@ -252,9 +241,9 @@ function PackageDetailContent({
           <AlertCircle className="w-8 h-8" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-xl font-bold text-white">Gói tập không tồn tại hoặc đã ngừng phát hành</h2>
+          <h2 className="text-xl font-bold text-white">Package Not Found or Discontinued</h2>
           <p className="text-xs text-zinc-400 max-w-md mx-auto">
-            Gói dịch vụ bạn đang tìm kiếm có thể đã kết thúc thời gian mở bán hoặc đường dẫn không chính xác.
+            The service package you are looking for may have been discontinued or the link is incorrect.
           </p>
         </div>
         <div className="pt-2">
@@ -263,14 +252,13 @@ function PackageDetailContent({
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs transition-all shadow-xs"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Xem danh mục gói tập đang mở bán</span>
+            <span>View Available Packages</span>
           </Link>
         </div>
       </div>
     );
   }
 
-  // 3. Trạng thái Lỗi kết nối
   if (error || !pkg) {
     return (
       <div className="max-w-2xl mx-auto py-16 px-4 text-center space-y-6">
@@ -278,8 +266,8 @@ function PackageDetailContent({
           <AlertCircle className="w-8 h-8" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-xl font-bold text-white">Đã xảy ra sự cố khi tải dữ liệu</h2>
-          <p className="text-xs text-zinc-400">{error || "Không thể truy xuất thông tin gói tập."}</p>
+          <h2 className="text-xl font-bold text-white">An Error Occurred While Loading Data</h2>
+          <p className="text-xs text-zinc-400">{error || "Unable to retrieve package information."}</p>
         </div>
         <div className="flex items-center justify-center gap-3 pt-2">
           <button
@@ -287,13 +275,13 @@ function PackageDetailContent({
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 text-zinc-950 font-semibold text-xs hover:bg-emerald-400 transition-all cursor-pointer shadow-xs"
           >
             <RefreshCw className="w-4 h-4" />
-            <span>Thử lại</span>
+            <span>Retry</span>
           </button>
           <Link
             href="/goi-tap"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 font-medium text-xs hover:text-white transition-all"
           >
-            <span>Quay lại Gói tập</span>
+            <span>Back to Packages</span>
           </Link>
         </div>
       </div>
@@ -301,21 +289,20 @@ function PackageDetailContent({
   }
 
   const isPT = pkg.type === "PT";
-  const isGold = !isPT && pkg.durationDays >= 365;
   const rawBenefits = Array.isArray(pkg.benefits) ? pkg.benefits : [];
   const rawPrivileges = Array.isArray(pkg.facilityPrivileges) ? pkg.facilityPrivileges : [];
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto pb-20 text-zinc-300">
-      {/* 1. THANH ĐIỀU HƯỚNG BREADCRUMB */}
+      {/* 1. BREADCRUMB */}
       <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
         <div className="flex items-center gap-2 text-xs font-semibold text-zinc-400">
           <Link href="/" className="hover:text-emerald-400 transition-colors">
-            Trang chủ
+            Home
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-zinc-600" />
           <Link href="/goi-tap" className="hover:text-emerald-400 transition-colors">
-            Gói tập
+            Packages
           </Link>
           <ChevronRight className="w-3.5 h-3.5 text-zinc-600" />
           <span className="text-zinc-200 truncate max-w-xs">{pkg.name}</span>
@@ -326,13 +313,13 @@ function PackageDetailContent({
           className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-400 hover:text-white transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Quay lại danh mục</span>
+          <span>Back to packages</span>
         </Link>
       </div>
 
-      {/* 2. KHUNG CHI TIẾT CHÍNH (2 CỘT) */}
+      {/* 2. MAIN DETAIL GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {/* CỘT TRÁI: THÔNG TIN CHI TIẾT, ĐẶC QUYỀN & CHÍNH SÁCH */}
+        {/* LEFT COLUMN: DETAILS, BENEFITS & POLICIES */}
         <div className="lg:col-span-2 space-y-6">
           {/* Header Card */}
           <div className="relative rounded-xl border border-white/[0.07] bg-[#111622] p-5 sm:p-6 space-y-5 overflow-hidden">
@@ -342,22 +329,22 @@ function PackageDetailContent({
                   <>
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wider uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
                       <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
-                      Gói luyện tập PT 1-kèm-1
+                      1-on-1 PT Coaching
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 tabular-nums">
-                      {pkg.totalSessions} buổi tập
+                      {pkg.totalSessions} sessions
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide uppercase bg-white/[0.04] text-zinc-300 border border-white/[0.08]">
-                      {pkg.durationDisplay || `${pkg.durationDays} ngày`}
+                      {pkg.durationDisplay || `${pkg.durationDays} days`}
                     </span>
                   </>
                 ) : (
                   <>
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wider uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-                      <BadgeCheck className="w-3.5 h-3.5" /> Thẻ hội viên chính thức
+                      <BadgeCheck className="w-3.5 h-3.5" /> Official Membership
                     </span>
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-medium tracking-wide uppercase bg-white/[0.04] text-zinc-300 border border-white/[0.08]">
-                      {pkg.durationDisplay || `${pkg.durationDays} ngày`}
+                      {pkg.durationDisplay || `${pkg.durationDays} days`}
                     </span>
                   </>
                 )}
@@ -374,15 +361,15 @@ function PackageDetailContent({
                 )}
               </div>
 
-              {/* Thông số nhanh 4 thẻ */}
+              {/* 4 Stats Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-white/[0.06]">
                 <div className="p-3 rounded-lg bg-[#090d14] border border-white/[0.08] space-y-1">
                   <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
                     <Clock className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Thời hạn</span>
+                    <span>Duration</span>
                   </div>
                   <div className="text-xs font-semibold text-white tabular-nums">
-                    {pkg.durationDisplay || `${pkg.durationDays} ngày`}
+                    {pkg.durationDisplay || `${pkg.durationDays} days`}
                   </div>
                 </div>
 
@@ -393,10 +380,10 @@ function PackageDetailContent({
                     ) : (
                       <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
                     )}
-                    <span>{isPT ? "Số buổi tập" : "Số buổi"}</span>
+                    <span>{isPT ? "Training Sessions" : "Sessions"}</span>
                   </div>
                   <div className="text-xs font-semibold text-white tabular-nums">
-                    {isPT ? `${pkg.totalSessions} buổi 1-1` : "Không giới hạn"}
+                    {isPT ? `${pkg.totalSessions} 1:1 sessions` : "Unlimited"}
                   </div>
                 </div>
 
@@ -407,10 +394,10 @@ function PackageDetailContent({
                     ) : (
                       <Calendar className="w-3.5 h-3.5 text-emerald-400" />
                     )}
-                    <span>{isPT ? "Hình thức" : "Giờ mở cửa"}</span>
+                    <span>{isPT ? "Format" : "Opening Hours"}</span>
                   </div>
                   <div className="text-xs font-semibold text-white">
-                    {isPT ? "Kèm riêng 1-1" : "05:30 - 22:00"}
+                    {isPT ? "1:1 Private" : "05:30 AM - 10:00 PM"}
                   </div>
                 </div>
 
@@ -421,17 +408,17 @@ function PackageDetailContent({
                     ) : (
                       <BadgeCheck className="w-3.5 h-3.5 text-emerald-400" />
                     )}
-                    <span>{isPT ? "Đặt lịch hẹn" : "Điểm danh"}</span>
+                    <span>{isPT ? "Booking" : "Check-in"}</span>
                   </div>
                   <div className="text-xs font-semibold text-white">
-                    {isPT ? "Linh hoạt theo HLV" : "FaceID & QR"}
+                    {isPT ? "Flexible with Coach" : "FaceID & QR Code"}
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Khối Đặc Quyền Luyện Tập / Hội Viên (100% từ Database) */}
+          {/* Benefits Block */}
           {rawBenefits.length > 0 && (
             <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2.5">
@@ -441,13 +428,13 @@ function PackageDetailContent({
                 <div>
                   <h2 className="text-base font-semibold text-white">
                     {isPT
-                      ? "Đặc quyền luyện tập cùng HLV cá nhân"
-                      : "Đặc quyền hội viên"}
+                      ? "Personal Training Privileges"
+                      : "Membership Privileges"}
                   </h2>
                   <p className="text-xs text-zinc-400">
                     {isPT
-                      ? "Giáo án và sự đồng hành chuyên sâu trong suốt quá trình tập luyện"
-                      : "Trải nghiệm tiện nghi theo cấu hình quyền lợi của gói"}
+                      ? "Personalized workout plans and dedicated guidance throughout your fitness journey"
+                      : "Access facilities and amenities included in your package"}
                   </p>
                 </div>
               </div>
@@ -466,7 +453,7 @@ function PackageDetailContent({
             </div>
           )}
 
-          {/* Khối Cơ sở vật chất & Phân khu tập luyện (100% từ Database) */}
+          {/* Facility Privileges */}
           {rawPrivileges.length > 0 && (
             <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2.5">
@@ -474,8 +461,8 @@ function PackageDetailContent({
                   <Dumbbell className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-base font-semibold text-white">Không gian & Phân khu áp dụng</h2>
-                  <p className="text-xs text-zinc-400">Khu vực trang thiết bị tập luyện áp dụng cho gói dịch vụ này</p>
+                  <h2 className="text-base font-semibold text-white">Eligible Training Areas & Facilities</h2>
+                  <p className="text-xs text-zinc-400">Training equipment and specialized gym areas included in this package</p>
                 </div>
               </div>
 
@@ -495,7 +482,7 @@ function PackageDetailContent({
             </div>
           )}
 
-          {/* Khối Điều khoản & Chính sách */}
+          {/* Terms & Policies */}
           {pkg.termsAndPolicies && pkg.termsAndPolicies.length > 0 && (
             <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2.5">
@@ -504,10 +491,10 @@ function PackageDetailContent({
                 </div>
                 <div>
                   <h2 className="text-base font-semibold text-white">
-                    {isPT ? "Chính sách & Quy định luyện tập PT" : "Chính sách & Quy định sử dụng"}
+                    {isPT ? "PT Policies & Guidelines" : "Usage Terms & Policies"}
                   </h2>
                   <p className="text-xs text-zinc-400">
-                    Minh bạch điều khoản để đảm bảo quyền lợi tốt nhất cho học viên
+                    Transparent terms designed to ensure the best experience and rights for members
                   </p>
                 </div>
               </div>
@@ -530,30 +517,30 @@ function PackageDetailContent({
           )}
         </div>
 
-        {/* CỘT PHẢI: KHUNG ĐẶT MUA / THANH TOÁN (STICKY PANEL) */}
+        {/* RIGHT COLUMN: PURCHASE & CHECKOUT PANEL */}
         <div className="lg:col-span-1 lg:sticky lg:top-24 space-y-4">
           <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-5 sm:p-6 space-y-5">
             <div className="space-y-1 pb-3 border-b border-white/[0.06]">
               <div className="text-[10px] font-medium uppercase tracking-wider text-emerald-400">
-                {isPT ? "Bảng giá dịch vụ PT kèm 1:1" : "Bảng giá niêm yết"}
+                {isPT ? "1:1 PT Service Pricing" : "Package Pricing"}
               </div>
               <div className="text-base font-semibold text-white leading-snug">{pkg.name}</div>
             </div>
 
             <div className="space-y-3">
               <div className="flex items-baseline justify-between pt-1">
-                <span className="text-xs font-medium text-zinc-300">Tổng thanh toán:</span>
+                <span className="text-xs font-medium text-zinc-300">Total Payment:</span>
                 <div className="text-right">
                   <div className="text-2xl font-semibold text-white tabular-nums">{formatVND(pkg.price)}</div>
-                  <div className="text-[10px] text-zinc-500">Đã bao gồm toàn bộ dịch vụ niêm yết</div>
+                  <div className="text-[10px] text-zinc-500">Includes all listed services and amenities</div>
                 </div>
               </div>
 
               {isPT && pkg.totalSessions > 0 && (
                 <div className="flex items-center justify-between p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs">
-                  <span className="text-zinc-400">Đơn giá tương đương:</span>
+                  <span className="text-zinc-400">Equivalent rate:</span>
                   <span className="font-medium text-emerald-400 tabular-nums">
-                    {formatVND(Math.round(pkg.price / pkg.totalSessions))}/buổi
+                    {formatVND(Math.round(pkg.price / pkg.totalSessions))}/session
                   </span>
                 </div>
               )}
@@ -563,14 +550,14 @@ function PackageDetailContent({
               <div className="p-3 rounded-lg bg-[#090d14] border border-white/[0.08] space-y-1">
                 <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-wider text-emerald-400">
                   <span className="flex items-center gap-1">
-                    <UserCheck className="w-3.5 h-3.5" /> HLV hướng dẫn
+                    <UserCheck className="w-3.5 h-3.5" /> Assigned Trainer
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowSelectTrainerModal(true)}
                     className="text-zinc-400 hover:text-white underline cursor-pointer"
                   >
-                    Đổi HLV
+                    Change
                   </button>
                 </div>
                 <div className="text-sm font-semibold text-white">{designatedTrainer.fullName}</div>
@@ -581,7 +568,7 @@ function PackageDetailContent({
               <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300 flex items-start gap-2 leading-relaxed">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
                 <span>
-                  Bạn đang sở hữu tối đa 2 gói {isPT ? "tập PT" : "thẻ hội viên"} còn hiệu lực (bao gồm 1 gói đang sử dụng và 1 gói gia hạn nối tiếp theo quy định BR-025). Vui lòng hoàn thành các gói hiện tại trước khi mua thêm.
+                  You currently have 2 active {isPT ? "PT" : "membership"} packages (including 1 in-use package and 1 continuous renewal under policy BR-025). Please complete your current packages before purchasing additional ones.
                 </span>
               </div>
             )}
@@ -597,12 +584,12 @@ function PackageDetailContent({
             >
               <span>
                 {activePackageLimitReached
-                  ? "Đã đạt giới hạn tối đa 2 gói"
+                  ? "Maximum 2 Packages Limit Reached"
                   : isPT && !trainerId
-                    ? "Chọn HLV & Đăng ký"
+                    ? "Select Trainer & Enroll"
                     : isPT
-                      ? "Đăng ký gói PT ngay"
-                      : "Đăng ký mua gói ngay"}
+                      ? "Enroll in PT Package"
+                      : "Enroll in Package Now"}
               </span>
               {!activePackageLimitReached && <ArrowRight className="w-4 h-4" />}
             </button>
@@ -612,21 +599,21 @@ function PackageDetailContent({
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
                 <span>
                   {isPT
-                    ? "Kích hoạt hợp đồng từ buổi tập đầu tiên"
-                    : "Kích hoạt tự động khi điểm danh lần đầu"}
+                    ? "Contract activates on your first training session"
+                    : "Activates automatically upon first check-in"}
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
                 <span>
                   {isPT
-                    ? "Hỗ trợ bảo lưu số buổi linh hoạt đến 30 ngày"
-                    : "Hỗ trợ bảo lưu linh hoạt theo kỳ hạn"}
+                    ? "Flexible session freeze support up to 30 days"
+                    : "Flexible membership freeze support based on term"}
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
-                <span>Thanh toán bảo mật trực tuyến qua PayOS & VNPay</span>
+                <span>Secure online payments via PayOS & VNPay</span>
               </div>
             </div>
 
@@ -635,9 +622,9 @@ function PackageDetailContent({
                 <Phone className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-xs font-semibold text-white">Cần tư vấn trực tiếp?</div>
+                <div className="text-xs font-semibold text-white">Need Direct Consultation?</div>
                 <div className="text-[11px] text-zinc-400">
-                  Hotline lễ tân: <strong className="text-emerald-400 tabular-nums">1900 8888</strong>
+                  Front desk hotline: <strong className="text-emerald-400 tabular-nums">1900 8888</strong>
                 </div>
               </div>
             </div>
@@ -645,13 +632,13 @@ function PackageDetailContent({
         </div>
       </div>
 
-      {/* MODAL MUA GÓI TẬP */}
+      {/* CHECKOUT MODAL */}
       {showCheckoutModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-[#111622] border border-white/[0.08] rounded-xl max-w-md w-full p-5 sm:p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
               <h3 className="text-base font-semibold text-white">
-                {isPT ? "Xác nhận đăng ký gói PT 1-kèm-1" : "Xác nhận đăng ký gói tập"}
+                {isPT ? "Confirm 1:1 PT Package Enrollment" : "Confirm Package Enrollment"}
               </h3>
               <button
                 onClick={() => {
@@ -666,29 +653,29 @@ function PackageDetailContent({
 
             <div className="space-y-2.5 bg-[#090d14] p-3.5 rounded-lg border border-white/[0.08]">
               <div className="flex justify-between text-xs">
-                <span className="text-zinc-400">Gói đăng ký:</span>
+                <span className="text-zinc-400">Package:</span>
                 <span className="font-semibold text-white text-right">{pkg.name}</span>
               </div>
               {isPT && (
                 <div className="flex justify-between text-xs">
-                  <span className="text-zinc-400">Số buổi tập kèm:</span>
-                  <span className="font-medium text-emerald-400 tabular-nums">{pkg.totalSessions} buổi kèm 1-1</span>
+                  <span className="text-zinc-400">Training sessions:</span>
+                  <span className="font-medium text-emerald-400 tabular-nums">{pkg.totalSessions} 1:1 sessions</span>
                 </div>
               )}
               {trainerId && (
                 <div className="flex justify-between text-xs">
-                  <span className="text-zinc-400">Huấn luyện viên:</span>
-                  <span className="font-medium text-emerald-400">Kèm riêng theo chỉ định</span>
+                  <span className="text-zinc-400">Trainer:</span>
+                  <span className="font-medium text-emerald-400">Assigned private coach</span>
                 </div>
               )}
               <div className="flex justify-between text-xs">
-                <span className="text-zinc-400">Thời hạn sử dụng:</span>
+                <span className="text-zinc-400">Validity period:</span>
                 <span className="font-medium text-emerald-400">
-                  {pkg.durationDisplay || `${pkg.durationDays} ngày`}
+                  {pkg.durationDisplay || `${pkg.durationDays} days`}
                 </span>
               </div>
               <div className="flex justify-between text-xs pt-2 border-t border-white/[0.06]">
-                <span className="text-zinc-300 font-medium">Thành tiền:</span>
+                <span className="text-zinc-300 font-medium">Total amount:</span>
                 <span className="font-semibold text-white tabular-nums text-sm">{formatVND(pkg.price)}</span>
               </div>
             </div>
@@ -702,14 +689,14 @@ function PackageDetailContent({
 
             <div className="space-y-2.5">
               <div className="p-3 rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-xs leading-relaxed text-emerald-300">
-                Thanh toán trực tuyến quét mã VietQR tự động qua cổng <strong>PayOS</strong>. Gói tập sẽ được kích hoạt ngay khi giao dịch hoàn tất.
+                Online payment via VietQR code powered by <strong>PayOS</strong>. Your package will be activated immediately upon payment completion.
               </div>
 
               {isPT && (
                 <div className="p-3 rounded-lg border border-amber-500/25 bg-amber-500/5 text-[11px] text-amber-300/90 leading-relaxed flex items-start gap-2">
                   <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong>Lưu ý an toàn thể chất:</strong> Sau khi thanh toán, bạn cần hoàn tất bản khảo sát thể trạng (khoảng 2 phút) để Huấn luyện viên nắm rõ tiền sử chấn thương và kích hoạt quyền đặt lịch tập luyện.
+                    <strong>Physical Safety Notice:</strong> After payment, please complete your health assessment (approx. 2 minutes) so your coach can review injury history and unlock session scheduling.
                   </span>
                 </div>
               )}
@@ -721,7 +708,7 @@ function PackageDetailContent({
                 disabled={isCheckingOut}
                 className="flex-1 py-2.5 rounded-lg border border-white/[0.08] text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/[0.04] transition-all disabled:opacity-50 cursor-pointer"
               >
-                Đóng
+                Close
               </button>
               <button
                 onClick={handleProceedToPayment}
@@ -731,10 +718,10 @@ function PackageDetailContent({
                 {isCheckingOut ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Đang kết nối...</span>
+                    <span>Connecting...</span>
                   </>
                 ) : (
-                  <span>Tiến hành thanh toán</span>
+                  <span>Proceed to Payment</span>
                 )}
               </button>
             </div>
@@ -742,7 +729,7 @@ function PackageDetailContent({
         </div>
       )}
 
-      {/* Modal Chọn HLV khi mua gói PT */}
+      {/* Select Trainer Modal */}
       <SelectTrainerModal
         isOpen={showSelectTrainerModal}
         onClose={() => setShowSelectTrainerModal(false)}

@@ -25,23 +25,23 @@ interface Message {
 const QUICK_PROMPTS = [
   {
     icon: Flame,
-    title: "Thâm hụt calo giảm mỡ",
-    prompt: "Làm thế nào để tạo mức thâm hụt calo an toàn mà không bị mất cơ bắp?",
+    title: "Calorie Deficit for Fat Loss",
+    prompt: "How do I create a safe calorie deficit without losing muscle mass?",
   },
   {
     icon: Dumbbell,
-    title: "Tư thế Squat chuẩn",
-    prompt: "Hãy hướng dẫn tôi các lỗi sai phổ biến khi tập Barbell Squat và cách khắc phục.",
+    title: "Proper Squat Mechanics",
+    prompt: "What are common mistakes during Barbell Squats and how do I fix them?",
   },
   {
     icon: Apple,
-    title: "Gợi ý bữa ăn sau tập",
-    prompt: "Nên nạp tỷ lệ protein và carbs như thế nào trong vòng 1-2 giờ sau buổi tập nặng?",
+    title: "Post-Workout Nutrition",
+    prompt: "What ratio of protein and carbohydrates should I consume within 1-2 hours post-workout?",
   },
   {
     icon: Zap,
-    title: "Phân chia lịch tập",
-    prompt: "Gợi ý lịch tập 4 buổi/tuần theo phương pháp Upper / Lower body cho người đi làm.",
+    title: "Weekly Workout Split",
+    prompt: "Suggest a 4-day Upper / Lower body training split for working professionals.",
   },
 ];
 
@@ -50,8 +50,8 @@ const INITIAL_MESSAGES: Message[] = [
     id: "m-0",
     sender: "ai",
     content:
-      "Xin chào! Tôi là Trợ lý Sức khỏe & Thể hình OmniGym. Tôi có thể hỗ trợ bạn giải đáp thắc mắc về kỹ thuật động tác, chế độ dinh dưỡng, phân chia lịch tập hoặc giải thích các chỉ số thể trạng. Bạn muốn bắt đầu với chủ đề nào hôm nay?",
-    timestamp: "Vừa xong",
+      "Hello! I am your OmniGym Fitness & Health AI Assistant. I can help answer questions regarding exercise form, nutrition principles, workout splits, or body metric evaluations. Which topic would you like to explore today?",
+    timestamp: "Just now",
   },
 ];
 
@@ -77,7 +77,7 @@ export default function ClientAIChatPage() {
       id: `u-${Date.now()}`,
       sender: "user",
       content: query,
-      timestamp: new Date().toLocaleTimeString("vi-VN", {
+      timestamp: new Date().toLocaleTimeString("en-US", {
         hour: "2-digit",
         minute: "2-digit",
       }),
@@ -87,32 +87,32 @@ export default function ClientAIChatPage() {
     setInput("");
     setIsTyping(true);
 
-    // Mô phỏng phản hồi AI thông minh dựa trên nội dung câu hỏi
+    // Simulated intelligent fitness responses
     setTimeout(() => {
       let replyContent = "";
       const lower = query.toLowerCase();
 
-      if (lower.includes("thâm hụt") || lower.includes("giảm mỡ") || lower.includes("calo")) {
+      if (lower.includes("deficit") || lower.includes("fat loss") || lower.includes("calo") || lower.includes("cut")) {
         replyContent =
-          "Để giảm mỡ bền vững mà bảo tồn tối đa khối lượng cơ nạc, bạn nên áp dụng mức thâm hụt calo từ 300 - 500 kcal/ngày so với TDEE (khoảng 15-20%). Đồng thời duy trì lượng protein tối thiểu từ 1.8g - 2.2g trên mỗi kg trọng lượng cơ thể kết hợp các bài tập kháng lực với tạ nặng từ 3-4 buổi mỗi tuần.";
-      } else if (lower.includes("squat") || lower.includes("chân") || lower.includes("đùi")) {
+          "To lose fat sustainably while preserving lean muscle mass, aim for a 300 - 500 kcal/day deficit relative to your TDEE (about 15-20%). Maintain protein intake between 1.8g - 2.2g per kg of body weight combined with resistance training 3-4 sessions per week.";
+      } else if (lower.includes("squat") || lower.includes("leg") || lower.includes("knee")) {
         replyContent =
-          "Các lỗi thường gặp nhất khi tập Barbell Squat:\n1. Đầu gối bị chụm vào trong (Knee cave): Cần chủ động mở gối hướng theo mũi chân trong suốt chuyển động.\n2. Nhấc gót chân khỏi sàn: Thường do độ linh hoạt cổ chân kém; hãy dùng giày đế phẳng cứng hoặc kê đĩa tạ mỏng.\n3. Uốn cong cột sống thắt lưng (Butt wink): Hãy siết chặt cơ core (bracing) bằng hơi thở hóp bụng trước khi hạ người xuống.";
-      } else if (lower.includes("sau tập") || lower.includes("ăn") || lower.includes("protein") || lower.includes("dinh dưỡng")) {
+          "Common Barbell Squat mistakes:\n1. Knee Cave: Actively push your knees outward in line with your toes throughout the lift.\n2. Heels lifting: Often caused by ankle mobility limitations; use flat lifting shoes or slight heel elevation.\n3. Lower back rounding (Butt Wink): Practice core bracing via diaphragmatic breathing before descending.";
+      } else if (lower.includes("post-workout") || lower.includes("eat") || lower.includes("protein") || lower.includes("nutrition")) {
         replyContent =
-          "Cửa sổ dinh dưỡng sau tập (Post-workout window):\n• Trong 1-2 tiếng sau khi tập, hãy nạp khoảng 25-35g protein chất lượng cao (Whey isolate, ức gà, trứng) để kích hoạt tổng hợp protein cơ bắp qua con đường mTOR.\n• Đi kèm 40-60g carbohydrate hấp thu vừa đến nhanh (cơm trắng, khoai lang, yến mạch hoặc chuối) để bổ sung lượng glycogen đã cạn kiệt trong cơ thể.";
-      } else if (lower.includes("lịch") || lower.includes("buổi") || lower.includes("kế hoạch")) {
+          "Post-workout nutrition:\n• Within 1-2 hours, consume 25-35g of high-quality protein (Whey isolate, chicken breast, eggs) to stimulate muscle protein synthesis via the mTOR pathway.\n• Pair with 40-60g of moderate-to-fast digesting carbohydrates (white rice, sweet potatoes, oats, or bananas) to replenish depleted glycogen reserves.";
+      } else if (lower.includes("split") || lower.includes("schedule") || lower.includes("plan") || lower.includes("routine")) {
         replyContent =
-          "Lịch tập Upper/Lower 4 buổi/tuần tối ưu cho người bận rộn:\n• Thứ 2: Upper A (Ngực nặng + Lưng xô + Vai)\n• Thứ 3: Lower A (Đùi trước Quad focus + Đùi sau Hamstrings + Bắp chân)\n• Thứ 4: Nghỉ ngơi phục hồi / Cardio nhẹ\n• Thứ 5: Upper B (Lưng xô nặng + Ngực + Tay trước/sau)\n• Thứ 6: Lower B (Deadlift / Đùi sau focus + Mông + Core)\n• Cuối tuần: Nghỉ ngơi trọn vẹn để cơ bắp hồi phục.";
+          "Optimal 4-day Upper/Lower split:\n• Mon: Upper A (Heavy Chest + Upper Back + Shoulders)\n• Tue: Lower A (Quad focus + Hamstrings + Calves)\n• Wed: Active Recovery / Light Cardio\n• Thu: Upper B (Heavy Back + Chest + Arms)\n• Fri: Lower B (Deadlift / Posterior chain focus + Glutes + Core)\n• Weekend: Complete rest for recovery.";
       } else {
-        replyContent = `Cảm ơn bạn đã đặt câu hỏi về "${query}". Để tối ưu hóa kết quả, bạn có thể tham khảo thêm mục Tính toán chỉ số thể lực (BMI/BMR/TDEE) tại OmniGym hoặc kết nối trực tiếp với đội ngũ Huấn luyện viên cá nhân để có lộ trình đo lường chuyên sâu hơn!`;
+        replyContent = `Thank you for asking about "${query}". To optimize results, check out our Body Metrics Calculator (BMI/BMR/TDEE) or connect directly with our certified Personal Trainers for tailored guidance!`;
       }
 
       const aiMsg: Message = {
         id: `ai-${Date.now()}`,
         sender: "ai",
         content: replyContent,
-        timestamp: new Date().toLocaleTimeString("vi-VN", {
+        timestamp: new Date().toLocaleTimeString("en-US", {
           hour: "2-digit",
           minute: "2-digit",
         }),
@@ -141,22 +141,22 @@ export default function ClientAIChatPage() {
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] text-emerald-400 text-xs font-medium">
             <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-            Trợ lý thể hình thông minh
+            Smart Fitness Assistant
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            Trợ lý AI OmniGym
+            OmniGym AI Assistant
           </h1>
           <p className="text-sm text-zinc-400">
-            Hỏi đáp kỹ thuật vận động, nguyên tắc dinh dưỡng và giải đáp thể trạng khoa học 24/7.
+            24/7 fitness guidance on exercise technique, nutrition science, and body metrics.
           </p>
         </div>
 
         <button
           onClick={handleReset}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#111622] border border-white/[0.08] text-zinc-400 hover:text-zinc-200 text-xs font-medium transition self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#111622] border border-white/[0.08] text-zinc-400 hover:text-zinc-200 text-xs font-medium transition self-start sm:self-auto cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>Làm mới hội thoại</span>
+          <span>Reset Chat</span>
         </button>
       </div>
 
@@ -221,7 +221,7 @@ export default function ClientAIChatPage() {
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse delay-150" />
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse delay-300" />
-                <span className="ml-1">Trợ lý đang suy nghĩ...</span>
+                <span className="ml-1">Assistant is typing...</span>
               </div>
             </div>
           )}
@@ -229,11 +229,11 @@ export default function ClientAIChatPage() {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Quick Prompts (visible if few messages) */}
+        {/* Quick Prompts */}
         {messages.length <= 2 && (
           <div className="px-4 sm:px-6 py-3 border-t border-white/[0.06] bg-[#090d14]/50">
             <p className="text-[11px] text-zinc-400 font-medium mb-2.5">
-              Gợi ý câu hỏi thường gặp:
+              Suggested questions:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {QUICK_PROMPTS.map((qp, idx) => {
@@ -267,7 +267,7 @@ export default function ClientAIChatPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Nhập câu hỏi về dinh dưỡng, kỹ thuật bài tập hoặc giáo án..."
+              placeholder="Ask a question about nutrition, exercise technique, or training plans..."
               className="flex-1 px-4 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/25 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none transition"
             />
             <button
@@ -275,13 +275,13 @@ export default function ClientAIChatPage() {
               disabled={!input.trim() || isTyping}
               className="px-4 py-2.5 bg-zinc-100 hover:bg-white active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-zinc-950 font-semibold rounded-xl text-xs transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
             >
-              <span>Gửi</span>
+              <span>Send</span>
               <Send className="w-3.5 h-3.5" />
             </button>
           </div>
           <div className="flex items-center justify-between text-[11px] text-zinc-500 px-1">
-            <span>Thông tin mang tính chất tham khảo khoa học, không thay thế chẩn đoán y tế.</span>
-            <span className="hidden sm:inline">Nhấn Enter để gửi</span>
+            <span>Information is for fitness guidance and does not replace medical advice.</span>
+            <span className="hidden sm:inline">Press Enter to send</span>
           </div>
         </div>
       </div>

@@ -3,12 +3,10 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  Sparkles,
   Check,
   ShoppingBag,
   ChevronRight,
   Star,
-  ArrowRight,
   TrendingUp,
   UserCheck,
   RefreshCw,
@@ -20,10 +18,8 @@ import SelectTrainerModal from "@/components/client/packages/SelectTrainerModal"
 import PackageFilterTabs, {
   PackageTabType,
 } from "@/components/client/packages/PackageFilterTabs";
+import { formatCurrency } from "@/lib/format";
 
-/**
- * Model thông tin gói tập nhận từ API
- */
 export interface PackageItem {
   id: string;
   name: string;
@@ -39,9 +35,6 @@ export interface PackageItem {
   trainerTier?: string;
 }
 
-/**
- * Giao diện hiển thị danh mục Gói tập OMNIGYM (PackageListPage)
- */
 export default function PackageListPage() {
   const [activeTab, setActiveTab] = useState<PackageTabType>("all");
   const [membershipPackages, setMembershipPackages] = useState<PackageItem[]>([]);
@@ -50,7 +43,6 @@ export default function PackageListPage() {
   const [error, setError] = useState<string | null>(null);
   const [selectedPTPackage, setSelectedPTPackage] = useState<PackageItem | null>(null);
 
-  // Hàm làm mới lại danh sách theo yêu cầu của người dùng
   const handleRefresh = async () => {
     setLoading(true);
     setError(null);
@@ -62,7 +54,7 @@ export default function PackageListPage() {
 
       if (!resMembership.ok || !resPT.ok) {
         throw new Error(
-          `Máy chủ phản hồi trạng thái ${!resMembership.ok ? resMembership.status : resPT.status}`
+          `Server responded with status ${!resMembership.ok ? resMembership.status : resPT.status}`
         );
       }
 
@@ -74,9 +66,9 @@ export default function PackageListPage() {
       setMembershipPackages(membershipData);
       setPtPackages(ptData);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Đã xảy ra lỗi";
-      console.error("Lỗi khi tải gói tập từ API:", message);
-      setError("Không thể tải danh sách gói tập từ máy chủ. Vui lòng thử lại sau.");
+      const message = err instanceof Error ? err.message : "An error occurred";
+      console.error("Error loading packages from API:", message);
+      setError("Unable to load package list from server. Please try again later.");
     } finally {
       setLoading(false);
     }
@@ -93,7 +85,7 @@ export default function PackageListPage() {
         ]);
 
         if (!resMembership.ok || !resPT.ok) {
-          throw new Error("Không thể kết nối đến máy chủ.");
+          throw new Error("Unable to connect to the server.");
         }
 
         const [membershipData, ptData]: [PackageItem[], PackageItem[]] = await Promise.all([
@@ -108,9 +100,9 @@ export default function PackageListPage() {
         }
       } catch (err: unknown) {
         if (!ignore) {
-          const message = err instanceof Error ? err.message : "Đã xảy ra lỗi";
-          console.error("Lỗi tải gói tập:", message);
-          setError("Không thể tải danh sách gói tập từ máy chủ. Vui lòng thử lại sau.");
+          const message = err instanceof Error ? err.message : "An error occurred";
+          console.error("Error loading packages:", message);
+          setError("Unable to load package list from server. Please try again later.");
           setLoading(false);
         }
       }
@@ -124,16 +116,12 @@ export default function PackageListPage() {
   }, []);
 
   const formatVND = (amount: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(amount);
+    return formatCurrency(amount);
   };
 
   const experts = [
     {
-      name: "Alex Nguyễn",
+      name: "Alex Nguyen",
       role: "MASTER TRAINER",
       rating: 5,
       avatar:
@@ -141,7 +129,7 @@ export default function PackageListPage() {
       verified: true,
     },
     {
-      name: "Trần Đạt",
+      name: "Tran Dat",
       role: "SENIOR COACH",
       rating: 5,
       avatar:
@@ -149,7 +137,7 @@ export default function PackageListPage() {
       verified: true,
     },
     {
-      name: "Thanh Hằng",
+      name: "Thanh Hang",
       role: "ACE SPECIALIST",
       rating: 5,
       avatar:
@@ -157,7 +145,7 @@ export default function PackageListPage() {
       verified: true,
     },
     {
-      name: "Minh Tú",
+      name: "Minh Tu",
       role: "IFBB MASTER PT",
       rating: 5,
       avatar:
@@ -180,10 +168,10 @@ export default function PackageListPage() {
       <div className="relative rounded-xl overflow-hidden bg-[#12151b] border border-[#1f232b] p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-6">
         <div className="space-y-3 max-w-lg text-center md:text-left">
           <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight leading-tight">
-            Gói tập & Đặc quyền hội viên
+            Membership Packages & Privileges
           </h1>
           <p className="text-xs text-zinc-400 leading-relaxed">
-            Lựa chọn gói thẻ tập linh hoạt theo tháng hoặc năm, kết hợp huấn luyện viên cá nhân 1-1 chuyên sâu.
+            Choose flexible monthly or annual gym memberships paired with intensive 1-on-1 personal training options.
           </p>
         </div>
         <div className="w-14 h-14 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
@@ -196,17 +184,17 @@ export default function PackageListPage() {
         <div className="flex justify-between items-center px-1">
           <div>
             <h2 className="text-lg font-black text-white flex items-center gap-2">
-              Chuyên gia đào tạo (PT)
+              Personal Trainers & Coaches
             </h2>
             <p className="text-[11px] text-zinc-500">
-              Đồng hành cùng học viên đạt mục tiêu hình thể hoàn mỹ
+              Guiding members toward their optimal physique and fitness goals
             </p>
           </div>
           <Link
             href="/huan-luyen-vien"
             className="text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-0.5"
           >
-            <span>Xem tất cả</span>
+            <span>View all</span>
             <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
@@ -249,7 +237,7 @@ export default function PackageListPage() {
                 href="/huan-luyen-vien"
                 className="w-full py-1.5 bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] text-[11px] font-medium text-zinc-300 hover:text-white rounded-lg text-center transition-all"
               >
-                Xem hồ sơ
+                View Profile
               </Link>
             </div>
           ))}
@@ -275,7 +263,7 @@ export default function PackageListPage() {
             onClick={handleRefresh}
             className="px-3 py-1.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-200 font-bold transition-colors cursor-pointer"
           >
-            Thử lại
+            Retry
           </button>
         </div>
       )}
@@ -287,15 +275,15 @@ export default function PackageListPage() {
             <div>
               <h2 className="text-xl font-black text-white flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-emerald-400" />
-                Gói Thẻ Hội Viên OmniGym
+                OmniGym Membership Plans
               </h2>
               <p className="text-xs text-zinc-500 mt-1">
-                Truy cập tập luyện linh hoạt theo kỳ hạn niêm yết
+                Flexible gym access tailored to your schedule and fitness journey
               </p>
             </div>
             <button
               onClick={handleRefresh}
-              title="Làm mới danh sách"
+              title="Refresh package list"
               className="p-2 rounded-lg border border-white/[0.08] bg-[#111622] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-colors cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-emerald-400" : ""}`} />
@@ -315,10 +303,10 @@ export default function PackageListPage() {
             <div className="p-12 rounded-xl bg-[#111622] border border-white/[0.07] text-center space-y-3">
               <Inbox className="w-10 h-10 text-zinc-600 mx-auto" />
               <h3 className="text-sm font-semibold text-zinc-300">
-                Chưa có gói thẻ hội viên nào đang mở bán
+                No membership plans currently available
               </h3>
               <p className="text-xs text-zinc-500">
-                Vui lòng quay lại sau hoặc liên hệ lễ tân để được tư vấn gói phù hợp.
+                Please check back later or contact the front desk for personalized assistance.
               </p>
             </div>
           ) : (
@@ -341,9 +329,9 @@ export default function PackageListPage() {
                     <div className="space-y-3.5 flex-1">
                       <div>
                         <div className="flex items-center justify-between text-[11px] font-medium text-emerald-400 mb-1">
-                          <span>Thẻ hội viên</span>
+                          <span>Membership</span>
                           <span className="text-zinc-500 lowercase">
-                            {pkg.durationDisplay || `${pkg.durationDays} ngày`}
+                            {pkg.durationDisplay || `${pkg.durationDays} days`}
                           </span>
                         </div>
                         <Link
@@ -364,7 +352,7 @@ export default function PackageListPage() {
                         </div>
                       </div>
 
-                      {/* Hiển thị quyền lợi lấy 100% từ Database */}
+                      {/* Display privileges from Database */}
                       <div className="space-y-2 pt-2 border-t border-white/[0.06] min-h-24">
                         {displayedBenefits.length > 0 ? (
                           displayedBenefits.map((benefit, idx) => (
@@ -375,13 +363,13 @@ export default function PackageListPage() {
                           ))
                         ) : (
                           <div className="text-xs text-zinc-500 italic pt-1">
-                            Gói hiện tại chưa có đặc quyền đi kèm
+                            No privileges currently listed for this package
                           </div>
                         )}
                       </div>
                     </div>
 
-                    {/* Footer của thẻ */}
+                    {/* Card Footer */}
                     <div className="space-y-3 pt-2">
                       <div className="h-4 flex items-center justify-center">
                         {remainingCount > 0 ? (
@@ -389,7 +377,7 @@ export default function PackageListPage() {
                             href={`/goi-tap/${pkg.id}`}
                             className="text-[11px] font-medium text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1"
                           >
-                            <span>+ xem thêm {remainingCount} đặc quyền</span>
+                            <span>+ {remainingCount} more benefits</span>
                             <ChevronRight className="w-3 h-3" />
                           </Link>
                         ) : (
@@ -402,14 +390,14 @@ export default function PackageListPage() {
                           href={`/goi-tap/${pkg.id}`}
                           className="flex-1 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1 text-center bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] text-zinc-300 hover:text-white"
                         >
-                          <span>Chi tiết</span>
+                          <span>Details</span>
                         </Link>
 
                         <Link
                           href={`/goi-tap/${pkg.id}`}
                           className="flex-1 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1 text-center bg-zinc-100 hover:bg-white text-zinc-950 shadow-xs"
                         >
-                          <span>Đăng ký</span>
+                          <span>Enroll</span>
                         </Link>
                       </div>
                     </div>
@@ -421,22 +409,22 @@ export default function PackageListPage() {
         </div>
       )}
 
-      {/* 2. PT PACKAGES SECTION (DỮ LIỆU THẬT TỪ DATABASE 100%) */}
+      {/* 2. PT PACKAGES SECTION */}
       {(activeTab === "all" || activeTab === "pt") && (
         <div className="space-y-6 pt-4">
           <div className="flex justify-between items-center">
             <div>
               <h2 className="text-xl font-semibold text-white flex items-center gap-2">
                 <UserCheck className="w-5 h-5 text-emerald-400" />
-                Gói tập cùng HLV cá nhân (PT 1:1)
+                1:1 Personal Training Packages
               </h2>
               <p className="text-xs text-zinc-500 mt-1">
-                Lộ trình kèm cặp chuyên biệt với huấn luyện viên giúp tối đa hóa kết quả hình thể
+                Dedicated one-on-one coaching programs designed to maximize your workout results
               </p>
             </div>
             <button
               onClick={handleRefresh}
-              title="Làm mới danh sách gói PT"
+              title="Refresh PT packages"
               className="p-2 rounded-lg border border-white/[0.08] bg-[#111622] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-colors cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-emerald-400" : ""}`} />
@@ -456,10 +444,10 @@ export default function PackageListPage() {
             <div className="p-12 rounded-xl bg-[#111622] border border-white/[0.07] text-center space-y-3">
               <Inbox className="w-10 h-10 text-zinc-600 mx-auto" />
               <h3 className="text-sm font-semibold text-zinc-300">
-                Hiện chưa có gói tập cùng Huấn luyện viên nào mở bán
+                No personal training packages currently available
               </h3>
               <p className="text-xs text-zinc-500">
-                Phòng gym đang cập nhật các gói lộ trình PT mới. Vui lòng quay lại sau.
+                We are updating our personal training offerings. Please check back soon.
               </p>
             </div>
           ) : (
@@ -472,7 +460,7 @@ export default function PackageListPage() {
         </div>
       )}
 
-      {/* Modal Chọn Huấn luyện viên cho Gói PT */}
+      {/* Select Trainer Modal */}
       <SelectTrainerModal
         isOpen={!!selectedPTPackage}
         onClose={() => setSelectedPTPackage(null)}

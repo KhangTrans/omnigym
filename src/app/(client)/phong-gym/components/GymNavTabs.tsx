@@ -40,55 +40,54 @@ export default function GymNavTabs({
   const tabs = [
     {
       id: "overview",
-      label: "Tổng Quan & Không Gian",
-      shortLabel: "Tổng quan",
+      label: "Overview & Facility",
+      shortLabel: "Overview",
       icon: <Info className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />,
     },
     {
       id: "zones",
-      label: "Khu Vực & Tiện Ích",
-      shortLabel: "Khu vực & Tiện ích",
+      label: "Zones & Amenities",
+      shortLabel: "Zones",
       icon: <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />,
     },
     {
       id: "equipment",
-      label: "Trang Thiết Bị Olympic",
-      shortLabel: "Thiết bị",
+      label: "Olympic Equipment",
+      shortLabel: "Equipment",
       icon: <Dumbbell className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />,
     },
     {
       id: "schedule",
-      label: "Lịch Mở Cửa & Giờ Vàng",
-      shortLabel: "Lịch mở cửa",
+      label: "Opening Hours & Peak Times",
+      shortLabel: "Hours",
       icon: <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />,
     },
     {
       id: "coaches",
-      label: "Đội Ngũ HLV / PT",
-      shortLabel: "HLV / PT",
+      label: "Trainers & Coaches",
+      shortLabel: "Coaches",
       icon: <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />,
     },
     {
       id: "rules",
-      label: "Nội Quy Sàn Tập",
-      shortLabel: "Nội quy",
+      label: "Gym Floor Rules",
+      shortLabel: "Rules",
       icon: <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />,
     },
     {
       id: "location",
-      label: "Vị Trí & Đỗ Xe",
-      shortLabel: "Vị trí & Bản đồ",
+      label: "Location & Parking",
+      shortLabel: "Location",
       icon: <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />,
     },
     {
       id: "reviews",
-      label: `Đánh Giá (${reviewsCount})`,
-      shortLabel: `Đánh giá (${reviewsCount})`,
+      label: `Reviews (${reviewsCount})`,
+      shortLabel: `Reviews (${reviewsCount})`,
       icon: <Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />,
     },
   ];
 
-  // Auto scroll active tab into view when selected
   useEffect(() => {
     if (activeBtnRef.current) {
       activeBtnRef.current.scrollIntoView({
@@ -101,10 +100,10 @@ export default function GymNavTabs({
 
   return (
     <div className="space-y-2">
-      {/* 1. Mobile Quick Dropdown Selector (< 640px) */}
+      {/* Mobile selector */}
       <div className="sm:hidden relative">
         <label className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider block mb-1">
-          Chuyên mục đang xem:
+          Current Category:
         </label>
         <div className="relative">
           <select
@@ -124,7 +123,7 @@ export default function GymNavTabs({
         </div>
       </div>
 
-      {/* 2. Responsive Scrollable Pill Tabs */}
+      {/* Pill tabs */}
       <div className="relative">
         <div
           ref={scrollContainerRef}

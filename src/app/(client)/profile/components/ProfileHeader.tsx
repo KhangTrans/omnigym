@@ -28,22 +28,31 @@ export default function ProfileHeader({
   return (
     <div className="bg-[#111622] border border-white/[0.08] rounded-2xl overflow-hidden relative shadow-xl">
       {/* Cover Banner */}
-      <div className="h-36 sm:h-40 bg-[#090d14] relative overflow-hidden border-b border-white/[0.05]">
-        <div className="absolute top-4 right-4 flex items-center gap-2 px-3 py-1.5 bg-[#111622] rounded-lg border border-white/[0.08] text-[11px] font-semibold text-emerald-400 tracking-wider uppercase">
-          <Sparkles className="w-3.5 h-3.5" />
-          {userRole === "member" && (activePackage?.hasActivePackage ? (activePackage.packageName || "Hội viên VIP") : "Hội viên")}
-          {userRole === "pt" && "Senior PT"}
-          {userRole === "admin" && "Super Admin"}
-          {userRole === "staff" && "Nhân Viên Lễ Tân"}
+      <div className="h-36 sm:h-44 bg-gradient-to-r from-emerald-950/40 via-[#0e1422] to-[#090d14] relative overflow-hidden border-b border-white/[0.08]">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-500/10 via-transparent to-transparent pointer-events-none" />
+
+        {/* Top-Right Badge: Active Package / Role Badge */}
+        <div className="absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1.5 bg-[#111622]/90 backdrop-blur-md rounded-xl border border-white/[0.1] text-[11px] font-bold text-emerald-400 tracking-wider uppercase shadow-lg">
+          <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+          <span className="truncate max-w-[200px] sm:max-w-[280px]">
+            {userRole === "member" &&
+              (activePackage?.hasActivePackage
+                ? activePackage.packageName || "VIP Member"
+                : "OmniGym Member")}
+            {userRole === "pt" && "Senior Personal Trainer"}
+            {userRole === "admin" && "Super Administrator"}
+            {userRole === "staff" && "Front Desk Staff"}
+          </span>
         </div>
       </div>
 
       {/* User profile details block */}
-      <div className="px-6 pb-6 pt-0 relative flex flex-col md:flex-row items-center md:items-end justify-between gap-6 -mt-16">
-        <div className="flex flex-col md:flex-row items-center md:items-end gap-5 text-center md:text-left">
+      <div className="px-5 sm:px-7 pb-6 pt-0 relative flex flex-col xl:flex-row items-center xl:items-end justify-between gap-5 -mt-14 sm:-mt-16">
+        {/* Left: Avatar & Identity Texts */}
+        <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-5 text-center sm:text-left min-w-0 w-full xl:w-auto">
           {/* Avatar container */}
-          <div className="relative group">
-            <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-4 border-[#111622] bg-[#090d14] shadow-2xl relative">
+          <div className="relative group shrink-0">
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-[#111622] bg-[#090d14] shadow-2xl relative">
               <img
                 src={activeAvatar}
                 alt={fullName || "Avatar"}
@@ -54,57 +63,72 @@ export default function ProfileHeader({
               type="button"
               onClick={onAvatarUploadClick}
               className="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
-              title="Đổi ảnh đại diện"
+              title="Change avatar"
             >
-              <Camera className="w-6 h-6 text-white" />
+              <Camera className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
             </button>
           </div>
 
           {/* Profile texts */}
-          <div className="space-y-1.5 md:mb-2">
-            <div className="flex flex-col md:flex-row items-center gap-2.5">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                {fullName || "Hội viên"}
+          <div className="space-y-1 sm:mb-1 min-w-0">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white whitespace-nowrap">
+                {fullName || "Member"}
               </h1>
-              <span className="px-2.5 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-semibold tracking-wider uppercase rounded-full">
-                {userRole === "member" && (activePackage?.hasActivePackage ? `Hội Viên VIP • ${activePackage.packageName || "VIP"}` : "Hội Viên")}
-                {userRole === "pt" && "Huấn Luyện Viên"}
-                {userRole === "admin" && "Quản Trị Viên"}
-                {userRole === "staff" && "Nhân Viên Lễ Tân"}
+              <span className="px-2.5 py-0.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold tracking-wider uppercase rounded-full whitespace-nowrap">
+                {userRole === "member" &&
+                  (activePackage?.hasActivePackage ? "VIP Member" : "Member")}
+                {userRole === "pt" && "Personal Trainer"}
+                {userRole === "admin" && "Administrator"}
+                {userRole === "staff" && "Front Desk Staff"}
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-zinc-400">{email}</p>
-            <p className="text-xs text-zinc-500 flex items-center justify-center md:justify-start gap-1">
-              <MapPin className="w-3.5 h-3.5 text-zinc-400" />
-              <span>{address || "Chưa cập nhật địa chỉ"}</span>
+
+            <p className="text-xs sm:text-sm text-zinc-400 truncate max-w-[280px] sm:max-w-[420px]">
+              {email}
             </p>
+
+            <div className="flex items-center justify-center sm:justify-start gap-1 text-xs text-zinc-400">
+              <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+              <span className="truncate max-w-[260px] sm:max-w-[360px]">
+                {address || "No address provided"}
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Quick Stats Strip (Role Based) */}
-        <div className="grid grid-cols-3 gap-1 p-1 bg-[#090d14] border border-white/[0.08] rounded-xl md:mb-2 max-w-full w-full md:w-auto overflow-x-auto shrink-0">
+        {/* Right: Quick Stats Strip (Role Based) */}
+        <div className="flex items-center p-1 bg-[#090d14] border border-white/[0.08] rounded-xl sm:mb-1 max-w-full overflow-x-auto shrink-0 shadow-inner divide-x divide-white/[0.08] w-full sm:w-auto justify-around sm:justify-start">
           {userRole === "member" && (
             <>
-              {/* Cột 1: Tên gói tập */}
-              <div className="px-4 py-2 text-center shrink-0 min-w-[100px]">
-                <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">
-                  Gói tập
+              {/* Column 1: Package name */}
+              <div className="px-3.5 sm:px-4 py-2 text-center shrink-0 min-w-[100px] max-w-[180px]">
+                <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">
+                  Package
                 </p>
                 <p
-                  className="text-xs font-semibold text-white mt-0.5 truncate max-w-[140px]"
-                  title={activePackage?.packageName || (activePackage?.hasActivePackage ? "VIP 1 Năm" : "Chưa có gói")}
+                  className="text-xs font-semibold text-white mt-0.5 truncate"
+                  title={
+                    activePackage?.packageName ||
+                    (activePackage?.hasActivePackage
+                      ? "1-Year VIP"
+                      : "No package")
+                  }
                 >
-                  {activePackage?.packageName || (activePackage?.hasActivePackage ? "VIP 1 Năm" : "Chưa có gói")}
+                  {activePackage?.packageName ||
+                    (activePackage?.hasActivePackage
+                      ? "1-Year VIP"
+                      : "No package")}
                 </p>
               </div>
 
-              {/* Cột 2: Thời hạn thẻ */}
-              <div className="px-4 py-2 text-center border-l border-white/[0.08] shrink-0 min-w-[100px]">
-                <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">
-                  Hạn thẻ
+              {/* Column 2: Expiry */}
+              <div className="px-3.5 sm:px-4 py-2 text-center shrink-0 min-w-[100px]">
+                <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">
+                  Expiry
                 </p>
                 <p
-                  className={`text-xs font-semibold mt-0.5 tabular-nums ${
+                  className={`text-xs font-semibold mt-0.5 tabular-nums whitespace-nowrap ${
                     activePackage?.hasActivePackage
                       ? (activePackage.remainingDays ?? 0) > 0
                         ? "text-emerald-400"
@@ -113,24 +137,25 @@ export default function ProfileHeader({
                   }`}
                 >
                   {activePackage?.hasActivePackage
-                    ? activePackage.remainingDays !== null && activePackage.remainingDays !== undefined
+                    ? activePackage.remainingDays !== null &&
+                      activePackage.remainingDays !== undefined
                       ? activePackage.remainingDays > 0
-                        ? `Còn ${activePackage.remainingDays} ngày`
-                        : "Hết hạn"
-                      : "Còn hạn"
-                    : "Chưa kích hoạt"}
+                        ? `${activePackage.remainingDays} days left`
+                        : "Expired"
+                      : "Active"
+                    : "Not activated"}
                 </p>
               </div>
 
-              {/* Cột 3: Số buổi đã tập */}
-              <div className="px-4 py-2 text-center border-l border-white/[0.08] shrink-0 min-w-[90px]">
-                <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">
-                  Đã tập
+              {/* Column 3: Workouts attended */}
+              <div className="px-3.5 sm:px-4 py-2 text-center shrink-0 min-w-[90px]">
+                <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">
+                  Workouts
                 </p>
-                <p className="text-xs font-semibold text-white mt-0.5 tabular-nums">
+                <p className="text-xs font-semibold text-white mt-0.5 tabular-nums whitespace-nowrap">
                   {typeof activePackage?.totalCheckIns === "number"
-                    ? `${activePackage.totalCheckIns} buổi`
-                    : "0 buổi"}
+                    ? `${activePackage.totalCheckIns} sessions`
+                    : "0 sessions"}
                 </p>
               </div>
             </>
@@ -138,55 +163,57 @@ export default function ProfileHeader({
 
           {userRole === "pt" && (
             <>
-              <div className="px-4 py-2 text-center shrink-0">
-                <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">
-                  Học viên kèm
+              <div className="px-4 py-2 text-center shrink-0 min-w-[100px]">
+                <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">
+                  Active Trainees
                 </p>
-                <p className="text-xs font-semibold text-white mt-0.5 tabular-nums">
-                  14 học viên
+                <p className="text-xs font-semibold text-white mt-0.5 tabular-nums whitespace-nowrap">
+                  14 trainees
                 </p>
               </div>
-              <div className="px-4 py-2 text-center border-l border-white/[0.08] shrink-0">
-                <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">
-                  Đánh giá
+              <div className="px-4 py-2 text-center shrink-0 min-w-[90px]">
+                <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">
+                  Rating
                 </p>
-                <p className="text-xs font-semibold text-emerald-400 mt-0.5 tabular-nums">
+                <p className="text-xs font-semibold text-emerald-400 mt-0.5 tabular-nums whitespace-nowrap">
                   4.9 / 5.0
                 </p>
               </div>
-              <div className="px-4 py-2 text-center border-l border-white/[0.08] shrink-0">
-                <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">
-                  Ca dạy xong
+              <div className="px-4 py-2 text-center shrink-0 min-w-[100px]">
+                <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">
+                  Completed
                 </p>
-                <p className="text-xs font-semibold text-white mt-0.5 tabular-nums">128 ca</p>
+                <p className="text-xs font-semibold text-white mt-0.5 tabular-nums whitespace-nowrap">
+                  128 sessions
+                </p>
               </div>
             </>
           )}
 
           {userRole === "staff" && (
             <>
-              <div className="px-4 py-2 text-center shrink-0">
-                <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">
-                  Mã nhân viên
+              <div className="px-4 py-2 text-center shrink-0 min-w-[100px]">
+                <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">
+                  Staff ID
                 </p>
-                <p className="text-xs font-semibold text-emerald-400 mt-0.5 font-mono tabular-nums">
-                  {staffCode || "NV-2026-CHINH"}
+                <p className="text-xs font-semibold text-emerald-400 mt-0.5 font-mono tabular-nums whitespace-nowrap">
+                  {staffCode || "ST-2026-MAIN"}
                 </p>
               </div>
-              <div className="px-4 py-2 text-center border-l border-white/[0.08] shrink-0">
-                <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">
-                  Cơ sở trực
+              <div className="px-4 py-2 text-center shrink-0 min-w-[110px]">
+                <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">
+                  Branch
                 </p>
-                <p className="text-xs font-semibold text-white mt-0.5">
+                <p className="text-xs font-semibold text-white mt-0.5 whitespace-nowrap">
                   OmniGym Center
                 </p>
               </div>
-              <div className="px-4 py-2 text-center border-l border-white/[0.08] shrink-0">
-                <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">
-                  Trạng thái ca
+              <div className="px-4 py-2 text-center shrink-0 min-w-[100px]">
+                <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">
+                  Shift Status
                 </p>
-                <p className="text-xs font-semibold text-white mt-0.5">
-                  Sẵn sàng trực
+                <p className="text-xs font-semibold text-white mt-0.5 whitespace-nowrap">
+                  On Duty Ready
                 </p>
               </div>
             </>
@@ -194,28 +221,28 @@ export default function ProfileHeader({
 
           {userRole === "admin" && (
             <>
-              <div className="px-4 py-2 text-center shrink-0">
-                <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">
-                  Trung tâm
+              <div className="px-4 py-2 text-center shrink-0 min-w-[110px]">
+                <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">
+                  Center
                 </p>
-                <p className="text-xs font-semibold text-white mt-0.5">
+                <p className="text-xs font-semibold text-white mt-0.5 whitespace-nowrap">
                   OmniGym Center
                 </p>
               </div>
-              <div className="px-4 py-2 text-center border-l border-white/[0.08] shrink-0">
-                <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">
-                  Tham gia ngày
+              <div className="px-4 py-2 text-center shrink-0 min-w-[100px]">
+                <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">
+                  Joined Date
                 </p>
-                <p className="text-xs font-semibold text-emerald-400 mt-0.5 tabular-nums">
+                <p className="text-xs font-semibold text-emerald-400 mt-0.5 tabular-nums whitespace-nowrap">
                   12/01/2025
                 </p>
               </div>
-              <div className="px-4 py-2 text-center border-l border-white/[0.08] shrink-0">
-                <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">
-                  Trạng thái
+              <div className="px-4 py-2 text-center shrink-0 min-w-[90px]">
+                <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">
+                  Status
                 </p>
-                <p className="text-xs font-semibold text-white mt-0.5">
-                  Hoạt động
+                <p className="text-xs font-semibold text-white mt-0.5 whitespace-nowrap">
+                  Active
                 </p>
               </div>
             </>

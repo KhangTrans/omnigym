@@ -24,41 +24,41 @@ interface FitnessGoalStepProps {
 const FITNESS_GOALS = [
   {
     id: "Fat Loss",
-    title: "Giảm mỡ & Thon gọn",
+    title: "Fat Loss & Toning",
     subtitle: "Fat Loss & Conditioning",
-    desc: "Đốt mỡ thừa, siết eo thon gọn, kết hợp kháng lực nhẹ và cardio tối ưu calo.",
+    desc: "Burn excess fat, tone waistline, combining light resistance and cardio for optimal calorie burn.",
     icon: Flame,
     color: "from-amber-500/20 to-orange-500/10 border-amber-500/30 text-amber-400",
   },
   {
     id: "Muscle Hypertrophy",
-    title: "Tăng cơ & Cải thiện vóc dáng",
+    title: "Muscle Hypertrophy & Physique",
     subtitle: "Muscle Hypertrophy",
-    desc: "Tối ưu hóa phì đại cơ bắp, săn chắc thể hình, tăng khối lượng cơ nạc toàn thân.",
+    desc: "Optimize muscle hypertrophy, sculpt physique, and increase lean muscle mass overall.",
     icon: Dumbbell,
     color: "from-blue-500/20 to-indigo-500/10 border-blue-500/30 text-blue-400",
   },
   {
     id: "Strength",
-    title: "Phát triển sức mạnh",
+    title: "Strength & Power",
     subtitle: "Strength & Power",
-    desc: "Nâng cao mức tạ tối đa, tăng cường độ chịu tải của xương và mật độ sợi cơ.",
+    desc: "Increase maximum lift capacity, enhance bone load tolerance and muscle fiber density.",
     icon: Zap,
     color: "from-purple-500/20 to-pink-500/10 border-purple-500/30 text-purple-400",
   },
   {
     id: "Endurance",
-    title: "Sức bền & Tim mạch",
+    title: "Cardiovascular & Stamina",
     subtitle: "Cardiovascular & Stamina",
-    desc: "Tăng dung tích phổi, tim khỏe mạnh, rèn luyện độ bền dẻo dai hàng ngày.",
+    desc: "Increase lung capacity, maintain cardiovascular health, and build endurance.",
     icon: HeartPulse,
     color: "from-emerald-500/20 to-teal-500/10 border-emerald-500/30 text-emerald-400",
   },
   {
     id: "Rehabilitation",
-    title: "Phục hồi & Cải thiện tư thế",
+    title: "Rehabilitation & Posture",
     subtitle: "Rehabilitation & Posture",
-    desc: "Điều chỉnh gù lưng, tăng độ linh hoạt khớp và hồi phục an toàn sau chấn thương.",
+    desc: "Correct posture/kyphosis, increase joint mobility, and safely recover from past injuries.",
     icon: Sparkles,
     color: "from-cyan-500/20 to-sky-500/10 border-cyan-500/30 text-cyan-400",
   },
@@ -70,7 +70,7 @@ export default function FitnessGoalStep({
   onGoalsChange,
   onBodyMetricsChange,
 }: FitnessGoalStepProps) {
-  // Tính toán BMI tức thời để phản hồi trực quan
+  // BMI calculation for real-time visual feedback
   const calculatedBmi = useMemo(() => {
     if (!bodyMetrics.heightCm || !bodyMetrics.weightKg) return null;
     const heightM = bodyMetrics.heightCm / 100;
@@ -82,32 +82,32 @@ export default function FitnessGoalStep({
   const bmiClassification = useMemo(() => {
     if (!calculatedBmi) return null;
     if (calculatedBmi < 18.5) {
-      return { text: "Thể trạng gầy (Thiếu cân)", color: "text-sky-400 bg-sky-500/10 border-sky-500/30" };
+      return { text: "Underweight", color: "text-sky-400 bg-sky-500/10 border-sky-500/30" };
     }
     if (calculatedBmi <= 24.9) {
-      return { text: "Thể trạng chuẩn (Cân đối)", color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/30" };
+      return { text: "Normal weight (Balanced)", color: "text-emerald-400 bg-emerald-500/10 border-emerald-500/30" };
     }
     if (calculatedBmi <= 29.9) {
-      return { text: "Thừa cân (Nên ưu tiên giảm mỡ)", color: "text-amber-400 bg-amber-500/10 border-amber-500/30" };
+      return { text: "Overweight (Prioritize fat loss)", color: "text-amber-400 bg-amber-500/10 border-amber-500/30" };
     }
-    return { text: "Béo phì (Cần lộ trình đặc biệt)", color: "text-rose-400 bg-rose-500/10 border-rose-500/30" };
+    return { text: "Obesity (Special regimen recommended)", color: "text-rose-400 bg-rose-500/10 border-rose-500/30" };
   }, [calculatedBmi]);
 
-  // Gợi ý tương thích giữa Mục tiêu thể hình và Cân nặng kỳ vọng (Soft Validation)
+  // Soft validation hint between goal and target weight
   const targetWeightHint = useMemo(() => {
     if (!goals.targetWeightKg || !bodyMetrics.weightKg) return null;
     const diff = goals.targetWeightKg - bodyMetrics.weightKg;
 
     if (goals.primaryGoal === "Fat Loss" && diff > 0) {
       return {
-        text: `Gợi ý: Bạn đang chọn mục tiêu Giảm mỡ nhưng cân nặng kỳ vọng (${goals.targetWeightKg} kg) lại cao hơn cân nặng hiện tại (${bodyMetrics.weightKg} kg). Hãy chắc chắn bạn đã nhập đúng số đo nhé.`,
+        text: `Tip: You selected Fat Loss but your target weight (${goals.targetWeightKg} kg) is higher than your current weight (${bodyMetrics.weightKg} kg). Please verify your measurements.`,
         color: "text-amber-400 bg-amber-500/10 border-amber-500/30",
       };
     }
 
     if (goals.primaryGoal === "Muscle Hypertrophy" && diff < -3) {
       return {
-        text: `Gợi ý: Mục tiêu Tăng cơ thường đi kèm việc duy trì hoặc tăng nhẹ thể trọng để tích lũy khối lượng cơ nạc.`,
+        text: `Tip: Muscle hypertrophy typically aims to maintain or increase body weight to build lean muscle mass.`,
         color: "text-sky-400 bg-sky-500/10 border-sky-500/30",
       };
     }
@@ -117,16 +117,16 @@ export default function FitnessGoalStep({
 
   return (
     <div className="space-y-6">
-      {/* 1. Chọn mục tiêu chính */}
+      {/* 1. Primary Goal */}
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <Target className="h-5 w-5 text-emerald-400" />
           <h3 className="text-base font-semibold text-zinc-100">
-            1. Mục tiêu thể hình ưu tiên hàng đầu của bạn
+            1. Your Primary Fitness Goal
           </h3>
         </div>
         <p className="text-xs text-zinc-400">
-          Hãy chọn 1 mục tiêu cốt lõi mà bạn mong muốn đạt được nhất trong thời gian tới:
+          Select the core objective you most want to achieve in the upcoming period:
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
@@ -171,21 +171,21 @@ export default function FitnessGoalStep({
         </div>
       </div>
 
-      {/* 2. Chỉ số chiều cao, cân nặng hiện tại & Cân nặng kỳ vọng */}
+      {/* 2. Current metrics & target weight */}
       <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm">
         <h3 className="mb-1 text-sm font-semibold text-zinc-100">
-          2. Chỉ số cơ thể hiện tại & Cân nặng kỳ vọng
+          2. Current Body Metrics & Target Weight
         </h3>
         <p className="mb-4 text-xs text-zinc-400">
-          Các chỉ số này là mốc chuẩn (baseline) để theo dõi tiến trình thay đổi của cơ thể qua từng tuần:
+          These metrics serve as your baseline to track physical transformation progress weekly:
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* Chiều cao */}
+          {/* Height */}
           <div className="space-y-1.5">
             <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-300">
               <Ruler className="h-3.5 w-3.5 text-sky-400" />
-              Chiều cao hiện tại (cm) <span className="text-rose-400">*</span>
+              Current Height (cm) <span className="text-rose-400">*</span>
             </label>
             <div className="relative">
               <input
@@ -210,11 +210,11 @@ export default function FitnessGoalStep({
             </div>
           </div>
 
-          {/* Cân nặng */}
+          {/* Weight */}
           <div className="space-y-1.5">
             <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-300">
               <Scale className="h-3.5 w-3.5 text-emerald-400" />
-              Cân nặng hiện tại (kg) <span className="text-rose-400">*</span>
+              Current Weight (kg) <span className="text-rose-400">*</span>
             </label>
             <div className="relative">
               <input
@@ -239,11 +239,11 @@ export default function FitnessGoalStep({
             </div>
           </div>
 
-          {/* Cân nặng mục tiêu */}
+          {/* Target weight */}
           <div className="space-y-1.5">
             <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-300">
               <Target className="h-3.5 w-3.5 text-amber-400" />
-              Cân nặng mục tiêu (kg)
+              Target Weight (kg)
             </label>
             <div className="relative">
               <input
@@ -260,7 +260,7 @@ export default function FitnessGoalStep({
                       : undefined,
                   })
                 }
-                placeholder="Ví dụ: 60"
+                placeholder="e.g. 60"
                 className="w-full rounded-xl border border-white/[0.08] bg-[#090d14] pl-3.5 pr-10 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-white/25 tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
               <span className="pointer-events-none absolute right-3 top-2.5 text-xs text-zinc-400">
@@ -270,7 +270,7 @@ export default function FitnessGoalStep({
           </div>
         </div>
 
-        {/* Gợi ý tương thích mục tiêu & cân nặng (nếu có) */}
+        {/* Compatibility advice */}
         {targetWeightHint && (
           <div
             className={`mt-3 rounded-xl border px-3.5 py-2 text-xs leading-relaxed ${targetWeightHint.color}`}
@@ -279,11 +279,11 @@ export default function FitnessGoalStep({
           </div>
         )}
 
-        {/* Phản hồi chỉ số BMI ước tính */}
+        {/* Estimated BMI */}
         {calculatedBmi && bmiClassification && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#090d14] p-3 text-xs">
             <div className="flex items-center gap-2">
-              <span className="text-zinc-400">Chỉ số BMI ước tính ban đầu:</span>
+              <span className="text-zinc-400">Estimated Baseline BMI:</span>
               <span className="text-sm font-semibold text-zinc-100 tabular-nums">
                 {calculatedBmi}
               </span>

@@ -24,7 +24,6 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
-import { api } from "@/lib/api-client";
 import {
   Select,
   SelectContent,
@@ -54,38 +53,49 @@ export interface ExerciseItem {
 }
 
 const MUSCLE_GROUPS = [
-  "Tất cả",
-  "Ngực",
-  "Lưng",
-  "Bụng",
-  "Chân",
-  "Vai",
-  "Tay trước",
-  "Tay sau",
+  { value: "Tất cả", label: "All Muscles" },
+  { value: "Ngực", label: "Chest" },
+  { value: "Lưng", label: "Back" },
+  { value: "Bụng", label: "Abs" },
+  { value: "Chân", label: "Legs" },
+  { value: "Vai", label: "Shoulders" },
+  { value: "Tay trước", label: "Biceps" },
+  { value: "Tay sau", label: "Triceps" },
 ];
 
 const EQUIPMENTS = [
-  "Tất cả",
-  "Tạ đơn",
-  "Tạ đòn",
-  "Máy khối",
-  "Dây cáp",
-  "Trọng lượng cơ thể",
+  { value: "Tất cả", label: "All Equipment" },
+  { value: "Tạ đơn", label: "Dumbbell" },
+  { value: "Tạ đòn", label: "Barbell" },
+  { value: "Máy khối", label: "Machine" },
+  { value: "Dây cáp", label: "Cable" },
+  { value: "Trọng lượng cơ thể", label: "Bodyweight" },
 ];
 
 const LEVEL_OPTIONS = [
-  "Tất cả",
-  "Mới bắt đầu",
-  "Trung bình",
-  "Nâng cao",
+  { value: "Tất cả", label: "All Levels" },
+  { value: "Mới bắt đầu", label: "Beginner" },
+  { value: "Trung bình", label: "Intermediate" },
+  { value: "Nâng cao", label: "Advanced" },
 ];
+
+function formatMuscleLabel(val: string): string {
+  const match = MUSCLE_GROUPS.find((m) => m.value.toLowerCase() === val?.toLowerCase());
+  return match ? match.label : val;
+}
+
+function formatEquipmentLabel(val: string | null): string {
+  if (!val) return "None (Bodyweight)";
+  const match = EQUIPMENTS.find((e) => e.value.toLowerCase() === val?.toLowerCase());
+  return match ? match.label : val;
+}
 
 export default function AdminExercisesPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
 
-  // Kiểm tra phân quyền truy cập: Staff không có quyền xem bài tập
+  // Role check: Staff cannot access exercise library
   useEffect(() => {
     if (!authLoading && user) {
       const role = (user.role || "").toUpperCase();
@@ -97,7 +107,7 @@ export default function AdminExercisesPage() {
         allRoles.includes("SYSTEM_ADMIN");
 
       if (!isAllowed) {
-        toast.error("Từ chối truy cập", "Bạn không có quyền truy cập kho bài tập hệ thống.");
+        toast.error("Access Denied", "You do not have permission to access the exercise library.");
         router.replace("/admin/dashboard");
       }
     }
@@ -112,7 +122,7 @@ export default function AdminExercisesPage() {
   const [selectedLevel, setSelectedLevel] = useState("Tất cả");
   const [currentPage, setCurrentPage] = useState(1);
 
-  // SWR Cache cho kho bài tập
+  // SWR Cache for exercise library
   const swrKey = [
     "/api/exercises",
     {
@@ -154,11 +164,11 @@ export default function AdminExercisesPage() {
               <Flame className="w-5 h-5" />
             </span>
             <h1 className="text-2xl font-bold text-white tracking-tight">
-              Kho Bài Tập Chuẩn Hệ Thống
+              Standard Exercise Library
             </h1>
           </div>
           <p className="mt-1 text-sm text-zinc-400">
-            Quản lý và bổ sung các bài tập chuẩn dùng chung cho toàn bộ Huấn luyện viên và Hội viên tra cứu, lập giáo án.
+            Manage and expand standard exercises shared across all trainers and members for workouts and lesson plans.
           </p>
         </div>
 
@@ -166,18 +176,18 @@ export default function AdminExercisesPage() {
           <button
             onClick={() => fetchExercises()}
             disabled={isLoading}
-            className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-zinc-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:bg-zinc-800 transition disabled:opacity-50"
-            title="Làm mới danh sách"
+            className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-zinc-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:bg-zinc-800 transition disabled:opacity-50 cursor-pointer"
+            title="Refresh exercise list"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-            Làm mới
+            Refresh
           </button>
           <Link
             href="/admin/exercises/create"
             className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-950 bg-emerald-500 hover:bg-emerald-400 rounded-lg shadow-lg shadow-emerald-500/20 transition active:scale-95"
           >
             <Plus className="w-4 h-4" />
-            Khai Báo Bài Tập Mới
+            Add New Exercise
           </Link>
         </div>
       </div>
@@ -186,18 +196,18 @@ export default function AdminExercisesPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-5 rounded-2xl border border-white/[0.07] bg-[#111622]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-zinc-400">Tổng số bài tập</span>
+            <span className="text-xs font-medium text-zinc-400">Total Exercises</span>
             <span className="p-1.5 rounded-lg bg-white/[0.06] text-white border border-white/[0.08]">
               <Layers className="w-4 h-4" />
             </span>
           </div>
           <div className="mt-2 text-2xl font-bold text-white tabular-nums">{totalCount}</div>
-          <p className="mt-1 text-xs text-zinc-500">Bài tập đang hoạt động trong kho dữ liệu</p>
+          <p className="mt-1 text-xs text-zinc-500">Active exercises in database</p>
         </div>
 
         <div className="p-5 rounded-2xl border border-white/[0.07] bg-[#111622]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-zinc-400">Bài tập chuẩn chung</span>
+            <span className="text-xs font-medium text-zinc-400">Standard System Exercises</span>
             <span className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
               <CheckCircle2 className="w-4 h-4" />
             </span>
@@ -205,12 +215,12 @@ export default function AdminExercisesPage() {
           <div className="mt-2 text-2xl font-bold text-blue-400 tabular-nums">
             {standardCount}
           </div>
-          <p className="mt-1 text-xs text-zinc-500">Do Quản lý tạo phục vụ toàn hệ thống</p>
+          <p className="mt-1 text-xs text-zinc-500">Created by managers for global gym usage</p>
         </div>
 
         <div className="p-5 rounded-2xl border border-white/[0.07] bg-[#111622]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-zinc-400">Có video thị phạm</span>
+            <span className="text-xs font-medium text-zinc-400">With Video Demo</span>
             <span className="p-1.5 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
               <Video className="w-4 h-4" />
             </span>
@@ -218,7 +228,7 @@ export default function AdminExercisesPage() {
           <div className="mt-2 text-2xl font-bold text-purple-400 tabular-nums">
             {withVideoCount}
           </div>
-          <p className="mt-1 text-xs text-zinc-500">Đã tích hợp video CDN chất lượng cao</p>
+          <p className="mt-1 text-xs text-zinc-500">Integrated high-quality CDN video demos</p>
         </div>
       </div>
 
@@ -234,7 +244,7 @@ export default function AdminExercisesPage() {
                 setSearch(e.target.value);
                 setCurrentPage(1);
               }}
-              placeholder="Tìm kiếm bài tập theo tên..."
+              placeholder="Search exercises by name..."
               className="w-full pl-10 pr-4 py-2 text-xs bg-[#090d14] border border-white/[0.08] rounded-xl text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-white/25 transition"
             />
           </div>
@@ -249,13 +259,12 @@ export default function AdminExercisesPage() {
                 }}
               >
                 <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200">
-                  <SelectValue placeholder="Nhóm cơ" />
+                  <SelectValue placeholder="Muscle Group" />
                 </SelectTrigger>
                 <SelectContent className="max-h-80 overflow-y-auto">
-                  <SelectItem value="Tất cả">Nhóm cơ: Tất cả</SelectItem>
-                  {MUSCLE_GROUPS.filter((mg) => mg !== "Tất cả").map((mg) => (
-                    <SelectItem key={mg} value={mg}>
-                      {mg}
+                  {MUSCLE_GROUPS.map((mg) => (
+                    <SelectItem key={mg.value} value={mg.value}>
+                      {mg.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -271,13 +280,12 @@ export default function AdminExercisesPage() {
                 }}
               >
                 <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200">
-                  <SelectValue placeholder="Dụng cụ" />
+                  <SelectValue placeholder="Equipment" />
                 </SelectTrigger>
                 <SelectContent className="max-h-80 overflow-y-auto">
-                  <SelectItem value="Tất cả">Dụng cụ: Tất cả</SelectItem>
-                  {EQUIPMENTS.filter((eq) => eq !== "Tất cả").map((eq) => (
-                    <SelectItem key={eq} value={eq}>
-                      {eq}
+                  {EQUIPMENTS.map((eq) => (
+                    <SelectItem key={eq.value} value={eq.value}>
+                      {eq.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -293,13 +301,12 @@ export default function AdminExercisesPage() {
                 }}
               >
                 <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200">
-                  <SelectValue placeholder="Mức độ" />
+                  <SelectValue placeholder="Level" />
                 </SelectTrigger>
                 <SelectContent className="max-h-80 overflow-y-auto">
-                  <SelectItem value="Tất cả">Mức độ: Tất cả</SelectItem>
-                  {LEVEL_OPTIONS.filter((lvl) => lvl !== "Tất cả").map((lvl) => (
-                    <SelectItem key={lvl} value={lvl}>
-                      {lvl}
+                  {LEVEL_OPTIONS.map((lvl) => (
+                    <SelectItem key={lvl.value} value={lvl.value}>
+                      {lvl.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -315,7 +322,7 @@ export default function AdminExercisesPage() {
                     ? "bg-white/[0.1] text-white shadow-xs"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
-                title="Dạng bảng"
+                title="Table view"
               >
                 <TableIcon className="w-4 h-4" />
               </button>
@@ -327,7 +334,7 @@ export default function AdminExercisesPage() {
                     ? "bg-white/[0.1] text-white shadow-xs"
                     : "text-zinc-400 hover:text-zinc-200"
                 }`}
-                title="Dạng thẻ lưới"
+                title="Grid card view"
               >
                 <LayoutGrid className="w-4 h-4" />
               </button>
@@ -340,7 +347,7 @@ export default function AdminExercisesPage() {
       {isLoading ? (
         <div className="p-16 flex flex-col items-center justify-center text-center space-y-3">
           <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-          <p className="text-sm text-zinc-400">Đang truy xuất kho dữ liệu bài tập...</p>
+          <p className="text-sm text-zinc-400">Loading exercise database...</p>
         </div>
       ) : exercises.length === 0 ? (
         <div className="p-16 rounded-2xl border border-white/[0.08] bg-[#111622] text-center space-y-4">
@@ -348,9 +355,9 @@ export default function AdminExercisesPage() {
             <Inbox className="w-8 h-8" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-white">Chưa có bài tập nào phù hợp</h3>
+            <h3 className="text-base font-semibold text-white">No matching exercises found</h3>
             <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
-              Không tìm thấy bài tập nào khớp với tiêu chí tìm kiếm. Hãy thử điều chỉnh bộ lọc hoặc khai báo bài tập mới.
+              No exercises match your search criteria. Try adjusting your filters or adding a new exercise.
             </p>
           </div>
           <Link
@@ -358,7 +365,7 @@ export default function AdminExercisesPage() {
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-950 bg-zinc-100 hover:bg-white rounded-xl transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            Khai Báo Bài Tập Mới
+            Add New Exercise
           </Link>
         </div>
       ) : viewMode === "table" ? (
@@ -367,12 +374,12 @@ export default function AdminExercisesPage() {
             <table className="w-full text-left text-xs text-zinc-300">
               <thead className="bg-[#090d14] border-b border-white/[0.07] text-zinc-400 uppercase tracking-wider text-[11px] font-semibold">
                 <tr>
-                  <th className="py-3.5 px-4 min-w-[240px] whitespace-nowrap">Tên bài tập</th>
-                  <th className="py-3.5 px-4 min-w-[140px] whitespace-nowrap text-center">Nhóm cơ chính</th>
-                  <th className="py-3.5 px-4 min-w-[140px] whitespace-nowrap text-center">Dụng cụ</th>
-                  <th className="py-3.5 px-4 min-w-[130px] whitespace-nowrap text-center">Mức độ</th>
-                  <th className="py-3.5 px-4 min-w-[130px] whitespace-nowrap text-center">Video thị phạm</th>
-                  <th className="py-3.5 px-4 min-w-[90px] whitespace-nowrap text-center">Thao tác</th>
+                  <th className="py-3.5 px-4 min-w-[240px] whitespace-nowrap">Exercise Name</th>
+                  <th className="py-3.5 px-4 min-w-[140px] whitespace-nowrap text-center">Primary Muscle</th>
+                  <th className="py-3.5 px-4 min-w-[140px] whitespace-nowrap text-center">Equipment</th>
+                  <th className="py-3.5 px-4 min-w-[130px] whitespace-nowrap text-center">Level</th>
+                  <th className="py-3.5 px-4 min-w-[130px] whitespace-nowrap text-center">Demo Video</th>
+                  <th className="py-3.5 px-4 min-w-[90px] whitespace-nowrap text-center">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.05]">
@@ -393,31 +400,31 @@ export default function AdminExercisesPage() {
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap text-center">
                       <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap shadow-sm">
-                        {ex.muscle_group}
+                        {formatMuscleLabel(ex.muscle_group)}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-zinc-300 whitespace-nowrap text-center text-xs">
-                      {ex.equipment || <span className="text-zinc-600">Không yêu cầu</span>}
+                      {formatEquipmentLabel(ex.equipment)}
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap text-center">
                       {(() => {
                         const lvl = (ex.level || "Mới bắt đầu").trim();
-                        const isBeg = lvl.toLowerCase().includes("mới") || lvl.toLowerCase().includes("bắt đầu");
-                        const isAdv = lvl.toLowerCase().includes("nâng cao") || lvl.toLowerCase().includes("khó");
+                        const isBeg = lvl.toLowerCase().includes("mới") || lvl.toLowerCase().includes("bắt đầu") || lvl.toLowerCase().includes("begin");
+                        const isAdv = lvl.toLowerCase().includes("nâng cao") || lvl.toLowerCase().includes("khó") || lvl.toLowerCase().includes("advanc");
                         return isBeg ? (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap shadow-sm">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                            Mới bắt đầu
+                            Beginner
                           </span>
                         ) : isAdv ? (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20 whitespace-nowrap shadow-sm">
                             <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                            Nâng cao
+                            Advanced
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap shadow-sm">
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                            Trung bình
+                            Intermediate
                           </span>
                         );
                       })()}
@@ -426,17 +433,17 @@ export default function AdminExercisesPage() {
                       {ex.videoUrl ? (
                         <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/20 whitespace-nowrap shadow-sm">
                           <Video className="w-3.5 h-3.5" />
-                          Có video
+                          Has Video
                         </span>
                       ) : (
-                        <span className="text-zinc-600 text-xs whitespace-nowrap">Chưa có</span>
+                        <span className="text-zinc-600 text-xs whitespace-nowrap">None</span>
                       )}
                     </td>
                     <td className="py-3.5 px-4 text-center whitespace-nowrap">
                       <Link
                         href={`/admin/exercises/${ex.id}`}
                         className="inline-flex p-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition-all cursor-pointer"
-                        title="Xem chi tiết bài tập"
+                        title="View exercise details"
                       >
                         <Eye className="w-4 h-4" />
                       </Link>
@@ -458,35 +465,35 @@ export default function AdminExercisesPage() {
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-semibold text-white text-sm line-clamp-1">{ex.name}</h3>
                   <span className="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/[0.06] text-zinc-200 border border-white/[0.08]">
-                    {ex.muscle_group}
+                    {formatMuscleLabel(ex.muscle_group)}
                   </span>
                 </div>
 
                 <div className="mt-3 text-xs text-zinc-400 space-y-1.5">
                   <div className="flex items-center gap-1.5">
                     <Dumbbell className="w-3.5 h-3.5 text-zinc-500" />
-                    <span>Dụng cụ: {ex.equipment || "Không yêu cầu"}</span>
+                    <span>Equipment: {formatEquipmentLabel(ex.equipment)}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-zinc-500">Mức độ:</span>
+                    <span className="text-zinc-500">Level:</span>
                     {(() => {
                       const lvl = (ex.level || "Mới bắt đầu").trim();
-                      const isBeg = lvl.toLowerCase().includes("mới") || lvl.toLowerCase().includes("bắt đầu");
-                      const isAdv = lvl.toLowerCase().includes("nâng cao") || lvl.toLowerCase().includes("khó");
+                      const isBeg = lvl.toLowerCase().includes("mới") || lvl.toLowerCase().includes("bắt đầu") || lvl.toLowerCase().includes("begin");
+                      const isAdv = lvl.toLowerCase().includes("nâng cao") || lvl.toLowerCase().includes("khó") || lvl.toLowerCase().includes("advanc");
                       return isBeg ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                          Mới bắt đầu
+                          Beginner
                         </span>
                       ) : isAdv ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">
                           <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                          Nâng cao
+                          Advanced
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
                           <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                          Trung bình
+                          Intermediate
                         </span>
                       );
                     })()}
@@ -494,7 +501,7 @@ export default function AdminExercisesPage() {
                   {ex.videoUrl && (
                     <div className="flex items-center gap-1.5 text-purple-400">
                       <Video className="w-3.5 h-3.5" />
-                      <span>Có video thị phạm CDN</span>
+                      <span>Demo video available</span>
                     </div>
                   )}
                 </div>
@@ -511,7 +518,7 @@ export default function AdminExercisesPage() {
                   href={`/admin/exercises/${ex.id}`}
                   className="inline-flex items-center gap-1 text-xs text-zinc-300 hover:text-white font-medium transition"
                 >
-                  Chi tiết
+                  View Details
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -524,7 +531,7 @@ export default function AdminExercisesPage() {
       {totalPages > 1 && (
         <div className="flex items-center justify-between pt-4 border-t border-white/[0.07] text-xs text-zinc-400">
           <div className="tabular-nums">
-            Trang {currentPage} / {totalPages} (Tổng {totalCount} bài tập)
+            Page {currentPage} of {totalPages} ({totalCount} total exercises)
           </div>
           <div className="flex items-center gap-2">
             <button

@@ -17,16 +17,16 @@ export default function GymGalleryTab({ gallery, setGallery, onOpenUploadModal }
           <div>
             <h3 className="text-xs font-semibold text-white uppercase tracking-wider flex items-center gap-2">
               <Camera className="w-4 h-4 text-emerald-400" />
-              Bộ sưu tập hình ảnh phòng tập
+              Facility Photo Gallery
             </h3>
-            <p className="text-xs text-zinc-400 mt-0.5">Hình ảnh quảng bá không gian tập luyện OmniGym</p>
+            <p className="text-xs text-zinc-400 mt-0.5">Showcase photos of OmniGym training spaces and facilities</p>
           </div>
           <button
             type="button"
             onClick={onOpenUploadModal}
             className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold rounded-lg transition-all cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" /> <span>Thêm ảnh mới</span>
+            <Plus className="w-3.5 h-3.5" /> <span>Add New Photo</span>
           </button>
         </div>
 

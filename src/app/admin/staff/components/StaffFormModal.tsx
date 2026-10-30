@@ -7,7 +7,6 @@ import {
   Sparkles,
   Loader2,
   KeyRound,
-  CheckCircle2,
 } from "lucide-react";
 import { Staff, AccountStatus, Gender } from "../types";
 import ProvinceSelect from "@/components/ProvinceSelect";
@@ -31,7 +30,6 @@ export default function StaffFormModal({
   onClose,
   onSuccess,
   staffToEdit,
-  getAccessToken,
   showToast,
 }: StaffFormModalProps) {
   const isEdit = !!staffToEdit;
@@ -51,7 +49,7 @@ export default function StaffFormModal({
   const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Sinh mã nhân viên ngẫu nhiên tiện lợi
+  // Generate convenient random staff code
   const generateRandomStaffCode = () => {
     const currentYear = new Date().getFullYear();
     const rand = Math.floor(100 + Math.random() * 900);
@@ -80,7 +78,7 @@ export default function StaffFormModal({
       setIsSubmitting(false);
       setIsResettingPassword(false);
 
-      // Fetch thông tin chi tiết mới nhất từ Server để đảm bảo đầy đủ ngày sinh, quê quán
+      // Fetch fresh details from server
       const fetchFreshDetail = async () => {
         try {
           const json = await api.get(`/api/staff/${staffToEdit.staff_id}`);
@@ -104,7 +102,7 @@ export default function StaffFormModal({
             }));
           }
         } catch {
-          // Bỏ qua lỗi kết nối
+          // ignore network error
         }
       };
 
@@ -128,7 +126,7 @@ export default function StaffFormModal({
 
   if (!isOpen) return null;
 
-  // Xử lý Cấp lại mật khẩu ngẫu nhiên qua Email
+  // Handle password reset via email
   const handleResetPassword = async () => {
     if (!staffToEdit) return;
     try {
@@ -136,11 +134,11 @@ export default function StaffFormModal({
       await api.post(`/api/staff/${staffToEdit.staff_id}/reset-password`);
 
       showToast.success(
-        "Cấp lại mật khẩu thành công",
-        `Mật khẩu mới đã được gửi trực tiếp đến email ${staffToEdit.email}.`
+        "Password Reset Successful",
+        `A new temporary password has been sent directly to ${staffToEdit.email}.`
       );
     } catch (err: any) {
-      showToast.error("Lỗi cấp lại mật khẩu", err.message);
+      showToast.error("Password Reset Error", err.message);
     } finally {
       setIsResettingPassword(false);
     }
@@ -150,57 +148,55 @@ export default function StaffFormModal({
     e.preventDefault();
     setFormError(null);
 
-    // Client-side Validation (EX-02, EX-04)
+    // Client-side Validation
     const trimmedFullName = formData.fullName.trim();
     if (!trimmedFullName) {
-      setFormError("Vui lòng nhập họ và tên nhân viên.");
+      setFormError("Please enter staff member's full name.");
       return;
     }
-    // Chỉ cho phép chữ cái tiếng Việt/quốc tế, mỗi từ cách nhau đúng 1 dấu cách, không số, không ký tự đặc biệt
     const fullNameRegex = /^[\p{L}]+( [\p{L}]+)*$/u;
     if (!fullNameRegex.test(trimmedFullName)) {
       setFormError(
-        "Họ và tên chỉ được chứa chữ cái, mỗi từ chỉ cách nhau đúng 1 khoảng trắng, không được chứa số hoặc ký tự đặc biệt."
+        "Full name may only contain letters and single spaces between words."
       );
       return;
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!formData.email.trim() || !emailRegex.test(formData.email.trim())) {
-      setFormError("Địa chỉ email không đúng định dạng.");
+      setFormError("Invalid email address format.");
       return;
     }
 
     if (!formData.phone.trim()) {
-      setFormError("Vui lòng nhập số điện thoại liên lạc.");
+      setFormError("Please enter contact phone number.");
       return;
     }
     const vnPhoneRegex = /^(0|\+84)[35789][0-9]{8}$/;
     if (!vnPhoneRegex.test(formData.phone.trim())) {
       setFormError(
-        "Số điện thoại không đúng định dạng di động Việt Nam (Ví dụ: 0901234567 hoặc +84901234567)."
+        "Phone number must be a valid Vietnam mobile format (e.g. 0901234567 or +84901234567)."
       );
       return;
     }
 
     if (!formData.gender) {
-      setFormError("Vui lòng chọn giới tính.");
+      setFormError("Please select gender.");
       return;
     }
 
-    // Validation ngày tháng năm sinh: bắt buộc, từ đủ 18 tuổi trở lên và dưới 65 tuổi
     if (!formData.dob) {
-      setFormError("Vui lòng chọn ngày tháng năm sinh.");
+      setFormError("Please select date of birth.");
       return;
     }
     const birthDate = new Date(formData.dob);
     if (isNaN(birthDate.getTime())) {
-      setFormError("Ngày sinh không hợp lệ.");
+      setFormError("Invalid date of birth.");
       return;
     }
     const today = new Date();
     const currentYear = today.getFullYear();
-    const minBirthYear = currentYear - 65 + 1; // Nhỏ hơn 65 tuổi
-    const maxBirthYear = currentYear - 18;     // Từ đủ 18 tuổi trở lên
+    const minBirthYear = currentYear - 65 + 1;
+    const maxBirthYear = currentYear - 18;
 
     let age = currentYear - birthDate.getFullYear();
     const monthDiff = today.getMonth() - birthDate.getMonth();
@@ -208,19 +204,19 @@ export default function StaffFormModal({
       age--;
     }
     if (age < 18 || age >= 65) {
-      setFormError(`Năm sinh của nhân viên phải từ năm ${minBirthYear} đến năm ${maxBirthYear} (từ 18 đến dưới 65 tuổi).`);
+      setFormError(`Staff birth year must be between ${minBirthYear} and ${maxBirthYear} (from 18 to 65 years old).`);
       return;
     }
 
     if (!formData.hometown || !formData.hometown.trim()) {
-      setFormError("Vui lòng chọn quê quán.");
+      setFormError("Please select hometown / province.");
       return;
     }
 
     if (formData.staffCode.trim()) {
       const staffCodeRegex = /^[A-Za-z0-9_-]+$/;
       if (!staffCodeRegex.test(formData.staffCode.trim())) {
-        setFormError("Mã nhân viên chỉ được chứa chữ cái, số, dấu '-' hoặc '_'.");
+        setFormError("Staff code may only contain letters, numbers, '-' or '_'.");
         return;
       }
     }
@@ -229,7 +225,6 @@ export default function StaffFormModal({
       setIsSubmitting(true);
 
       if (!isEdit) {
-        // UC-54.1: Gọi API tạo nhân viên mới trên NestJS Backend
         const payload = {
           fullName: formData.fullName.trim(),
           email: formData.email.trim(),
@@ -258,13 +253,12 @@ export default function StaffFormModal({
         };
 
         showToast.success(
-          "Tạo nhân viên thành công",
-          `Mật khẩu đăng nhập ngẫu nhiên đã được gửi trực tiếp đến hòm thư ${newStaffRecord.email}.`
+          "Staff Created Successfully",
+          `A secure login password has been sent directly to ${newStaffRecord.email}.`
         );
         onSuccess(newStaffRecord, false);
         onClose();
       } else {
-        // UC-54.2: Gọi API cập nhật nhân viên trên NestJS Backend
         const payload = {
           fullName: formData.fullName.trim(),
           email: formData.email.trim(),
@@ -293,15 +287,15 @@ export default function StaffFormModal({
         };
 
         showToast.success(
-          "Cập nhật thành công",
-          `Hồ sơ của ${updatedStaff.fullName} đã được cập nhật.`
+          "Update Successful",
+          `Profile for ${updatedStaff.fullName} has been updated.`
         );
         onSuccess(updatedStaff, true);
         onClose();
       }
     } catch (err: any) {
-      setFormError(err.message || "Đã xảy ra lỗi khi lưu thông tin.");
-      showToast.error("Thao tác thất bại", err.message);
+      setFormError(err.message || "An error occurred while saving staff details.");
+      showToast.error("Operation Failed", err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -314,10 +308,10 @@ export default function StaffFormModal({
         <div className="p-5 md:p-6 border-b border-white/[0.06] flex items-start justify-between bg-[#111622]">
           <div className="space-y-1">
             <h3 className="text-base md:text-lg font-semibold text-white tracking-tight">
-              {isEdit ? "Cập nhật nhân viên" : "Tạo nhân viên"}
+              {isEdit ? "Update Staff Member" : "Create Staff Member"}
             </h3>
             <p className="text-xs font-medium text-emerald-400">
-              {isEdit ? (staffToEdit?.fullName || "—") : "Thêm mới nhân sự vào hệ thống OmniGym"}
+              {isEdit ? (staffToEdit?.fullName || "—") : "Add new personnel to OmniGym system"}
             </p>
           </div>
           <button
@@ -337,33 +331,33 @@ export default function StaffFormModal({
             </div>
           )}
 
-          {/* Nhóm 1: Thông tin nhân viên */}
+          {/* Group 1: Personal info */}
           <div className="space-y-3.5">
             <h4 className="text-xs font-semibold text-zinc-400">
-              Thông tin nhân viên
+              Personal Information
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {/* Họ và tên */}
+              {/* Full Name */}
               <div>
                 <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Họ và tên <span className="text-red-400">*</span>
+                  Full Name <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={formData.fullName}
                   onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  placeholder="Lâm Quốc Việt"
+                  placeholder="e.g. John Doe"
                   className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                 />
               </div>
 
-              {/* Mã nhân viên */}
+              {/* Staff Code */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="block text-xs font-medium text-zinc-300">
-                    Mã nhân viên <span className="text-red-400">*</span>
+                    Staff Code <span className="text-red-400">*</span>
                   </label>
                   {!isEdit && (
                     <button
@@ -373,7 +367,7 @@ export default function StaffFormModal({
                       }
                       className="text-[11px] text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1 cursor-pointer"
                     >
-                      <Sparkles className="w-3 h-3" /> Sinh mã
+                      <Sparkles className="w-3 h-3" /> Auto-code
                     </button>
                   )}
                 </div>
@@ -382,7 +376,7 @@ export default function StaffFormModal({
                   required
                   value={formData.staffCode}
                   onChange={(e) => setFormData({ ...formData, staffCode: e.target.value })}
-                  placeholder="VD: STF-2026-001"
+                  placeholder="e.g. STF-2026-001"
                   className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 font-mono transition-colors"
                 />
               </div>
@@ -390,22 +384,22 @@ export default function StaffFormModal({
               {/* Email */}
               <div>
                 <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Email <span className="text-red-400">*</span>
+                  Email Address <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="email"
                   required
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="viet.lam@gymcore.vn"
+                  placeholder="staff@omnigym.com"
                   className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                 />
               </div>
 
-              {/* Số điện thoại */}
+              {/* Phone Number */}
               <div>
                 <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Số điện thoại <span className="text-red-400">*</span>
+                  Phone Number <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -417,10 +411,10 @@ export default function StaffFormModal({
                 />
               </div>
 
-              {/* Giới tính */}
+              {/* Gender */}
               <div>
                 <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Giới tính <span className="text-red-400">*</span>
+                  Gender <span className="text-red-400">*</span>
                 </label>
                 <select
                   required
@@ -433,15 +427,15 @@ export default function StaffFormModal({
                   }
                   className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white focus:outline-none focus:border-white/25 transition-colors cursor-pointer"
                 >
-                  <option value="MALE" className="bg-[#111622] text-white">Nam</option>
-                  <option value="FEMALE" className="bg-[#111622] text-white">Nữ</option>
+                  <option value="MALE" className="bg-[#111622] text-white">Male</option>
+                  <option value="FEMALE" className="bg-[#111622] text-white">Female</option>
                 </select>
               </div>
 
-              {/* Ngày sinh */}
+              {/* Date of Birth */}
               <div>
                 <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Ngày sinh (18 - 65 tuổi) <span className="text-red-400">*</span>
+                  Date of Birth (18 - 65 yrs) <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="date"
@@ -454,10 +448,10 @@ export default function StaffFormModal({
                 />
               </div>
 
-              {/* Quê quán */}
+              {/* Hometown */}
               <div className="sm:col-span-2">
                 <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Quê quán <span className="text-red-400">*</span>
+                  Hometown / Province <span className="text-red-400">*</span>
                 </label>
                 <ProvinceSelect
                   value={formData.hometown}
@@ -469,17 +463,17 @@ export default function StaffFormModal({
             </div>
           </div>
 
-          {/* Nhóm 2: Quyền truy cập & Tài khoản */}
+          {/* Group 2: Account & Access */}
           <div className="space-y-3.5 pt-2">
             <h4 className="text-xs font-semibold text-zinc-400">
-              Quyền truy cập & Tài khoản
+              Account & System Access
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {/* Trạng thái tài khoản */}
+              {/* Account Status */}
               <div className="sm:col-span-2">
                 <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  Trạng thái tài khoản
+                  Account Status
                 </label>
                 <select
                   value={formData.status}
@@ -489,15 +483,15 @@ export default function StaffFormModal({
                   className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white focus:outline-none focus:border-white/25 cursor-pointer transition-colors"
                 >
                   <option value="ACTIVE" className="bg-[#111622]">
-                    Đang làm việc
+                    Active
                   </option>
                   <option value="LOCKED" className="bg-[#111622]">
-                    Đã nghỉ
+                    Locked
                   </option>
                 </select>
               </div>
 
-              {/* Mật khẩu hoặc Thông báo email */}
+              {/* Password Management */}
               <div className="sm:col-span-2">
                 {isEdit ? (
                   <div className="p-4 bg-[#090d14] border border-white/[0.08] rounded-xl">
@@ -508,10 +502,10 @@ export default function StaffFormModal({
                         </div>
                         <div>
                           <p className="text-xs font-semibold text-white">
-                            Quản lý mật khẩu đăng nhập
+                            Login Password Management
                           </p>
                           <p className="text-[11px] text-zinc-400 leading-relaxed mt-0.5">
-                            Để đảm bảo bảo mật và tránh lộ thông tin, mật khẩu không hiển thị trên màn hình. Bạn có thể cấp lại mật khẩu ngẫu nhiên mới và gửi trực tiếp tới email của nhân viên.
+                            For security and privacy, passwords are encrypted and not displayed. You can generate a random temporary password sent directly to the staff member's email.
                           </p>
                         </div>
                       </div>
@@ -525,12 +519,12 @@ export default function StaffFormModal({
                         {isResettingPassword ? (
                           <>
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            <span>Đang gửi...</span>
+                            <span>Sending...</span>
                           </>
                         ) : (
                           <>
                             <Mail className="w-3.5 h-3.5" />
-                            <span>Cấp lại mật khẩu qua Email</span>
+                            <span>Reset Password via Email</span>
                           </>
                         )}
                       </button>
@@ -543,10 +537,10 @@ export default function StaffFormModal({
                     </div>
                     <div className="space-y-0.5 text-xs">
                       <p className="font-medium text-emerald-400">
-                        Cấp phát mật khẩu tự động qua Email
+                        Automatic Password Issuance via Email
                       </p>
                       <p className="text-zinc-400 text-[11px] leading-relaxed">
-                        Mật khẩu khởi tạo sẽ được hệ thống sinh ngẫu nhiên an toàn và gửi trực tiếp đến địa chỉ email của nhân viên ngay sau khi tạo tài khoản.
+                        A secure random initial password will be automatically generated and sent directly to the staff member's email upon account creation.
                       </p>
                     </div>
                   </div>
@@ -563,7 +557,7 @@ export default function StaffFormModal({
               disabled={isSubmitting}
               className="px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white bg-[#090d14] border border-white/[0.08] rounded-xl hover:bg-white/[0.05] transition-colors cursor-pointer"
             >
-              Huỷ
+              Cancel
             </button>
             <button
               type="submit"
@@ -573,12 +567,12 @@ export default function StaffFormModal({
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Đang xử lý...</span>
+                  <span>Processing...</span>
                 </>
               ) : isEdit ? (
-                "Lưu thay đổi"
+                "Save Changes"
               ) : (
-                "Tạo nhân viên"
+                "Create Staff Member"
               )}
             </button>
           </div>

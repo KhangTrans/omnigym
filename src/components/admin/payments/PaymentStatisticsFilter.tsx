@@ -30,14 +30,14 @@ interface PaymentStatisticsFilterProps {
 }
 
 const PRESET_OPTIONS = [
-  { id: "TODAY", label: "Hôm nay" },
-  { id: "LAST_7_DAYS", label: "7 ngày qua" },
-  { id: "LAST_30_DAYS", label: "30 ngày qua" },
-  { id: "THIS_MONTH", label: "Tháng này" },
-  { id: "LAST_MONTH", label: "Tháng trước" },
-  { id: "THIS_QUARTER", label: "Quý này" },
-  { id: "THIS_YEAR", label: "Năm nay" },
-  { id: "CUSTOM", label: "Tùy chọn ngày" },
+  { id: "TODAY", label: "Today" },
+  { id: "LAST_7_DAYS", label: "Last 7 Days" },
+  { id: "LAST_30_DAYS", label: "Last 30 Days" },
+  { id: "THIS_MONTH", label: "This Month" },
+  { id: "LAST_MONTH", label: "Last Month" },
+  { id: "THIS_QUARTER", label: "This Quarter" },
+  { id: "THIS_YEAR", label: "This Year" },
+  { id: "CUSTOM", label: "Custom Range" },
 ];
 
 export function PaymentStatisticsFilter({
@@ -71,7 +71,7 @@ export function PaymentStatisticsFilter({
         <div className="flex items-center gap-2">
           <Calendar className="w-4 h-4 text-emerald-400" />
           <span className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
-            Khoảng Thời Gian:
+            Time Range:
           </span>
         </div>
 
@@ -99,10 +99,10 @@ export function PaymentStatisticsFilter({
             onClick={onReset}
             disabled={loading}
             className="h-8 px-2.5 bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] rounded-xl text-xs text-zinc-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
-            title="Đặt lại bộ lọc về mặc định 30 ngày qua"
+            title="Reset filters to last 30 days default"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Đặt lại</span>
+            <span className="hidden sm:inline">Reset</span>
           </button>
         </div>
       </div>
@@ -113,7 +113,7 @@ export function PaymentStatisticsFilter({
         {filters.timeRange === "CUSTOM" && (
           <div>
             <label className="block text-[11px] font-medium text-zinc-400 mb-1">
-              Từ ngày
+              Start Date
             </label>
             <input
               type="date"
@@ -130,7 +130,7 @@ export function PaymentStatisticsFilter({
         {filters.timeRange === "CUSTOM" && (
           <div>
             <label className="block text-[11px] font-medium text-zinc-400 mb-1">
-              Đến ngày
+              End Date
             </label>
             <input
               type="date"
@@ -147,7 +147,7 @@ export function PaymentStatisticsFilter({
         <div>
           <label className="block text-[11px] font-medium text-zinc-400 mb-1 flex items-center gap-1">
             <Clock className="w-3 h-3 text-zinc-400" />
-            Nhóm biểu đồ theo
+            Group Chart By
           </label>
           <select
             value={filters.groupBy || "AUTO"}
@@ -159,10 +159,10 @@ export function PaymentStatisticsFilter({
             }
             className="w-full h-9 px-3 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white focus:outline-none focus:border-white/25 transition-colors"
           >
-            <option value="AUTO">Tự động tối ưu</option>
-            <option value="DAY">Theo từng ngày (Day)</option>
-            <option value="WEEK">Theo từng tuần (Week)</option>
-            <option value="MONTH">Theo từng tháng (Month)</option>
+            <option value="AUTO">Auto Optimized</option>
+            <option value="DAY">By Day</option>
+            <option value="WEEK">By Week</option>
+            <option value="MONTH">By Month</option>
           </select>
         </div>
 
@@ -170,7 +170,7 @@ export function PaymentStatisticsFilter({
         <div>
           <label className="block text-[11px] font-medium text-zinc-400 mb-1 flex items-center gap-1">
             <Layers className="w-3 h-3 text-zinc-400" />
-            Loại gói dịch vụ
+            Package Category
           </label>
           <select
             value={filters.packageType}
@@ -179,9 +179,9 @@ export function PaymentStatisticsFilter({
             }
             className="w-full h-9 px-3 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white focus:outline-none focus:border-white/25 transition-colors"
           >
-            <option value="ALL">Tất cả nguồn thu</option>
-            <option value="MEMBERSHIP">Gói Thẻ Hội Viên</option>
-            <option value="PT">Gói Huấn Luyện Viên (PT)</option>
+            <option value="ALL">All Revenue Sources</option>
+            <option value="MEMBERSHIP">Membership Packages</option>
+            <option value="PT">Trainer Packages (PT)</option>
           </select>
         </div>
 
@@ -189,11 +189,11 @@ export function PaymentStatisticsFilter({
         <div className="min-w-0">
           <label className="block text-[11px] font-medium text-zinc-400 mb-1 flex items-center gap-1 truncate">
             <CreditCard className="w-3 h-3 text-zinc-400 shrink-0" />
-            <span className="truncate">Cổng thanh toán tự động</span>
+            <span className="truncate">Automated Gateway</span>
           </label>
           <div
             className="h-9 px-3 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-zinc-300 flex items-center gap-2 whitespace-nowrap min-w-0"
-            title="100% PayOS (QR Ngân Hàng - VietQR)"
+            title="100% PayOS (Bank QR - VietQR)"
           >
             <span className="size-2 rounded-full bg-emerald-400 shrink-0" />
             <span className="font-medium whitespace-nowrap truncate">

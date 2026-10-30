@@ -33,10 +33,10 @@ export default function TwoFactorModal({
     if (otp2fa.join("").length === 6) {
       onSuccess();
       onClose();
-      onToast("Kích hoạt xác thực 2 lớp (2FA) thành công!");
+      onToast("Two-factor authentication (2FA) enabled successfully!");
       setOtp2fa(["", "", "", "", "", ""]);
     } else {
-      alert("Vui lòng nhập đủ 6 ký tự mã OTP!");
+      alert("Please enter the complete 6-digit OTP code!");
     }
   };
 
@@ -46,7 +46,7 @@ export default function TwoFactorModal({
         <div className="p-4 sm:p-5 border-b border-white/[0.08] flex items-center justify-between">
           <h3 className="text-sm font-semibold text-white tracking-wide flex items-center gap-2">
             <QrCode className="w-5 h-5 text-emerald-400" />
-            Cấu hình xác thực 2FA
+            Configure Two-Factor Authentication (2FA)
           </h3>
           <button
             type="button"
@@ -61,11 +61,10 @@ export default function TwoFactorModal({
           <div className="p-5 sm:p-6 space-y-5">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-white">
-                Bước 1: Quét mã QR
+                Step 1: Scan QR Code
               </p>
               <p className="text-[11px] text-zinc-400 leading-relaxed">
-                Sử dụng ứng dụng Google Authenticator hoặc Microsoft Authenticator
-                trên điện thoại để quét mã QR dưới đây:
+                Use Google Authenticator or Microsoft Authenticator on your mobile device to scan the QR code below:
               </p>
             </div>
 
@@ -86,7 +85,7 @@ export default function TwoFactorModal({
 
             <div className="space-y-1">
               <p className="text-[11px] text-zinc-400 text-center">
-                Hoặc tự nhập mã thủ công:{" "}
+                Or enter setup key manually:{" "}
                 <code className="text-emerald-400 font-mono font-semibold uppercase select-all tracking-wider ml-1">
                   OG26 OMNI GYM CTH
                 </code>
@@ -98,10 +97,10 @@ export default function TwoFactorModal({
             <div className="space-y-3.5">
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-white">
-                  Bước 2: Nhập mã xác thực 6 chữ số
+                  Step 2: Enter 6-digit verification code
                 </p>
                 <p className="text-[11px] text-zinc-400 leading-relaxed">
-                  Nhập mã 6 chữ số do ứng dụng Authenticator của bạn tạo ra để kích hoạt:
+                  Enter the 6-digit code displayed in your Authenticator app to activate:
                 </p>
               </div>
 
@@ -127,13 +126,13 @@ export default function TwoFactorModal({
               onClick={onClose}
               className="px-4 py-2 bg-[#111622] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 font-medium text-xs rounded-lg transition-colors cursor-pointer"
             >
-              Hủy bỏ
+              Cancel
             </button>
             <button
               type="submit"
               className="px-5 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg shadow-xs transition-all cursor-pointer"
             >
-              Xác nhận & kích hoạt
+              Confirm & Enable
             </button>
           </div>
         </form>

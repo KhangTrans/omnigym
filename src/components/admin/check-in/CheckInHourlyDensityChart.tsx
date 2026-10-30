@@ -56,11 +56,11 @@ export function CheckInHourlyDensityChart({
               <Clock className="w-4 h-4" />
             </span>
             <h3 className="text-sm sm:text-base font-semibold text-white tracking-normal">
-              Mật Độ Check-in Theo 24 Khung Giờ
+              24-Hour Check-in Hourly Density
             </h3>
           </div>
           <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
-            Nhận diện các khung giờ cao điểm để điều phối nhân sự lễ tân và máy móc tối ưu.
+            Identify peak hours to optimize front-desk staff allocation and equipment scheduling.
           </p>
         </div>
 
@@ -68,19 +68,19 @@ export function CheckInHourlyDensityChart({
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-medium text-zinc-300">
           <div className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/10 border border-rose-500/20">
             <span className="w-2 h-2 rounded-full bg-[#f43f5e]" />
-            <span className="text-rose-300 font-medium">Cao điểm</span>
+            <span className="text-rose-300 font-medium">Peak</span>
           </div>
           <div className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/20">
             <span className="w-2 h-2 rounded-full bg-[#f59e0b]" />
-            <span className="text-amber-300 font-medium">Đông</span>
+            <span className="text-amber-300 font-medium">High</span>
           </div>
           <div className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20">
             <span className="w-2 h-2 rounded-full bg-[#10b981]" />
-            <span className="text-emerald-300 font-medium">Bình thường</span>
+            <span className="text-emerald-300 font-medium">Normal</span>
           </div>
           <div className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/[0.08]">
             <span className="w-2 h-2 rounded-full bg-[#71717a]" />
-            <span className="text-zinc-400 font-medium">Thấp</span>
+            <span className="text-zinc-400 font-medium">Low</span>
           </div>
         </div>
       </div>
@@ -121,12 +121,12 @@ export function CheckInHourlyDensityChart({
                   const item = payload[0].payload as CheckInHourlyDensityItem;
                   const intensityLabel =
                     item.intensity === "PEAK"
-                      ? "Khung Giờ Cao Điểm (Peak Hour)"
+                      ? "Peak Traffic Hour"
                       : item.intensity === "HIGH"
-                      ? "Lưu Lượng Cao"
+                      ? "High Traffic Volume"
                       : item.intensity === "NORMAL"
-                      ? "Lưu Lượng Tiêu Chuẩn"
-                      : "Thấp Điểm";
+                      ? "Normal Traffic Volume"
+                      : "Off-Peak Volume";
 
                   return (
                     <div className="p-3 bg-[#111622] border border-white/[0.08] rounded-lg shadow-xl text-xs space-y-1.5 min-w-[190px]">
@@ -147,13 +147,13 @@ export function CheckInHourlyDensityChart({
                         </span>
                       </div>
                       <div className="flex justify-between items-center text-zinc-300">
-                        <span>Số lượt check-in:</span>
+                        <span>Check-in visits:</span>
                         <span className="font-semibold text-white text-sm tabular-nums">
-                          {item.checkIns} lượt
+                          {item.checkIns} visits
                         </span>
                       </div>
                       <div className="flex justify-between items-center text-zinc-400">
-                        <span>Tỷ trọng toàn chu kỳ:</span>
+                        <span>Share of total period:</span>
                         <span className="font-semibold text-emerald-400 tabular-nums">
                           {item.percentage}%
                         </span>
@@ -191,10 +191,10 @@ export function CheckInHourlyDensityChart({
           </div>
           <div className="text-xs space-y-1">
             <p className="font-semibold text-white tabular-nums">
-              Khung giờ đông nhất: {busiestHour.displayRange} ({busiestHour.checkIns} lượt)
+              Peak Hour: {busiestHour.displayRange} ({busiestHour.checkIns} visits)
             </p>
             <p className="text-zinc-400 leading-relaxed text-[11px] sm:text-xs">
-              Khuyến nghị tăng cường ít nhất 2 nhân viên quầy tiếp tân và hỗ trợ viên phòng tập trong khung giờ này để tránh tắc nghẽn turnstile.
+              Recommended to assign at least 2 front desk staff and floor assistants during this window to prevent entry congestion.
             </p>
           </div>
         </div>
@@ -204,9 +204,9 @@ export function CheckInHourlyDensityChart({
             <Zap className="w-4 h-4" />
           </div>
           <div className="text-xs space-y-1">
-            <p className="font-semibold text-white">Điều phối máy móc & lớp học (PT)</p>
+            <p className="font-semibold text-white">Equipment & PT Session Scheduling</p>
             <p className="text-zinc-400 leading-relaxed text-[11px] sm:text-xs">
-              Các khung giờ 08:00 - 11:00 và 13:00 - 16:00 có mật độ tập thoáng đãng, thích hợp để xếp lịch huấn luyện 1:1 hoặc bảo trì máy móc.
+              Windows 08:00 - 11:00 and 13:00 - 16:00 show lower floor traffic, ideal for 1-on-1 PT sessions and equipment maintenance.
             </p>
           </div>
         </div>

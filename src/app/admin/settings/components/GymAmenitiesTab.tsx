@@ -47,12 +47,12 @@ export default function GymAmenitiesTab({ amenities, onToggleAmenity }: GymAmeni
           <div>
             <h3 className="text-xs font-semibold text-white uppercase tracking-wider flex items-center gap-2">
               <Dumbbell className="w-4 h-4 text-emerald-400" />
-              Danh sách tiện ích đang cung cấp
+              Available Amenities & Services
             </h3>
-            <p className="text-xs text-zinc-400 mt-0.5">Bật/tắt các tiện ích hiển thị ra trang học viên và ứng dụng</p>
+            <p className="text-xs text-zinc-400 mt-0.5">Enable or disable amenities visible to members on the member portal</p>
           </div>
           <span className="text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full w-fit tabular-nums">
-            {amenities.filter(a => a.enabled).length}/{amenities.length} tiện ích khả dụng
+            {amenities.filter(a => a.enabled).length}/{amenities.length} active amenities
           </span>
         </div>
 

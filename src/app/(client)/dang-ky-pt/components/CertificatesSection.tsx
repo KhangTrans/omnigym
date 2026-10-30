@@ -54,14 +54,13 @@ export function CertificatesSection({
           </div>
           <div>
             <h3 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center gap-2">
-              4. Bằng cấp & Chứng chỉ thể hình
+              4. Fitness Certifications & Diplomas
               <span className="text-[11px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/30">
-                Bắt buộc
+                Required
               </span>
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Bắt buộc tối thiểu 1 chứng chỉ hợp lệ (NASM, ACE, FISAF hoặc tương
-              đương)
+              Minimum 1 valid certified credential required (NASM, ACE, FISAF, CSCS or equivalent)
             </p>
           </div>
         </div>
@@ -71,11 +70,11 @@ export function CertificatesSection({
           onClick={handleAddCertificateWithScroll}
           className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-semibold transition cursor-pointer"
         >
-          <Plus className="w-3.5 h-3.5 shrink-0" /> Thêm chứng chỉ khác
+          <Plus className="w-3.5 h-3.5 shrink-0" /> Add Another Certificate
         </button>
       </div>
 
-      {/* Danh sách chứng chỉ - Giới hạn chiều cao và cuộn dọc mượt mà khi thêm nhiều */}
+      {/* Certificates list */}
       <div
         ref={certsListRef}
         className="space-y-4 max-h-[360px] sm:max-h-[380px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-zinc-900/60 rounded-xl scroll-smooth"
@@ -87,14 +86,14 @@ export function CertificatesSection({
           >
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
-                <FileCheck className="w-4 h-4 shrink-0" /> Chứng chỉ #{index + 1}
+                <FileCheck className="w-4 h-4 shrink-0" /> Certificate #{index + 1}
               </span>
               {certificates.length > 1 && (
                 <button
                   type="button"
                   onClick={() => onRemoveCertificate(cert.id)}
                   className="text-zinc-500 hover:text-red-400 transition p-1 cursor-pointer"
-                  title="Xóa chứng chỉ này"
+                  title="Remove certificate"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -104,7 +103,7 @@ export function CertificatesSection({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
               <div>
                 <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
-                  Tên chứng chỉ / bằng cấp <span className="text-red-400">*</span>
+                  Certificate / Degree Name <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -113,14 +112,14 @@ export function CertificatesSection({
                   onChange={(e) =>
                     onCertChange(cert.id, "certificate_name", e.target.value)
                   }
-                  placeholder="VD: NASM Certified Personal Trainer"
+                  placeholder="e.g. NASM Certified Personal Trainer"
                   className="w-full px-3 py-2.5 sm:py-2 bg-zinc-900 border border-zinc-700/50 rounded-lg text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
                 />
               </div>
 
               <div>
                 <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
-                  Tổ chức cấp bằng <span className="text-red-400">*</span>
+                  Issuing Organization <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -129,7 +128,7 @@ export function CertificatesSection({
                   onChange={(e) =>
                     onCertChange(cert.id, "issuingOrg", e.target.value)
                   }
-                  placeholder="VD: National Academy of Sports Medicine"
+                  placeholder="e.g. National Academy of Sports Medicine"
                   className="w-full px-3 py-2.5 sm:py-2 bg-zinc-900 border border-zinc-700/50 rounded-lg text-base sm:text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500"
                 />
               </div>
@@ -138,7 +137,7 @@ export function CertificatesSection({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
               <div>
                 <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
-                  Ngày cấp <span className="text-red-400">*</span>
+                  Issue Date <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="date"
@@ -154,7 +153,7 @@ export function CertificatesSection({
 
               <div>
                 <label className="block text-[11px] font-semibold text-zinc-300 mb-1">
-                  Ngày hết hạn (nếu có)
+                  Expiry Date (if applicable)
                 </label>
                 <input
                   type="date"
@@ -168,15 +167,15 @@ export function CertificatesSection({
               </div>
             </div>
 
-            {/* Upload File Bằng cấp từ thiết bị */}
+            {/* Document Upload */}
             <div className="pt-2.5 border-t border-zinc-850">
               <div className="flex items-center justify-between mb-2">
                 <label className="text-[11px] font-semibold text-zinc-300">
-                  Tệp chứng chỉ / văn bằng scan
+                  Scanned Diploma / Certificate Document
                 </label>
                 {cert.certificate_url && (
                   <span className="text-[10px] text-emerald-400 flex items-center gap-1 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                    <Check className="w-3 h-3 shrink-0" /> Đã tải lên
+                    <Check className="w-3 h-3 shrink-0" /> Uploaded
                   </span>
                 )}
               </div>
@@ -186,15 +185,15 @@ export function CertificatesSection({
                   {cert.isUploading ? (
                     <>
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400 shrink-0" />
-                      <span>Đang upload...</span>
+                      <span>Uploading...</span>
                     </>
                   ) : (
                     <>
                       <UploadCloud className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                       <span>
                         {cert.certificate_url
-                          ? "Chọn lại tệp khác"
-                          : "Tải tệp từ thiết bị"}
+                          ? "Select Another File"
+                          : "Upload File From Device"}
                       </span>
                     </>
                   )}
@@ -214,7 +213,7 @@ export function CertificatesSection({
                     rel="noreferrer"
                     className="text-xs text-emerald-400 hover:underline truncate max-w-full sm:max-w-xs block text-center sm:text-left"
                   >
-                    Xem tệp đã tải lên ↗
+                    View Uploaded Document ↗
                   </a>
                 )}
               </div>

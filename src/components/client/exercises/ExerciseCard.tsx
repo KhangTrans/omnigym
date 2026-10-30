@@ -12,7 +12,12 @@ import {
   Sparkles,
   Flame,
 } from "lucide-react";
-import { ExerciseItem } from "./types";
+import {
+  ExerciseItem,
+  formatExerciseLevel,
+  formatMuscleGroup,
+  formatEquipment,
+} from "./types";
 
 interface ExerciseCardProps {
   exercise: ExerciseItem;
@@ -20,14 +25,15 @@ interface ExerciseCardProps {
 }
 
 export function ExerciseCard({ exercise, onQuickView }: ExerciseCardProps) {
-  // Cấp độ badge color
+  // Level badge color
   const getLevelBadge = (level?: string | null) => {
-    switch (level) {
-      case "Nâng cao":
+    const formatted = formatExerciseLevel(level);
+    switch (formatted) {
+      case "Advanced":
         return "bg-rose-500/10 text-rose-400 border-rose-500/20";
-      case "Trung bình":
+      case "Intermediate":
         return "bg-amber-500/10 text-amber-400 border-amber-500/20";
-      case "Mới bắt đầu":
+      case "Beginner":
       default:
         return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
     }
@@ -47,12 +53,12 @@ export function ExerciseCard({ exercise, onQuickView }: ExerciseCardProps) {
             {hasVideo ? (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap">
                 <Video className="w-3 h-3 shrink-0" />
-                Có video hướng dẫn
+                Video Guide Available
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-800/60 text-zinc-400 border border-zinc-700/40 whitespace-nowrap">
                 <VideoOff className="w-3 h-3 text-zinc-500 shrink-0" />
-                Hướng dẫn minh họa
+                Illustrated Guide
               </span>
             )}
           </div>
@@ -62,7 +68,7 @@ export function ExerciseCard({ exercise, onQuickView }: ExerciseCardProps) {
               exercise.level
             )}`}
           >
-            {exercise.level || "Mới bắt đầu"}
+            {formatExerciseLevel(exercise.level)}
           </span>
         </div>
 
@@ -73,7 +79,7 @@ export function ExerciseCard({ exercise, onQuickView }: ExerciseCardProps) {
           </h3>
           <p className="text-xs text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
             {exercise.instruction ||
-              "Hướng dẫn chi tiết kỹ thuật hít thở và các bước thực hiện an toàn."}
+              "Detailed form guidance, breathing technique, and safe execution steps."}
           </p>
         </div>
 
@@ -81,13 +87,13 @@ export function ExerciseCard({ exercise, onQuickView }: ExerciseCardProps) {
         <div className="flex items-center gap-1.5 flex-wrap pt-1">
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#090d14] text-zinc-300 border border-white/[0.08]">
             <Flame className="w-3.5 h-3.5 text-zinc-400" />
-            {exercise.muscle_group}
+            {formatMuscleGroup(exercise.muscle_group)}
           </span>
 
           {exercise.equipment && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#090d14] text-zinc-400 border border-white/[0.08]">
               <Dumbbell className="w-3.5 h-3.5 text-zinc-500" />
-              {exercise.equipment}
+              {formatEquipment(exercise.equipment)}
             </span>
           )}
         </div>
@@ -96,10 +102,10 @@ export function ExerciseCard({ exercise, onQuickView }: ExerciseCardProps) {
       {/* Footer Action */}
       <div className="pt-3.5 mt-4 border-t border-white/[0.07] flex items-center justify-between text-xs">
         <span className="text-zinc-500 font-medium group-hover:text-zinc-400 transition-colors">
-          Kỹ thuật chuẩn
+          Standard Form
         </span>
         <div className="flex items-center gap-1 text-zinc-300 font-medium group-hover:text-white transition-colors">
-          <span>Chi tiết</span>
+          <span>Details</span>
           <ChevronRight className="w-3.5 h-3.5" />
         </div>
       </div>

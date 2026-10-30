@@ -21,17 +21,17 @@ export function TrainerNutritionPlan() {
   };
 
   const meals = [
-    ["Bữa sáng 07:00", "Yến mạch 50 g, 2 trứng luộc, 1 quả chuối"],
-    ["Bữa trưa 12:00", "Cơm gạo lứt 150 g, ức gà 150 g, rau luộc"],
-    ["Bữa phụ 15:30", "Sữa chua Hy Lạp, 1 nắm hạt"],
-    ["Bữa tối 19:00", "Cá hồi 120 g, khoai lang 150 g, salad"],
+    ["Breakfast 07:00", "50g rolled oats, 2 hard-boiled eggs, 1 banana"],
+    ["Lunch 12:00", "150g brown rice, 150g grilled chicken breast, steamed greens"],
+    ["Snack 15:30", "Greek yogurt, 1 handful of mixed nuts"],
+    ["Dinner 19:00", "120g grilled salmon, 150g sweet potato, mixed green salad"],
   ];
 
   return (
     <OPage
       area="trainer"
-      title="Kế hoạch dinh dưỡng"
-      parent={{ label: "Hồ sơ học viên", to: `/trainer/customers/${id}` }}
+      title="Nutrition Plan"
+      parent={{ label: "Client Profile", to: `/trainer/customers/${id}` }}
     >
       <form
         className="grid gap-6 lg:grid-cols-3"
@@ -39,13 +39,13 @@ export function TrainerNutritionPlan() {
           e.preventDefault();
           if (macro.p + macro.c + macro.f !== 100)
             return void toast.error(
-              "Tổng tỷ lệ đạm, tinh bột, chất béo phải bằng 100%."
+              "Total protein, carb, and fat percentages must equal 100%."
             );
-          toast.success("Đã lưu và gửi kế hoạch dinh dưỡng.");
+          toast.success("Nutrition plan saved and sent to client.");
         }}
       >
-        <Panel title="Mục tiêu năng lượng">
-          <Field label="Calo mỗi ngày (kcal)">
+        <Panel title="Energy Targets">
+          <Field label="Daily Calories (kcal)">
             <Input
               type="number"
               value={kcal}
@@ -56,7 +56,7 @@ export function TrainerNutritionPlan() {
             {(["p", "c", "f"] as const).map((k) => (
               <Field
                 key={k}
-                label={{ p: "Đạm %", c: "Tinh bột %", f: "Béo %" }[k]}
+                label={{ p: "Protein %", c: "Carbs %", f: "Fat %" }[k]}
               >
                 <Input
                   type="number"
@@ -72,28 +72,28 @@ export function TrainerNutritionPlan() {
             <div className="rounded-xl bg-emerald-500/10 p-3 border border-emerald-500/20">
               <p className="font-bold text-emerald-400 text-sm">{grams.p} g</p>
               <p className="text-[10px] text-zinc-400 uppercase font-semibold">
-                Đạm
+                Protein
               </p>
             </div>
             <div className="rounded-xl bg-cyan-500/10 p-3 border border-cyan-500/20">
               <p className="font-bold text-cyan-400 text-sm">{grams.c} g</p>
               <p className="text-[10px] text-zinc-400 uppercase font-semibold">
-                Tinh bột
+                Carbs
               </p>
             </div>
             <div className="rounded-xl bg-amber-500/10 p-3 border border-amber-500/20">
               <p className="font-bold text-amber-400 text-sm">{grams.f} g</p>
               <p className="text-[10px] text-zinc-400 uppercase font-semibold">
-                Chất béo
+                Fat
               </p>
             </div>
           </div>
-          <Field label="Nước uống (lít/ngày)">
+          <Field label="Water Intake (L/day)">
             <Input type="number" defaultValue={2.5} step={0.5} />
           </Field>
         </Panel>
 
-        <Panel title="Thực đơn mẫu" className="lg:col-span-2">
+        <Panel title="Sample Meal Plan" className="lg:col-span-2">
           <div className="space-y-3">
             {meals.map(([t, d]) => (
               <Field key={t} label={t!}>
@@ -101,14 +101,14 @@ export function TrainerNutritionPlan() {
               </Field>
             ))}
           </div>
-          <Field label="Ghi chú cho học viên">
+          <Field label="Client Notes & Guidelines">
             <Textarea
               rows={2}
-              defaultValue="Hạn chế đồ chiên, nước ngọt. Ăn trước tập 60–90 phút."
+              defaultValue="Limit fried food and sugary drinks. Consume pre-workout meal 60–90 minutes before training."
             />
           </Field>
           <div className="mt-4 flex justify-end">
-            <Button type="submit">Lưu và gửi học viên</Button>
+            <Button type="submit">Save and Send to Client</Button>
           </div>
         </Panel>
       </form>

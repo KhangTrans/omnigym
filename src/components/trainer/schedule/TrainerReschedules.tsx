@@ -11,7 +11,7 @@ import {
 import { DataTable, type Column } from "@/components/shared/DataTable";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 
-// Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/trainer/reschedule)
+// Mock data (replace with API: /api/trainer/reschedule)
 import {
   RESCHEDULES,
   findCustomer,
@@ -27,31 +27,32 @@ export function TrainerReschedules() {
   const cols: Column<RescheduleReq>[] = [
     {
       key: "c",
-      header: "Học viên",
+      header: "Client",
       value: (r) => findCustomer(r.customerId).name,
       sortable: true,
     },
-    { key: "from", header: "Lịch hiện tại", value: (r) => r.from },
-    { key: "to", header: "Lịch đề xuất", value: (r) => r.to },
-    { key: "reason", header: "Lý do", value: (r) => r.reason },
+    { key: "from", header: "Current Schedule", value: (r) => r.from },
+    { key: "to", header: "Proposed Schedule", value: (r) => r.to },
+    { key: "reason", header: "Reason", value: (r) => r.reason },
     {
       key: "by",
-      header: "Người gửi",
-      cell: (r) => (r.createdBy === "trainer" ? "Bạn" : "Học viên"),
+      header: "Requested By",
+      cell: (r) => (r.createdBy === "trainer" ? "You" : "Client"),
     },
     {
       key: "status",
-      header: "Trạng thái",
+      header: "Status",
       cell: (r) => <StatusBadge status={r.status} />,
     },
     {
       key: "a",
-      header: "Xử lý",
+      header: "Action",
       cell: (r) =>
         r.status === "pending" && r.createdBy === "customer" ? (
           <ApprovalActions
-            approveLabel="Chấp nhận"
-            subject={`đổi lịch của ${findCustomer(r.customerId).name}`}
+            approveLabel="Accept"
+            rejectLabel="Decline"
+            subject={`reschedule request from ${findCustomer(r.customerId).name}`}
             onDone={(s) => setStatus(r.id, s)}
           />
         ) : (
@@ -63,25 +64,25 @@ export function TrainerReschedules() {
   return (
     <OPage
       area="trainer"
-      title="Xử lý yêu cầu đổi lịch"
+      title="Manage Reschedule Requests"
       actions={
         <ButtonLink to="/trainer/reschedule/create">
-          <Plus className="size-4" /> Gửi yêu cầu đổi lịch
+          <Plus className="size-4" /> Submit Reschedule Request
         </ButtonLink>
       }
     >
       <DataTable
         data={rows}
         columns={cols}
-        searchPlaceholder="Tìm theo học viên..."
+        searchPlaceholder="Search by client..."
         filters={[
           {
             key: "st",
-            label: "Trạng thái",
+            label: "Status",
             options: [
-              { label: "Chờ xử lý", value: "pending" },
-              { label: "Đã duyệt", value: "approved" },
-              { label: "Bị từ chối", value: "rejected" },
+              { label: "Pending", value: "pending" },
+              { label: "Approved", value: "approved" },
+              { label: "Rejected", value: "rejected" },
             ],
             match: (r, v) => r.status === v,
           },
@@ -91,5 +92,5 @@ export function TrainerReschedules() {
   );
 }
 
-// Alias tương thích cũ
+// Backward compatibility alias
 export const TrainerRescheduleRequests = TrainerReschedules;

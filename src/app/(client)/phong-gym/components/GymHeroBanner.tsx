@@ -46,7 +46,7 @@ export default function GymHeroBanner({
               {gymInfo.status} • {gymInfo.hoursText}
             </span>
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/20 tabular-nums">
-              <Star className="w-3 h-3 fill-amber-400 stroke-none" /> {gymInfo.rating} ({gymInfo.totalReviews}+ Đánh giá)
+              <Star className="w-3 h-3 fill-amber-400 stroke-none" /> {gymInfo.rating} ({gymInfo.totalReviews}+ Reviews)
             </span>
             <span className="px-2.5 py-1 rounded-full text-[10px] font-medium uppercase tracking-wider bg-white/[0.05] text-zinc-300 border border-white/[0.08]">
               2,500 m² Olympic Hub
@@ -72,12 +72,12 @@ export default function GymHeroBanner({
           <div className="flex flex-col sm:flex-row sm:flex-wrap gap-y-1.5 sm:gap-y-2 gap-x-6 text-xs text-zinc-400 pt-1">
             <a
               href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-                gymInfo.address || "OmniGym Cần Thơ"
+                gymInfo.address || "OmniGym Can Tho"
               )}`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 hover:text-emerald-400 transition-colors cursor-pointer text-left group"
-              title="Bấm để mở bản đồ vị trí"
+              title="Click to open map location"
             >
               <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
               <span className="hover:underline">{gymInfo.address}</span>
@@ -96,25 +96,25 @@ export default function GymHeroBanner({
               onClick={onOpenBooking}
               className="w-full sm:w-auto justify-center px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
             >
-              <Sparkles className="w-4 h-4" /> Đặt lịch tập thử miễn phí
+              <Sparkles className="w-4 h-4" /> Book Free Trial
             </button>
 
             <a
               href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-                gymInfo.address || "OmniGym Cần Thơ"
+                gymInfo.address || "OmniGym Can Tho"
               )}`}
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto justify-center px-4 py-2.5 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 hover:text-white font-medium text-xs rounded-lg transition-colors flex items-center gap-2 cursor-pointer"
             >
-              <Navigation className="w-4 h-4 text-emerald-400" /> Chỉ đường Google Maps
+              <Navigation className="w-4 h-4 text-emerald-400" /> Directions on Google Maps
             </a>
 
             <button
               onClick={onOpenReview}
               className="w-full sm:w-auto justify-center px-4 py-2.5 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 hover:text-white font-medium text-xs rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              <Star className="w-4 h-4 text-amber-400" /> Viết đánh giá
+              <Star className="w-4 h-4 text-amber-400" /> Write a Review
             </button>
           </div>
 
@@ -123,7 +123,7 @@ export default function GymHeroBanner({
             <div className="flex items-center gap-2">
               <Activity className="w-3.5 h-3.5 text-emerald-400" />
               <span>
-                Mật độ:{" "}
+                Occupancy:{" "}
                 <strong className="text-white font-mono tabular-nums">
                   {gymInfo.currentOccupancy}/{gymInfo.maxCapacity}
                 </strong>
@@ -132,33 +132,33 @@ export default function GymHeroBanner({
             <div className="flex items-center gap-1.5">
               <Thermometer className="w-3.5 h-3.5 text-cyan-400" />
               <span>
-                Nhiệt độ sàn: <strong className="text-white font-mono tabular-nums">{gymInfo.temp}</strong>
+                Floor Temp: <strong className="text-white font-mono tabular-nums">{gymInfo.temp}</strong>
               </span>
             </div>
             <div className="flex items-center gap-1.5">
               <Wind className="w-3.5 h-3.5 text-emerald-400" />
               <span>
-                Không khí: <strong className="text-emerald-400 font-mono">PM2.5 Rất tốt</strong>
+                Air Quality: <strong className="text-emerald-400 font-mono">PM2.5 Excellent</strong>
               </span>
             </div>
           </div>
         </div>
 
-        {/* Right Live Google Map Embed directly visible */}
+        {/* Right Live Google Map Embed */}
         <div className="w-full lg:w-[420px] bg-[#090d14] border border-white/[0.08] rounded-xl p-4 space-y-3 shadow-xl shrink-0">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5" /> Bản Đồ Vị Trí Phòng Tập
+              <MapPin className="w-3.5 h-3.5" /> Gym Location Map
             </span>
             <a
               href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-                gymInfo.address || "OmniGym Cần Thơ"
+                gymInfo.address || "OmniGym Can Tho"
               )}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[10px] font-medium text-emerald-400 hover:text-emerald-300 flex items-center gap-1 hover:underline"
             >
-              <Navigation className="w-3 h-3" /> Chỉ đường đi
+              <Navigation className="w-3 h-3" /> Get Directions
             </a>
           </div>
 
@@ -167,7 +167,7 @@ export default function GymHeroBanner({
             <iframe
               title="OmniGym Live Map Hero"
               src={`https://maps.google.com/maps?q=${encodeURIComponent(
-                gymInfo.address || "OmniGym Cần Thơ"
+                gymInfo.address || "OmniGym Can Tho"
               )}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
               className="w-full h-full border-0"
               loading="lazy"

@@ -31,10 +31,10 @@ export function ProfessionalSection({
           </div>
           <div>
             <h3 className="text-base sm:text-lg font-bold text-white">
-              3. Chuyên môn & Cấp bậc Huấn luyện viên
+              3. Specialization & Trainer Tier
             </h3>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Chọn cấp bậc chuyên môn và giới thiệu thế mạnh đào tạo của bạn
+              Select your professional tier and introduce your coaching strengths
             </p>
           </div>
         </div>
@@ -42,20 +42,20 @@ export function ProfessionalSection({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mb-4">
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-              Chuyên môn thế mạnh
+              Primary Specialization
             </label>
             <input
               type="text"
               value={specialization}
               onChange={(e) => setSpecialization(e.target.value)}
-              placeholder="Ví dụ: Tăng cơ giảm mỡ, Thể hình, Calisthenics"
+              placeholder="e.g. Muscle Building, Fat Loss, Powerlifting, Calisthenics"
               className="w-full px-4 py-2.5 sm:py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
             />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-              Cấp bậc Huấn luyện viên
+              Trainer Tier
             </label>
             <div className="relative">
               <select
@@ -64,13 +64,13 @@ export function ProfessionalSection({
                 className="w-full appearance-none px-4 py-2.5 sm:py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-base sm:text-sm text-zinc-100 focus:outline-none focus:border-emerald-500 transition cursor-pointer pr-10"
               >
                 <option value="JUNIOR" className="bg-zinc-900 text-zinc-100 py-2">
-                  Junior (dưới 2 năm)
+                  Junior (under 2 years)
                 </option>
                 <option value="SENIOR" className="bg-zinc-900 text-zinc-100 py-2">
-                  Senior (2-5 năm)
+                  Senior (2-5 years)
                 </option>
                 <option value="MASTER" className="bg-zinc-900 text-zinc-100 py-2">
-                  Master (trên 5 năm)
+                  Master (over 5 years)
                 </option>
               </select>
               <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-zinc-400">
@@ -82,13 +82,13 @@ export function ProfessionalSection({
 
         <div className="flex-1 flex flex-col mb-4">
           <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-            Tiểu sử / Giới thiệu bản thân
+            Biography / Coaching Philosophy
           </label>
           <textarea
             rows={5}
             value={bio}
             onChange={(e) => setBio(e.target.value)}
-            placeholder="Chia sẻ về phong cách huấn luyện, thành tích và mục tiêu nghề nghiệp của bạn..."
+            placeholder="Share your coaching philosophy, personal athletic achievements, and client success goals..."
             className="w-full flex-1 min-h-[140px] px-4 py-2.5 sm:py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition resize-none"
           />
         </div>
@@ -97,7 +97,7 @@ export function ProfessionalSection({
       <div className="p-3 sm:p-3.5 rounded-xl bg-zinc-950/50 border border-zinc-800 text-xs text-zinc-400 flex items-start gap-2.5 mt-auto">
         <span className="text-emerald-400 font-bold shrink-0">💡</span>
         <span className="leading-relaxed">
-          Cấp bậc HLV sẽ quyết định gói tập PT tương ứng trên hệ thống và mức thù lao/hoa hồng sau khi hồ sơ được phê duyệt.
+          Trainer tier determines your package rates on OmniGym and compensation scale once approved.
         </span>
       </div>
     </div>

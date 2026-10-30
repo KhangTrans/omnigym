@@ -167,10 +167,10 @@ export default function AdminTrainersPage() {
       await Promise.all(promises);
     } catch (err: unknown) {
       const error = err as { message?: string };
-      console.error("Lỗi khi tải danh sách huấn luyện viên:", err);
+      console.error("Error loading trainer directory:", err);
       toast.error(
-        "Lỗi tải dữ liệu",
-        error.message || "Không thể tải danh sách huấn luyện viên từ máy chủ.",
+        "Data loading error",
+        error.message || "Unable to load trainers list from server.",
       );
     } finally {
       setIsRefreshing(false);
@@ -187,10 +187,10 @@ export default function AdminTrainersPage() {
       setSelectedTrainer(data);
     } catch (err: unknown) {
       const error = err as { message?: string };
-      console.error("Lỗi khi tải chi tiết huấn luyện viên:", err);
+      console.error("Error retrieving trainer details:", err);
       toast.error(
-        "Lỗi truy xuất",
-        error.message || "Không thể tải chi tiết huấn luyện viên.",
+        "Query error",
+        error.message || "Unable to load trainer details.",
       );
       setIsDetailModalOpen(false);
     } finally {
@@ -207,10 +207,10 @@ export default function AdminTrainersPage() {
       setPendingCerts(data || []);
     } catch (err: unknown) {
       const error = err as { message?: string };
-      console.error("Lỗi khi tải danh sách chứng chỉ chờ duyệt:", err);
+      console.error("Error loading pending certificates:", err);
       toast.error(
-        "Lỗi tải dữ liệu",
-        error.message || "Không thể tải danh sách chứng chỉ chờ duyệt.",
+        "Data loading error",
+        error.message || "Unable to load pending certificates list.",
       );
     } finally {
       setIsCertsLoading(false);
@@ -228,25 +228,25 @@ export default function AdminTrainersPage() {
   const filterOptions = [
     {
       value: "ALL",
-      label: "Tất cả duyệt hồ sơ",
+      label: "All Approval Statuses",
       color: "text-zinc-200",
       icon: <Users className="w-3.5 h-3.5 text-zinc-400 shrink-0" />,
     },
     {
       value: "APPROVED",
-      label: "Đã duyệt",
+      label: "Approved",
       color: "text-emerald-400",
       icon: <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />,
     },
     {
       value: "PENDING",
-      label: "Chờ duyệt",
+      label: "Pending",
       color: "text-amber-400",
       icon: <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />,
     },
     {
       value: "REJECTED",
-      label: "Từ chối",
+      label: "Rejected",
       color: "text-rose-400",
       icon: <XCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />,
     },
@@ -255,7 +255,7 @@ export default function AdminTrainersPage() {
   const tierFilterOptions = [
     {
       value: "ALL",
-      label: "Tất cả cấp bậc",
+      label: "All Tiers",
       color: "text-zinc-200",
       icon: <Users className="w-3.5 h-3.5 text-zinc-400 shrink-0" />,
     },
@@ -305,11 +305,10 @@ export default function AdminTrainersPage() {
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
             <Award className="w-6 h-6 sm:w-7 sm:h-7 text-emerald-400 shrink-0" />
-            Danh Sách Huấn Luyện Viên
+            Personal Trainer Directory
           </h1>
           <p className="text-xs text-zinc-400 mt-1">
-            Tổng hợp danh sách Huấn luyện viên cá nhân (PT) và theo dõi trạng
-            thái phê duyệt hồ sơ
+            Directory of Personal Trainers (PT) and profile verification status
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
@@ -318,8 +317,8 @@ export default function AdminTrainersPage() {
             className="flex items-center gap-1.5 px-3.5 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm shrink-0"
           >
             <CalendarDays className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Thời Khóa Biểu & Ca Dạy</span>
-            <span className="sm:hidden">Thời Khóa Biểu</span>
+            <span className="hidden sm:inline">Schedule & Shifts</span>
+            <span className="sm:hidden">Schedule</span>
           </Link>
           <button
             onClick={handleRefresh}
@@ -329,7 +328,7 @@ export default function AdminTrainersPage() {
             <RefreshCw
               className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-emerald-400" : ""}`}
             />
-            <span>Làm mới</span>
+            <span>Refresh</span>
           </button>
         </div>
       </div>
@@ -347,7 +346,7 @@ export default function AdminTrainersPage() {
             }`}
           >
             <Users className="w-4 h-4" />
-            <span>Danh Sách Huấn Luyện Viên</span>
+            <span>Trainer Directory</span>
           </button>
           <button
             type="button"
@@ -359,7 +358,7 @@ export default function AdminTrainersPage() {
             }`}
           >
             <Award className="w-4 h-4" />
-            <span>Duyệt Chứng Chỉ Bổ Sung</span>
+            <span>Verify Pending Certificates</span>
             {pendingCerts.length > 0 && (
               <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500/20 border border-amber-500/30 text-amber-300 font-bold">
                 {pendingCerts.length}
@@ -389,7 +388,7 @@ export default function AdminTrainersPage() {
               <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Tìm theo tên HLV, email, số điện thoại hoặc chuyên môn..."
+                placeholder="Search by trainer name, email, phone or specialization..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full bg-[#090d14] border border-white/[0.08] focus:border-white/25 rounded-lg py-2 pl-9 pr-3 text-xs text-white placeholder-zinc-500 focus:outline-none transition-colors"
@@ -422,7 +421,7 @@ export default function AdminTrainersPage() {
               {isTierDropdownOpen && (
                 <div className="absolute left-0 right-0 top-full mt-1.5 w-full bg-[#111622] border border-white/[0.1] rounded-xl shadow-xl overflow-hidden z-50 py-1">
                   <div className="px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 border-b border-white/[0.07]">
-                    Cấp bậc Huấn luyện viên
+                    Trainer Tier
                   </div>
                   {tierFilterOptions.map((opt) => {
                     const isSelected = opt.value === tierFilter;
@@ -483,7 +482,7 @@ export default function AdminTrainersPage() {
               {isFilterDropdownOpen && (
                 <div className="absolute left-0 right-0 top-full mt-1.5 w-full bg-[#111622] border border-white/[0.1] rounded-xl shadow-xl overflow-hidden z-50 py-1">
                   <div className="px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 border-b border-white/[0.07]">
-                    Trạng thái hồ sơ
+                    Profile Status
                   </div>
                   {filterOptions.map((opt) => {
                     const isSelected = opt.value === approvalFilter;
@@ -526,25 +525,25 @@ export default function AdminTrainersPage() {
                 <thead>
                   <tr className="border-b border-white/[0.07] bg-white/[0.02] text-zinc-400 text-[11px] font-semibold">
                     <th className="py-3 px-3.5 whitespace-nowrap">
-                      Huấn luyện viên
+                      Trainer
                     </th>
                     <th className="py-3 px-2.5 whitespace-nowrap text-center">
-                      Cấp bậc
+                      Tier
                     </th>
                     <th className="py-3 px-2.5 whitespace-nowrap">
-                      Chuyên môn
+                      Specialization
                     </th>
                     <th className="py-3 px-2 whitespace-nowrap text-center">
-                      Kinh nghiệm
+                      Experience
                     </th>
                     <th className="py-3 px-2 whitespace-nowrap text-center">
-                      Đánh giá
+                      Rating
                     </th>
                     <th className="py-3 px-2.5 whitespace-nowrap text-center">
-                      Trạng thái
+                      Status
                     </th>
                     <th className="py-3 px-3.5 whitespace-nowrap text-right">
-                      Thao tác
+                      Actions
                     </th>
                   </tr>
                 </thead>
@@ -558,7 +557,7 @@ export default function AdminTrainersPage() {
                         <div className="flex flex-col items-center justify-center gap-2">
                           <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
                           <span className="text-xs uppercase tracking-wider font-semibold">
-                            Đang tải danh sách huấn luyện viên...
+                            Loading trainer directory...
                           </span>
                         </div>
                       </td>
@@ -572,7 +571,7 @@ export default function AdminTrainersPage() {
                         <div className="flex flex-col items-center justify-center gap-2">
                           <Inbox className="w-8 h-8 text-zinc-600" />
                           <span className="text-sm font-semibold">
-                            Không tìm thấy huấn luyện viên nào phù hợp.
+                            No matching trainers found.
                           </span>
                         </div>
                       </td>
@@ -650,7 +649,7 @@ export default function AdminTrainersPage() {
 
                         {/* Experience */}
                         <td className="py-3 px-2 text-zinc-300 font-medium text-center whitespace-nowrap tabular-nums">
-                          {pt.experienceYears} năm
+                          {pt.experienceYears} yrs
                         </td>
 
                         {/* Rating */}
@@ -661,22 +660,22 @@ export default function AdminTrainersPage() {
                           </div>
                         </td>
 
-                        {/* Trạng thái duyệt hồ sơ */}
+                        {/* Profile approval status */}
                         <td className="py-3 px-2.5 text-center whitespace-nowrap">
                           {pt.approvalStatus === "APPROVED" ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border bg-emerald-500/10 border-emerald-500/20 text-emerald-400 whitespace-nowrap">
                               <ShieldCheck className="w-3 h-3 shrink-0" />
-                              <span>Đã duyệt</span>
+                              <span>Approved</span>
                             </span>
                           ) : pt.approvalStatus === "PENDING" ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border bg-amber-500/10 border-amber-500/20 text-amber-400 whitespace-nowrap">
                               <Sparkles className="w-3 h-3 shrink-0" />
-                              <span>Chờ duyệt</span>
+                              <span>Pending</span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border bg-rose-500/10 border-rose-500/20 text-rose-400 whitespace-nowrap">
                               <XCircle className="w-3 h-3 shrink-0" />
-                              <span>Từ chối</span>
+                              <span>Rejected</span>
                             </span>
                           )}
                         </td>
@@ -687,7 +686,7 @@ export default function AdminTrainersPage() {
                             <Link
                               href={`/admin/schedule?trainerId=${pt.id}`}
                               className="p-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
-                              title="Xem thời khóa biểu & ca dạy"
+                              title="View schedule & shifts"
                             >
                               <CalendarDays className="w-3.5 h-3.5" />
                             </Link>
@@ -695,7 +694,7 @@ export default function AdminTrainersPage() {
                               type="button"
                               onClick={() => handleViewDetail(pt.id)}
                               className="p-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
-                              title="Xem chi tiết hồ sơ & xét duyệt"
+                              title="View profile details & review"
                             >
                               <Eye className="w-3.5 h-3.5" />
                             </button>
@@ -712,12 +711,12 @@ export default function AdminTrainersPage() {
             {!isLoading && totalItems > 0 && (
               <div className="p-3.5 border-t border-white/[0.07] bg-white/[0.01] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
                 <div>
-                  Hiển thị{" "}
+                  Showing{" "}
                   <span className="font-semibold text-white tabular-nums">
                     {trainers.length}
                   </span>{" "}
                   / <span className="font-semibold text-white tabular-nums">{totalItems}</span>{" "}
-                  bản ghi
+                  records
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -725,10 +724,10 @@ export default function AdminTrainersPage() {
                     disabled={currentPage <= 1}
                     className="px-3 py-1 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
-                    Trước
+                    Previous
                   </button>
                   <span className="px-1 text-zinc-400 tabular-nums">
-                    Trang {currentPage} / {totalPages}
+                    Page {currentPage} of {totalPages}
                   </span>
                   <button
                     onClick={() =>
@@ -737,7 +736,7 @@ export default function AdminTrainersPage() {
                     disabled={currentPage >= totalPages}
                     className="px-3 py-1 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
-                    Sau
+                    Next
                   </button>
                 </div>
               </div>
@@ -751,10 +750,10 @@ export default function AdminTrainersPage() {
             <div>
               <h2 className="text-sm font-semibold text-white flex items-center gap-2">
                 <Award className="w-4 h-4 text-emerald-400" />
-                Hàng đợi chứng chỉ chờ thẩm định
+                Certificate Verification Queue
               </h2>
               <p className="text-[11px] text-zinc-400 mt-0.5">
-                Các chứng chỉ thể hình chuyên môn do HLV nộp bổ sung cần quản lý xác thực
+                Specialized fitness certificates submitted by trainers awaiting manager verification
               </p>
             </div>
             <button
@@ -765,7 +764,7 @@ export default function AdminTrainersPage() {
               <RefreshCw
                 className={`w-3.5 h-3.5 ${isCertsLoading ? "animate-spin text-emerald-400" : ""}`}
               />
-              Làm mới
+              Refresh
             </button>
           </div>
 
@@ -773,12 +772,12 @@ export default function AdminTrainersPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-white/[0.07] bg-white/[0.02] text-[11px] font-semibold text-zinc-400">
-                  <th className="py-3 px-4">Huấn luyện viên</th>
-                  <th className="py-3 px-4">Tên chứng chỉ</th>
-                  <th className="py-3 px-4">Đơn vị cấp</th>
-                  <th className="py-3 px-4">Ngày cấp / Hạn dùng</th>
-                  <th className="py-3 px-4 text-center">Trạng thái</th>
-                  <th className="py-3 px-4 text-right">Thao tác</th>
+                  <th className="py-3 px-4">Trainer</th>
+                  <th className="py-3 px-4">Certificate Name</th>
+                  <th className="py-3 px-4">Issuing Body</th>
+                  <th className="py-3 px-4">Issued / Expiry Date</th>
+                  <th className="py-3 px-4 text-center">Status</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.04] text-xs">
@@ -788,7 +787,7 @@ export default function AdminTrainersPage() {
                       <div className="flex flex-col items-center justify-center gap-2.5">
                         <Loader2 className="w-7 h-7 text-emerald-400 animate-spin" />
                         <span className="text-xs">
-                          Đang tải danh sách chứng chỉ chờ duyệt...
+                          Loading pending certificates...
                         </span>
                       </div>
                     </td>
@@ -799,10 +798,10 @@ export default function AdminTrainersPage() {
                       <div className="flex flex-col items-center justify-center gap-2">
                         <Inbox className="w-10 h-10 text-zinc-600" />
                         <span className="text-xs font-medium text-zinc-300">
-                          Không có chứng chỉ nào đang chờ duyệt
+                          No certificates awaiting verification
                         </span>
                         <span className="text-[11px] text-zinc-500">
-                          Tất cả chứng chỉ bổ sung của HLV đã được xử lý xong.
+                          All supplementary certificates have been reviewed.
                         </span>
                       </div>
                     </td>
@@ -844,14 +843,14 @@ export default function AdminTrainersPage() {
                       </td>
                       <td className="py-3.5 px-4 text-zinc-400 text-[11px]">
                         <div>
-                          Cấp:{" "}
-                          {new Date(cert.issueDate).toLocaleDateString("vi-VN")}
+                          Issued:{" "}
+                          {new Date(cert.issueDate).toLocaleDateString("en-US")}
                         </div>
                         {cert.expiryDate && (
                           <div className="text-zinc-500">
-                            Hạn:{" "}
+                            Expires:{" "}
                             {new Date(cert.expiryDate).toLocaleDateString(
-                              "vi-VN",
+                              "en-US",
                             )}
                           </div>
                         )}
@@ -859,7 +858,7 @@ export default function AdminTrainersPage() {
                       <td className="py-3.5 px-4 text-center">
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-amber-500/10 border-amber-500/30 text-amber-400">
                           <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                          <span>Chờ duyệt</span>
+                          <span>Pending</span>
                         </span>
                       </td>
                       <td className="py-3.5 px-4 text-right">
@@ -871,7 +870,7 @@ export default function AdminTrainersPage() {
                           }}
                           className="px-3 py-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 text-xs font-semibold transition-all cursor-pointer shadow-sm"
                         >
-                          Thẩm định
+                          Verify
                         </button>
                       </td>
                     </tr>
@@ -893,7 +892,7 @@ export default function AdminTrainersPage() {
         }}
         onSuccess={() => {
           fetchPendingCerts();
-          toast.success("Thành công", "Đã cập nhật trạng thái chứng chỉ.");
+          toast.success("Success", "Certificate status updated successfully.");
         }}
       />
 

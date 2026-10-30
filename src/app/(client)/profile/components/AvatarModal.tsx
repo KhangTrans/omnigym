@@ -45,9 +45,9 @@ export default function AvatarModal({
       onAvatarUpdated(newAvatar);
       updateUser({ avatarUrl: newAvatar });
       onClose();
-      onToast("Cập nhật ảnh đại diện thành công!");
+      onToast("Avatar updated successfully!");
     } catch (error: any) {
-      alert(error.message || "Lỗi kết nối khi tải ảnh đại diện lên máy chủ.");
+      alert(error.message || "Failed to upload avatar to server.");
     } finally {
       setIsUploadingAvatar(false);
     }
@@ -58,7 +58,7 @@ export default function AvatarModal({
       <div className="bg-[#111622] border border-white/[0.08] rounded-xl w-full max-w-[480px] overflow-hidden shadow-2xl animate-scale-up text-left">
         <div className="p-5 border-b border-white/[0.08] flex items-center justify-between">
           <h3 className="text-sm font-semibold uppercase text-white tracking-wider">
-            Cập Nhật Ảnh Đại Diện
+            Update Avatar
           </h3>
           <button
             type="button"
@@ -91,10 +91,10 @@ export default function AvatarModal({
             </div>
             <div>
               <p className="text-xs font-semibold text-white">
-                Nhấp để tải ảnh lên
+                Click to upload photo
               </p>
               <p className="text-[10px] text-zinc-400 mt-1">
-                Hỗ trợ PNG, JPG hoặc WEBP. Dung lượng tối đa 5MB
+                Supports PNG, JPG, or WEBP. Maximum size 5MB
               </p>
             </div>
           </div>
@@ -117,7 +117,7 @@ export default function AvatarModal({
 
             <div className="space-y-1.5">
               <div className="flex justify-between items-center text-[10px] font-medium text-zinc-400">
-                <span>Phóng to / Thu nhỏ:</span>
+                <span>Zoom In / Out:</span>
                 <span className="tabular-nums">{avatarZoom}%</span>
               </div>
               <input
@@ -138,7 +138,7 @@ export default function AvatarModal({
             onClick={onClose}
             className="px-4 py-2 bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] text-zinc-300 font-medium text-xs rounded-lg transition-colors cursor-pointer"
           >
-            Hủy
+            Cancel
           </button>
           <button
             type="button"
@@ -146,7 +146,7 @@ export default function AvatarModal({
             onClick={handleSaveAvatar}
             className="px-5 py-2 bg-zinc-100 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed text-zinc-950 font-semibold text-xs rounded-lg shadow-xs transition-colors cursor-pointer"
           >
-            {isUploadingAvatar ? "Đang lưu ảnh..." : "Lưu ảnh"}
+            {isUploadingAvatar ? "Saving image..." : "Save Image"}
           </button>
         </div>
       </div>

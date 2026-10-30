@@ -30,21 +30,21 @@ export default function PackageFilterTabs({
   }[] = [
     {
       id: "all",
-      label: "Tất cả gói tập",
+      label: "All Packages",
       icon: LayoutGrid,
       count: totalCount > 0 ? totalCount : undefined,
       colorActive: "bg-emerald-500 text-zinc-950 border-emerald-500 shadow-emerald-500/20",
     },
     {
       id: "gym",
-      label: "Gói hội viên Gym",
+      label: "Gym Membership",
       icon: Dumbbell,
       count: membershipCount,
       colorActive: "bg-emerald-500 text-zinc-950 border-emerald-500 shadow-emerald-500/20",
     },
     {
       id: "pt",
-      label: "Gói luyện PT",
+      label: "PT Training",
       icon: UserCheck,
       count: ptCount,
       colorActive: "bg-emerald-500 text-zinc-950 border-emerald-500 shadow-emerald-500/20",

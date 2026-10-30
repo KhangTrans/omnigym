@@ -208,25 +208,25 @@ export default function StaffDashboardView() {
       return todayCheckIns.hourlyDensity
         .filter((item) => item.hour >= 5 && item.hour <= 22)
         .map((item) => ({
-          hourLabel: `${item.hour}h`,
-          lượt: item.count,
+          hourLabel: `${item.hour}:00`,
+          volume: item.count,
         }));
     }
     // Fallback template hours from 05:00 to 22:00
     return [
-      { hourLabel: "6h", lượt: 4 },
-      { hourLabel: "8h", lượt: 12 },
-      { hourLabel: "10h", lượt: 8 },
-      { hourLabel: "12h", lượt: 6 },
-      { hourLabel: "14h", lượt: 9 },
-      { hourLabel: "16h", lượt: 18 },
-      { hourLabel: "18h", lượt: 28 },
-      { hourLabel: "20h", lượt: 16 },
-      { hourLabel: "22h", lượt: 5 },
+      { hourLabel: "06:00", volume: 4 },
+      { hourLabel: "08:00", volume: 12 },
+      { hourLabel: "10:00", volume: 8 },
+      { hourLabel: "12:00", volume: 6 },
+      { hourLabel: "14:00", volume: 9 },
+      { hourLabel: "16:00", volume: 18 },
+      { hourLabel: "18:00", volume: 28 },
+      { hourLabel: "20:00", volume: 16 },
+      { hourLabel: "22:00", volume: 5 },
     ];
   }, [todayCheckIns.hourlyDensity]);
 
-  const staffName = user?.fullName || "Nhân viên Lễ tân";
+  const staffName = user?.fullName || "Front Desk Staff";
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-10">
@@ -242,13 +242,13 @@ export default function StaffDashboardView() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
-              Ca trực lễ tân đang hoạt động
+              Reception Shift Active
             </div>
             <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-              Xin chào, {staffName} 👋
+              Welcome back, {staffName} 👋
             </h1>
             <p className="text-xs sm:text-sm text-zinc-400 max-w-xl">
-              Bàn làm việc quầy lễ tân: Quản lý điểm danh vào cổng, tra cứu hồ sơ khách hàng và lập hóa đơn thu phí nhanh chóng.
+              Front Desk Workspace: Manage entry check-ins, look up customer profiles, and process cashier payments quickly.
             </p>
           </div>
 
@@ -259,7 +259,7 @@ export default function StaffDashboardView() {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-zinc-950 font-bold text-xs shadow-lg shadow-emerald-500/20 transition-all cursor-pointer active:scale-95"
             >
               <QrCode className="w-4 h-4 text-zinc-950" />
-              <span>Quét mã Check-in</span>
+              <span>Scan Check-in</span>
             </Link>
 
             <Link
@@ -267,7 +267,7 @@ export default function StaffDashboardView() {
               className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-200 hover:text-white font-semibold text-xs transition-all shadow-sm cursor-pointer"
             >
               <Receipt className="w-4 h-4 text-emerald-400" />
-              <span>Lập hóa đơn</span>
+              <span>New Invoice</span>
             </Link>
 
             <Link
@@ -275,12 +275,12 @@ export default function StaffDashboardView() {
               className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-200 hover:text-white font-semibold text-xs transition-all shadow-sm cursor-pointer"
             >
               <Search className="w-4 h-4 text-zinc-400" />
-              <span>Tra cứu khách</span>
+              <span>Lookup Client</span>
             </Link>
 
             <button
               onClick={fetchData}
-              title="Làm mới dữ liệu"
+              title="Refresh data"
               className="p-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-400 hover:text-white transition-colors cursor-pointer"
             >
               <RotateCcw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
@@ -295,7 +295,7 @@ export default function StaffDashboardView() {
         <div className="p-4 sm:p-5 rounded-2xl bg-[#0f141f] border border-white/[0.08] shadow-sm relative overflow-hidden group hover:border-emerald-500/30 transition-all">
           <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Khách vào hôm nay
+              Today's Check-ins
             </span>
             <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shadow-sm">
               <Activity className="w-4 h-4" />
@@ -306,10 +306,10 @@ export default function StaffDashboardView() {
               <span className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight tabular-nums">
                 {todayCheckIns.totalToday}
               </span>
-              <span className="text-xs text-zinc-400 font-medium">lượt vào</span>
+              <span className="text-xs text-zinc-400 font-medium">entries</span>
             </div>
             <p className="text-[11px] text-zinc-500 mt-1 flex items-center gap-1.5">
-              <span className="text-emerald-400 font-semibold">{todayCheckIns.uniqueMembers}</span> hội viên độc lập đến tập
+              <span className="text-emerald-400 font-semibold">{todayCheckIns.uniqueMembers}</span> unique members checked in
             </p>
           </div>
         </div>
@@ -318,7 +318,7 @@ export default function StaffDashboardView() {
         <div className="p-4 sm:p-5 rounded-2xl bg-[#0f141f] border border-white/[0.08] shadow-sm relative overflow-hidden group hover:border-emerald-500/30 transition-all">
           <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Tỷ lệ hợp lệ vào cổng
+              Entry Validation Rate
             </span>
             <div className="w-9 h-9 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-400 shadow-sm">
               <ShieldCheck className="w-4 h-4" />
@@ -329,10 +329,10 @@ export default function StaffDashboardView() {
               <span className="text-2xl sm:text-3xl font-extrabold text-teal-400 tracking-tight tabular-nums">
                 {todayCheckIns.successRate}%
               </span>
-              <span className="text-xs text-zinc-400 font-medium">hợp lệ</span>
+              <span className="text-xs text-zinc-400 font-medium">valid</span>
             </div>
             <p className="text-[11px] text-zinc-500 mt-1">
-              Đối soát tự động qua Turnstile QR
+              Automated verification via Turnstile QR
             </p>
           </div>
         </div>
@@ -341,7 +341,7 @@ export default function StaffDashboardView() {
         <div className="p-4 sm:p-5 rounded-2xl bg-[#0f141f] border border-white/[0.08] shadow-sm relative overflow-hidden group hover:border-amber-500/30 transition-all">
           <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Khung giờ cao điểm
+              Peak Traffic Hours
             </span>
             <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shadow-sm">
               <Clock className="w-4 h-4" />
@@ -354,7 +354,7 @@ export default function StaffDashboardView() {
               </span>
             </div>
             <p className="text-[11px] text-zinc-500 mt-1">
-              Dự báo lưu lượng khách đông nhất
+              Forecasted highest visitor traffic
             </p>
           </div>
         </div>
@@ -363,7 +363,7 @@ export default function StaffDashboardView() {
         <div className="p-4 sm:p-5 rounded-2xl bg-[#0f141f] border border-white/[0.08] shadow-sm relative overflow-hidden group hover:border-blue-500/30 transition-all">
           <div className="flex items-center justify-between text-zinc-400">
             <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Tổng hội viên phòng tập
+              Total Gym Members
             </span>
             <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 shadow-sm">
               <Users className="w-4 h-4" />
@@ -374,10 +374,10 @@ export default function StaffDashboardView() {
               <span className="text-2xl sm:text-3xl font-extrabold text-blue-400 tracking-tight tabular-nums">
                 {customerStats.total}
               </span>
-              <span className="text-xs text-zinc-400 font-medium">hội viên</span>
+              <span className="text-xs text-zinc-400 font-medium">members</span>
             </div>
             <p className="text-[11px] text-zinc-500 mt-1 flex items-center gap-1.5">
-              <span className="text-emerald-400 font-semibold">{customerStats.active}</span> đang hoạt động
+              <span className="text-emerald-400 font-semibold">{customerStats.active}</span> active
             </p>
           </div>
         </div>
@@ -393,17 +393,17 @@ export default function StaffDashboardView() {
               <div className="space-y-0.5">
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-emerald-400" />
-                  Mật độ lưu lượng khách trong ngày
+                  Daily Visitor Traffic Density
                 </h3>
                 <p className="text-xs text-zinc-400">
-                  Phân bố số lượt check-in theo khung giờ 06h - 22h
+                  Check-in distribution from 06:00 to 22:00
                 </p>
               </div>
               <Link
                 href="/admin/check-in?tab=statistics"
                 className="text-xs text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1"
               >
-                <span>Xem phân tích chi tiết</span>
+                <span>View detailed analytics</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -440,11 +440,11 @@ export default function StaffDashboardView() {
                       fontSize: "12px",
                       color: "#f4f4f5",
                     }}
-                    formatter={(value: any) => [`${value} lượt check-in`, "Lưu lượng"]}
+                    formatter={(value: any) => [`${value} check-ins`, "Volume"]}
                   />
                   <Area
                     type="monotone"
-                    dataKey="lượt"
+                    dataKey="volume"
                     stroke="#10b981"
                     strokeWidth={2.5}
                     fillOpacity={1}
@@ -461,17 +461,17 @@ export default function StaffDashboardView() {
               <div className="space-y-0.5">
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   <QrCode className="w-4 h-4 text-emerald-400" />
-                  Điểm danh gần đây (Live Feed)
+                  Recent Check-ins (Live Feed)
                 </h3>
                 <p className="text-xs text-zinc-400">
-                  Danh sách khách vừa quét mã thành công tại cổng xoay
+                  Members successfully scanned at the turnstile gate
                 </p>
               </div>
               <Link
                 href="/admin/check-in"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/20 text-xs font-semibold transition-colors"
               >
-                <span>Mở máy quét</span>
+                <span>Open Scanner</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -482,7 +482,7 @@ export default function StaffDashboardView() {
                   const checkInDate = new Date(log.checkInTime);
                   const timeFormatted = isNaN(checkInDate.getTime())
                     ? log.checkInTime
-                    : checkInDate.toLocaleTimeString("vi-VN", {
+                    : checkInDate.toLocaleTimeString("en-US", {
                         hour: "2-digit",
                         minute: "2-digit",
                         second: "2-digit",
@@ -500,11 +500,11 @@ export default function StaffDashboardView() {
                                 .split(" ")
                                 .filter(Boolean)
                                 .slice(-1)[0][0]
-                            : "HV"}
+                            : "M"}
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs font-semibold text-white truncate">
-                            {log.customer?.fullName || "Hội viên OmniGym"}
+                            {log.customer?.fullName || "OmniGym Member"}
                           </p>
                           <p className="text-[11px] text-zinc-400 truncate flex items-center gap-1.5 mt-0.5">
                             <span className="font-mono text-zinc-300">
@@ -512,7 +512,7 @@ export default function StaffDashboardView() {
                             </span>
                             <span>•</span>
                             <span className="text-emerald-400/90 font-medium">
-                              {log.customer?.packageName || "Gói tập hợp lệ"}
+                              {log.customer?.packageName || "Valid Package"}
                             </span>
                           </p>
                         </div>
@@ -521,7 +521,7 @@ export default function StaffDashboardView() {
                       <div className="text-right shrink-0">
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                           <CheckCircle2 className="w-3 h-3" />
-                          Hợp lệ
+                          Valid
                         </span>
                         <p className="text-[10px] text-zinc-500 font-mono mt-1">
                           {timeFormatted}
@@ -532,7 +532,7 @@ export default function StaffDashboardView() {
                 })
               ) : (
                 <div className="py-8 text-center text-zinc-500 text-xs italic">
-                  Chưa có lượt check-in nào trong ca hôm nay.
+                  No check-ins recorded during today's shift yet.
                 </div>
               )}
             </div>
@@ -547,17 +547,17 @@ export default function StaffDashboardView() {
               <div className="space-y-0.5">
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   <Receipt className="w-4 h-4 text-emerald-400" />
-                  Giao dịch quầy thu ngân gần đây
+                  Recent Front Desk Payments
                 </h3>
                 <p className="text-xs text-zinc-400">
-                  Hóa đơn đóng phí & gia hạn gói tập
+                  Membership fee invoices and package renewals
                 </p>
               </div>
               <Link
                 href="/admin/payments"
                 className="text-xs text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1"
               >
-                <span>Xem tất cả</span>
+                <span>View all</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -568,7 +568,7 @@ export default function StaffDashboardView() {
                   const txDate = new Date(tx.payment_time);
                   const timeFormatted = isNaN(txDate.getTime())
                     ? tx.payment_time
-                    : txDate.toLocaleDateString("vi-VN", {
+                    : txDate.toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "2-digit",
                         hour: "2-digit",
@@ -592,7 +592,7 @@ export default function StaffDashboardView() {
                                 : "bg-amber-500/15 text-amber-400"
                             }`}
                           >
-                            {tx.status === "PAID" ? "Đã thu" : "Chờ thu"}
+                            {tx.status === "PAID" ? "Paid" : "Pending"}
                           </span>
                         </div>
                         <p className="text-xs text-white font-medium truncate mt-0.5">
@@ -605,7 +605,7 @@ export default function StaffDashboardView() {
 
                       <div className="text-right shrink-0">
                         <p className="text-xs font-bold text-emerald-400 tabular-nums">
-                          {new Intl.NumberFormat("vi-VN", {
+                          {new Intl.NumberFormat("en-US", {
                             style: "currency",
                             currency: "VND",
                           }).format(tx.amount || 0)}
@@ -619,7 +619,7 @@ export default function StaffDashboardView() {
                 })
               ) : (
                 <div className="py-8 text-center text-zinc-500 text-xs italic">
-                  Chưa có giao dịch thanh toán nào được ghi nhận.
+                  No payment transactions recorded yet.
                 </div>
               )}
             </div>
@@ -631,17 +631,17 @@ export default function StaffDashboardView() {
               <div className="space-y-0.5">
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   <Users className="w-4 h-4 text-blue-400" />
-                  Hội viên mới đăng ký
+                  Newly Registered Members
                 </h3>
                 <p className="text-xs text-zinc-400">
-                  Khách hàng mới cần chăm sóc & tư vấn
+                  New clients for onboarding & support
                 </p>
               </div>
               <Link
                 href="/admin/customers"
                 className="text-xs text-blue-400 hover:text-blue-300 font-medium flex items-center gap-1"
               >
-                <span>Danh sách khách</span>
+                <span>Member list</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -655,14 +655,14 @@ export default function StaffDashboardView() {
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-8 h-8 rounded-full bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-xs font-bold text-blue-400 shrink-0">
-                        {cus.accounts?.fullName ? cus.accounts.fullName[0] : "K"}
+                        {cus.accounts?.fullName ? cus.accounts.fullName[0] : "M"}
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-zinc-200 truncate">
-                          {cus.accounts?.fullName || "Khách hàng mới"}
+                          {cus.accounts?.fullName || "New Member"}
                         </p>
                         <p className="text-[10px] text-zinc-400 font-mono">
-                          {cus.customer_code} • {cus.accounts?.phone || "Chưa có SĐT"}
+                          {cus.customer_code} • {cus.accounts?.phone || "No phone number"}
                         </p>
                       </div>
                     </div>
@@ -670,7 +670,7 @@ export default function StaffDashboardView() {
                     <Link
                       href="/admin/customers"
                       className="p-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-white transition-colors"
-                      title="Xem chi tiết"
+                      title="View details"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                     </Link>
@@ -678,7 +678,7 @@ export default function StaffDashboardView() {
                 ))
               ) : (
                 <div className="py-6 text-center text-zinc-500 text-xs italic">
-                  Chưa có hội viên mới nào trong danh sách.
+                  No new members in the list.
                 </div>
               )}
             </div>

@@ -20,10 +20,10 @@ export default function StaffDetailModal({
   if (!isOpen || !staff) return null;
 
   const formatDate = (dateStr?: string | Date) => {
-    if (!dateStr) return "Chưa cập nhật";
+    if (!dateStr) return "Not updated";
     try {
       const d = new Date(dateStr);
-      return isNaN(d.getTime()) ? String(dateStr) : d.toLocaleDateString("vi-VN");
+      return isNaN(d.getTime()) ? String(dateStr) : d.toLocaleDateString("en-US");
     } catch {
       return String(dateStr);
     }
@@ -36,7 +36,7 @@ export default function StaffDetailModal({
         <div className="p-5 md:p-6 border-b border-white/[0.06] flex items-start justify-between bg-[#111622]">
           <div className="space-y-1">
             <h3 className="text-base md:text-lg font-semibold text-white tracking-tight">
-              Chi tiết nhân viên
+              Staff Member Profile Details
             </h3>
             <p className="text-xs font-medium text-emerald-400">
               {staff.fullName}
@@ -46,7 +46,7 @@ export default function StaffDetailModal({
           <button
             onClick={onClose}
             className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.05] transition-colors cursor-pointer"
-            title="Đóng"
+            title="Close"
           >
             <X className="w-5 h-5" />
           </button>
@@ -54,27 +54,27 @@ export default function StaffDetailModal({
 
         {/* Content Body */}
         <div className="p-5 md:p-6 space-y-6 overflow-y-auto flex-1 custom-scrollbar">
-          {/* Nhóm 1: Thông tin nhân viên */}
+          {/* Group 1: Personal info */}
           <div className="space-y-3.5">
             <h4 className="text-xs font-semibold text-zinc-400">
-              Thông tin nhân viên
+              Personal Information
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {/* Họ và tên */}
+              {/* Full Name */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Họ và tên
+                  Full Name
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white font-medium">
                   {staff.fullName}
                 </div>
               </div>
 
-              {/* Mã nhân viên */}
+              {/* Staff Code */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Mã nhân viên
+                  Staff Code
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-emerald-400 font-mono font-medium">
                   {staff.staffCode}
@@ -84,80 +84,80 @@ export default function StaffDetailModal({
               {/* Email */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Email
+                  Email Address
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
                   {staff.email}
                 </div>
               </div>
 
-              {/* Số điện thoại */}
+              {/* Phone */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Số điện thoại
+                  Phone Number
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white font-mono">
                   {staff.phone || "—"}
                 </div>
               </div>
 
-              {/* Giới tính */}
+              {/* Gender */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Giới tính
+                  Gender
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
                   {staff.gender === "MALE"
-                    ? "Nam"
+                    ? "Male"
                     : staff.gender === "FEMALE"
-                    ? "Nữ"
-                    : "Chưa cập nhật"}
+                    ? "Female"
+                    : "Not specified"}
                 </div>
               </div>
 
-              {/* Ngày sinh */}
+              {/* Date of Birth */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Ngày sinh
+                  Date of Birth
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
-                  {staff.dob ? formatDate(staff.dob) : "Chưa cập nhật"}
+                  {staff.dob ? formatDate(staff.dob) : "Not updated"}
                 </div>
               </div>
 
-              {/* Quê quán */}
+              {/* Hometown */}
               <div className="sm:col-span-2">
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Quê quán
+                  Hometown / Province
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
-                  {staff.hometown || "Chưa cập nhật"}
+                  {staff.hometown || "Not updated"}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Nhóm 2: Quyền truy cập & Tài khoản */}
+          {/* Group 2: Account & Access */}
           <div className="space-y-3.5 pt-2">
             <h4 className="text-xs font-semibold text-zinc-400">
-              Quyền truy cập & Tài khoản
+              Account & System Access
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {/* Ngày bắt đầu / Ngày tạo */}
+              {/* Start Date */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Ngày bắt đầu
+                  Start Date
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
                   {formatDate(staff.createdAt)}
                 </div>
               </div>
 
-              {/* Trạng thái tài khoản */}
+              {/* Account Status */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Trạng thái tài khoản
+                  Account Status
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs flex items-center">
                   <span
@@ -170,7 +170,7 @@ export default function StaffDetailModal({
                         staff.status === "ACTIVE" ? "bg-emerald-400" : "bg-zinc-400"
                       }`}
                     />
-                    {staff.status === "ACTIVE" ? "Đang làm việc" : "Đã nghỉ"}
+                    {staff.status === "ACTIVE" ? "Active" : "Locked"}
                   </span>
                 </div>
               </div>
@@ -185,7 +185,7 @@ export default function StaffDetailModal({
             onClick={onClose}
             className="px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white bg-[#090d14] border border-white/[0.08] rounded-xl hover:bg-white/[0.05] transition-colors cursor-pointer"
           >
-            Đóng
+            Close
           </button>
 
           {onEdit && (
@@ -198,7 +198,7 @@ export default function StaffDetailModal({
               className="px-4 py-2 text-xs font-semibold rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 shadow-xs transition-all flex items-center gap-2 cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" />
-              Chỉnh sửa thông tin
+              Edit Information
             </button>
           )}
         </div>

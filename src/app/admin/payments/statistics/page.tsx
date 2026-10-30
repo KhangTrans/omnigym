@@ -15,7 +15,7 @@ export default function PaymentStatisticsRedirectPage() {
       <div className="flex flex-col items-center gap-3">
         <div className="w-8 h-8 border-2 border-emerald-500/40 border-t-emerald-500 rounded-full animate-spin" />
         <p className="text-xs font-medium tracking-wide text-zinc-400">
-          Đang chuyển tới Báo cáo doanh thu & dòng tiền...
+          Redirecting to Revenue & Cash Flow Reports...
         </p>
       </div>
     </div>

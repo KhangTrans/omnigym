@@ -29,25 +29,25 @@ import {
 } from "@/components/client/exercises";
 
 export default function ClientExercisesPage() {
-  // Bộ lọc tìm kiếm
+  // Search and filter state
   const [filters, setFilters] = useState<ExerciseFilters>({
     search: "",
-    muscle_group: "Tất cả",
-    equipment: "Tất cả",
-    level: "Tất cả",
+    muscle_group: "All",
+    equipment: "All",
+    level: "All",
     hasVideoOnly: false,
   });
 
   const [page, setPage] = useState<number>(1);
   const pageSize = 12;
 
-  // Bài tập đang mở xem nhanh (Modal)
+  // Selected exercise for quick preview modal
   const [selectedExercise, setSelectedExercise] = useState<ExerciseItem | null>(
     null
   );
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
-  // Xây dựng params cho API
+  // Construct query parameters for API
   const queryParams = useMemo(() => {
     const p: Record<string, string | number> = {
       page,
@@ -55,13 +55,13 @@ export default function ClientExercisesPage() {
       isCustom: "false",
     };
     if (filters.search.trim()) p.search = filters.search.trim();
-    if (filters.muscle_group !== "Tất cả") p.muscle_group = filters.muscle_group;
-    if (filters.equipment !== "Tất cả") p.equipment = filters.equipment;
-    if (filters.level !== "Tất cả") p.level = filters.level;
+    if (filters.muscle_group !== "Tất cả" && filters.muscle_group !== "All") p.muscle_group = filters.muscle_group;
+    if (filters.equipment !== "Tất cả" && filters.equipment !== "All") p.equipment = filters.equipment;
+    if (filters.level !== "Tất cả" && filters.level !== "All") p.level = filters.level;
     return p;
   }, [filters, page]);
 
-  // SWR Fetcher kết nối API thật
+  // SWR API fetch
   const { data, error, isLoading, mutate } = useSWR<ExerciseListResponse>(
     ["/api/exercises", queryParams],
     ([url, params]: [string, Record<string, string | number>]) =>
@@ -72,7 +72,7 @@ export default function ClientExercisesPage() {
     }
   );
 
-  // Xử lý filter phía client nếu có toggle "Chỉ có video"
+  // Client-side video filtering
   const exercises = useMemo(() => {
     if (!data?.data) return [];
     if (filters.hasVideoOnly) {
@@ -85,15 +85,15 @@ export default function ClientExercisesPage() {
 
   const handleFilterChange = (newFilters: ExerciseFilters) => {
     setFilters(newFilters);
-    setPage(1); // Reset về trang 1 khi đổi bộ lọc
+    setPage(1);
   };
 
   const handleResetFilters = () => {
     setFilters({
       search: "",
-      muscle_group: "Tất cả",
-      equipment: "Tất cả",
-      level: "Tất cả",
+      muscle_group: "All",
+      equipment: "All",
+      level: "All",
       hasVideoOnly: false,
     });
     setPage(1);
@@ -116,14 +116,13 @@ export default function ClientExercisesPage() {
             <div className="space-y-2.5 max-w-2xl">
               <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] text-zinc-300 text-xs font-medium">
                 <Dumbbell className="w-3.5 h-3.5 text-zinc-400" />
-                <span>Thư viện bài tập OmniGym</span>
+                <span>OmniGym Exercise Library</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                Hướng dẫn kỹ thuật & video thị phạm
+                Exercise Technique & Video Demonstrations
               </h1>
               <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                Tra cứu chuẩn kỹ thuật động tác, nhịp thở và các lỗi sai thường gặp
-                cho từng bài tập để đảm bảo an toàn và đạt hiệu quả cơ bắp tối đa.
+                Learn proper exercise form, breathing cues, and avoid common execution mistakes to maximize muscular development safely.
               </p>
             </div>
 
@@ -133,7 +132,7 @@ export default function ClientExercisesPage() {
                 href="/luyen-tap"
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-medium text-zinc-200 transition-colors"
               >
-                <span>Xem lộ trình tập</span>
+                <span>View Workout Schedule</span>
                 <ArrowRight className="w-4 h-4 text-zinc-400" />
               </Link>
             </div>
@@ -142,15 +141,15 @@ export default function ClientExercisesPage() {
           {/* Quick Metrics highlight */}
           <div className="grid grid-cols-2 max-w-sm gap-3 pt-5 mt-5 border-t border-white/[0.07] text-xs">
             <div className="p-3 rounded-lg bg-[#090d14] border border-white/[0.08]">
-              <span className="text-zinc-500 block">Tổng số bài tập</span>
+              <span className="text-zinc-500 block">Total Exercises</span>
               <span className="text-lg font-bold text-white mt-0.5 block tabular-nums">
-                {totalCount} bài
+                {totalCount} exercises
               </span>
             </div>
             <div className="p-3 rounded-lg bg-[#090d14] border border-white/[0.08]">
-              <span className="text-zinc-500 block">Bài tập có video</span>
+              <span className="text-zinc-500 block">Video Demonstrations</span>
               <span className="text-lg font-bold text-emerald-400 mt-0.5 block tabular-nums">
-                {data?.withVideoCount ?? 0} video
+                {data?.withVideoCount ?? 0} videos
               </span>
             </div>
           </div>
@@ -178,10 +177,10 @@ export default function ClientExercisesPage() {
               </div>
               <div className="space-y-1">
                 <h3 className="text-base font-semibold text-white">
-                  Không thể tải danh sách bài tập
+                  Unable to load exercise list
                 </h3>
                 <p className="text-xs text-zinc-400 max-w-md mx-auto">
-                  Đã xảy ra lỗi khi kết nối tới máy chủ dữ liệu. Vui lòng thử lại sau.
+                  An error occurred while connecting to the database server. Please try again later.
                 </p>
               </div>
               <button
@@ -190,7 +189,7 @@ export default function ClientExercisesPage() {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-medium text-zinc-200 transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                Thử tải lại
+                Try Again
               </button>
             </div>
           ) : exercises.length === 0 ? (
@@ -200,18 +199,18 @@ export default function ClientExercisesPage() {
               </div>
               <div className="space-y-1">
                 <h3 className="text-base font-semibold text-white">
-                  Không tìm thấy bài tập phù hợp
+                  No Matching Exercises Found
                 </h3>
                 <p className="text-xs text-zinc-400 max-w-md mx-auto">
-                  Không có bài tập nào khớp với các tiêu chí tìm kiếm hoặc bộ lọc hiện tại của bạn.
+                  No exercises matched your current search query or active filter criteria.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition-colors shadow-xs"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition-colors shadow-xs cursor-pointer"
               >
-                Đặt lại toàn bộ bộ lọc
+                Reset All Filters
               </button>
             </div>
           ) : (
@@ -231,7 +230,7 @@ export default function ClientExercisesPage() {
         {totalPages > 1 && (
           <div className="flex items-center justify-between pt-6 border-t border-white/[0.07]">
             <div className="text-xs text-zinc-400">
-              Trang <span className="font-semibold text-white tabular-nums">{page}</span> trên{" "}
+              Page <span className="font-semibold text-white tabular-nums">{page}</span> of{" "}
               <span className="font-semibold text-white tabular-nums">{totalPages}</span>
             </div>
 
@@ -240,19 +239,19 @@ export default function ClientExercisesPage() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(p - 1, 1))}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:bg-white/[0.08] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:bg-white/[0.08] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
-                <span>Trang trước</span>
+                <span>Previous</span>
               </button>
 
               <button
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:bg-white/[0.08] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:bg-white/[0.08] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
-                <span>Trang sau</span>
+                <span>Next</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>

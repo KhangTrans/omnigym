@@ -38,12 +38,12 @@ export default function LoginPage() {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       if (params.get("session_expired") === "true") {
-        setErrorMsg("Phiên đăng nhập của bạn đã hết hạn. Vui lòng đăng nhập lại để tiếp tục làm việc.");
+        setErrorMsg("Your session has expired. Please sign in again to continue.");
       }
     }
   }, []);
 
-  // Xu ly xac thuc Token Google
+  // Handle Google Token authentication
   const handleGoogleAuthToken = async (idOrAccessToken: string) => {
     if (!idOrAccessToken) return;
 
@@ -62,13 +62,12 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message || "Đăng nhập bằng Google thất bại.");
+        throw new Error(data.message || "Google sign-in failed.");
       }
 
-      // Luu thong tin dang nhap va token JWT RSA
+      // Save user login info & tokens
       login(data.user, data.accessToken, data.refreshToken);
 
-      // Chuyen huong theo vai tro (Admin/Staff -> /admin/dashboard, Trainer -> /trainer/dashboard, Khach -> redirect hoặc /)
       const defaultPath = getRedirectPathByRole(data.user);
       let targetPath = defaultPath;
       if (typeof window !== "undefined") {
@@ -81,7 +80,7 @@ export default function LoginPage() {
       router.push(targetPath);
       router.refresh();
     } catch (err: any) {
-      setErrorMsg(err.message || "Đã xảy ra lỗi khi đăng nhập bằng tài khoản Google.");
+      setErrorMsg(err.message || "An error occurred while signing in with Google.");
     } finally {
       setGoogleLoading(false);
     }
@@ -158,7 +157,7 @@ export default function LoginPage() {
     } else if (typeof window !== "undefined" && (window as any).google?.accounts?.id) {
       (window as any).google.accounts.id.prompt();
     } else {
-      setErrorMsg("Dịch vụ Google đang được tải, vui lòng thử lại sau vài giây.");
+      setErrorMsg("Google services are loading, please try again in a few seconds.");
     }
   };
 
@@ -182,13 +181,12 @@ export default function LoginPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Đăng nhập thất bại. Vui lòng kiểm tra lại email và mật khẩu.");
+        throw new Error(data.message || "Sign-in failed. Please verify your email and password.");
       }
 
-      // Luu thong tin dang nhap va token JWT RSA
+      // Save user session and JWT tokens
       login(data.user, data.accessToken, data.refreshToken);
 
-      // Chuyen huong theo vai tro (Admin/Staff -> /admin/dashboard, Trainer -> /trainer/dashboard, Khach -> redirect hoặc /)
       const defaultPath = getRedirectPathByRole(data.user);
       let targetPath = defaultPath;
       if (typeof window !== "undefined") {
@@ -201,7 +199,7 @@ export default function LoginPage() {
       router.push(targetPath);
       router.refresh();
     } catch (err: any) {
-      setErrorMsg(err.message || "Đã xảy ra lỗi kết nối tới máy chủ.");
+      setErrorMsg(err.message || "Unable to connect to the server.");
     } finally {
       setLoading(false);
     }
@@ -213,26 +211,26 @@ export default function LoginPage() {
       <div className="text-center lg:text-left space-y-2">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
           <Sparkles className="w-3.5 h-3.5" />
-          <span>Cổng đăng nhập hệ thống</span>
+          <span>System Portal</span>
         </div>
         <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-          Chào mừng trở lại!
+          Welcome Back!
         </h2>
         <p className="text-xs sm:text-sm text-zinc-400">
-          Đăng nhập để tiếp tục hành trình tập luyện & bứt phá giới hạn
+          Sign in to continue your training journey & achieve your fitness goals
         </p>
       </div>
 
       {/* Segmented Auth Tabs */}
       <div className="p-1 bg-[#10131c] rounded-xl flex gap-1 border border-white/[0.08] shadow-inner">
         <button className="flex-1 py-2 text-xs font-semibold rounded-lg bg-zinc-800 text-white shadow-sm border border-white/[0.08] transition-all">
-          Đăng nhập
+          Sign In
         </button>
         <Link
           href="/register"
           className="flex-1 py-2 text-xs font-medium rounded-lg text-zinc-400 hover:text-zinc-100 text-center transition-colors"
         >
-          Đăng ký tài khoản
+          Sign Up
         </Link>
       </div>
 
@@ -266,7 +264,7 @@ export default function LoginPage() {
               />
             </svg>
           )}
-          <span>{googleLoading ? "Đang xác thực Google..." : "Tiếp tục với tài khoản Google"}</span>
+          <span>{googleLoading ? "Authenticating with Google..." : "Continue with Google"}</span>
         </button>
       </div>
 
@@ -276,7 +274,7 @@ export default function LoginPage() {
           <div className="w-full border-t border-white/[0.08]"></div>
         </div>
         <span className="relative px-3 text-[11px] font-medium text-zinc-500 bg-[#07090e]">
-          hoặc đăng nhập bằng email
+          or sign in with email
         </span>
       </div>
 
@@ -293,7 +291,7 @@ export default function LoginPage() {
         {/* Email Field */}
         <div>
           <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-            Địa chỉ email
+            Email address
           </label>
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
@@ -305,7 +303,7 @@ export default function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full h-11 pl-10 pr-3.5 bg-[#0e121b] border border-white/[0.09] hover:border-white/[0.18] focus:border-emerald-500/70 focus:ring-4 focus:ring-emerald-500/10 rounded-xl text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-all duration-200"
-              placeholder="tenban@gmail.com"
+              placeholder="name@example.com"
               disabled={loading || googleLoading}
             />
           </div>
@@ -315,7 +313,7 @@ export default function LoginPage() {
         <div>
           <div className="flex justify-between items-center mb-1.5">
             <label className="block text-xs font-medium text-zinc-300">
-              Mật khẩu
+              Password
             </label>
           </div>
           <div className="relative">
@@ -328,7 +326,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full h-11 pl-10 pr-10 bg-[#0e121b] border border-white/[0.09] hover:border-white/[0.18] focus:border-emerald-500/70 focus:ring-4 focus:ring-emerald-500/10 rounded-xl text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-all duration-200"
-              placeholder="Nhập mật khẩu của bạn"
+              placeholder="Enter your password"
               disabled={loading || googleLoading}
             />
             <button
@@ -336,7 +334,7 @@ export default function LoginPage() {
               onClick={() => setShowPassword(!showPassword)}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 p-1 flex items-center justify-center cursor-pointer transition-colors"
               disabled={loading || googleLoading}
-              title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+              title={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -352,14 +350,14 @@ export default function LoginPage() {
               disabled={loading || googleLoading}
             />
             <span className="text-zinc-400 group-hover:text-zinc-300 transition-colors">
-              Ghi nhớ đăng nhập
+              Remember me
             </span>
           </label>
           <Link
             href="/forgot-password"
             className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors hover:underline"
           >
-            Quên mật khẩu?
+            Forgot password?
           </Link>
         </div>
 
@@ -374,26 +372,26 @@ export default function LoginPage() {
           ) : (
             <ArrowRight className="w-4 h-4 text-black" />
           )}
-          <span>{loading ? "Đang xử lý đăng nhập..." : "Đăng nhập ngay"}</span>
+          <span>{loading ? "Signing in..." : "Sign In"}</span>
         </button>
       </form>
 
-      {/* Banner Huấn luyện viên Tuyển dụng */}
+      {/* Personal Trainer Recruitment Banner */}
       <div className="p-3.5 bg-gradient-to-r from-[#101420] to-[#121827] border border-emerald-500/20 rounded-xl flex items-center justify-between gap-3 shadow-sm hover:border-emerald-500/30 transition-all">
         <div className="flex items-center gap-3 min-w-0">
           <div className="size-9 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center shrink-0 shadow-sm">
             <Dumbbell className="size-4 text-emerald-400" />
           </div>
           <div className="text-left min-w-0">
-            <p className="text-xs font-semibold text-white truncate">Bạn là Huấn luyện viên?</p>
-            <p className="text-[11px] text-zinc-400 truncate">Ứng tuyển gia nhập đội ngũ PT OmniGym</p>
+            <p className="text-xs font-semibold text-white truncate">Are you a Personal Trainer?</p>
+            <p className="text-[11px] text-zinc-400 truncate">Join the professional OmniGym coaching team</p>
           </div>
         </div>
         <Link
           href="/dang-ky-pt"
           className="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 hover:border-emerald-500/50 text-emerald-300 hover:text-emerald-200 text-xs font-semibold rounded-lg transition-all shrink-0 cursor-pointer"
         >
-          Ứng tuyển →
+          Apply Now →
         </Link>
       </div>
     </div>

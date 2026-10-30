@@ -82,41 +82,33 @@ export function EditScheduledSessionModal({
   onSuccess,
   onDelete,
 }: EditScheduledSessionModalProps) {
-  // Chế độ chọn nội dung: "template" (đổi sang giáo án mẫu) | "custom" (tự chỉnh sửa các bài tập)
   const [workoutMode, setWorkoutMode] = useState<"template" | "custom">("custom");
 
-  // State danh sách giáo án (Templates)
   const [plans, setPlans] = useState<PlanOption[]>([]);
   const [loadingPlans, setLoadingPlans] = useState(false);
   const [planSearch, setPlanSearch] = useState("");
   const [selectedPlanId, setSelectedPlanId] = useState<string>("");
 
-  // State danh sách bài tập từ thư viện (Exercises Library)
   const [exerciseLibrary, setExerciseLibrary] = useState<ExerciseLibraryItem[]>([]);
   const [loadingExercises, setLoadingExercises] = useState(false);
   const [exerciseSearch, setExerciseSearch] = useState("");
   const [exerciseFilter, setExerciseFilter] = useState<"all" | "gym" | "mine">("all");
 
-  // State bài tập và tiêu đề của buổi tập
   const [customWorkoutTitle, setCustomWorkoutTitle] = useState("");
   const [selectedExercises, setSelectedExercises] = useState<SelectedExerciseConfig[]>([]);
 
-  // Ghi chú ca tập
   const [sessionNotes, setSessionNotes] = useState<string>("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Khởi tạo state từ dữ liệu session được chọn
   useEffect(() => {
     if (!open || !session) return;
 
-    setCustomWorkoutTitle(session.planName || "Buổi tập cá nhân");
+    setCustomWorkoutTitle(session.planName || "Personal Workout Session");
 
-    // Khởi tạo ghi chú sạch (loại bỏ prefix [Slot X | ...] nếu có)
     const rawNotes = session.sessionNotes || "";
     const cleanNotes = rawNotes.replace(/^\[Slot\s+\d+\s*\|[^\]]+\]\s*/i, "").trim();
     setSessionNotes(cleanNotes);
 
-    // Nếu session có sẵn các bài tập cụ thể
     if (session.exercises && session.exercises.length > 0) {
       setWorkoutMode("custom");
       setSelectedExercises(
@@ -131,14 +123,12 @@ export function EditScheduledSessionModal({
         }))
       );
     } else {
-      // Nếu là buổi tập theo planId có sẵn
       setSelectedPlanId(session.planId || "");
       setSelectedExercises([]);
       setWorkoutMode(session.planId ? "template" : "custom");
     }
   }, [open, session]);
 
-  // 1. Tải danh sách giáo án có sẵn từ kho HLV (đã loại bỏ giáo án AI)
   useEffect(() => {
     if (!open) return;
 
@@ -155,7 +145,7 @@ export function EditScheduledSessionModal({
           setPlans(nonAiPlans);
         }
       } catch (err) {
-        console.error("Lỗi khi tải danh sách giáo án:", err);
+        console.error("Error loading plans:", err);
       } finally {
         setLoadingPlans(false);
       }
@@ -164,7 +154,6 @@ export function EditScheduledSessionModal({
     fetchPlans();
   }, [open]);
 
-  // 2. Tải danh sách bài tập từ thư viện
   useEffect(() => {
     if (!open) return;
 
@@ -180,7 +169,7 @@ export function EditScheduledSessionModal({
           setExerciseLibrary(items);
         }
       } catch (err) {
-        console.error("Lỗi khi tải thư viện bài tập:", err);
+        console.error("Error loading exercise library:", err);
       } finally {
         setLoadingExercises(false);
       }
@@ -189,7 +178,6 @@ export function EditScheduledSessionModal({
     fetchExercises();
   }, [open]);
 
-  // Lọc giáo án theo từ khóa tìm kiếm
   const filteredPlans = useMemo(() => {
     if (!planSearch.trim()) return plans;
     const term = planSearch.toLowerCase();
@@ -200,7 +188,6 @@ export function EditScheduledSessionModal({
     );
   }, [plans, planSearch]);
 
-  // Lọc bài tập thư viện
   const filteredExercises = useMemo(() => {
     return exerciseLibrary.filter((ex) => {
       if (exerciseFilter === "gym" && ex.isCustom) return false;
@@ -214,10 +201,9 @@ export function EditScheduledSessionModal({
     });
   }, [exerciseLibrary, exerciseFilter, exerciseSearch]);
 
-  // Thêm bài tập vào danh sách
   const handleAddExercise = (ex: ExerciseLibraryItem) => {
     if (selectedExercises.some((item) => item.exerciseId === ex.id)) {
-      toast.info(`Bài tập "${ex.name}" đã có trong danh sách.`);
+      toast.info(`Exercise "${ex.name}" is already in the list.`);
       return;
     }
 
@@ -235,14 +221,12 @@ export function EditScheduledSessionModal({
     ]);
   };
 
-  // Xóa bài tập khỏi danh sách
   const handleRemoveExercise = (exerciseId: string) => {
     setSelectedExercises((prev) =>
       prev.filter((item) => item.exerciseId !== exerciseId)
     );
   };
 
-  // Cập nhật thông số từng bài tập
   const handleUpdateExerciseConfig = (
     exerciseId: string,
     field: keyof SelectedExerciseConfig,
@@ -255,14 +239,13 @@ export function EditScheduledSessionModal({
     );
   };
 
-  // Gửi cập nhật ca tập
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!session) return;
 
     if (session.status === "COMPLETED") {
-      toast.error("Không thể chỉnh sửa ca tập đã hoàn thành.");
+      toast.error("Completed sessions cannot be modified.");
       return;
     }
 
@@ -275,13 +258,12 @@ export function EditScheduledSessionModal({
 
       if (workoutMode === "template") {
         if (!selectedPlanId) {
-          toast.error("Vui lòng chọn 1 giáo án mẫu.");
+          toast.error("Please select a workout template.");
           return;
         }
         payload.planId = selectedPlanId;
       } else {
-        // Soạn bài tập riêng
-        payload.workoutTitle = customWorkoutTitle.trim() || "Buổi tập cá nhân";
+        payload.workoutTitle = customWorkoutTitle.trim() || "Personal Workout Session";
         if (selectedExercises.length > 0) {
           payload.customExercises = selectedExercises.map((ex) => ({
             exerciseId: ex.exerciseId,
@@ -309,15 +291,15 @@ export function EditScheduledSessionModal({
 
       if (!res.ok) {
         throw new Error(
-          json?.message || "Không thể cập nhật ca tập này."
+          json?.message || "Unable to update this session."
         );
       }
 
-      toast.success(json?.message || "Cập nhật nội dung ca tập thành công!");
+      toast.success(json?.message || "Session updated successfully!");
       onOpenChange(false);
       if (onSuccess) onSuccess();
     } catch (err: any) {
-      toast.error(err.message || "Lỗi khi cập nhật ca tập.");
+      toast.error(err.message || "Error updating session.");
     } finally {
       setSubmitting(false);
     }
@@ -331,17 +313,16 @@ export function EditScheduledSessionModal({
         <DialogHeader>
           <div className="flex items-center gap-2 text-blue-400 text-xs font-bold uppercase tracking-wider mb-1">
             <Dumbbell className="w-4 h-4" />
-            <span>Chỉnh sửa ca tập</span>
+            <span>Edit Workout Session</span>
           </div>
           <DialogTitle className="text-lg font-bold text-white flex items-center justify-between">
-            <span>Cập nhật buổi tập cho {customerName || "học viên"}</span>
+            <span>Update Session for {customerName || "Client"}</span>
           </DialogTitle>
           <DialogDescription className="text-xs text-zinc-400">
-            Điều chỉnh danh sách bài tập, số hiệp, mức tạ, thời gian nghỉ hoặc đổi giáo án mẫu.
+            Adjust exercises, sets, reps, weights, rest periods, or switch workout templates.
           </DialogDescription>
         </DialogHeader>
 
-        {/* Thông tin ca tập hiện tại & Ghi chú không giới hạn thời gian */}
         <div className="space-y-2.5 pt-1">
           <div className="p-3 bg-zinc-900/80 border border-zinc-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
@@ -368,11 +349,11 @@ export function EditScheduledSessionModal({
 
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                {session.status === "COMPLETED" ? "Đã tập" : "Lịch hẹn"}
+                {session.status === "COMPLETED" ? "Completed" : "Scheduled"}
               </span>
               <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
                 <ShieldCheck className="w-3 h-3" />
-                Không giới hạn thời gian
+                Flexible Session Editing
               </span>
             </div>
           </div>
@@ -380,18 +361,17 @@ export function EditScheduledSessionModal({
           <div className="p-2.5 bg-blue-950/20 border border-blue-500/25 rounded-xl flex items-start gap-2 text-xs text-blue-300/90 leading-relaxed">
             <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
             <span>
-              Huấn luyện viên có thể linh hoạt điều chỉnh bài tập, đổi mức tạ hoặc giáo án bất kỳ lúc nào để kịp thời hỗ trợ khi học viên gặp sự cố sức khỏe hoặc muốn thay đổi lộ trình.
+              Trainers can flexibly adjust exercises, change weight, or modify plans at any time to adapt to client fitness levels or goals.
             </span>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-1">
-          {/* Tabs chuyển đổi giữa Giáo án có sẵn và Soạn bài tập riêng */}
           <div className="space-y-3 pt-2 border-t border-zinc-800">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-zinc-200 flex items-center gap-1.5">
                 <Dumbbell className="w-3.5 h-3.5 text-blue-400" />
-                <span>Nội dung bài tập cập nhật:</span>
+                <span>Updated Workout Content:</span>
               </label>
 
               <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-lg p-0.5 text-xs font-semibold">
@@ -405,7 +385,7 @@ export function EditScheduledSessionModal({
                   }`}
                 >
                   <Plus className="w-3 h-3" />
-                  <span>Soạn bài tập riêng</span>
+                  <span>Custom Exercises</span>
                 </button>
                 <button
                   type="button"
@@ -417,43 +397,40 @@ export function EditScheduledSessionModal({
                   }`}
                 >
                   <FolderOpen className="w-3 h-3" />
-                  <span>Giáo án mẫu</span>
+                  <span>Workout Template</span>
                 </button>
               </div>
             </div>
 
-            {/* TAB 1: SOẠN BÀI TẬP RIÊNG (CUSTOM EXERCISES) */}
             {workoutMode === "custom" && (
               <div className="space-y-3">
-                {/* Tên buổi tập */}
                 <div>
                   <label className="block text-xs font-semibold text-zinc-300 mb-1">
-                    Tên buổi tập:
+                    Session Title:
                   </label>
                   <input
                     type="text"
                     value={customWorkoutTitle}
                     onChange={(e) => setCustomWorkoutTitle(e.target.value)}
                     required
-                    placeholder="VD: Ngực và tay sau phục hồi"
+                    placeholder="e.g., Chest & Triceps Hypertrophy"
                     className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-xs text-white focus:outline-none focus:border-blue-500"
                   />
                 </div>
 
-                {/* Danh sách bài tập đã chọn */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold">
                     <span className="text-emerald-400">
-                      Bài tập trong ca ({selectedExercises.length}):
+                      Session Exercises ({selectedExercises.length}):
                     </span>
                     <span className="text-[11px] text-zinc-400 font-normal">
-                      Chỉnh sửa số hiệp, reps, tạ (kg) và nghỉ (giây)
+                      Edit sets, reps, weight (kg), and rest (minutes)
                     </span>
                   </div>
 
                   {selectedExercises.length === 0 ? (
                     <div className="p-4 rounded-xl bg-zinc-900/50 border border-dashed border-zinc-800 text-center text-xs text-zinc-400">
-                      Chưa có bài tập nào. Hãy chọn bài tập bên dưới để thêm vào buổi tập.
+                      No exercises added yet. Select exercises from the library below.
                     </div>
                   ) : (
                     <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
@@ -478,7 +455,7 @@ export function EditScheduledSessionModal({
 
                           <div className="flex items-center gap-2 shrink-0">
                             <div className="flex items-center gap-1 text-[11px] text-zinc-400">
-                              <span>Hiệp:</span>
+                              <span>Sets:</span>
                               <input
                                 type="number"
                                 min={1}
@@ -496,7 +473,7 @@ export function EditScheduledSessionModal({
                             </div>
 
                             <div className="flex items-center gap-1 text-[11px] text-zinc-400">
-                              <span>Lần:</span>
+                              <span>Reps:</span>
                               <input
                                 type="text"
                                 value={item.reps}
@@ -512,7 +489,7 @@ export function EditScheduledSessionModal({
                             </div>
 
                             <div className="flex items-center gap-1 text-[11px] text-zinc-400">
-                              <span>Tạ(kg):</span>
+                              <span>Kg:</span>
                               <input
                                 type="number"
                                 value={item.weightKg ?? ""}
@@ -529,7 +506,7 @@ export function EditScheduledSessionModal({
                             </div>
 
                             <div className="flex items-center gap-1 text-[11px] text-zinc-400">
-                              <span>Nghỉ(phút):</span>
+                              <span>Rest(m):</span>
                               <input
                                 type="number"
                                 min={0}
@@ -554,7 +531,7 @@ export function EditScheduledSessionModal({
                               type="button"
                               onClick={() => handleRemoveExercise(item.exerciseId)}
                               className="text-zinc-500 hover:text-red-400 p-1 transition-colors"
-                              title="Xóa bài tập khỏi buổi này"
+                              title="Remove exercise"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -565,12 +542,11 @@ export function EditScheduledSessionModal({
                   )}
                 </div>
 
-                {/* Khu vực tìm kiếm & thêm bài tập từ Thư viện */}
                 <div className="space-y-2 pt-2 border-t border-zinc-800/80">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-semibold text-zinc-300 flex items-center gap-1">
                       <Plus className="w-3.5 h-3.5 text-blue-400" />
-                      <span>Thêm bài tập từ Thư viện:</span>
+                      <span>Add from Library:</span>
                     </label>
 
                     <div className="flex items-center gap-1 text-[11px]">
@@ -583,7 +559,7 @@ export function EditScheduledSessionModal({
                             : "text-zinc-400 hover:text-white"
                         }`}
                       >
-                        Tất cả
+                        All
                       </button>
                       <button
                         type="button"
@@ -594,7 +570,7 @@ export function EditScheduledSessionModal({
                             : "text-zinc-400 hover:text-white"
                         }`}
                       >
-                        Phòng gym
+                        Gym Library
                       </button>
                       <button
                         type="button"
@@ -605,7 +581,7 @@ export function EditScheduledSessionModal({
                             : "text-zinc-400 hover:text-white"
                         }`}
                       >
-                        Của tôi
+                        Custom
                       </button>
                     </div>
                   </div>
@@ -616,7 +592,7 @@ export function EditScheduledSessionModal({
                       type="text"
                       value={exerciseSearch}
                       onChange={(e) => setExerciseSearch(e.target.value)}
-                      placeholder="Tìm bài tập theo tên hoặc nhóm cơ (Ngực, Lưng, Chân...)"
+                      placeholder="Search exercises by name or muscle group (Chest, Back, Legs...)"
                       className="w-full pl-9 pr-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500"
                     />
                   </div>
@@ -624,7 +600,7 @@ export function EditScheduledSessionModal({
                   {loadingExercises && (
                     <div className="py-3 text-center text-zinc-500 text-xs flex items-center justify-center gap-2">
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-400" />
-                      <span>Đang tải bài tập...</span>
+                      <span>Loading exercises...</span>
                     </div>
                   )}
 
@@ -643,7 +619,7 @@ export function EditScheduledSessionModal({
                               {ex.name}
                             </span>
                             <span className="text-[10px] text-zinc-400">
-                              {ex.muscle_group} {ex.isCustom ? "· Bài tự tạo" : ""}
+                              {ex.muscle_group} {ex.isCustom ? "· Custom" : ""}
                             </span>
                           </div>
                           <button
@@ -656,7 +632,7 @@ export function EditScheduledSessionModal({
                                 : "bg-blue-600/30 text-blue-300 hover:bg-blue-600 hover:text-white"
                             }`}
                           >
-                            {isAdded ? "Đã chọn" : "+ Thêm"}
+                            {isAdded ? "Added" : "+ Add"}
                           </button>
                         </div>
                       );
@@ -666,7 +642,6 @@ export function EditScheduledSessionModal({
               </div>
             )}
 
-            {/* TAB 2: ĐỔI SANG GIÁO ÁN MẪU (TEMPLATE) */}
             {workoutMode === "template" && (
               <div className="space-y-2.5">
                 <div className="relative">
@@ -675,7 +650,7 @@ export function EditScheduledSessionModal({
                     type="text"
                     value={planSearch}
                     onChange={(e) => setPlanSearch(e.target.value)}
-                    placeholder="Tìm kiếm giáo án theo tên hoặc mục tiêu..."
+                    placeholder="Search templates by name or goal..."
                     className="w-full pl-9 pr-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500"
                   />
                 </div>
@@ -684,20 +659,20 @@ export function EditScheduledSessionModal({
                   {loadingPlans && (
                     <div className="py-6 text-center text-zinc-500 text-xs flex items-center justify-center gap-2">
                       <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
-                      <span>Đang tải danh sách giáo án...</span>
+                      <span>Loading workout templates...</span>
                     </div>
                   )}
 
                   {!loadingPlans && filteredPlans.length === 0 && (
                     <div className="py-6 text-center text-zinc-500 text-xs">
-                      Không tìm thấy giáo án nào phù hợp. Bạn có thể chuyển sang tab{" "}
+                      No matching templates found. Switch to{" "}
                       <span
                         className="text-blue-400 font-semibold cursor-pointer"
                         onClick={() => setWorkoutMode("custom")}
                       >
-                        "Soạn bài tập riêng"
+                        "Custom Exercises"
                       </span>{" "}
-                      để chỉnh sửa bài tập trực tiếp.
+                      to edit workout directly.
                     </div>
                   )}
 
@@ -722,14 +697,14 @@ export function EditScheduledSessionModal({
                               {plan.planName}
                             </p>
                             <p className="text-[11px] text-zinc-400">
-                              {plan.totalExercises ? `${plan.totalExercises} Bài tập` : "Đầy đủ bài tập"} · {plan.durationWeeks} tuần · {plan.goal}
+                              {plan.totalExercises ? `${plan.totalExercises} Exercises` : "Full routine"} · {plan.durationWeeks} weeks · {plan.goal}
                             </p>
                           </div>
                         </div>
 
                         <div className="flex items-center gap-2">
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
-                            {plan.daysPerWeek} buổi/tuần
+                            {plan.daysPerWeek} days/week
                           </span>
                           {isSelected && (
                             <CheckCircle2 className="w-4 h-4 text-blue-400" />
@@ -743,16 +718,15 @@ export function EditScheduledSessionModal({
             )}
           </div>
 
-          {/* Ghi chú ca tập */}
           <div className="pt-2 border-t border-zinc-800">
             <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Ghi chú / Dặn dò cho ca tập:
+              Session Notes / Instructions:
             </label>
             <textarea
               rows={2}
               value={sessionNotes}
               onChange={(e) => setSessionNotes(e.target.value)}
-              placeholder="VD: Học viên mỏi vai nhẹ, chuyển sang tập máy Pec Fly hỗ trợ lưng..."
+              placeholder="e.g., Client has slight shoulder fatigue, switch to machine Pec Fly with back support..."
               className="w-full px-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500"
             />
           </div>
@@ -768,7 +742,7 @@ export function EditScheduledSessionModal({
                 className="text-xs border-rose-500/30 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 flex items-center gap-1"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>Hủy ca tập này</span>
+                <span>Cancel this session</span>
               </Button>
             ) : <div />}
 
@@ -781,7 +755,7 @@ export function EditScheduledSessionModal({
                 onClick={() => onOpenChange(false)}
                 className="text-xs"
               >
-                Đóng
+                Close
               </Button>
               <Button
                 type="submit"
@@ -792,10 +766,10 @@ export function EditScheduledSessionModal({
                 {submitting ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
-                    Đang lưu...
+                    Saving...
                   </>
                 ) : (
-                  "Lưu thay đổi"
+                  "Save Changes"
                 )}
               </Button>
             </div>

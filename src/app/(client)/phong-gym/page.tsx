@@ -28,17 +28,17 @@ export default function GymInformationPage() {
   // Dynamic Gym Data fetched from database via API
   const [gymInfo, setGymInfo] = useState({
     name: "OmniGym Fitness & Yoga Center",
-    slogan: "Nâng tầm thể lực - Bứt phá mọi giới hạn",
+    slogan: "Elevate Fitness - Break Every Limit",
     established: "2024",
     totalArea: "2,500 m²",
     rating: "5.0",
     totalReviews: 0,
-    address: "Số 123 Đường 3/2, Phường Xuân Khánh, Quận Ninh Kiều, TP. Cần Thơ",
+    address: "123 3/2 Street, Xuan Khanh Ward, Ninh Kieu District, Can Tho City",
     hotline: "1900 8899",
     phone: "0292 388 9988",
     email: "contact@omnigym.vn",
-    status: "Đang mở cửa",
-    hoursText: "05:30 - 22:00 (Hàng ngày)",
+    status: "Open Now",
+    hoursText: "05:30 - 22:00 (Daily)",
     currentOccupancy: 86,
     maxCapacity: 350,
     temp: "22°C",
@@ -53,7 +53,7 @@ export default function GymInformationPage() {
   const [reviewsList, setReviewsList] = useState<any[]>([]);
   const [starDistribution, setStarDistribution] = useState<any[]>([]);
 
-  // Tải danh sách đánh giá từ API (UC-10: View Gym Reviews List)
+  // Fetch gym reviews from API (UC-10: View Gym Reviews List)
   const fetchReviews = useCallback(async () => {
     try {
       const res = await fetch("/api/gym-info/reviews?limit=50");
@@ -77,7 +77,7 @@ export default function GymInformationPage() {
         }
       }
     } catch (err) {
-      console.warn("Không thể tải danh sách đánh giá:", err);
+      console.warn("Failed to fetch reviews list:", err);
     }
   }, []);
 
@@ -102,7 +102,7 @@ export default function GymInformationPage() {
               maxCapacity: d.capacity || prev.maxCapacity,
               hoursText:
                 d.operatingHours?.weekdayOpen && d.operatingHours?.weekdayClose
-                  ? `${d.operatingHours.weekdayOpen} - ${d.operatingHours.weekdayClose} (Hàng ngày)`
+                  ? `${d.operatingHours.weekdayOpen} - ${d.operatingHours.weekdayClose} (Daily)`
                   : prev.hoursText,
               operatingHours: d.operatingHours || {},
               totalReviews: Array.isArray(d.reviews) ? d.reviews.length : prev.totalReviews,
@@ -119,7 +119,7 @@ export default function GymInformationPage() {
           }
         }
       } catch (err) {
-        console.warn("Không thể tải thông tin phòng gym:", err);
+        console.warn("Failed to fetch gym info:", err);
       }
     };
     fetchGym();
@@ -130,14 +130,14 @@ export default function GymInformationPage() {
     if (!isSignedIn) {
       return {
         success: false,
-        error: "Vui lòng đăng nhập tài khoản Hội viên (Customer) để thực hiện đánh giá phòng gym.",
+        error: "Please log in with a Member (Customer) account to submit a gym review.",
       };
     }
 
     if (user?.role !== "CUSTOMER") {
       return {
         success: false,
-        error: "Chức năng đánh giá phòng gym chỉ dành riêng cho tài khoản Hội viên (Customer).",
+        error: "Gym review submission is exclusively available to Member (Customer) accounts.",
       };
     }
 
@@ -145,7 +145,7 @@ export default function GymInformationPage() {
     if (!token) {
       return {
         success: false,
-        error: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+        error: "Your session has expired. Please log in again.",
       };
     }
 
@@ -164,17 +164,17 @@ export default function GymInformationPage() {
       if (!res.ok) {
         return {
           success: false,
-          error: data?.message || "Không đủ điều kiện gửi đánh giá hoặc lỗi hệ thống.",
+          error: data?.message || "Ineligible to submit review or system error.",
         };
       }
 
-      // Tải lại danh sách review mới nhất sau khi đánh giá thành công
+      // Reload latest reviews after submission
       await fetchReviews();
       return { success: true };
     } catch (err: any) {
       return {
         success: false,
-        error: err?.message || "Lỗi kết nối tới máy chủ.",
+        error: err?.message || "Server connection error.",
       };
     }
   };

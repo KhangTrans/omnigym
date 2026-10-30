@@ -53,21 +53,21 @@ export function PaymentStatisticsTopPackages({
           </div>
           <div>
             <h3 className="text-base sm:text-lg font-semibold text-white">
-              Top Gói Dịch Vụ Đóng Góp Doanh Thu Cao Nhất
+              Top Revenue-Generating Packages
             </h3>
             <p className="text-xs text-zinc-400">
-              Xếp hạng các gói tập hội viên và gói PT tạo ra dòng tiền lớn nhất cho trung tâm
+              Ranking of membership and personal trainer packages generating highest revenue
             </p>
           </div>
         </div>
         <span className="text-xs font-medium text-zinc-300 bg-white/[0.05] px-2.5 py-1 rounded-md border border-white/[0.08] shrink-0 tabular-nums">
-          Top {topPackages.length} Gói
+          Top {topPackages.length} Packages
         </span>
       </div>
 
       {topPackages.length === 0 ? (
         <div className="py-12 text-center text-zinc-500 text-sm">
-          Chưa có gói tập nào phát sinh doanh thu trong khoảng thời gian được chọn
+          No packages generated revenue in the selected time range
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-3">
@@ -111,13 +111,13 @@ export function PaymentStatisticsTopPackages({
                               : "bg-emerald-500/10 text-emerald-300 border-emerald-500/20"
                           }`}
                         >
-                          {pkg.packageType === "PT" ? "Gói PT" : "Hội viên"}
+                          {pkg.packageType === "PT" ? "Trainer PT" : "Membership"}
                         </span>
                       </div>
                       <div className="text-xs text-zinc-400 mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <span className="tabular-nums">Giá niêm yết: {formatCurrency(pkg.price)}</span>
+                        <span className="tabular-nums">Listed Price: {formatCurrency(pkg.price)}</span>
                         <span>•</span>
-                        <span className="tabular-nums">{pkg.subscriptionsCount} lượt đăng ký</span>
+                        <span className="tabular-nums">{pkg.subscriptionsCount} subscriptions</span>
                       </div>
                     </div>
                   </div>
@@ -128,7 +128,7 @@ export function PaymentStatisticsTopPackages({
                       {formatCurrency(pkg.totalRevenue)}
                     </div>
                     <div className="text-[11px] text-zinc-400 font-medium whitespace-nowrap tabular-nums">
-                      {pkg.percentage}% doanh thu
+                      {pkg.percentage}% revenue
                     </div>
                   </div>
                 </div>
