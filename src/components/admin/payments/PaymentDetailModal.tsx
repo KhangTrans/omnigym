@@ -78,7 +78,7 @@ export function PaymentDetailModal({
       setError(
         err instanceof ApiError
           ? err.message
-          : "Không thể kết nối đến máy chủ hoặc hóa đơn không tồn tại."
+          : "Unable to connect to server or invoice does not exist."
       );
     } finally {
       setLoading(false);
@@ -107,7 +107,7 @@ export function PaymentDetailModal({
     };
   }, [isOpen]);
 
-  // Đóng modal khi nhấn phím ESC
+  // Close modal khi nhấn phím ESC
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
@@ -122,7 +122,7 @@ export function PaymentDetailModal({
 
   // Định dạng tiền tệ VNĐ
   const formatCurrency = (amount?: number) => {
-    if (amount === undefined || amount === null) return "0 ₫";
+    if (amount === undefined || amount === null) return "0 VND";
     return new Intl.NumberFormat("vi-VN", {
       style: "currency",
       currency: "VND",
@@ -170,27 +170,27 @@ export function PaymentDetailModal({
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 shadow-sm">
             <span className="size-2 rounded-full bg-emerald-400" />
-            Đã thanh toán
+            Paid
           </span>
         );
       case "PENDING":
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30 shadow-sm">
             <span className="size-2 rounded-full bg-amber-400 animate-pulse" />
-            Chờ thanh toán
+            Pending
           </span>
         );
       case "REFUNDED":
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/30 shadow-sm">
             <span className="size-2 rounded-full bg-rose-400" />
-            Đã hoàn tiền
+            Refunded
           </span>
         );
       default:
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-400 border border-zinc-700">
-            {status || "Không xác định"}
+            {status || "Unknown"}
           </span>
         );
     }
@@ -203,25 +203,25 @@ export function PaymentDetailModal({
         return (
           <span className="inline-flex items-center gap-1.5 text-amber-400 font-medium">
             <Banknote size={15} />
-            Tiền mặt tại quầy
+            Cash at Front Desk
           </span>
         );
       case "PAYOS":
         return (
           <span className="inline-flex items-center gap-1.5 text-cyan-400 font-medium">
             <CreditCard size={15} />
-            Cổng thanh toán PayOS
+            PayOS Payment Gateway
           </span>
         );
       case "VNPAY":
         return (
           <span className="inline-flex items-center gap-1.5 text-blue-400 font-medium">
             <QrCode size={15} />
-            Cổng quét mã VNPay
+            VNPay QR Gateway
           </span>
         );
       default:
-        return <span className="text-zinc-300">{method || "Khác"}</span>;
+        return <span className="text-zinc-300">{method || "Other"}</span>;
     }
   };
 
@@ -253,7 +253,7 @@ export function PaymentDetailModal({
                   id="modal-invoice-title"
                   className="text-lg md:text-xl font-bold text-white tracking-tight flex items-center gap-2 flex-wrap"
                 >
-                  <span>Chi tiết hóa đơn giao dịch</span>
+                  <span>Invoice Transaction Details</span>
                   {data?.invoiceCode && (
                     <span className="font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-800/50 px-2.5 py-0.5 rounded text-sm font-semibold tabular-nums">
                       {data.invoiceCode}
@@ -265,7 +265,7 @@ export function PaymentDetailModal({
             {data?.paymentTime && (
               <p className="text-xs text-zinc-400 flex items-center gap-1.5 pl-11">
                 <Clock size={13} className="text-zinc-500" />
-                Thời điểm ghi nhận:{" "}
+                Recorded time:{" "}
                 <span className="text-zinc-300 font-medium tabular-nums">
                   {formatDateTime(data.paymentTime)}
                 </span>
@@ -277,8 +277,8 @@ export function PaymentDetailModal({
             type="button"
             onClick={onClose}
             className="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors shrink-0"
-            title="Đóng modal"
-            aria-label="Đóng"
+            title="Close modal"
+            aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
@@ -291,7 +291,7 @@ export function PaymentDetailModal({
             <div className="space-y-4 py-8">
               <div className="flex flex-col items-center justify-center gap-3 text-zinc-400">
                 <RefreshCw size={28} className="animate-spin text-emerald-400" />
-                <p className="text-sm">Đang tải thông tin chi tiết hóa đơn...</p>
+                <p className="text-sm">Loading invoice details...</p>
               </div>
               <div className="space-y-3 pt-4">
                 <div className="h-20 bg-white/[0.05] rounded-xl animate-pulse" />
@@ -309,7 +309,7 @@ export function PaymentDetailModal({
               </div>
               <div className="space-y-1">
                 <h4 className="text-base font-semibold text-white">
-                  Không thể truy xuất thông tin hóa đơn
+                  Unable to retrieve invoice details
                 </h4>
                 <p className="text-sm text-zinc-400 max-w-md mx-auto">{error}</p>
               </div>
@@ -322,7 +322,7 @@ export function PaymentDetailModal({
                   className="bg-[#090d14] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.06]"
                 >
                   <RefreshCw size={14} className="mr-1.5" />
-                  Thử lại
+                  Retry
                 </Button>
                 <Button
                   type="button"
@@ -331,7 +331,7 @@ export function PaymentDetailModal({
                   onClick={onClose}
                   className="bg-white/[0.08] text-white hover:bg-white/[0.12]"
                 >
-                  Đóng
+                  Close
                 </Button>
               </div>
             </div>
@@ -345,7 +345,7 @@ export function PaymentDetailModal({
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
                   <div className="space-y-0.5">
                     <span className="text-xs uppercase font-medium tracking-wider text-zinc-400">
-                      Tổng số tiền thanh toán
+                      Total Payment Amount
                     </span>
                     <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight tabular-nums">
                       {formatCurrency(data.amount)}
@@ -357,17 +357,17 @@ export function PaymentDetailModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="space-y-1 p-2.5 rounded-lg bg-[#111622] border border-white/[0.06]">
                     <span className="text-zinc-400 block font-medium">
-                      Phương thức thanh toán
+                      Payment Method
                     </span>
                     <div>{renderPaymentMethod(data.paymentMethod)}</div>
                   </div>
 
                   <div className="space-y-1 p-2.5 rounded-lg bg-[#111622] border border-white/[0.06]">
                     <span className="text-zinc-400 block font-medium">
-                      Mã giao dịch tham chiếu
+                      Transaction Reference Code
                     </span>
                     <span className="font-mono text-zinc-200 block truncate font-medium tabular-nums">
-                      {data.transactionRef || "Không có (Giao dịch tại quầy)"}
+                      {data.transactionRef || "None (Front desk cash transaction)"}
                     </span>
                   </div>
                 </div>
@@ -376,7 +376,7 @@ export function PaymentDetailModal({
                   <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs flex items-start gap-2">
                     <AlertCircle size={15} className="text-rose-400 shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-semibold block">Lý do hoàn tiền:</span>
+                      <span className="font-semibold block">Refund Reason:</span>
                       <span>{data.refundReason}</span>
                     </div>
                   </div>
@@ -387,37 +387,37 @@ export function PaymentDetailModal({
               <div className="space-y-3 rounded-xl border border-white/[0.08] bg-[#090d14] p-4 sm:p-5">
                 <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                   <User className="w-4 h-4 text-emerald-400" />
-                  Thông tin khách hàng
+                  Customer Information
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                   <div className="space-y-1">
-                    <label className="text-xs text-zinc-400">Họ và tên</label>
+                    <label className="text-xs text-zinc-400">Full Name</label>
                     <div className="text-sm font-semibold text-white">
                       {data.fullName}
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs text-zinc-400">Mã khách hàng / hội viên</label>
+                    <label className="text-xs text-zinc-400">Customer / Member Code</label>
                     <div className="font-mono text-sm text-emerald-400 font-medium tabular-nums">
                       {data.customerCode}
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs text-zinc-400">Số điện thoại liên hệ</label>
+                    <label className="text-xs text-zinc-400">Phone Number</label>
                     <div className="text-sm text-zinc-200 flex items-center gap-1.5 tabular-nums">
                       <Phone size={13} className="text-zinc-500" />
-                      <span>{data.phone || "Chưa cập nhật"}</span>
+                      <span>{data.phone || "Not updated"}</span>
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs text-zinc-400">Email liên hệ</label>
+                    <label className="text-xs text-zinc-400">Email Address</label>
                     <div className="text-sm text-zinc-200 flex items-center gap-1.5">
                       <Mail size={13} className="text-zinc-500" />
-                      <span className="truncate">{data.email || "Chưa cập nhật"}</span>
+                      <span className="truncate">{data.email || "Not updated"}</span>
                     </div>
                   </div>
                 </div>
@@ -427,12 +427,12 @@ export function PaymentDetailModal({
               <div className="space-y-3 rounded-xl border border-white/[0.08] bg-[#090d14] p-4 sm:p-5">
                 <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                   <Dumbbell className="w-4 h-4 text-emerald-400" />
-                  Dịch vụ & Gói tập đã mua
+                  Purchased Package & Services
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                   <div className="sm:col-span-2 space-y-1">
-                    <label className="text-xs text-zinc-400">Tên gói dịch vụ</label>
+                    <label className="text-xs text-zinc-400">Package Name</label>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-semibold text-white">
                         {data.packageName}
@@ -445,32 +445,32 @@ export function PaymentDetailModal({
                         }`}
                       >
                         {data.packageType === "PT"
-                          ? "Huấn luyện viên cá nhân (PT 1-1)"
-                          : "Thẻ hội viên phòng tập"}
+                          ? "1-on-1 Personal Trainer (PT)"
+                          : "Gym Membership Access"}
                       </span>
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs text-zinc-400">Thời hạn gói</label>
+                    <label className="text-xs text-zinc-400">Package Duration</label>
                     <div className="text-sm font-medium text-zinc-200 flex items-center gap-1.5 tabular-nums">
                       <Clock size={13} className="text-zinc-500" />
-                      <span>{data.durationDays} ngày</span>
+                      <span>{data.durationDays} days</span>
                     </div>
                   </div>
 
                   {data.packageType === "PT" && (
                     <div className="space-y-1">
-                      <label className="text-xs text-zinc-400">Tổng số buổi tập kèm</label>
+                      <label className="text-xs text-zinc-400">Total Coaching Sessions</label>
                       <div className="text-sm font-medium text-purple-300 flex items-center gap-1.5 tabular-nums">
                         <Award size={13} className="text-purple-400" />
-                        <span>{data.totalSessions} buổi tập</span>
+                        <span>{data.totalSessions} sessions</span>
                       </div>
                     </div>
                   )}
 
                   <div className="space-y-1">
-                    <label className="text-xs text-zinc-400">Ngày bắt đầu</label>
+                    <label className="text-xs text-zinc-400">Start Date</label>
                     <div className="text-sm text-zinc-200 flex items-center gap-1.5 tabular-nums">
                       <Calendar size={13} className="text-zinc-500" />
                       <span>{formatDate(data.startDate)}</span>
@@ -478,7 +478,7 @@ export function PaymentDetailModal({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs text-zinc-400">Ngày kết thúc / Hết hạn</label>
+                    <label className="text-xs text-zinc-400">Expiration Date</label>
                     <div className="text-sm text-zinc-200 flex items-center gap-1.5 tabular-nums">
                       <Calendar size={13} className="text-zinc-500" />
                       <span>{formatDate(data.endDate)}</span>
@@ -486,7 +486,7 @@ export function PaymentDetailModal({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-xs text-zinc-400">Giá áp dụng thực tế</label>
+                    <label className="text-xs text-zinc-400">Applied Actual Price</label>
                     <div className="text-sm font-semibold text-zinc-200 tabular-nums">
                       {formatCurrency(data.actualPrice)}
                     </div>
@@ -499,22 +499,22 @@ export function PaymentDetailModal({
                 <div className="space-y-3 rounded-xl border border-purple-500/20 bg-[#090d14] p-4 sm:p-5">
                   <h4 className="text-xs font-semibold text-purple-300 uppercase tracking-wider flex items-center gap-1.5">
                     <Award className="w-4 h-4 text-purple-400" />
-                    Huấn luyện viên phụ trách
+                    Assigned Personal Trainer
                   </h4>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
                     <div className="space-y-1">
-                      <label className="text-xs text-zinc-400">Họ và tên HLV</label>
+                      <label className="text-xs text-zinc-400">Trainer Name</label>
                       <div className="text-sm font-semibold text-white">
                         {data.trainerName}
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-xs text-zinc-400">Số điện thoại liên hệ</label>
+                      <label className="text-xs text-zinc-400">Phone Number</label>
                       <div className="text-sm text-zinc-200 flex items-center gap-1.5 tabular-nums">
                         <Phone size={13} className="text-zinc-500" />
-                        <span>{data.trainerPhone || "Chưa cập nhật"}</span>
+                        <span>{data.trainerPhone || "Not updated"}</span>
                       </div>
                     </div>
                   </div>
@@ -533,7 +533,7 @@ export function PaymentDetailModal({
             onClick={onClose}
             className="h-9 px-4 bg-[#090d14] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.06]"
           >
-            Đóng
+            Close
           </Button>
         </div>
       </div>

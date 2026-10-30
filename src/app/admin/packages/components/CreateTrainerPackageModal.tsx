@@ -27,26 +27,26 @@ interface CreateTrainerPackageModalProps {
 }
 
 const SESSION_PRESETS = [
-  { label: "10 buổi", sessions: 10, defaultDays: 45 },
-  { label: "12 buổi", sessions: 12, defaultDays: 60 },
-  { label: "24 buổi", sessions: 24, defaultDays: 90 },
-  { label: "36 buổi", sessions: 36, defaultDays: 120 },
-  { label: "48 buổi", sessions: 48, defaultDays: 180 },
+  { label: "10 sessions", sessions: 10, defaultDays: 45 },
+  { label: "12 sessions", sessions: 12, defaultDays: 60 },
+  { label: "24 sessions", sessions: 24, defaultDays: 90 },
+  { label: "36 sessions", sessions: 36, defaultDays: 120 },
+  { label: "48 sessions", sessions: 48, defaultDays: 180 },
 ];
 
 const DURATION_PRESETS = [
-  { label: "1 tháng (30 ngày)", days: 30 },
-  { label: "2 tháng (60 ngày)", days: 60 },
-  { label: "3 tháng (90 ngày)", days: 90 },
-  { label: "4 tháng (120 ngày)", days: 120 },
-  { label: "6 tháng (180 ngày)", days: 180 },
+  { label: "1 month (30 days)", days: 30 },
+  { label: "2 months (60 days)", days: 60 },
+  { label: "3 months (90 days)", days: 90 },
+  { label: "4 months (120 days)", days: 120 },
+  { label: "6 months (180 days)", days: 180 },
 ];
 
 const DEFAULT_PT_BENEFITS = [
-  "Thiết kế giáo án tập luyện và thực đơn dinh dưỡng cá nhân hóa",
-  "Đo và phân tích chỉ số cơ thể InBody định kỳ 2 tuần/lần",
-  "Bao gồm toàn quyền tập luyện tự do tại phòng gym trong suốt thời hạn gói",
-  "Hỗ trợ dãn cơ chuyên sâu & phục hồi cơ bắp sau mỗi buổi tập",
+  "Custom workout program & personalized nutrition plan",
+  "Bi-weekly InBody body composition testing & tracking",
+  "Full gym access privileges included during package validity",
+  "Assisted stretching & muscle recovery after every workout session",
 ];
 
 export default function CreateTrainerPackageModal({
@@ -114,7 +114,7 @@ export default function CreateTrainerPackageModal({
           }
 
           setAvailableZones(zonesList);
-          setSelectedPrivileges(zonesList); // Mặc định cho phép học viên PT tiếp cận các phân khu
+          setSelectedPrivileges(zonesList); // Default allow PT clients access to all zones
         } else {
           setAvailableBenefits(DEFAULT_PT_BENEFITS);
           setSelectedBenefits(DEFAULT_PT_BENEFITS);
@@ -147,7 +147,7 @@ export default function CreateTrainerPackageModal({
       setDurationDays(defaultDays);
     }
     if (!name.trim()) {
-      setName(`Gói Huấn Luyện Viên 1:1 (${sessions} Buổi)`);
+      setName(`1-on-1 PT Coaching Package (${sessions} Sessions)`);
     }
   };
 
@@ -175,22 +175,22 @@ export default function CreateTrainerPackageModal({
 
     const trimmedName = name.trim();
     if (!trimmedName) {
-      setFormError("Vui lòng nhập tên gói tập huấn luyện viên.");
+      setFormError("Please enter a trainer package name.");
       return;
     }
 
     if (price === "" || Number(price) <= 0) {
-      setFormError("Giá gói tập PT phải lớn hơn 0 VNĐ.");
+      setFormError("Trainer package price must be greater than 0 VND.");
       return;
     }
 
     if (totalSessions === "" || Number(totalSessions) < 1) {
-      setFormError("Gói tập PT bắt buộc phải có số lượng buổi tập lớn hơn hoặc bằng 1.");
+      setFormError("Trainer package must include at least 1 session.");
       return;
     }
 
     if (durationDays === "" || Number(durationDays) < 1) {
-      setFormError("Thời hạn sử dụng gói tối thiểu là 1 ngày.");
+      setFormError("Package validity must be at least 1 day.");
       return;
     }
 
@@ -212,8 +212,8 @@ export default function CreateTrainerPackageModal({
       const data = await api.post("/api/packages/trainer", payload);
 
       showToast.success(
-        "Tạo gói PT thành công",
-        `Gói "${data.data?.name || trimmedName}" đã được cấu hình vào hệ thống.`
+        "Trainer Package Created Successfully",
+        `Package "${data.data?.name || trimmedName}" has been successfully created.`
       );
 
       // Reset form
@@ -228,8 +228,8 @@ export default function CreateTrainerPackageModal({
       onSuccess(data.data);
       onClose();
     } catch (err: any) {
-      setFormError(err.message || "Đã xảy ra lỗi khi tạo gói huấn luyện viên.");
-      showToast.error("Không thể tạo gói PT", err.message);
+      setFormError(err.message || "An error occurred while creating the trainer package.");
+      showToast.error("Failed to Create Trainer Package", err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -246,10 +246,10 @@ export default function CreateTrainerPackageModal({
             </div>
             <div>
               <h2 className="text-base md:text-lg font-extrabold text-white tracking-wide">
-                Tạo gói huấn luyện viên mới
+                Create Trainer Package
               </h2>
               <p className="text-xs text-zinc-400">
-                Thiết lập số buổi tập, đơn giá trọn gói, hạn ngày và cấp bậc HLV áp dụng
+                Configure sessions, total price, validity period, and eligible trainer tier
               </p>
             </div>
           </div>
@@ -275,14 +275,14 @@ export default function CreateTrainerPackageModal({
           {/* 1. Tên gói PT */}
           <div>
             <label className="text-xs font-bold text-zinc-300 block mb-1.5">
-              Tên gói tập huấn luyện viên <span className="text-rose-400">*</span>
+              Trainer Package Name <span className="text-rose-400">*</span>
             </label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="VD: Gói PT 1:1 Giảm Mỡ Chuyên Sâu 24 Buổi..."
+              placeholder="e.g., 1-on-1 Fat Loss Transformation 24 Sessions..."
               className="w-full bg-[#0d1627] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
             />
           </div>
@@ -290,7 +290,7 @@ export default function CreateTrainerPackageModal({
           {/* 2. Cấp bậc Huấn luyện viên áp dụng */}
           <div>
             <label className="text-xs font-bold text-zinc-300 block mb-1.5">
-              Cấp bậc Huấn luyện viên áp dụng <span className="text-rose-400">*</span>
+              Eligible Trainer Tier <span className="text-rose-400">*</span>
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <button
@@ -302,8 +302,8 @@ export default function CreateTrainerPackageModal({
                     : "bg-[#0d1627] border-zinc-800 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
                 }`}
               >
-                <span className="font-bold">Tất cả HLV</span>
-                <span className="text-[10px] text-zinc-500 mt-0.5">Không phân hạng</span>
+                <span className="font-bold">All Trainers</span>
+                <span className="text-[10px] text-zinc-500 mt-0.5">Any tier</span>
               </button>
 
               <button
@@ -316,7 +316,7 @@ export default function CreateTrainerPackageModal({
                 }`}
               >
                 <span className="font-bold">Junior PT</span>
-                <span className="text-[10px] text-zinc-500 mt-0.5">Cơ bản</span>
+                <span className="text-[10px] text-zinc-500 mt-0.5">Standard</span>
               </button>
 
               <button
@@ -332,7 +332,7 @@ export default function CreateTrainerPackageModal({
                   <Award className="w-3 h-3 text-indigo-400" />
                   Senior PT
                 </span>
-                <span className="text-[10px] text-zinc-500 mt-0.5">Chuyên nghiệp</span>
+                <span className="text-[10px] text-zinc-500 mt-0.5">Professional</span>
               </button>
 
               <button
@@ -348,7 +348,7 @@ export default function CreateTrainerPackageModal({
                   <Award className="w-3 h-3 text-amber-400" />
                   Master PT
                 </span>
-                <span className="text-[10px] text-zinc-500 mt-0.5">Chuyên gia cao cấp</span>
+                <span className="text-[10px] text-zinc-500 mt-0.5">Elite Specialist</span>
               </button>
             </div>
           </div>
@@ -358,11 +358,11 @@ export default function CreateTrainerPackageModal({
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-bold text-zinc-300">
-                  Giá trọn gói (VNĐ) <span className="text-rose-400">*</span>
+                  Total Package Price (VND) <span className="text-rose-400">*</span>
                 </label>
                 {price !== "" && Number(price) > 0 && (
                   <span className="text-xs font-bold text-emerald-400">
-                    {Number(price).toLocaleString("vi-VN")} VNĐ
+                    {Number(price).toLocaleString("vi-VN")} VND
                   </span>
                 )}
               </div>
@@ -376,7 +376,7 @@ export default function CreateTrainerPackageModal({
                   className="w-full bg-[#0d1627] border border-zinc-800 rounded-lg pl-3.5 pr-14 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
                 />
                 <span className="absolute right-3 top-2.5 text-xs text-zinc-400 font-bold pointer-events-none">
-                  VNĐ
+                  VND
                 </span>
               </div>
             </div>
@@ -386,15 +386,15 @@ export default function CreateTrainerPackageModal({
               <div className="p-2.5 rounded-lg bg-[#0e172a] border border-zinc-800 flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs text-zinc-400">
                   <Calculator className="w-4 h-4 text-emerald-400" />
-                  <span>Đơn giá dự kiến:</span>
+                  <span>Estimated Unit Price:</span>
                 </div>
                 <div className="text-right">
                   <span className="text-xs font-bold text-white">
                     {estimatedPricePerSession > 0
-                      ? `${estimatedPricePerSession.toLocaleString("vi-VN")} đ`
+                      ? `${estimatedPricePerSession.toLocaleString("en-US")} VND`
                       : "—"}
                   </span>
-                  <span className="text-[11px] text-zinc-400 ml-1">/ buổi</span>
+                  <span className="text-[11px] text-zinc-400 ml-1">/ session</span>
                 </div>
               </div>
             </div>
@@ -404,9 +404,9 @@ export default function CreateTrainerPackageModal({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-bold text-zinc-300">
-                Tổng số buổi tập PT <span className="text-rose-400">*</span>
+                Total PT Sessions <span className="text-rose-400">*</span>
               </label>
-              <span className="text-[11px] text-zinc-400">Bắt buộc tối thiểu 1 buổi</span>
+              <span className="text-[11px] text-zinc-400">Minimum 1 session required</span>
             </div>
             <div className="flex items-center gap-2 mb-2">
               <input
@@ -420,12 +420,12 @@ export default function CreateTrainerPackageModal({
                 placeholder="VD: 24"
                 className="flex-1 bg-[#0d1627] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
               />
-              <span className="text-xs text-zinc-400 font-medium px-2">buổi tập</span>
+              <span className="text-xs text-zinc-400 font-medium px-2">sessions</span>
             </div>
 
             {/* Presets số buổi tập */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="text-[11px] text-zinc-500">Gợi ý số buổi:</span>
+              <span className="text-[11px] text-zinc-500">Session Presets:</span>
               {SESSION_PRESETS.map((p) => (
                 <button
                   type="button"
@@ -447,9 +447,9 @@ export default function CreateTrainerPackageModal({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-bold text-zinc-300">
-                Thời hạn hiệu lực tối đa (Số ngày) <span className="text-rose-400">*</span>
+                Validity Period (Days) <span className="text-rose-400">*</span>
               </label>
-              <span className="text-[11px] text-zinc-400">Hết hạn sẽ khóa buổi chưa tập</span>
+              <span className="text-[11px] text-zinc-400">Unused sessions expire after deadline</span>
             </div>
             <div className="flex items-center gap-2 mb-2">
               <input
@@ -463,12 +463,12 @@ export default function CreateTrainerPackageModal({
                 placeholder="VD: 90"
                 className="flex-1 bg-[#0d1627] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
               />
-              <span className="text-xs text-zinc-400 font-medium px-2">ngày</span>
+              <span className="text-xs text-zinc-400 font-medium px-2">days</span>
             </div>
 
             {/* Presets thời hạn */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <span className="text-[11px] text-zinc-500">Mẫu hạn nhanh:</span>
+              <span className="text-[11px] text-zinc-500">Duration Presets:</span>
               {DURATION_PRESETS.map((p) => (
                 <button
                   type="button"
@@ -489,13 +489,13 @@ export default function CreateTrainerPackageModal({
           {/* 6. Mô tả chi tiết (Description) */}
           <div>
             <label className="text-xs font-bold text-zinc-300 block mb-1.5">
-              Mô tả mục tiêu, giáo án và đối tượng của gói PT
+              Target Audience, Goals & Curriculum Description
             </label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="VD: Khóa huấn luyện cá nhân 1:1 tập trung siết cơ, giảm mỡ cùng HLV chuyên nghiệp, phù hợp với người bận rộn..."
+              placeholder="e.g., Personalized 1-on-1 coaching focusing on muscle definition, fat loss with certified coaches..."
               className="w-full bg-[#0d1627] border border-zinc-800 rounded-lg p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors resize-none"
             />
           </div>
@@ -504,12 +504,12 @@ export default function CreateTrainerPackageModal({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-bold text-zinc-300">
-                Đặc quyền dịch vụ & Tiện ích đi kèm gói PT
+                Service Privileges & Included PT Amenities
               </label>
               {isLoadingGymInfo && (
                 <span className="text-[10px] text-zinc-500 flex items-center gap-1">
                   <Loader2 className="w-3 h-3 animate-spin text-emerald-400" />
-                  Đang đồng bộ tiện ích từ thông tin phòng...
+                  Syncing amenities from gym info...
                 </span>
               )}
             </div>
@@ -542,20 +542,20 @@ export default function CreateTrainerPackageModal({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-bold text-zinc-300">
-                Phân khu & Khu vực tập luyện được phép vào
+                Allowed Workout Zones & Facilities
               </label>
               {isLoadingGymInfo && (
                 <span className="text-[10px] text-zinc-500 flex items-center gap-1">
                   <Loader2 className="w-3 h-3 animate-spin text-sky-400" />
-                  Đang đồng bộ khu vực tập...
+                  Syncing workout zones...
                 </span>
               )}
             </div>
             {availableZones.length === 0 ? (
               <div className="p-4 text-center text-xs text-zinc-500 bg-[#0d1627] border border-zinc-800 rounded-xl">
                 {isLoadingGymInfo
-                  ? "Đang đồng bộ danh sách phân khu sàn tập..."
-                  : "Chưa có phân khu sàn tập nào được cấu hình trong Cài đặt phòng gym."}
+                  ? "Syncing workout zones list..."
+                  : "No workout zones configured in gym settings."}
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-[#0d1627] border border-zinc-800/80 rounded-xl p-3 max-h-44 overflow-y-auto">
@@ -584,10 +584,10 @@ export default function CreateTrainerPackageModal({
             )}
           </div>
 
-          {/* 9. Trạng thái mở bán */}
+          {/* 9. Sale Status */}
           <div>
             <label className="text-xs font-bold text-zinc-300 block mb-1.5">
-              Trạng thái mở bán
+              Sale Status
             </label>
             <div className="grid grid-cols-2 gap-3">
               <button
@@ -600,7 +600,7 @@ export default function CreateTrainerPackageModal({
                 }`}
               >
                 <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                <span>Đang bán</span>
+                <span>Active</span>
               </button>
 
               <button
@@ -613,7 +613,7 @@ export default function CreateTrainerPackageModal({
                 }`}
               >
                 <span className="w-2 h-2 rounded-full bg-zinc-500" />
-                <span>Ngừng bán</span>
+                <span>Inactive</span>
               </button>
             </div>
           </div>
@@ -626,7 +626,7 @@ export default function CreateTrainerPackageModal({
               disabled={isSubmitting}
               className="px-4 py-2 bg-[#101b30] hover:bg-[#162542] text-zinc-300 font-medium rounded-lg border border-zinc-800 transition-colors text-xs cursor-pointer"
             >
-              Hủy
+              Cancel
             </button>
             <button
               type="submit"
@@ -636,12 +636,12 @@ export default function CreateTrainerPackageModal({
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Đang lưu...</span>
+                  <span>Saving...</span>
                 </>
               ) : (
                 <>
                   <Plus className="w-4 h-4 stroke-[3]" />
-                  <span>Lưu gói huấn luyện viên</span>
+                  <span>Save Trainer Package</span>
                 </>
               )}
             </button>

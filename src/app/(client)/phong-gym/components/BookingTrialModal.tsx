@@ -12,7 +12,7 @@ export default function BookingTrialModal({ isOpen, onClose }: BookingTrialModal
   const [form, setForm] = useState({
     fullName: "",
     phone: "",
-    goal: "Tăng cơ & Giảm mỡ",
+    goal: "Muscle Building & Fat Loss",
     preferredTime: "18:00 - 19:30",
     date: new Date().toISOString().split("T")[0],
   });
@@ -30,7 +30,7 @@ export default function BookingTrialModal({ isOpen, onClose }: BookingTrialModal
       setForm({
         fullName: "",
         phone: "",
-        goal: "Tăng cơ & Giảm mỡ",
+        goal: "Muscle Building & Fat Loss",
         preferredTime: "18:00 - 19:30",
         date: new Date().toISOString().split("T")[0],
       });
@@ -46,8 +46,8 @@ export default function BookingTrialModal({ isOpen, onClose }: BookingTrialModal
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-semibold text-base text-white">Đăng Ký Tập Thử Miễn Phí</h3>
-              <p className="text-xs text-zinc-400">Trải nghiệm 01 buổi tập chuẩn 5 sao tại OmniGym</p>
+              <h3 className="font-semibold text-base text-white">Book a Free Trial Session</h3>
+              <p className="text-xs text-zinc-400">Experience a 5-star workout session at OmniGym</p>
             </div>
           </div>
           <button
@@ -64,19 +64,19 @@ export default function BookingTrialModal({ isOpen, onClose }: BookingTrialModal
               <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
-              <h4 className="text-base font-semibold text-white">Đăng Ký Thành Công!</h4>
+              <h4 className="text-base font-semibold text-white">Booking Confirmed!</h4>
               <p className="text-xs text-zinc-400 max-w-xs mx-auto">
-                Chuyên viên tư vấn OmniGym sẽ liên hệ lại qua SĐT <strong className="text-zinc-200">{form.phone}</strong> trong vòng 15 phút để xác nhận lịch tập.
+                An OmniGym advisor will contact you at <strong className="text-zinc-200">{form.phone}</strong> within 15 minutes to confirm your scheduled trial.
               </p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               <div className="space-y-1.5">
-                <label className="font-medium text-zinc-400">Họ và tên của bạn</label>
+                <label className="font-medium text-zinc-400">Your Full Name</label>
                 <input
                   type="text"
                   required
-                  placeholder="VD: Nguyễn Văn A"
+                  placeholder="e.g. Alex Nguyen"
                   value={form.fullName}
                   onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                   className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg px-3.5 py-2.5 text-white focus:outline-none focus:border-white/25"
@@ -84,11 +84,11 @@ export default function BookingTrialModal({ isOpen, onClose }: BookingTrialModal
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-medium text-zinc-400">Số điện thoại liên hệ</label>
+                <label className="font-medium text-zinc-400">Contact Phone Number</label>
                 <input
                   type="tel"
                   required
-                  placeholder="VD: 0912 345 678"
+                  placeholder="e.g. 0912 345 678"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg px-3.5 py-2.5 text-white focus:outline-none focus:border-white/25"
@@ -97,36 +97,36 @@ export default function BookingTrialModal({ isOpen, onClose }: BookingTrialModal
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="font-medium text-zinc-400">Mục tiêu tập luyện</label>
+                  <label className="font-medium text-zinc-400">Fitness Goal</label>
                   <select
                     value={form.goal}
                     onChange={(e) => setForm({ ...form, goal: e.target.value })}
                     className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-white/25"
                   >
-                    <option value="Tăng cơ & Giảm mỡ">Tăng cơ & Giảm mỡ</option>
-                    <option value="Giảm cân cấp tốc">Giảm cân cấp tốc</option>
-                    <option value="Tăng sức mạnh">Tăng sức mạnh</option>
-                    <option value="Yoga & Trị liệu">Yoga & Trị liệu</option>
+                    <option value="Muscle Building & Fat Loss">Muscle Building & Fat Loss</option>
+                    <option value="Rapid Weight Loss">Rapid Weight Loss</option>
+                    <option value="Strength Conditioning">Strength Conditioning</option>
+                    <option value="Yoga & Therapy">Yoga & Therapy</option>
                   </select>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-medium text-zinc-400">Khung giờ mong muốn</label>
+                  <label className="font-medium text-zinc-400">Preferred Time Slot</label>
                   <select
                     value={form.preferredTime}
                     onChange={(e) => setForm({ ...form, preferredTime: e.target.value })}
                     className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg px-3 py-2.5 text-white focus:outline-none focus:border-white/25"
                   >
-                    <option value="06:30 - 08:00">06:30 - 08:00 (Sáng)</option>
-                    <option value="11:30 - 13:00">11:30 - 13:00 (Trưa)</option>
-                    <option value="18:00 - 19:30">18:00 - 19:30 (Tối)</option>
-                    <option value="20:00 - 21:30">20:00 - 21:30 (Tối muộn)</option>
+                    <option value="06:30 - 08:00">06:30 - 08:00 (Morning)</option>
+                    <option value="11:30 - 13:00">11:30 - 13:00 (Noon)</option>
+                    <option value="18:00 - 19:30">18:00 - 19:30 (Evening)</option>
+                    <option value="20:00 - 21:30">20:00 - 21:30 (Late Evening)</option>
                   </select>
                 </div>
               </div>
 
               <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-lg text-xs text-emerald-400 leading-relaxed">
-                Miễn phí đo chỉ số cơ thể InBody 770 & Khăn tập + Nước uống ion kiềm trong buổi trải nghiệm.
+                Complimentary InBody 770 body scan, towel service, and alkaline water included with your trial.
               </div>
 
               <div className="flex justify-end gap-3 pt-3 border-t border-white/[0.08]">
@@ -135,13 +135,13 @@ export default function BookingTrialModal({ isOpen, onClose }: BookingTrialModal
                   onClick={onClose}
                   className="px-4 py-2 bg-[#090d14] border border-white/[0.08] text-zinc-300 font-medium rounded-lg cursor-pointer hover:bg-white/[0.06] hover:text-white transition-colors"
                 >
-                  Hủy bỏ
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   className="px-5 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-lg shadow-xs transition-colors cursor-pointer"
                 >
-                  Xác nhận đăng ký
+                  Confirm Booking
                 </button>
               </div>
             </form>

@@ -72,10 +72,10 @@ export default function CheckInResultCard({
       <div className="flex flex-col items-center justify-center h-full min-h-[340px] bg-[#111622] border border-white/[0.07] rounded-xl p-6 text-center shadow-xs">
         <div className="w-10 h-10 border-2 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin mb-3.5" />
         <h3 className="text-sm font-semibold text-white">
-          Đang đối soát thông tin...
+          Verifying credentials...
         </h3>
         <p className="text-xs text-zinc-400 mt-1 max-w-xs leading-relaxed">
-          Kiểm tra danh tính hội viên, trạng thái tài khoản và hạn sử dụng gói tập.
+          Validating member identity, account status, and package expiration.
         </p>
       </div>
     );
@@ -93,16 +93,16 @@ export default function CheckInResultCard({
             </div>
             <div>
               <span className="text-[10px] font-semibold text-rose-400 uppercase tracking-wider block">
-                Từ chối vào cổng
+                Entry Denied
               </span>
-              <h3 className="text-xs sm:text-sm font-bold text-white mt-0.5">Cổng không mở</h3>
+              <h3 className="text-xs sm:text-sm font-bold text-white mt-0.5">Gate Remains Locked</h3>
             </div>
           </div>
           <button
             type="button"
             onClick={onReset}
             className="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-md transition-colors cursor-pointer"
-            title="Đóng thông báo"
+            title="Dismiss notice"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -119,13 +119,13 @@ export default function CheckInResultCard({
           <div className="mt-3.5 p-3 bg-[#090d14] rounded-lg border border-white/[0.06] text-left space-y-1">
             <p className="font-medium text-zinc-300 text-[11px] flex items-center gap-1.5">
               <AlertTriangle className="w-3 h-3 text-amber-400 shrink-0" />
-              Lý do từ chối thường gặp:
+              Common denial reasons:
             </p>
             <ul className="space-y-0.5 text-zinc-400 text-[11px] list-disc list-inside">
-              <li>Chưa đăng ký hoặc gói tập đã hết hạn</li>
-              <li>Đã điểm danh vào tập hôm nay (1 lượt/ngày)</li>
-              <li>Tài khoản đang bị khóa tạm thời</li>
-              <li>Mã QR hoặc số điện thoại không khớp</li>
+              <li>No active package or package has expired</li>
+              <li>Already checked in today (1 entry/day limit)</li>
+              <li>Account is temporarily locked</li>
+              <li>QR code or phone number does not match</li>
             </ul>
           </div>
         </div>
@@ -134,7 +134,7 @@ export default function CheckInResultCard({
         <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between">
           <div className="text-[11px] text-zinc-400 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
-            Tự động làm mới: <strong className="text-white tabular-nums">{countdown}s</strong>
+            Auto-refresh in: <strong className="text-white tabular-nums">{countdown}s</strong>
           </div>
           <button
             type="button"
@@ -142,7 +142,7 @@ export default function CheckInResultCard({
             className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-white font-medium text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Quét lại</span>
+            <span>Scan Again</span>
           </button>
         </div>
       </div>
@@ -153,7 +153,7 @@ export default function CheckInResultCard({
   if (result?.success && result.customer) {
     const { customer, packageInfo, checkInTime } = result;
     const formattedCheckInTime = checkInTime
-      ? new Date(checkInTime).toLocaleTimeString("vi-VN", {
+      ? new Date(checkInTime).toLocaleTimeString("en-US", {
           hour: "2-digit",
           minute: "2-digit",
           second: "2-digit",
@@ -166,7 +166,7 @@ export default function CheckInResultCard({
       .slice(-2)
       .map((w) => w[0])
       .join("")
-      .toUpperCase() || "TV";
+      .toUpperCase() || "MB";
 
     return (
       <div className="flex flex-col h-full bg-[#111622] border border-emerald-500/30 rounded-xl p-5 shadow-xs animate-fade-in">
@@ -178,9 +178,9 @@ export default function CheckInResultCard({
             </div>
             <div>
               <span className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider block">
-                Cổng Turnstile đã mở
+                Turnstile Gate Unlocked
               </span>
-              <h3 className="text-xs sm:text-sm font-bold text-white mt-0.5">Check-in thành công</h3>
+              <h3 className="text-xs sm:text-sm font-bold text-white mt-0.5">Check-in Successful</h3>
             </div>
           </div>
 
@@ -189,7 +189,7 @@ export default function CheckInResultCard({
               <Clock className="w-3 h-3 text-emerald-400" />
               {formattedCheckInTime}
             </div>
-            <p className="text-[10px] text-zinc-500">Thời gian ghi nhận</p>
+            <p className="text-[10px] text-zinc-500">Recorded time</p>
           </div>
         </div>
 
@@ -231,26 +231,26 @@ export default function CheckInResultCard({
               <div className="p-3 bg-[#090d14] rounded-lg border border-white/[0.06]">
                 <div className="flex items-center gap-1.5 text-zinc-400 text-xs mb-1">
                   <CreditCard className="w-3 h-3 text-emerald-400" />
-                  <span className="text-[11px]">Gói tập</span>
+                  <span className="text-[11px]">Package</span>
                 </div>
                 <p className="text-xs font-semibold text-white truncate">
                   {packageInfo.packageName}
                 </p>
                 <p className="text-[10px] text-emerald-400 font-medium mt-0.5">
-                  {packageInfo.tier === "TRAINER" ? "Gói HLV (PT)" : packageInfo.tier}
+                  {packageInfo.tier === "TRAINER" ? "Personal Trainer (PT)" : packageInfo.tier}
                 </p>
               </div>
 
               <div className="p-3 bg-[#090d14] rounded-lg border border-white/[0.06]">
                 <div className="flex items-center gap-1.5 text-zinc-400 text-xs mb-1">
                   <Calendar className="w-3 h-3 text-blue-400" />
-                  <span className="text-[11px]">Hạn sử dụng</span>
+                  <span className="text-[11px]">Valid Until</span>
                 </div>
                 <p className="text-xs font-semibold text-white">
                   {packageInfo.endDate}
                 </p>
                 <p className="text-[10px] font-medium text-emerald-400 mt-0.5">
-                  Còn lại: {packageInfo.remainingDays} ngày
+                  Remaining: {packageInfo.remainingDays} days
                 </p>
               </div>
             </div>
@@ -260,10 +260,10 @@ export default function CheckInResultCard({
           <div className="p-2.5 bg-emerald-500/5 rounded-lg border border-emerald-500/15 flex items-center justify-between text-xs text-zinc-300">
             <span className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
               <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              Lượt check-in trong ngày:
+              Daily Check-in Allowance:
             </span>
             <span className="font-mono font-medium text-emerald-400 text-xs">
-              1/1 lượt (Đã đối soát)
+              1/1 entry (Verified)
             </span>
           </div>
         </div>
@@ -272,14 +272,14 @@ export default function CheckInResultCard({
         <div className="mt-auto pt-3 border-t border-white/[0.08] flex items-center justify-between gap-3">
           <div className="text-[11px] text-zinc-400 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            Làm mới sau: <strong className="text-white tabular-nums">{countdown}s</strong>
+            Resetting in: <strong className="text-white tabular-nums">{countdown}s</strong>
           </div>
           <button
             type="button"
             onClick={onReset}
             className="px-3 py-1.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <span>Quét tiếp</span>
+            <span>Next Scan</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -294,10 +294,10 @@ export default function CheckInResultCard({
         <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span className="text-xs font-semibold text-zinc-300">Trạng thái cổng Turnstile</span>
+            <span className="text-xs font-semibold text-zinc-300">Turnstile Gate Status</span>
           </div>
           <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-medium rounded-full">
-            Sẵn sàng
+            Ready
           </span>
         </div>
 
@@ -307,10 +307,10 @@ export default function CheckInResultCard({
           </div>
 
           <h3 className="text-sm font-semibold text-white">
-            Sẵn sàng đón hội viên
+            Ready for Member Check-in
           </h3>
           <p className="text-xs text-zinc-400 mt-1 max-w-xs mx-auto leading-relaxed">
-            Hướng mã QR trên ứng dụng OmniGym vào camera hoặc dùng đầu đọc mã vạch tại quầy để tự động mở cổng.
+            Scan the member QR code in the OmniGym app with the camera or use the USB barcode reader at the desk to unlock the gate.
           </p>
         </div>
       </div>
@@ -318,15 +318,15 @@ export default function CheckInResultCard({
       <div className="space-y-1.5 pt-3 border-t border-white/[0.08]">
         <div className="flex items-center gap-2 text-[11px] text-zinc-400 bg-[#090d14] px-3 py-2 rounded-lg border border-white/[0.05]">
           <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-          <span>Tự động kiểm tra điều kiện gói tập & hạn dùng</span>
+          <span>Automated verification of membership package & validity</span>
         </div>
         <div className="flex items-center gap-2 text-[11px] text-zinc-400 bg-[#090d14] px-3 py-2 rounded-lg border border-white/[0.05]">
           <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-          <span>Giới hạn nghiêm ngặt 1 lượt vào mỗi ngày</span>
+          <span>Strict enforcement of 1 entry per day limit</span>
         </div>
         <div className="flex items-center gap-2 text-[11px] text-zinc-400 bg-[#090d14] px-3 py-2 rounded-lg border border-white/[0.05]">
           <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-          <span>Đồng bộ nhật ký tức thì theo thời gian thực</span>
+          <span>Instant real-time check-in log synchronization</span>
         </div>
       </div>
     </div>

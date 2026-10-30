@@ -53,26 +53,26 @@ export default function SecurityTab({
 
   const getPasswordStrength = () => {
     if (!newPassword)
-      return { percent: 0, text: "Trống", color: "bg-zinc-800" };
+      return { percent: 0, text: "Empty", color: "bg-zinc-800" };
     if (newPassword.length < 6)
-      return { percent: 25, text: "Yếu", color: "bg-red-500" };
+      return { percent: 25, text: "Weak", color: "bg-red-500" };
     if (newPassword.length < 10)
-      return { percent: 65, text: "Trung bình", color: "bg-yellow-500" };
-    return { percent: 100, text: "Mạnh", color: "bg-emerald-500" };
+      return { percent: 65, text: "Medium", color: "bg-yellow-500" };
+    return { percent: 100, text: "Strong", color: "bg-emerald-500" };
   };
 
   const passwordStrength = getPasswordStrength();
 
   return (
     <div className="space-y-6">
-      {/* Thay đổi mật khẩu */}
+      {/* Change Password */}
       <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-6 space-y-5 shadow-md">
         <div>
           <h3 className="text-base sm:text-lg font-semibold text-white">
-            Thay Đổi Mật Khẩu
+            Change Password
           </h3>
           <p className="text-xs text-zinc-400 mt-1">
-            Cập nhật định kỳ mật khẩu để nâng cao tính bảo mật
+            Regularly update your password to enhance account security
           </p>
         </div>
 
@@ -86,7 +86,7 @@ export default function SecurityTab({
 
           <div className="space-y-1.5">
             <label className="block text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
-              Mật khẩu hiện tại
+              Current Password
             </label>
             <div className="relative">
               <input
@@ -101,7 +101,7 @@ export default function SecurityTab({
                 type="button"
                 onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 focus:outline-none cursor-pointer p-0.5"
-                title={showCurrentPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                title={showCurrentPassword ? "Hide password" : "Show password"}
               >
                 {showCurrentPassword ? (
                   <EyeOff className="w-4 h-4 text-emerald-400" />
@@ -114,7 +114,7 @@ export default function SecurityTab({
 
           <div className="space-y-1.5">
             <label className="block text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
-              Mật khẩu mới
+              New Password
             </label>
             <div className="relative">
               <input
@@ -129,7 +129,7 @@ export default function SecurityTab({
                 type="button"
                 onClick={() => setShowNewPassword(!showNewPassword)}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 focus:outline-none cursor-pointer p-0.5"
-                title={showNewPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                title={showNewPassword ? "Hide password" : "Show password"}
               >
                 {showNewPassword ? (
                   <EyeOff className="w-4 h-4 text-emerald-400" />
@@ -142,7 +142,7 @@ export default function SecurityTab({
             {newPassword && (
               <div className="space-y-1 pt-1.5">
                 <div className="flex justify-between items-center text-[10px] font-medium">
-                  <span className="text-zinc-400">Độ mạnh mật khẩu:</span>
+                  <span className="text-zinc-400">Password strength:</span>
                   <span
                     className={
                       passwordStrength.percent === 25
@@ -167,7 +167,7 @@ export default function SecurityTab({
 
           <div className="space-y-1.5">
             <label className="block text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
-              Xác nhận mật khẩu mới
+              Confirm New Password
             </label>
             <div className="relative">
               <input
@@ -182,7 +182,7 @@ export default function SecurityTab({
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 focus:outline-none cursor-pointer p-0.5"
-                title={showConfirmPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                title={showConfirmPassword ? "Hide password" : "Show password"}
               >
                 {showConfirmPassword ? (
                   <EyeOff className="w-4 h-4 text-emerald-400" />
@@ -202,19 +202,19 @@ export default function SecurityTab({
               {isChangingPassword && (
                 <span className="w-3.5 h-3.5 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin" />
               )}
-              <span>{isChangingPassword ? "Đang cập nhật..." : "Cập nhật mật khẩu"}</span>
+              <span>{isChangingPassword ? "Updating..." : "Update Password"}</span>
             </button>
           </div>
         </form>
       </div>
 
-      {/* Xác thực 2 lớp & Liên kết MXH */}
+      {/* 2FA & Social Accounts */}
       <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-6 space-y-6 shadow-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-semibold text-white uppercase tracking-wider">
-                Xác thực 2 lớp (2FA)
+                Two-Factor Authentication (2FA)
               </h3>
               <span
                 className={`px-2 py-0.5 rounded-full text-[10px] font-medium tracking-wider uppercase border ${
@@ -223,11 +223,11 @@ export default function SecurityTab({
                     : "bg-white/[0.05] border-white/[0.08] text-zinc-400"
                 }`}
               >
-                {isTwoFactorEnabled ? "Đang Bật" : "Đang Tắt"}
+                {isTwoFactorEnabled ? "Enabled" : "Disabled"}
               </span>
             </div>
             <p className="text-xs text-zinc-400 mt-1">
-              Bảo vệ tối đa tài khoản của bạn thông qua mã OTP Authenticator App.
+              Protect your account with OTP codes generated by an Authenticator app.
             </p>
           </div>
           <label className="relative inline-flex items-center cursor-pointer select-none">
@@ -245,7 +245,7 @@ export default function SecurityTab({
 
         <div className="space-y-4">
           <h4 className="text-xs font-semibold text-white uppercase tracking-wider">
-            Liên Kết Tài Khoản Mạng Xã Hội
+            Linked Social Accounts
           </h4>
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3.5 bg-[#090d14] border border-white/[0.08] rounded-lg gap-3">
@@ -272,7 +272,7 @@ export default function SecurityTab({
                 <div className="text-left">
                   <p className="text-xs font-semibold text-white">Google Account</p>
                   <p className="text-[10px] text-zinc-400">
-                    Đã liên kết với {userEmail}
+                    Linked with {userEmail}
                   </p>
                 </div>
               </div>
@@ -282,8 +282,8 @@ export default function SecurityTab({
                   setIsGoogleLinked(!isGoogleLinked);
                   onToast(
                     isGoogleLinked
-                      ? "Đã hủy liên kết Google."
-                      : "Đã liên kết Google.",
+                      ? "Google account unlinked."
+                      : "Google account linked.",
                   );
                 }}
                 className={`px-3 py-1.5 text-[10px] font-medium rounded-lg border transition-colors cursor-pointer shrink-0 ${
@@ -292,7 +292,7 @@ export default function SecurityTab({
                     : "border-emerald-500/20 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400"
                 }`}
               >
-                {isGoogleLinked ? "Hủy liên kết" : "Liên kết ngay"}
+                {isGoogleLinked ? "Unlink" : "Link Now"}
               </button>
             </div>
 
@@ -304,7 +304,7 @@ export default function SecurityTab({
                 <div className="text-left">
                   <p className="text-xs font-semibold text-white">Apple ID</p>
                   <p className="text-[10px] text-zinc-400">
-                    {isAppleLinked ? "Đã liên kết" : "Chưa liên kết"}
+                    {isAppleLinked ? "Linked" : "Not Linked"}
                   </p>
                 </div>
               </div>
@@ -314,8 +314,8 @@ export default function SecurityTab({
                   setIsAppleLinked(!isAppleLinked);
                   onToast(
                     isAppleLinked
-                      ? "Đã hủy liên kết Apple ID."
-                      : "Đã liên kết Apple ID.",
+                      ? "Apple ID unlinked."
+                      : "Apple ID linked.",
                   );
                 }}
                 className={`px-3 py-1.5 text-[10px] font-medium rounded-lg border transition-colors cursor-pointer shrink-0 ${
@@ -324,21 +324,21 @@ export default function SecurityTab({
                     : "border-emerald-500/20 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400"
                 }`}
               >
-                {isAppleLinked ? "Hủy liên kết" : "Liên kết ngay"}
+                {isAppleLinked ? "Unlink" : "Link Now"}
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Lịch Sử Đăng Nhập & Thiết Bị */}
+      {/* Login History & Devices */}
       <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-6 space-y-4 shadow-md overflow-hidden">
         <div>
           <h3 className="text-sm font-semibold text-white uppercase tracking-wider">
-            Lịch Sử Đăng Nhập & Thiết Bị
+            Login History & Active Devices
           </h3>
           <p className="text-xs text-zinc-400 mt-1">
-            Các phiên đăng nhập đang hoạt động sử dụng tài khoản của bạn
+            Active sessions currently accessing your account
           </p>
         </div>
 
@@ -347,19 +347,19 @@ export default function SecurityTab({
             <thead>
               <tr className="border-b border-white/[0.08] bg-[#090d14]">
                 <th className="p-3 sm:p-4 font-medium text-zinc-400 uppercase tracking-wider">
-                  Thiết bị / Trình duyệt
+                  Device / Browser
                 </th>
                 <th className="p-3 sm:p-4 font-medium text-zinc-400 uppercase tracking-wider">
-                  Địa chỉ IP
+                  IP Address
                 </th>
                 <th className="p-3 sm:p-4 font-medium text-zinc-400 uppercase tracking-wider">
-                  Vị trí
+                  Location
                 </th>
                 <th className="p-3 sm:p-4 font-medium text-zinc-400 uppercase tracking-wider">
-                  Hoạt động cuối
+                  Last Active
                 </th>
                 <th className="p-3 sm:p-4 font-medium text-zinc-400 uppercase tracking-wider text-right">
-                  Hành động
+                  Action
                 </th>
               </tr>
             </thead>
@@ -374,7 +374,7 @@ export default function SecurityTab({
                     <span>{s.device}</span>
                     {s.isCurrent && (
                       <span className="px-1.5 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[9px] font-medium rounded-full uppercase">
-                        Hiện tại
+                        Current
                       </span>
                     )}
                   </td>
@@ -384,14 +384,14 @@ export default function SecurityTab({
                   <td className="p-3 sm:p-4 text-right">
                     {s.isCurrent ? (
                       <span className="text-zinc-500 text-[10px] font-normal italic">
-                        Không thể xóa
+                        Current session
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => onRemoteLogout(s.id)}
                         className="p-1.5 hover:bg-red-500/10 text-zinc-400 hover:text-red-400 rounded-lg transition-colors cursor-pointer"
-                        title="Đăng xuất thiết bị này"
+                        title="Log out of this device"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

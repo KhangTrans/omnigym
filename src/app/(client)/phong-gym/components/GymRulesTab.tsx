@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ShieldCheck, Dumbbell, Sparkles, CheckCircle2, Lock, ShieldAlert } from "lucide-react";
+import { ShieldCheck, Dumbbell, CheckCircle2, Lock, ShieldAlert } from "lucide-react";
 
 interface GymRulesTabProps {
   rules: (string | { title: string; desc: string })[];
@@ -24,22 +24,22 @@ export default function GymRulesTab({ rules }: GymRulesTabProps) {
       <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 lg:p-8 space-y-6 max-w-4xl mx-auto">
         <div>
           <h2 className="text-lg font-semibold text-white tracking-tight flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-emerald-400" /> Nội quy & Tiêu chuẩn sàn tập
+            <ShieldCheck className="w-5 h-5 text-emerald-400" /> Gym Floor Rules & Etiquette
           </h2>
           <p className="text-xs text-zinc-400 mt-1">
-            Nhằm tạo môi trường tập luyện an toàn, tích cực và văn minh cho toàn thể cộng đồng hội viên OmniGym.
+            To maintain a safe, positive, and considerate fitness environment for all OmniGym members.
           </p>
         </div>
 
         {rules.length === 0 ? (
           <div className="p-8 text-center text-zinc-500 text-xs">
-            Nội quy phòng tập đang được cập nhật...
+            Gym floor rules are currently being updated...
           </div>
         ) : (
           <div className="space-y-3">
             {rules.map((rule, idx) => {
               const isObj = typeof rule === "object" && rule !== null;
-              const title = isObj ? (rule as any).title : `Quy định ${idx + 1}`;
+              const title = isObj ? (rule as any).title : `Rule ${idx + 1}`;
               const desc = isObj ? (rule as any).desc : String(rule);
 
               return (

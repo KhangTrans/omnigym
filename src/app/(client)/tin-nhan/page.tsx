@@ -44,21 +44,20 @@ function ChatContent() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // 1. Tải danh sách các cuộc trò chuyện của khách hàng
+  // 1. Load customer conversations
   const loadConversations = useCallback(async () => {
     try {
       setIsLoadingConversations(true);
       const list = await chatService.getConversations();
       setConversations(list);
 
-      // Nếu chưa chọn ai thì ưu tiên chọn coachParam (nếu có) hoặc hội thoại đầu tiên
       setActivePartnerId((current) => {
         if (current) return current;
         if (coachParam) return coachParam;
         return list.length > 0 ? list[0].partnerId : "";
       });
     } catch (err) {
-      console.error("Lỗi khi tải danh sách hội thoại:", err);
+      console.error("Failed to load conversation list:", err);
     } finally {
       setIsLoadingConversations(false);
     }
@@ -68,7 +67,7 @@ function ChatContent() {
     loadConversations();
   }, [loadConversations]);
 
-  // 2. Tải lịch sử tin nhắn khi activePartnerId thay đổi
+  // 2. Load messages when activePartnerId changes
   const loadMessages = useCallback(async (partnerId: string) => {
     if (!partnerId) return;
     try {
@@ -80,14 +79,13 @@ function ChatContent() {
       );
       setMessages(uniqueMessages);
 
-      // Cập nhật lại số unreadCount trong danh sách hội thoại về 0
       setConversations((prev) =>
         prev.map((c) =>
           c.partnerId === partnerId ? { ...c, unreadCount: 0 } : c
         )
       );
     } catch (err) {
-      console.error(`Lỗi khi tải tin nhắn với ${partnerId}:`, err);
+      console.error(`Failed to load messages with ${partnerId}:`, err);
     } finally {
       setIsLoadingMessages(false);
     }
@@ -99,103 +97,100 @@ function ChatContent() {
     }
   }, [activePartnerId, loadMessages]);
 
-  // 3. Tự động cuộn xuống cuối khi có tin nhắn mới
+  // 3. Scroll to bottom
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isPartnerTyping]);
 
-  // 4. Kết nối WebSocket / Socket.IO 100% Real-time Event-Driven (Không cần polling định kỳ)
+  // 4. WebSocket setup
   useEffect(() => {
     const socket = getChatSocket();
     if (!socket || !activePartnerId) return;
 
-    // Tham gia phòng chat của hội thoại hiện tại
     socket.emit("join_room", { partnerId: activePartnerId });
 
-    // Khi socket kết nối lại sau khi mất mạng -> đồng bộ lại 1 lần duy nhất
     const handleConnect = () => {
       loadMessages(activePartnerId);
     };
 
     const handleNewMessage = (msg: ChatMessageItem) => {
-      // Nếu tin nhắn thuộc cuộc trò chuyện hiện tại (bất kể ai là người gửi)
-      const isRelated =
-        msg.cusId === activePartnerId ||
-        msg.trnId === activePartnerId ||
-        (activePartner && (msg.cusId === activePartner.id || msg.trnId === activePartner.id));
-
-      if (isRelated) {
+      if (
+        msg.senderId === activePartnerId ||
+        msg.receiverId === activePartnerId ||
+        (msg.isMe && msg.receiverId === activePartnerId)
+      ) {
         setMessages((prev) => {
-          if (prev.some((m) => m.id === msg.id)) return prev;
-          const isMe = msg.senderType === "CUSTOMER";
-          return [...prev, { ...msg, isMe }];
+          if (prev.some((m) => m.id === msg.id)) {
+            return prev;
+          }
+          return [...prev, msg];
         });
 
-        // Đánh dấu đã đọc
-        socket.emit("mark_read", { partnerId: activePartnerId });
+        if (!msg.isMe && msg.senderId === activePartnerId) {
+          socket.emit("mark_read", { messageIds: [msg.id], partnerId: activePartnerId });
+        }
       }
 
-      // Cập nhật danh sách hội thoại
       setConversations((prev) => {
-        const pId = msg.senderType === "CUSTOMER" ? msg.trnId : msg.cusId;
-        return prev.map((c) =>
-          c.partnerId === msg.cusId || c.partnerId === msg.trnId
-            ? {
-                ...c,
-                lastMessage: msg.content || "Đã gửi một tệp đính kèm",
-                lastMessageTime: msg.sentAt,
-                unreadCount:
-                  c.partnerId === activePartnerId
-                    ? 0
-                    : c.unreadCount + (msg.senderType === "CUSTOMER" ? 0 : 1),
-              }
-            : c
-        );
+        const found = prev.find((c) => c.partnerId === msg.senderId || c.partnerId === msg.receiverId);
+        const otherId = msg.senderId === user?.id ? msg.receiverId : msg.senderId;
+        const currentCount = found ? found.unreadCount : 0;
+        const addUnread = (!msg.isMe && otherId !== activePartnerId) ? 1 : 0;
+
+        return prev.map((c) => {
+          if (c.partnerId === otherId) {
+            return {
+              ...c,
+              lastMessage: msg.content || "Sent an attachment",
+              lastMessageTime: msg.sentAt,
+              unreadCount: otherId === activePartnerId ? 0 : currentCount + addUnread,
+            };
+          }
+          return c;
+        });
       });
     };
 
-    const handleUserTyping = (data: { senderId: string; isTyping: boolean }) => {
-      if (data.senderId === activePartnerId) {
+    const handlePartnerTyping = (data: { partnerId: string; isTyping: boolean }) => {
+      if (data.partnerId === activePartnerId) {
         setIsPartnerTyping(data.isTyping);
       }
     };
 
-    const handleMessagesRead = (data: { readerId: string }) => {
-      if (data.readerId === activePartnerId) {
-        setMessages((prev) =>
-          prev.map((m) => (m.isMe ? { ...m, isRead: true } : m))
-        );
-      }
+    const handleMessageRead = (data: { messageIds: string[]; readAt: string }) => {
+      setMessages((prev) =>
+        prev.map((m) =>
+          data.messageIds.includes(m.id) ? { ...m, isRead: true } : m
+        )
+      );
     };
 
     socket.on("connect", handleConnect);
     socket.on("new_message", handleNewMessage);
-    socket.on("user_typing", handleUserTyping);
-    socket.on("messages_read", handleMessagesRead);
+    socket.on("user_typing", handlePartnerTyping);
+    socket.on("message_read", handleMessageRead);
 
     return () => {
-      socket.emit("leave_room", { partnerId: activePartnerId });
       socket.off("connect", handleConnect);
       socket.off("new_message", handleNewMessage);
-      socket.off("user_typing", handleUserTyping);
-      socket.off("messages_read", handleMessagesRead);
+      socket.off("user_typing", handlePartnerTyping);
+      socket.off("message_read", handleMessageRead);
     };
-  }, [activePartnerId, user?.id, loadMessages]);
+  }, [activePartnerId, loadMessages, user?.id]);
 
-  // Xử lý chọn tệp đính kèm
+  // Handle file select
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Giới hạn 5MB
     if (file.size > 5 * 1024 * 1024) {
-      alert("Dung lượng tệp vượt quá 5MB cho phép.");
+      alert("File size exceeds 5MB limit.");
       return;
     }
 
     setSelectedFile(file);
     const reader = new FileReader();
-    reader.onloadend = () => {
+    reader.onload = () => {
       setFilePreview(reader.result as string);
     };
     reader.readAsDataURL(file);
@@ -209,9 +204,10 @@ function ChatContent() {
     }
   };
 
-  // Báo hiệu đang gõ tin nhắn (Typing event)
+  // Typing event
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputText(e.target.value);
+
     const socket = getChatSocket();
     if (!socket || !activePartnerId) return;
 
@@ -225,64 +221,63 @@ function ChatContent() {
     }, 2000);
   };
 
-  // Gửi tin nhắn
+  // Send message
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if ((!inputText.trim() && !filePreview) || isSending || !activePartnerId) {
-      return;
-    }
+    if ((!inputText.trim() && !selectedFile) || !activePartnerId || isSending) return;
+
+    const textToSend = inputText.trim();
+    const fileToSend = selectedFile;
+
+    setInputText("");
+    removeSelectedFile();
+    setIsSending(true);
 
     try {
-      setIsSending(true);
-      let attachmentUrl: string | undefined = undefined;
-
-      // 1. Tải ảnh/tệp lên Cloudinary nếu có
-      if (filePreview) {
+      let attachmentUrl = "";
+      if (fileToSend) {
         setIsUploading(true);
-        const uploadRes = await chatService.uploadAttachment(filePreview);
-        attachmentUrl = uploadRes.secureUrl;
+        const uploadRes = await chatService.uploadAttachment(fileToSend);
+        attachmentUrl = uploadRes.url;
         setIsUploading(false);
       }
 
-      // 2. Gửi tin nhắn qua API (tự động mã hóa AES-256 theo BR-058)
-      const textToSend = inputText.trim();
-      const newMsg = await chatService.sendMessage({
-        partnerId: activePartnerId,
+      const sentMsg = await chatService.sendMessage({
+        receiverId: activePartnerId,
         content: textToSend,
-        attachmentUrl,
+        attachmentUrl: attachmentUrl || undefined,
       });
 
-      // 3. Thêm tin nhắn vào stream (tránh duplicate nếu WebSocket new_message đã nhận trước)
       setMessages((prev) => {
-        if (prev.some((m) => m.id === newMsg.id)) return prev;
-        return [...prev, { ...newMsg, isMe: true }];
+        if (prev.some((m) => m.id === sentMsg.id)) {
+          return prev;
+        }
+        return [...prev, sentMsg];
       });
 
-      // 4. Phát sự kiện WebSocket
       const socket = getChatSocket();
       if (socket) {
+        socket.emit("send_message", {
+          ...sentMsg,
+          receiverId: activePartnerId,
+        });
         socket.emit("typing", { partnerId: activePartnerId, isTyping: false });
       }
 
-      // 5. Reset input form
-      setInputText("");
-      removeSelectedFile();
-
-      // Cập nhật cuộc hội thoại
       setConversations((prev) =>
         prev.map((c) =>
           c.partnerId === activePartnerId
             ? {
                 ...c,
-                lastMessage: textToSend || "Đã gửi một tệp đính kèm",
-                lastMessageTime: new Date().toISOString(),
+                lastMessage: textToSend || "Sent an attachment",
+                lastMessageTime: sentMsg.sentAt,
               }
             : c
         )
       );
     } catch (err: any) {
-      console.error("Gửi tin nhắn thất bại:", err);
-      alert(err.message || "Gửi tin nhắn thất bại. Vui lòng thử lại.");
+      console.error("Failed to send message:", err);
+      alert(err.message || "Failed to send message. Please try again.");
     } finally {
       setIsSending(false);
       setIsUploading(false);
@@ -293,21 +288,17 @@ function ChatContent() {
     c.partnerName.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const totalUnread = conversations.reduce(
-    (acc, c) => acc + (c.unreadCount || 0),
-    0
-  );
+  const totalUnread = conversations.reduce((acc, cur) => acc + (cur.unreadCount || 0), 0);
 
-  // Đồng bộ tổng số tin nhắn chưa đọc ra toàn hệ thống (Sidebar navigation badge)
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent("chat:unread_updated", { detail: totalUnread }));
+    window.dispatchEvent(new CustomEvent("chat_unread_count_updated", { detail: { count: totalUnread } }));
   }, [totalUnread]);
 
   return (
-    <div className="max-w-6xl mx-auto h-[calc(100vh-120px)] min-h-[580px] border border-white/[0.08] bg-[#090d14] rounded-2xl overflow-hidden shadow-xl flex text-zinc-100">
-      {/* Cột danh sách Hội thoại (Sidebar) */}
-      <div className="w-80 md:w-96 border-r border-white/[0.08] bg-[#111622] flex flex-col shrink-0">
-        {/* Header danh sách */}
+    <div className="flex h-[calc(100vh-5rem)] max-w-7xl mx-auto border border-white/[0.08] rounded-2xl overflow-hidden bg-[#111622] shadow-2xl">
+      {/* Sidebar */}
+      <div className="w-full sm:w-80 md:w-96 border-r border-white/[0.08] bg-[#111622] flex flex-col shrink-0">
+        {/* Header */}
         <div className="p-4 border-b border-white/[0.08] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
@@ -316,7 +307,7 @@ function ChatContent() {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-semibold tracking-wide text-white">
-                  Tin nhắn với HLV
+                  Trainer Messages
                 </h2>
                 {totalUnread > 0 && (
                   <span className="min-w-[20px] h-5 px-1.5 bg-rose-500 text-white text-[10px] font-medium rounded-full flex items-center justify-center tabular-nums">
@@ -328,20 +319,20 @@ function ChatContent() {
           </div>
           <button
             onClick={loadConversations}
-            title="Làm mới danh sách"
+            title="Refresh list"
             className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* Ô tìm kiếm đối tác */}
+        {/* Search */}
         <div className="p-3 border-b border-white/[0.06]">
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
             <input
               type="text"
-              placeholder="Tìm theo tên Huấn luyện viên..."
+              placeholder="Search by trainer name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-2 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none transition-colors"
@@ -349,16 +340,16 @@ function ChatContent() {
           </div>
         </div>
 
-        {/* Danh sách các cuộc trò chuyện */}
+        {/* Conversations List */}
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
           {isLoadingConversations ? (
             <div className="flex flex-col items-center justify-center h-40 gap-2 text-zinc-400 text-xs">
               <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
-              <span>Đang tải danh sách huấn luyện viên...</span>
+              <span>Loading trainers...</span>
             </div>
           ) : filteredConversations.length === 0 ? (
             <div className="text-center py-10 px-4 text-zinc-500 text-xs">
-              Chưa có cuộc trò chuyện nào. Hãy chọn một Huấn luyện viên để bắt đầu!
+              No conversations yet. Choose a trainer to get started!
             </div>
           ) : (
             filteredConversations.map((c) => {
@@ -415,7 +406,7 @@ function ChatContent() {
                               : "text-zinc-500"
                           }`}
                         >
-                          {new Date(c.lastMessageTime).toLocaleTimeString("vi-VN", {
+                          {new Date(c.lastMessageTime).toLocaleTimeString("en-US", {
                             hour: "2-digit",
                             minute: "2-digit",
                           })}
@@ -434,13 +425,13 @@ function ChatContent() {
                           : "text-zinc-400"
                       }`}
                     >
-                      {c.lastMessage || "Nhấn để bắt đầu cuộc trò chuyện..."}
+                      {c.lastMessage || "Click to start conversation..."}
                     </p>
                   </div>
 
                   {c.unreadCount > 0 && (
                     <span
-                      title={`${c.unreadCount} tin nhắn chưa đọc`}
+                      title={`${c.unreadCount} unread messages`}
                       className="min-w-[18px] h-4.5 px-1.5 bg-rose-500 text-white font-medium text-[10px] rounded-full flex items-center justify-center shrink-0 tabular-nums"
                     >
                       {c.unreadCount > 5 ? "5+" : c.unreadCount}
@@ -453,16 +444,16 @@ function ChatContent() {
         </div>
       </div>
 
-      {/* Cột Chi tiết cuộc trò chuyện (Chat Main Screen) */}
-      <div className="flex-1 flex flex-col bg-[#090d14] relative">
+      {/* Chat Detail Screen */}
+      <div className="hidden sm:flex flex-1 flex-col bg-[#090d14]">
         {activePartner ? (
           <>
-            {/* Header phòng chat */}
+            {/* Chat Room Header */}
             <div className="p-3.5 px-4 md:px-5 border-b border-white/[0.08] bg-[#111622] flex items-center justify-between">
               <Link
                 href={`/huan-luyen-vien/${activePartner.id}`}
                 className="flex items-center gap-3 group select-none hover:opacity-95 transition-all p-1 -m-1 rounded-lg"
-                title="Bấm để xem trang thông tin Huấn luyện viên"
+                title="Click to view trainer profile"
               >
                 <div className="relative">
                   {activePartner.avatar ? (
@@ -482,34 +473,34 @@ function ChatContent() {
                   <h3 className="text-xs font-semibold text-white flex items-center gap-1.5 group-hover:text-emerald-400 transition-colors">
                     {activePartner.name}
                     <span className="text-[9px] bg-emerald-500/10 text-emerald-400 font-medium px-1.5 py-0.5 rounded-full border border-emerald-500/20">
-                      HLV Cá Nhân
+                      Personal Trainer
                     </span>
                     <ExternalLink className="w-3 h-3 text-zinc-500 group-hover:text-emerald-400 transition-colors ml-0.5" />
                   </h3>
                   <p className="text-[10px] text-zinc-400 font-medium flex items-center gap-1 mt-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Đang trực tuyến • Sẵn sàng hỗ trợ
+                    Online • Ready to assist
                   </p>
                 </div>
               </Link>
 
-              {/* Nút xem trang thông tin HLV */}
+              {/* View Trainer Profile Link */}
               <Link
                 href={`/huan-luyen-vien/${activePartner.id}`}
                 className="px-3 py-1.5 bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white rounded-lg border border-white/[0.08] transition-all flex items-center gap-1.5 text-xs font-medium"
-                title="Xem trang thông tin Huấn luyện viên"
+                title="View Trainer Profile"
               >
                 <User className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="hidden sm:inline text-[11px]">Xem thông tin PT</span>
+                <span className="hidden sm:inline text-[11px]">View Trainer Profile</span>
               </Link>
             </div>
 
-            {/* Dòng thời gian tin nhắn (Message Stream) */}
+            {/* Message Stream */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {isLoadingMessages ? (
                 <div className="flex flex-col items-center justify-center h-48 gap-2 text-zinc-400 text-xs">
                   <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
-                  <span>Đang tải tin nhắn...</span>
+                  <span>Loading messages...</span>
                 </div>
               ) : messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-64 text-center text-zinc-400 space-y-2">
@@ -517,10 +508,10 @@ function ChatContent() {
                     <Sparkles className="w-6 h-6" />
                   </div>
                   <h4 className="text-sm font-semibold text-white">
-                    Bắt đầu trao đổi cùng {activePartner.name}
+                    Start a conversation with {activePartner.name}
                   </h4>
                   <p className="text-xs max-w-sm text-zinc-400 leading-relaxed">
-                    Bạn có thể gửi câu hỏi về lịch tập, thực đơn dinh dưỡng hoặc ảnh chụp thể chất để PT tư vấn kỹ càng hơn.
+                    You can ask questions about your workout schedule, meal plans, or share progress photos for coaching feedback.
                   </p>
                 </div>
               ) : (
@@ -547,12 +538,11 @@ function ChatContent() {
                               : "bg-[#111622] text-zinc-100 border border-white/[0.08] rounded-tl-none"
                           }`}
                         >
-                          {/* Hiển thị hình ảnh đính kèm nếu có */}
                           {msg.attachmentUrl && (
                             <div className="mb-2">
                               <img
                                 src={msg.attachmentUrl}
-                                alt="Ảnh đính kèm"
+                                alt="Attachment"
                                 onClick={() => setPreviewModalImg(msg.attachmentUrl)}
                                 className="max-h-60 rounded-lg object-cover cursor-pointer hover:opacity-90 transition-opacity border border-white/[0.1]"
                               />
@@ -567,13 +557,13 @@ function ChatContent() {
                           }`}
                         >
                           <span>
-                            {new Date(msg.sentAt).toLocaleTimeString("vi-VN", {
+                            {new Date(msg.sentAt).toLocaleTimeString("en-US", {
                               hour: "2-digit",
                               minute: "2-digit",
                             })}
                           </span>
                           {isMe && (
-                            <span title={msg.isRead ? "Đã xem" : "Đã chuyển"}>
+                            <span title={msg.isRead ? "Seen" : "Delivered"}>
                               {msg.isRead ? (
                                 <CheckCheck className="w-3.5 h-3.5 text-emerald-400" />
                               ) : (
@@ -588,7 +578,7 @@ function ChatContent() {
                 })
               )}
 
-              {/* Chỉ báo đối phương đang soạn tin nhắn */}
+              {/* Typing indicator */}
               {isPartnerTyping && (
                 <div className="flex gap-2.5 max-w-[75%] mr-auto items-center">
                   <div className="w-7 h-7 rounded-full bg-[#111622] border border-white/[0.08] flex items-center justify-center text-zinc-300 text-[10px] font-semibold shrink-0">
@@ -599,7 +589,7 @@ function ChatContent() {
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" style={{ animationDelay: "150ms" }} />
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" style={{ animationDelay: "300ms" }} />
                     <span className="text-[10px] text-zinc-400 ml-1 font-medium">
-                      {activePartner.name} đang soạn tin...
+                      {activePartner.name} is typing...
                     </span>
                   </div>
                 </div>
@@ -608,7 +598,7 @@ function ChatContent() {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Khung xem trước tệp/ảnh trước khi gửi */}
+            {/* Preview modal file */}
             {filePreview && (
               <div className="px-4 py-2 border-t border-white/[0.08] bg-[#111622] flex items-center gap-3">
                 <div className="relative">
@@ -627,13 +617,13 @@ function ChatContent() {
                 <div className="text-xs text-zinc-300">
                   <p className="font-medium truncate max-w-xs">{selectedFile?.name}</p>
                   <p className="text-[10px] text-zinc-500 tabular-nums">
-                    {selectedFile && (selectedFile.size / 1024).toFixed(1)} KB • Sẵn sàng gửi
+                    {selectedFile && (selectedFile.size / 1024).toFixed(1)} KB • Ready to send
                   </p>
                 </div>
               </div>
             )}
 
-            {/* Thanh nhập liệu tin nhắn (Input Bar) */}
+            {/* Input Bar */}
             <form
               onSubmit={handleSendMessage}
               className="p-3 border-t border-white/[0.08] bg-[#111622] flex items-center gap-2"
@@ -648,7 +638,7 @@ function ChatContent() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                title="Đính kèm hình ảnh (tối đa 5MB)"
+                title="Attach image (max 5MB)"
                 className="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer"
               >
                 <Paperclip className="w-4 h-4" />
@@ -656,7 +646,7 @@ function ChatContent() {
 
               <input
                 type="text"
-                placeholder={`Nhập tin nhắn gửi đến ${activePartner.name}...`}
+                placeholder={`Type a message to ${activePartner.name}...`}
                 value={inputText}
                 onChange={handleInputChange}
                 className="flex-1 px-3.5 py-2 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none transition-colors"
@@ -678,15 +668,15 @@ function ChatContent() {
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-zinc-500 p-8 text-center">
             <User className="w-12 h-12 text-zinc-600 mb-3" />
-            <h3 className="text-sm font-semibold text-zinc-300">Chưa chọn cuộc trò chuyện</h3>
+            <h3 className="text-sm font-semibold text-zinc-300">No conversation selected</h3>
             <p className="text-xs text-zinc-400 mt-1 max-w-sm">
-              Vui lòng chọn một Huấn luyện viên ở danh sách bên trái để bắt đầu trao đổi lịch tập và thực đơn.
+              Please select a trainer from the list on the left to discuss your schedule and nutrition plans.
             </p>
           </div>
         )}
       </div>
 
-      {/* Modal xem trước ảnh toàn màn hình */}
+      {/* Enlarged image preview modal */}
       {previewModalImg && (
         <div
           className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
@@ -695,7 +685,7 @@ function ChatContent() {
           <div className="relative max-w-3xl max-h-[90vh]">
             <img
               src={previewModalImg}
-              alt="Phóng to ảnh"
+              alt="Enlarged preview"
               className="rounded-xl max-h-[85vh] object-contain border border-white/[0.1] shadow-2xl"
             />
             <button
@@ -717,7 +707,7 @@ export default function CustomerChatPage() {
       fallback={
         <div className="flex items-center justify-center min-h-[500px] text-zinc-400 text-xs">
           <Loader2 className="w-5 h-5 animate-spin mr-2 text-emerald-400" />
-          Đang khởi tạo cổng chat nội bộ...
+          Initializing chat portal...
         </div>
       }
     >

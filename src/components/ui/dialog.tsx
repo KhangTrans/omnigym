@@ -102,7 +102,7 @@ export function DialogContent({
           className="absolute right-4 top-4 rounded-lg p-1.5 text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
         >
           <X className="h-4 w-4" />
-          <span className="sr-only">Đóng</span>
+          <span className="sr-only">Close</span>
         </button>
       </div>
     </div>

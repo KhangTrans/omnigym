@@ -53,7 +53,7 @@ export default function TrainerPackageDetailModal({
         const result = await api.get(`/api/packages/trainer/${packageId}`);
         setPackageDetail(result.data);
       } catch (err: any) {
-        setErrorMsg(err.message || "Đã xảy ra lỗi khi lấy thông tin chi tiết.");
+        setErrorMsg(err.message || "An error occurred while loading package details.");
       } finally {
         setIsLoading(false);
       }
@@ -65,17 +65,17 @@ export default function TrainerPackageDetailModal({
   if (!isOpen) return null;
 
   const formatPrice = (price?: string | number) => {
-    if (!price) return "0 VNĐ";
+    if (!price) return "0 VND";
     const num = Number(price);
-    if (isNaN(num)) return "0 VNĐ";
-    return `${num.toLocaleString("vi-VN")} VNĐ`;
+    if (isNaN(num)) return "0 VND";
+    return `${num.toLocaleString("en-US")} VND`;
   };
 
   const formatDuration = (days?: number) => {
     if (!days) return "—";
-    if (days === 365) return "12 tháng (1 năm)";
-    if (days % 30 === 0) return `${days / 30} tháng (${days} ngày)`;
-    return `${days} ngày`;
+    if (days === 365) return "12 months (1 year)";
+    if (days % 30 === 0) return `${days / 30} months (${days} days)`;
+    return `${days} days`;
   };
 
   const renderTrainerTierBadge = (tier?: TrainerTier | null) => {
@@ -103,7 +103,7 @@ export default function TrainerPackageDetailModal({
       default:
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-zinc-700/40 text-zinc-300 border border-zinc-600/40">
-            Tất cả
+            All
           </span>
         );
     }
@@ -120,10 +120,10 @@ export default function TrainerPackageDetailModal({
             </div>
             <div>
               <h2 className="text-base md:text-lg font-extrabold text-white tracking-wide">
-                Chi tiết gói huấn luyện viên
+                Trainer Package Details
               </h2>
               <p className="text-xs text-zinc-400">
-                Thông số kỹ thuật, số buổi tập, cấp bậc HLV và phân khu sử dụng
+                Specifications, sessions, trainer tier, and facility access zones
               </p>
             </div>
           </div>
@@ -141,7 +141,7 @@ export default function TrainerPackageDetailModal({
           {isLoading ? (
             <div className="py-12 text-center flex flex-col items-center justify-center gap-2 text-zinc-400">
               <Loader2 className="w-7 h-7 animate-spin text-emerald-400" />
-              <span className="text-xs">Đang tải thông tin chi tiết gói PT...</span>
+              <span className="text-xs">Loading package details...</span>
             </div>
           ) : errorMsg ? (
             <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-start gap-2.5">
@@ -155,65 +155,65 @@ export default function TrainerPackageDetailModal({
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#141d2e] border border-zinc-700/60 text-zinc-300">
-                      Gói Huấn Luyện Viên
+                      Personal Trainer Package
                     </span>
                     {renderTrainerTierBadge(packageDetail.trainerTier)}
                     {packageDetail.isActive ? (
                       <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#07271e] border border-emerald-800 text-emerald-400">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                        Đang bán
+                        Active
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#141e33] border border-zinc-700 text-zinc-400">
                         <span className="w-1.5 h-1.5 rounded-full bg-zinc-500" />
-                        Ngừng bán
+                        Inactive
                       </span>
                     )}
                   </div>
                   <h3 className="text-lg font-black text-white">{packageDetail.name}</h3>
                   <p className="text-[11px] text-zinc-500 font-mono">
-                    Mã định danh ID: {packageDetail.id}
+                    Package ID: {packageDetail.id}
                   </p>
                 </div>
 
                 <div className="text-right">
-                  <span className="text-xs text-zinc-400 block font-medium">Giá niêm yết</span>
+                  <span className="text-xs text-zinc-400 block font-medium">Listed Price</span>
                   <span className="text-xl font-black text-emerald-400">
                     {formatPrice(packageDetail.price)}
                   </span>
                 </div>
               </div>
 
-              {/* 4 Stats Grid: Số buổi, Đơn giá/buổi, Thời hạn, Cấp bậc HLV */}
+              {/* 4 Stats Grid: Số buổi, Đơn giá/buổi, Thời hạn, Trainer Tier */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="p-3 rounded-xl bg-[#0d1627] border border-zinc-800/80">
                   <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider block">
-                    Số buổi tập
+                    Total Sessions
                   </span>
                   <span className="text-base font-black text-white mt-0.5 block">
-                    {packageDetail.totalSessions} buổi
+                    {packageDetail.totalSessions} sessions
                   </span>
-                  <span className="text-[10px] text-zinc-500">Kèm riêng 1:1</span>
+                  <span className="text-[10px] text-zinc-500">1-on-1 private</span>
                 </div>
 
                 <div className="p-3 rounded-xl bg-[#0d1627] border border-zinc-800/80">
                   <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider block">
-                    Đơn giá / Buổi
+                    Unit Price / Session
                   </span>
                   <span className="text-base font-black text-emerald-400 mt-0.5 block">
                     {packageDetail.pricePerSession && packageDetail.pricePerSession > 0
-                      ? `${packageDetail.pricePerSession.toLocaleString("vi-VN")} đ`
+                      ? `${packageDetail.pricePerSession.toLocaleString("en-US")} VND`
                       : "—"}
                   </span>
-                  <span className="text-[10px] text-zinc-500">Ước tính / buổi</span>
+                  <span className="text-[10px] text-zinc-500">Est. per session</span>
                 </div>
 
                 <div className="p-3 rounded-xl bg-[#0d1627] border border-zinc-800/80">
                   <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider block">
-                    Thời hạn gói
+                    Validity Period
                   </span>
                   <span className="text-base font-black text-white mt-0.5 block">
-                    {packageDetail.durationDays} ngày
+                    {packageDetail.durationDays} days
                   </span>
                   <span className="text-[10px] text-zinc-500">
                     {formatDuration(packageDetail.durationDays)}
@@ -222,12 +222,12 @@ export default function TrainerPackageDetailModal({
 
                 <div className="p-3 rounded-xl bg-[#0d1627] border border-zinc-800/80">
                   <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider block">
-                    Cấp bậc HLV
+                    Trainer Tier
                   </span>
                   <span className="text-base font-black text-indigo-300 mt-0.5 block">
                     {packageDetail.trainerTier || "ALL"}
                   </span>
-                  <span className="text-[10px] text-zinc-500">Tiêu chuẩn book ca</span>
+                  <span className="text-[10px] text-zinc-500">Booking qualification</span>
                 </div>
               </div>
 
@@ -236,7 +236,7 @@ export default function TrainerPackageDetailModal({
                 <div className="p-3.5 rounded-xl bg-[#0d1627] border border-zinc-800/80 text-xs">
                   <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block mb-1 flex items-center gap-1.5">
                     <FileText className="w-3.5 h-3.5 text-zinc-500" />
-                    Mục tiêu & Giáo án huấn luyện:
+                    Goals & Coaching Curriculum:
                   </span>
                   <p className="text-zinc-300 leading-relaxed">
                     {packageDetail.description}
@@ -249,12 +249,12 @@ export default function TrainerPackageDetailModal({
                 <div className="p-3.5 rounded-xl bg-[#0d1627] border border-zinc-800/80 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider block">
-                      Đã bán ra
+                      Total Sold
                     </span>
                     <span className="text-xl font-black text-white mt-0.5 block">
                       {packageDetail.soldCount ?? 0}
                     </span>
-                    <span className="text-[10px] text-zinc-500">Hợp đồng PT đã ký</span>
+                    <span className="text-[10px] text-zinc-500">Signed PT contracts</span>
                   </div>
                   <div className="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center">
                     <ShoppingBag className="w-4 h-4" />
@@ -264,12 +264,12 @@ export default function TrainerPackageDetailModal({
                 <div className="p-3.5 rounded-xl bg-[#0d1627] border border-zinc-800/80 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider block">
-                      Đang theo học
+                      Active Clients
                     </span>
                     <span className="text-xl font-black text-emerald-400 mt-0.5 block">
                       {packageDetail.activeCount ?? 0}
                     </span>
-                    <span className="text-[10px] text-zinc-500">Học viên đang tập</span>
+                    <span className="text-[10px] text-zinc-500">Currently training</span>
                   </div>
                   <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
                     <Activity className="w-4 h-4" />
@@ -282,7 +282,7 @@ export default function TrainerPackageDetailModal({
                 <div className="rounded-xl border border-zinc-800/80 bg-[#0d1627] p-4 space-y-2 text-xs">
                   <h4 className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
-                    Đặc quyền dịch vụ & Tiện ích đi kèm gói PT
+                    Service Privileges & Included Amenities
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {packageDetail.benefits.map((b: string, idx: number) => (
@@ -300,7 +300,7 @@ export default function TrainerPackageDetailModal({
                 <div className="rounded-xl border border-zinc-800/80 bg-[#0d1627] p-4 space-y-2 text-xs">
                   <h4 className="text-[11px] font-bold text-sky-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5" />
-                    Phân khu & Khu vực tập luyện được phép vào
+                    Allowed Workout Zones & Facilities
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {packageDetail.facilityPrivileges.map((p: string, idx: number) => (
@@ -323,7 +323,7 @@ export default function TrainerPackageDetailModal({
             onClick={onClose}
             className="px-4 py-1.5 bg-[#101b30] hover:bg-[#162542] text-zinc-300 font-medium rounded-lg border border-zinc-800 transition-colors text-xs cursor-pointer"
           >
-            Đóng
+            Close
           </button>
         </div>
       </div>

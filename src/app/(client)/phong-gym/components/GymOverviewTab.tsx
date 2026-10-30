@@ -49,16 +49,15 @@ export default function GymOverviewTab({
 }: GymOverviewTabProps) {
   const [galleryFilter, setGalleryFilter] = useState("all");
 
-  // Dynamic tags from workout zones
   const filterTags = [
-    { id: "all", label: "Tất cả" },
+    { id: "all", label: "All" },
     ...Array.from(new Set(workoutZones.map(z => z.tag).filter(Boolean))).map(tag => {
       const labels: Record<string, string> = {
-        weights: "Khu tạ tự do",
+        weights: "Free Weights",
         cardio: "Cardio View",
         studio: "Yoga Studio",
-        recovery: "Xông hơi & Spa",
-        "ai-lab": "InBody & AI",
+        recovery: "Sauna & Spa",
+        "ai-lab": "InBody & AI Lab",
         lounge: "Lounge Bar",
       };
       return { id: tag, label: labels[tag] || tag };
@@ -91,12 +90,12 @@ export default function GymOverviewTab({
   };
 
   const defaultAmenitiesList = [
-    { id: "1", name: "Bãi đỗ xe ô tô & xe máy miễn phí", description: "Bảo vệ túc trực 24/7, có mái che và camera giám sát an ninh", icon: "car" },
-    { id: "2", name: "Tủ Locker FaceID & PIN thông minh", description: "Bảo mật tuyệt đối, trang bị ổ khóa từ điện tử riêng", icon: "lock" },
-    { id: "3", name: "Xông hơi Đá muối Himalaya & Khô/Ướt", description: "Hỗ trợ phục hồi cơ bắp, thư giãn và thải độc sau buổi tập", icon: "flame" },
-    { id: "4", name: "Máy đo InBody 770 y khoa cao cấp", description: "Đo mỡ, cơ, nước miễn phí định kỳ hàng tháng cho hội viên", icon: "heartPulse" },
-    { id: "5", name: "Khăn tập & Nước ion kiềm miễn phí", description: "Khăn mềm vô trùng phát tại quầy lễ tân mỗi buổi tập", icon: "coffee" },
-    { id: "6", name: "Wifi tốc độ cao 500Mbps toàn sàn", description: "Kết nối mạng ổn định, nghe nhạc và cập nhật bài tập mượt mà", icon: "wifi" },
+    { id: "1", name: "Free Car & Motorbike Parking", description: "24/7 security guard, covered parking area with surveillance cameras", icon: "car" },
+    { id: "2", name: "Smart FaceID & PIN Lockers", description: "High-security digital access with individual smart locks", icon: "lock" },
+    { id: "3", name: "Himalayan Salt Sauna & Steam Rooms", description: "Supports muscle recovery, relaxation and post-workout detoxification", icon: "flame" },
+    { id: "4", name: "Medical-Grade InBody 770 Body Composition", description: "Complimentary monthly body fat, muscle and water scans for members", icon: "heartPulse" },
+    { id: "5", name: "Complimentary Workout Towels & Alkaline Water", description: "Sterilized soft towels provided at front desk every visit", icon: "coffee" },
+    { id: "6", name: "High-Speed 500Mbps Floor-Wide Wi-Fi", description: "Stable connection for streaming music and workout tracking apps", icon: "wifi" },
   ];
 
   const displayAmenities =
@@ -110,28 +109,28 @@ export default function GymOverviewTab({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           {
-            title: `${gymInfo.totalArea || "2,500m²"} không gian rèn luyện`,
-            desc: "Sàn tập rộng rãi không gian mở, trần cao 6m đối lưu không khí tươi 100%.",
+            title: `${gymInfo.totalArea || "2,500 m²"} Workout Space`,
+            desc: "Spacious open floor layout with 6m high ceilings and 100% fresh air circulation.",
             icon: <Layers className="w-4 h-4 text-emerald-400" />,
-            badge: "Không gian",
+            badge: "Facility",
           },
           {
-            title: "100% máy nhập chuẩn Olympic",
-            desc: "Thiết bị chính hãng Technogym (Ý), Eleiko và Life Fitness nhập khẩu nguyên chiếc.",
+            title: "100% Olympic Standard Machines",
+            desc: "Authentic Technogym (Italy), Eleiko, and Life Fitness imported equipment.",
             icon: <Dumbbell className="w-4 h-4 text-blue-400" />,
-            badge: "Trang thiết bị",
+            badge: "Equipment",
           },
           {
-            title: "Hệ sinh thái thông minh",
-            desc: "Check-in FaceID, quét chỉ số InBody 770 và hỗ trợ theo dõi tiến độ thể chất.",
+            title: "Smart Fitness Ecosystem",
+            desc: "FaceID check-in, InBody 770 scanning, and digital physical progress tracking.",
             icon: <CheckCircle2 className="w-4 h-4 text-amber-400" />,
-            badge: "Công nghệ",
+            badge: "Technology",
           },
           {
-            title: "Trị liệu & xông hơi tiêu chuẩn",
-            desc: "Sauna đá muối Himalaya, bồn ngâm phục hồi, phòng tắm tiện nghi.",
+            title: "Standard Therapy & Recovery",
+            desc: "Himalayan salt sauna, recovery plunge baths, and full-service shower facilities.",
             icon: <HeartPulse className="w-4 h-4 text-rose-400" />,
-            badge: "Phục hồi",
+            badge: "Recovery",
           },
         ].map((feat, idx) => (
           <div
@@ -159,15 +158,15 @@ export default function GymOverviewTab({
       {/* 2. Top Image Carousel */}
       <GymImageCarousel gallery={gallery} workoutZones={workoutZones} />
 
-      {/* 3. Photo Gallery & Real Spaces from Database */}
+      {/* 3. Photo Gallery */}
       <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 lg:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
           <div>
             <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight flex items-center gap-2">
-              <Camera className="w-5 h-5 text-emerald-400" /> Không gian tập luyện thực tế
+              <Camera className="w-5 h-5 text-emerald-400" /> Live Training Spaces & Facility
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Hình ảnh và không gian trải nghiệm thực tế tại {gymInfo.name}
+              Authentic gallery and facility environments at {gymInfo.name}
             </p>
           </div>
 
@@ -220,7 +219,7 @@ export default function GymOverviewTab({
                   {zone.description}
                 </p>
                 <div className="pt-1 flex items-center justify-between text-xs font-medium text-emerald-400">
-                  <span>Khám phá khu vực</span>
+                  <span>Explore Zone</span>
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </div>
               </div>
@@ -234,10 +233,10 @@ export default function GymOverviewTab({
         <div className="lg:col-span-2 bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 lg:p-7 flex flex-col justify-between space-y-5">
           <div className="space-y-1.5">
             <h3 className="text-base sm:text-lg font-semibold text-white leading-snug flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400" /> Hệ thống dịch vụ & tiện ích phòng tập
+              <CheckCircle2 className="w-5 h-5 text-emerald-400" /> Comprehensive Gym Amenities & Services
             </h3>
             <p className="text-xs text-zinc-400 max-w-xl leading-relaxed">
-              Tất cả các dịch vụ và tiện ích dưới đây được phục vụ miễn phí và không giới hạn trong suốt quá trình tập luyện của bạn tại {gymInfo.name}.
+              All services and amenities below are complimentary and unlimited throughout your membership at {gymInfo.name}.
             </p>
           </div>
 
@@ -263,13 +262,13 @@ export default function GymOverviewTab({
 
           <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] text-xs">
             <span className="text-[11px] text-zinc-400">
-              Tiện ích được trang bị đồng bộ và bảo trì kiểm tra định kỳ mỗi ngày.
+              Amenities are synchronized and maintained with daily scheduled quality checks.
             </span>
             <button
               onClick={onOpenBooking}
               className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-all cursor-pointer inline-flex items-center gap-1.5"
             >
-              <span>Đăng ký trải nghiệm ngay</span>
+              <span>Register for Free Trial</span>
             </button>
           </div>
         </div>
@@ -278,19 +277,19 @@ export default function GymOverviewTab({
         <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 space-y-4 flex flex-col justify-between">
           <div className="space-y-3">
             <h4 className="text-xs font-semibold text-white uppercase tracking-wider flex items-center gap-2">
-              <Phone className="w-4 h-4 text-emerald-400" /> Kênh hỗ trợ 24/7
+              <Phone className="w-4 h-4 text-emerald-400" /> 24/7 Support Desk
             </h4>
             <div className="space-y-2 text-xs text-zinc-300">
               <div className="flex items-center justify-between p-2.5 bg-[#090d14] rounded-lg border border-white/[0.07]">
-                <span className="text-zinc-400">Hotline tư vấn:</span>
+                <span className="text-zinc-400">Consultation hotline:</span>
                 <strong className="text-emerald-400 font-mono text-sm tabular-nums">{gymInfo.hotline}</strong>
               </div>
               <div className="flex items-center justify-between p-2.5 bg-[#090d14] rounded-lg border border-white/[0.07]">
-                <span className="text-zinc-400">Bàn lễ tân:</span>
+                <span className="text-zinc-400">Front desk:</span>
                 <strong className="text-white font-mono tabular-nums">{gymInfo.phone}</strong>
               </div>
               <div className="flex items-center justify-between p-2.5 bg-[#090d14] rounded-lg border border-white/[0.07]">
-                <span className="text-zinc-400">Email hỗ trợ:</span>
+                <span className="text-zinc-400">Support email:</span>
                 <strong className="text-white truncate max-w-[180px]">{gymInfo.email}</strong>
               </div>
             </div>
@@ -301,32 +300,32 @@ export default function GymOverviewTab({
             className="w-full py-2.5 bg-[#090d14] hover:bg-white/[0.04] border border-white/[0.08] text-zinc-200 hover:text-white font-medium text-xs rounded-lg text-center flex items-center justify-center gap-1.5 transition-all"
           >
             <Phone className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Gọi hotline ngay</span>
+            <span>Call Hotline Now</span>
           </a>
         </div>
       </div>
 
-      {/* Inline Interactive Google Maps Section in Overview */}
+      {/* Interactive Google Maps Section */}
       <div id="gym-map" className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 lg:p-8 space-y-5">
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
           <div>
             <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-emerald-400" /> Bản đồ vị trí phòng tập
+              <MapPin className="w-5 h-5 text-emerald-400" /> Gym Location & Map
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Bản đồ Google Maps vệ tinh và chỉ đường trực tiếp tới trung tâm {gymInfo.name}
+              Google Maps navigation and directions to {gymInfo.name}
             </p>
           </div>
 
           <a
             href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-              gymInfo.address || "OmniGym Cần Thơ"
+              gymInfo.address || "OmniGym Can Tho"
             )}`}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-all shrink-0 cursor-pointer"
           >
-            <Navigation className="w-3.5 h-3.5" /> Chỉ đường Google Maps
+            <Navigation className="w-3.5 h-3.5" /> Get Directions on Google Maps
           </a>
         </div>
 
@@ -341,7 +340,7 @@ export default function GymOverviewTab({
             allowFullScreen
             referrerPolicy="no-referrer-when-downgrade"
             src={`https://maps.google.com/maps?q=${encodeURIComponent(
-              gymInfo.address || "OmniGym Cần Thơ"
+              gymInfo.address || "OmniGym Can Tho"
             )}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
           />
         </div>
@@ -350,25 +349,25 @@ export default function GymOverviewTab({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.07] space-y-1">
             <span className="text-[10px] font-medium uppercase text-zinc-400 flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-emerald-400" /> Địa chỉ chính thức
+              <MapPin className="w-3.5 h-3.5 text-emerald-400" /> Official Address
             </span>
             <p className="font-medium text-white leading-relaxed">{gymInfo.address}</p>
           </div>
 
           <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.07] space-y-1">
             <span className="text-[10px] font-medium uppercase text-zinc-400 flex items-center gap-1.5">
-              <Phone className="w-3.5 h-3.5 text-emerald-400" /> Hotline tiếp đón
+              <Phone className="w-3.5 h-3.5 text-emerald-400" /> Reception Hotline
             </span>
             <p className="font-mono font-semibold text-emerald-400 text-sm tabular-nums">{gymInfo.hotline}</p>
-            <p className="text-[10px] text-zinc-500">Hỗ trợ chỉ đường & đặt chỗ gửi xe</p>
+            <p className="text-[10px] text-zinc-500">Assistance with directions & parking</p>
           </div>
 
           <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.07] space-y-1">
             <span className="text-[10px] font-medium uppercase text-zinc-400 flex items-center gap-1.5">
-              <Car className="w-3.5 h-3.5 text-emerald-400" /> Tiện ích bãi đỗ xe
+              <Car className="w-3.5 h-3.5 text-emerald-400" /> Parking Amenities
             </span>
-            <p className="font-medium text-white">Miễn phí ô tô & xe máy</p>
-            <p className="text-[10px] text-zinc-500">Camera an ninh & bảo vệ trực 24/24</p>
+            <p className="font-medium text-white">Free Car & Motorbike Parking</p>
+            <p className="text-[10px] text-zinc-500">24/7 security guard & CCTV surveillance</p>
           </div>
         </div>
       </div>

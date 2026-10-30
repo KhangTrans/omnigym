@@ -34,7 +34,7 @@ export default function ViewLockReasonModal({
             <span className="p-1 rounded-lg bg-rose-500/10 text-rose-400">
               <ShieldAlert className="w-4 h-4" />
             </span>
-            <span>Lý do khóa tài khoản</span>
+            <span>Account Lock Reason</span>
           </h3>
           <button
             onClick={onClose}
@@ -71,10 +71,10 @@ export default function ViewLockReasonModal({
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-zinc-400 flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 text-rose-400" />
-              Nội dung vi phạm / Ghi chú của quản trị viên
+              Violation Details / Administrator Notes
             </label>
             <div className="p-3.5 bg-[#090d14] border border-rose-500/20 rounded-xl text-xs text-rose-200 leading-relaxed font-normal">
-              {customer.lockReason || "Chưa có lý do chi tiết được ghi nhận."}
+              {customer.lockReason || "No detailed reason was recorded."}
             </div>
           </div>
 
@@ -85,7 +85,7 @@ export default function ViewLockReasonModal({
               onClick={onClose}
               className="px-4 py-2 text-xs font-medium text-zinc-200 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] rounded-xl transition-colors"
             >
-              Đóng
+              Close
             </button>
           </div>
         </div>

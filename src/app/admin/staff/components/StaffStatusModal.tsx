@@ -46,7 +46,7 @@ export default function StaffStatusModal({
                 <Unlock className="w-4 h-4" />
               </span>
             )}
-            {isLocking ? "Khoá tài khoản nhân viên" : "Mở khoá tài khoản"}
+            {isLocking ? "Lock Staff Account" : "Unlock Staff Account"}
           </h3>
           <button
             onClick={onClose}
@@ -78,8 +78,8 @@ export default function StaffStatusModal({
 
           <p className="text-xs text-zinc-300 leading-relaxed">
             {isLocking
-              ? `Tài khoản của ${staff.fullName} sẽ bị tạm khoá. Nhân viên sẽ không thể đăng nhập vào hệ thống OmniGym cho đến khi được mở khoá lại.`
-              : `Tài khoản của ${staff.fullName} sẽ được mở khoá. Nhân viên có thể đăng nhập tiếp tục làm việc bình thường.`}
+              ? `The account for ${staff.fullName} will be temporarily deactivated. The staff member will not be able to log in to OmniGym until unlocked.`
+              : `The account for ${staff.fullName} will be reactivated. The staff member can log in and resume duties normally.`}
           </p>
 
           <div className="flex justify-end gap-3 pt-3 border-t border-white/[0.06]">
@@ -89,7 +89,7 @@ export default function StaffStatusModal({
               disabled={isSubmitting}
               className="px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white bg-[#090d14] border border-white/[0.08] rounded-xl hover:bg-white/[0.05] transition-colors disabled:opacity-50 cursor-pointer"
             >
-              Huỷ
+              Cancel
             </button>
             <button
               type="button"
@@ -102,7 +102,7 @@ export default function StaffStatusModal({
               }`}
             >
               {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              <span>{isLocking ? "Khoá tài khoản" : "Mở khoá tài khoản"}</span>
+              <span>{isLocking ? "Lock Account" : "Unlock Account"}</span>
             </button>
           </div>
         </div>

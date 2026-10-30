@@ -19,10 +19,10 @@ export default function NotificationsTab({ onToast }: NotificationsTabProps) {
     <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-6 space-y-6 shadow-md">
       <div>
         <h3 className="text-base sm:text-lg font-semibold text-white">
-          Cài Đặt Nhận Thông Báo
+          Notification Preferences
         </h3>
         <p className="text-xs text-zinc-400 mt-1">
-          Cấu hình các kênh thông báo đẩy (Push/SMS) về điện thoại của bạn
+          Configure push and SMS notification channels for your account
         </p>
       </div>
 
@@ -30,10 +30,10 @@ export default function NotificationsTab({ onToast }: NotificationsTabProps) {
         <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#090d14] border border-white/[0.08] rounded-lg gap-3">
           <div className="text-left space-y-0.5 min-w-0 flex-1">
             <p className="text-xs font-semibold text-white">
-              Thông báo nhắc lịch tập trước 2 tiếng
+              2-Hour Workout Reminder
             </p>
             <p className="text-[10px] text-zinc-400">
-              Hệ thống gửi tin nhắn nhắc lịch tập hoặc lịch hẹn PT của bạn.
+              Receive reminders 2 hours before scheduled gym sessions or PT appointments.
             </p>
           </div>
           <label className="relative inline-flex items-center cursor-pointer select-none shrink-0">
@@ -55,10 +55,10 @@ export default function NotificationsTab({ onToast }: NotificationsTabProps) {
         <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#090d14] border border-white/[0.08] rounded-lg gap-3">
           <div className="text-left space-y-0.5 min-w-0 flex-1">
             <p className="text-xs font-semibold text-white">
-              Cảnh báo gia hạn / hết hạn gói tập
+              Membership Expiration & Renewal Alerts
             </p>
             <p className="text-[10px] text-zinc-400">
-              Nhận thông báo khi gói thẻ thành viên sắp hết thời gian sử dụng.
+              Receive alerts when your membership package is approaching expiration.
             </p>
           </div>
           <label className="relative inline-flex items-center cursor-pointer select-none shrink-0">
@@ -80,10 +80,10 @@ export default function NotificationsTab({ onToast }: NotificationsTabProps) {
         <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#090d14] border border-white/[0.08] rounded-lg gap-3">
           <div className="text-left space-y-0.5 min-w-0 flex-1">
             <p className="text-xs font-semibold text-white">
-              Báo cáo doanh thu & hoa hồng hàng tháng
+              Monthly Revenue & Commission Reports
             </p>
             <p className="text-[10px] text-zinc-400">
-              Bản tóm tắt lương và hoa hồng PT cá nhân (Chỉ dành cho Admin / HLV).
+              Summary of monthly earnings and PT commission (Admin / PT only).
             </p>
           </div>
           <label className="relative inline-flex items-center cursor-pointer select-none shrink-0">
@@ -105,10 +105,10 @@ export default function NotificationsTab({ onToast }: NotificationsTabProps) {
         <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#090d14] border border-white/[0.08] rounded-lg gap-3">
           <div className="text-left space-y-0.5 min-w-0 flex-1">
             <p className="text-xs font-semibold text-white">
-              Thông báo bài viết blog mới được phê duyệt
+              Article & Blog Approval Notifications
             </p>
             <p className="text-[10px] text-zinc-400">
-              Nhận cảnh báo khi các bài viết kiến thức hoặc dinh dưỡng được đăng tải.
+              Receive alerts when fitness or nutrition knowledge articles are approved and published.
             </p>
           </div>
           <label className="relative inline-flex items-center cursor-pointer select-none shrink-0">
@@ -130,10 +130,10 @@ export default function NotificationsTab({ onToast }: NotificationsTabProps) {
         <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#090d14] border border-white/[0.08] rounded-lg gap-3">
           <div className="text-left space-y-0.5 min-w-0 flex-1">
             <p className="text-xs font-semibold text-white">
-              Tin nhắn trực tiếp từ học viên / PT
+              Direct Messages from Members / Trainers
             </p>
             <p className="text-[10px] text-zinc-400">
-              Thông báo đẩy khi có tin nhắn trò chuyện mới trên hệ thống.
+              Push notifications when you receive direct chat messages.
             </p>
           </div>
           <label className="relative inline-flex items-center cursor-pointer select-none shrink-0">
@@ -156,10 +156,10 @@ export default function NotificationsTab({ onToast }: NotificationsTabProps) {
       <div className="flex justify-end pt-4 border-t border-white/[0.08]">
         <button
           type="button"
-          onClick={() => onToast("Đã cập nhật cài đặt thông báo!")}
+          onClick={() => onToast("Notification preferences saved successfully!")}
           className="px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg shadow-xs transition-colors cursor-pointer"
         >
-          Lưu tùy chọn
+          Save Preferences
         </button>
       </div>
     </div>

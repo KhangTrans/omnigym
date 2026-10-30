@@ -38,10 +38,11 @@ export default function ReviewModal({
           setRating(5);
         }, 1500);
       } else {
-        setErrorMessage(res.error || "Gửi đánh giá thất bại. Vui lòng thử lại.");
+        setErrorMessage(res.error || "Failed to submit review. Please try again.");
       }
-    } catch (err: any) {
-      setErrorMessage(err.message || "Đã xảy ra lỗi kết nối. Vui lòng thử lại.");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Connection error occurred. Please try again.";
+      setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -56,8 +57,8 @@ export default function ReviewModal({
               <Star className="w-4 h-4 fill-amber-400" />
             </div>
             <div>
-              <h3 className="font-semibold text-base text-white">Viết Đánh Giá Phòng Tập</h3>
-              <p className="text-xs text-zinc-400">Chia sẻ cảm nhận của bạn về OmniGym</p>
+              <h3 className="font-semibold text-base text-white">Write a Gym Review</h3>
+              <p className="text-xs text-zinc-400">Share your training experience at OmniGym</p>
             </div>
           </div>
           <button
@@ -74,8 +75,8 @@ export default function ReviewModal({
               <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
-              <h4 className="text-base font-semibold text-white">Cảm Ơn Đánh Giá Của Bạn!</h4>
-              <p className="text-xs text-zinc-400">Đánh giá của bạn đã được ghi nhận vào hệ thống thành công.</p>
+              <h4 className="text-base font-semibold text-white">Thank You for Your Review!</h4>
+              <p className="text-xs text-zinc-400">Your review has been successfully submitted.</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
@@ -87,7 +88,7 @@ export default function ReviewModal({
               )}
 
               <div className="space-y-1.5">
-                <label className="font-medium text-zinc-400">Mức độ hài lòng</label>
+                <label className="font-medium text-zinc-400">Satisfaction Rating</label>
                 <div className="flex gap-2 p-2.5 bg-[#090d14] rounded-lg border border-white/[0.08] justify-center">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
@@ -105,10 +106,10 @@ export default function ReviewModal({
               </div>
 
               <div className="space-y-1.5">
-                <label className="font-medium text-zinc-400">Cảm nhận chi tiết</label>
+                <label className="font-medium text-zinc-400">Detailed Feedback</label>
                 <textarea
                   rows={4}
-                  placeholder="Chia sẻ trải nghiệm tập luyện thực tế của bạn tại phòng gym..."
+                  placeholder="Share your workout experience, facility quality, or coaching feedback..."
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg px-3.5 py-2.5 text-white focus:outline-none focus:border-white/25"
@@ -122,14 +123,14 @@ export default function ReviewModal({
                   disabled={isSubmitting}
                   className="px-4 py-2 bg-[#090d14] border border-white/[0.08] text-zinc-300 font-medium rounded-lg cursor-pointer hover:bg-white/[0.06] hover:text-white transition-colors"
                 >
-                  Hủy bỏ
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
                   className="px-5 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-lg shadow-xs transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  {isSubmitting ? "Đang gửi..." : "Gửi đánh giá"}
+                  {isSubmitting ? "Submitting..." : "Submit Review"}
                 </button>
               </div>
             </form>

@@ -26,7 +26,7 @@ export function TrainerCustomers() {
   const cols: Column<MyTrainerCustomer>[] = [
     {
       key: "customer",
-      header: "Học viên",
+      header: "Client",
       sortable: true,
       value: (c) => c.fullName,
       cell: (c) => (
@@ -45,7 +45,7 @@ export function TrainerCustomers() {
     },
     {
       key: "package",
-      header: "Gói tập",
+      header: "Package",
       value: (c) => c.packageName,
       cell: (c) => {
         const hasExtra =
@@ -54,7 +54,7 @@ export function TrainerCustomers() {
           ? c.additionalPackages!
               .map(
                 (p) =>
-                  `• ${p.packageName} (Còn ${p.remainingSessions}/${p.totalSessions} buổi - Hạn ${formatDate(p.endDate)})`
+                  `• ${p.packageName} (${p.remainingSessions}/${p.totalSessions} sessions left - Exp: ${formatDate(p.endDate)})`
               )
               .join("\n")
           : "";
@@ -69,7 +69,7 @@ export function TrainerCustomers() {
                   className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30 cursor-help"
                 >
                   <PackagePlus className="w-2.5 h-2.5" />
-                  <span>+{c.additionalPackages!.length} gói khác</span>
+                  <span>+{c.additionalPackages!.length} more</span>
                 </span>
               </div>
             )}
@@ -79,7 +79,7 @@ export function TrainerCustomers() {
     },
     {
       key: "progress",
-      header: "Tiến độ",
+      header: "Progress",
       sortable: true,
       value: (c) => c.progressPercentage,
       cell: (c) => (
@@ -92,7 +92,7 @@ export function TrainerCustomers() {
     },
     {
       key: "duration",
-      header: "Thời hạn",
+      header: "Duration",
       sortable: true,
       value: (c) => c.startDate,
       cell: (c) => (
@@ -105,31 +105,31 @@ export function TrainerCustomers() {
     },
     {
       key: "weight",
-      header: "Cân nặng",
+      header: "Weight",
       sortable: true,
       value: (c) => c.latestWeight ?? 0,
       cell: (c) => (
         <span className="text-xs text-zinc-300">
           {c.latestWeight != null
-            ? `${c.latestWeight.toFixed(1).replace(".", ",")} kg`
-            : "Chưa ghi nhận"}
+            ? `${c.latestWeight.toFixed(1)} kg`
+            : "Not recorded"}
         </span>
       ),
     },
     {
       key: "lastSession",
-      header: "Buổi gần nhất",
+      header: "Last Session",
       sortable: true,
       value: (c) => c.lastSessionDate || "",
       cell: (c) => (
         <span className="text-xs text-zinc-300">
-          {c.lastSessionDate ? formatDate(c.lastSessionDate) : "Chưa có buổi tập"}
+          {c.lastSessionDate ? formatDate(c.lastSessionDate) : "No sessions yet"}
         </span>
       ),
     },
     {
       key: "status",
-      header: "Trạng thái",
+      header: "Status",
       cell: (c) => (
         <CustomerStatusBadge
           status={c.status}
@@ -139,7 +139,7 @@ export function TrainerCustomers() {
     },
     {
       key: "actions",
-      header: "Thao tác",
+      header: "Actions",
       cell: (c) => (
         <div className="flex items-center gap-1.5">
           <ButtonLink
@@ -149,7 +149,7 @@ export function TrainerCustomers() {
             className="h-7 px-2 border-emerald-500/30 bg-emerald-950/20 text-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200 text-xs flex items-center gap-1"
           >
             <Calendar className="size-3 text-emerald-400" />
-            <span>Lịch tập</span>
+            <span>Schedule</span>
           </ButtonLink>
           <ButtonLink
             to="/trainer/customers/$id/ai-plan"
@@ -168,8 +168,8 @@ export function TrainerCustomers() {
   return (
     <OPage
       area="trainer"
-      title="Danh sách học viên"
-      description={`${customers.length} học viên đang được bạn hướng dẫn.`}
+      title="Client Directory"
+      description={`${customers.length} clients under your guidance.`}
       actions={
         <Button
           variant="outline"
@@ -181,14 +181,14 @@ export function TrainerCustomers() {
           <RefreshCw
             className={`mr-1.5 size-3.5 ${isValidating ? "animate-spin" : ""}`}
           />
-          Làm mới
+          Refresh
         </Button>
       }
     >
       {error ? (
         <ErrorState
-          title="Không thể tải danh sách học viên"
-          description="Đã xảy ra lỗi khi kết nối tới máy chủ. Vui lòng kiểm tra lại kết nối mạng và thử lại."
+          title="Failed to load client list"
+          description="An error occurred while connecting to the server. Please check your connection and try again."
           onRetry={() => mutate()}
         />
       ) : (
@@ -196,18 +196,18 @@ export function TrainerCustomers() {
           data={customers}
           columns={cols}
           loading={isLoading}
-          searchPlaceholder="Tìm kiếm theo tên hoặc mã học viên..."
-          emptyTitle="Chưa có học viên nào được phân công"
-          emptyDescription="Hiện tại bạn chưa có hợp đồng huấn luyện viên cá nhân nào đang phụ trách."
+          searchPlaceholder="Search by name or client code..."
+          emptyTitle="No clients assigned"
+          emptyDescription="You currently do not have any active personal training contracts assigned."
           filters={[
             {
               key: "st",
-              label: "Trạng thái",
+              label: "Status",
               options: [
-                { label: "Đang hoạt động", value: "ACTIVE" },
-                { label: "Hết hạn", value: "EXPIRED" },
-                { label: "Chờ kích hoạt", value: "PENDING" },
-                { label: "Đã hủy", value: "CANCELLED" },
+                { label: "Active", value: "ACTIVE" },
+                { label: "Expired", value: "EXPIRED" },
+                { label: "Pending Activation", value: "PENDING" },
+                { label: "Cancelled", value: "CANCELLED" },
               ],
               match: (c, v) => c.status === v,
             },

@@ -21,7 +21,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatDate } from "@/lib/format";
 import { useId } from "../useId";
 
-// Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/trainer/reviews/[id])
 import { findReview } from "@/lib/mock/trainer";
 
 export function TrainerReviewDetail() {
@@ -31,8 +30,8 @@ export function TrainerReviewDetail() {
   return (
     <OPage
       area="trainer"
-      title="Chi tiết và phản hồi đánh giá"
-      parent={{ label: "Đánh giá", to: "/trainer/reviews" }}
+      title="Review Details & Reply"
+      parent={{ label: "Reviews", to: "/trainer/reviews" }}
     >
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title={r.customer} action={<Stars value={r.rating} />}>
@@ -44,18 +43,18 @@ export function TrainerReviewDetail() {
             <Dialog>
               <DialogTrigger asChild>
                 <Button variant="ghost" size="sm">
-                  Báo cáo đánh giá không phù hợp
+                  Report Inappropriate Review
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
-                  <DialogTitle>Báo cáo đánh giá</DialogTitle>
+                  <DialogTitle>Report Review</DialogTitle>
                 </DialogHeader>
-                <Textarea placeholder="Lý do báo cáo..." />
+                <Textarea placeholder="Reason for reporting this review..." />
                 <Button
-                  onClick={() => toast.success("Đã gửi báo cáo tới quản lý.")}
+                  onClick={() => toast.success("Report submitted to gym management.")}
                 >
-                  Gửi báo cáo
+                  Submit Report
                 </Button>
               </DialogContent>
             </Dialog>

@@ -72,10 +72,10 @@ export function CheckInDayOfWeekChart({
             </span>
             <div>
               <h3 className="text-sm sm:text-base font-semibold text-white tracking-normal">
-                Lưu Lượng Theo Thứ Trong Tuần
+                Day-of-Week Traffic Distribution
               </h3>
               <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
-                Xác định ngày tập đông khách nhất để sắp xếp ca làm việc
+                Identify peak days of the week to optimize staff shift scheduling
               </p>
             </div>
           </div>
@@ -98,16 +98,16 @@ export function CheckInDayOfWeekChart({
                   {day.isBusiest && (
                     <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/20 flex items-center gap-1 shrink-0">
                       <Flame className="w-2.5 h-2.5" />
-                      Đông nhất
+                      Busiest
                     </span>
                   )}
                 </div>
                 <div className="flex items-center gap-2 sm:gap-3 shrink-0 tabular-nums">
                   <span className="text-zinc-400 text-[11px] hidden sm:inline">
-                    TB: <strong className="text-zinc-200 font-semibold">{day.averageCheckIns}</strong> lượt/ngày
+                    Avg: <strong className="text-zinc-200 font-semibold">{day.averageCheckIns}</strong> visits/day
                   </span>
                   <span className="font-semibold text-white text-right">
-                    {day.totalCheckIns} lượt ({day.percentage}%)
+                    {day.totalCheckIns} visits ({day.percentage}%)
                   </span>
                 </div>
               </div>
@@ -134,9 +134,9 @@ export function CheckInDayOfWeekChart({
         <div className="space-y-3">
           <div className="flex items-center justify-between pb-2 border-b border-white/[0.08]">
             <h3 className="text-sm sm:text-base font-semibold text-white tracking-normal">
-              Cơ Cấu Phương Thức Quét Thẻ
+              Check-in Method Breakdown
             </h3>
-            <span className="text-xs text-zinc-400">QR Code & Tiếp Tân</span>
+            <span className="text-xs text-zinc-400">QR Code & Front Desk</span>
           </div>
 
           <div className="space-y-2.5">
@@ -155,7 +155,7 @@ export function CheckInDayOfWeekChart({
                     </span>
                   </div>
                   <div className="font-semibold text-white flex items-center gap-1.5 tabular-nums">
-                    <span>{item.count} lượt</span>
+                    <span>{item.count} visits</span>
                     <span className="text-zinc-400">({item.percentage}%)</span>
                   </div>
                 </div>
@@ -174,7 +174,7 @@ export function CheckInDayOfWeekChart({
         {/* Trạng thái vào cổng */}
         <div className="space-y-3 pt-2 border-t border-white/[0.08]">
           <h4 className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
-            Chất Lượng & Tình Trạng Điểm Danh
+            Check-in Pass Validation Status
           </h4>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -202,10 +202,10 @@ export function CheckInDayOfWeekChart({
                   <div className="mt-2">
                     <p className="text-lg font-bold text-white tabular-nums">
                       {item.count}{" "}
-                      <span className="text-xs font-normal text-zinc-400">lượt</span>
+                      <span className="text-xs font-normal text-zinc-400">visits</span>
                     </p>
                     <p className="text-[11px] font-medium mt-0.5 tabular-nums">
-                      {item.percentage}% tổng số
+                      {item.percentage}% of total
                     </p>
                   </div>
                 </div>

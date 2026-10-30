@@ -24,43 +24,43 @@ export function TrainerSessionVerify() {
   return (
     <OPage
       area="trainer"
-      title="Xác nhận hoàn thành buổi tập"
-      parent={{ label: "Lịch huấn luyện", to: "/trainer/calendar" }}
+      title="Verify Session Completion"
+      parent={{ label: "Training Schedule", to: "/trainer/calendar" }}
       description={`${c.name} · ${formatDate(s.date)} ${s.start}–${s.end}`}
     >
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Phương thức xác thực">
+        <Panel title="Verification Method">
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/30 p-8 text-center">
             <QrCode className="size-36 text-white" />
             <p className="mt-4 font-bold text-white text-sm">
-              Mã QR xác nhận buổi tập
+              Session Verification QR Code
             </p>
             <p className="mt-1 text-xs text-zinc-400">
-              Học viên {c.name} quét mã này trên ứng dụng OmniGym để xác nhận.
+              Client {c.name} scans this QR code in the OmniGym app to confirm attendance.
             </p>
           </div>
         </Panel>
 
-        <Panel title="Thông tin buổi tập">
+        <Panel title="Session Information">
           {done ? (
             <div className="py-8 text-center space-y-2">
               <CheckCircle2 className="mx-auto size-12 text-emerald-400" />
               <p className="font-bold text-white text-base">
-                Đã xác nhận hoàn thành
+                Session Completed & Verified
               </p>
               <p className="text-xs text-zinc-400">
-                Buổi tập đã được ghi nhận. Học viên còn{" "}
-                {c.sessionsTotal - c.sessionsDone - 1} buổi.
+                Session has been recorded. Client has{" "}
+                {c.sessionsTotal - c.sessionsDone - 1} sessions remaining.
               </p>
               <div className="pt-4 flex justify-center gap-2">
                 <ButtonLink
                   to="/trainer/sessions/$id/feedback"
                   params={{ id: s.id }}
                 >
-                  Gửi nhận xét buổi tập
+                  Provide Session Feedback
                 </ButtonLink>
                 <ButtonLink variant="outline" to="/trainer/calendar">
-                  Về lịch
+                  Back to Schedule
                 </ButtonLink>
               </div>
             </div>
@@ -70,14 +70,14 @@ export function TrainerSessionVerify() {
               onSubmit={(e) => {
                 e.preventDefault();
                 setDone(true);
-                toast.success("Đã xác nhận hoàn thành buổi tập.");
+                toast.success("Session completion verified successfully.");
               }}
             >
               <div className="space-y-2">
                 {[
-                  "Học viên đã tham gia đầy đủ buổi tập",
-                  "Hoàn thành các bài tập chính trong giáo án",
-                  "Không có chấn thương phát sinh trong buổi",
+                  "Client attended the session in full",
+                  "Completed primary exercises in the workout plan",
+                  "No injuries or adverse incidents occurred",
                 ].map((t) => (
                   <label
                     key={t}
@@ -87,20 +87,20 @@ export function TrainerSessionVerify() {
                   </label>
                 ))}
               </div>
-              <Field label="Thời lượng thực tế (phút)">
+              <Field label="Actual Duration (minutes)">
                 <Input type="number" defaultValue={60} />
               </Field>
-              <Field label="Ghi chú">
+              <Field label="Trainer Notes">
                 <Textarea
                   rows={3}
-                  placeholder="Ghi chú cho buổi tập (không bắt buộc)"
+                  placeholder="Optional notes regarding the training session"
                 />
               </Field>
               <div className="flex gap-2">
                 <ButtonLink variant="outline" to="/trainer/calendar">
-                  Để sau
+                  Skip for Now
                 </ButtonLink>
-                <Button type="submit">Xác nhận hoàn thành</Button>
+                <Button type="submit">Verify Completion</Button>
               </div>
             </form>
           )}

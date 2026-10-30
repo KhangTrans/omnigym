@@ -1,31 +1,24 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import useSWR from "swr";
 import {
   Dumbbell,
   Plus,
   Search,
-  Filter,
   RefreshCw,
   LayoutGrid,
   Table as TableIcon,
   CheckCircle2,
   Wrench,
   AlertTriangle,
-  ShieldCheck,
   ChevronLeft,
   ChevronRight,
   Eye,
   Edit,
   Trash2,
   MapPin,
-  Building,
-  Hash,
-  Calendar,
   Layers,
-  ArrowUpDown,
-  Sparkles,
   Inbox,
   Clock,
   Loader2,
@@ -92,9 +85,8 @@ export default function AdminFacilitiesPage() {
 
   const toastRef = useRef(toast);
   toastRef.current = toast;
-  const abortControllerRef = useRef<AbortController | null>(null);
 
-  // Debounce search - only trigger when user actually changes search text
+  // Debounce search
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearch((prev) => {
@@ -110,7 +102,7 @@ export default function AdminFacilitiesPage() {
 
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
-  // SWR Cache cho danh sách thiết bị
+  // SWR Cache for facilities list
   const swrKey = [
     "/api/facilities",
     {
@@ -142,12 +134,12 @@ export default function AdminFacilitiesPage() {
     mutate();
   };
 
-  // UC-56.4: Update Gym Facility (Manager) - Instant in-place optimistic status toggle without page reload
+  // Instant in-place optimistic status toggle without page reload
   const handleQuickToggleStatus = async (item: Facility) => {
     const nextStatus = item.status === "MAINT" ? "AVAILABLE" : "MAINT";
     const prevStatus = item.status;
 
-    // 1. Cập nhật lạc quan (Optimistic update) ngay lập tức trên UI - KHÔNG load lại trang
+    // Optimistic UI update
     setFacilities((prev) =>
       prev.map((f) => (f.id === item.id ? { ...f, status: nextStatus } : f))
     );
@@ -166,18 +158,17 @@ export default function AdminFacilitiesPage() {
         status: nextStatus,
         maintenanceNotes:
           nextStatus === "MAINT"
-            ? "Chuyển sang trạng thái bảo trì kỹ thuật bởi Quản lý."
-            : `Đã hoàn tất bảo dưỡng kỹ thuật định kỳ (${new Date().toLocaleDateString("vi-VN")}).`,
+            ? "Switched to technical maintenance by Manager."
+            : `Completed periodic maintenance service (${new Date().toLocaleDateString("en-US")}).`,
       });
 
       toast.success(
         nextStatus === "AVAILABLE"
-          ? "Khôi phục hoạt động thiết bị thành công"
-          : "Đã chuyển thiết bị sang trạng thái bảo trì",
-        `${item.name} đã được cập nhật trạng thái mới.`
+          ? "Equipment restored to active service"
+          : "Equipment switched to maintenance",
+        `${item.name} status updated successfully.`
       );
 
-      // Cập nhật tại chỗ (In-place update) ĐÚNG thiết bị này, TUYỆT ĐỐI KHÔNG load lại danh sách
       if (data?.data) {
         setFacilities((prev) =>
           prev.map((f) => (f.id === item.id ? { ...f, ...data.data } : f))
@@ -188,11 +179,11 @@ export default function AdminFacilitiesPage() {
         setSelectedFacilityForDetail(data.data);
       }
     } catch (err: any) {
-      // Revert về trạng thái cũ nếu lỗi
+      // Revert status on error
       setFacilities((prev) =>
         prev.map((f) => (f.id === item.id ? { ...f, status: prevStatus } : f))
       );
-      toast.error("Lỗi cập nhật trạng thái", err.message);
+      toast.error("Status Update Failed", err.message);
     } finally {
       setTogglingId(null);
     }
@@ -201,7 +192,7 @@ export default function AdminFacilitiesPage() {
   const formatDate = (dateStr?: string | null) => {
     if (!dateStr) return "-";
     const d = new Date(dateStr);
-    return isNaN(d.getTime()) ? "-" : d.toLocaleDateString("vi-VN");
+    return isNaN(d.getTime()) ? "-" : d.toLocaleDateString("en-US");
   };
 
   // Remaining days to next maintenance
@@ -215,27 +206,26 @@ export default function AdminFacilitiesPage() {
 
   return (
     <div className="space-y-6 animate-fade-in pb-20 text-zinc-300">
-      
       {/* Top Header Section */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight flex items-center gap-2.5">
               <Dumbbell className="w-7 h-7 text-emerald-400" />
-              <span>Cơ Sở Vật Chất & Thiết Bị Phòng Gym</span>
+              <span>Gym Facilities & Equipment</span>
             </h1>
           </div>
           <p className="text-zinc-400 text-xs md:text-sm mt-1">
-            Quản lý toàn bộ danh mục máy móc, tạ, tiện ích, theo dõi lịch bảo dưỡng và bảo hành định kỳ.
+            Manage all equipment, machines, free weights, amenities, and track maintenance and warranty schedules.
           </p>
         </div>
 
-        {/* Action Button: Create Gym Facility */}
+        {/* Action Buttons */}
         <div className="flex items-center gap-3 w-full md:w-auto">
           <button
             onClick={() => fetchFacilities()}
             className="p-2.5 rounded-xl border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white transition-colors cursor-pointer"
-            title="Làm mới danh sách"
+            title="Refresh equipment list"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
           </button>
@@ -249,7 +239,7 @@ export default function AdminFacilitiesPage() {
               className="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Thêm Thiết Bị Mới</span>
+              <span>Add New Equipment</span>
             </button>
           )}
         </div>
@@ -261,7 +251,7 @@ export default function AdminFacilitiesPage() {
         <div className="p-4 rounded-2xl border border-white/[0.07] bg-[#111622] flex flex-col justify-between hover:border-white/20 transition-all">
           <div className="flex items-center justify-between">
             <span className="text-[10px] text-zinc-400 uppercase font-semibold tracking-wider">
-              Tổng Tài Sản Thiết Bị
+              Total Assets
             </span>
             <div className="w-7 h-7 rounded-lg bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-white">
               <Layers className="w-4 h-4" />
@@ -269,7 +259,7 @@ export default function AdminFacilitiesPage() {
           </div>
           <div className="mt-3">
             <p className="text-2xl font-bold text-white tabular-nums">{stats.total}</p>
-            <p className="text-[11px] text-zinc-400 mt-0.5">Tổng mục đang biên chế</p>
+            <p className="text-[11px] text-zinc-400 mt-0.5">Total registered items</p>
           </div>
         </div>
 
@@ -277,7 +267,7 @@ export default function AdminFacilitiesPage() {
         <div className="p-4 rounded-2xl border border-white/[0.07] bg-[#111622] flex flex-col justify-between hover:border-white/20 transition-all">
           <div className="flex items-center justify-between">
             <span className="text-[10px] text-zinc-400 uppercase font-semibold tracking-wider">
-              Sẵn Sàng Hoạt Động
+              Ready for Use
             </span>
             <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
               <CheckCircle2 className="w-4 h-4" />
@@ -285,7 +275,7 @@ export default function AdminFacilitiesPage() {
           </div>
           <div className="mt-3">
             <p className="text-2xl font-bold text-emerald-400 tabular-nums">{stats.available}</p>
-            <p className="text-[11px] text-zinc-400 mt-0.5">Vận hành đạt chuẩn 100%</p>
+            <p className="text-[11px] text-zinc-400 mt-0.5">Operating normally (100%)</p>
           </div>
         </div>
 
@@ -293,7 +283,7 @@ export default function AdminFacilitiesPage() {
         <div className="p-4 rounded-2xl border border-white/[0.07] bg-[#111622] flex flex-col justify-between hover:border-white/20 transition-all">
           <div className="flex items-center justify-between">
             <span className="text-[10px] text-zinc-400 uppercase font-semibold tracking-wider">
-              Đang Bảo Trì / Sửa Chữa
+              Under Maintenance
             </span>
             <div className="w-7 h-7 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
               <Wrench className="w-4 h-4" />
@@ -301,7 +291,7 @@ export default function AdminFacilitiesPage() {
           </div>
           <div className="mt-3">
             <p className="text-2xl font-bold text-amber-400 tabular-nums">{stats.maintenance}</p>
-            <p className="text-[11px] text-zinc-400 mt-0.5">Tạm khóa phục vụ bảo dưỡng</p>
+            <p className="text-[11px] text-zinc-400 mt-0.5">Temporarily out of service</p>
           </div>
         </div>
 
@@ -309,7 +299,7 @@ export default function AdminFacilitiesPage() {
         <div className="p-4 rounded-2xl border border-white/[0.07] bg-[#111622] flex flex-col justify-between hover:border-white/20 transition-all">
           <div className="flex items-center justify-between">
             <span className="text-[10px] text-zinc-400 uppercase font-semibold tracking-wider">
-              Ngừng Dùng / Thanh Lý
+              Decommissioned / Retired
             </span>
             <div className="w-7 h-7 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-400">
               <AlertTriangle className="w-4 h-4" />
@@ -317,7 +307,7 @@ export default function AdminFacilitiesPage() {
           </div>
           <div className="mt-3">
             <p className="text-2xl font-bold text-rose-400 tabular-nums">{stats.decommissioned}</p>
-            <p className="text-[11px] text-zinc-400 mt-0.5">Lưu trữ lịch sử an toàn</p>
+            <p className="text-[11px] text-zinc-400 mt-0.5">Archived safely in records</p>
           </div>
         </div>
       </div>
@@ -331,7 +321,7 @@ export default function AdminFacilitiesPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm theo tên máy, số sê-ri, hãng..."
+            placeholder="Search by equipment name, serial, brand..."
             className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl pl-10 pr-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
           />
         </div>
@@ -347,14 +337,14 @@ export default function AdminFacilitiesPage() {
             }}
             className="bg-[#090d14] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/25 transition-colors"
           >
-            <option value="ALL">Tất cả danh mục</option>
-            <option value="CARDIO">Máy Cardio & Sức Bền</option>
-            <option value="STRENGTH">Máy Khối / Cơ Lực</option>
-            <option value="FREE_WEIGHTS">Tạ Rời & Đòn Tạ</option>
+            <option value="ALL">All Categories</option>
+            <option value="CARDIO">Cardio & Endurance</option>
+            <option value="STRENGTH">Strength & Selectorized</option>
+            <option value="FREE_WEIGHTS">Free Weights & Barbells</option>
             <option value="FUNCTIONAL">Functional & Crossfit</option>
-            <option value="RECOVERY">Hồi Phục & Spa</option>
-            <option value="AMENITY">Tiện Ích & Đo Khám</option>
-            <option value="OTHER">Khác</option>
+            <option value="RECOVERY">Recovery & Spa</option>
+            <option value="AMENITY">Amenities & Assessment</option>
+            <option value="OTHER">Other</option>
           </select>
 
           {/* Status Filter */}
@@ -366,10 +356,10 @@ export default function AdminFacilitiesPage() {
             }}
             className="bg-[#090d14] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/25 transition-colors"
           >
-            <option value="ALL">Tất cả trạng thái</option>
-            <option value="AVAILABLE">Sẵn Sàng Hoạt Động</option>
-            <option value="MAINT">Đang Bảo Trì</option>
-            <option value="DECOMMISSIONED">Ngừng Hoạt Động / Thanh Lý</option>
+            <option value="ALL">All Statuses</option>
+            <option value="AVAILABLE">Ready for Use</option>
+            <option value="MAINT">Under Maintenance</option>
+            <option value="DECOMMISSIONED">Decommissioned / Retired</option>
           </select>
 
           {/* View Toggle */}
@@ -381,7 +371,7 @@ export default function AdminFacilitiesPage() {
                   ? "bg-white/[0.1] text-white shadow-xs"
                   : "text-zinc-400 hover:text-white"
               }`}
-              title="Xem dạng bảng"
+              title="Table view"
             >
               <TableIcon className="w-3.5 h-3.5" />
             </button>
@@ -392,7 +382,7 @@ export default function AdminFacilitiesPage() {
                   ? "bg-white/[0.1] text-white shadow-xs"
                   : "text-zinc-400 hover:text-white"
               }`}
-              title="Xem dạng lưới ảnh"
+              title="Grid card view"
             >
               <LayoutGrid className="w-3.5 h-3.5" />
             </button>
@@ -405,20 +395,19 @@ export default function AdminFacilitiesPage() {
         <div className="p-12 text-center flex flex-col items-center justify-center gap-3 bg-[#111622] border border-white/[0.08] rounded-2xl">
           <div className="w-8 h-8 border-2 border-white/20 border-t-white rounded-full animate-spin" />
           <p className="text-xs text-zinc-400 uppercase tracking-wider font-semibold">
-            Đang tải dữ liệu cơ sở vật chất & thiết bị...
+            Loading gym facilities and equipment data...
           </p>
         </div>
       ) : facilities.length === 0 ? (
-        /* Empty State (EX-01: No Equipment Found) */
         <div className="p-12 text-center flex flex-col items-center justify-center gap-3 bg-[#111622] border border-white/[0.08] rounded-2xl">
           <div className="w-14 h-14 rounded-2xl bg-[#090d14] border border-white/[0.08] flex items-center justify-center text-zinc-500">
             <Inbox className="w-7 h-7" />
           </div>
           <h3 className="text-base font-bold text-white mt-1">
-            Không Tìm Thấy Thiết Bị Phù Hợp
+            No Matching Equipment Found
           </h3>
           <p className="text-xs text-zinc-400 max-w-md">
-            Hiện không có thiết bị nào khớp với tiêu chí tìm kiếm hoặc kho vật tư đang trống.
+            No equipment matches your search criteria or the facility inventory is currently empty.
           </p>
           {canManageFacilities && (
             <button
@@ -432,24 +421,23 @@ export default function AdminFacilitiesPage() {
               className="mt-2 px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-xs"
             >
               <Plus className="w-4 h-4" />
-              Thêm Thiết Bị Mới Ngay
+              Add New Equipment Now
             </button>
           )}
         </div>
       ) : viewMode === "table" ? (
-        /* TABLE VIEW (UC-56.1 Normal Flow Step 4) */
         <div className="rounded-2xl border border-white/[0.07] bg-[#111622] overflow-hidden shadow-xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-white/[0.07] bg-[#090d14] text-zinc-400 text-[11px] uppercase tracking-wider font-semibold">
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[260px]">Thiết Bị / Tiện Ích</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[140px]">Phân Loại</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">Số Sê-ri / Hãng</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">Vị Trí</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[190px]">Trạng Thái</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">Bảo Trì Tiếp Theo</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap text-right min-w-[150px]">Thao Tác</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[260px]">Equipment / Amenity</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[140px]">Category</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">Serial / Brand</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">Location</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[190px]">Status</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">Next Maintenance</th>
+                  <th className="py-3.5 px-4 whitespace-nowrap text-right min-w-[150px]">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.05]">
@@ -513,7 +501,7 @@ export default function AdminFacilitiesPage() {
                           {item.serialNumber || "-"}
                         </p>
                         <p className="text-[10px] text-zinc-500 truncate max-w-[130px]">
-                          {item.manufacturer || "Chưa rõ"}
+                          {item.manufacturer || "Unknown"}
                         </p>
                       </td>
 
@@ -522,7 +510,7 @@ export default function AdminFacilitiesPage() {
                         <span className="text-zinc-300 flex items-center gap-1.5 text-[11px]">
                           <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                           <span className="truncate max-w-[140px]">
-                            {item.location || "Toàn phòng"}
+                            {item.location || "Gym Floor"}
                           </span>
                         </span>
                       </td>
@@ -553,8 +541,8 @@ export default function AdminFacilitiesPage() {
                             }`}
                           >
                             {daysToMaint < 0
-                              ? `Quá hạn ${Math.abs(daysToMaint)} ngày`
-                              : `Còn ${daysToMaint} ngày`}
+                              ? `${Math.abs(daysToMaint)} days overdue`
+                              : `${daysToMaint} days left`}
                           </span>
                         )}
                       </td>
@@ -568,15 +556,15 @@ export default function AdminFacilitiesPage() {
                               type="button"
                               onClick={() => handleQuickToggleStatus(item)}
                               disabled={togglingId === item.id}
-                              className={`p-1.5 rounded-lg border transition-all ${
+                              className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
                                 item.status === "MAINT"
                                   ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20"
                                   : "border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20"
                               } ${togglingId === item.id ? "opacity-60 cursor-not-allowed" : ""}`}
                               title={
                                 item.status === "MAINT"
-                                  ? "Khôi phục hoạt động"
-                                  : "Chuyển sang bảo trì"
+                                  ? "Restore to Active"
+                                  : "Switch to Maintenance"
                               }
                             >
                               {togglingId === item.id ? (
@@ -594,8 +582,8 @@ export default function AdminFacilitiesPage() {
                               setSelectedFacilityForDetail(item);
                               setIsDetailOpen(true);
                             }}
-                            className="p-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition-all"
-                            title="Xem chi tiết"
+                            className="p-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition-all cursor-pointer"
+                            title="View details"
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
@@ -609,8 +597,8 @@ export default function AdminFacilitiesPage() {
                                   setFacilityToEdit(item);
                                   setIsFormOpen(true);
                                 }}
-                                className="p-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-all"
-                                title="Chỉnh sửa"
+                                className="p-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-all cursor-pointer"
+                                title="Edit equipment"
                               >
                                 <Edit className="w-3.5 h-3.5" />
                               </button>
@@ -621,8 +609,8 @@ export default function AdminFacilitiesPage() {
                                   setFacilityToDelete(item);
                                   setIsDeleteOpen(true);
                                 }}
-                                className="p-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-all"
-                                title="Xóa thiết bị"
+                                className="p-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 transition-all cursor-pointer"
+                                title="Delete equipment"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -695,7 +683,7 @@ export default function AdminFacilitiesPage() {
                     >
                       {item.name}
                     </h3>
-                    
+
                     <div className="flex items-center gap-2 mt-1.5 text-[11px] text-zinc-400 font-mono">
                       {item.serialNumber && (
                         <span className="bg-[#090d14] px-1.5 py-0.5 rounded border border-white/[0.08]">
@@ -709,7 +697,7 @@ export default function AdminFacilitiesPage() {
 
                     {item.location && (
                       <p className="text-[11px] text-zinc-400 mt-2 flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-zinc-500 shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
                         <span className="truncate">{item.location}</span>
                       </p>
                     )}
@@ -718,7 +706,7 @@ export default function AdminFacilitiesPage() {
                   {/* Maintenance Countdown */}
                   <div className="pt-2 border-t border-white/[0.07] flex items-center justify-between text-[11px]">
                     <span className="text-zinc-500 flex items-center gap-1">
-                      <Clock className="w-3 h-3" /> Bảo trì tiếp theo:
+                      <Clock className="w-3.5 h-3.5" /> Next maintenance:
                     </span>
                     <span className="font-semibold text-white tabular-nums">
                       {formatDate(item.nextMaintenanceDate)}
@@ -733,11 +721,13 @@ export default function AdminFacilitiesPage() {
                       setSelectedFacilityForDetail(item);
                       setIsDetailOpen(true);
                     }}
-                    className={`text-xs font-semibold text-sky-400 hover:text-sky-300 flex items-center justify-center gap-1 transition-colors ${
-                      canManageFacilities ? "" : "w-full py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/20 hover:bg-sky-500/20"
+                    className={`text-xs font-semibold text-sky-400 hover:text-sky-300 flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+                      canManageFacilities
+                        ? ""
+                        : "w-full py-1.5 rounded-lg bg-sky-500/10 border border-sky-500/20 hover:bg-sky-500/20"
                     }`}
                   >
-                    <Eye className="w-3.5 h-3.5" /> Chi tiết
+                    <Eye className="w-3.5 h-3.5" /> Details
                   </button>
 
                   {canManageFacilities && (
@@ -746,15 +736,15 @@ export default function AdminFacilitiesPage() {
                         type="button"
                         onClick={() => handleQuickToggleStatus(item)}
                         disabled={togglingId === item.id}
-                        className={`p-1.5 rounded-lg border transition-all ${
+                        className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
                           item.status === "MAINT"
                             ? "border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20"
                             : "border-amber-500/30 text-amber-400 hover:bg-amber-500/20"
                         } ${togglingId === item.id ? "opacity-60 cursor-not-allowed" : ""}`}
                         title={
                           item.status === "MAINT"
-                            ? "Khôi phục hoạt động"
-                            : "Chuyển sang bảo trì"
+                            ? "Restore to Active"
+                            : "Switch to Maintenance"
                         }
                       >
                         {togglingId === item.id ? (
@@ -769,8 +759,8 @@ export default function AdminFacilitiesPage() {
                           setFacilityToEdit(item);
                           setIsFormOpen(true);
                         }}
-                        className="p-1.5 rounded-lg bg-[#1a2b4b] hover:bg-[#233860] text-emerald-400 transition-colors"
-                        title="Chỉnh sửa"
+                        className="p-1.5 rounded-lg bg-[#1a2b4b] hover:bg-[#233860] text-emerald-400 transition-colors cursor-pointer"
+                        title="Edit equipment"
                       >
                         <Edit className="w-3.5 h-3.5" />
                       </button>
@@ -780,8 +770,8 @@ export default function AdminFacilitiesPage() {
                           setFacilityToDelete(item);
                           setIsDeleteOpen(true);
                         }}
-                        className="p-1.5 rounded-lg bg-[#1a2b4b] hover:bg-rose-500/20 text-rose-400 transition-colors"
-                        title="Xóa thiết bị"
+                        className="p-1.5 rounded-lg bg-[#1a2b4b] hover:bg-rose-500/20 text-rose-400 transition-colors cursor-pointer"
+                        title="Delete equipment"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -798,13 +788,13 @@ export default function AdminFacilitiesPage() {
       {!isLoading && facilities.length > 0 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 text-xs text-zinc-400">
           <div>
-            Hiển thị{" "}
+            Showing{" "}
             <strong className="text-white">
               {(currentPage - 1) * limit + 1} -{" "}
               {Math.min(currentPage * limit, totalCount)}
             </strong>{" "}
-            trong tổng số <strong className="text-white tabular-nums">{totalCount}</strong>{" "}
-            thiết bị
+            of <strong className="text-white tabular-nums">{totalCount}</strong>{" "}
+            equipment items
           </div>
 
           <div className="flex items-center gap-2">
@@ -816,10 +806,10 @@ export default function AdminFacilitiesPage() {
               }}
               className="bg-[#090d14] border border-white/[0.08] rounded-xl px-2.5 py-1 text-xs text-white focus:outline-none focus:border-white/25"
             >
-              <option value={5}>5 mục / trang</option>
-              <option value={10}>10 mục / trang</option>
-              <option value={20}>20 mục / trang</option>
-              <option value={50}>50 mục / trang</option>
+              <option value={5}>5 per page</option>
+              <option value={10}>10 per page</option>
+              <option value={20}>20 per page</option>
+              <option value={50}>50 per page</option>
             </select>
 
             <button
@@ -831,7 +821,7 @@ export default function AdminFacilitiesPage() {
             </button>
 
             <span className="px-2 font-mono text-zinc-300 tabular-nums">
-              Trang {currentPage} / {totalPages}
+              Page {currentPage} of {totalPages}
             </span>
 
             <button
@@ -845,7 +835,7 @@ export default function AdminFacilitiesPage() {
         </div>
       )}
 
-      {/* MODAL 1: Detail Modal (UC-56.5) */}
+      {/* MODAL 1: Detail Modal */}
       <FacilityDetailModal
         isOpen={isDetailOpen}
         facility={selectedFacilityForDetail}
@@ -873,12 +863,10 @@ export default function AdminFacilitiesPage() {
         showToast={toast}
         onSuccess={(updatedFacility, isEdit) => {
           if (isEdit && updatedFacility) {
-            // Cập nhật tại chỗ thiết bị đã sửa, không reload danh sách
             setFacilities((prev) =>
               prev.map((f) => (f.id === updatedFacility.id ? updatedFacility : f))
             );
           } else {
-            // Thêm mới thiết bị thì tải lại trang đầu
             setCurrentPage(1);
             fetchFacilities();
           }
@@ -893,7 +881,6 @@ export default function AdminFacilitiesPage() {
         getAccessToken={getAccessToken}
         showToast={toast}
         onSuccess={(deletedId) => {
-          // Xóa tại chỗ khỏi state, không reload danh sách
           setFacilities((prev) => prev.filter((f) => f.id !== deletedId));
           setTotalCount((prev) => Math.max(0, prev - 1));
           setStats((prev) => ({

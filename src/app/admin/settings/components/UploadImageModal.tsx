@@ -39,8 +39,8 @@ export default function UploadImageModal({
               <Camera className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-sm text-white">Thêm Hình Ảnh Phòng Tập</h3>
-              <p className="text-[10px] text-zinc-400">Tải ảnh từ máy tính hoặc dán đường dẫn ảnh</p>
+              <h3 className="font-bold text-sm text-white">Add Facility Photo</h3>
+              <p className="text-[10px] text-zinc-400">Upload an image from your device or paste an image URL</p>
             </div>
           </div>
           <button
@@ -54,11 +54,11 @@ export default function UploadImageModal({
 
         <form onSubmit={onSubmit} className="p-6 space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-300">Tiêu đề hình ảnh</label>
+            <label className="text-xs font-semibold text-zinc-300">Image Title / Caption</label>
             <input
               type="text"
               required
-              placeholder="Ví dụ: Khu máy chạy Technogym, Sảnh tiếp đón..."
+              placeholder="e.g., Technogym Treadmill Zone, Reception Lobby..."
               value={imageForm.title}
               onChange={e => setImageForm({ ...imageForm, title: e.target.value })}
               className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-white/25"
@@ -67,14 +67,14 @@ export default function UploadImageModal({
 
           {/* File upload from device */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-300">Chọn ảnh từ máy tính (Tối đa 5MB)</label>
+            <label className="text-xs font-semibold text-zinc-300">Select Image from Device (Max 5MB)</label>
             <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-white/[0.08] hover:border-white/20 rounded-xl cursor-pointer bg-[#090d14] hover:bg-white/[0.02] transition-all group">
               <div className="flex flex-col items-center justify-center pt-5 pb-6">
                 <Upload className="w-6 h-6 text-zinc-500 group-hover:text-zinc-200 mb-2 transition-colors" />
                 <p className="text-xs text-zinc-400 font-medium group-hover:text-zinc-200">
-                  Bấm để chọn file hoặc kéo thả ảnh vào đây
+                  Click to browse or drag and drop image here
                 </p>
-                <p className="text-[10px] text-zinc-500 mt-1">Hỗ trợ PNG, JPG, JPEG, WEBP</p>
+                <p className="text-[10px] text-zinc-500 mt-1">Supports PNG, JPG, JPEG, WEBP</p>
               </div>
               <input
                 type="file"
@@ -87,7 +87,7 @@ export default function UploadImageModal({
 
           {/* Or URL input */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-400">Hoặc nhập liên kết URL ảnh</label>
+            <label className="text-xs font-semibold text-zinc-400">Or Enter Image URL</label>
             <input
               type="url"
               placeholder="https://images.unsplash.com/..."
@@ -103,7 +103,7 @@ export default function UploadImageModal({
           {/* Live Preview */}
           {(imagePreview || imageForm.url) && (
             <div className="space-y-1.5 pt-1">
-              <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Xem trước ảnh:</span>
+              <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Image Preview:</span>
               <div className="w-full h-36 rounded-xl overflow-hidden border border-white/[0.08] bg-[#090d14] relative">
                 <img
                   src={imagePreview || imageForm.url}
@@ -120,13 +120,13 @@ export default function UploadImageModal({
               onClick={onClose}
               className="px-4 py-2.5 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 hover:text-white text-xs font-semibold rounded-xl transition-all cursor-pointer"
             >
-              Hủy bỏ
+              Cancel
             </button>
             <button
               type="submit"
               className="px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-all cursor-pointer"
             >
-              Lưu Hình Ảnh
+              Save Image
             </button>
           </div>
         </form>

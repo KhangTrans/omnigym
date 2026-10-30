@@ -23,7 +23,7 @@ export default function ZoneDetailDrawer({
         <div className="p-5 md:p-6 border-b border-white/[0.08] flex justify-between items-center bg-[#111622]">
           <div>
             <span className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider">
-              Chi tiết khu vực
+              Zone Details
             </span>
             <h2 className="text-base font-semibold text-white mt-0.5">{zone.name}</h2>
           </div>
@@ -45,7 +45,7 @@ export default function ZoneDetailDrawer({
           </div>
 
           <div className="space-y-1.5">
-            <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Giới thiệu khu vực</h4>
+            <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Zone Overview</h4>
             <p className="text-xs text-zinc-300 leading-relaxed bg-[#090d14] p-3.5 rounded-lg border border-white/[0.08]">
               {zone.description}
             </p>
@@ -53,7 +53,7 @@ export default function ZoneDetailDrawer({
 
           {zone.highlights && Array.isArray(zone.highlights) && zone.highlights.length > 0 && (
             <div className="space-y-2.5 bg-[#090d14] p-3.5 rounded-lg border border-white/[0.08]">
-              <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Điểm nổi bật</h4>
+              <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Key Highlights</h4>
               <div className="space-y-1.5">
                 {zone.highlights.map((h: string, i: number) => (
                   <div key={i} className="flex items-start gap-2 text-xs text-zinc-200">
@@ -67,7 +67,7 @@ export default function ZoneDetailDrawer({
 
           {zone.equipments && Array.isArray(zone.equipments) && zone.equipments.length > 0 && (
             <div className="space-y-2.5 bg-[#090d14] p-3.5 rounded-lg border border-white/[0.08]">
-              <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Danh mục máy móc</h4>
+              <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Featured Equipment</h4>
               <div className="flex flex-wrap gap-1.5">
                 {zone.equipments.map((eq: string, i: number) => (
                   <span
@@ -90,7 +90,7 @@ export default function ZoneDetailDrawer({
             }}
             className="w-full py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-lg text-xs shadow-xs transition-colors cursor-pointer"
           >
-            Đặt lịch trải nghiệm khu vực này
+            Book a Trial for This Zone
           </button>
         </div>
       </div>

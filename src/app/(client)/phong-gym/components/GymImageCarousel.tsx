@@ -39,9 +39,9 @@ export default function GymImageCarousel({
           list.push({
             id: `gal-${g.id || Math.random()}`,
             url: g.url,
-            title: g.title || "Không gian phòng tập OmniGym",
-            subtitle: "Hình ảnh cơ sở vật chất thực tế",
-            tag: "Ảnh Phòng Tập",
+            title: g.title || "OmniGym Facility Space",
+            subtitle: "Actual facility photos",
+            tag: "Gym Gallery",
           });
         }
       });
@@ -54,9 +54,9 @@ export default function GymImageCarousel({
           list.push({
             id: `zone-${z.id || Math.random()}`,
             url: z.image,
-            title: z.name || "Khu vực tập luyện",
-            subtitle: z.description ? `${z.description.slice(0, 100)}...` : z.area || "Khu vực tiêu chuẩn",
-            tag: z.area ? `Khu Vực • ${z.area}` : "Không Gian Tập",
+            title: z.name || "Workout Zone",
+            subtitle: z.description ? `${z.description.slice(0, 100)}...` : z.area || "Standard Zone",
+            tag: z.area ? `Zone • ${z.area}` : "Workout Space",
           });
         }
       });
@@ -68,29 +68,29 @@ export default function GymImageCarousel({
         {
           id: "def-1",
           url: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1600&auto=format&fit=crop&q=80",
-          title: "Sảnh Lễ Tân & Không Gian Đón Tiếp 5 Sao",
-          subtitle: "Thiết kế sang trọng, hiện đại với hệ thống kiểm soát check-in thông minh.",
-          tag: "Sảnh Chính",
+          title: "5-Star Reception & Welcome Lounge",
+          subtitle: "Luxurious modern design with smart automated check-in control.",
+          tag: "Main Lobby",
         },
         {
           id: "def-2",
           url: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=1600&auto=format&fit=crop&q=80",
-          title: "Sàn Tạ Tự Do Chuẩn Thi Đấu Olympic",
-          subtitle: "Hơn 10 giàn Power Rack, tạ đơn bọc cao su Ziva từ 1kg đến 60kg và sàn Deadlift giảm chấn.",
+          title: "Olympic-Standard Free Weights Area",
+          subtitle: "Over 10 Power Racks, Ziva rubber dumbbells from 1kg to 60kg, and shock-absorbing deadlift platforms.",
           tag: "Free Weights",
         },
         {
           id: "def-3",
           url: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=1600&auto=format&fit=crop&q=80",
-          title: "Khu Vực Cardio Toàn Cảnh Panoramic View",
-          subtitle: "Dàn máy chạy Technogym Skillrun tích hợp màn hình HD và quạt gió đối lưu không khí tươi.",
+          title: "Panoramic View Cardio Zone",
+          subtitle: "Technogym Skillrun treadmills integrated with HD screens and fresh airflow fans.",
           tag: "Cardio Zone",
         },
         {
           id: "def-4",
           url: "https://images.unsplash.com/photo-1518611012118-696072aa579a?w=1600&auto=format&fit=crop&q=80",
-          title: "Studio Yoga & GroupX Cách Âm Chuyên Nghiệp",
-          subtitle: "Sàn gỗ chống trượt, hệ thống âm thanh vòm đỉnh cao và trang bị sẵn thảm Liforme.",
+          title: "Professional Soundproof Yoga & GroupX Studio",
+          subtitle: "Anti-slip wood flooring, high-end surround sound system, and Liforme mats provided.",
           tag: "Yoga Studio",
         }
       );
@@ -137,13 +137,13 @@ export default function GymImageCarousel({
           </div>
           <div>
             <h2 className="text-base sm:text-lg font-semibold text-white tracking-tight flex items-center gap-2">
-              Bộ sưu tập hình ảnh phòng tập
+              Gym Photo Gallery
               <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 uppercase tracking-wider">
-                Slide Show
+                Slideshow
               </span>
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Góc nhìn toàn cảnh không gian, máy móc và tiện ích thực tế tại OmniGym
+              Panoramic view of spaces, equipment, and premium amenities at OmniGym
             </p>
           </div>
         </div>
@@ -157,14 +157,14 @@ export default function GymImageCarousel({
             <button
               onClick={handlePrev}
               className="p-1 rounded text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
-              title="Ảnh trước"
+              title="Previous photo"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={handleNext}
               className="p-1 rounded text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
-              title="Ảnh tiếp theo"
+              title="Next photo"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -210,7 +210,7 @@ export default function GymImageCarousel({
             <button
               onClick={() => setIsFullscreen(true)}
               className="pointer-events-auto p-1.5 sm:p-2 rounded-md bg-black/60 backdrop-blur-md border border-white/10 text-zinc-300 hover:text-white hover:bg-black/90 transition-all cursor-pointer shadow-sm"
-              title="Phóng to ảnh"
+              title="View fullscreen"
             >
               <Maximize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
@@ -220,7 +220,7 @@ export default function GymImageCarousel({
           <button
             onClick={handlePrev}
             className="absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-black/60 hover:bg-white hover:text-zinc-950 text-white backdrop-blur-md border border-white/10 flex items-center justify-center transition-all cursor-pointer opacity-90 sm:opacity-80 hover:opacity-100"
-            title="Ảnh trước"
+            title="Previous photo"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -229,7 +229,7 @@ export default function GymImageCarousel({
           <button
             onClick={handleNext}
             className="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-black/60 hover:bg-white hover:text-zinc-950 text-white backdrop-blur-md border border-white/10 flex items-center justify-center transition-all cursor-pointer opacity-90 sm:opacity-80 hover:opacity-100"
-            title="Ảnh tiếp theo"
+            title="Next photo"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -258,7 +258,7 @@ export default function GymImageCarousel({
                       ? "w-6 bg-emerald-400"
                       : "w-1.5 bg-white/40 hover:bg-white/70"
                   }`}
-                  title={`Chuyển tới ảnh ${idx + 1}`}
+                  title={`Go to photo ${idx + 1}`}
                 />
               ))}
             </div>

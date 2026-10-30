@@ -48,14 +48,14 @@ export default function TodayCheckInTable({
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-xs sm:text-sm font-semibold text-white">
-                Nhật ký check-in hôm nay
+                Today's Check-in Log
               </h3>
               <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-zinc-800 text-zinc-300 tabular-nums">
-                {logs.length} lượt
+                {logs.length} entries
               </span>
             </div>
             <p className="text-[11px] text-zinc-400 mt-0.5">
-              Danh sách đối soát lượt ra vào phòng gym theo thời gian thực
+              Real-time gym entry verification and log
             </p>
           </div>
         </div>
@@ -66,7 +66,7 @@ export default function TodayCheckInTable({
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
             <input
               type="text"
-              placeholder="Tìm theo tên, mã CUS, SĐT..."
+              placeholder="Search by name, CUS code, phone..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full bg-[#090d14] border border-zinc-800 text-xs text-white pl-8 pr-3 py-1.5 rounded-lg focus:outline-none focus:border-emerald-500/50 placeholder:text-zinc-500"
@@ -79,7 +79,7 @@ export default function TodayCheckInTable({
             onClick={onRefresh}
             disabled={isLoading}
             className="p-2 bg-[#090d14] hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white rounded-lg transition-colors cursor-pointer disabled:opacity-50"
-            title="Làm mới danh sách"
+            title="Refresh list"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-emerald-400" : ""}`} />
           </button>
@@ -91,13 +91,13 @@ export default function TodayCheckInTable({
         <table className="w-full text-left text-xs text-zinc-300">
           <thead className="bg-[#0c1017] text-[11px] font-semibold text-zinc-400 border-b border-white/[0.06]">
             <tr>
-              <th className="py-2.5 px-4">Thời gian</th>
-              <th className="py-2.5 px-4">Hội viên</th>
-              <th className="py-2.5 px-4">Số điện thoại</th>
-              <th className="py-2.5 px-4">Gói tập</th>
-              <th className="py-2.5 px-4">Phương thức</th>
-              <th className="py-2.5 px-4">Nhân viên soát vé</th>
-              <th className="py-2.5 px-4 text-center">Trạng thái</th>
+              <th className="py-2.5 px-4">Time</th>
+              <th className="py-2.5 px-4">Member</th>
+              <th className="py-2.5 px-4">Phone Number</th>
+              <th className="py-2.5 px-4">Package</th>
+              <th className="py-2.5 px-4">Method</th>
+              <th className="py-2.5 px-4">Staff / Gate</th>
+              <th className="py-2.5 px-4 text-center">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/[0.05]">
@@ -108,8 +108,8 @@ export default function TodayCheckInTable({
                     <History className="w-6 h-6 opacity-30" />
                     <p className="text-xs">
                       {searchTerm
-                        ? "Không tìm thấy lượt check-in nào phù hợp."
-                        : "Chưa có lượt check-in nào được ghi nhận hôm nay."}
+                        ? "No matching check-in records found."
+                        : "No check-ins recorded today."}
                     </p>
                   </div>
                 </td>
@@ -117,12 +117,12 @@ export default function TodayCheckInTable({
             ) : (
               filteredLogs.map((log) => {
                 const dateObj = new Date(log.checkInTime);
-                const timeStr = dateObj.toLocaleTimeString("vi-VN", {
+                const timeStr = dateObj.toLocaleTimeString("en-US", {
                   hour: "2-digit",
                   minute: "2-digit",
                   second: "2-digit",
                 });
-                const dateStr = dateObj.toLocaleDateString("vi-VN", {
+                const dateStr = dateObj.toLocaleDateString("en-US", {
                   day: "2-digit",
                   month: "2-digit",
                 });
@@ -171,7 +171,7 @@ export default function TodayCheckInTable({
                         )}
                         <div className="min-w-0">
                           <p className="font-medium text-white truncate max-w-[140px]">
-                            {log.customer?.fullName || "Khách vãng lai"}
+                            {log.customer?.fullName || "Guest"}
                           </p>
                           <span className="text-[10px] font-mono text-zinc-400">
                             {log.customer?.customerCode}
@@ -195,7 +195,7 @@ export default function TodayCheckInTable({
                     {/* Package */}
                     <td className="py-2.5 px-4">
                       <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-zinc-900 text-zinc-300 border border-white/[0.06] inline-block max-w-[180px] truncate">
-                        {log.customer?.packageName || "Gói Hội Viên"}
+                        {log.customer?.packageName || "Membership Package"}
                       </span>
                     </td>
 
@@ -205,7 +205,7 @@ export default function TodayCheckInTable({
                         {log.method === "QR" ? (
                           <>
                             <QrCode className="w-3.5 h-3.5 text-zinc-500" />
-                            <span>Mã QR điện tử</span>
+                            <span>Digital QR Code</span>
                           </>
                         ) : (
                           log.method
@@ -216,7 +216,7 @@ export default function TodayCheckInTable({
                     {/* Staff */}
                     <td className="py-2.5 px-4 whitespace-nowrap">
                       <span className="text-xs text-zinc-400">
-                        {log.staffName || "Cổng Turnstile tự động"}
+                        {log.staffName || "Automated Turnstile Gate"}
                       </span>
                     </td>
 
@@ -224,7 +224,7 @@ export default function TodayCheckInTable({
                     <td className="py-2.5 px-4 text-center whitespace-nowrap">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                         <CheckCircle className="w-3 h-3" />
-                        Hợp lệ
+                        Valid
                       </span>
                     </td>
                   </tr>

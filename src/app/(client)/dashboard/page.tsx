@@ -15,13 +15,8 @@ import {
   Mail,
   Sparkles,
   Send,
-  Dumbbell,
   Flame,
   HeartPulse,
-  Lock,
-  Car,
-  Coffee,
-  Wifi,
   Users,
   Building2,
 } from "lucide-react";
@@ -34,7 +29,7 @@ export default function ClientDashboardPage() {
   const [gymData, setGymData] = useState<any>(null);
   const [loadingGym, setLoadingGym] = useState(true);
 
-  // Lấy dữ liệu thông tin phòng gym động từ API / Database
+  // Fetch dynamic gym info from API
   useEffect(() => {
     const fetchGym = async () => {
       try {
@@ -46,7 +41,7 @@ export default function ClientDashboardPage() {
           }
         }
       } catch (err) {
-        console.warn("Không thể tải thông tin phòng gym:", err);
+        console.warn("Failed to load gym info:", err);
       } finally {
         setLoadingGym(false);
       }
@@ -54,11 +49,11 @@ export default function ClientDashboardPage() {
     fetchGym();
   }, []);
 
-  // Tính toán trạng thái mở cửa thực tế theo thời gian thực
+  // Compute real-time gym opening status
   const isGymOpenNow = () => {
     if (!gymData?.operatingHours) return true;
     const now = new Date();
-    const day = now.getDay(); // 0: Chủ nhật, 6: Thứ bảy
+    const day = now.getDay(); // 0: Sunday, 6: Saturday
     const isWeekend = day === 0 || day === 6;
     const openTimeStr = isWeekend
       ? gymData.operatingHours.weekendOpen || "06:00"
@@ -78,7 +73,7 @@ export default function ClientDashboardPage() {
 
   const isOpen = isGymOpenNow();
 
-  // Ảnh nền phòng gym: Lấy từ gallery/workoutZones của cơ sở hoặc ảnh chất lượng cao mặc định
+  // Background gym image
   const gymBgImage =
     gymData?.gallery?.[1]?.url ||
     gymData?.gallery?.[0]?.url ||
@@ -86,17 +81,17 @@ export default function ClientDashboardPage() {
     gymData?.workoutZones?.[0]?.image ||
     "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=1600&auto=format&fit=crop&q=80";
 
-  // Dữ liệu hiển thị từ API với fallback an toàn
+  // Display info with safe fallback
   const gymInfo = {
     name: gymData?.name || "OmniGym Fitness & Yoga Center",
-    slogan: gymData?.slogan || "Nâng tầm thể lực - Bứt phá mọi giới hạn",
+    slogan: gymData?.slogan || "Elevate Fitness - Surpass All Limits",
     address:
       gymData?.address ||
-      "Số 123 Đường 3/2, Phường Xuân Khánh, Quận Ninh Kiều, TP. Cần Thơ",
+      "123 3/2 Street, Xuan Khanh Ward, Ninh Kieu District, Can Tho City",
     hotline: gymData?.hotline || "1900 8899",
     phone: gymData?.phone || "0292 388 9988",
     email: gymData?.email || "contact@omnigym.vn",
-    status: isOpen ? "Đang mở cửa" : "Đã đóng cửa",
+    status: isOpen ? "Open Now" : "Closed",
     weekdayHours: `${gymData?.operatingHours?.weekdayOpen || "05:30"} - ${
       gymData?.operatingHours?.weekdayClose || "22:00"
     }`,
@@ -110,65 +105,32 @@ export default function ClientDashboardPage() {
     totalArea: gymData?.totalArea || "2,500 m²",
   };
 
-  // Lọc tiện ích được kích hoạt từ cơ sở dữ liệu
-  const activeAmenities = Array.isArray(gymData?.amenities)
-    ? gymData.amenities.filter((a: any) => a.enabled !== false).slice(0, 6)
-    : [
-        { name: "Khu tạ tự do (Free Weights)", icon: "dumbbell" },
-        { name: "Khu Cardio Panoramic", icon: "flame" },
-        { name: "Xông hơi Đá muối Himalaya & Khô/Ướt", icon: "flame" },
-        { name: "Máy đo chỉ số InBody 770 cao cấp", icon: "heartPulse" },
-        { name: "Tủ Locker FaceID & Mã PIN thông minh", icon: "lock" },
-        { name: "Bãi đỗ xe ô tô & xe máy miễn phí", icon: "car" },
-      ];
-
-  const renderAmenityIcon = (iconName?: string) => {
-    switch (iconName) {
-      case "dumbbell":
-        return <Dumbbell className="w-3 h-3 text-emerald-400" />;
-      case "flame":
-        return <Flame className="w-3 h-3 text-orange-400" />;
-      case "heartPulse":
-        return <HeartPulse className="w-3 h-3 text-rose-400" />;
-      case "lock":
-        return <Lock className="w-3 h-3 text-indigo-400" />;
-      case "car":
-        return <Car className="w-3 h-3 text-blue-400" />;
-      case "coffee":
-        return <Coffee className="w-3 h-3 text-amber-400" />;
-      case "wifi":
-        return <Wifi className="w-3 h-3 text-teal-400" />;
-      default:
-        return <Sparkles className="w-3 h-3 text-emerald-400" />;
-    }
-  };
-
-  // Danh sách HLV từ API thực tế hoặc fallback
+  // Coaches list
   const coachesList =
     Array.isArray(gymData?.trainers) && gymData.trainers.length > 0
       ? gymData.trainers.slice(0, 3)
       : [
           {
-            name: "Master PT Lê Minh Tú",
-            role: "Hypertrophy Tăng Cơ & Sức Mạnh",
+            name: "Master PT Marcus Tu",
+            role: "Hypertrophy & Strength Coach",
             rating: "5.0",
-            exp: "9 năm kinh nghiệm",
+            exp: "9 years experience",
             avatarUrl:
               "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=600&auto=format&fit=crop&q=80",
           },
           {
-            name: "HLV Nguyễn Thảo Linh",
-            role: "Yoga Trị Liệu & Phục Hồi Cơ Khớp",
+            name: "Coach Thao Linh",
+            role: "Therapeutic Yoga & Mobility",
             rating: "5.0",
-            exp: "7 năm kinh nghiệm",
+            exp: "7 years experience",
             avatarUrl:
               "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&auto=format&fit=crop&q=80",
           },
           {
-            name: "HLV Vũ Khải Hoàn",
-            role: "Kickboxing & Thể Lực Cường Độ Cao",
+            name: "Coach Kai Hoan",
+            role: "Kickboxing & Conditioning",
             rating: "4.8",
-            exp: "6 năm kinh nghiệm",
+            exp: "6 years experience",
             avatarUrl:
               "https://images.unsplash.com/photo-1549476464-37392f717541?w=600&auto=format&fit=crop&q=80",
           },
@@ -177,71 +139,47 @@ export default function ClientDashboardPage() {
   const news = latestArticles.slice(0, 3);
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-fade-in text-zinc-300 w-full">
-      {/* Top section: Check-in QR & Gym Center Info - Responsive Grid */}
+    <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-fade-in text-zinc-300 w-full">
+      {/* Top section: Check-in QR & Gym Center Info */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch w-full">
-        {/* Left Column: CHECK-IN QR CARD (Customer) hoặc GUEST WELCOME HERO (Guest) */}
-        <div className="w-full xl:col-span-5 2xl:col-span-4 flex">
+        {/* Left Column: CHECK-IN QR CARD (Customer) or GUEST WELCOME HERO (Guest) */}
+        <div className="w-full xl:col-span-5 flex">
           {isSignedIn ? (
-            <div className="w-full flex flex-col gap-3">
+            <div className="w-full flex flex-col">
               <CheckInQrCard
-                onOpenHistory={() => router.push("/check-in-history")}
+                onOpenHistory={() => router.push("/profile?tab=check-in-history")}
               />
-              {/* Phím tắt nhanh dành riêng cho Hội viên đã đăng nhập */}
-              <div className="grid grid-cols-3 gap-2">
-                <Link
-                  href="/luyen-tap"
-                  className="p-2.5 rounded-lg bg-[#12151b] border border-[#1f232b] hover:border-[#2e3440] hover:bg-[#171b22] transition-colors text-center flex flex-col items-center justify-center gap-1.5 group"
-                >
-                  <Dumbbell className="w-4 h-4 text-emerald-400 group-hover:scale-105 transition-transform" />
-                  <span className="text-xs font-medium text-zinc-300 group-hover:text-white">Lịch tập</span>
-                </Link>
-                <Link
-                  href="/tin-nhan"
-                  className="p-2.5 rounded-lg bg-[#12151b] border border-[#1f232b] hover:border-[#2e3440] hover:bg-[#171b22] transition-colors text-center flex flex-col items-center justify-center gap-1.5 group"
-                >
-                  <Send className="w-4 h-4 text-teal-400 group-hover:scale-105 transition-transform" />
-                  <span className="text-xs font-medium text-zinc-300 group-hover:text-white">Chat HLV</span>
-                </Link>
-                <Link
-                  href="/lich-su-giao-dich"
-                  className="p-2.5 rounded-lg bg-[#12151b] border border-[#1f232b] hover:border-[#2e3440] hover:bg-[#171b22] transition-colors text-center flex flex-col items-center justify-center gap-1.5 group"
-                >
-                  <Sparkles className="w-4 h-4 text-amber-400 group-hover:scale-105 transition-transform" />
-                  <span className="text-xs font-medium text-zinc-300 group-hover:text-white">Gói tập</span>
-                </Link>
-              </div>
             </div>
           ) : (
             <div className="w-full rounded-xl bg-[#12151b] border border-[#1f232b] p-5 sm:p-6 flex flex-col justify-between relative">
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="px-2.5 py-0.5 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    Hội viên mới
+                    New Member
                   </span>
                   <span className="text-[11px] font-medium text-amber-400 flex items-center gap-1 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
-                    <Star className="w-3 h-3 fill-amber-400" /> Ưu đãi
+                    <Star className="w-3 h-3 fill-amber-400" /> Special Offer
                   </span>
                 </div>
 
                 <div className="space-y-1.5">
                   <h3 className="text-base sm:text-lg font-semibold text-white leading-snug">
-                    Trải nghiệm luyện tập tại OmniGym
+                    Experience Training at OmniGym
                   </h3>
                   <p className="text-xs text-zinc-400 leading-relaxed">
-                    Không gian thể hình 2.500m² với trang thiết bị chuẩn quốc tế và đội ngũ huấn luyện viên 1-1 chuyên sâu.
+                    2,500m² fitness facility with world-class equipment and dedicated 1-on-1 personal trainers.
                   </p>
                 </div>
 
-                {/* Danh sách quyền lợi cho Guest */}
+                {/* Benefits for Guest */}
                 <div className="space-y-2 pt-1">
                   <div className="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#171b22] border border-[#232833]">
                     <div className="w-6 h-6 rounded-md bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
                       <Sparkles className="w-3.5 h-3.5" />
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-zinc-200">Tập thử 01 buổi miễn phí</p>
-                      <p className="text-[11px] text-zinc-400">Trải nghiệm không gian & tư vấn tư thế cùng HLV</p>
+                      <p className="text-xs font-semibold text-zinc-200">Free 1-Day Trial Pass</p>
+                      <p className="text-[11px] text-zinc-400">Experience facilities & posture assessment with coach</p>
                     </div>
                   </div>
 
@@ -250,8 +188,8 @@ export default function ClientDashboardPage() {
                       <HeartPulse className="w-3.5 h-3.5" />
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-zinc-200">Đo chỉ số InBody 770 miễn phí</p>
-                      <p className="text-[11px] text-zinc-400">Phân tích mỡ, cơ xương & tư vấn mục tiêu</p>
+                      <p className="text-xs font-semibold text-zinc-200">Complimentary InBody 770 Scan</p>
+                      <p className="text-[11px] text-zinc-400">Body composition analysis & goal consultation</p>
                     </div>
                   </div>
 
@@ -260,20 +198,20 @@ export default function ClientDashboardPage() {
                       <Flame className="w-3.5 h-3.5" />
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-zinc-200">Ưu đãi giảm đến 20%</p>
-                      <p className="text-[11px] text-zinc-400">Dành cho học viên mới khi đăng ký trực tuyến</p>
+                      <p className="text-xs font-semibold text-zinc-200">Save Up to 20%</p>
+                      <p className="text-[11px] text-zinc-400">For new members enrolling online</p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Nút hành động CTA cho Guest */}
+              {/* Action CTA for Guest */}
               <div className="pt-4 space-y-2.5 border-t border-[#1f232b] mt-4">
                 <Link
                   href="/register"
                   className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
                 >
-                  <span>Đăng ký hội viên ngay</span>
+                  <span>Register Membership Now</span>
                   <ChevronRight className="w-4 h-4" />
                 </Link>
 
@@ -282,13 +220,13 @@ export default function ClientDashboardPage() {
                     href="/goi-tap"
                     className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
                   >
-                    Xem bảng giá gói tập
+                    View Membership Plans
                   </Link>
                   <Link
                     href="/login"
                     className="text-zinc-400 hover:text-white transition-colors"
                   >
-                    Đã có tài khoản? <span className="text-zinc-200 underline">Đăng nhập</span>
+                    Already have an account? <span className="text-zinc-200 underline">Log In</span>
                   </Link>
                 </div>
               </div>
@@ -297,8 +235,8 @@ export default function ClientDashboardPage() {
         </div>
 
         {/* Right Column: GYM CENTER INFO OVERVIEW */}
-        <div className="relative rounded-xl xl:col-span-7 2xl:col-span-8 overflow-hidden border border-[#1f232b] bg-[#12151b] flex flex-col justify-between min-h-[380px]">
-          {/* Lớp hình ảnh nền phòng gym với lớp phủ tối dịu mắt */}
+        <div className="relative rounded-xl xl:col-span-7 overflow-hidden border border-[#1f232b] bg-[#12151b] flex flex-col justify-between min-h-[380px]">
+          {/* Background image overlay */}
           <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
             <img
               src={gymBgImage}
@@ -308,26 +246,26 @@ export default function ClientDashboardPage() {
             <div className="absolute inset-0 bg-[#0b0d11]/80" />
           </div>
 
-          {/* Nội dung bên trên lớp nền (z-10) */}
+          {/* Foreground content */}
           <div className="relative z-10 p-5 sm:p-6 flex flex-col justify-between space-y-4 sm:space-y-5 h-full">
-            {/* Header Thông tin phòng tập */}
+            {/* Header facility */}
             <div className="flex flex-wrap justify-between items-center border-b border-[#232833] pb-4 gap-2">
               <div className="flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-emerald-400" />
                 <h3 className="font-semibold text-sm sm:text-base text-white">
-                  Cơ sở tập luyện OmniGym
+                  OmniGym Facility Center
                 </h3>
               </div>
               <Link
                 href="/phong-gym"
                 className="px-3 py-1.5 bg-[#171b22] hover:bg-[#202530] text-zinc-200 border border-[#2a2f3a] rounded-lg text-xs font-medium transition-colors flex items-center gap-1 shrink-0"
               >
-                <span>Xem chi tiết</span>
+                <span>View Details</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
-            {/* Chi tiết phòng tập */}
+            {/* Gym details */}
             <div className="space-y-4">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
                 <div className="flex gap-3 items-start min-w-0 flex-1">
@@ -347,7 +285,7 @@ export default function ClientDashboardPage() {
                   </div>
                 </div>
 
-                {/* Badges trạng thái & đánh giá */}
+                {/* Status & rating badges */}
                 <div className="flex items-center gap-2 shrink-0 self-start md:self-center">
                   <span
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium border ${
@@ -366,46 +304,46 @@ export default function ClientDashboardPage() {
                 </div>
               </div>
 
-              {/* Live stats - 3 cột thông số trực quan */}
+              {/* Live stats */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                 <div className="p-3 bg-[#12151b]/90 border border-[#232833] rounded-lg space-y-1">
                   <span className="text-[11px] text-zinc-400 font-medium flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-emerald-400" /> Giờ mở cửa
+                    <Clock className="w-3 h-3 text-emerald-400" /> Opening Hours
                   </span>
                   <p className="font-medium text-xs text-white tabular-nums">
-                    T2 - T6: {gymInfo.weekdayHours}
+                    Mon - Fri: {gymInfo.weekdayHours}
                   </p>
                   <p className="text-[11px] text-zinc-400 tabular-nums">
-                    T7 - CN: {gymInfo.weekendHours}
+                    Sat - Sun: {gymInfo.weekendHours}
                   </p>
                 </div>
 
                 <div className="p-3 bg-[#12151b]/90 border border-[#232833] rounded-lg space-y-1">
                   <span className="text-[11px] text-zinc-400 font-medium flex items-center gap-1">
-                    <Users className="w-3 h-3 text-emerald-400" /> Sức chứa
+                    <Users className="w-3 h-3 text-emerald-400" /> Occupancy
                   </span>
                   <p className="font-medium text-xs text-emerald-400 tabular-nums">
-                    {gymInfo.occupancy} / {gymInfo.maxCapacity} người
+                    {gymInfo.occupancy} / {gymInfo.maxCapacity} members
                   </p>
                   <p className="text-[11px] text-zinc-400">
-                    Mật độ hiện tại ~24%
+                    Current density ~24%
                   </p>
                 </div>
 
                 <div className="p-3 bg-[#12151b]/90 border border-[#232833] rounded-lg space-y-1">
                   <span className="text-[11px] text-zinc-400 font-medium flex items-center gap-1">
-                    <Building2 className="w-3 h-3 text-emerald-400" /> Diện tích sàn
+                    <Building2 className="w-3 h-3 text-emerald-400" /> Floor Area
                   </span>
                   <p className="font-medium text-xs text-white">
                     {gymInfo.totalArea}
                   </p>
                   <p className="text-[11px] text-zinc-400 truncate">
-                    Tiêu chuẩn thể hình hiện đại
+                    Modern fitness standard
                   </p>
                 </div>
               </div>
 
-              {/* Thông tin liên hệ nhanh: Hotline & Email */}
+              {/* Contact info: Hotline & Email */}
               <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-zinc-300">
                 <a
                   href={`tel:${gymInfo.hotline.replace(/\s+/g, "")}`}
@@ -424,24 +362,6 @@ export default function ClientDashboardPage() {
                 </a>
               </div>
             </div>
-
-            {/* Danh mục tiện ích thực tế */}
-            <div className="pt-3 border-t border-[#232833] space-y-2">
-              <span className="text-[11px] font-medium text-zinc-400 block">
-                Tiện ích tại cơ sở:
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {activeAmenities.map((item: any, idx: number) => (
-                  <span
-                    key={idx}
-                    className="px-2.5 py-1 bg-[#171b22] border border-[#232833] rounded-md text-xs text-zinc-300 flex items-center gap-1.5"
-                  >
-                    {renderAmenityIcon(item.icon)}
-                    <span>{item.name}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
       </div>
@@ -453,17 +373,17 @@ export default function ClientDashboardPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#232833] pb-4 gap-3">
             <div>
               <h3 className="font-semibold text-base text-white">
-                Huấn luyện viên cá nhân
+                Personal Trainers
               </h3>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Đội ngũ HLV có chứng chỉ quốc tế đồng hành trong từng buổi tập
+                Certified international coaching team dedicated to your progress
               </p>
             </div>
             <Link
               href="/huan-luyen-vien"
               className="text-xs text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1 transition self-start sm:self-center"
             >
-              <span>Xem tất cả HLV</span>
+              <span>View All Coaches</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -474,13 +394,13 @@ export default function ClientDashboardPage() {
                 key={coach.id || index}
                 className="group relative rounded-xl border border-[#1f232b] bg-[#171b22] hover:border-[#2e3440] transition-colors p-3.5 space-y-3 flex flex-col justify-between"
               >
-                {/* Ảnh HLV */}
-                <div className="relative h-40 rounded-lg overflow-hidden bg-[#12151b] flex items-center justify-center border border-[#232833]">
+                {/* Coach photo */}
+                <div className="relative h-44 sm:h-48 rounded-lg overflow-hidden bg-[#12151b] flex items-center justify-center border border-[#232833]">
                   {coach.avatarUrl ? (
                     <img
                       src={coach.avatarUrl}
                       alt={coach.name}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover object-top"
                     />
                   ) : (
                     <div className="w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-lg font-bold">
@@ -498,18 +418,18 @@ export default function ClientDashboardPage() {
                     {coach.name}
                   </h4>
                   <p className="text-xs text-emerald-400 font-medium line-clamp-1">
-                    {coach.role || coach.specs?.[0] || "Huấn Luyện Viên"}
+                    {coach.role || coach.specs?.[0] || "Personal Trainer"}
                   </p>
-                  <p className="text-xs text-zinc-400">{coach.exp || "Chuyên gia thể hình"}</p>
+                  <p className="text-xs text-zinc-400">{coach.exp || "Fitness Specialist"}</p>
                 </div>
 
-                {/* Nút xem lịch / hồ sơ */}
+                {/* Profile button */}
                 <Link
                   href={`/huan-luyen-vien/${coach.id || ""}`}
                   className="w-full py-1.5 bg-[#12151b] hover:bg-[#202530] text-zinc-200 border border-[#232833] rounded-lg text-xs font-medium transition-colors text-center flex items-center justify-center gap-1.5"
                 >
                   <Calendar className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Xem hồ sơ</span>
+                  <span>View Profile</span>
                 </Link>
               </div>
             ))}
@@ -518,17 +438,17 @@ export default function ClientDashboardPage() {
 
         {/* Right Column: KNOWLEDGE & NEWSLETTER (1/3 width) */}
         <div className="space-y-6">
-          {/* KIẾN THỨC MỚI CARD */}
+          {/* TRAINING INSIGHTS CARD */}
           <div className="p-5 sm:p-6 rounded-xl space-y-4 bg-[#12151b] border border-[#1f232b]">
             <div className="flex justify-between items-center border-b border-[#232833] pb-3">
               <h3 className="font-semibold text-xs text-white">
-                Kiến thức tập luyện
+                Training Insights
               </h3>
               <Link
                 href="/kien-thuc"
                 className="text-[11px] font-medium text-zinc-400 hover:text-white transition-colors flex items-center gap-0.5"
               >
-                Xem thêm <ChevronRight className="w-3 h-3" />
+                Read More <ChevronRight className="w-3 h-3" />
               </Link>
             </div>
 
@@ -558,10 +478,10 @@ export default function ClientDashboardPage() {
           <div className="p-5 sm:p-6 rounded-xl bg-[#12151b] border border-[#1f232b] space-y-3">
             <div>
               <h3 className="font-semibold text-sm text-white">
-                Bản tin OmniGym
+                OmniGym Newsletter
               </h3>
               <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-                Nhận kiến thức dinh dưỡng và phương pháp luyện tập từ huấn luyện viên hàng tuần.
+                Receive weekly nutrition tips and training methodologies from certified coaches.
               </p>
             </div>
 
@@ -572,13 +492,13 @@ export default function ClientDashboardPage() {
               <input
                 type="email"
                 required
-                placeholder="Nhập email của bạn..."
+                placeholder="Enter your email..."
                 className="w-full pl-3 pr-10 py-2 bg-[#171b22] border border-[#232833] focus:border-emerald-500/50 rounded-lg text-xs text-white focus:outline-none transition-colors"
               />
               <button
                 type="submit"
                 className="absolute right-1 top-1 bottom-1 px-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold rounded-md flex items-center justify-center transition-colors cursor-pointer"
-                title="Gửi email"
+                title="Subscribe"
               >
                 <Send className="w-3 h-3" />
               </button>

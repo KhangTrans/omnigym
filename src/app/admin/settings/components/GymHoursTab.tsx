@@ -22,20 +22,20 @@ export default function GymHoursTab({ hours, setHours }: GymHoursTabProps) {
       <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 shadow-xs space-y-5">
         <h3 className="text-xs font-semibold text-white uppercase tracking-wider flex items-center gap-2">
           <Clock className="w-4 h-4 text-emerald-400" />
-          Lịch hoạt động cố định
+          Standard Operating Schedule
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="bg-[#090d14] border border-white/[0.07] rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="font-semibold text-xs text-white">Thứ 2 - Thứ 6 (Ngày thường)</h4>
+              <h4 className="font-semibold text-xs text-white">Monday - Friday (Weekdays)</h4>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-medium border border-emerald-500/20">
-                Chuẩn
+                Regular
               </span>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-[10px] font-medium text-zinc-400">Giờ mở cửa</label>
+                <label className="text-[10px] font-medium text-zinc-400">Opening Time</label>
                 <input
                   type="time"
                   value={hours.weekdayOpen}
@@ -44,7 +44,7 @@ export default function GymHoursTab({ hours, setHours }: GymHoursTabProps) {
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-medium text-zinc-400">Giờ đóng cửa</label>
+                <label className="text-[10px] font-medium text-zinc-400">Closing Time</label>
                 <input
                   type="time"
                   value={hours.weekdayClose}
@@ -57,14 +57,14 @@ export default function GymHoursTab({ hours, setHours }: GymHoursTabProps) {
 
           <div className="bg-[#090d14] border border-white/[0.07] rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="font-semibold text-xs text-white">Thứ 7 & Chủ Nhật (Cuối tuần)</h4>
+              <h4 className="font-semibold text-xs text-white">Saturday & Sunday (Weekends)</h4>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 font-medium border border-amber-500/20">
-                Cuối tuần
+                Weekend
               </span>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-[10px] font-medium text-zinc-400">Giờ mở cửa</label>
+                <label className="text-[10px] font-medium text-zinc-400">Opening Time</label>
                 <input
                   type="time"
                   value={hours.weekendOpen}
@@ -73,7 +73,7 @@ export default function GymHoursTab({ hours, setHours }: GymHoursTabProps) {
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] font-medium text-zinc-400">Giờ đóng cửa</label>
+                <label className="text-[10px] font-medium text-zinc-400">Closing Time</label>
                 <input
                   type="time"
                   value={hours.weekendClose}
@@ -86,10 +86,10 @@ export default function GymHoursTab({ hours, setHours }: GymHoursTabProps) {
         </div>
 
         <div className="bg-[#090d14] border border-white/[0.07] rounded-xl p-4 space-y-3">
-          <h4 className="font-semibold text-xs text-white">Khung giờ cao điểm</h4>
+          <h4 className="font-semibold text-xs text-white">Peak Hours</h4>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <label className="text-[10px] font-medium text-zinc-400">Cao điểm buổi sáng</label>
+              <label className="text-[10px] font-medium text-zinc-400">Morning Peak</label>
               <input
                 type="text"
                 value={hours.peakHoursMorning}
@@ -98,7 +98,7 @@ export default function GymHoursTab({ hours, setHours }: GymHoursTabProps) {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[10px] font-medium text-zinc-400">Cao điểm buổi chiều</label>
+              <label className="text-[10px] font-medium text-zinc-400">Evening Peak</label>
               <input
                 type="text"
                 value={hours.peakHoursEvening}
@@ -110,7 +110,7 @@ export default function GymHoursTab({ hours, setHours }: GymHoursTabProps) {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-zinc-400">Ghi chú hoạt động ngày Lễ / Tết</label>
+          <label className="text-xs font-medium text-zinc-400">Holiday & Special Schedule Notice</label>
           <textarea
             rows={2}
             value={hours.holidayNote}

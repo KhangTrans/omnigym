@@ -23,27 +23,27 @@ const ACTIVITY_LEVELS: {
 }[] = [
   {
     id: "SEDENTARY",
-    title: "Ít vận động",
+    title: "Sedentary",
     subtitle: "Sedentary",
-    desc: "Công việc bàn giấy, ngồi máy tính cả ngày, hầu như không tập thể thao.",
+    desc: "Desk job, seated at computer all day, rarely engages in sports or workouts.",
   },
   {
     id: "LIGHT",
-    title: "Vận động nhẹ",
+    title: "Light Activity",
     subtitle: "Light Activity",
-    desc: "Đi bộ nhẹ nhàng, làm việc nhà hoặc tập luyện nhẹ 1-2 buổi/tuần.",
+    desc: "Gentle walking, house chores, or light exercise 1-2 sessions/week.",
   },
   {
     id: "MODERATE",
-    title: "Vận động vừa phải",
+    title: "Moderate Activity",
     subtitle: "Moderate Activity",
-    desc: "Tập luyện thể thao đều đặn 3-5 buổi/tuần hoặc công việc cần đi lại nhiều.",
+    desc: "Regular workouts 3-5 sessions/week or job requiring substantial movement.",
   },
   {
     id: "VERY_ACTIVE",
-    title: "Rất năng động",
+    title: "Very Active",
     subtitle: "Very Active",
-    desc: "Lao động thể lực nặng hoặc tập luyện thể thao cường độ cao 6-7 buổi/tuần.",
+    desc: "Heavy physical labor or high-intensity training 6-7 sessions/week.",
   },
 ];
 
@@ -65,40 +65,40 @@ export default function LifestyleHabitsStep({
     const hours = data.sleepHoursPerNight;
     if (hours < 6) {
       return {
-        text: "Thiếu ngủ, dễ mệt mỏi và giảm khả năng hồi phục cơ",
+        text: "Sleep deprived, prone to fatigue and reduced muscle recovery",
         color: "text-rose-400",
       };
     }
     if (hours <= 6.5) {
       return {
-        text: "Mức tối thiểu, nên ngủ thêm khoảng 30 - 60 phút để hồi phục tốt hơn",
+        text: "Minimum threshold, recommend an extra 30-60 mins for better recovery",
         color: "text-amber-400",
       };
     }
     if (hours <= 9) {
       return {
-        text: "Khung giờ vàng tối ưu cho hồi phục cơ bắp và năng lượng",
+        text: "Optimal window for peak muscle recovery and energy restoration",
         color: "text-emerald-400",
       };
     }
     return {
-      text: "Thời lượng ngủ dài, thích hợp sau những ngày vận động cường độ cao",
+      text: "Long sleep duration, suitable after intense training days",
       color: "text-sky-400",
     };
   }, [data.sleepHoursPerNight]);
 
   return (
     <div className="space-y-6">
-      {/* 1. Mức độ vận động thể chất thường ngày */}
+      {/* 1. Daily Physical Activity Level */}
       <div className="space-y-3">
         <div className="flex items-center gap-2">
           <Activity className="h-5 w-5 text-indigo-400" />
           <h3 className="text-base font-semibold text-zinc-100">
-            1. Mức độ hoạt động thể chất thường ngày
+            1. Daily Physical Activity Level
           </h3>
         </div>
         <p className="text-xs text-zinc-400">
-          Chọn mức độ phản ánh sát nhất thói quen sinh hoạt và tính chất công việc hiện tại:
+          Select the option that best reflects your current daily routine and work nature:
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
@@ -135,7 +135,7 @@ export default function LifestyleHabitsStep({
         </div>
       </div>
 
-      {/* 2. Giấc ngủ hàng đêm */}
+      {/* 2. Sleep duration */}
       <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm">
         <div className="mb-3 flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-indigo-400">
@@ -143,21 +143,21 @@ export default function LifestyleHabitsStep({
           </div>
           <div>
             <h3 className="text-sm font-semibold text-zinc-100">
-              2. Thời lượng giấc ngủ mỗi đêm
+              2. Nightly Sleep Duration
             </h3>
             <p className="text-xs text-zinc-400">
-              Giấc ngủ đóng vai trò quyết định trong việc hồi phục cơ bắp và cân bằng hormone
+              Sleep plays a vital role in muscle recovery and hormonal balance
             </p>
           </div>
         </div>
 
         <div className="pt-2">
           <div className="flex items-center justify-between text-xs text-zinc-400 mb-2">
-            <span>Dưới 5 giờ (Thiếu ngủ)</span>
+            <span>Under 5 hours (Deficit)</span>
             <span className="text-sm font-semibold text-indigo-300 tabular-nums">
-              {data.sleepHoursPerNight} giờ / đêm
+              {data.sleepHoursPerNight} hrs / night
             </span>
-            <span>Trên 9 giờ</span>
+            <span>Over 9 hours</span>
           </div>
 
           <input
@@ -173,7 +173,7 @@ export default function LifestyleHabitsStep({
           />
 
           <div className="mt-3 flex items-center justify-between rounded-xl bg-[#090d14] border border-white/[0.08] px-4 py-2 text-xs">
-            <span className="text-zinc-400">Đánh giá chất lượng phục hồi:</span>
+            <span className="text-zinc-400">Recovery Quality Assessment:</span>
             <span className={`font-semibold ${sleepEvaluation.color}`}>
               {sleepEvaluation.text}
             </span>
@@ -181,7 +181,7 @@ export default function LifestyleHabitsStep({
         </div>
       </div>
 
-      {/* 3. Thói quen dinh dưỡng & thói quen sinh hoạt */}
+      {/* 3. Nutrition & habits */}
       <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm">
         <div className="mb-3 flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-emerald-400">
@@ -189,10 +189,10 @@ export default function LifestyleHabitsStep({
           </div>
           <div>
             <h3 className="text-sm font-semibold text-zinc-100">
-              3. Chế độ ăn uống & Thói quen sử dụng chất kích thích
+              3. Dietary Habits & Lifestyle Stimulants
             </h3>
             <p className="text-xs text-zinc-400">
-              Chia sẻ về thói quen ăn uống (ăn chay, keto, ít ăn sáng) hoặc đồ uống như cà phê, rượu bia...
+              Share dietary patterns (vegetarian, keto, skipping breakfast) or stimulants like coffee, alcohol...
             </p>
           </div>
         </div>
@@ -202,12 +202,12 @@ export default function LifestyleHabitsStep({
             rows={3}
             value={data.dietaryHabit || ""}
             onChange={(e) => updateField("dietaryHabit", e.target.value)}
-            placeholder="Ví dụ: Thường xuyên uống 2 ly cà phê mỗi sáng, ăn đủ 3 bữa nhưng ít ăn rau xanh, thỉnh thoảng uống bia vào cuối tuần..."
+            placeholder="e.g. Usually drink 2 cups of coffee in the morning, 3 meals a day but few vegetables, occasional drinks on weekends..."
             className="w-full rounded-xl border border-white/[0.08] bg-[#090d14] px-3.5 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-white/25"
           />
           <div className="flex items-center gap-2 text-xs text-zinc-400">
             <Coffee className="h-3.5 w-3.5 text-zinc-500" />
-            <span>Thông tin này giúp huấn luyện viên đưa ra lời khuyên dinh dưỡng sát thực tế nhất.</span>
+            <span>This helps personal trainers provide realistic and tailored nutritional guidance.</span>
           </div>
         </div>
       </div>

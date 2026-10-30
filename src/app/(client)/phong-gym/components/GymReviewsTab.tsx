@@ -25,15 +25,18 @@ export default function GymReviewsTab({
     : reviews;
 
   const defaultDistribution = [
-    { star: "5 sao", count: 0, pct: 100 },
-    { star: "4 sao", count: 0, pct: 0 },
-    { star: "3 sao", count: 0, pct: 0 },
-    { star: "2 sao", count: 0, pct: 0 },
-    { star: "1 sao", count: 0, pct: 0 },
+    { star: "5 stars", count: 0, pct: 100 },
+    { star: "4 stars", count: 0, pct: 0 },
+    { star: "3 stars", count: 0, pct: 0 },
+    { star: "2 stars", count: 0, pct: 0 },
+    { star: "1 star", count: 0, pct: 0 },
   ];
 
   const distribution = starDistribution && starDistribution.length > 0
-    ? starDistribution
+    ? starDistribution.map(s => ({
+        ...s,
+        star: s.star.replace("sao", "stars").replace("1 stars", "1 star"),
+      }))
     : defaultDistribution;
 
   return (
@@ -42,10 +45,10 @@ export default function GymReviewsTab({
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
           <div>
             <h2 className="text-lg font-semibold text-white tracking-tight flex items-center gap-2">
-              <Star className="w-5 h-5 text-amber-400" /> Đánh giá & trải nghiệm của hội viên
+              <Star className="w-5 h-5 text-amber-400" /> Member Reviews & Experiences
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Cảm nhận thực tế từ các học viên và hội viên đã trải nghiệm tập luyện tại OmniGym
+              Authentic feedback from members and athletes training at OmniGym
             </p>
           </div>
 
@@ -53,7 +56,7 @@ export default function GymReviewsTab({
             onClick={onOpenReviewModal}
             className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5 cursor-pointer transition-all shrink-0"
           >
-            <Star className="w-3.5 h-3.5" /> <span>Viết đánh giá của bạn</span>
+            <Star className="w-3.5 h-3.5" /> <span>Write Your Review</span>
           </button>
         </div>
 
@@ -72,14 +75,14 @@ export default function GymReviewsTab({
               ))}
             </div>
             <span className="text-xs text-zinc-400 mt-1 block tabular-nums">
-              {totalReviews} nhận xét thực tế
+              {totalReviews} verified reviews
             </span>
           </div>
 
           <div className="flex-1 w-full space-y-2 text-xs text-zinc-400">
             {distribution.map((s, i) => (
               <div key={i} className="flex items-center gap-3">
-                <span className="w-12 font-medium">{s.star}</span>
+                <span className="w-14 font-medium">{s.star}</span>
                 <div className="flex-1 h-2 bg-zinc-800 rounded-full overflow-hidden">
                   <div className="h-full bg-emerald-500" style={{ width: `${s.pct}%` }} />
                 </div>
@@ -91,7 +94,7 @@ export default function GymReviewsTab({
 
         {/* Filter Buttons */}
         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/[0.07]">
-          <span className="text-xs text-zinc-400 mr-1">Lọc theo sao:</span>
+          <span className="text-xs text-zinc-400 mr-1">Filter by rating:</span>
           <button
             onClick={() => setSelectedRating(null)}
             className={`px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
@@ -100,7 +103,7 @@ export default function GymReviewsTab({
                 : "bg-[#090d14] text-zinc-400 hover:text-white border border-white/[0.07]"
             }`}
           >
-            Tất cả ({reviews.length})
+            All ({reviews.length})
           </button>
           {[5, 4, 3, 2, 1].map((s) => {
             const count = reviews.filter((r) => r.rating === s).length;
@@ -114,7 +117,7 @@ export default function GymReviewsTab({
                     : "bg-[#090d14] text-zinc-400 hover:text-white border border-white/[0.07]"
                 }`}
               >
-                <span>{s} sao</span>
+                <span>{s} {s === 1 ? "star" : "stars"}</span>
                 <span className="text-[10px] opacity-75">({count})</span>
               </button>
             );
@@ -127,8 +130,8 @@ export default function GymReviewsTab({
             <MessageSquare className="w-8 h-8 text-zinc-600 mx-auto" />
             <p className="font-medium text-zinc-400">
               {selectedRating
-                ? `Chưa có đánh giá nào ${selectedRating} sao.`
-                : "Chưa có đánh giá nào. Hãy là hội viên đầu tiên để lại cảm nhận về phòng tập!"}
+                ? `No ${selectedRating}-star reviews yet.`
+                : "No reviews yet. Be the first member to share your gym experience!"}
             </p>
           </div>
         ) : (
@@ -141,11 +144,11 @@ export default function GymReviewsTab({
                 <div className="flex justify-between items-start">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">
-                      {rev.user ? rev.user[0] : "H"}
+                      {rev.user ? rev.user[0] : "M"}
                     </div>
                     <div>
                       <h4 className="font-semibold text-white">{rev.user}</h4>
-                      <p className="text-[10px] text-zinc-500">{rev.tier || "Hội viên OmniGym"}</p>
+                      <p className="text-[10px] text-zinc-500">{rev.tier || "OmniGym Member"}</p>
                     </div>
                   </div>
                   <div className="flex text-amber-400">
@@ -155,18 +158,18 @@ export default function GymReviewsTab({
                   </div>
                 </div>
 
-                <p className="text-zinc-300 leading-relaxed">{rev.comment || "(Không có nhận xét chi tiết)"}</p>
+                <p className="text-zinc-300 leading-relaxed">{rev.comment || "(No written feedback provided)"}</p>
 
                 {rev.reply && (
                   <div className="p-3 bg-[#111622] rounded-lg border border-white/[0.07] text-zinc-400 text-[11px] space-y-1">
-                    <strong className="text-emerald-400 font-semibold block">Phản hồi từ OmniGym:</strong>
+                    <strong className="text-emerald-400 font-semibold block">Reply from OmniGym:</strong>
                     <p>{rev.reply}</p>
                   </div>
                 )}
 
                 <div className="pt-2 border-t border-white/[0.07] flex justify-between items-center text-[10px] text-zinc-500">
                   <span className="px-2 py-0.5 bg-[#111622] rounded text-emerald-400 border border-white/[0.07]">
-                    #TrảiNghiệmPhòngTập
+                    #GymExperience
                   </span>
                   <span className="tabular-nums">{rev.date}</span>
                 </div>

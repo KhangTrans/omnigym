@@ -36,10 +36,10 @@ export { Field, Panel };
 
 export type Area = "trainer" | "staff" | "manager" | "admin";
 const AREA_ROOT: Record<Area, { label: string; to: string; suffix: string }> = {
-  trainer: { label: "Khu vực huấn luyện", to: "/trainer/dashboard", suffix: "Huấn luyện viên" },
-  staff: { label: "Quầy lễ tân", to: "/staff/dashboard", suffix: "Nhân viên" },
-  manager: { label: "Quản lý phòng tập", to: "/manager/dashboard", suffix: "Quản lý" },
-  admin: { label: "Quản trị hệ thống", to: "/admin/dashboard", suffix: "Quản trị" },
+  trainer: { label: "Trainer Portal", to: "/trainer/dashboard", suffix: "Trainer" },
+  staff: { label: "Front Desk & Staff", to: "/staff/dashboard", suffix: "Staff" },
+  manager: { label: "Gym Management", to: "/manager/dashboard", suffix: "Manager" },
+  admin: { label: "System Administration", to: "/admin/dashboard", suffix: "Admin" },
 };
 
 export function resolveHref(to: string, params?: Record<string, string>): string {
@@ -142,7 +142,7 @@ export function Avatar({
       )}
     >
       {avatar ? (
-        <img src={avatar} alt={`Ảnh đại diện của ${name}`} loading="lazy" className="size-full object-cover" />
+        <img src={avatar} alt={`Avatar of ${name}`} loading="lazy" className="size-full object-cover" />
       ) : (
         initials
       )}
@@ -222,10 +222,10 @@ export function InfoList({
   );
 }
 
-/** Khung phản hồi đánh giá. */
+/** Review response panel. */
 export function ReplyPanel({
   existing,
-  placeholder = "Viết phản hồi lịch sự, cảm ơn và nêu hướng khắc phục nếu có...",
+  placeholder = "Write a courteous response, thank the member, and address any feedback...",
 }: {
   existing?: string | undefined;
   placeholder?: string;
@@ -233,16 +233,16 @@ export function ReplyPanel({
   const [text, setText] = useState("");
   const [reply, setReply] = useState(existing);
   return (
-    <Panel title="Phản hồi">
+    <Panel title="Response">
       {reply ? (
         <div className="mb-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3.5 text-sm text-zinc-200">
-          <p className="mb-1 text-xs font-bold text-emerald-400">Phản hồi đã gửi</p>
+          <p className="mb-1 text-xs font-bold text-emerald-400">Response Sent</p>
           {reply}
         </div>
       ) : null}
       <Textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} />
       <div className="mt-3 flex flex-wrap gap-2">
-        {["Cảm ơn bạn đã tin tưởng!", "Chúng tôi sẽ cải thiện ngay.", "Hẹn gặp bạn ở buổi tập tới."].map((s) => (
+        {["Thank you for your feedback!", "We will address this immediately.", "Looking forward to your next workout session."].map((s) => (
           <Button key={s} size="sm" variant="outline" onClick={() => setText((t) => (t ? `${t} ${s}` : s))}>
             {s}
           </Button>
@@ -251,23 +251,23 @@ export function ReplyPanel({
       <div className="mt-4 flex justify-end">
         <Button
           onClick={() => {
-            if (text.trim().length < 10) return void toast.error("Phản hồi cần tối thiểu 10 ký tự.");
+            if (text.trim().length < 10) return void toast.error("Response must be at least 10 characters.");
             setReply(text);
             setText("");
-            toast.success("Đã gửi phản hồi.");
+            toast.success("Response sent successfully.");
           }}
         >
-          <Send className="size-4" /> Gửi phản hồi
+          <Send className="size-4" /> Send Response
         </Button>
       </div>
     </Panel>
   );
 }
 
-/** Nút duyệt / từ chối kèm hộp thoại lý do. */
+/** Approval / Rejection actions with reasoning dialog. */
 export function ApprovalActions({
-  approveLabel = "Phê duyệt",
-  rejectLabel = "Từ chối",
+  approveLabel = "Approve",
+  rejectLabel = "Reject",
   subject,
   onDone,
 }: {
@@ -287,23 +287,23 @@ export function ApprovalActions({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{rejectLabel}</DialogTitle>
-            <DialogDescription>Nêu rõ lý do để người liên quan biết cần bổ sung gì cho “{subject}”.</DialogDescription>
+            <DialogDescription>State the specific reason for rejecting “{subject}”.</DialogDescription>
           </DialogHeader>
-          <Textarea rows={4} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Lý do từ chối..." />
+          <Textarea rows={4} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason for rejection..." />
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(null)}>
-              Huỷ
+              Cancel
             </Button>
             <Button
               variant="destructive"
               onClick={() => {
-                if (reason.trim().length < 5) return void toast.error("Vui lòng nhập lý do từ chối.");
+                if (reason.trim().length < 5) return void toast.error("Please enter a valid rejection reason.");
                 setOpen(null);
                 onDone?.("rejected");
-                toast.success("Đã từ chối và gửi lý do.");
+                toast.success("Rejected and notification sent.");
               }}
             >
-              Xác nhận từ chối
+              Confirm Rejection
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -315,20 +315,20 @@ export function ApprovalActions({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{approveLabel}</DialogTitle>
-            <DialogDescription>Bạn xác nhận {approveLabel.toLowerCase()} “{subject}”? Thao tác sẽ được ghi vào lịch sử.</DialogDescription>
+            <DialogDescription>Do you confirm approval for “{subject}”? This action will be logged.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(null)}>
-              Huỷ
+              Cancel
             </Button>
             <Button
               onClick={() => {
                 setOpen(null);
                 onDone?.("approved");
-                toast.success("Đã phê duyệt.");
+                toast.success("Approved successfully.");
               }}
             >
-              Xác nhận
+              Confirm
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -345,13 +345,13 @@ export type DrawerField = {
   defaultValue?: string | undefined;
 };
 
-/** Ngăn kéo tạo / chỉnh sửa nhanh. */
+/** Form drawer for fast creation / editing. */
 export function FormDrawer({
   trigger,
   title,
   description,
   fields,
-  submitLabel = "Lưu",
+  submitLabel = "Save",
 }: {
   trigger: ReactNode;
   title: string;
@@ -374,9 +374,9 @@ export function FormDrawer({
             e.preventDefault();
             const fd = new FormData(e.currentTarget);
             const missing = fields.find((f) => f.type !== "file" && !String(fd.get(f.name) ?? "").trim());
-            if (missing) return void toast.error(`Vui lòng nhập “${missing.label}”.`);
+            if (missing) return void toast.error(`Please enter “${missing.label}”.`);
             setOpen(false);
-            toast.success("Đã lưu thông tin.");
+            toast.success("Information saved.");
           }}
         >
           {fields.map((f) => (
@@ -386,13 +386,13 @@ export function FormDrawer({
               ) : f.type === "file" ? (
                 <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border border-dashed border-zinc-700 p-6 text-center text-xs text-zinc-400 hover:border-emerald-500">
                   <Upload className="size-5 text-emerald-400" />
-                  Kéo thả hoặc bấm để chọn tệp (PDF, JPG, PNG, tối đa 5 MB)
+                  Drag & drop or click to upload file (PDF, JPG, PNG, max 5 MB)
                   <input
                     type="file"
                     name={f.name}
                     className="sr-only"
                     accept=".pdf,.jpg,.jpeg,.png"
-                    onChange={(e) => e.target.files?.[0] && toast.success(`Đã chọn: ${e.target.files[0].name}`)}
+                    onChange={(e) => e.target.files?.[0] && toast.success(`Selected: ${e.target.files[0].name}`)}
                   />
                 </label>
               ) : (
@@ -420,7 +420,7 @@ export function ChatView({ contacts, threads }: { contacts: ChatContact[]; threa
   const current = contacts.find((c) => c.id === active);
   const send = () => {
     if (!text.trim()) return;
-    setAll((t) => ({ ...t, [active]: [...(t[active] ?? []), { from: "me", text, time: "Vừa xong" }] }));
+    setAll((t) => ({ ...t, [active]: [...(t[active] ?? []), { from: "me", text, time: "Just now" }] }));
     setText("");
   };
   return (
@@ -458,7 +458,7 @@ export function ChatView({ contacts, threads }: { contacts: ChatContact[]; threa
         <header className="border-b border-white/[0.08] px-5 py-3 flex items-center justify-between">
           <div>
             <p className="font-semibold text-sm text-white">{current?.name}</p>
-            <p className="text-[11px] text-zinc-400">{current?.online ? "Đang trực tuyến" : "Ngoại tuyến"}</p>
+            <p className="text-[11px] text-zinc-400">{current?.online ? "Online" : "Offline"}</p>
           </div>
         </header>
         <div className="flex-1 space-y-3 overflow-y-auto p-5">
@@ -485,8 +485,8 @@ export function ChatView({ contacts, threads }: { contacts: ChatContact[]; threa
             send();
           }}
         >
-          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Nhập tin nhắn..." />
-          <Button type="submit" size="icon" aria-label="Gửi">
+          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a message..." />
+          <Button type="submit" size="icon" aria-label="Send">
             <Send className="size-4" />
           </Button>
         </form>
@@ -502,24 +502,24 @@ export function NotificationList({ items }: { items: NoticeItem[] }) {
   const shown = tab === "all" ? list : list.filter((n) => !n.read);
   return (
     <Panel
-      title={`Thông báo (${list.filter((n) => !n.read).length} chưa đọc)`}
+      title={`Notifications (${list.filter((n) => !n.read).length} unread)`}
       action={
         <div className="flex gap-2">
           <Button size="sm" variant={tab === "all" ? "default" : "outline"} onClick={() => setTab("all")}>
-            Tất cả
+            All
           </Button>
           <Button size="sm" variant={tab === "unread" ? "default" : "outline"} onClick={() => setTab("unread")}>
-            Chưa đọc
+            Unread
           </Button>
           <Button
             size="sm"
             variant="ghost"
             onClick={() => {
               setList((l) => l.map((n) => ({ ...n, read: true })));
-              toast.success("Đã đánh dấu tất cả là đã đọc.");
+              toast.success("Marked all as read.");
             }}
           >
-            Đánh dấu đã đọc
+            Mark all as read
           </Button>
         </div>
       }
@@ -538,7 +538,7 @@ export function NotificationList({ items }: { items: NoticeItem[] }) {
             </div>
           </li>
         ))}
-        {shown.length === 0 ? <li className="py-8 text-center text-xs text-zinc-500">Không có thông báo chưa đọc.</li> : null}
+        {shown.length === 0 ? <li className="py-8 text-center text-xs text-zinc-500">No unread notifications.</li> : null}
       </ul>
     </Panel>
   );

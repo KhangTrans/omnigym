@@ -27,31 +27,31 @@ import { api } from "@/lib/api-client";
 import { useId } from "../useId";
 import { parseExerciseInstruction } from "@/components/shared/ExerciseComponents";
 
-const EX = { label: "Bài tập", to: "/trainer/exercises" };
+const EX = { label: "Exercises", to: "/trainer/exercises" };
 
 const MUSCLE_GROUPS = [
-  "Ngực",
-  "Lưng",
-  "Bụng",
-  "Chân",
-  "Vai",
-  "Tay trước",
-  "Tay sau",
-  "Toàn thân",
+  "Chest",
+  "Back",
+  "Abs / Core",
+  "Legs",
+  "Shoulders",
+  "Biceps",
+  "Triceps",
+  "Full Body",
 ];
 
 const EQUIPMENTS = [
-  "Tạ đơn",
-  "Tạ đòn",
-  "Máy khối",
-  "Dây cáp",
-  "Trọng lượng cơ thể",
-  "Ghế tập",
-  "Dây kháng lực",
-  "Khác",
+  "Dumbbells",
+  "Barbell",
+  "Weight Machine",
+  "Cable Machine",
+  "Bodyweight",
+  "Workout Bench",
+  "Resistance Band",
+  "Other",
 ];
 
-const LEVELS = ["Mới bắt đầu", "Trung bình", "Nâng cao"];
+const LEVELS = ["Beginner", "Intermediate", "Advanced"];
 
 interface ExerciseDetailResponse {
   id: string;
@@ -70,35 +70,30 @@ export function TrainerExerciseEdit() {
   const id = useId();
   const { toast } = useToast();
 
-  // Loading Initial Data State
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Form State
   const [name, setName] = useState("");
-  const [muscleGroup, setMuscleGroup] = useState("Ngực");
-  const [equipment, setEquipment] = useState("Tạ đòn");
+  const [muscleGroup, setMuscleGroup] = useState("Chest");
+  const [equipment, setEquipment] = useState("Barbell");
   const [customEquipment, setCustomEquipment] = useState("");
-  const [level, setLevel] = useState("Mới bắt đầu");
+  const [level, setLevel] = useState("Beginner");
   const [steps, setSteps] = useState("");
   const [breathing, setBreathing] = useState("");
   const [safetyNotes, setSafetyNotes] = useState("");
 
-  // Video State
   const [videoUrl, setVideoUrl] = useState("");
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [videoPreviewUrl, setVideoPreviewUrl] = useState<string | null>(null);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
 
-  // Submission State
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  // Lấy dữ liệu bài tập hiện tại từ API
   const fetchExerciseDetail = useCallback(async () => {
     if (!id) {
-      setLoadError("Mã bài tập không hợp lệ.");
+      setLoadError("Invalid exercise ID.");
       setIsLoading(false);
       return;
     }
@@ -109,46 +104,42 @@ export function TrainerExerciseEdit() {
     try {
       const data = await api.get<ExerciseDetailResponse>(`/api/exercises/${id}`);
 
-      // Kiểm tra nếu là bài tập hệ thống (isCustom = false), không cho sửa ở màn hình này
       if (!data.isCustom) {
-        setLoadError("Bài tập này là bài tập chuẩn của hệ thống, bạn chỉ có quyền chỉnh sửa bài tập tùy chỉnh do chính mình tạo.");
+        setLoadError("This is a system standard exercise. You only have permission to edit custom exercises you created.");
         setIsLoading(false);
         return;
       }
 
       setName(data.name || "");
-      setMuscleGroup(data.muscle_group || "Ngực");
+      setMuscleGroup(data.muscle_group || "Chest");
 
-      // Xử lý dụng cụ
       if (data.equipment) {
         if (EQUIPMENTS.includes(data.equipment)) {
           setEquipment(data.equipment);
         } else {
-          setEquipment("Khác");
+          setEquipment("Other");
           setCustomEquipment(data.equipment);
         }
       } else {
-        setEquipment("Trọng lượng cơ thể");
+        setEquipment("Bodyweight");
       }
 
-      setLevel(data.level || "Mới bắt đầu");
+      setLevel(data.level || "Beginner");
 
-      // Phân tích nội dung hướng dẫn
       const parsed = parseExerciseInstruction(data.instruction);
       setSteps(parsed.steps.join("\n"));
       setBreathing(parsed.breathing || "");
       setSafetyNotes(parsed.mistakes.join("\n"));
 
-      // Video
       if (data.videoUrl) {
         setVideoUrl(data.videoUrl);
         setVideoPreviewUrl(data.videoUrl);
       }
     } catch (err: unknown) {
       const message =
-        err instanceof Error ? err.message : "Không thể tải thông tin bài tập.";
+        err instanceof Error ? err.message : "Failed to load exercise details.";
       setLoadError(message);
-      toast.error("Lỗi tải bài tập", message);
+      toast.error("Error loading exercise", message);
     } finally {
       setIsLoading(false);
     }
@@ -158,7 +149,6 @@ export function TrainerExerciseEdit() {
     fetchExerciseDetail();
   }, [fetchExerciseDetail]);
 
-  // Xử lý tải video thị phạm lên Cloudinary CDN
   const handleVideoSelect = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -166,8 +156,8 @@ export function TrainerExerciseEdit() {
     const validTypes = ["video/mp4", "video/webm", "video/quicktime", "video/mov"];
     if (!validTypes.includes(file.type) && !file.name.match(/\.(mp4|webm|mov)$/i)) {
       toast.error(
-        "Định dạng video không hợp lệ",
-        "Hệ thống chỉ hỗ trợ tệp video định dạng MP4, WEBM hoặc MOV."
+        "Invalid Video Format",
+        "Only MP4, WEBM, or MOV files are supported."
       );
       return;
     }
@@ -175,8 +165,8 @@ export function TrainerExerciseEdit() {
     const maxSize = 50 * 1024 * 1024;
     if (file.size > maxSize) {
       toast.error(
-        "Dung lượng video vượt quá giới hạn",
-        "Video thị phạm không được vượt quá 50MB."
+        "File Size Exceeded",
+        "Video must not exceed 50MB."
       );
       return;
     }
@@ -206,13 +196,13 @@ export function TrainerExerciseEdit() {
           setVideoPreviewUrl(data.videoUrl);
           setUploadProgress(100);
           toast.success(
-            "Tải video thị phạm thành công",
-            "Video mới đã được tải lên máy chủ lưu trữ."
+            "Video Uploaded Successfully",
+            "New video has been uploaded to CDN."
           );
         } catch (err: unknown) {
           const message =
-            err instanceof Error ? err.message : "Không thể kết nối đến máy chủ.";
-          toast.error("Lỗi tải video", message);
+            err instanceof Error ? err.message : "Failed to connect to media server.";
+          toast.error("Upload Error", message);
           setVideoPreviewUrl(videoUrl || null);
           setVideoFile(null);
         } finally {
@@ -223,7 +213,7 @@ export function TrainerExerciseEdit() {
       reader.readAsDataURL(file);
     } catch {
       setIsUploadingVideo(false);
-      toast.error("Lỗi đọc tệp", "Không thể xử lý tệp video đã chọn.");
+      toast.error("File Read Error", "Unable to process the selected video file.");
     }
   };
 
@@ -241,19 +231,19 @@ export function TrainerExerciseEdit() {
     const errors: Record<string, string> = {};
 
     if (!name.trim()) {
-      errors.name = "Vui lòng nhập tên bài tập tùy chỉnh.";
+      errors.name = "Please enter custom exercise name.";
     } else if (name.trim().length < 3) {
-      errors.name = "Tên bài tập phải có độ dài tối thiểu 3 ký tự.";
+      errors.name = "Exercise name must be at least 3 characters.";
     } else if (name.trim().length > 100) {
-      errors.name = "Tên bài tập không được vượt quá 100 ký tự.";
+      errors.name = "Exercise name cannot exceed 100 characters.";
     }
 
     if (!muscleGroup.trim()) {
-      errors.muscleGroup = "Vui lòng chọn nhóm cơ chính.";
+      errors.muscleGroup = "Please select a primary muscle group.";
     }
 
     if (!steps.trim()) {
-      errors.steps = "Vui lòng nhập các bước thực hiện kỹ thuật.";
+      errors.steps = "Please enter movement execution steps.";
     }
 
     setFieldErrors(errors);
@@ -265,34 +255,33 @@ export function TrainerExerciseEdit() {
 
     if (!validateForm()) {
       toast.error(
-        "Thông tin chưa đầy đủ",
-        "Vui lòng kiểm tra lại các trường bắt buộc có đánh dấu cảnh báo."
+        "Missing Required Information",
+        "Please review the form for highlighted required fields."
       );
       return;
     }
 
     if (isUploadingVideo) {
       toast.warning(
-        "Đang xử lý video",
-        "Vui lòng chờ quá trình tải video lên máy chủ hoàn tất trước khi lưu."
+        "Video Upload in Progress",
+        "Please wait for video upload to complete before saving."
       );
       return;
     }
 
-    // Ghép nối cấu trúc hướng dẫn chuẩn
     const combinedInstructions = [
-      "1. Các bước thực hiện:",
+      "1. Movement Steps:",
       steps.trim(),
-      breathing.trim() ? `\n2. Nhịp thở chuẩn:\n${breathing.trim()}` : "",
+      breathing.trim() ? `\n2. Breathing Technique:\n${breathing.trim()}` : "",
       safetyNotes.trim()
-        ? `\n3. Lưu ý an toàn & Lỗi sai thường gặp:\n${safetyNotes.trim()}`
+        ? `\n3. Safety Cautions & Common Mistakes:\n${safetyNotes.trim()}`
         : "",
     ]
       .filter(Boolean)
       .join("\n");
 
     const determinedEquipment =
-      equipment === "Khác" && customEquipment.trim()
+      equipment === "Other" && customEquipment.trim()
         ? customEquipment.trim()
         : equipment;
 
@@ -303,36 +292,36 @@ export function TrainerExerciseEdit() {
         name: name.trim(),
         muscle_group: muscleGroup.trim(),
         equipment: determinedEquipment,
-        level: level.trim() || "Mới bắt đầu",
+        level: level.trim() || "Beginner",
         videoUrl: videoUrl.trim() || undefined,
         instruction: combinedInstructions,
       });
 
       toast.success(
-        "Cập nhật thành công",
-        "Thông tin bài tập tùy chỉnh đã được cập nhật thành công."
+        "Update Successful",
+        "Custom exercise details have been updated."
       );
 
       router.push("/trainer/exercises");
     } catch (err: any) {
-      if (err.status === 409 || err.message?.includes("trùng") || err.message?.includes("đã có")) {
+      if (err.status === 409 || err.message?.includes("trùng") || err.message?.includes("exists")) {
         toast.error(
-          "Tên bài tập đã tồn tại",
-          "Bạn đã có một bài tập tùy chỉnh khác với tên này trong danh mục cá nhân. Vui lòng đổi tên khác."
+          "Exercise Already Exists",
+          "You already have another custom exercise with this name in your personal library. Please choose a different name."
         );
         setFieldErrors((prev) => ({
           ...prev,
-          name: "Bạn đã có một bài tập tùy chỉnh khác mang tên này.",
+          name: "Another custom exercise already has this name.",
         }));
       } else if (err.status === 403) {
         toast.error(
-          "Không có quyền thao tác",
-          "Bạn chỉ có quyền chỉnh sửa bài tập tùy chỉnh do chính mình tạo."
+          "Permission Denied",
+          "You only have permission to edit custom exercises you authored."
         );
       } else {
         toast.error(
-          "Lỗi cập nhật bài tập",
-          err.message || "Không thể cập nhật bài tập. Vui lòng thử lại sau."
+          "Update Error",
+          err.message || "Failed to update exercise. Please try again."
         );
       }
     } finally {
@@ -342,10 +331,10 @@ export function TrainerExerciseEdit() {
 
   if (isLoading) {
     return (
-      <OPage area="trainer" title="Cập nhật bài tập tùy chỉnh" parent={EX}>
+      <OPage area="trainer" title="Edit Custom Exercise" parent={EX}>
         <div className="p-16 flex flex-col items-center justify-center space-y-3 text-center">
           <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-          <p className="text-xs text-zinc-400">Đang tải thông tin bài tập...</p>
+          <p className="text-xs text-zinc-400">Loading exercise details...</p>
         </div>
       </OPage>
     );
@@ -353,13 +342,13 @@ export function TrainerExerciseEdit() {
 
   if (loadError) {
     return (
-      <OPage area="trainer" title="Cập nhật bài tập tùy chỉnh" parent={EX}>
+      <OPage area="trainer" title="Edit Custom Exercise" parent={EX}>
         <div className="p-16 rounded-xl border border-white/[0.08] bg-[#111622] text-center space-y-4">
           <p className="text-sm text-zinc-300">{loadError}</p>
           <div className="pt-2">
             <ButtonLink variant="outline" to="/trainer/exercises" className="border-white/[0.08] bg-[#090d14] text-zinc-300 rounded-lg">
               <ArrowLeft className="w-4 h-4 mr-1.5" />
-              Quay lại danh sách bài tập
+              Back to Exercise Library
             </ButtonLink>
           </div>
         </div>
@@ -370,17 +359,16 @@ export function TrainerExerciseEdit() {
   return (
     <OPage
       area="trainer"
-      title="Cập nhật bài tập tùy chỉnh"
+      title="Edit Custom Exercise"
       parent={EX}
       description={name || undefined}
     >
       <form className="grid gap-6 lg:grid-cols-3" onSubmit={handleSubmit}>
-        {/* Cột 1 & 2: Thông tin chi tiết */}
-        <Panel title="Thông tin bài tập tùy chỉnh" className="lg:col-span-2 space-y-4">
+        <Panel title="Custom Exercise Information" className="lg:col-span-2 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field
-              label="Tên bài tập"
-              hint={fieldErrors.name ? undefined : "Tối thiểu 3 ký tự (Ví dụ: Hip thrust với ghế)"}
+              label="Exercise Name"
+              hint={fieldErrors.name ? undefined : "Minimum 3 characters (e.g., Hip Thrust with Bench)"}
             >
               <Input
                 required
@@ -391,7 +379,7 @@ export function TrainerExerciseEdit() {
                     setFieldErrors((prev) => ({ ...prev, name: "" }));
                   }
                 }}
-                placeholder="VD: Hip thrust với ghế"
+                placeholder="e.g., Hip Thrust with Bench"
                 className={
                   fieldErrors.name
                     ? "border-rose-500/80 bg-rose-950/20 text-rose-200 focus:border-rose-500"
@@ -403,10 +391,10 @@ export function TrainerExerciseEdit() {
               )}
             </Field>
 
-            <Field label="Nhóm cơ chính">
+            <Field label="Primary Muscle Group">
               <Select value={muscleGroup} onValueChange={(val) => setMuscleGroup(val)}>
                 <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
-                  <SelectValue placeholder="Chọn nhóm cơ" />
+                  <SelectValue placeholder="Select muscle group" />
                 </SelectTrigger>
                 <SelectContent className="max-h-80 overflow-y-auto">
                   {MUSCLE_GROUPS.map((mg) => (
@@ -418,10 +406,10 @@ export function TrainerExerciseEdit() {
               </Select>
             </Field>
 
-            <Field label="Dụng cụ tập luyện">
+            <Field label="Workout Equipment">
               <Select value={equipment} onValueChange={(val) => setEquipment(val)}>
                 <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
-                  <SelectValue placeholder="Chọn dụng cụ" />
+                  <SelectValue placeholder="Select equipment" />
                 </SelectTrigger>
                 <SelectContent className="max-h-80 overflow-y-auto">
                   {EQUIPMENTS.map((eq) => (
@@ -431,20 +419,20 @@ export function TrainerExerciseEdit() {
                   ))}
                 </SelectContent>
               </Select>
-              {equipment === "Khác" && (
+              {equipment === "Other" && (
                 <Input
                   value={customEquipment}
                   onChange={(e) => setCustomEquipment(e.target.value)}
-                  placeholder="Nhập tên dụng cụ khác..."
+                  placeholder="Enter other equipment..."
                   className="mt-2 text-xs"
                 />
               )}
             </Field>
 
-            <Field label="Mức độ vận động">
+            <Field label="Difficulty Level">
               <Select value={level} onValueChange={(val) => setLevel(val)}>
                 <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
-                  <SelectValue placeholder="Chọn cấp độ" />
+                  <SelectValue placeholder="Select difficulty" />
                 </SelectTrigger>
                 <SelectContent>
                   {LEVELS.map((l) => (
@@ -459,8 +447,8 @@ export function TrainerExerciseEdit() {
 
           <div className="space-y-4 pt-2 border-t border-zinc-800/40">
             <Field
-              label="Các bước thực hiện kỹ thuật"
-              hint={fieldErrors.steps ? undefined : "Mỗi dòng là một bước chuyển động hoặc tư thế chuẩn."}
+              label="Step-by-step Movement Execution"
+              hint={fieldErrors.steps ? undefined : "Each line represents a key movement phase or posture setup."}
             >
               <Textarea
                 rows={5}
@@ -472,7 +460,7 @@ export function TrainerExerciseEdit() {
                     setFieldErrors((prev) => ({ ...prev, steps: "" }));
                   }
                 }}
-                placeholder="Bước 1: ...&#10;Bước 2: ...&#10;Bước 3: ..."
+                placeholder="Step 1: ...&#10;Step 2: ...&#10;Step 3: ..."
                 className={
                   fieldErrors.steps
                     ? "border-rose-500/80 bg-rose-950/20 text-rose-200 focus:border-rose-500"
@@ -485,33 +473,32 @@ export function TrainerExerciseEdit() {
             </Field>
 
             <Field
-              label="Kỹ thuật nhịp thở chuẩn (tùy chọn)"
-              hint="Hướng dẫn học viên nhịp hít thở đúng theo pha động tác."
+              label="Breathing Technique (Optional)"
+              hint="Guide client on proper inhalation and exhalation rhythm."
             >
               <Input
                 value={breathing}
                 onChange={(e) => setBreathing(e.target.value)}
-                placeholder="VD: Hít sâu khi hạ tạ, thở mạnh dứt khoát khi phát lực đẩy lên..."
+                placeholder="e.g., Inhale on eccentric lower, exhale forcefully on concentric drive..."
               />
             </Field>
 
             <Field
-              label="Lưu ý an toàn & Lỗi sai thường gặp (tùy chọn)"
-              hint="Những điểm học viên cần lưu ý để tránh chấn thương."
+              label="Safety Cautions & Common Mistakes (Optional)"
+              hint="Key points to avoid injury and maintain proper form."
             >
               <Textarea
                 rows={3}
                 value={safetyNotes}
                 onChange={(e) => setSafetyNotes(e.target.value)}
-                placeholder="VD: Giữ lưng thẳng tự nhiên, không cong vẹo cột sống, không khóa cứng khớp..."
+                placeholder="e.g., Avoid hyperextending lumbar spine, keep neck neutral with spine..."
               />
             </Field>
           </div>
         </Panel>
 
-        {/* Cột 3: Video thị phạm & Nút hành động */}
         <div className="space-y-6">
-          <Panel title="Video thị phạm minh họa" className="space-y-4">
+          <Panel title="Demonstration Video" className="space-y-4">
             {videoPreviewUrl || videoUrl ? (
               <div className="space-y-3">
                 <div className="relative rounded-xl overflow-hidden border border-zinc-800 bg-black aspect-video flex items-center justify-center">
@@ -524,14 +511,14 @@ export function TrainerExerciseEdit() {
                     type="button"
                     onClick={handleRemoveVideo}
                     className="absolute top-2 right-2 p-1.5 rounded-full bg-zinc-900/80 hover:bg-rose-600 text-zinc-300 hover:text-white transition"
-                    title="Xóa video"
+                    title="Remove video"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-emerald-400">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>Video đã sẵn sàng</span>
+                  <span>Video ready</span>
                 </div>
               </div>
             ) : (
@@ -545,10 +532,10 @@ export function TrainerExerciseEdit() {
                     )}
                   </div>
                   <span className="text-xs font-semibold text-zinc-300">
-                    {isUploadingVideo ? "Đang tải video..." : "Tải video mới từ thiết bị"}
+                    {isUploadingVideo ? "Uploading video..." : "Upload new video from device"}
                   </span>
                   <span className="text-[11px] text-zinc-500 mt-1">
-                    MP4, WEBM, MOV (Tối đa 50MB)
+                    MP4, WEBM, MOV (Max 50MB)
                   </span>
                   <input
                     type="file"
@@ -562,7 +549,7 @@ export function TrainerExerciseEdit() {
                 {isUploadingVideo && (
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-[11px] text-zinc-400 tabular-nums">
-                      <span>Đang tải lên Cloudinary CDN...</span>
+                      <span>Uploading to CDN...</span>
                       <span>{uploadProgress}%</span>
                     </div>
                     <div className="w-full bg-zinc-800 rounded-full h-1.5 overflow-hidden">
@@ -579,7 +566,7 @@ export function TrainerExerciseEdit() {
             <div className="rounded-lg border border-white/[0.08] bg-[#090d14] p-3 flex gap-2.5">
               <Info className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               <p className="text-xs text-zinc-400 leading-relaxed">
-                Bài tập tuỳ chỉnh chỉ hiển thị cho học viên của bạn và được áp dụng ngay vào các giáo án đang liên kết.
+                Custom exercises are only visible to your assigned clients and immediately update in linked workout plans.
               </p>
             </div>
           </Panel>
@@ -591,7 +578,7 @@ export function TrainerExerciseEdit() {
                 to="/trainer/exercises"
                 className="flex-1 justify-center"
               >
-                Hủy
+                Cancel
               </ButtonLink>
               <Button
                 type="submit"
@@ -601,10 +588,10 @@ export function TrainerExerciseEdit() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin mr-1.5" />
-                    Đang lưu...
+                    Saving...
                   </>
                 ) : (
-                  "Lưu thay đổi"
+                  "Save Changes"
                 )}
               </Button>
             </div>

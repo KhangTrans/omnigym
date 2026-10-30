@@ -76,13 +76,13 @@ interface DayOff {
 }
 
 const DAY_LABELS: Record<number, string> = {
-  2: "Thứ 2",
-  3: "Thứ 3",
-  4: "Thứ 4",
-  5: "Thứ 5",
-  6: "Thứ 6",
-  7: "Thứ 7",
-  8: "Chủ nhật",
+  2: "Monday",
+  3: "Tuesday",
+  4: "Wednesday",
+  5: "Thursday",
+  6: "Friday",
+  7: "Saturday",
+  8: "Sunday",
 };
 
 export default function SelectTrainerModal({
@@ -103,7 +103,7 @@ export default function SelectTrainerModal({
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
-  // Đối chiếu lịch rảnh UC-14.2
+  // Schedule compatibility checking UC-14.2
   const [isCheckingSchedule, setIsCheckingSchedule] = useState(false);
   const [memberSlots, setMemberSlots] = useState<AvailabilitySlot[]>([]);
   const [matchingSlotsCount, setMatchingSlotsCount] = useState<number>(0);
@@ -130,7 +130,7 @@ export default function SelectTrainerModal({
       try {
         const res = await fetch("/api/trainers", { cache: "no-store" });
         if (!res.ok) {
-          throw new Error(`Máy chủ phản hồi mã lỗi ${res.status}`);
+          throw new Error(`Server responded with error ${res.status}`);
         }
         const data: TrainerOption[] = await res.json();
         if (!ignore) {
@@ -138,8 +138,8 @@ export default function SelectTrainerModal({
         }
       } catch (err: unknown) {
         if (!ignore) {
-          const message = err instanceof Error ? err.message : "Đã xảy ra lỗi";
-          setError(message || "Không thể tải danh sách huấn luyện viên.");
+          const message = err instanceof Error ? err.message : "An error occurred";
+          setError(message || "Unable to load trainer list.");
         }
       } finally {
         if (!ignore) {
@@ -204,7 +204,7 @@ export default function SelectTrainerModal({
     }
 
     if (trainer.isFullyBooked) {
-      alert("Huấn luyện viên hiện đã đạt giới hạn học viên tối đa. Vui lòng chọn HLV khác!");
+      alert("This trainer has reached their maximum client capacity. Please select another trainer!");
       return;
     }
 
@@ -213,7 +213,7 @@ export default function SelectTrainerModal({
     setShowWarningModal(false);
 
     try {
-      // 1. Lấy lịch rảnh hội viên (UC-14.2)
+      // 1. Fetch customer availability (UC-14.2)
       let customerSlots: AvailabilitySlot[] = [];
       try {
         const availRes = await api.get<{ data: AvailabilitySlot[] }>(
@@ -221,11 +221,11 @@ export default function SelectTrainerModal({
         );
         customerSlots = Array.isArray(availRes?.data) ? availRes.data : [];
       } catch (err) {
-        console.warn("Chưa lấy được lịch rảnh hội viên:", err);
+        console.warn("Unable to fetch customer availability:", err);
       }
       setMemberSlots(customerSlots);
 
-      // 2. Lấy lịch bận 14 ngày của HLV
+      // 2. Fetch trainer 14-day busy schedule
       let busySessions: BusySession[] = [];
       let dayOffs: DayOff[] = [];
       try {
@@ -235,12 +235,12 @@ export default function SelectTrainerModal({
         busySessions = schedRes?.busySessions || [];
         dayOffs = schedRes?.dayOffs || [];
       } catch (err) {
-        console.warn("Chưa lấy được lịch HLV:", err);
+        console.warn("Unable to fetch trainer schedule:", err);
       }
 
-      // 3. Đối chiếu số ca trùng khớp
+      // 3. Match slots
       if (customerSlots.length === 0) {
-        // Khách hàng chưa thiết lập khung giờ rảnh -> Bật cảnh báo đồng nhất với trang HLV
+        // Customer has not set availability -> trigger warning
         setMatchingSlotsCount(0);
         setPendingTrainer(trainer);
         setShowWarningModal(true);
@@ -272,23 +272,23 @@ export default function SelectTrainerModal({
 
         setMatchingSlotsCount(matchCount);
         if (matchCount < 2) {
-          // Trùng khớp < 2 ca/tuần -> Bật cảnh báo tương thích lịch thấp
+          // Less than 2 matches/week -> trigger warning
           setPendingTrainer(trainer);
           setShowWarningModal(true);
         } else {
-          // Trùng khớp >= 2 ca/tuần -> Chuyển thẳng sang popup xác nhận đơn
+          // 2 or more matches -> straight to confirmation popup
           setConfirmingTrainer(trainer);
         }
       }
     } catch (err) {
-      console.error("Lỗi đối chiếu lịch:", err);
+      console.error("Schedule matching error:", err);
       setConfirmingTrainer(trainer);
     } finally {
       setIsCheckingSchedule(false);
     }
   };
 
-  // Bước 2: Khách hàng click "Tiến hành thanh toán" trong popup xác nhận -> Chuyển PayOS
+  // Step 2: Customer clicks Proceed to payment in popup -> Redirect to PayOS
   const handleConfirmCheckout = async () => {
     if (!confirmingTrainer) return;
 
@@ -315,10 +315,10 @@ export default function SelectTrainerModal({
       if (res?.data?.checkoutUrl) {
         window.location.href = res.data.checkoutUrl;
       } else {
-        throw new Error(res?.message || "Không thể tạo liên kết thanh toán");
+        throw new Error(res?.message || "Unable to create checkout link");
       }
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Đã xảy ra lỗi kết nối cổng thanh toán";
+      const message = err instanceof Error ? err.message : "Payment gateway connection error";
       setCheckoutError(message);
       setIsCheckingOut(false);
     }
@@ -327,7 +327,7 @@ export default function SelectTrainerModal({
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-200">
       <div className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-2xl w-full p-5 sm:p-6 space-y-5 shadow-2xl relative my-auto animate-in zoom-in-95 duration-200">
-        {/* Nút đóng */}
+        {/* Close button */}
         <button
           onClick={handleClose}
           disabled={isCheckingOut}
@@ -336,7 +336,7 @@ export default function SelectTrainerModal({
           <X className="w-4 h-4" />
         </button>
 
-        {/* MÀN HÌNH 2: POPUP XÁC NHẬN ĐĂNG KÝ GÓI PT VỚI HLV ĐÃ CHỌN */}
+        {/* SCREEN 2: CONFIRM PT ENROLLMENT WITH SELECTED TRAINER */}
         {confirmingTrainer ? (
           <div className="space-y-5 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center gap-2 pb-3 border-b border-white/[0.07]">
@@ -351,53 +351,53 @@ export default function SelectTrainerModal({
                 <ArrowLeft className="w-4 h-4" />
               </button>
               <h3 className="text-base font-semibold text-white">
-                Xác nhận đăng ký gói PT 1-kèm-1
+                Confirm 1-on-1 PT Package Enrollment
               </h3>
             </div>
 
             <div className="space-y-3 bg-[#090d14] p-4 rounded-xl border border-white/[0.07] text-xs">
               <div className="flex justify-between">
-                <span className="text-zinc-400">Gói đăng ký:</span>
+                <span className="text-zinc-400">Package:</span>
                 <span className="font-bold text-white text-right">{packageItem.name}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-zinc-400">Huấn luyện viên:</span>
+                <span className="text-zinc-400">Trainer:</span>
                 <span className="font-bold text-emerald-400">
                   {confirmingTrainer.fullName} ({confirmingTrainer.trainerTier === "MASTER" ? "Master" : confirmingTrainer.trainerTier === "SENIOR" ? "Senior" : "Junior"})
                 </span>
               </div>
               {packageItem.totalSessions ? (
                 <div className="flex justify-between">
-                  <span className="text-zinc-400">Số buổi tập kèm:</span>
-                  <span className="font-bold text-emerald-400 font-mono">{packageItem.totalSessions} buổi kèm 1-1</span>
+                  <span className="text-zinc-400">Training Sessions:</span>
+                  <span className="font-bold text-emerald-400 font-mono">{packageItem.totalSessions} 1-on-1 sessions</span>
                 </div>
               ) : null}
               {packageItem.durationDays ? (
                 <div className="flex justify-between">
-                  <span className="text-zinc-400">Thời hạn sử dụng:</span>
-                  <span className="font-bold text-zinc-200">{packageItem.durationDays} ngày</span>
+                  <span className="text-zinc-400">Validity Period:</span>
+                  <span className="font-bold text-zinc-200">{packageItem.durationDays} days</span>
                 </div>
               ) : null}
               <div className="flex justify-between">
-                <span className="text-zinc-400">Quyền lợi phòng gym:</span>
+                <span className="text-zinc-400">Gym Access Benefit:</span>
                 <span className="font-bold text-emerald-400 flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5" /> Toàn quyền ra vào
+                  <Check className="w-3.5 h-3.5" /> Full Facility Access
                 </span>
               </div>
               <div className="flex justify-between pt-2 border-t border-zinc-800">
-                <span className="text-zinc-300 font-bold">Thành tiền:</span>
+                <span className="text-zinc-300 font-bold">Total Amount:</span>
                 <span className="font-black text-white font-mono text-base">{formatVND(packageItem.price)}</span>
               </div>
             </div>
 
-            {/* Chính sách cộng dồn */}
+            {/* Extension policy */}
             <div className="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/15 space-y-1 text-[11px] text-zinc-300">
               <div className="font-bold text-emerald-400 flex items-center gap-1">
                 <Info className="w-3.5 h-3.5" />
-                <span>Chính sách cộng dồn hạn thẻ</span>
+                <span>Membership Extension Policy</span>
               </div>
               <p className="leading-relaxed">
-                Nếu bạn đang sở hữu thẻ hội viên còn hiệu lực, thời hạn sử dụng phòng tập của gói PT sẽ tự động cộng dồn nối tiếp vào sau ngày hết hạn của thẻ cũ.
+                If you have an active gym membership, the gym access duration from this PT package will automatically extend following your existing expiration date.
               </p>
             </div>
 
@@ -417,7 +417,7 @@ export default function SelectTrainerModal({
                 disabled={isCheckingOut}
                 className="flex-1 py-3 rounded-xl border border-zinc-800 text-xs font-bold text-zinc-400 hover:text-white hover:bg-zinc-800/50 transition-all disabled:opacity-50 cursor-pointer"
               >
-                Chọn lại HLV khác
+                Choose Another Trainer
               </button>
               <button
                 type="button"
@@ -428,39 +428,39 @@ export default function SelectTrainerModal({
                 {isCheckingOut ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Đang kết nối PayOS...</span>
+                    <span>Connecting to PayOS...</span>
                   </>
                 ) : isCheckingSchedule ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Đang kiểm tra lịch...</span>
+                    <span>Checking schedule...</span>
                   </>
                 ) : (
-                  <span>Tiến hành thanh toán VietQR</span>
+                  <span>Proceed to VietQR Checkout</span>
                 )}
               </button>
             </div>
           </div>
         ) : (
-          /* MÀN HÌNH 1: DANH SÁCH HUẤN LUYỆN VIÊN ĐỦ ĐIỀU KIỆN */
+          /* SCREEN 1: ELIGIBLE TRAINERS LIST */
           <>
             {/* Modal Header */}
             <div className="space-y-2 pr-8">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                <span>Bước chọn Huấn luyện viên</span>
+                <span>Trainer Selection Step</span>
               </div>
               <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
-                Chọn Huấn Luyện Viên Cá Nhân (PT)
+                Select Your Personal Trainer (PT)
               </h2>
               <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
-                <span className="font-medium text-zinc-300">Gói đăng ký:</span>
+                <span className="font-medium text-zinc-300">Package:</span>
                 <span className="px-2 py-0.5 rounded-md bg-[#090d14] border border-white/[0.07] text-emerald-400 font-semibold">
                   {packageItem.name}
                 </span>
                 {packageItem.totalSessions ? (
                   <span className="text-zinc-400 font-normal">
-                    • {packageItem.totalSessions} buổi kèm 1-1
+                    • {packageItem.totalSessions} 1-on-1 sessions
                   </span>
                 ) : null}
                 <span className="text-emerald-400 font-mono font-bold ml-auto tabular-nums">
@@ -469,26 +469,26 @@ export default function SelectTrainerModal({
               </div>
             </div>
 
-            {/* Search & Tier Filters (Chỉ 3 Tier: JUNIOR, SENIOR, MASTER) */}
+            {/* Search & Tier Filters */}
             <div className="space-y-2.5 pt-0.5">
               <div className="relative">
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Tìm kiếm theo tên HLV, chuyên môn (Tăng cơ, Giảm mỡ...)"
+                  placeholder="Search by trainer name, specialty (Hypertrophy, Fat loss...)"
                   className="w-full pl-9 pr-4 py-2 bg-[#090d14] border border-white/[0.08] focus:border-white/30 rounded-lg text-xs text-white placeholder:text-zinc-500 focus:outline-none transition-colors"
                 />
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500" />
               </div>
 
-              {/* Nếu gói không chỉ định cụ thể, hiển thị 3 tier: Junior, Senior, Master */}
+              {/* If package does not specify tier, show 3 tiers */}
               {!requiredTier ? (
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
                   {[
-                    { id: "JUNIOR", label: "Cấp Junior (Tối đa 10 học viên)" },
-                    { id: "SENIOR", label: "Cấp Senior (Tối đa 14 học viên)" },
-                    { id: "MASTER", label: "Cấp Master (Tối đa 18 học viên)" },
+                    { id: "JUNIOR", label: "Junior Tier (Up to 10 clients)" },
+                    { id: "SENIOR", label: "Senior Tier (Up to 14 clients)" },
+                    { id: "MASTER", label: "Master Tier (Up to 18 clients)" },
                   ].map((tab) => (
                     <button
                       key={tab.id}
@@ -507,14 +507,14 @@ export default function SelectTrainerModal({
                 <div className="flex items-center gap-2 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300">
                   <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-400" />
                   <span>
-                    Gói tập này chỉ áp dụng cho Huấn luyện viên cấp bậc:{" "}
+                    This package only applies to trainers with tier:{" "}
                     <strong className="text-white uppercase font-semibold">{requiredTier}</strong>
                   </span>
                 </div>
               )}
             </div>
 
-            {/* Danh sách Huấn luyện viên */}
+            {/* Trainers List */}
             <div className="max-h-[50vh] overflow-y-auto space-y-2.5 pr-1 scrollbar-thin scrollbar-thumb-zinc-800">
               {loading ? (
                 <div className="space-y-2.5">
@@ -538,8 +538,8 @@ export default function SelectTrainerModal({
               ) : filteredTrainers.length === 0 ? (
                 <div className="p-8 text-center text-xs text-zinc-500 bg-[#090d14] border border-white/[0.07] rounded-xl space-y-2">
                   <Users className="w-7 h-7 mx-auto text-zinc-600" />
-                  <p className="font-semibold text-zinc-400">Không tìm thấy huấn luyện viên phù hợp</p>
-                  <p className="text-[11px]">Vui lòng thử lại với từ khóa tìm kiếm hoặc cấp bậc khác.</p>
+                  <p className="font-semibold text-zinc-400">No matching trainers found</p>
+                  <p className="text-[11px]">Please try another search keyword or tier filter.</p>
                 </div>
               ) : (
                 filteredTrainers.map((coach) => {
@@ -569,7 +569,7 @@ export default function SelectTrainerModal({
                           : "bg-[#090d14] border-white/[0.07] hover:border-white/20"
                       }`}
                     >
-                      {/* Cột trái: Avatar + Tên + Chuyên môn */}
+                      {/* Left: Avatar + Name + Specialization */}
                       <div className="flex items-center gap-3.5 flex-1 min-w-0">
                         <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-zinc-900 border border-zinc-800 shrink-0">
                           {coach.avatarUrl ? (
@@ -596,7 +596,7 @@ export default function SelectTrainerModal({
                           </div>
 
                           <p className="text-xs text-zinc-400 truncate">
-                            {coach.specialization || "Huấn luyện viên thể hình chuyên nghiệp"}
+                            {coach.specialization || "Professional Fitness Trainer"}
                           </p>
 
                           <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-500 pt-0.5">
@@ -605,28 +605,28 @@ export default function SelectTrainerModal({
                               {coach.ratingAvg?.toFixed(1) || "5.0"} ({coach.totalReviews || 0})
                             </span>
                             <span className="flex items-center gap-1 text-emerald-400 font-semibold">
-                              <CheckCircle2 className="w-3 h-3" /> Đã duyệt bằng cấp
+                              <CheckCircle2 className="w-3 h-3" /> Verified Certifications
                             </span>
-                            {/* Công suất học viên */}
+                            {/* Client capacity */}
                             <span
                               className={`font-semibold ${
                                 isCoachFullyBooked ? "text-rose-400" : "text-zinc-400"
                               }`}
                             >
-                              {coach.activeClients ?? 0}/{maxLimit} học viên
+                              {coach.activeClients ?? 0}/{maxLimit} clients
                             </span>
                           </div>
                         </div>
                       </div>
 
-                      {/* Cột phải: Thao tác */}
+                      {/* Right: Actions */}
                       <div className="flex items-center gap-2 sm:self-center shrink-0">
                         <Link
                           href={`/huan-luyen-vien/${coach.id}`}
                           target="_blank"
                           className="px-3 py-2 rounded-xl border border-zinc-800 hover:border-zinc-700 bg-zinc-900/60 hover:bg-zinc-800 text-[11px] font-bold text-zinc-300 hover:text-white transition-all text-center"
                         >
-                          Hồ sơ
+                          Profile
                         </Link>
 
                         <button
@@ -640,10 +640,10 @@ export default function SelectTrainerModal({
                           }`}
                         >
                           {isCoachFullyBooked ? (
-                            <span>Đã kín lịch</span>
+                            <span>Fully Booked</span>
                           ) : (
                             <>
-                              <span>Chọn HLV này</span>
+                              <span>Select Trainer</span>
                               <ArrowRight className="w-3.5 h-3.5" />
                             </>
                           )}
@@ -658,20 +658,20 @@ export default function SelectTrainerModal({
             {/* Footer info */}
             <div className="pt-2 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-400">
               <span>
-                Thanh toán trực tuyến bảo mật quét mã VietQR tự động qua cổng <strong>PayOS</strong>
+                Secure online VietQR payment powered by <strong>PayOS</strong>
               </span>
               <button
                 onClick={onClose}
                 className="text-xs text-zinc-500 hover:text-zinc-300 font-bold transition-colors cursor-pointer"
               >
-                Đóng
+                Close
               </button>
             </div>
           </>
         )}
       </div>
 
-      {/* ================= MODAL CẢNH BÁO TƯƠNG THÍCH LỊCH THẤP ================= */}
+      {/* ================= LOW SCHEDULE COMPATIBILITY WARNING MODAL ================= */}
       {showWarningModal && pendingTrainer && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="max-w-md w-full bg-[#111622] border border-amber-500/30 rounded-2xl p-6 shadow-xl space-y-5 relative">
@@ -692,36 +692,36 @@ export default function SelectTrainerModal({
             <div className="text-center space-y-2">
               <h3 className="text-base font-semibold text-white">
                 {memberSlots.length === 0
-                  ? "Bạn Chưa Thiết Lập Giờ Rảnh"
-                  : "Mức Độ Tương Thích Lịch Thấp"}
+                  ? "Availability Hours Not Set"
+                  : "Low Schedule Compatibility"}
               </h3>
               <p className="text-xs text-zinc-300 leading-relaxed">
                 {memberSlots.length === 0 ? (
                   <>
-                    Bạn chưa lưu khung giờ rảnh hàng tuần nào trên hệ thống. Để đảm bảo lịch hẹn tập luyện 1-1 với Huấn luyện viên <strong>{pendingTrainer.fullName}</strong> không bị trùng lặp, bạn nên cập nhật trước khung giờ rảnh.
+                    You haven't set your weekly available hours in the system yet. To avoid scheduling conflicts with Coach <strong>{pendingTrainer.fullName}</strong>, we recommend setting your availability first.
                   </>
                 ) : (
                   <>
-                    Khung giờ rảnh của bạn và Huấn luyện viên <strong>{pendingTrainer.fullName}</strong> chỉ trùng khớp{" "}
+                    Your available hours and Coach <strong>{pendingTrainer.fullName}</strong>'s schedule only match{" "}
                     <span className="text-amber-400 font-semibold font-mono tabular-nums">
-                      {matchingSlotsCount} ca/tuần
+                      {matchingSlotsCount} slots/week
                     </span>{" "}
-                    (ít hơn 2 ca/tuần theo khuyến nghị).
+                    (recommended minimum is 2 slots/week).
                   </>
                 )}
               </p>
               <p className="text-[11px] text-zinc-400">
                 {memberSlots.length === 0
-                  ? "Bạn vẫn có thể tiếp tục thanh toán và cập nhật lại lịch rảnh sau trong trang hồ sơ cá nhân."
-                  : "Bạn có thể gặp khó khăn khi sắp xếp lịch hẹn tập cố định cùng Huấn luyện viên."}
+                  ? "You can still proceed with checkout and update your availability later in your profile."
+                  : "You may encounter difficulties scheduling recurring workout sessions with this trainer."}
               </p>
             </div>
 
-            {/* Chi tiết lịch rảnh của bạn nếu đã có */}
+            {/* Saved availability detail */}
             {memberSlots.length > 0 && (
               <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.07] space-y-2 text-xs">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                  Lịch rảnh đã lưu của bạn:
+                  Your saved availability:
                 </div>
                 <div className="space-y-1.5">
                   {memberSlots.map((s, idx) => (
@@ -730,7 +730,7 @@ export default function SelectTrainerModal({
                       className="flex items-center justify-between text-[11px] text-zinc-300 py-0.5 border-b border-white/[0.05] last:border-0"
                     >
                       <span className="font-medium text-emerald-400">
-                        {DAY_LABELS[s.dayOfWeek] || `Thứ ${s.dayOfWeek}`}:
+                        {DAY_LABELS[s.dayOfWeek] || `Day ${s.dayOfWeek}`}:
                       </span>
                       <span className="font-mono tabular-nums">
                         {s.startTime} - {s.endTime}
@@ -751,7 +751,7 @@ export default function SelectTrainerModal({
                 }}
                 className="py-3 px-4 rounded-xl border border-zinc-700 bg-zinc-800/80 hover:bg-zinc-800 text-zinc-200 hover:text-white font-bold text-xs text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <span>Cập nhật lịch rảnh</span>
+                <span>Update Availability</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
               <button
@@ -762,7 +762,7 @@ export default function SelectTrainerModal({
                 }}
                 className="py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 font-black text-xs text-center transition-all shadow-md shadow-amber-500/20 cursor-pointer"
               >
-                <span>Vẫn tiếp tục mua</span>
+                <span>Proceed Anyway</span>
               </button>
             </div>
           </div>

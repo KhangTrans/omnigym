@@ -16,13 +16,13 @@ interface TopTrainersFilterProps {
 }
 
 const PRESET_OPTIONS: { label: string; value: TopTrainersFilterState["timeRange"] }[] = [
-  { label: "Tháng này", value: "THIS_MONTH" },
-  { label: "Tháng trước", value: "LAST_MONTH" },
-  { label: "30 ngày qua", value: "LAST_30_DAYS" },
-  { label: "7 ngày qua", value: "LAST_7_DAYS" },
-  { label: "Năm nay", value: "THIS_YEAR" },
-  { label: "Tất cả", value: "ALL_TIME" },
-  { label: "Tùy chọn ngày", value: "CUSTOM" },
+  { label: "This Month", value: "THIS_MONTH" },
+  { label: "Last Month", value: "LAST_MONTH" },
+  { label: "Last 30 Days", value: "LAST_30_DAYS" },
+  { label: "Last 7 Days", value: "LAST_7_DAYS" },
+  { label: "This Year", value: "THIS_YEAR" },
+  { label: "All Time", value: "ALL_TIME" },
+  { label: "Custom Range", value: "CUSTOM" },
 ];
 
 export function TopTrainersFilter({
@@ -81,7 +81,7 @@ export function TopTrainersFilter({
     const s = localStartDate || defaultPast30Str;
     const e = localEndDate || todayStr;
     if (s > e) {
-      alert("Ngày bắt đầu không được lớn hơn ngày kết thúc.");
+      alert("Start date cannot be after end date.");
       return;
     }
     onChange({
@@ -135,7 +135,7 @@ export function TopTrainersFilter({
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-2 text-xs font-medium text-zinc-300 shrink-0">
             <Calendar className="w-4 h-4 text-zinc-400 shrink-0" />
-            <span>Kỳ xếp hạng:</span>
+            <span>Ranking Period:</span>
           </div>
 
           <div className="flex items-center gap-1 bg-[#090d14] border border-white/[0.08] p-1 rounded-xl overflow-x-auto no-scrollbar max-w-full">
@@ -166,18 +166,18 @@ export function TopTrainersFilter({
             onClick={onRefresh}
             disabled={loading}
             className="h-8 px-3 rounded-lg text-xs font-medium bg-[#090d14] border border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.05] transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            title="Làm mới bảng xếp hạng"
+            title="Refresh leaderboard"
           >
             <RotateCcw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-            <span>Làm mới</span>
+            <span>Refresh</span>
           </button>
           <button
             type="button"
             onClick={handleReset}
             className="h-8 px-2.5 rounded-lg text-xs font-medium bg-[#090d14] border border-white/[0.08] text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.05] transition-colors cursor-pointer"
-            title="Đặt lại bộ lọc về mặc định"
+            title="Reset filters to default"
           >
-            Đặt lại
+            Reset
           </button>
         </div>
       </div>
@@ -191,7 +191,7 @@ export function TopTrainersFilter({
               type="text"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
-              placeholder="Tìm HLV hoặc chuyên môn..."
+              placeholder="Search trainer or specialization..."
               className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#090d14] border border-white/[0.08] text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
             />
             <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -206,7 +206,7 @@ export function TopTrainersFilter({
               onChange={handleTierChange}
               className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-200 focus:outline-none focus:border-emerald-500 cursor-pointer appearance-none"
             >
-              <option value="ALL">Tất cả cấp bậc</option>
+              <option value="ALL">All Tiers</option>
               <option value="JUNIOR">Junior PT</option>
               <option value="SENIOR">Senior PT</option>
               <option value="MASTER">Master PT</option>
@@ -225,10 +225,10 @@ export function TopTrainersFilter({
               onChange={handleSortChange}
               className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-200 focus:outline-none focus:border-emerald-500 cursor-pointer appearance-none"
             >
-              <option value="OPS">Sắp xếp: Điểm tổng hợp (OPS)</option>
-              <option value="REVENUE">Sắp xếp: Doanh thu PT cao nhất</option>
-              <option value="HOURS">Sắp xếp: Giờ dạy nhiều nhất</option>
-              <option value="RATING">Sắp xếp: Đánh giá cao nhất</option>
+              <option value="OPS">Sort: Overall OPS Score</option>
+              <option value="REVENUE">Sort: Highest PT Revenue</option>
+              <option value="HOURS">Sort: Most Teaching Hours</option>
+              <option value="RATING">Sort: Highest Rating</option>
             </select>
             <div className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 text-[10px]">
               ▼
@@ -258,12 +258,12 @@ export function TopTrainersFilter({
                 onClick={handleApplyCustomDates}
                 className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold cursor-pointer transition-colors shrink-0 shadow-md shadow-emerald-500/20"
               >
-                Lọc
+                Apply
               </button>
             </div>
           ) : (
             <div className="h-full flex items-center px-3 py-2 rounded-xl bg-zinc-900/30 border border-zinc-800/40 text-xs text-zinc-500 italic">
-              Đang áp dụng tiêu chuẩn chuẩn hóa Min-Max OPS
+              Normalized using Min-Max OPS performance model
             </div>
           )}
         </div>

@@ -14,30 +14,30 @@ export function CustomerStatusBadge({
   remainingSessions,
   className,
 }: CustomerStatusBadgeProps) {
-  let label = "Đang tập";
+  let label = "Active";
   let tone: StatusTone = "success";
 
   const upperStatus = (status || "").toUpperCase();
 
   if (upperStatus === "ACTIVE") {
     if (remainingSessions === 0) {
-      label = "Đã hoàn thành";
+      label = "Completed";
       tone = "success";
     } else if (remainingSessions <= 3) {
-      label = "Sắp hết buổi";
+      label = "Ending Soon";
       tone = "warning";
     } else {
-      label = "Đang tập";
+      label = "Active";
       tone = "success";
     }
   } else if (upperStatus === "EXPIRED") {
-    label = "Hết hạn";
+    label = "Expired";
     tone = "neutral";
   } else if (upperStatus === "CANCELLED") {
-    label = "Đã hủy";
+    label = "Cancelled";
     tone = "danger";
   } else if (upperStatus === "PENDING") {
-    label = "Chờ kích hoạt";
+    label = "Pending Activation";
     tone = "warning";
   } else {
     label = status;

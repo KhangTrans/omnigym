@@ -1,11 +1,11 @@
-/** Vietnamese formatting helpers. */
+/** Formatting helpers. */
 
 export function formatCurrency(value: number): string {
-  return `${new Intl.NumberFormat("vi-VN").format(value)} VNĐ`;
+  return `${new Intl.NumberFormat("en-US").format(value)} VND`;
 }
 
 export function formatNumber(value: number): string {
-  return new Intl.NumberFormat("vi-VN").format(value);
+  return new Intl.NumberFormat("en-US").format(value);
 }
 
 function pad(n: number): string {

@@ -27,20 +27,20 @@ interface EditMembershipPackageModalProps {
 }
 
 const DURATION_PRESETS = [
-  { label: "1 tháng", days: 30 },
-  { label: "3 tháng", days: 90 },
-  { label: "6 tháng", days: 180 },
-  { label: "12 tháng (1 năm)", days: 365 },
+  { label: "1 month", days: 30 },
+  { label: "3 months", days: 90 },
+  { label: "6 months", days: 180 },
+  { label: "12 months (1 year)", days: 365 },
 ];
 
 const DEFAULT_BENEFITS = [
-  "Tập luyện không giới hạn khung giờ (05:30 - 22:00)",
-  "Điểm danh FaceID AI & mã QR tự động",
-  "Tủ đồ thông minh (Smart Locker)",
-  "Khăn tập cao cấp miễn phí mỗi buổi",
-  "Phòng tắm nóng lạnh, nước uống miễn phí",
-  "Đo chỉ số InBody & tư vấn thể trạng định kỳ",
-  "Được dẫn 1 người bạn đi cùng vào cuối tuần",
+  "Unlimited workout hours (05:30 - 22:00)",
+  "AI FaceID & automated QR check-in",
+  "Smart locker access",
+  "Complimentary premium workout towel per visit",
+  "Hot & cold showers, free purified drinking water",
+  "Periodic InBody body composition analysis & consultation",
+  "Bring 1 guest friend on weekends",
 ];
 
 export default function EditMembershipPackageModal({
@@ -134,7 +134,7 @@ export default function EditMembershipPackageModal({
         );
         setAvailableZones(mergedZones);
       } catch (err: any) {
-        setFormError(err.message || "Đã xảy ra lỗi khi tải thông tin gói tập.");
+        setFormError(err.message || "An error occurred while loading package details.");
       } finally {
         setIsLoadingDetail(false);
         setIsLoadingGymInfo(false);
@@ -169,17 +169,17 @@ export default function EditMembershipPackageModal({
 
     const trimmedName = name.trim();
     if (!trimmedName) {
-      setFormError("Vui lòng nhập tên gói hội viên.");
+      setFormError("Please enter a membership package name.");
       return;
     }
 
     if (price === "" || Number(price) <= 0) {
-      setFormError("Giá gói tập phải lớn hơn 0 VNĐ.");
+      setFormError("Package price must be greater than 0 VND.");
       return;
     }
 
     if (durationDays === "" || Number(durationDays) < 1) {
-      setFormError("Thời hạn hiệu lực phải tối thiểu 1 ngày.");
+      setFormError("Validity duration must be at least 1 day.");
       return;
     }
 
@@ -200,15 +200,15 @@ export default function EditMembershipPackageModal({
       const data = await api.put(`/api/packages/membership/${packageId}`, payload);
 
       showToast.success(
-        "Cập nhật thành công",
-        `Gói "${data.data?.name || trimmedName}" đã được cập nhật thông số mới.`
+        "Updated Successfully",
+        `Package "${data.data?.name || trimmedName}" has been successfully updated.`
       );
 
       onSuccess(data.data);
       onClose();
     } catch (err: any) {
-      setFormError(err.message || "Đã xảy ra lỗi khi cập nhật gói hội viên.");
-      showToast.error("Không thể cập nhật gói", err.message);
+      setFormError(err.message || "An error occurred while updating the package.");
+      showToast.error("Failed to Update Package", err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -225,10 +225,10 @@ export default function EditMembershipPackageModal({
             </div>
             <div>
               <h2 className="text-base md:text-lg font-extrabold text-white tracking-wide">
-                Chỉnh sửa gói hội viên
+                Edit Membership Package
               </h2>
               <p className="text-xs text-zinc-400">
-                Cập nhật thông số giá niêm yết, thời hạn, đặc quyền và trạng thái mở bán
+                Update listed price, duration, privileges, and sale status
               </p>
             </div>
           </div>
@@ -245,7 +245,7 @@ export default function EditMembershipPackageModal({
         {isLoadingDetail ? (
           <div className="py-20 text-center flex flex-col items-center justify-center gap-2 text-zinc-400">
             <Loader2 className="w-8 h-8 animate-spin text-amber-400" />
-            <span className="text-xs">Đang tải thông số gói hội viên...</span>
+            <span className="text-xs">Loading membership package details...</span>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto max-h-[82vh]">
@@ -260,14 +260,14 @@ export default function EditMembershipPackageModal({
             {/* 1. Tên gói */}
             <div>
               <label className="text-xs font-bold text-zinc-300 block mb-1.5">
-                Tên gói hội viên <span className="text-rose-400">*</span>
+                Membership Package Name <span className="text-rose-400">*</span>
               </label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="VD: Hội viên 1 tháng, Hội viên sinh viên 6 tháng..."
+                placeholder="e.g., 1-Month Standard, 6-Month Student..."
                 className="w-full bg-[#0d1627] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors"
               />
             </div>
@@ -276,11 +276,11 @@ export default function EditMembershipPackageModal({
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-bold text-zinc-300">
-                  Giá niêm yết (VNĐ) <span className="text-rose-400">*</span>
+                  Listed Price (VND) <span className="text-rose-400">*</span>
                 </label>
                 {price !== "" && Number(price) > 0 && (
                   <span className="text-xs font-bold text-emerald-400">
-                    {Number(price).toLocaleString("vi-VN")} VNĐ
+                    {Number(price).toLocaleString("vi-VN")} VND
                   </span>
                 )}
               </div>
@@ -294,7 +294,7 @@ export default function EditMembershipPackageModal({
                   className="w-full bg-[#0d1627] border border-zinc-800 rounded-lg pl-3.5 pr-14 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors"
                 />
                 <span className="absolute right-3 top-2.5 text-xs text-zinc-400 font-bold pointer-events-none">
-                  VNĐ
+                  VND
                 </span>
               </div>
             </div>
@@ -302,7 +302,7 @@ export default function EditMembershipPackageModal({
             {/* 3. Thời hạn sử dụng & Presets */}
             <div>
               <label className="text-xs font-bold text-zinc-300 block mb-1.5">
-                Thời hạn hiệu lực (Số ngày) <span className="text-rose-400">*</span>
+                Validity Duration (Days) <span className="text-rose-400">*</span>
               </label>
               <div className="flex items-center gap-2 mb-2">
                 <input
@@ -316,11 +316,11 @@ export default function EditMembershipPackageModal({
                   placeholder="VD: 30"
                   className="flex-1 bg-[#0d1627] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors"
                 />
-                <span className="text-xs text-zinc-400 font-medium px-2">ngày</span>
+                <span className="text-xs text-zinc-400 font-medium px-2">days</span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <span className="text-[11px] text-zinc-500">Mẫu nhanh:</span>
+                <span className="text-[11px] text-zinc-500">Presets:</span>
                 {DURATION_PRESETS.map((p) => (
                   <button
                     type="button"
@@ -341,13 +341,13 @@ export default function EditMembershipPackageModal({
             {/* 4. Mô tả chi tiết (Description) */}
             <div>
               <label className="text-xs font-bold text-zinc-300 block mb-1.5">
-                Mô tả tổng quan gói tập
+                Package Overview Description
               </label>
               <textarea
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="VD: Gói cước phù hợp cho học viên mới bắt đầu..."
+                placeholder="e.g., Package suitable for beginners..."
                 className="w-full bg-[#0d1627] border border-zinc-800 rounded-lg p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors resize-none"
               />
             </div>
@@ -356,12 +356,12 @@ export default function EditMembershipPackageModal({
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-bold text-zinc-300">
-                  Đặc quyền dịch vụ & Tiện ích đi kèm
+                  Service Privileges & Amenities
                 </label>
                 {isLoadingGymInfo && (
                   <span className="text-[10px] text-zinc-500 flex items-center gap-1">
                     <Loader2 className="w-3 h-3 animate-spin text-emerald-400" />
-                    Đồng bộ từ thông tin phòng gym...
+                    Syncing from gym info...
                   </span>
                 )}
               </div>
@@ -394,12 +394,12 @@ export default function EditMembershipPackageModal({
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-bold text-zinc-300">
-                  Phân khu & Khu vực tập luyện được phép vào
+                  Allowed Workout Zones & Facilities
                 </label>
                 {isLoadingGymInfo && (
                   <span className="text-[10px] text-zinc-500 flex items-center gap-1">
                     <Loader2 className="w-3 h-3 animate-spin text-sky-400" />
-                    Đồng bộ khu vực tập...
+                    Syncing workout zones...
                   </span>
                 )}
               </div>
@@ -428,10 +428,10 @@ export default function EditMembershipPackageModal({
               </div>
             </div>
 
-            {/* 7. Trạng thái mở bán */}
+            {/* 7. Sale Status */}
             <div>
               <label className="text-xs font-bold text-zinc-300 block mb-1.5">
-                Trạng thái mở bán
+                Sale Status
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <button
@@ -444,7 +444,7 @@ export default function EditMembershipPackageModal({
                   }`}
                 >
                   <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                  <span>Đang bán</span>
+                  <span>Active</span>
                 </button>
 
                 <button
@@ -457,7 +457,7 @@ export default function EditMembershipPackageModal({
                   }`}
                 >
                   <span className="w-2 h-2 rounded-full bg-zinc-500" />
-                  <span>Ngừng bán</span>
+                  <span>Inactive</span>
                 </button>
               </div>
             </div>
@@ -470,7 +470,7 @@ export default function EditMembershipPackageModal({
                 disabled={isSubmitting}
                 className="px-4 py-2 bg-[#101b30] hover:bg-[#162542] text-zinc-300 font-medium rounded-lg border border-zinc-800 transition-colors text-xs cursor-pointer"
               >
-                Hủy
+                Cancel
               </button>
               <button
                 type="submit"
@@ -480,12 +480,12 @@ export default function EditMembershipPackageModal({
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Đang cập nhật...</span>
+                    <span>Updating...</span>
                   </>
                 ) : (
                   <>
                     <Save className="w-4 h-4 stroke-[2.5]" />
-                    <span>Lưu thay đổi</span>
+                    <span>Save Changes</span>
                   </>
                 )}
               </button>

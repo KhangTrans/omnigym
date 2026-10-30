@@ -147,15 +147,15 @@ export default function CheckInQrCard({
       } else if (res && !res.ok) {
         const errData = await res.json().catch(() => ({}));
         if (!fallbackQrUrl) {
-          setError(errData.message || `Không thể tải dữ liệu thẻ (${res.status})`);
+          setError(errData.message || `Unable to load card details (${res.status})`);
         }
       } else if (!fallbackQrUrl) {
-        setError(lastErrorMsg || "Không thể kết nối đến máy chủ.");
+        setError(lastErrorMsg || "Unable to connect to the server.");
       }
     } catch (err: any) {
-      console.error("Lỗi lấy thông tin check-in:", err);
+      console.error("Error fetching check-in info:", err);
       if (!fallbackQrUrl) {
-        setError(err.message || "Đã xảy ra lỗi khi lấy mã check-in");
+        setError(err.message || "An error occurred while fetching your check-in QR code");
       }
     } finally {
       setLoading(false);
@@ -173,16 +173,16 @@ export default function CheckInQrCard({
           <QrCode className="w-6 h-6" />
         </div>
         <div className="space-y-1">
-          <h3 className="text-white font-semibold text-base">Thẻ hội viên điện tử</h3>
+          <h3 className="text-white font-semibold text-base">Digital Member Card</h3>
           <p className="text-xs text-zinc-400">
-            Vui lòng đăng nhập tài khoản hội viên để hiển thị mã QR vào cửa.
+            Please sign in to your member account to display your access QR code.
           </p>
         </div>
         <Link
           href="/login"
           className="inline-block px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-all"
         >
-          Đăng nhập ngay
+          Sign In Now
         </Link>
       </div>
     );
@@ -193,7 +193,7 @@ export default function CheckInQrCard({
   const displayMemberCode =
     qrData?.customer?.customerCode || user?.customerCode || "CUS-MEMBER";
   const displayMemberName =
-    qrData?.customer?.fullName || user?.fullName || "Hội viên OmniGym";
+    qrData?.customer?.fullName || user?.fullName || "OmniGym Member";
 
   return (
     <div
@@ -201,20 +201,20 @@ export default function CheckInQrCard({
         compact ? "p-3 sm:p-4 space-y-3" : "p-4 sm:p-5 space-y-4"
       }`}
     >
-      {/* Header Thẻ: Thẻ hội viên & Đồng hồ thực */}
+      {/* Header Card: Member card & live clock */}
       <div className="w-full flex justify-between items-center text-zinc-400 text-xs px-1">
         <span className="flex items-center gap-1.5 font-medium text-zinc-200">
           <Smartphone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-          <span>Thẻ hội viên</span>
+          <span>Member Card</span>
         </span>
         <span className="flex items-center gap-1 text-[11px] text-zinc-400 bg-[#090d14] px-2 py-0.5 rounded-md border border-white/[0.07] tabular-nums shrink-0">
           {liveTime || "--:--:--"}
         </span>
       </div>
 
-      {/* Thông tin hội viên & gói tập */}
+      {/* Member details & active package */}
       <div className="w-full bg-[#090d14] border border-white/[0.07] rounded-lg p-3 text-left space-y-2">
-        {/* Hàng 1: Avatar + Tên + Huy hiệu hội viên */}
+        {/* Row 1: Avatar + Name + Member badge */}
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <div className="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xs font-bold text-emerald-400 shrink-0">
@@ -225,7 +225,7 @@ export default function CheckInQrCard({
                 {displayMemberName}
               </h4>
               <div className="flex items-center gap-1 mt-0.5">
-                <span className="text-[10px] text-zinc-500 shrink-0">Mã:</span>
+                <span className="text-[10px] text-zinc-500 shrink-0">ID:</span>
                 <span className="text-[11px] text-zinc-300 font-medium tracking-wide truncate">
                   {displayMemberCode}
                 </span>
@@ -234,49 +234,49 @@ export default function CheckInQrCard({
           </div>
           <span className="shrink-0 px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
             <UserCheck className="w-3 h-3 text-emerald-400" />
-            <span>Hội viên</span>
+            <span>Member</span>
           </span>
         </div>
 
-        {/* Hàng 2: Thông tin gói tập đang sở hữu */}
+        {/* Row 2: Active package details */}
         <div className="pt-2 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-1.5 text-left">
           {hasActivePackage ? (
             <>
               <div className="flex items-center gap-1.5 min-w-0 flex-1">
                 <CreditCard className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 <span className="text-xs font-medium text-zinc-200 truncate max-w-[200px] sm:max-w-none">
-                  {qrData?.activePackage?.packageName || "Gói thành viên"}
+                  {qrData?.activePackage?.packageName || "Membership Package"}
                 </span>
               </div>
               {qrData?.activePackage?.remainingDays !== null &&
                 qrData?.activePackage?.remainingDays !== undefined && (
                   <span className="text-[10px] text-zinc-400 shrink-0 whitespace-nowrap bg-[#111622] px-2 py-0.5 rounded border border-white/[0.07]">
-                    Còn <strong className="text-emerald-400 font-semibold tabular-nums">{qrData.activePackage.remainingDays}</strong> ngày
+                    <strong className="text-emerald-400 font-semibold tabular-nums">{qrData.activePackage.remainingDays}</strong> days left
                   </span>
                 )}
             </>
           ) : (
             <div className="flex items-center justify-between w-full">
               <span className="text-[11px] text-amber-400 font-medium">
-                Chưa đăng ký gói tập
+                No active membership
               </span>
               <Link
                 href="/goi-tap"
                 className="text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold"
               >
-                Mua gói ngay
+                Get Package Now
               </Link>
             </div>
           )}
         </div>
       </div>
 
-      {/* KHUNG MÃ QR CỐ ĐỊNH THEO GÓI THÀNH VIÊN */}
+      {/* QR Code Container */}
       <div className="relative my-auto py-1 flex flex-col items-center w-full">
         {loading && !qrImageSrc ? (
           <div className="w-44 h-44 sm:w-48 sm:h-48 md:w-52 md:h-52 bg-[#090d14] rounded-xl flex flex-col items-center justify-center gap-3 border border-white/[0.07]">
             <div className="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-            <p className="text-xs text-zinc-400">Đang tải mã QR...</p>
+            <p className="text-xs text-zinc-400">Loading QR code...</p>
           </div>
         ) : error && !qrImageSrc ? (
           <div className="w-44 h-44 sm:w-48 sm:h-48 md:w-52 md:h-52 bg-rose-950/20 border border-rose-800/30 rounded-xl flex flex-col items-center justify-center p-4 text-center">
@@ -286,12 +286,11 @@ export default function CheckInQrCard({
               onClick={() => fetchQr()}
               className="px-3 py-1 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs rounded-lg border border-rose-500/40 cursor-pointer"
             >
-              Thử lại
+              Retry
             </button>
           </div>
         ) : (
           <div className="p-3 bg-white rounded-xl inline-block border border-zinc-200 shadow-sm max-w-full">
-            {/* Ảnh mã QR */}
             {qrImageSrc ? (
               <img
                 src={qrImageSrc}
@@ -306,81 +305,81 @@ export default function CheckInQrCard({
           </div>
         )}
 
-        {/* Chú thích mã hội viên */}
+        {/* Member code footer */}
         <div className="mt-3 w-full flex items-center justify-between gap-2 px-1 text-left">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-zinc-200 tracking-wider truncate">
               {displayMemberCode}
             </p>
             <p className="text-[10px] text-zinc-500 mt-0.5 truncate">
-              Quét mã tại quầy lễ tân hoặc cổng tự động
+              Scan at front desk or automatic turnstiles
             </p>
           </div>
           <span className="shrink-0 px-2 py-0.5 rounded text-[10px] font-medium bg-[#090d14] text-zinc-400 border border-white/[0.07]">
-            Mã định danh
+            Member ID
           </span>
         </div>
       </div>
 
-      {/* CẢNH BÁO NẾU CHƯA CÓ GÓI TẬP */}
+      {/* WARNING IF NO ACTIVE PACKAGE */}
       {!hasActivePackage && (
         <div className="w-full p-3 rounded-lg bg-amber-950/20 border border-amber-500/20 text-left text-xs space-y-1">
           <p className="font-semibold text-amber-300 flex items-center gap-1.5">
-            <Lock className="w-3.5 h-3.5 shrink-0" /> Chưa kích hoạt gói thành viên
+            <Lock className="w-3.5 h-3.5 shrink-0" /> Membership not activated
           </p>
           <p className="text-[11px] text-zinc-400">
-            Cửa chỉ mở khi bạn có gói tập còn hiệu lực. Vui lòng đăng ký gói tập để vào phòng gym.
+            Access gates open only with an active package. Please purchase a membership package to enter.
           </p>
           <Link
             href="/goi-tap"
             className="inline-block mt-1 text-xs text-emerald-400 hover:underline font-semibold"
           >
-            Đăng ký gói tập ngay
+            Get Membership Package Now
           </Link>
         </div>
       )}
 
-      {/* TRẠNG THÁI CHECK-IN TRONG NGÀY */}
+      {/* DAILY CHECK-IN STATUS */}
       {hasActivePackage && (
         qrData?.cooldown?.todayCheckedIn ? (
           <div className="w-full p-2.5 rounded-lg bg-blue-950/20 border border-blue-500/20 text-left space-y-1">
             <div className="flex items-center justify-between text-blue-400 text-xs font-semibold">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                Đã điểm danh hôm nay
+                Checked in today
               </span>
               <span className="text-[10px] bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20 text-blue-300 font-medium">
-                1/1 lượt
+                1/1 check-in
               </span>
             </div>
             <p className="text-[11px] text-zinc-400 leading-relaxed">
-              {qrData.cooldown.message || "Hội viên đã điểm danh hôm nay. Mỗi tài khoản được phép check-in 1 lần mỗi ngày."}
+              {qrData.cooldown.message || "You have already checked in today. Each member is allowed 1 check-in per day."}
             </p>
           </div>
         ) : (
           <div className="w-full p-2.5 rounded-lg bg-emerald-950/15 border border-emerald-500/20 text-left flex items-center gap-2.5">
             <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
             <div className="overflow-hidden min-w-0 flex-1">
-              <p className="text-xs font-semibold text-emerald-300">Sẵn sàng check-in</p>
+              <p className="text-xs font-semibold text-emerald-300">Ready to Check-in</p>
               <p className="text-[10px] text-zinc-400 truncate">
-                Đưa mã trước máy quét camera tại quầy lễ tân
+                Hold QR code in front of front desk scanner
               </p>
             </div>
           </div>
         )
       )}
 
-      {/* Footer hướng dẫn */}
+      {/* Footer notice */}
       <div className="w-full flex items-center justify-between gap-2 text-[11px] text-zinc-500 pt-1">
         <span className="flex items-center gap-1 truncate">
-          <Info className="w-3 h-3 text-zinc-400 shrink-0" /> Xuất trình mã tại cổng check-in
+          <Info className="w-3 h-3 text-zinc-400 shrink-0" /> Present code at entrance scanner
         </span>
         {onOpenHistory && (
           <button
             onClick={onOpenHistory}
             className="text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1 transition cursor-pointer shrink-0"
           >
-            Lịch sử
+            History
           </button>
         )}
       </div>

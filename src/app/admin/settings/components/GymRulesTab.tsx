@@ -23,7 +23,7 @@ export default function GymRulesTab({
       <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 shadow-xs space-y-4">
         <h3 className="text-xs font-semibold text-white uppercase tracking-wider flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          Nội quy & Tiêu chuẩn sàn tập
+          Floor Rules & Facility Policies
         </h3>
 
         <div className="space-y-2">
@@ -52,7 +52,7 @@ export default function GymRulesTab({
         <div className="flex gap-2 pt-3 border-t border-white/[0.07]">
           <input
             type="text"
-            placeholder="Nhập thêm quy định mới cho sàn tập..."
+            placeholder="Enter new facility rule or guideline..."
             value={newRule}
             onChange={e => setNewRule(e.target.value)}
             onKeyDown={e => {
@@ -65,7 +65,7 @@ export default function GymRulesTab({
             onClick={onAddRule}
             className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold rounded-lg flex items-center gap-1 cursor-pointer transition-colors"
           >
-            <Plus className="w-3.5 h-3.5" /> <span>Thêm</span>
+            <Plus className="w-3.5 h-3.5" /> <span>Add</span>
           </button>
         </div>
       </div>

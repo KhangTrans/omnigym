@@ -4,7 +4,6 @@ import React from "react";
 import {
   Search,
   X,
-  Filter,
   Flame,
   Dumbbell,
   SlidersHorizontal,
@@ -38,9 +37,9 @@ export function ExerciseFilterBar({
 }: ExerciseFilterBarProps) {
   const hasActiveFilters =
     Boolean(filters.search.trim()) ||
-    filters.muscle_group !== "Tất cả" ||
-    filters.equipment !== "Tất cả" ||
-    filters.level !== "Tất cả" ||
+    (filters.muscle_group !== "Tất cả" && filters.muscle_group !== "All") ||
+    (filters.equipment !== "Tất cả" && filters.equipment !== "All") ||
+    (filters.level !== "Tất cả" && filters.level !== "All") ||
     filters.hasVideoOnly;
 
   return (
@@ -55,7 +54,7 @@ export function ExerciseFilterBar({
             onChange={(e) =>
               onFilterChange({ ...filters, search: e.target.value })
             }
-            placeholder="Tìm kiếm theo tên bài tập (Squat, Bench Press, Lưng xô...)..."
+            placeholder="Search exercises by name (Squat, Bench Press, Lat Pulldown...)..."
             className="w-full bg-[#090d14] border border-white/[0.08] focus:border-white/25 rounded-lg pl-10 pr-9 py-2 text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none transition-colors"
           />
           {filters.search && (
@@ -78,27 +77,29 @@ export function ExerciseFilterBar({
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-zinc-300 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5 text-zinc-400" />
-              Đặt lại bộ lọc
+              Reset Filters
             </button>
           </div>
         )}
       </div>
 
-      {/* Muscle Group Quick Pills (Top categories) */}
+      {/* Muscle Group Quick Pills */}
       <div className="space-y-1.5">
         <div className="flex items-center gap-1.5 text-xs text-zinc-400 font-medium">
           <Flame className="w-3.5 h-3.5 text-zinc-400" />
-          <span>Nhóm cơ tác động chính:</span>
+          <span>Target Muscle Group:</span>
         </div>
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 scrollbar-thin">
           {MUSCLE_GROUPS.map((group) => {
-            const isSelected = filters.muscle_group === group;
+            const isSelected =
+              filters.muscle_group === group.value ||
+              (group.value === "Tất cả" && filters.muscle_group === "All");
             return (
               <button
-                key={group}
+                key={group.value}
                 type="button"
                 onClick={() =>
-                  onFilterChange({ ...filters, muscle_group: group })
+                  onFilterChange({ ...filters, muscle_group: group.value })
                 }
                 className={`px-3 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   isSelected
@@ -106,7 +107,7 @@ export function ExerciseFilterBar({
                     : "bg-white/[0.03] text-zinc-400 hover:text-zinc-200 border border-white/[0.06]"
                 }`}
               >
-                {group}
+                {group.label}
               </button>
             );
           })}
@@ -119,7 +120,7 @@ export function ExerciseFilterBar({
         <div className="space-y-1">
           <label className="text-[11px] font-medium text-zinc-400 flex items-center gap-1">
             <Dumbbell className="w-3 h-3 text-zinc-500" />
-            Dụng cụ tập luyện
+            Workout Equipment
           </label>
           <Select
             value={filters.equipment}
@@ -128,12 +129,12 @@ export function ExerciseFilterBar({
             }
           >
             <SelectTrigger className="w-full bg-[#090d14] border-white/[0.08] text-zinc-200 text-xs h-9 rounded-lg">
-              <SelectValue placeholder="Chọn dụng cụ" />
+              <SelectValue placeholder="Select equipment" />
             </SelectTrigger>
             <SelectContent className="bg-[#111622] border-white/[0.08] text-zinc-200 text-xs">
               {EQUIPMENTS.map((eq) => (
-                <SelectItem key={eq} value={eq} className="hover:bg-white/[0.05]">
-                  {eq}
+                <SelectItem key={eq.value} value={eq.value} className="hover:bg-white/[0.05]">
+                  {eq.label}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -144,7 +145,7 @@ export function ExerciseFilterBar({
         <div className="space-y-1">
           <label className="text-[11px] font-medium text-zinc-400 flex items-center gap-1">
             <SlidersHorizontal className="w-3 h-3 text-zinc-500" />
-            Độ khó / Trình độ
+            Difficulty / Level
           </label>
           <Select
             value={filters.level}
@@ -153,12 +154,12 @@ export function ExerciseFilterBar({
             }
           >
             <SelectTrigger className="w-full bg-[#090d14] border-white/[0.08] text-zinc-200 text-xs h-9 rounded-lg">
-              <SelectValue placeholder="Chọn độ khó" />
+              <SelectValue placeholder="Select level" />
             </SelectTrigger>
             <SelectContent className="bg-[#111622] border-white/[0.08] text-zinc-200 text-xs">
               {LEVEL_OPTIONS.map((lv) => (
-                <SelectItem key={lv} value={lv} className="hover:bg-white/[0.05]">
-                  {lv}
+                <SelectItem key={lv.value} value={lv.value} className="hover:bg-white/[0.05]">
+                  {lv.label}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -182,7 +183,7 @@ export function ExerciseFilterBar({
             }`}
           >
             <Video className="w-3.5 h-3.5" />
-            <span>Có video thị phạm</span>
+            <span>Video Guide Available</span>
           </button>
         </div>
       </div>

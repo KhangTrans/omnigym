@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { api } from "@/lib/api-client";
+import { formatCurrency } from "@/lib/format";
 import { useAuth } from "../../../AuthProvider";
 import { ActivePackageInfo } from "../types";
 
@@ -31,11 +32,11 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
   const [qrCodeUrl, setQrCodeUrl] = useState<string>("");
   const [isLoadingQr, setIsLoadingQr] = useState<boolean>(false);
 
-  // Danh sách gói đã mua thật từ Database (UC-20)
+  // Purchased packages list from API (UC-20)
   const [purchasedPackages, setPurchasedPackages] = useState<any[]>([]);
   const [isLoadingPackages, setIsLoadingPackages] = useState<boolean>(false);
 
-  // Tải dữ liệu QR thẻ thành viên từ backend
+  // Load check-in QR code
   useEffect(() => {
     async function fetchCheckInQr() {
       setIsLoadingQr(true);
@@ -48,7 +49,7 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
           }
         }
       } catch (err) {
-        console.warn("Lỗi tải thông tin mã QR thẻ thành viên:", err);
+        console.warn("Failed to load membership card QR code:", err);
       } finally {
         setIsLoadingQr(false);
       }
@@ -57,7 +58,7 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
     fetchCheckInQr();
   }, []);
 
-  // Tải danh sách gói tập đã mua thực tế
+  // Load purchased packages
   useEffect(() => {
     async function fetchPurchased() {
       setIsLoadingPackages(true);
@@ -67,7 +68,7 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
           setPurchasedPackages(res.data.packages);
         }
       } catch (err) {
-        console.warn("Lỗi tải danh sách gói đã mua:", err);
+        console.warn("Failed to load purchased packages:", err);
       } finally {
         setIsLoadingPackages(false);
       }
@@ -76,7 +77,7 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
     fetchPurchased();
   }, []);
 
-  // Sinh mã QR dự phòng phía client từ customerCode nếu chưa có ảnh từ server
+  // Generate fallback QR on client if image is not returned
   useEffect(() => {
     async function generateFallback() {
       const code =
@@ -100,28 +101,20 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
     generateFallback();
   }, [checkInQrData, user, qrCodeUrl]);
 
-  const formatVND = (amount: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
-
   return (
     <div className="space-y-6">
       <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 sm:p-6 space-y-5">
         <div>
           <h3 className="text-base sm:text-lg font-semibold text-white tracking-tight">
-            Thẻ thành viên điện tử
+            Digital Membership Card
           </h3>
           <p className="text-xs text-zinc-400 mt-1">
-            Dùng mã QR hoặc chip NFC trên thẻ điện tử để check-in tại quầy lễ tân
+            Scan this QR code or tap your NFC card to check in at the front desk
           </p>
         </div>
 
         <div className="flex flex-col md:flex-row items-center justify-around gap-6 py-4">
-          {/* THẺ THÀNH VIÊN ĐIỆN TỬ */}
+          {/* DIGITAL MEMBERSHIP CARD */}
           <div className="w-full max-w-sm sm:w-84 h-52 rounded-xl bg-gradient-to-br from-zinc-950 via-[#111622] to-emerald-950/30 p-5 relative border border-emerald-500/20 shadow-xl flex flex-col justify-between overflow-hidden group hover:scale-[1.01] transition-transform duration-300">
             <div className="flex justify-between items-start relative z-10">
               <div className="text-left">
@@ -129,7 +122,7 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
                   OMNIGYM
                 </p>
                 <p className="text-[9px] text-zinc-400 uppercase tracking-wider mt-0.5">
-                  Hệ thống phòng tập cao cấp
+                  Premium Fitness Center
                 </p>
               </div>
               <div className="w-8 h-8 bg-emerald-500/10 rounded-lg flex items-center justify-center border border-emerald-500/20">
@@ -140,7 +133,7 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
             <div className="flex items-center justify-between my-2 relative z-10">
               <div className="space-y-0.5 text-left">
                 <p className="text-[9px] text-zinc-400 font-medium uppercase tracking-wider">
-                  Mã số thẻ
+                  Card Number
                 </p>
                 <p className="text-sm sm:text-base font-semibold tracking-wider text-emerald-300 font-mono tabular-nums">
                   {checkInQrData?.customer?.customerCode || user?.customerCode || "CUS-924169"}
@@ -154,7 +147,7 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
               <div className="text-emerald-400 text-xs flex items-center gap-1.5 shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 <span className="text-[8px] font-medium uppercase tracking-wider">
-                  NFC Sẵn sàng
+                  NFC Ready
                 </span>
               </div>
             </div>
@@ -162,29 +155,29 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
             <div className="flex justify-between items-end border-t border-white/[0.08] pt-2.5 relative z-10">
               <div className="text-left">
                 <p className="text-[8px] text-zinc-400 uppercase tracking-wider font-medium">
-                  Chủ thẻ
+                  Cardholder
                 </p>
                 <p className="text-xs font-semibold text-white uppercase truncate max-w-[160px]">
-                  {checkInQrData?.customer?.fullName || fullName || user?.fullName || "Hội viên"}
+                  {checkInQrData?.customer?.fullName || fullName || user?.fullName || "Member"}
                 </p>
               </div>
               <div className="text-right">
                 <p className="text-[8px] text-zinc-400 uppercase tracking-wider font-medium">
-                  Ngày hết hạn
+                  Expiration Date
                 </p>
                 <p className="text-[11px] font-medium text-emerald-400 font-mono tabular-nums">
                   {checkInQrData?.activePackage?.endDate || activePackage?.endDate
                     ? new Date(
                         (checkInQrData?.activePackage?.endDate ||
                           activePackage?.endDate) as string
-                      ).toLocaleDateString("vi-VN")
-                    : "31/12/2026"}
+                      ).toLocaleDateString("en-US")
+                    : "12/31/2026"}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* KHỐI QR CODE CHECK-IN THẬT */}
+          {/* REAL CHECK-IN QR BLOCK */}
           <div className="text-center space-y-3">
             <div className="w-36 h-36 sm:w-40 sm:h-40 bg-white p-3 rounded-xl shadow-lg flex items-center justify-center mx-auto border border-white/10 relative group">
               {qrCodeUrl ? (
@@ -201,26 +194,26 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
             </div>
             <div>
               <p className="text-xs font-medium text-white">
-                QR Code Check-in
+                Check-in QR Code
               </p>
               <p className="text-[11px] text-zinc-400 mt-0.5">
-                Mã QR cố định vào cửa
+                Fixed QR code for gym entry
               </p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* LỊCH SỬ MUA GÓI & GIA HẠN THỰC TẾ */}
+      {/* PURCHASE HISTORY */}
       <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold text-white tracking-wide flex items-center gap-2">
               <Receipt className="w-4 h-4 text-emerald-400" />
-              Lịch sử mua gói & dịch vụ
+              Package & Service Purchase History
             </h3>
             <p className="text-xs text-zinc-400 mt-1">
-              Danh sách các gói thẻ hội viên và gói huấn luyện viên 1:1 đã mua
+              History of purchased membership passes and 1:1 personal training packages
             </p>
           </div>
 
@@ -228,7 +221,7 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
             href="/lich-su-giao-dich"
             className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 hover:text-white text-xs font-medium transition-colors"
           >
-            <span>Tra cứu đầy đủ & Xem hóa đơn</span>
+            <span>View Full History & Invoices</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -238,22 +231,22 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
             <thead>
               <tr className="border-b border-white/[0.08] bg-[#090d14]">
                 <th className="p-3 sm:p-3.5 font-medium text-zinc-400 uppercase tracking-wider text-[11px]">
-                  Mã hóa đơn
+                  Invoice Code
                 </th>
                 <th className="p-3 sm:p-3.5 font-medium text-zinc-400 uppercase tracking-wider text-[11px]">
-                  Gói dịch vụ
+                  Package / Service
                 </th>
                 <th className="p-3 sm:p-3.5 font-medium text-zinc-400 uppercase tracking-wider text-[11px]">
-                  Số buổi / Hạn dùng
+                  Sessions / Validity
                 </th>
                 <th className="p-3 sm:p-3.5 font-medium text-zinc-400 uppercase tracking-wider text-[11px]">
-                  Số tiền
+                  Amount
                 </th>
                 <th className="p-3 sm:p-3.5 font-medium text-zinc-400 uppercase tracking-wider text-[11px]">
-                  Trạng thái
+                  Status
                 </th>
                 <th className="p-3 sm:p-3.5 font-medium text-zinc-400 uppercase tracking-wider text-[11px] text-right">
-                  Chi tiết
+                  Details
                 </th>
               </tr>
             </thead>
@@ -272,21 +265,21 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
                       <td className="p-3 sm:p-3.5">
                         <p className="font-medium text-white">{pkg.packageName}</p>
                         <p className="text-[11px] text-zinc-400">
-                          {isPT ? "Gói PT 1:1" : "Thẻ Hội Viên"}
-                          {pkg.trainer ? ` • HLV: ${pkg.trainer.fullName}` : ""}
+                          {isPT ? "1:1 PT Package" : "Membership Card"}
+                          {pkg.trainer ? ` • Trainer: ${pkg.trainer.fullName}` : ""}
                         </p>
                       </td>
                       <td className="p-3 sm:p-3.5 text-zinc-300">
                         {isPT ? (
                           <span className="font-medium text-emerald-400 tabular-nums">
-                            {pkg.remainingSessions}/{pkg.totalSessions} buổi còn lại
+                            {pkg.remainingSessions}/{pkg.totalSessions} sessions left
                           </span>
                         ) : (
-                          <span className="tabular-nums">Đến {new Date(pkg.endDate).toLocaleDateString("vi-VN")}</span>
+                          <span className="tabular-nums">Until {new Date(pkg.endDate).toLocaleDateString("en-US")}</span>
                         )}
                       </td>
                       <td className="p-3 sm:p-3.5 text-zinc-200 font-medium tabular-nums">
-                        {formatVND(pkg.actualPrice)}
+                        {formatCurrency(pkg.actualPrice)}
                       </td>
                       <td className="p-3 sm:p-3.5">
                         <span
@@ -299,18 +292,18 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
                           }`}
                         >
                           {pkg.status === "ACTIVE"
-                            ? "Đang kích hoạt"
+                            ? "Active"
                             : pkg.status === "PENDING"
-                            ? "Chờ thanh toán"
-                            : "Hết hạn"}
+                            ? "Pending Payment"
+                            : "Expired"}
                         </span>
                       </td>
                       <td className="p-3 sm:p-3.5 text-right">
                         <Link
-                          href="/lich-su-giao-dich"
+                          href="/profile?tab=transactions"
                           className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-medium"
                         >
-                          <span>Xem</span>
+                          <span>View</span>
                           <ChevronRight className="w-3 h-3" />
                         </Link>
                       </td>
@@ -320,9 +313,9 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
               ) : (
                 <tr>
                   <td colSpan={6} className="p-6 text-center text-zinc-400">
-                    Chưa có gói tập nào. Hãy khám phá các gói tập hội viên và PT tại{" "}
+                    No purchased packages found. Explore our memberships and PT packages at{" "}
                     <Link href="/goi-tap" className="text-emerald-400 underline font-medium">
-                      Cửa hàng gói tập
+                      Package Store
                     </Link>
                     .
                   </td>

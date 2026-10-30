@@ -20,18 +20,18 @@ export default function ManagerDetailModal({
   if (!isOpen || !manager) return null;
 
   const formatDate = (dateStr?: string | Date | null) => {
-    if (!dateStr) return "Chưa cập nhật";
+    if (!dateStr) return "Not updated";
     try {
       const raw = String(dateStr).trim();
       if (raw.includes("T")) {
         const parts = raw.split("T")[0].split("-");
-        if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        if (parts.length === 3) return `${parts[1]}/${parts[2]}/${parts[0]}`;
       } else if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
         const parts = raw.split("-");
-        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        return `${parts[1]}/${parts[2]}/${parts[0]}`;
       }
       const d = new Date(raw);
-      return isNaN(d.getTime()) ? String(dateStr) : d.toLocaleDateString("vi-VN");
+      return isNaN(d.getTime()) ? String(dateStr) : d.toLocaleDateString("en-US");
     } catch {
       return String(dateStr);
     }
@@ -44,10 +44,10 @@ export default function ManagerDetailModal({
 
   const genderLabel =
     manager.gender === "MALE"
-      ? "Nam"
+      ? "Male"
       : manager.gender === "FEMALE"
-      ? "Nữ"
-      : "Chưa cập nhật";
+      ? "Female"
+      : "Not specified";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">
@@ -59,7 +59,7 @@ export default function ManagerDetailModal({
         <div className="p-5 md:p-6 border-b border-white/[0.06] flex items-start justify-between bg-[#111622]">
           <div className="space-y-1">
             <h3 className="text-base md:text-lg font-semibold text-white tracking-tight">
-              Chi tiết quản lý
+              Manager Profile Details
             </h3>
             <p className="text-xs font-medium text-emerald-400">
               {manager.fullName}
@@ -70,7 +70,7 @@ export default function ManagerDetailModal({
             type="button"
             onClick={onClose}
             className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.05] transition-colors cursor-pointer"
-            title="Đóng"
+            title="Close"
           >
             <X className="w-5 h-5" />
           </button>
@@ -78,27 +78,27 @@ export default function ManagerDetailModal({
 
         {/* Content Body */}
         <div className="p-5 md:p-6 space-y-6 overflow-y-auto flex-1 custom-scrollbar">
-          {/* Nhóm 1: Thông tin quản lý */}
+          {/* Group 1: Personal info */}
           <div className="space-y-3.5">
             <h4 className="text-xs font-semibold text-zinc-400">
-              Thông tin quản lý
+              Personal Information
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {/* Họ và tên */}
+              {/* Full Name */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Họ và tên
+                  Full Name
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white font-medium">
                   {manager.fullName}
                 </div>
               </div>
 
-              {/* Mã quản lý */}
+              {/* Manager Code */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Mã quản lý
+                  Manager Code
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-emerald-400 font-mono font-medium">
                   {manager.managerCode}
@@ -108,86 +108,86 @@ export default function ManagerDetailModal({
               {/* Email */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Email
+                  Email Address
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
                   {manager.email}
                 </div>
               </div>
 
-              {/* Số điện thoại */}
+              {/* Phone */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Số điện thoại
+                  Phone Number
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white font-mono">
                   {manager.phone || "—"}
                 </div>
               </div>
 
-              {/* Giới tính */}
+              {/* Gender */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Giới tính
+                  Gender
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
                   {genderLabel}
                 </div>
               </div>
 
-              {/* Ngày sinh */}
+              {/* Date of Birth */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Ngày sinh
+                  Date of Birth
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
                   {formatDate(manager.dob)}
                 </div>
               </div>
 
-              {/* Quê quán */}
+              {/* Hometown */}
               <div className="sm:col-span-2">
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Quê quán
+                  Hometown / Province
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
-                  {manager.hometown || "Chưa cập nhật"}
+                  {manager.hometown || "Not updated"}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Nhóm 2: Quyền truy cập & Vận hành */}
+          {/* Group 2: Scope & Access */}
           <div className="space-y-3.5 pt-2">
             <h4 className="text-xs font-semibold text-zinc-400">
-              Quyền truy cập & Vận hành
+              Access & Operations Scope
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              {/* Phạm vi phụ trách */}
+              {/* Scope */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Phạm vi phụ trách
+                  Assigned Scope
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
-                  {manager.scope || "Vận hành chung, nhân sự và tài chính"}
+                  {manager.scope || "General operations, personnel and finance"}
                 </div>
               </div>
 
-              {/* Ngày tạo */}
+              {/* Created Date */}
               <div>
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Ngày tạo
+                  Created Date
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
                   {formatDate(manager.createdAt)}
                 </div>
               </div>
 
-              {/* Trạng thái tài khoản */}
+              {/* Account Status */}
               <div className="sm:col-span-2">
                 <label className="block text-xs font-medium text-zinc-400 mb-1.5">
-                  Trạng thái tài khoản
+                  Account Status
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs flex items-center">
                   <span
@@ -223,7 +223,7 @@ export default function ManagerDetailModal({
             onClick={onClose}
             className="px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white bg-[#090d14] border border-white/[0.08] rounded-xl hover:bg-white/[0.05] transition-colors cursor-pointer"
           >
-            Đóng
+            Close
           </button>
 
           {onEdit && (
@@ -236,7 +236,7 @@ export default function ManagerDetailModal({
               className="px-4 py-2 text-xs font-semibold rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 shadow-xs transition-all flex items-center gap-2 cursor-pointer"
             >
               <Pencil className="w-3.5 h-3.5" />
-              Chỉnh sửa thông tin
+              Edit Information
             </button>
           )}
         </div>

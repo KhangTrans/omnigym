@@ -82,20 +82,16 @@ export function TrainerProfile() {
     title: string;
   } | null>(null);
 
-  // Chi tiết chứng chỉ (UC-44.2)
-  const [selectedCert, setSelectedCert] = useState<CertificateItem | null>(
-    null,
-  );
+  // Certificate details modal (UC-44.2)
+  const [selectedCert, setSelectedCert] = useState<CertificateItem | null>(null);
 
   // Resubmit status
   const [isResubmitting, setIsResubmitting] = useState(false);
 
-  // UC-44.4: Upload Certificate modal state
+  // Upload Certificate modal state (UC-44.4)
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
-  const [certToDelete, setCertToDelete] = useState<CertificateItem | null>(
-    null,
-  );
-  const [isDeletingCert, setIsDeleteingCert] = useState(false);
+  const [certToDelete, setCertToDelete] = useState<CertificateItem | null>(null);
+  const [isDeletingCert, setIsDeletingCert] = useState(false);
   const [uploadFormData, setUploadFormData] = useState({
     name: "",
     issuer: "",
@@ -110,7 +106,7 @@ export function TrainerProfile() {
   const [ocrError, setOcrError] = useState<string | null>(null);
   const [isSubmittingCert, setIsSubmittingCert] = useState(false);
 
-  // Tải thông tin hồ sơ
+  // Fetch trainer profile
   const fetchTrainerProfile = async () => {
     try {
       setLoading(true);
@@ -121,10 +117,10 @@ export function TrainerProfile() {
       const errMsg =
         err.message ||
         (err.status === 401
-          ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+          ? "Session has expired. Please log in again."
           : err.status === 404
-            ? "Không tìm thấy thông tin hồ sơ huấn luyện viên trong hệ thống."
-            : "Không thể tải dữ liệu hồ sơ huấn luyện viên từ máy chủ.");
+            ? "Trainer profile information not found in system."
+            : "Unable to load trainer profile data from server.");
       setError(errMsg);
     } finally {
       setLoading(false);
@@ -135,7 +131,7 @@ export function TrainerProfile() {
     fetchTrainerProfile();
   }, []);
 
-  // Nộp lại hồ sơ xét duyệt
+  // Resubmit profile for approval
   const handleResubmit = async () => {
     setIsResubmitting(true);
     try {
@@ -144,19 +140,18 @@ export function TrainerProfile() {
       );
       toast.success(
         data.message ||
-          "Đã gửi lại hồ sơ thành công! Quản trị viên sẽ tiến hành thẩm định lại.",
+          "Profile resubmitted successfully! Administrators will re-evaluate your application.",
       );
       setProfile((prev) =>
         prev ? { ...prev, approvalStatus: "PENDING" } : null,
       );
     } catch (err: any) {
-      toast.error(err.message || "Lỗi khi nộp lại hồ sơ.");
+      toast.error(err.message || "Error resubmitting profile.");
     } finally {
       setIsResubmitting(false);
     }
   };
 
-  // UC-44.4: Reset upload modal state
   const handleOpenUploadModal = () => {
     setUploadFormData({
       name: "",
@@ -169,118 +164,95 @@ export function TrainerProfile() {
     setUploadedCertUrl(null);
     setOcrSuccess(false);
     setOcrError(null);
-    setIsCheckingOcr(false);
     setIsUploadModalOpen(true);
   };
 
-  // UC-44.4: Xử lý chọn tệp và kiểm tra sơ bộ OCR (Google Cloud Vision & Sharp)
+  // UC-44.4: File selection & OCR inspection
   const handleCertFileSelect = async (
     e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Kiểm tra định dạng tệp (EX-01)
-    if (!file.type.match(/^image\/(jpeg|jpg|png|webp)$/)) {
+    // Validate format
+    const validTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    if (!validTypes.includes(file.type)) {
       const err =
-        "Định dạng tệp không được hỗ trợ. Vui lòng tải lên ảnh chứng chỉ JPG, PNG hoặc WEBP.";
+        "Unsupported file format. Please upload JPG, PNG, or WEBP certificate images.";
       setOcrError(err);
       toast.error(err);
       return;
     }
 
-    // Kiểm tra dung lượng tệp (EX-02: Tối đa 10MB)
+    // Validate size (max 10MB)
     if (file.size > 10 * 1024 * 1024) {
-      const err = "Dung lượng tệp vượt quá giới hạn 10MB cho phép.";
+      const err = "File size exceeds the 10MB allowed limit.";
       setOcrError(err);
       toast.error(err);
       return;
     }
 
     setCertFile(file);
-    setCertFilePreview(URL.createObjectURL(file));
-    setOcrSuccess(false);
+    const localUrl = URL.createObjectURL(file);
+    setCertFilePreview(localUrl);
     setOcrError(null);
-    setUploadedCertUrl(null);
+    setOcrSuccess(false);
     setIsCheckingOcr(true);
 
     try {
-      // 1. Chuyển đổi tệp sang chuỗi Base64
-      const base64 = await new Promise<string>((resolve, reject) => {
+      const base64String = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result as string);
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
 
-      // 2. BƯỚC 3/4: Gọi API Pre-check kiểm tra độ phân giải, độ màu sắc và OCR (Google Vision API)
-      const token = getAccessToken();
-      const checkHeaders: HeadersInit = { "Content-Type": "application/json" };
-      if (token) checkHeaders["Authorization"] = `Bearer ${token}`;
-
-      const checkRes = await fetch("/api/trainers/certificates/pre-check", {
+      // OCR check
+      const checkRes = await fetch("/api/trainers/certificates/check", {
         method: "POST",
-        headers: checkHeaders,
-        body: JSON.stringify({ file: base64 }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageBase64: base64String }),
       });
 
       const checkData = await checkRes.json().catch(() => ({}));
 
-      if (!checkRes.ok || checkData.valid === false) {
-        let reason = checkData.reason;
-        if (!reason) {
-          const rawMsg =
-            typeof checkData.message === "string" ? checkData.message : "";
-          if (
-            rawMsg &&
-            !rawMsg.includes("Cannot ") &&
-            !rawMsg.includes("POST /")
-          ) {
-            reason = rawMsg;
-          } else {
-            reason =
-              "Ảnh chứng chỉ không đáp ứng tiêu chuẩn kiểm định hoặc không thể nhận dạng ký tự rõ ràng.";
-          }
-        }
-        setOcrError(reason);
-        toast.error(reason);
+      if (!checkRes.ok || !checkData.valid) {
+        const msg =
+          checkData.message ||
+          "Certificate image does not meet validation standards or characters could not be recognized.";
+        setOcrError(msg);
+        toast.error(msg);
         setIsCheckingOcr(false);
         return;
       }
 
       setOcrSuccess(true);
-      toast.success("Ảnh chứng chỉ hợp lệ! Đã vượt qua kiểm tra OCR.");
+      toast.success("Certificate image valid! Passed OCR inspection.");
 
-      // 3. Tiến hành tải ảnh lên Cloudinary sau khi đã qua bước kiểm tra
-      const uploadHeaders: HeadersInit = { "Content-Type": "application/json" };
-      if (token) uploadHeaders["Authorization"] = `Bearer ${token}`;
-
-      const uploadRes = await fetch("/api/trainers/upload", {
+      // Upload image
+      const uploadRes = await fetch("/api/trainers/certificates/upload", {
         method: "POST",
-        headers: uploadHeaders,
-        body: JSON.stringify({
-          file: base64,
-          folder: "omnigym/trainers/certificates",
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageBase64: base64String }),
       });
 
       const uploadData = await uploadRes.json().catch(() => ({}));
+
       if (!uploadRes.ok || !uploadData.url) {
-        throw new Error(
-          uploadData.message || "Tải ảnh lên máy chủ lưu trữ thất bại.",
-        );
+        const msg =
+          uploadData.message || "Failed to upload image to storage server.";
+        setOcrError(msg);
+        toast.error(msg);
+        setIsCheckingOcr(false);
+        return;
       }
 
       setUploadedCertUrl(uploadData.url);
-      toast.success("Đã tải tệp chứng chỉ lên hệ thống thành công!");
+      toast.success("Certificate file uploaded successfully!");
     } catch (err: any) {
-      let msg =
-        (err instanceof Error ? err.message : String(err)) ||
-        "Không thể kiểm tra hoặc tải ảnh chứng chỉ.";
-      if (msg.includes("fetch failed") || msg.includes("Cannot ")) {
-        msg =
-          "Lỗi kết nối máy chủ khi kiểm tra ảnh chứng chỉ. Vui lòng thử lại.";
-      }
+      const msg =
+        err.message ||
+        "Server connection error during certificate inspection. Please try again.";
       setOcrError(msg);
       toast.error(msg);
     } finally {
@@ -288,114 +260,110 @@ export function TrainerProfile() {
     }
   };
 
-  // UC-44.4: Nộp chứng chỉ chuyên môn mới
+  // UC-44.4: Submit new certificate
   const handleUploadCertificateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!uploadFormData.name.trim()) {
-      toast.error("Vui lòng nhập tên chứng chỉ.");
+      toast.error("Please enter the certificate name.");
       return;
     }
     if (!uploadFormData.issuer.trim()) {
-      toast.error("Vui lòng nhập đơn vị cấp chứng chỉ.");
+      toast.error("Please enter the issuing organization.");
       return;
     }
     if (!uploadFormData.issueDate) {
-      toast.error("Vui lòng chọn ngày cấp chứng chỉ.");
+      toast.error("Please select the certificate issue date.");
       return;
     }
-    const todayStr = new Date().toISOString().split("T")[0];
-    if (uploadFormData.issueDate > todayStr) {
+
+    const today = new Date().toISOString().split("T")[0];
+    if (uploadFormData.issueDate > today) {
       toast.error(
-        "Ngày cấp chứng chỉ không hợp lệ (không được lớn hơn ngày hiện tại).",
+        "Invalid issue date (cannot be in the future).",
       );
       return;
     }
+
     if (
       uploadFormData.expiryDate &&
       uploadFormData.expiryDate <= uploadFormData.issueDate
     ) {
-      toast.error("Ngày hết hạn chứng chỉ không hợp lệ (phải sau ngày cấp).");
+      toast.error("Invalid expiry date (must be after issue date).");
       return;
     }
-    if (!uploadedCertUrl) {
+
+    if (!uploadedCertUrl || !ocrSuccess) {
       toast.error(
-        "Vui lòng tải lên tệp ảnh chứng chỉ và hoàn tất kiểm tra OCR.",
+        "Please upload certificate image and complete OCR inspection.",
       );
       return;
     }
 
     setIsSubmittingCert(true);
     try {
-      const token = getAccessToken();
-      const headers: HeadersInit = { "Content-Type": "application/json" };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
       const res = await fetch("/api/trainers/certificates", {
         method: "POST",
-        headers,
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: uploadFormData.name.trim(),
           issuer: uploadFormData.issuer.trim(),
-          certificateUrl: uploadedCertUrl,
           issueDate: uploadFormData.issueDate,
-          expiryDate: uploadFormData.expiryDate
-            ? uploadFormData.expiryDate
-            : undefined,
+          expiryDate: uploadFormData.expiryDate || undefined,
+          certificateUrl: uploadedCertUrl,
         }),
       });
 
       const data = await res.json().catch(() => ({}));
+
       if (!res.ok) {
-        throw new Error(data.message || "Tải lên chứng chỉ thất bại.");
+        throw new Error(data.message || "Failed to save certificate.");
       }
 
       toast.success(
-        "Tải lên chứng chỉ thành công! Chứng chỉ đang chờ Quản lý kiểm định.",
+        "Certificate uploaded successfully! Awaiting manager verification.",
       );
       setIsUploadModalOpen(false);
       await fetchTrainerProfile();
     } catch (err: any) {
-      toast.error(err.message || "Đã xảy ra lỗi khi lưu chứng chỉ.");
+      toast.error(err.message || "Failed to save certificate.");
     } finally {
       setIsSubmittingCert(false);
     }
   };
 
-  // UC-44.3 Delete Certificates chuyên môn
+  // UC-44.3: Delete Certificate
   const handleDeleteCertificate = async () => {
     if (!certToDelete) return;
-    setIsDeleteingCert(true);
+    setIsDeletingCert(true);
     try {
-      const token = getAccessToken();
-      const headers: HeadersInit = { "Content-Type": "application/json" };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
       const res = await fetch(`/api/trainers/certificates/${certToDelete.id}`, {
         method: "DELETE",
-        headers,
       });
+
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        throw new Error(data.message || "Xóa chứng chỉ thất bại.");
+        throw new Error(data.message || "Failed to delete certificate.");
       }
-      toast.success("Đã xóa chứng chỉ thành công khỏi hồ sơ!");
-      setCertToDelete(null); //Dóng model xác nhận
-      await fetchTrainerProfile(); //Tải lại danh sách chứng chỉ
+
+      toast.success("Certificate deleted successfully!");
+      setCertToDelete(null);
+      await fetchTrainerProfile();
     } catch (err: any) {
-      toast.error(err.message || "Đã xảy ra lỗi khi xóa chứng chỉ.");
+      toast.error(err.message || "Failed to delete certificate.");
     } finally {
-      setIsDeleteingCert(false);
+      setIsDeletingCert(false);
     }
   };
 
   if (loading) {
     return (
-      <OPage area="trainer" title="Hồ sơ huấn luyện viên">
+      <OPage area="trainer" title="Personal Trainer Profile">
         <div className="flex h-64 items-center justify-center">
           <div className="flex items-center gap-3 text-zinc-400">
             <Loader2 className="size-6 animate-spin text-primary" />
-            <span className="text-sm">Đang tải hồ sơ huấn luyện viên...</span>
+            <span className="text-sm">Loading trainer profile...</span>
           </div>
         </div>
       </OPage>
@@ -404,7 +372,7 @@ export function TrainerProfile() {
 
   if (error && !profile) {
     return (
-      <OPage area="trainer" title="Hồ sơ huấn luyện viên">
+      <OPage area="trainer" title="Personal Trainer Profile">
         <div className="flex items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-5 text-destructive">
           <AlertCircle className="size-5 shrink-0" />
           <p className="text-sm">{error}</p>
@@ -416,25 +384,25 @@ export function TrainerProfile() {
   const data = profile!;
 
   return (
-    <OPage area="trainer" title="Hồ sơ huấn luyện viên">
-      {/* Banner thông báo trạng thái PENDING */}
+    <OPage area="trainer" title="Personal Trainer Profile">
+      {/* PENDING status banner */}
       {data.approvalStatus === "PENDING" && (
         <div className="mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 text-amber-200 backdrop-blur-md shadow-lg shadow-amber-950/20">
           <div className="flex items-start gap-3.5">
             <Clock className="w-6 h-6 text-amber-400 shrink-0 mt-0.5" />
             <div>
               <h3 className="font-bold text-base text-amber-300">
-                Hồ sơ Huấn luyện viên đang chờ Quản trị viên xét duyệt
+                Trainer Profile Pending Administrator Approval
               </h3>
               <p className="mt-1 text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                Hồ sơ được quản trị viên xét duyệt
+                Your credentials and certifications are currently being reviewed by administrators.
               </p>
             </div>
           </div>
         </div>
       )}
 
-      {/* Banner thông báo trạng thái REJECTED */}
+      {/* REJECTED status banner */}
       {data.approvalStatus === "REJECTED" && (
         <div className="mb-6 rounded-2xl border border-red-500/40 bg-red-500/10 p-5 text-red-200 backdrop-blur-md shadow-lg shadow-red-950/20">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -442,12 +410,10 @@ export function TrainerProfile() {
               <AlertCircle className="w-6 h-6 text-red-400 shrink-0 mt-0.5" />
               <div>
                 <h3 className="font-bold text-base text-red-300">
-                  Hồ sơ Huấn luyện viên chưa được duyệt - Cần cập nhật & nộp lại
+                  Trainer Profile Rejected - Revision & Resubmission Required
                 </h3>
                 <p className="mt-1 text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                  Hồ sơ của bạn chưa đạt yêu cầu kiểm duyệt. Vui lòng kiểm tra
-                  lại thông tin, cập nhật hồ sơ cá nhân và nhấn{" "}
-                  <strong>Nộp lại hồ sơ xét duyệt</strong>.
+                  Your profile credentials did not meet verification criteria. Please review information, update your profile, and click <strong>Resubmit Application</strong>.
                 </p>
               </div>
             </div>
@@ -457,7 +423,7 @@ export function TrainerProfile() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-zinc-700 transition-colors border border-zinc-700"
               >
                 <Edit3 className="size-3.5" />
-                Chỉnh sửa hồ sơ cá nhân
+                Edit Personal Profile
               </Link>
               <button
                 type="button"
@@ -470,7 +436,7 @@ export function TrainerProfile() {
                 ) : (
                   <Send className="size-3.5" />
                 )}
-                Nộp lại hồ sơ xét duyệt
+                Resubmit Application
               </button>
             </div>
           </div>
@@ -479,7 +445,7 @@ export function TrainerProfile() {
 
       {/* Main Grid */}
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Left Column: Avatar, Status, CCCD Card */}
+        {/* Left Column: Avatar, Status, Citizen ID */}
         <div className="space-y-6">
           <Panel>
             <div className="flex flex-col items-center text-center">
@@ -488,7 +454,7 @@ export function TrainerProfile() {
                 {data.fullName}
               </h2>
               <p className="mt-1 text-sm text-zinc-400">
-                {data.specialization || "Huấn luyện viên cá nhân"}
+                {data.specialization || "Personal Trainer"}
               </p>
 
               <div className="mt-3 flex items-center gap-2">
@@ -496,7 +462,7 @@ export function TrainerProfile() {
                 <span className="text-sm font-semibold text-zinc-300">
                   {data.ratingAvg > 0
                     ? `${data.ratingAvg} / 5.0`
-                    : "Chưa có đánh giá"}
+                    : "Unrated"}
                 </span>
               </div>
 
@@ -513,7 +479,6 @@ export function TrainerProfile() {
                 className="mt-3"
               />
 
-              {/* Action buttons */}
               {data.approvalStatus !== "PENDING" && (
                 <div className="mt-4 flex w-full gap-2">
                   <Link
@@ -521,72 +486,71 @@ export function TrainerProfile() {
                     className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-800/80 px-3 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-700 hover:text-white transition-colors"
                   >
                     <Edit3 className="size-3.5" />
-                    Cập nhật hồ sơ
+                    Edit Profile
                   </Link>
                 </div>
               )}
 
-              {/* BR-011: Chỉ số tổng số buổi dạy thực tế đã hoàn thành */}
+              {/* Completed Sessions Metric */}
               <div className="mt-5 w-full rounded-xl border border-primary/20 bg-primary/10 p-4 text-center">
                 <div className="flex items-center justify-center gap-2 text-primary">
                   <Dumbbell className="size-4" />
                   <span className="text-xs font-semibold uppercase tracking-wider">
-                    Tổng buổi đã hoàn thành
+                    Total Completed Sessions
                   </span>
                 </div>
                 <p className="mt-1.5 font-display text-3xl font-extrabold text-white">
                   {data.completedSessions}
                 </p>
                 <p className="mt-0.5 text-xs text-zinc-400">
-                  {data.activeClients} học viên đang hoạt động
+                  {data.activeClients} active clients
                 </p>
               </div>
             </div>
           </Panel>
 
-          {/* Panel Hồ sơ Định danh & Căn cước công dân (CCCD) */}
+          {/* National Identity Card (Citizen ID) */}
           <Panel
             title={
               <span className="flex items-center gap-2">
                 <CreditCard className="size-4 text-primary" />
-                Căn cước công dân (CCCD)
+                Citizen Identity Card (National ID)
               </span>
             }
           >
             <div className="space-y-4">
               <div>
                 <span className="text-xs text-zinc-400">
-                  Số định danh CCCD:
+                  Citizen ID Number:
                 </span>
                 <p className="mt-0.5 font-mono text-sm font-bold text-white tracking-wider">
                   {data.identityNumber || (
                     <span className="text-amber-400 font-sans text-xs italic">
-                      Chưa cập nhật số CCCD
+                      ID number not updated
                     </span>
                   )}
                 </p>
               </div>
 
-              {/* Ảnh mặt trước & mặt sau CCCD */}
+              {/* Front & Back Photos */}
               <div className="grid grid-cols-2 gap-3">
-                {/* Mặt trước */}
                 <div className="space-y-1.5">
                   <span className="text-[11px] font-medium text-zinc-400">
-                    Ảnh mặt trước:
+                    Front side:
                   </span>
                   {data.identityCardFront ? (
                     <div
                       onClick={() =>
                         setLightboxImage({
                           url: data.identityCardFront!,
-                          title: "Ảnh mặt trước CCCD",
+                          title: "Citizen ID Front Photo",
                         })
                       }
                       className="group relative aspect-[3/2] w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 cursor-pointer transition-all hover:border-primary/50"
                     >
                       <img
                         src={data.identityCardFront}
-                        alt="CCCD Mặt trước"
+                        alt="Citizen ID Front"
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -596,29 +560,28 @@ export function TrainerProfile() {
                   ) : (
                     <div className="flex aspect-[3/2] w-full flex-col items-center justify-center rounded-xl border border-dashed border-red-500/40 bg-red-500/5 p-2 text-center text-[11px] text-red-400">
                       <AlertCircle className="size-4 mb-1 text-red-400" />
-                      <span>Thiếu mặt trước</span>
+                      <span>Front missing</span>
                     </div>
                   )}
                 </div>
 
-                {/* Mặt sau */}
                 <div className="space-y-1.5">
                   <span className="text-[11px] font-medium text-zinc-400">
-                    Ảnh mặt sau:
+                    Back side:
                   </span>
                   {data.identityCardBack ? (
                     <div
                       onClick={() =>
                         setLightboxImage({
                           url: data.identityCardBack!,
-                          title: "Ảnh mặt sau CCCD",
+                          title: "Citizen ID Back Photo",
                         })
                       }
                       className="group relative aspect-[3/2] w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 cursor-pointer transition-all hover:border-primary/50"
                     >
                       <img
                         src={data.identityCardBack}
-                        alt="CCCD Mặt sau"
+                        alt="Citizen ID Back"
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -628,7 +591,7 @@ export function TrainerProfile() {
                   ) : (
                     <div className="flex aspect-[3/2] w-full flex-col items-center justify-center rounded-xl border border-dashed border-red-500/40 bg-red-500/5 p-2 text-center text-[11px] text-red-400">
                       <AlertCircle className="size-4 mb-1 text-red-400" />
-                      <span>Thiếu mặt sau</span>
+                      <span>Back missing</span>
                     </div>
                   )}
                 </div>
@@ -638,8 +601,7 @@ export function TrainerProfile() {
                 <div className="rounded-lg bg-red-500/10 border border-red-500/25 p-2.5 text-xs text-red-300 flex items-center gap-2">
                   <AlertCircle className="size-4 shrink-0 text-red-400" />
                   <span>
-                    Vui lòng tải đủ 2 mặt CCCD để hội đồng thẩm định xét duyệt
-                    hồ sơ.
+                    Please upload both front and back photos of your Citizen ID for review.
                   </span>
                 </div>
               )}
@@ -647,15 +609,15 @@ export function TrainerProfile() {
           </Panel>
         </div>
 
-        {/* Right Column: Detailed Sections */}
+        {/* Right Column */}
         <div className="space-y-6 lg:col-span-2">
-          {/* Thông tin cá nhân & Chuyên môn (Gộp chung 1 Panel) */}
-          <Panel title="Thông tin cá nhân & Chuyên môn">
+          {/* Personal Information & Credentials */}
+          <Panel title="Personal Information & Credentials">
             <InfoList
               items={[
                 { label: "Email", value: data.email },
                 {
-                  label: "Số điện thoại",
+                  label: "Phone Number",
                   value: (
                     <span className="font-mono font-semibold text-zinc-100">
                       {data.phone}
@@ -663,7 +625,7 @@ export function TrainerProfile() {
                   ),
                 },
                 {
-                  label: "Cấp bậc HLV",
+                  label: "Trainer Tier",
                   value:
                     data.trainerTier === "MASTER"
                       ? "Master"
@@ -672,16 +634,16 @@ export function TrainerProfile() {
                       : "Junior",
                 },
                 {
-                  label: "Ngày nộp hồ sơ",
+                  label: "Submission Date",
                   value: formatDate(data.joinedDate),
                 },
                 {
-                  label: "Học viên hiện tại",
-                  value: `${data.activeClients} người`,
+                  label: "Current Clients",
+                  value: `${data.activeClients} clients`,
                 },
                 {
-                  label: "Buổi dạy hoàn thành",
-                  value: `${data.completedSessions} buổi`,
+                  label: "Completed Sessions",
+                  value: `${data.completedSessions} sessions`,
                 },
               ]}
             />
@@ -689,30 +651,29 @@ export function TrainerProfile() {
             <div className="mt-5 space-y-4 border-t border-zinc-800/80 pt-5">
               <div>
                 <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-                  Chuyên môn chính:
+                  Primary Specialization:
                 </span>
                 <p className="mt-1 text-sm font-medium text-emerald-400">
-                  {data.specialization || "Chưa cập nhật chuyên môn"}
+                  {data.specialization || "Specialization not updated"}
                 </p>
               </div>
               <div className="border-t border-zinc-800/60 pt-4">
                 <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-                  Tiểu sử / Giới thiệu bản thân:
+                  Biography & Coaching Philosophy:
                 </span>
                 <p className="mt-1 text-sm leading-relaxed text-zinc-300 whitespace-pre-line">
-                  {data.bio ||
-                    "Huấn luyện viên chưa cập nhật phần giới thiệu bản thân."}
+                  {data.bio || "No personal biography provided yet."}
                 </p>
               </div>
             </div>
           </Panel>
 
-          {/* Văn bằng & Chứng chỉ chuyên môn đã nộp (UC-44.1, UC-44.4) */}
+          {/* Diplomas & Certifications */}
           <section className="card-surface p-5 bg-[#111622] border border-white/[0.08] rounded-xl">
             <header className="mb-4 flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800/40">
               <h2 className="font-bold text-white text-base flex items-center gap-2">
                 <Award className="size-4 text-primary" />
-                Văn bằng & Chứng chỉ chuyên môn ({data.certificates.length})
+                Professional Diplomas & Certifications ({data.certificates.length})
               </h2>
               <Button
                 type="button"
@@ -721,18 +682,17 @@ export function TrainerProfile() {
                 className="gap-1.5"
               >
                 <Plus className="size-3.5" />
-                Tải chứng chỉ
+                Upload Certificate
               </Button>
             </header>
             {data.certificates.length === 0 ? (
               <div className="py-6 text-center text-sm text-zinc-400">
                 <Award className="size-8 mx-auto mb-2 text-zinc-600" />
                 <p className="text-zinc-300 font-medium">
-                  Chưa có chứng chỉ nào trong hồ sơ.
+                  No certifications added yet.
                 </p>
                 <p className="text-xs text-zinc-500 mt-1">
-                  Thông tin chứng chỉ và văn bằng chuyên môn do Quản lý phòng
-                  gym kiểm định.
+                  Certifications and diplomas are verified by gym management.
                 </p>
                 <Button
                   type="button"
@@ -741,7 +701,7 @@ export function TrainerProfile() {
                   className="mt-4 gap-1.5"
                 >
                   <Plus className="size-3.5" />
-                  Tải chứng chỉ ngay
+                  Upload Certificate Now
                 </Button>
               </div>
             ) : (
@@ -758,11 +718,11 @@ export function TrainerProfile() {
                             onClick={() =>
                               setLightboxImage({
                                 url: c.certificateUrl!,
-                                title: `Chứng chỉ: ${c.name}`,
+                                title: `Certificate: ${c.name}`,
                               })
                             }
                             className="group relative size-16 shrink-0 overflow-hidden rounded-xl border border-zinc-700/80 bg-zinc-950 cursor-pointer shadow-sm hover:border-primary transition-all"
-                            title="Bấm để xem ảnh phóng to"
+                            title="Click to view full image"
                           >
                             <img
                               src={c.certificateUrl}
@@ -788,9 +748,9 @@ export function TrainerProfile() {
                               onClick={() => setSelectedCert(c)}
                               className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline cursor-pointer"
                             >
-                              Xem chi tiết
+                              View Details
                             </button>
-                            <span className="text-zinc-600 text-xs">.</span>
+                            <span className="text-zinc-600 text-xs">·</span>
                             <button
                               type="button"
                               onClick={(e) => {
@@ -800,7 +760,7 @@ export function TrainerProfile() {
                               className="inline-flex items-center gap-1 text-[11px] font-medium text-red-400 hover:text-red-300 transition-colors cursor-pointer"
                             >
                               <Trash2 className="size-3" />
-                              Xóa
+                              Delete
                             </button>
                             {c.certificateUrl && (
                               <>
@@ -810,13 +770,13 @@ export function TrainerProfile() {
                                   onClick={() =>
                                     setLightboxImage({
                                       url: c.certificateUrl!,
-                                      title: `Chứng chỉ: ${c.name}`,
+                                      title: `Certificate: ${c.name}`,
                                     })
                                   }
                                   className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-200 cursor-pointer"
                                 >
                                   <ZoomIn className="size-3" />
-                                  Xem phóng to
+                                  Zoom
                                 </button>
                                 <span className="text-zinc-600 text-xs">·</span>
                                 <a
@@ -826,7 +786,7 @@ export function TrainerProfile() {
                                   className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors"
                                 >
                                   <ExternalLink className="size-3" />
-                                  Mở tab mới
+                                  Open in new tab
                                 </a>
                               </>
                             )}
@@ -834,24 +794,24 @@ export function TrainerProfile() {
                         </div>
                       </div>
 
-                      {/* Trạng thái duyệt của chứng chỉ */}
+                      {/* Approval Status */}
                       <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
                         {c.status === "APPROVED" && (
                           <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-400">
                             <ShieldCheck className="size-3.5" />
-                            Đã xác thực
+                            Verified
                           </span>
                         )}
                         {c.status === "PENDING" && (
                           <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/20 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-400">
                             <Clock className="size-3.5" />
-                            Đang thẩm định
+                            Under Review
                           </span>
                         )}
                         {c.status === "REJECTED" && (
                           <span className="inline-flex items-center gap-1 rounded-full border border-red-500/20 bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-400">
                             <AlertCircle className="size-3.5" />
-                            Bị từ chối
+                            Rejected
                           </span>
                         )}
                       </div>
@@ -862,9 +822,9 @@ export function TrainerProfile() {
             )}
           </section>
 
-          {/* Gói tập PT mở bán */}
+          {/* PT Packages */}
           {data.packages.length > 0 && (
-            <Panel title="Gói tập PT mở bán">
+            <Panel title="PT Packages Available for Sale">
               <div className="grid gap-3 sm:grid-cols-2">
                 {data.packages.map((pkg) => (
                   <div
@@ -877,13 +837,13 @@ export function TrainerProfile() {
                       </h4>
                       <p className="mt-1 text-xs text-zinc-400">
                         {pkg.totalSessions
-                          ? `${pkg.totalSessions} buổi tập · `
+                          ? `${pkg.totalSessions} sessions · `
                           : ""}
-                        Thời hạn {pkg.durationDays} ngày
+                        Validity: {pkg.durationDays} days
                       </p>
                     </div>
                     <div className="mt-3 flex items-center justify-between border-t border-zinc-800/40 pt-2.5">
-                      <span className="text-xs text-zinc-400">Đơn giá</span>
+                      <span className="text-xs text-zinc-400">Unit Price</span>
                       <span className="text-sm font-bold text-primary">
                         {formatCurrency(pkg.price)}
                       </span>
@@ -896,7 +856,7 @@ export function TrainerProfile() {
         </div>
       </div>
 
-      {/* Lightbox Modal xem ảnh CCCD & Chứng chỉ full size */}
+      {/* Lightbox Modal */}
       {lightboxImage && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
@@ -933,14 +893,14 @@ export function TrainerProfile() {
                 className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-700 transition-colors"
               >
                 <ExternalLink className="size-3.5" />
-                Mở ảnh gốc trong tab mới
+                Open original image in new tab
               </a>
             </div>
           </div>
         </div>
       )}
 
-      {/* Modal Xem chi tiết chứng chỉ (UC-44.2) */}
+      {/* Certificate Detail Modal */}
       {selectedCert && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
@@ -953,7 +913,7 @@ export function TrainerProfile() {
             <div className="flex items-center justify-between pb-4 border-b border-zinc-800">
               <h3 className="font-bold text-base text-white flex items-center gap-2">
                 <Award className="size-5 text-primary" />
-                Chi tiết văn bằng & Chứng chỉ
+                Diploma & Certificate Details
               </h3>
               <button
                 type="button"
@@ -965,10 +925,10 @@ export function TrainerProfile() {
             </div>
 
             <div className="mt-5 grid gap-6 md:grid-cols-2">
-              {/* Cột trái: Ảnh scan chứng chỉ */}
+              {/* Left Column: Image scan */}
               <div>
                 <span className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
-                  Bản scan chứng chỉ
+                  Certificate Scan
                 </span>
                 {selectedCert.certificateUrl ? (
                   <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 flex items-center justify-center">
@@ -983,12 +943,12 @@ export function TrainerProfile() {
                         onClick={() =>
                           setLightboxImage({
                             url: selectedCert.certificateUrl!,
-                            title: `Chứng chỉ: ${selectedCert.name}`,
+                            title: `Certificate: ${selectedCert.name}`,
                           })
                         }
                         className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900/90 border border-zinc-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 cursor-pointer"
                       >
-                        <ZoomIn className="size-3.5" /> Phóng to
+                        <ZoomIn className="size-3.5" /> Zoom
                       </button>
                       <a
                         href={selectedCert.certificateUrl}
@@ -996,23 +956,23 @@ export function TrainerProfile() {
                         rel="noreferrer"
                         className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-black hover:bg-primary/90"
                       >
-                        <ExternalLink className="size-3.5" /> Mở ảnh gốc
+                        <ExternalLink className="size-3.5" /> Open original
                       </a>
                     </div>
                   </div>
                 ) : (
                   <div className="aspect-[4/3] w-full rounded-xl border border-dashed border-zinc-800 bg-zinc-950/60 flex flex-col items-center justify-center text-zinc-600 text-xs gap-2">
                     <Award className="size-8" />
-                    <span>Không có tệp ảnh đính kèm</span>
+                    <span>No image attached</span>
                   </div>
                 )}
               </div>
 
-              {/* Cột phải: Thông tin chi tiết */}
+              {/* Right Column: Info */}
               <div className="space-y-4">
                 <div>
                   <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
-                    Tên chứng chỉ / Văn bằng
+                    Certificate / Diploma Name
                   </span>
                   <p className="mt-1 text-sm font-bold text-white leading-snug">
                     {selectedCert.name}
@@ -1021,7 +981,7 @@ export function TrainerProfile() {
 
                 <div>
                   <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
-                    Đơn vị cấp bằng
+                    Issuing Organization
                   </span>
                   <p className="mt-0.5 text-xs text-zinc-300">
                     {selectedCert.issuer}
@@ -1031,7 +991,7 @@ export function TrainerProfile() {
                 <div className="grid grid-cols-2 gap-3 pt-2 border-t border-zinc-800/60">
                   <div>
                     <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
-                      Ngày cấp
+                      Issue Date
                     </span>
                     <p className="mt-0.5 text-xs font-mono font-medium text-zinc-200">
                       {formatDate(selectedCert.issueDate)}
@@ -1039,33 +999,32 @@ export function TrainerProfile() {
                   </div>
                   <div>
                     <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
-                      Thời hạn hiệu lực
+                      Expiry Date
                     </span>
                     <p className="mt-0.5 text-xs font-mono font-medium text-zinc-200">
                       {selectedCert.expiryDate
                         ? formatDate(selectedCert.expiryDate)
-                        : "Vô thời hạn"}
+                        : "Permanent / No Expiry"}
                     </p>
                   </div>
                 </div>
 
                 <div className="pt-2 border-t border-zinc-800/60">
                   <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block mb-1.5">
-                    Trạng thái kiểm định
+                    Verification Status
                   </span>
                   {selectedCert.status === "APPROVED" && (
                     <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3">
                       <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
                         <ShieldCheck className="size-4" />
-                        Đã xác thực & Công nhận
+                        Verified & Endorsed
                       </div>
                       <p className="mt-1 text-[11px] text-zinc-400 leading-relaxed">
-                        Chứng chỉ đã được Quản trị viên phòng gym thẩm định và
-                        hiển thị công khai trên hồ sơ của bạn.
+                        This certificate has been verified by gym administrators and is publicly displayed on your profile.
                       </p>
                       {selectedCert.reviewedBy && (
                         <p className="mt-1.5 text-[11px] font-semibold text-emerald-300">
-                          Người thẩm định: {selectedCert.reviewedBy}
+                          Reviewer: {selectedCert.reviewedBy}
                         </p>
                       )}
                     </div>
@@ -1074,11 +1033,10 @@ export function TrainerProfile() {
                     <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3">
                       <div className="flex items-center gap-2 text-xs font-bold text-amber-400">
                         <Clock className="size-4" />
-                        Đang chờ xét duyệt
+                        Pending Approval
                       </div>
                       <p className="mt-1 text-[11px] text-zinc-400 leading-relaxed">
-                        Chứng chỉ đang trong quá trình đối soát và kiểm tra
-                        chuyên môn bởi Quản lý phòng gym.
+                        This certificate is currently undergoing credentials verification by gym management.
                       </p>
                     </div>
                   )}
@@ -1086,11 +1044,10 @@ export function TrainerProfile() {
                     <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-3">
                       <div className="flex items-center gap-2 text-xs font-bold text-red-400">
                         <AlertCircle className="size-4" />
-                        Không đạt yêu cầu
+                        Requirements Not Met
                       </div>
                       <p className="mt-1 text-[11px] text-zinc-400 leading-relaxed">
-                        Chứng chỉ chưa đáp ứng đủ tiêu chuẩn kiểm định của phòng
-                        gym hoặc hình ảnh scan không rõ nét.
+                        This certificate does not meet gym verification standards or the scanned image is unclear.
                       </p>
                     </div>
                   )}
@@ -1104,13 +1061,14 @@ export function TrainerProfile() {
                 onClick={() => setSelectedCert(null)}
                 className="rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-700 transition-colors cursor-pointer"
               >
-                Đóng
+                Close
               </button>
             </div>
           </div>
         </div>
       )}
-      {/* Modal Tải lên chứng chỉ mới với OCR Pre-Check (UC-44.4) */}
+
+      {/* Upload Certificate Modal */}
       {isUploadModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
@@ -1126,11 +1084,10 @@ export function TrainerProfile() {
               <div>
                 <h3 className="font-bold text-base text-white flex items-center gap-2">
                   <UploadCloud className="size-5 text-primary" />
-                  Tải lên chứng chỉ chuyên môn
+                  Upload Professional Certificate
                 </h3>
                 <p className="text-xs text-zinc-400 mt-1">
-                  Chứng chỉ được quét tự động (Sharp + Google Vision OCR) trước
-                  khi gửi Quản lý phê duyệt.
+                  Certificates are automatically scanned (Sharp + Google Vision OCR) before submitting for manager approval.
                 </p>
               </div>
               <button
@@ -1147,16 +1104,15 @@ export function TrainerProfile() {
               onSubmit={handleUploadCertificateSubmit}
               className="mt-5 space-y-4"
             >
-              {/* Tên chứng chỉ */}
               <div>
                 <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
-                  Tên chứng chỉ / Văn bằng{" "}
+                  Certificate / Diploma Name{" "}
                   <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="VD: NASM Certified Personal Trainer"
+                  placeholder="e.g. NASM Certified Personal Trainer"
                   value={uploadFormData.name}
                   onChange={(e) =>
                     setUploadFormData({
@@ -1168,15 +1124,14 @@ export function TrainerProfile() {
                 />
               </div>
 
-              {/* Đơn vị cấp */}
               <div>
                 <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
-                  Đơn vị cấp <span className="text-red-400">*</span>
+                  Issuing Organization <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="VD: National Academy of Sports Medicine (NASM)"
+                  placeholder="e.g. National Academy of Sports Medicine (NASM)"
                   value={uploadFormData.issuer}
                   onChange={(e) =>
                     setUploadFormData({
@@ -1188,11 +1143,10 @@ export function TrainerProfile() {
                 />
               </div>
 
-              {/* Ngày cấp & Ngày hết hạn */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
-                    Ngày cấp <span className="text-red-400">*</span>
+                    Issue Date <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="date"
@@ -1210,7 +1164,7 @@ export function TrainerProfile() {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
-                    Ngày hết hạn (Nếu có)
+                    Expiry Date (Optional)
                   </label>
                   <input
                     type="date"
@@ -1227,10 +1181,9 @@ export function TrainerProfile() {
                 </div>
               </div>
 
-              {/* Khu vực Upload ảnh & OCR Check */}
               <div className="pt-2">
                 <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
-                  Tệp ảnh scan chứng chỉ <span className="text-red-400">*</span>
+                  Certificate Scanned Image <span className="text-red-400">*</span>
                 </label>
 
                 <div className="relative">
@@ -1256,11 +1209,10 @@ export function TrainerProfile() {
                       <div className="flex flex-col items-center py-3">
                         <Loader2 className="size-8 animate-spin text-primary mb-2" />
                         <span className="text-sm font-semibold text-primary">
-                          Đang kiểm tra sơ bộ chứng chỉ...
+                          Inspecting certificate image...
                         </span>
                         <span className="text-xs text-zinc-400 mt-1 max-w-xs">
-                          Sharp kiểm tra độ phân giải & màu sắc; Google Vision
-                          OCR kiểm tra chữ ký tự.
+                          Sharp verifies resolution & color; Google Vision OCR parses text characters.
                         </span>
                       </div>
                     ) : certFilePreview ? (
@@ -1268,7 +1220,7 @@ export function TrainerProfile() {
                         <div className="relative max-h-44 max-w-full overflow-hidden rounded-xl border border-zinc-700 bg-zinc-900">
                           <img
                             src={certFilePreview}
-                            alt="Preview chứng chỉ"
+                            alt="Certificate Preview"
                             className="max-h-44 w-auto object-contain"
                           />
                         </div>
@@ -1282,7 +1234,7 @@ export function TrainerProfile() {
                               : ""}
                           </span>
                           <span className="text-primary hover:underline ml-2">
-                            Bấm để đổi ảnh
+                            Click to change image
                           </span>
                         </div>
                       </div>
@@ -1292,28 +1244,25 @@ export function TrainerProfile() {
                           <UploadCloud className="size-6" />
                         </div>
                         <span className="text-sm font-bold text-white">
-                          Bấm để chọn ảnh chứng chỉ
+                          Click to select certificate image
                         </span>
                         <span className="text-xs text-zinc-400 mt-1">
-                          Hỗ trợ JPG, PNG, WEBP tối đa 10MB
+                          Supports JPG, PNG, WEBP up to 10MB
                         </span>
                         <span className="text-[11px] text-zinc-500 mt-1">
-                          Yêu cầu: Ảnh rõ nét (tối thiểu 1200x800px), có màu,
-                          chứa ít nhất 100 ký tự OCR
+                          Requirements: High resolution (min 1200x800px), full color, at least 100 characters detected by OCR
                         </span>
                       </div>
                     )}
                   </label>
                 </div>
 
-                {/* Trạng thái sau kiểm tra OCR */}
                 {ocrSuccess && (
                   <div className="mt-2.5 flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-emerald-300">
                     <CheckCircle2 className="size-4 shrink-0 mt-0.5" />
                     <div className="text-xs leading-relaxed">
-                      <span className="font-bold">Ảnh chứng chỉ hợp lệ!</span>{" "}
-                      Đã vượt qua kiểm định độ phân giải, màu sắc và bóc tách
-                      chữ ký tự OCR thành công.
+                      <span className="font-bold">Valid certificate image!</span>{" "}
+                      Passed resolution, color, and character OCR inspection.
                     </div>
                   </div>
                 )}
@@ -1322,14 +1271,13 @@ export function TrainerProfile() {
                   <div className="mt-2.5 flex items-start gap-2.5 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-red-300">
                     <AlertCircle className="size-4 shrink-0 mt-0.5" />
                     <div className="text-xs leading-relaxed">
-                      <span className="font-bold">Không đạt tiêu chuẩn:</span>{" "}
+                      <span className="font-bold">Does not meet requirements:</span>{" "}
                       {ocrError}
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Nút hành động */}
               <div className="mt-6 flex items-center justify-end gap-3 border-t border-zinc-800 pt-4">
                 <Button
                   type="button"
@@ -1337,7 +1285,7 @@ export function TrainerProfile() {
                   disabled={isSubmittingCert || isCheckingOcr}
                   onClick={() => setIsUploadModalOpen(false)}
                 >
-                  Hủy
+                  Cancel
                 </Button>
                 <Button
                   type="submit"
@@ -1352,12 +1300,12 @@ export function TrainerProfile() {
                   {isSubmittingCert ? (
                     <>
                       <Loader2 className="size-4 animate-spin" />
-                      Đang lưu chứng chỉ...
+                      Saving certificate...
                     </>
                   ) : (
                     <>
                       <FileCheck className="size-4" />
-                      Gửi duyệt chứng chỉ
+                      Submit for Approval
                     </>
                   )}
                 </Button>
@@ -1366,7 +1314,8 @@ export function TrainerProfile() {
           </div>
         </div>
       )}
-      {/* Modal Xác nhận xóa chứng chỉ (UC-44.3) */}
+
+      {/* Delete Certificate Confirmation Modal */}
       {certToDelete && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
@@ -1382,23 +1331,22 @@ export function TrainerProfile() {
               </div>
               <div>
                 <h3 className="font-bold text-base text-white">
-                  Xác nhận xóa chứng chỉ
+                  Confirm Certificate Deletion
                 </h3>
                 <p className="text-xs text-zinc-400">
-                  Hành động này không thể hoàn tác
+                  This action cannot be undone
                 </p>
               </div>
             </div>
 
             <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/60 p-3.5 text-xs text-zinc-300">
-              <p>Bạn có chắc chắn muốn xóa chứng chỉ:</p>
+              <p>Are you sure you want to delete certificate:</p>
               <p className="font-bold text-white mt-1 text-sm">
                 {certToDelete.name}
               </p>
               {certToDelete.status === "APPROVED" && (
                 <p className="mt-2 text-amber-400 text-[11px] leading-relaxed">
-                  Lưu ý: Đây là chứng chỉ đã được Quản lý xác thực. Nếu xóa,
-                  chứng chỉ sẽ bị gỡ bỏ khỏi hồ sơ công khai của bạn.
+                  Note: This certificate was verified by management. Deleting it will remove it from your public profile.
                 </p>
               )}
             </div>
@@ -1410,7 +1358,7 @@ export function TrainerProfile() {
                 disabled={isDeletingCert}
                 onClick={() => setCertToDelete(null)}
               >
-                Hủy
+                Cancel
               </Button>
               <Button
                 type="button"
@@ -1422,12 +1370,12 @@ export function TrainerProfile() {
                 {isDeletingCert ? (
                   <>
                     <Loader2 className="size-4 animate-spin" />
-                    Đang xóa...
+                    Deleting...
                   </>
                 ) : (
                   <>
                     <Trash2 className="size-4" />
-                    Xác nhận xóa
+                    Confirm Delete
                   </>
                 )}
               </Button>

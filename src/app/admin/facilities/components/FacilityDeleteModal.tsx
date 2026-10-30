@@ -7,8 +7,6 @@ import {
   X,
   Loader2,
   ShieldAlert,
-  Hash,
-  Building,
   MapPin,
 } from "lucide-react";
 import { Facility } from "../types";
@@ -31,7 +29,6 @@ export default function FacilityDeleteModal({
   isOpen,
   onClose,
   onSuccess,
-  getAccessToken,
   showToast,
 }: FacilityDeleteModalProps) {
   const [isDeleting, setIsDeleting] = useState(false);
@@ -47,15 +44,15 @@ export default function FacilityDeleteModal({
       await api.delete(`/api/facilities/${facility.id}`);
 
       showToast.success(
-        "Xóa thiết bị thành công",
-        `Đã lưu trữ lịch sử và gỡ bỏ thiết bị: ${facility.name}`
+        "Equipment Deleted Successfully",
+        `Archived and removed equipment: ${facility.name}`
       );
 
       onSuccess(facility.id);
       onClose();
     } catch (err: any) {
-      setErrorMessage(err.message || "Đã xảy ra lỗi khi xóa thiết bị.");
-      showToast.error("Lỗi khi xóa thiết bị", err.message);
+      setErrorMessage(err.message || "An error occurred while deleting equipment.");
+      showToast.error("Failed to Delete Equipment", err.message);
     } finally {
       setIsDeleting(false);
     }
@@ -74,10 +71,10 @@ export default function FacilityDeleteModal({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-white tracking-wide">
-                  Xác Nhận Xóa / Thanh Lý
+                  Confirm Deletion / Retirement
                 </h2>
               </div>
-              <p className="text-xs text-zinc-400">Hành động gỡ bỏ tài sản khỏi danh mục hoạt động</p>
+              <p className="text-xs text-zinc-400">Action removes asset from active operations</p>
             </div>
           </div>
           <button
@@ -98,7 +95,7 @@ export default function FacilityDeleteModal({
           )}
 
           <p className="text-xs text-zinc-300 leading-relaxed">
-            Bạn có chắc chắn muốn xóa thiết bị sau đây khỏi danh mục trang thiết bị hoạt động?
+            Are you sure you want to remove the following equipment from active gym inventory?
           </p>
 
           {/* Asset Recap Card */}
@@ -136,19 +133,19 @@ export default function FacilityDeleteModal({
             {facility.location && (
               <div className="text-[11px] text-zinc-400 flex items-center gap-1.5 pt-2 border-t border-white/[0.07]">
                 <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                <span className="truncate">Vị trí: {facility.location}</span>
+                <span className="truncate">Location: {facility.location}</span>
               </div>
             )}
           </div>
 
-          {/* Soft-Delete Data Integrity Guarantee Notice (BR-079, BR-080) */}
+          {/* Soft-Delete Data Integrity Guarantee Notice */}
           <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[11px] leading-relaxed flex items-start gap-2">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
             <div>
               <strong className="font-semibold block text-amber-200 mb-0.5">
-                Chính sách bảo toàn dữ liệu (Soft-delete):
+                Data Retention Policy (Soft-delete):
               </strong>
-              Thiết bị sẽ được đánh dấu ngừng hoạt động và ẩn khỏi danh sách. Toàn bộ nhật ký bảo trì và dữ liệu lịch sử được lưu trữ an toàn trong cơ sở dữ liệu.
+              The equipment will be marked inactive and hidden from active lists. All maintenance logs and historical records remain safely archived in the system database.
             </div>
           </div>
         </div>
@@ -161,24 +158,24 @@ export default function FacilityDeleteModal({
             disabled={isDeleting}
             className="px-4 py-2 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] rounded-xl text-xs font-semibold text-zinc-300 hover:text-white transition-colors cursor-pointer"
           >
-            Hủy Bỏ
+            Cancel
           </button>
 
           <button
             type="button"
             onClick={handleDelete}
             disabled={isDeleting}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/25 disabled:opacity-50 flex items-center gap-1.5 transition-all"
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/25 disabled:opacity-50 flex items-center gap-1.5 transition-all cursor-pointer"
           >
             {isDeleting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Đang xóa...
+                Deleting...
               </>
             ) : (
               <>
                 <Trash2 className="w-4 h-4" />
-                Xác Nhận Xóa Thiết Bị
+                Confirm Deletion
               </>
             )}
           </button>

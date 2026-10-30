@@ -297,15 +297,15 @@ export default function TrainerScheduleView() {
     const todayStr = getLocalDateKey(new Date());
 
     const dayNames = [
-      "Chủ Nhật",
-      "Thứ Hai",
-      "Thứ Ba",
-      "Thứ Tư",
-      "Thứ Năm",
-      "Thứ Sáu",
-      "Thứ Bảy",
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
     ];
-    const shortNames = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+    const shortNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
     const curr = new Date(start);
     let safetyCount = 0;
@@ -375,27 +375,27 @@ export default function TrainerScheduleView() {
       case "COMPLETED":
         return {
           bg: "bg-blue-500/10 text-blue-400 border-blue-500/25",
-          text: "Hoàn thành",
+          text: "Completed",
         };
       case "SCHEDULED":
         return isPast
           ? {
               bg: "bg-zinc-800 text-zinc-400 border-zinc-700/60",
-              text: "Đã qua",
+              text: "Past",
             }
           : {
               bg: "bg-emerald-500/10 text-emerald-400 border-emerald-500/25",
-              text: "Sắp diễn ra",
+              text: "Upcoming",
             };
       case "RESCHEDULED":
         return {
           bg: "bg-amber-500/10 text-amber-400 border-amber-500/25",
-          text: "Đã dời",
+          text: "Rescheduled",
         };
       case "CANCELLED":
         return {
           bg: "bg-rose-500/10 text-rose-400 border-rose-500/25",
-          text: "Đã hủy",
+          text: "Cancelled",
         };
       default:
         return {
@@ -432,11 +432,11 @@ export default function TrainerScheduleView() {
           <ShieldAlert className="w-8 h-8" />
         </div>
         <div className="space-y-2">
-          <h3 className="text-lg font-black text-white">Bạn không có quyền truy cập trang này</h3>
+          <h3 className="text-lg font-black text-white">You do not have permission to access this page</h3>
           <p className="text-xs text-zinc-400 leading-relaxed max-w-md">
             {error?.response?.data?.message ||
               error?.message ||
-              "Chức năng tra cứu thời khóa biểu & lịch dạy của Huấn luyện viên chỉ dành cho Quản lý (Manager) và Quản trị viên (Admin)."}
+              "Trainer schedule lookup is restricted to Managers and Administrators."}
           </p>
         </div>
         <div className="flex items-center gap-3 pt-3">
@@ -444,13 +444,13 @@ export default function TrainerScheduleView() {
             href="/admin/dashboard"
             className="px-4 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold rounded-xl transition cursor-pointer"
           >
-            Về Trang Quản Trị
+            Back to Dashboard
           </Link>
           <button
             onClick={() => mutate()}
             className="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 text-xs font-black rounded-xl transition cursor-pointer"
           >
-            Thử lại
+            Try Again
           </button>
         </div>
       </div>
@@ -469,7 +469,7 @@ export default function TrainerScheduleView() {
               <button
                 onClick={() => handleShiftWeek(-1)}
                 className="p-1.5 rounded-md hover:bg-white/[0.05] text-zinc-400 hover:text-white transition-colors cursor-pointer"
-                title="Tuần trước"
+                title="Previous Week"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -481,12 +481,12 @@ export default function TrainerScheduleView() {
                     : "text-zinc-400 hover:text-white"
                 }`}
               >
-                Tuần này
+                This Week
               </button>
               <button
                 onClick={() => handleShiftWeek(1)}
                 className="p-1.5 rounded-md hover:bg-white/[0.05] text-zinc-400 hover:text-white transition-colors cursor-pointer"
-                title="Tuần sau"
+                title="Next Week"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -502,13 +502,13 @@ export default function TrainerScheduleView() {
             {/* Quick counters */}
             <div className="hidden sm:flex items-center gap-2 text-xs">
               <span className="px-2.5 py-1 rounded-lg bg-[#090d14] border border-white/[0.08] text-zinc-300 tabular-nums">
-                Tổng: <span className="text-white font-medium">{timingCounts.all} ca</span>
+                Total: <span className="text-white font-medium">{timingCounts.all} sessions</span>
               </span>
               <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 tabular-nums font-medium">
-                Sắp tới: {timingCounts.upcoming}
+                Upcoming: {timingCounts.upcoming}
               </span>
               <span className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-400 tabular-nums">
-                Đã qua: {timingCounts.past}
+                Past: {timingCounts.past}
               </span>
             </div>
 
@@ -522,7 +522,7 @@ export default function TrainerScheduleView() {
                   isRefreshing ? "animate-spin text-emerald-400" : ""
                 }`}
               />
-              <span className="hidden sm:inline">Làm mới</span>
+              <span className="hidden sm:inline">Refresh</span>
             </button>
           </div>
         </div>
@@ -542,7 +542,7 @@ export default function TrainerScheduleView() {
               className="bg-transparent border-none text-xs text-white focus:outline-none font-medium w-full cursor-pointer"
             >
               <option value="ALL" className="bg-[#111622]">
-                Tất cả Huấn Luyện Viên
+                All Personal Trainers
               </option>
               {(cachedTrainers.length > 0
                 ? cachedTrainers
@@ -553,7 +553,7 @@ export default function TrainerScheduleView() {
                   value={tw.trainerId}
                   className="bg-[#111622]"
                 >
-                  HLV {cleanTrainerName(tw.fullName)} ({tw.sessionCount} ca)
+                  PT {cleanTrainerName(tw.fullName)} ({tw.sessionCount} sessions)
                 </option>
               ))}
             </select>
@@ -568,19 +568,19 @@ export default function TrainerScheduleView() {
               className="bg-transparent border-none text-xs text-white focus:outline-none font-medium w-full cursor-pointer"
             >
               <option value="ALL" className="bg-[#111622]">
-                Tất cả trạng thái
+                All Statuses
               </option>
               <option value="SCHEDULED" className="bg-[#111622]">
-                Sắp diễn ra
+                Upcoming
               </option>
               <option value="COMPLETED" className="bg-[#111622]">
-                Đã hoàn thành
+                Completed
               </option>
               <option value="RESCHEDULED" className="bg-[#111622]">
-                Đã dời lịch
+                Rescheduled
               </option>
               <option value="CANCELLED" className="bg-[#111622]">
-                Đã hủy
+                Cancelled
               </option>
             </select>
           </div>
@@ -594,16 +594,16 @@ export default function TrainerScheduleView() {
               className="bg-transparent border-none text-xs text-white focus:outline-none font-medium w-full cursor-pointer"
             >
               <option value="ALL" className="bg-[#111622]">
-                Tất cả các ca
+                All Shifts
               </option>
               <option value="MORNING" className="bg-[#111622]">
-                Ca sáng (06:00 - 12:00)
+                Morning (06:00 - 12:00)
               </option>
               <option value="AFTERNOON" className="bg-[#111622]">
-                Ca chiều (12:00 - 17:00)
+                Afternoon (12:00 - 17:00)
               </option>
               <option value="EVENING" className="bg-[#111622]">
-                Ca tối (17:00 - 22:00)
+                Evening (17:00 - 22:00)
               </option>
             </select>
           </div>
@@ -613,7 +613,7 @@ export default function TrainerScheduleView() {
             <Search className="w-4 h-4 text-zinc-500 shrink-0" />
             <input
               type="text"
-              placeholder="Tìm HLV, học viên, gói tập..."
+              placeholder="Search trainer, member, package..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="bg-transparent border-none text-xs text-white placeholder-zinc-500 focus:outline-none font-normal w-full"
@@ -633,7 +633,7 @@ export default function TrainerScheduleView() {
                   : "text-zinc-400 hover:text-white"
               }`}
             >
-              Tất cả ({timingCounts.all})
+              All ({timingCounts.all})
             </button>
             <button
               onClick={() => setTimingFilter("UPCOMING")}
@@ -643,7 +643,7 @@ export default function TrainerScheduleView() {
                   : "text-zinc-400 hover:text-emerald-400"
               }`}
             >
-              <span>Sắp tới ({timingCounts.upcoming})</span>
+              <span>Upcoming ({timingCounts.upcoming})</span>
             </button>
             <button
               onClick={() => setTimingFilter("PAST")}
@@ -653,7 +653,7 @@ export default function TrainerScheduleView() {
                   : "text-zinc-400 hover:text-zinc-300"
               }`}
             >
-              <span>Đã qua ({timingCounts.past})</span>
+              <span>Past ({timingCounts.past})</span>
             </button>
           </div>
 
@@ -668,7 +668,7 @@ export default function TrainerScheduleView() {
               }`}
             >
               <CalendarDays className="w-3.5 h-3.5" />
-              <span>Lịch tuần</span>
+              <span>Weekly Calendar</span>
             </button>
             <button
               onClick={() => setViewMode("table")}
@@ -679,7 +679,7 @@ export default function TrainerScheduleView() {
               }`}
             >
               <List className="w-3.5 h-3.5" />
-              <span>Danh sách</span>
+              <span>List View</span>
             </button>
           </div>
         </div>
@@ -692,12 +692,12 @@ export default function TrainerScheduleView() {
             <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0" />
             <div>
               <p className="text-sm font-bold text-rose-300">
-                Không thể tải dữ liệu thời khóa biểu
+                Unable to load schedule data
               </p>
               <p className="text-xs text-rose-400/90">
                 {error?.response?.data?.message ||
                   error?.message ||
-                  "Đã xảy ra lỗi khi kết nối tới máy chủ hoặc không đủ quyền hạn."}
+                  "An error occurred connecting to the server or insufficient permissions."}
               </p>
             </div>
           </div>
@@ -705,7 +705,7 @@ export default function TrainerScheduleView() {
             onClick={() => mutate()}
             className="px-3 py-1.5 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl transition cursor-pointer"
           >
-            Thử lại
+            Try Again
           </button>
         </div>
       )}
@@ -719,7 +719,7 @@ export default function TrainerScheduleView() {
             </div>
             <div>
               <h4 className="text-xs font-bold text-amber-300">
-                Lịch nghỉ phép Huấn luyện viên trong tuần ({data.dayOffs.length} lượt nghỉ đã duyệt)
+                Trainer Leave of Absence this Week ({data.dayOffs.length} approved leave requests)
               </h4>
               <p className="text-[11px] text-amber-200/80 mt-0.5">
                 {data.dayOffs
@@ -752,7 +752,7 @@ export default function TrainerScheduleView() {
             <div className="flex items-center gap-2">
               <List className="w-4 h-4 text-emerald-400" />
               <h3 className="text-xs font-black uppercase text-white tracking-wider">
-                Danh Sách Ca Huấn Luyện ({displayedSessions.length} ca)
+                Coaching Sessions List ({displayedSessions.length} sessions)
               </h3>
             </div>
           </div>
@@ -760,16 +760,16 @@ export default function TrainerScheduleView() {
           {isLoading ? (
             <div className="p-16 text-center text-zinc-400 flex flex-col items-center justify-center gap-3">
               <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-              <p className="text-xs font-bold">Đang tải danh sách ca dạy...</p>
+              <p className="text-xs font-bold">Loading coaching sessions...</p>
             </div>
           ) : displayedSessions.length === 0 ? (
             <div className="p-16 text-center text-zinc-400 flex flex-col items-center justify-center gap-2">
               <Inbox className="w-10 h-10 text-zinc-600 mb-1" />
               <p className="text-sm font-bold text-zinc-300">
-                Không tìm thấy ca dạy nào phù hợp với bộ lọc.
+                No coaching sessions match the current filters.
               </p>
               <p className="text-xs text-zinc-500">
-                Hãy thử chọn tuần khác hoặc thay đổi bộ lọc Huấn luyện viên.
+                Try selecting another week or adjusting the trainer filters.
               </p>
             </div>
           ) : (
@@ -777,12 +777,12 @@ export default function TrainerScheduleView() {
               <table className="w-full text-left text-xs text-zinc-300">
                 <thead className="bg-zinc-900/80 text-zinc-400 uppercase tracking-wider text-[10px] font-black border-b border-zinc-800">
                   <tr>
-                    <th className="px-4 py-3">Thời gian</th>
-                    <th className="px-4 py-3">Huấn luyện viên</th>
-                    <th className="px-4 py-3">Học viên</th>
-                    <th className="px-4 py-3">Gói tập</th>
-                    <th className="px-4 py-3">Trạng thái</th>
-                    <th className="px-4 py-3 text-right">Chi tiết</th>
+                    <th className="px-4 py-3">Time</th>
+                    <th className="px-4 py-3">Trainer</th>
+                    <th className="px-4 py-3">Member</th>
+                    <th className="px-4 py-3">Package</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Details</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/60">
@@ -813,7 +813,7 @@ export default function TrainerScheduleView() {
                             HLV {cleanTrainerName(sess.trainer.fullName)}
                           </div>
                           <div className="text-[10px] text-purple-400 font-medium">
-                            {sess.trainer.specialization || "PT Cá Nhân"}
+                            {sess.trainer.specialization || "Personal Trainer"}
                           </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
@@ -828,7 +828,7 @@ export default function TrainerScheduleView() {
                         </td>
                         <td className="px-4 py-3">
                           <div className="font-medium text-zinc-300 truncate max-w-[180px]">
-                            {sess.package?.name || "Gói Huấn Luyện PT"}
+                            {sess.package?.name || "PT Coaching Package"}
                           </div>
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
@@ -845,7 +845,7 @@ export default function TrainerScheduleView() {
                               setSelectedSession(sess);
                             }}
                             className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-colors cursor-pointer"
-                            title="Xem chi tiết ca tập"
+                            title="View session details"
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>

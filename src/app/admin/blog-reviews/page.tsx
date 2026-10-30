@@ -12,7 +12,6 @@ import {
   RefreshCw,
   Send,
   Calendar,
-  User,
   Phone,
   Mail,
   Package,
@@ -29,7 +28,7 @@ interface BlogPost {
   authorAvatar: string;
   category: string;
   submittedDate: string;
-  status: "Chờ duyệt" | "Đã duyệt" | "Từ chối";
+  status: "Pending" | "Approved" | "Rejected";
   content: string;
 }
 
@@ -45,7 +44,7 @@ interface ReviewFeed {
   rating: number;
   comment: string;
   replyText?: string | null;
-  status: "Chưa trả lời" | "Đã trả lời";
+  status: "Unanswered" | "Replied";
   createdAt?: string;
   formattedDate: string;
 }
@@ -106,49 +105,49 @@ export default function AdminBlogReviewsPage() {
   const [blogs, setBlogs] = useState<BlogPost[]>([
     {
       id: "blog-1",
-      title: "Chế Độ Ăn Keto: Lợi Ích Và Những Sai Lầm Phổ Biến Cần Tránh",
+      title: "Keto Diet: Proven Benefits and Common Pitfalls to Avoid",
       coverImage:
         "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=300&auto=format&fit=crop",
-      authorName: "HLV Lê Văn Tiến",
+      authorName: "Coach Le Van Tien",
       authorAvatar:
         "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=150&auto=format&fit=crop",
-      category: "Dinh dưỡng",
-      submittedDate: "21/08/2026",
-      status: "Chờ duyệt",
+      category: "Nutrition",
+      submittedDate: "08/21/2026",
+      status: "Pending",
       content:
-        "Chế độ ăn kiêng Ketogenic (Keto) là chế độ ăn ít carbohydrate, nhiều chất béo giúp cơ thể đốt cháy năng lượng hiệu quả. Tuy nhiên, nhiều người mới bắt đầu thường gặp sai lầm cắt giảm carb quá đột ngột dẫn đến mệt mỏi, hay không bổ sung đủ lượng nước và muối khoáng cần thiết...",
+        "The Ketogenic (Keto) diet focuses on high fat and low carbohydrate intake to transition the body into ketosis. However, beginners often cut carbs too abruptly leading to keto flu, fatigue, or failing to maintain adequate hydration and electrolyte balance...",
     },
     {
       id: "blog-2",
-      title: "5 Bài Tập Giúp Cải Thiện Tư Thế Đứng Cho Dân Văn Phòng",
+      title: "5 Exercises to Fix Upper Crossed Syndrome and Posture",
       coverImage:
         "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?q=80&w=300&auto=format&fit=crop",
-      authorName: "HLV Nguyễn Thị Mai",
+      authorName: "Coach Nguyen Thi Mai",
       authorAvatar:
         "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop",
-      category: "Kiến thức tập luyện",
-      submittedDate: "22/08/2026",
-      status: "Chờ duyệt",
+      category: "Workout Science",
+      submittedDate: "08/22/2026",
+      status: "Pending",
       content:
-        "Tư thế gù lưng và đau vai gáy là vấn đề nan giải của 90% dân công sở. Bằng việc thực hiện các bài tập giãn cơ lưng ngực đơn giản như Cat-Cow, Child's Pose và bài tập cường cơ lưng giữa (Face pull, Band pull-apart), bạn hoàn toàn có thể khôi phục đường cong sinh lý cột sống...",
+        "Rounded shoulders and forward head posture affect over 90% of office workers. By incorporating chest openers like Cat-Cow and Child's Pose with upper-back strengtheners such as Face Pulls and Band Pull-Aparts, you can effectively restore spinal alignment...",
     },
     {
       id: "blog-3",
-      title: "Hướng Dẫn Tập Squat Chuẩn Form Cho Người Mới Bắt Đầu",
+      title: "Mastering the Barbell Squat: Technique & Form Fundamentals",
       coverImage:
         "https://images.unsplash.com/photo-1574680096145-d05b474e2155?q=80&w=300&auto=format&fit=crop",
-      authorName: "HLV Đỗ Hoàng Long",
+      authorName: "Coach Do Hoang Long",
       authorAvatar:
         "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?q=80&w=150&auto=format&fit=crop",
-      category: "Bài tập cơ bản",
-      submittedDate: "20/08/2026",
-      status: "Chờ duyệt",
+      category: "Fundamentals",
+      submittedDate: "08/20/2026",
+      status: "Pending",
       content:
-        "Squat là vua của các bài tập thân dưới, nhưng tập sai form sẽ gây áp lực cực lớn lên khớp gối và cột sống thắt lưng. Hãy chắc chắn rằng bạn mở rộng chân bằng vai, hướng mũi chân ra ngoài 15-30 độ, và luôn giữ thẳng lưng trong suốt quá trình hạ hông...",
+        "The squat is the king of lower body movements, but improper mechanics place undue stress on knees and lumbar spine. Keep feet shoulder-width apart, toes angled 15-30 degrees outward, and maintain a braced neutral spine throughout the descent...",
     },
   ]);
 
-  // Tải danh sách đánh giá phòng gym thực tế từ API (UC-52.1)
+  // Load gym reviews from API (UC-52.1)
   const fetchGymReviews = useCallback(async () => {
     setIsLoadingReviews(true);
     try {
@@ -177,7 +176,7 @@ export default function AdminBlogReviewsPage() {
       }
     } catch (err) {
       console.warn(
-        "Không thể tải danh sách đánh giá từ API, sử dụng dữ liệu dự phòng:",
+        "Could not load reviews from API, using fallback data:",
         err,
       );
     } finally {
@@ -185,7 +184,7 @@ export default function AdminBlogReviewsPage() {
     }
   }, [ratingFilter, reviewSearch]);
 
-  // Tải chi tiết một đánh giá phòng gym (UC-52.2)
+  // Load single review details (UC-52.2)
   const handleOpenReviewDetail = async (reviewId: string) => {
     setIsLoadingDetail(true);
     try {
@@ -199,8 +198,8 @@ export default function AdminBlogReviewsPage() {
         setSelectedReviewDetail(res.data);
       }
     } catch (err) {
-      console.error("Lỗi khi tải chi tiết đánh giá:", err);
-      triggerToast("Không thể tải chi tiết đánh giá phòng gym.");
+      console.error("Error loading review details:", err);
+      triggerToast("Could not load gym review details.");
     } finally {
       setIsLoadingDetail(false);
     }
@@ -215,16 +214,16 @@ export default function AdminBlogReviewsPage() {
   // Actions
   const approveBlog = (id: string, title: string) => {
     setBlogs(
-      blogs.map((b) => (b.id === id ? { ...b, status: "Đã duyệt" } : b)),
+      blogs.map((b) => (b.id === id ? { ...b, status: "Approved" } : b)),
     );
     setSelectedBlog(null);
-    triggerToast(`Đã duyệt và xuất bản bài viết "${title}"!`);
+    triggerToast(`Approved and published article "${title}"!`);
   };
 
   const rejectBlog = (id: string, title: string) => {
-    setBlogs(blogs.map((b) => (b.id === id ? { ...b, status: "Từ chối" } : b)));
+    setBlogs(blogs.map((b) => (b.id === id ? { ...b, status: "Rejected" } : b)));
     setSelectedBlog(null);
-    triggerToast(`Đã từ chối phê duyệt bài viết "${title}".`);
+    triggerToast(`Rejected article "${title}".`);
   };
 
   const submitReviewReply = (e: React.FormEvent) => {
@@ -236,7 +235,7 @@ export default function AdminBlogReviewsPage() {
         if (r.id === selectedReview.id) {
           return {
             ...r,
-            status: "Đã trả lời",
+            status: "Replied",
             replyText: replyInput.trim(),
           };
         }
@@ -246,10 +245,10 @@ export default function AdminBlogReviewsPage() {
 
     setSelectedReview(null);
     setReplyInput("");
-    triggerToast(`Đã lưu phản hồi cho hội viên ${selectedReview.memberName}!`);
+    triggerToast(`Saved response for member ${selectedReview.memberName}!`);
   };
 
-  const pendingBlogs = blogs.filter((b) => b.status === "Chờ duyệt");
+  const pendingBlogs = blogs.filter((b) => b.status === "Pending");
 
   return (
     <div className="space-y-6 animate-fade-in text-zinc-100">
@@ -265,10 +264,10 @@ export default function AdminBlogReviewsPage() {
       <div>
         <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
           <BookOpen className="w-6 h-6 text-emerald-400" />
-          Kiểm duyệt Blog & Đánh giá
+          Blog Moderation & Reviews
         </h1>
         <p className="text-xs text-zinc-400 mt-1">
-          Quản lý các bài viết kiến thức và tra cứu danh sách đánh giá thực tế của hội viên
+          Review community knowledge articles and manage member gym feedback and ratings
         </p>
       </div>
 
@@ -277,9 +276,9 @@ export default function AdminBlogReviewsPage() {
         <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-5 shadow-xs flex items-center justify-between">
           <div className="space-y-0.5 text-left">
             <p className="text-[10px] text-zinc-400 font-medium uppercase tracking-wider">
-              Blog đã xuất bản
+              Published Articles
             </p>
-            <p className="text-xl font-bold text-white tabular-nums">42 bài viết</p>
+            <p className="text-xl font-bold text-white tabular-nums">42 articles</p>
           </div>
           <span className="p-2.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg">
             <BookOpen className="w-5 h-5" />
@@ -289,7 +288,7 @@ export default function AdminBlogReviewsPage() {
         <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-5 shadow-xs flex items-center justify-between">
           <div className="space-y-0.5 text-left">
             <p className="text-[10px] text-zinc-400 font-medium uppercase tracking-wider">
-              Điểm đánh giá trung bình
+              Average Rating Score
             </p>
             <div className="text-xl font-bold text-white flex items-center gap-1.5 tabular-nums">
               <Star className="w-4 h-4 fill-amber-400 text-amber-400 shrink-0 stroke-none" />
@@ -304,10 +303,10 @@ export default function AdminBlogReviewsPage() {
         <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-5 shadow-xs flex items-center justify-between">
           <div className="space-y-0.5 text-left">
             <p className="text-[10px] text-zinc-400 font-medium uppercase tracking-wider">
-              Tổng lượt đánh giá phòng tập
+              Total Facility Reviews
             </p>
             <p className="text-xl font-bold text-white tabular-nums">
-              {reviewStats.totalReviews} lượt đánh giá
+              {reviewStats.totalReviews} reviews
             </p>
           </div>
           <span className="p-2.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-lg">
@@ -326,7 +325,7 @@ export default function AdminBlogReviewsPage() {
               : "bg-zinc-900 border-zinc-800/40 text-zinc-400 hover:text-zinc-200"
           }`}
         >
-          Bài Viết Chờ Duyệt ({pendingBlogs.length})
+          Pending Articles ({pendingBlogs.length})
         </button>
         <button
           onClick={() => setActiveTab("review")}
@@ -336,7 +335,7 @@ export default function AdminBlogReviewsPage() {
               : "bg-zinc-900 border-zinc-800/40 text-zinc-400 hover:text-zinc-200"
           }`}
         >
-          Đánh Giá Phòng Gym ({reviews.length})
+          Gym Reviews ({reviews.length})
         </button>
       </div>
 
@@ -348,22 +347,22 @@ export default function AdminBlogReviewsPage() {
               <thead>
                 <tr className="border-b border-white/[0.07] bg-[#090d14]">
                   <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
-                    Ảnh bìa & Tiêu đề
+                    Cover & Title
                   </th>
                   <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
-                    Tác giả
+                    Author
                   </th>
                   <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
-                    Danh mục
+                    Category
                   </th>
                   <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
-                    Ngày nộp
+                    Submitted Date
                   </th>
                   <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
-                    Trạng thái
+                    Status
                   </th>
                   <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider text-right">
-                    Kiểm duyệt
+                    Moderation
                   </th>
                 </tr>
               </thead>
@@ -397,12 +396,12 @@ export default function AdminBlogReviewsPage() {
                       <td className="p-4 font-bold text-emerald-400">
                         {b.category}
                       </td>
-                      <td className="p-4 text-zinc-450 font-bold">
+                      <td className="p-4 text-zinc-400 font-bold">
                         {b.submittedDate}
                       </td>
                       <td className="p-4">
                         <span className="px-2 py-0.5 bg-orange-500/10 border border-orange-500/20 text-orange-400 text-[8px] font-black rounded uppercase">
-                          Chờ duyệt
+                          Pending
                         </span>
                       </td>
                       <td className="p-4 text-right">
@@ -410,8 +409,7 @@ export default function AdminBlogReviewsPage() {
                           onClick={() => setSelectedBlog(b)}
                           className="px-3 py-1.5 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 hover:text-white text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1 ml-auto"
                         >
-                          <Eye className="w-3.5 h-3.5 text-zinc-550" /> Xem &
-                          Duyệt
+                          <Eye className="w-3.5 h-3.5 text-zinc-400" /> Review
                         </button>
                       </td>
                     </tr>
@@ -420,9 +418,9 @@ export default function AdminBlogReviewsPage() {
                   <tr>
                     <td
                       colSpan={6}
-                      className="text-center py-16 text-zinc-550 font-bold"
+                      className="text-center py-16 text-zinc-500 font-bold"
                     >
-                      Không có bài viết nào đang chờ duyệt.
+                      No articles currently pending review.
                     </td>
                   </tr>
                 )}
@@ -444,14 +442,14 @@ export default function AdminBlogReviewsPage() {
                 value={reviewSearch}
                 onChange={(e) => setReviewSearch(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && fetchGymReviews()}
-                placeholder="Tìm tên hội viên, nội dung..."
+                placeholder="Search member name, feedback..."
                 className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25"
               />
             </div>
 
             <div className="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
               <span className="text-xs font-bold text-zinc-400 flex items-center gap-1">
-                <Filter className="w-3.5 h-3.5" /> Lọc sao:
+                <Filter className="w-3.5 h-3.5" /> Rating:
               </span>
               <button
                 onClick={() => setRatingFilter(null)}
@@ -461,7 +459,7 @@ export default function AdminBlogReviewsPage() {
                     : "bg-zinc-900 text-zinc-400 hover:text-white"
                 }`}
               >
-                Tất cả
+                All
               </button>
               {[5, 4, 3, 2, 1].map((s) => (
                 <button
@@ -481,7 +479,7 @@ export default function AdminBlogReviewsPage() {
               <button
                 onClick={() => fetchGymReviews()}
                 className="p-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white rounded-lg transition-colors cursor-pointer"
-                title="Làm mới"
+                title="Refresh"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${isLoadingReviews ? "animate-spin" : ""}`}
@@ -497,22 +495,22 @@ export default function AdminBlogReviewsPage() {
                 <thead>
                   <tr className="border-b border-white/[0.07] bg-[#090d14]">
                     <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
-                      Hội viên
+                      Member
                     </th>
                     <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
-                      Ngày đánh giá
+                      Review Date
                     </th>
                     <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
-                      Số sao
+                      Rating
                     </th>
                     <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
-                      Nội dung phản ánh (Cơ sở vật chất / Vệ sinh)
+                      Feedback (Facilities / Cleanliness)
                     </th>
                     <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
-                      Trạng thái
+                      Status
                     </th>
                     <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider text-right">
-                      Thao tác
+                      Actions
                     </th>
                   </tr>
                 </thead>
@@ -523,7 +521,7 @@ export default function AdminBlogReviewsPage() {
                         colSpan={6}
                         className="text-center py-16 text-zinc-500 font-bold"
                       >
-                        Đang tải danh sách đánh giá từ hệ thống...
+                        Loading reviews from system...
                       </td>
                     </tr>
                   ) : reviews.length > 0 ? (
@@ -535,7 +533,7 @@ export default function AdminBlogReviewsPage() {
                         <td className="p-4">
                           <div className="flex items-center gap-2.5">
                             <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0">
-                              {r.memberName ? r.memberName[0] : "H"}
+                              {r.memberName ? r.memberName[0] : "M"}
                             </div>
                             <div>
                               <div className="font-extrabold text-white">
@@ -567,14 +565,14 @@ export default function AdminBlogReviewsPage() {
                           <p className="line-clamp-2">{r.comment}</p>
                           {r.replyText && (
                             <p className="text-[11px] text-emerald-400 mt-1 pl-2 border-l-2 border-emerald-500/40">
-                              Phản hồi: {r.replyText}
+                              Response: {r.replyText}
                             </p>
                           )}
                         </td>
                         <td className="p-4">
                           <span
                             className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${
-                              r.status === "Đã trả lời"
+                              r.status === "Replied"
                                 ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                                 : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
                             }`}
@@ -587,17 +585,16 @@ export default function AdminBlogReviewsPage() {
                             <button
                               onClick={() => handleOpenReviewDetail(r.id)}
                               className="px-2.5 py-1.5 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 hover:text-white text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
-                              title="Xem chi tiết"
+                              title="View details"
                             >
-                              <Eye className="w-3.5 h-3.5 text-zinc-400" /> Chi
-                              tiết
+                              <Eye className="w-3.5 h-3.5 text-zinc-400" /> Details
                             </button>
                             <button
                               onClick={() => setSelectedReview(r)}
                               className="px-2.5 py-1.5 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
-                              title="Phản hồi đánh giá"
+                              title="Reply to review"
                             >
-                              <MessageSquare className="w-3.5 h-3.5" /> Phản hồi
+                              <MessageSquare className="w-3.5 h-3.5" /> Reply
                             </button>
                           </div>
                         </td>
@@ -607,9 +604,9 @@ export default function AdminBlogReviewsPage() {
                     <tr>
                       <td
                         colSpan={6}
-                        className="text-center py-16 text-zinc-550 font-bold"
+                        className="text-center py-16 text-zinc-500 font-bold"
                       >
-                        Không có đánh giá nào phù hợp với bộ lọc hiện tại.
+                        No reviews match the current filter.
                       </td>
                     </tr>
                   )}
@@ -620,14 +617,14 @@ export default function AdminBlogReviewsPage() {
         </div>
       )}
 
-      {/* MODAL 1: XEM & DUYỆT BÀI VIẾT */}
+      {/* MODAL 1: REVIEW BLOG POST */}
       {selectedBlog && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
           <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-[640px] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
             <div className="p-5 border-b border-white/[0.06] flex items-center justify-between">
               <h3 className="text-xs font-semibold uppercase text-white tracking-wider flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-emerald-400" />
-                Kiểm duyệt bài viết PT
+                Trainer Article Moderation
               </h3>
               <button
                 onClick={() => setSelectedBlog(null)}
@@ -663,17 +660,17 @@ export default function AdminBlogReviewsPage() {
                 />
                 <div className="text-left">
                   <p className="text-xs font-medium text-white">
-                    Tác giả: {selectedBlog.authorName}
+                    Author: {selectedBlog.authorName}
                   </p>
-                  <p className="text-[10px] text-zinc-500">
-                    Ngày gửi: {selectedBlog.submittedDate}
+                  <p className="text-[10px] text-zinc-400">
+                    Submitted: {selectedBlog.submittedDate}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-1">
                 <p className="text-[11px] font-medium text-zinc-400">
-                  Nội dung bài viết
+                  Article Content
                 </p>
                 <p className="text-xs text-zinc-300 leading-relaxed bg-[#090d14] p-4 border border-white/[0.08] rounded-xl whitespace-pre-line">
                   {selectedBlog.content}
@@ -687,28 +684,28 @@ export default function AdminBlogReviewsPage() {
                 onClick={() => rejectBlog(selectedBlog.id, selectedBlog.title)}
                 className="px-4 py-2 bg-rose-500/10 border border-rose-500/20 hover:bg-rose-500/20 text-rose-400 font-medium text-xs rounded-xl transition-colors cursor-pointer"
               >
-                Từ chối duyệt
+                Reject Article
               </button>
               <button
                 type="button"
                 onClick={() => approveBlog(selectedBlog.id, selectedBlog.title)}
                 className="px-4 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
               >
-                Duyệt & xuất bản
+                Approve & Publish
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* MODAL 2: PHẢN HỒI ĐÁNH GIÁ */}
+      {/* MODAL 2: REPLY TO REVIEW */}
       {selectedReview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
           <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-[440px] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
             <div className="p-5 border-b border-white/[0.06] flex items-center justify-between">
               <h3 className="text-xs font-semibold uppercase text-white tracking-wider flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-emerald-400" />
-                Phản hồi đánh giá
+                Reply to Review
               </h3>
               <button
                 onClick={() => setSelectedReview(null)}
@@ -737,7 +734,7 @@ export default function AdminBlogReviewsPage() {
                     </div>
                   </div>
                   <p className="text-[10px] text-zinc-400">
-                    Ngày đánh giá:{" "}
+                    Review Date:{" "}
                     <span className="font-medium text-zinc-300">
                       {selectedReview.formattedDate}
                     </span>
@@ -749,14 +746,14 @@ export default function AdminBlogReviewsPage() {
 
                 <div className="space-y-1.5">
                   <label className="block text-[11px] font-medium text-zinc-400">
-                    Nội dung phản hồi chính thức của phòng gym
+                    Official Gym Response Message
                   </label>
                   <textarea
                     required
                     rows={4}
                     value={replyInput}
                     onChange={(e) => setReplyInput(e.target.value)}
-                    placeholder="Nhập nội dung phản hồi của phòng gym..."
+                    placeholder="Enter official gym response message..."
                     className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/25 rounded-xl text-xs text-white focus:outline-none resize-none"
                   />
                 </div>
@@ -768,13 +765,13 @@ export default function AdminBlogReviewsPage() {
                   onClick={() => setSelectedReview(null)}
                   className="px-4 py-2 border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.05] text-zinc-300 font-medium text-xs rounded-xl cursor-pointer"
                 >
-                  Hủy
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   className="px-4 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Send className="w-3.5 h-3.5" /> Gửi phản hồi
+                  <Send className="w-3.5 h-3.5" /> Send Response
                 </button>
               </div>
             </form>
@@ -782,7 +779,7 @@ export default function AdminBlogReviewsPage() {
         </div>
       )}
 
-      {/* MODAL 3: XEM CHI TIẾT ĐÁNH GIÁ (UC-52.2: View Gym Reviews Detail - Staff) */}
+      {/* MODAL 3: VIEW REVIEW DETAILS (UC-52.2: View Gym Reviews Detail - Staff) */}
       {selectedReviewDetail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
           <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
@@ -794,10 +791,10 @@ export default function AdminBlogReviewsPage() {
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold text-white">
-                    Chi tiết đánh giá phòng gym
+                    Gym Facility Review Details
                   </h3>
                   <p className="text-[10px] text-zinc-400 font-mono">
-                    Mã đánh giá: {selectedReviewDetail.id}
+                    Review ID: {selectedReviewDetail.id}
                   </p>
                 </div>
               </div>
@@ -815,7 +812,7 @@ export default function AdminBlogReviewsPage() {
               <div className="bg-[#090d14] border border-white/[0.08] rounded-xl p-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] text-zinc-200 flex items-center justify-center font-semibold text-sm">
-                    {selectedReviewDetail.customer?.fullName?.[0] || "H"}
+                    {selectedReviewDetail.customer?.fullName?.[0] || "M"}
                   </div>
                   <div>
                     <h4 className="font-semibold text-sm text-white flex items-center gap-2">
@@ -853,7 +850,7 @@ export default function AdminBlogReviewsPage() {
               <div className="flex items-center justify-between bg-white/[0.02] border border-white/[0.06] px-4 py-3 rounded-xl text-xs">
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-zinc-400">
-                    Số sao đánh giá:
+                    Rating Score:
                   </span>
                   <div className="flex items-center gap-0.5 text-amber-400">
                     {Array.from({ length: selectedReviewDetail.rating }).map(
@@ -865,7 +862,7 @@ export default function AdminBlogReviewsPage() {
                       ),
                     )}
                     <span className="font-bold text-xs text-white ml-1.5 tabular-nums">
-                      {selectedReviewDetail.rating} / 5 sao
+                      {selectedReviewDetail.rating} / 5 stars
                     </span>
                   </div>
                 </div>
@@ -879,7 +876,7 @@ export default function AdminBlogReviewsPage() {
               {/* Qualitative Comment */}
               <div className="space-y-1.5 text-xs text-left">
                 <label className="font-medium text-zinc-400 text-[11px]">
-                  Nội dung phản ánh (Cơ sở vật chất & vệ sinh)
+                  Feedback Content (Facilities & Cleanliness)
                 </label>
                 <div className="p-4 bg-[#090d14] border border-white/[0.08] rounded-xl text-zinc-200 leading-relaxed whitespace-pre-line text-xs font-normal">
                   {selectedReviewDetail.comment}
@@ -889,7 +886,7 @@ export default function AdminBlogReviewsPage() {
               {/* Attached Images */}
               <div className="space-y-1.5 text-xs text-left">
                 <label className="font-medium text-zinc-400 text-[11px] flex items-center gap-1">
-                  <ImageIcon className="w-3 h-3 text-zinc-500" /> Hình ảnh đính kèm
+                  <ImageIcon className="w-3 h-3 text-zinc-500" /> Attached Images
                 </label>
                 {selectedReviewDetail.images &&
                 selectedReviewDetail.images.length > 0 ? (
@@ -909,7 +906,7 @@ export default function AdminBlogReviewsPage() {
                   </div>
                 ) : (
                   <div className="p-4 text-center bg-white/[0.02] rounded-xl border border-white/[0.06] text-zinc-400 text-[11px]">
-                    Hội viên không đính kèm hình ảnh cho lượt đánh giá này.
+                    No photos attached by member for this review.
                   </div>
                 )}
               </div>
@@ -918,7 +915,7 @@ export default function AdminBlogReviewsPage() {
               {selectedReviewDetail.replyComment && (
                 <div className="space-y-1.5 text-xs text-left">
                   <label className="font-medium text-emerald-400 text-[11px]">
-                    Phản hồi chính thức từ phòng gym
+                    Official Response from Gym
                   </label>
                   <div className="p-3.5 bg-white/[0.03] border border-white/[0.08] rounded-xl text-zinc-300 leading-relaxed text-xs">
                     {selectedReviewDetail.replyComment}
@@ -934,7 +931,7 @@ export default function AdminBlogReviewsPage() {
                 onClick={() => setSelectedReviewDetail(null)}
                 className="px-4 py-2 border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.05] text-zinc-300 font-medium text-xs rounded-xl cursor-pointer"
               >
-                Đóng
+                Close
               </button>
               <button
                 type="button"
@@ -942,15 +939,15 @@ export default function AdminBlogReviewsPage() {
                   const targetRev: ReviewFeed = {
                     id: selectedReviewDetail.id,
                     memberName:
-                      selectedReviewDetail.customer?.fullName || "Hội viên",
-                    targetType: "Phòng gym",
+                      selectedReviewDetail.customer?.fullName || "Member",
+                    targetType: "Gym",
                     targetName: "OmniGym Fitness Center",
                     rating: selectedReviewDetail.rating,
                     comment: selectedReviewDetail.comment,
                     replyText: selectedReviewDetail.replyComment || null,
                     status: selectedReviewDetail.replyComment
-                      ? "Đã trả lời"
-                      : "Chưa trả lời",
+                      ? "Replied"
+                      : "Unanswered",
                     formattedDate: selectedReviewDetail.formattedDate,
                   };
                   setSelectedReviewDetail(null);
@@ -958,7 +955,7 @@ export default function AdminBlogReviewsPage() {
                 }}
                 className="px-4 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
               >
-                <MessageSquare className="w-3.5 h-3.5" /> Soạn phản hồi
+                <MessageSquare className="w-3.5 h-3.5" /> Compose Reply
               </button>
             </div>
           </div>

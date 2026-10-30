@@ -28,10 +28,7 @@ export function TermsAndSubmitSection({
           className="mt-1 w-4 h-4 shrink-0 rounded border-zinc-700 bg-zinc-950 text-emerald-600 focus:ring-emerald-500 focus:ring-offset-zinc-900"
         />
         <span className="text-xs text-zinc-300 leading-relaxed select-none">
-          Tôi cam kết toàn bộ thông tin cá nhân, ảnh CCCD/CMND và bằng cấp, chứng
-          chỉ thể hình cung cấp trên là hoàn toàn chính xác và trung thực. Tôi
-          đồng ý để Ban Quản lý OmniGym tiến hành thẩm định và liên hệ qua
-          email/số điện thoại đã đăng ký.
+          I certify that all personal information, ID documents, and fitness certifications provided above are accurate and truthful. I agree to allow OmniGym Management to verify these credentials and contact me via registered email/phone.
         </span>
       </label>
 
@@ -39,8 +36,7 @@ export function TermsAndSubmitSection({
         <p className="text-xs text-zinc-400 flex items-start sm:items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
           <span>
-            Thông tin và giấy tờ tùy thân của bạn được bảo mật tuyệt đối theo
-            chính sách tuyển dụng OmniGym.
+            Your personal information and identity documents are strictly confidential under OmniGym recruitment policy.
           </span>
         </p>
 
@@ -51,7 +47,7 @@ export function TermsAndSubmitSection({
               onClick={onBack}
               className="px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer"
             >
-              <ChevronLeft className="w-4 h-4" /> Quay lại Bước 3
+              <ChevronLeft className="w-4 h-4" /> Back to Step 3
             </button>
           ) : (
             <div />
@@ -65,12 +61,12 @@ export function TermsAndSubmitSection({
             {loading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                <span>Đang gửi hồ sơ...</span>
+                <span>Submitting...</span>
               </>
             ) : (
               <>
                 <Send className="w-4 h-4 shrink-0" />
-                <span>Nộp Hồ Sơ Đăng Ký</span>
+                <span>Submit Application</span>
               </>
             )}
           </button>

@@ -90,11 +90,11 @@ export default function CheckInStatisticsTab({
       if (res && res.data) {
         setData(res.data);
       } else {
-        throw new Error("Dữ liệu thống kê không hợp lệ từ máy chủ");
+        throw new Error("Invalid statistics data received from server");
       }
     } catch (err: unknown) {
-      console.error("Lỗi khi tải thống kê check-in:", err);
-      let msg = "Không thể tải báo cáo mật độ lưu lượng check-in.";
+      console.error("Error loading check-in statistics:", err);
+      let msg = "Unable to load check-in traffic density report.";
       if (err instanceof ApiError) {
         msg = err.message;
       } else if (err instanceof Error) {
@@ -121,7 +121,7 @@ export default function CheckInStatisticsTab({
 
     let csvContent =
       "data:text/csv;charset=utf-8,\uFEFF" +
-      "Ngày,Thứ,Tổng lượt Check-in,Hội viên độc lập,Hợp lệ,Hết hạn/Từ chối,Khung giờ đông nhất\n";
+      "Date,Day,Total Check-ins,Unique Members,Valid,Expired/Denied,Peak Hour\n";
 
     data.dailyTrend.forEach((row) => {
       csvContent += `${row.date},${row.dayOfWeek},${row.checkIns},${row.uniqueMembers},${row.successCount},${row.expiredCount},"${row.peakHour}"\n`;
@@ -186,10 +186,10 @@ export default function CheckInStatisticsTab({
       {/* Quick Action Toolbar for Statistics */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="text-xs text-zinc-400">
-          Phân tích biểu đồ khung giờ cao điểm và mật độ lưu lượng khách đến phòng gym
+          Traffic density and peak-hour analysis for gym visits
           {data && (
             <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">
-              Tổng {data.summary.totalCheckIns} lượt
+              Total {data.summary.totalCheckIns} visits
             </span>
           )}
         </div>
@@ -200,19 +200,19 @@ export default function CheckInStatisticsTab({
             onClick={handleExportCSV}
             disabled={!data || loading}
             className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-sm"
-            title="Xuất file CSV báo cáo"
+            title="Export CSV report"
           >
             <Download className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Xuất CSV</span>
+            <span>Export CSV</span>
           </button>
           <button
             type="button"
             onClick={() => window.print()}
             className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
-            title="In trang báo cáo"
+            title="Print report page"
           >
             <Printer className="w-3.5 h-3.5 text-blue-400" />
-            <span>In báo cáo</span>
+            <span>Print Report</span>
           </button>
         </div>
       </div>
@@ -237,7 +237,7 @@ export default function CheckInStatisticsTab({
             onClick={() => fetchData(filters)}
             className="px-2.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 font-bold transition-colors cursor-pointer"
           >
-            Thử lại
+            Try Again
           </button>
         </div>
       )}
@@ -277,10 +277,10 @@ export default function CheckInStatisticsTab({
             </span>
             <div>
               <h3 className="text-sm sm:text-base font-semibold text-white tracking-tight">
-                Bảng kê chi tiết lưu lượng theo ngày
+                Daily Traffic Breakdown Table
               </h3>
               <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
-                Dữ liệu phân rã chi tiết số lượt điểm danh, hội viên độc lập và khung giờ đông nhất từng ngày
+                Granular daily breakdown of check-ins, unique members, and peak hours
               </p>
             </div>
           </div>
@@ -290,7 +290,7 @@ export default function CheckInStatisticsTab({
             <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Tìm theo ngày, thứ..."
+              placeholder="Search by date, day of week..."
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
@@ -311,24 +311,24 @@ export default function CheckInStatisticsTab({
                   className="py-3 px-3 sm:px-4 cursor-pointer hover:text-white"
                 >
                   <div className="flex items-center gap-1.5">
-                    <span>Ngày</span>
+                    <span>Date</span>
                     <ArrowUpDown className="w-3 h-3" />
                   </div>
                 </th>
-                <th className="py-3 px-3 sm:px-4">Thứ</th>
+                <th className="py-3 px-3 sm:px-4">Day</th>
                 <th
                   onClick={() => toggleSort("checkIns")}
                   className="py-3 px-3 sm:px-4 cursor-pointer hover:text-white text-right"
                 >
                   <div className="flex items-center justify-end gap-1.5">
-                    <span>Tổng lượt</span>
+                    <span>Total Visits</span>
                     <ArrowUpDown className="w-3 h-3" />
                   </div>
                 </th>
-                <th className="py-3 px-3 sm:px-4 text-right">Hội viên độc lập</th>
-                <th className="py-3 px-3 sm:px-4 text-right">Hợp lệ</th>
-                <th className="py-3 px-3 sm:px-4 text-right">Hết hạn / Từ chối</th>
-                <th className="py-3 px-3 sm:px-4 text-center">Khung giờ đông nhất</th>
+                <th className="py-3 px-3 sm:px-4 text-right">Unique Members</th>
+                <th className="py-3 px-3 sm:px-4 text-right">Valid</th>
+                <th className="py-3 px-3 sm:px-4 text-right">Expired / Denied</th>
+                <th className="py-3 px-3 sm:px-4 text-center">Peak Hour</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.06] text-zinc-300">
@@ -375,7 +375,7 @@ export default function CheckInStatisticsTab({
                     colSpan={7}
                     className="py-8 text-center text-zinc-500 italic"
                   >
-                    Không tìm thấy dữ liệu check-in trong chu kỳ đã chọn
+                    No check-in data found for the selected period
                   </td>
                 </tr>
               )}
@@ -387,8 +387,7 @@ export default function CheckInStatisticsTab({
         {totalPages > 1 && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-400 pt-2">
             <span className="tabular-nums">
-              Trang {currentPage} / {totalPages} (Tổng cộng{" "}
-              {filteredDailyTable.length} ngày)
+              Page {currentPage} of {totalPages} ({filteredDailyTable.length} days total)
             </span>
             <div className="flex items-center gap-1.5 self-end sm:self-auto">
               <button

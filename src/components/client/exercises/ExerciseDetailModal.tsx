@@ -11,7 +11,12 @@ import {
   ExerciseVideoPlayer,
   ExerciseTechnicalGuidance,
 } from "@/components/shared/ExerciseComponents";
-import { ExerciseItem } from "./types";
+import {
+  ExerciseItem,
+  formatExerciseLevel,
+  formatMuscleGroup,
+  formatEquipment,
+} from "./types";
 
 interface ExerciseDetailModalProps {
   exercise: ExerciseItem | null;
@@ -24,14 +29,14 @@ export function ExerciseDetailModal({
   isOpen,
   onClose,
 }: ExerciseDetailModalProps) {
-  // Khóa cuộn trang nền và lắng nghe phím ESC khi Modal mở
+  // Prevent page scroll and listen to ESC key when modal opens
   useEffect(() => {
     if (!isOpen || !exercise) return;
 
     const originalOverflow = document.body.style.overflow;
     const originalPaddingRight = document.body.style.paddingRight;
 
-    // Tính toán độ rộng thanh cuộn để tránh giật giao diện (Layout Shift)
+    // Calculate scrollbar width to prevent layout shift
     const scrollBarWidth =
       window.innerWidth - document.documentElement.clientWidth;
     if (scrollBarWidth > 0) {
@@ -56,12 +61,13 @@ export function ExerciseDetailModal({
   if (!isOpen || !exercise) return null;
 
   const getLevelBadge = (level?: string | null) => {
-    switch (level) {
-      case "Nâng cao":
+    const formatted = formatExerciseLevel(level);
+    switch (formatted) {
+      case "Advanced":
         return "bg-rose-500/10 text-rose-400 border-rose-500/20";
-      case "Trung bình":
+      case "Intermediate":
         return "bg-amber-500/10 text-amber-400 border-amber-500/20";
-      case "Mới bắt đầu":
+      case "Beginner":
       default:
         return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
     }
@@ -83,14 +89,14 @@ export function ExerciseDetailModal({
             <div className="flex items-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#090d14] text-zinc-300 border border-white/[0.07]">
                 <Flame className="w-3 h-3 text-orange-400" />
-                {exercise.muscle_group}
+                {formatMuscleGroup(exercise.muscle_group)}
               </span>
               <span
                 className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${getLevelBadge(
                   exercise.level
                 )}`}
               >
-                {exercise.level || "Mới bắt đầu"}
+                {formatExerciseLevel(exercise.level)}
               </span>
             </div>
             <h2 className="text-base sm:text-lg font-bold text-white tracking-wide">
@@ -102,7 +108,7 @@ export function ExerciseDetailModal({
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition flex-shrink-0 cursor-pointer"
-            aria-label="Đóng cửa sổ"
+            aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
@@ -113,7 +119,7 @@ export function ExerciseDetailModal({
           {/* Video Player */}
           <div className="space-y-2">
             <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-              Thị phạm động tác
+              Exercise Demonstration
             </h4>
             <ExerciseVideoPlayer
               videoUrl={exercise.videoUrl}
@@ -124,21 +130,21 @@ export function ExerciseDetailModal({
           {/* Quick Specifications Meta Bar */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-[#090d14] border border-white/[0.07] text-xs">
             <div>
-              <span className="text-zinc-500 font-medium block">Nhóm cơ chính</span>
+              <span className="text-zinc-500 font-medium block">Primary Muscle</span>
               <span className="font-semibold text-white mt-0.5 block">
-                {exercise.muscle_group}
+                {formatMuscleGroup(exercise.muscle_group)}
               </span>
             </div>
             <div>
-              <span className="text-zinc-500 font-medium block">Dụng cụ tập</span>
+              <span className="text-zinc-500 font-medium block">Equipment</span>
               <span className="font-semibold text-white mt-0.5 block">
-                {exercise.equipment || "Không yêu cầu"}
+                {formatEquipment(exercise.equipment)}
               </span>
             </div>
             <div className="col-span-2 sm:col-span-1">
-              <span className="text-zinc-500 font-medium block">Mức độ áp dụng</span>
+              <span className="text-zinc-500 font-medium block">Training Level</span>
               <span className="font-semibold text-emerald-400 mt-0.5 block">
-                {exercise.level || "Mới bắt đầu"}
+                {formatExerciseLevel(exercise.level)}
               </span>
             </div>
           </div>
@@ -147,7 +153,7 @@ export function ExerciseDetailModal({
           <div className="space-y-2 pt-1">
             <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
               <Info className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Hướng dẫn kỹ thuật chi tiết</span>
+              <span>Detailed Technical Guidance</span>
             </h4>
             <div className="p-4 sm:p-5 rounded-xl bg-[#090d14] border border-white/[0.07]">
               <ExerciseTechnicalGuidance instruction={exercise.instruction} />
@@ -159,7 +165,7 @@ export function ExerciseDetailModal({
         <div className="px-5 sm:px-6 py-3.5 border-t border-white/[0.07] bg-[#111622] flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5 text-xs text-zinc-500">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>Kỹ thuật chuẩn kiểm định bởi OmniGym</span>
+            <span>Standard technique verified by OmniGym</span>
           </div>
 
           <button
@@ -167,7 +173,7 @@ export function ExerciseDetailModal({
             onClick={onClose}
             className="px-4 py-2 rounded-lg text-xs font-medium text-zinc-200 bg-[#090d14] hover:bg-white/[0.05] border border-white/[0.08] transition cursor-pointer"
           >
-            Đóng cửa sổ
+            Close Window
           </button>
         </div>
       </div>

@@ -57,84 +57,84 @@ export interface Branch {
 export const BRANCHES_DATA: Branch[] = [
   {
     id: "b1",
-    name: "OmniGym - Quận 1 (Flagship)",
-    address: "85 Lê Lợi, Phường Bến Thành, Quận 1, TP. HCM",
+    name: "OmniGym - District 1 (Flagship)",
+    address: "85 Le Loi, Ben Thanh Ward, District 1, Ho Chi Minh City",
     lat: 10.7725,
     lng: 106.6980,
     phone: "1900 1234 (Ext 1)",
     hours: "06:00 - 22:00",
-    status: "Đang mở cửa",
+    status: "Open Now",
     isOpen: true,
     distance: "1.2 km",
     rating: "4.9",
     reviewCount: 340,
-    description: "OmniGym Quận 1 là chi nhánh Flagship hàng đầu của chúng tôi, sở hữu không gian tập luyện rộng hơn 2000m² với các máy tập Technogym nhập khẩu trực tiếp từ Ý. Nơi đây quy tụ trang thiết bị tiên tiến cùng khu trị liệu xông hơi sang trọng bậc nhất.",
-    amenities: ["Phòng tắm xông hơi", "Khăn tập miễn phí", "Protein Bar", "Chỗ đậu xe ô tô"],
+    description: "OmniGym District 1 is our flagship location spanning over 2,000m² with Technogym equipment imported directly from Italy. It features cutting-edge workout zones and a luxurious Himalayan salt sauna therapy suite.",
+    amenities: ["Sauna & Steam Bath", "Free Workout Towels", "Protein Bar", "Car Parking"],
     tag: "flagship",
     ratingBreakdown: { r5: 85, r4: 10, r3: 4, r2: 1, r1: 0 },
     coaches: [
       {
-        name: "Coach Minh Tú",
-        role: "MASTER PT • TĂNG CƠ",
+        name: "Coach Minh Tu",
+        role: "MASTER PT • HYPERTROPHY",
         rating: "4.9",
         reviewsCount: 120,
-        exp: "8 năm kinh nghiệm",
+        exp: "8 years experience",
         avatarBg: "from-amber-500/20 to-orange-600/30",
         avatarInitials: "MT",
-        description: "Chuyên gia thiết kế giáo án tăng cơ, phục hồi chuyển động khớp và lập chế độ dinh dưỡng thể hình nâng cao. Anh đã giúp hơn 500 học viên thay đổi thể hình thành công.",
-        certs: ["NASM Certified Personal Trainer", "IFBB Bodybuilding Coach", "Chuyên gia Dinh dưỡng Thể hình"],
-        specs: ["Tăng cơ", "Phục hồi", "Dinh dưỡng"],
+        description: "Specialist in muscle hypertrophy programming, joint movement rehabilitation, and advanced bodybuilding nutrition. Has helped over 500 clients transform their physiques.",
+        certs: ["NASM Certified Personal Trainer", "IFBB Bodybuilding Coach", "Sports Nutrition Specialist"],
+        specs: ["Muscle Building", "Rehabilitation", "Nutrition"],
         ratingBreakdown: { r5: 90, r4: 7, r3: 2 },
         reviewsList: [
-          { user: "Lê Minh Quân", rating: 5, comment: "Coach Tú kèm rất sát, sửa tư thế squat rất chi tiết và có tâm. Buổi tập lúc nào cũng chất lượng." },
-          { user: "Hồng Hạnh", rating: 5, comment: "Nhờ giáo án tăng cơ của anh Tú mà mình đã đạt được cân nặng mục tiêu sau 3 tháng." }
+          { user: "Le Minh Quan", rating: 5, comment: "Coach Tu coaches with extreme dedication, correcting squat form in detail. Every workout session is top tier." },
+          { user: "Hong Hanh", rating: 5, comment: "Thanks to Coach Tu's muscle building program, I reached my target weight within 3 months." }
         ]
       },
       {
-        name: "Coach Quốc Bảo",
-        role: "SENIOR • GIẢM MỠ",
+        name: "Coach Quoc Bao",
+        role: "SENIOR • FAT LOSS",
         rating: "4.8",
         reviewsCount: 156,
-        exp: "10 năm kinh nghiệm",
+        exp: "10 years experience",
         avatarBg: "from-blue-500/20 to-cyan-600/30",
         avatarInitials: "QB",
-        description: "Chuyên gia giảm béo cấp tốc thông qua các giáo án cường độ cao HIIT/Tabata, cải thiện sức bền tim mạch và thiết kế thói quen sinh hoạt lành mạnh.",
-        certs: ["ACE Certified Health Coach", "HIIT Performance Trainer", "Trọng tài thể hình quốc gia"],
-        specs: ["Giảm mỡ", "HIIT", "Tabata"],
+        description: "Fast-track weight loss specialist utilizing high-intensity HIIT/Tabata, cardiovascular conditioning, and sustainable lifestyle habit design.",
+        certs: ["ACE Certified Health Coach", "HIIT Performance Trainer", "National Bodybuilding Judge"],
+        specs: ["Fat Loss", "HIIT", "Tabata"],
         ratingBreakdown: { r5: 82, r4: 12, r3: 4 },
         reviewsList: [
-          { user: "Đức Trung", rating: 5, comment: "Giáo án HIIT của Bảo đốt mỡ khủng khiếp, mệt nhưng hiệu quả giảm cân rất rõ rệt." },
-          { user: "Thanh Tùng", rating: 5, comment: "Bảo rất chuyên nghiệp, đúng giờ và nghiêm khắc trong tập luyện. Khuyên các bạn nên chọn Bảo." }
+          { user: "Duc Trung", rating: 5, comment: "Bao's HIIT routines burn serious fat—tough, but the weight loss results are remarkable." },
+          { user: "Thanh Tung", rating: 5, comment: "Bao is very punctual, professional, and disciplined. Highly recommend training with him." }
         ]
       }
     ],
     facilities: [
-      { name: "Phòng tắm & Xông hơi đá muối", type: "Tiện ích", desc: "Không gian xông hơi thư giãn chuẩn spa 5 sao sau tập luyện.", image: "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?w=400&auto=format&fit=crop&q=80" },
-      { name: "Quầy Bar Protein & Juice", type: "Tiện ích", desc: "Đồ uống whey protein và nước ép dinh dưỡng phục hồi cơ.", image: "https://images.unsplash.com/photo-1579613832125-5d34a13fe2a1?w=400&auto=format&fit=crop&q=80" },
-      { name: "Dàn Tạ Đôi Technogym (Ý)", type: "Thiết bị", desc: "Tạ đơn cao cấp từ 2kg đến 50kg, thép không gỉ bọc cao su.", image: "https://images.unsplash.com/photo-1638536532686-d610adfc8e5c?w=400&auto=format&fit=crop&q=80" },
-      { name: "Máy Chạy Bộ Cardio Pro", type: "Thiết bị", desc: "Màn hình giải trí thông minh, cảm biến nhịp tim tự động.", image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&auto=format&fit=crop&q=80" }
+      { name: "Himalayan Salt Sauna & Steam", type: "Amenity", desc: "5-star spa relaxation and recovery area post-workout.", image: "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?w=400&auto=format&fit=crop&q=80" },
+      { name: "Protein & Juice Bar", type: "Amenity", desc: "Fresh whey protein shakes and recovery smoothies.", image: "https://images.unsplash.com/photo-1579613832125-5d34a13fe2a1?w=400&auto=format&fit=crop&q=80" },
+      { name: "Technogym Dumbbell Zone (Italy)", type: "Equipment", desc: "Commercial dumbbells from 2kg to 50kg, stainless steel with urethane coating.", image: "https://images.unsplash.com/photo-1638536532686-d610adfc8e5c?w=400&auto=format&fit=crop&q=80" },
+      { name: "Cardio Pro Treadmills", type: "Equipment", desc: "Smart interactive touchscreens and automatic heart rate monitoring.", image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&auto=format&fit=crop&q=80" }
     ],
     reviews: [
-      { user: "Lê Minh Quân", rating: 5, comment: "Phòng gym cực kỳ xịn, máy móc thiết bị Technogym hiện đại, sạch sẽ. PT Minh Tú hỗ trợ siêu nhiệt tình!" },
-      { user: "Nguyễn Lan", rating: 5, comment: "Thích nhất khu xông hơi hơi đá nóng sau giờ tập. Dịch vụ chuẩn 5 sao rất chuyên nghiệp." },
-      { user: "Hoàng Hải", rating: 4, comment: "Địa điểm trung tâm Quận 1 dễ di chuyển, tuy nhiên hơi đông vào khung giờ cao điểm 18:00." }
+      { user: "Le Minh Quan", rating: 5, comment: "Superb gym! Modern Technogym equipment, spotless environment. PT Minh Tu is incredibly supportive!" },
+      { user: "Nguyen Lan", rating: 5, comment: "Love the hot stone sauna after workouts. 5-star standard service throughout." },
+      { user: "Hoang Hai", rating: 4, comment: "Prime District 1 location, easy to access. Can get crowded during peak hours around 18:00." }
     ]
   },
   {
     id: "b2",
-    name: "OmniGym - Quận 7 (Elite)",
-    address: "Tầng 4, Crescent Mall, Quận 7, TP. HCM",
+    name: "OmniGym - District 7 (Elite)",
+    address: "4th Floor, Crescent Mall, District 7, Ho Chi Minh City",
     lat: 10.7188,
     lng: 106.7198,
     phone: "1900 1234 (Ext 2)",
     hours: "06:00 - 22:00",
-    status: "Đang mở cửa",
+    status: "Open Now",
     isOpen: true,
     distance: "5.8 km",
     rating: "4.8",
     reviewCount: 210,
-    description: "Chi nhánh Elite Quận 7 tọa lạc tại trung tâm Crescent Mall sầm uất. Phòng tập nổi bật với hồ bơi bốn mùa nước ấm trong nhà, khu Cardio hướng trực tiếp ra hồ Bán Nguyệt, đem lại trải nghiệm tập luyện đẳng cấp tuyệt đối.",
-    amenities: ["Hồ bơi bốn mùa", "Khu tập Cardio biệt lập", "InBody Test miễn phí"],
+    description: "The Elite District 7 branch is situated inside Crescent Mall. Features a heated indoor 4-season pool and an isolated cardio deck overlooking Crescent Lake for an unparalleled fitness experience.",
+    amenities: ["Four-Season Heated Pool", "Dedicated Cardio Zone", "Complimentary InBody Assessment"],
     tag: "elite",
     ratingBreakdown: { r5: 80, r4: 15, r3: 3, r2: 2, r1: 0 },
     coaches: [
@@ -143,62 +143,62 @@ export const BRANCHES_DATA: Branch[] = [
         role: "WELLNESS • YOGA",
         rating: "5.0",
         reviewsCount: 88,
-        exp: "6 năm kinh nghiệm",
+        exp: "6 years experience",
         avatarBg: "from-pink-500/20 to-rose-600/30",
         avatarInitials: "LA",
-        description: "Huấn luyện viên Yoga Hatha & Vinyasa quốc tế. Tập trung cải thiện độ dẻo dai toàn thân, điều hòa hơi thở và giải tỏa căng thẳng tâm trí.",
-        certs: ["RYT-500 Yoga Alliance", "Pilates Master Trainer", "Trị liệu tâm lý hành vi"],
-        specs: ["Yoga", "Dẻo dai", "Thiền"],
+        description: "International Hatha & Vinyasa Yoga Coach. Focused on full-body mobility, breathwork regulation, and stress alleviation.",
+        certs: ["RYT-500 Yoga Alliance", "Pilates Master Trainer", "Mindfulness Practitioner"],
+        specs: ["Yoga", "Mobility", "Meditation"],
         ratingBreakdown: { r5: 95, r4: 4, r3: 1 },
         reviewsList: [
-          { user: "Bích Phượng", rating: 5, comment: "Cô Lan Anh dạy Yoga nhẹ nhàng, dễ chịu, giải tỏa căng thẳng sau giờ làm việc rất tốt." },
-          { user: "Mai Vy", rating: 5, comment: "Lớp Pilates sửa dáng của cô siêu thích, mình tập 2 tháng thấy hết đau lưng hẳn." }
+          { user: "Bich Phuong", rating: 5, comment: "Coach Lan Anh teaches yoga so gently and clearly. Great relief from daily work stress." },
+          { user: "Mai Vy", rating: 5, comment: "Her postural Pilates classes are amazing. My lower back pain completely disappeared after 2 months." }
         ]
       },
       {
-        name: "Coach Quốc Bảo",
-        role: "SENIOR • GIẢM MỠ",
+        name: "Coach Quoc Bao",
+        role: "SENIOR • FAT LOSS",
         rating: "4.8",
         reviewsCount: 156,
-        exp: "10 năm kinh nghiệm",
+        exp: "10 years experience",
         avatarBg: "from-blue-500/20 to-cyan-600/30",
         avatarInitials: "QB",
-        description: "Chuyên gia giảm béo cấp tốc thông qua các giáo án cường độ cao HIIT/Tabata, cải thiện sức bền tim mạch và thiết kế thói quen sinh hoạt lành mạnh.",
-        certs: ["ACE Certified Health Coach", "HIIT Performance Trainer", "Trọng tài thể hình quốc gia"],
-        specs: ["Giảm mỡ", "HIIT", "Tabata"],
+        description: "Specialist in rapid fat loss with high-intensity interval conditioning and body recomposition.",
+        certs: ["ACE Certified Health Coach", "HIIT Performance Trainer", "National Bodybuilding Judge"],
+        specs: ["Fat Loss", "HIIT", "Tabata"],
         ratingBreakdown: { r5: 82, r4: 12, r3: 4 },
         reviewsList: [
-          { user: "Đức Trung", rating: 5, comment: "Giáo án HIIT của Bảo đốt mỡ khủng khiếp, mệt nhưng hiệu quả giảm cân rất rõ rệt." },
-          { user: "Thanh Tùng", rating: 5, comment: "Bảo rất chuyên nghiệp, đúng giờ và nghiêm khắc trong tập luyện. Khuyên các bạn nên chọn Bảo." }
+          { user: "Duc Trung", rating: 5, comment: "Bao's HIIT training burns massive calories. Outstanding results." },
+          { user: "Thanh Tung", rating: 5, comment: "Extremely professional and focused trainer." }
         ]
       }
     ],
     facilities: [
-      { name: "Bể bơi bốn mùa nước ấm", type: "Tiện ích", desc: "Hồ bơi trong nhà hiện đại duy trì nhiệt độ 28-30 độ C.", image: "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?w=400&auto=format&fit=crop&q=80" },
-      { name: "InBody Test & Tư vấn Free", type: "Tiện ích", desc: "Đo chỉ số cơ, mỡ, nước cơ thể hàng tháng cùng HLV.", image: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400&auto=format&fit=crop&q=80" },
-      { name: "Khung Gánh Đùi Power Rack", type: "Thiết bị", desc: "Dành cho tập luyện thân dưới cường độ cao an toàn tuyệt đối.", image: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=400&auto=format&fit=crop&q=80" },
-      { name: "Máy tập đùi ép ngang Leg Press", type: "Thiết bị", desc: "Tác động sâu vào các nhóm cơ đùi trước và cơ mông.", image: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400&auto=format&fit=crop&q=80" }
+      { name: "Four-Season Heated Indoor Pool", type: "Amenity", desc: "Modern indoor swimming pool maintained at 28-30°C.", image: "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?w=400&auto=format&fit=crop&q=80" },
+      { name: "InBody Test & Free Consultation", type: "Amenity", desc: "Monthly muscle, fat, and body water diagnostics with our coaching staff.", image: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400&auto=format&fit=crop&q=80" },
+      { name: "Power Rack Squat Stations", type: "Equipment", desc: "Heavy-duty racks for safe and effective lower body compound training.", image: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=400&auto=format&fit=crop&q=80" },
+      { name: "Leg Press Machine", type: "Equipment", desc: "Smooth track motion targeting quadriceps, hamstrings, and glutes.", image: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400&auto=format&fit=crop&q=80" }
     ],
     reviews: [
-      { user: "Minh Thu", rating: 5, comment: "Bể bơi bốn mùa nước ấm rất thích. Khu Cardio rộng rãi, view nhìn thẳng ra hồ Bán Nguyệt siêu đẹp." },
-      { user: "Khánh Duy", rating: 5, comment: "Đo chỉ số InBody test miễn phí hàng tháng để theo dõi cơ mỡ rất tiện lợi. Nhân viên hướng dẫn nhiệt tình." }
+      { user: "Minh Thu", rating: 5, comment: "The heated indoor pool is incredible. Spacious cardio area with direct lake views." },
+      { user: "Khanh Duy", rating: 5, comment: "Free monthly InBody testing makes tracking progress so simple. Staff is friendly and helpful." }
     ]
   },
   {
     id: "b3",
-    name: "OmniGym - Thảo Điền (Wellness)",
-    address: "24 Xuân Thủy, Thảo Điền, TP. Thủ Đức",
+    name: "OmniGym - Thao Dien (Wellness)",
+    address: "24 Xuan Thuy, Thao Dien, Thu Duc City, HCMC",
     lat: 10.8037,
     lng: 106.7368,
     phone: "1900 1234 (Ext 3)",
     hours: "06:00 - 22:00",
-    status: "Sắp đóng (22:00)",
+    status: "Closing Soon (22:00)",
     isOpen: false,
     distance: "8.4 km",
     rating: "4.7",
     reviewCount: 150,
-    description: "OmniGym Thảo Điền được thiết kế theo mô hình Wellness mang cảm hứng xanh ngập tràn. Nơi đây tối ưu hóa cho các hoạt động phục hồi cơ thể, tập luyện Yoga ngoài trời giúp bạn tái tạo năng lượng thể chất lẫn tâm trí.",
-    amenities: ["Khu tập Yoga ngoài trời", "Trị liệu & Phục hồi cơ", "Nước uống thảo mộc"],
+    description: "OmniGym Thao Dien follows a nature-inspired Wellness club model. Optimized for restorative therapies, outdoor yoga decks, and active recovery to revitalize body and mind.",
+    amenities: ["Outdoor Yoga Deck", "Myofascial Therapy & Recovery", "Herbal Infusions"],
     tag: "wellness",
     ratingBreakdown: { r5: 75, r4: 18, r3: 5, r2: 2, r1: 0 },
     coaches: [
@@ -207,28 +207,28 @@ export const BRANCHES_DATA: Branch[] = [
         role: "WELLNESS • YOGA",
         rating: "5.0",
         reviewsCount: 88,
-        exp: "6 năm kinh nghiệm",
+        exp: "6 years experience",
         avatarBg: "from-pink-500/20 to-rose-600/30",
         avatarInitials: "LA",
-        description: "Huấn luyện viên Yoga Hatha & Vinyasa quốc tế. Tập trung cải thiện độ dẻo dai toàn thân, điều hòa hơi thở và giải tỏa căng thẳng tâm trí.",
-        certs: ["RYT-500 Yoga Alliance", "Pilates Master Trainer", "Trị liệu tâm lý hành vi"],
-        specs: ["Yoga", "Dẻo dai", "Thiền"],
+        description: "International Yoga Alliance certified instructor. Specializing in breathwork and postural alignment.",
+        certs: ["RYT-500 Yoga Alliance", "Pilates Master Trainer", "Mindfulness Practitioner"],
+        specs: ["Yoga", "Mobility", "Meditation"],
         ratingBreakdown: { r5: 95, r4: 4, r3: 1 },
         reviewsList: [
-          { user: "Bích Phượng", rating: 5, comment: "Cô Lan Anh dạy Yoga nhẹ nhàng, dễ chịu, giải tỏa căng thẳng sau giờ làm việc rất tốt." },
-          { user: "Mai Vy", rating: 5, comment: "Lớp Pilates sửa dáng của cô siêu thích, mình tập 2 tháng thấy hết đau lưng hẳn." }
+          { user: "Bich Phuong", rating: 5, comment: "Gentle and therapeutic yoga sessions. Very relaxing after a demanding workday." },
+          { user: "Mai Vy", rating: 5, comment: "Great Pilates classes. Cured my chronic posture stiffness." }
         ]
       }
     ],
     facilities: [
-      { name: "Khu tập Yoga & Thiền ngoài trời", type: "Tiện ích", desc: "Không gian thoáng mát, xanh rì nhiều cây cối hòa mình thiên nhiên.", image: "https://images.unsplash.com/photo-1545205597-3d9d02c29597?w=400&auto=format&fit=crop&q=80" },
-      { name: "Nước uống thảo mộc Detox", type: "Tiện ích", desc: "Thanh lọc cơ thể, bù điện giải tự nhiên sau buổi tập mệt mỏi.", image: "https://images.unsplash.com/photo-1556881286-fc6915169721?w=400&auto=format&fit=crop&q=80" },
-      { name: "Máy Pilates Reformer", type: "Thiết bị", desc: "Hỗ trợ kéo giãn cột sống, cân chỉnh cơ cốt lõi chuyên biệt.", image: "https://images.unsplash.com/photo-1518310383802-640c2de311b2?w=400&auto=format&fit=crop&q=80" },
-      { name: "Thảm tập định tuyến cao su Liforme", type: "Thiết bị", desc: "Độ bám hoàn hảo, giúp định hình tư thế chuẩn xác.", image: "https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=400&auto=format&fit=crop&q=80" }
+      { name: "Outdoor Yoga & Meditation Deck", type: "Amenity", desc: "Lush open-air environment surrounded by green landscape.", image: "https://images.unsplash.com/photo-1545205597-3d9d02c29597?w=400&auto=format&fit=crop&q=80" },
+      { name: "Detox Herbal Bar", type: "Amenity", desc: "Body cleansing and natural electrolyte replenishment drinks.", image: "https://images.unsplash.com/photo-1556881286-fc6915169721?w=400&auto=format&fit=crop&q=80" },
+      { name: "Pilates Reformer Machines", type: "Equipment", desc: "Targeted spinal elongation and core stabilizer strengthening.", image: "https://images.unsplash.com/photo-1518310383802-640c2de311b2?w=400&auto=format&fit=crop&q=80" },
+      { name: "Liforme Alignment Mats", type: "Equipment", desc: "Premium grip rubber mats with laser-etched posture alignment cues.", image: "https://images.unsplash.com/photo-1599447421416-3414500d18a5?w=400&auto=format&fit=crop&q=80" }
     ],
     reviews: [
-      { user: "Thảo Nguyên", rating: 5, comment: "Không khí tập luyện xanh mát, nhiều cây cối, mang lại cảm giác dễ chịu. Lớp Yoga ngoài trời của PT dạy rất hay." },
-      { user: "Quốc Huy", rating: 4, comment: "Rất phù hợp cho ai thích nghỉ dưỡng kết hợp tập phục hồi cơ bắp chuyên sâu." }
+      { user: "Thao Nguyen", rating: 5, comment: "Green and airy workout space. Outdoor yoga sessions are deeply rejuvenating." },
+      { user: "Quoc Huy", rating: 4, comment: "Perfect sanctuary for combining active recovery and muscle relaxation." }
     ]
   }
 ];

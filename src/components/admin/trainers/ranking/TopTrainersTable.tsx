@@ -97,14 +97,14 @@ export function TopTrainersTable({
         <div>
           <h3 className="text-sm font-semibold text-white uppercase tracking-wider flex items-center gap-2">
             <Trophy className="w-4 h-4 text-emerald-400" />
-            Bảng Xếp Hạng Chi Tiết Toàn Đội Ngũ PT
+            Detailed Personal Trainer Leaderboard
           </h3>
           <p className="text-xs text-zinc-400">
-            Thứ tự sắp xếp được tính toán tự động dựa trên Điểm hiệu suất OPS hoặc tiêu chí lựa chọn
+            Ranking order calculated automatically based on OPS performance score or selected criteria
           </p>
         </div>
         <span className="text-xs text-zinc-400 self-end sm:self-auto tabular-nums">
-          Tổng cộng <strong className="text-white">{rankings.length}</strong> Huấn luyện viên
+          Total <strong className="text-white">{rankings.length}</strong> Trainers
         </span>
       </div>
 
@@ -113,21 +113,21 @@ export function TopTrainersTable({
         <table className="w-full text-left text-xs">
           <thead className="bg-[#090d14] text-zinc-400 font-medium uppercase tracking-wider border-b border-white/[0.08]">
             <tr>
-              <th className="py-3 px-3 sm:px-4 text-center w-12">Thứ hạng</th>
-              <th className="py-3 px-3 sm:px-4">Huấn Luyện Viên</th>
-              <th className="py-3 px-3 sm:px-4 text-center">Cấp bậc</th>
-              <th className="py-3 px-3 sm:px-4 text-center">Điểm OPS</th>
-              <th className="py-3 px-3 sm:px-4 text-right">Giờ dạy</th>
+              <th className="py-3 px-3 sm:px-4 text-center w-12">Rank</th>
+              <th className="py-3 px-3 sm:px-4">Personal Trainer</th>
+              <th className="py-3 px-3 sm:px-4 text-center">Tier</th>
+              <th className="py-3 px-3 sm:px-4 text-center">OPS Score</th>
+              <th className="py-3 px-3 sm:px-4 text-right">Teaching Hours</th>
               <th className="py-3 px-3 sm:px-4 text-right">Doanh thu PT</th>
-              <th className="py-3 px-3 sm:px-4 text-center">Đánh giá</th>
-              <th className="py-3 px-3 sm:px-4 text-center w-24">Thao tác</th>
+              <th className="py-3 px-3 sm:px-4 text-center">Rating</th>
+              <th className="py-3 px-3 sm:px-4 text-center w-24">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/[0.05] text-zinc-200">
             {loading ? (
               <tr>
                 <td colSpan={8} className="py-12 text-center text-zinc-500">
-                  Đang tải bảng xếp hạng...
+                  Loading leaderboard...
                 </td>
               </tr>
             ) : pagedItems.length > 0 ? (
@@ -194,10 +194,10 @@ export function TopTrainersTable({
                   {/* Teaching Hours */}
                   <td className="py-3 px-3 sm:px-4 text-right whitespace-nowrap">
                     <p className="font-semibold text-white tabular-nums">
-                      {item.completedTeachingHours} giờ
+                      {item.completedTeachingHours} hrs
                     </p>
                     <p className="text-[11px] text-zinc-400 tabular-nums">
-                      {item.completedSessionsCount} ca hoàn thành
+                      {item.completedSessionsCount} sessions completed
                     </p>
                   </td>
 
@@ -207,7 +207,7 @@ export function TopTrainersTable({
                       {formatCurrency(item.ptRevenue)}
                     </p>
                     <p className="text-[11px] text-zinc-400 tabular-nums">
-                      {item.ptPackagesSold} gói đã bán
+                      {item.ptPackagesSold} packages sold
                     </p>
                   </td>
 
@@ -218,7 +218,7 @@ export function TopTrainersTable({
                       <span>{item.ratingAvg}</span>
                     </div>
                     <p className="text-[11px] text-zinc-500 tabular-nums">
-                      {item.reviewCount} đánh giá
+                      {item.reviewCount} reviews
                     </p>
                   </td>
 
@@ -229,7 +229,7 @@ export function TopTrainersTable({
                         type="button"
                         onClick={() => onSelectTrainer(item.id)}
                         className="p-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white transition-colors cursor-pointer"
-                        title="Xem chi tiết hồ sơ thành tích"
+                        title="View detailed performance profile"
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </button>
@@ -240,7 +240,7 @@ export function TopTrainersTable({
             ) : (
               <tr>
                 <td colSpan={8} className="py-12 text-center text-zinc-500 italic">
-                  Không tìm thấy Huấn luyện viên nào phù hợp với bộ lọc hiện tại.
+                  No trainers found matching current filters.
                 </td>
               </tr>
             )}
@@ -252,7 +252,7 @@ export function TopTrainersTable({
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-zinc-400 pt-2">
           <span className="tabular-nums">
-            Trang {currentPage} / {totalPages} (Tổng cộng {rankings.length} HLV)
+            Page {currentPage} of {totalPages} ({rankings.length} Trainers total)
           </span>
           <div className="flex items-center gap-1.5 self-end sm:self-auto">
             <button

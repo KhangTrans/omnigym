@@ -4,14 +4,11 @@ import React from "react";
 import {
   X,
   Dumbbell,
-  Tag,
   Hash,
   Building,
   MapPin,
-  Calendar,
   ShieldCheck,
   Wrench,
-  Clock,
   FileText,
   User,
   AlertTriangle,
@@ -48,23 +45,23 @@ export default function FacilityDetailModal({
     STATUS_CONFIG[facility.status] || STATUS_CONFIG.AVAILABLE;
 
   const formatDate = (dateStr?: string | null) => {
-    if (!dateStr) return "Chưa cập nhật";
+    if (!dateStr) return "Not updated";
     const d = new Date(dateStr);
-    return isNaN(d.getTime()) ? "Chưa cập nhật" : d.toLocaleDateString("vi-VN");
+    return isNaN(d.getTime()) ? "Not updated" : d.toLocaleDateString("en-US");
   };
 
   // Warranty status calculation
   const getWarrantyStatus = () => {
-    if (!facility.warrantyExpiration) return { text: "Không rõ", isExpired: false };
+    if (!facility.warrantyExpiration) return { text: "Unknown", isExpired: false };
     const exp = new Date(facility.warrantyExpiration);
     const now = new Date();
-    if (isNaN(exp.getTime())) return { text: "Không rõ", isExpired: false };
+    if (isNaN(exp.getTime())) return { text: "Unknown", isExpired: false };
     if (exp < now) {
-      return { text: "Đã hết hạn bảo hành", isExpired: true };
+      return { text: "Warranty expired", isExpired: true };
     }
     const diffDays = Math.ceil((exp.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
     return {
-      text: `Còn ${diffDays} ngày bảo hành chính hãng`,
+      text: `${diffDays} days warranty remaining`,
       isExpired: false,
     };
   };
@@ -81,17 +78,17 @@ export default function FacilityDetailModal({
     );
     if (diffDays < 0) {
       return {
-        text: `Đã quá hạn bảo trì ${Math.abs(diffDays)} ngày`,
+        text: `Overdue by ${Math.abs(diffDays)} days`,
         severity: "danger",
       };
     } else if (diffDays <= 14) {
       return {
-        text: `Sắp tới hạn bảo dưỡng (còn ${diffDays} ngày)`,
+        text: `Due soon (${diffDays} days left)`,
         severity: "warning",
       };
     }
     return {
-      text: `Dự kiến sau ${diffDays} ngày nữa`,
+      text: `Scheduled in ${diffDays} days`,
       severity: "normal",
     };
   };
@@ -111,11 +108,11 @@ export default function FacilityDetailModal({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-white tracking-wide">
-                  Chi Tiết Hồ Sơ Thiết Bị & Cơ Sở Vật Chất
+                  Equipment & Facility Profile Details
                 </h2>
               </div>
               <p className="text-xs text-zinc-400">
-                Mã định danh: <span className="font-mono text-zinc-300">{facility.id}</span>
+                Identifier ID: <span className="font-mono text-zinc-300">{facility.id}</span>
               </p>
             </div>
           </div>
@@ -186,19 +183,19 @@ export default function FacilityDetailModal({
               <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white/[0.07]">
                 <div className="bg-[#090d14] p-2.5 rounded-xl border border-white/[0.08]">
                   <span className="text-[10px] text-zinc-400 uppercase font-semibold flex items-center gap-1">
-                    <Building className="w-3 h-3 text-zinc-400" /> Nhà sản xuất
+                    <Building className="w-3 h-3 text-zinc-400" /> Manufacturer
                   </span>
                   <p className="text-xs font-bold text-white mt-0.5">
-                    {facility.manufacturer || "Chưa xác định"}
+                    {facility.manufacturer || "Unknown"}
                   </p>
                 </div>
 
                 <div className="bg-[#090d14] p-2.5 rounded-xl border border-white/[0.08]">
                   <span className="text-[10px] text-zinc-400 uppercase font-semibold flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-zinc-400" /> Vị trí phòng gym
+                    <MapPin className="w-3 h-3 text-zinc-400" /> Location Area
                   </span>
                   <p className="text-xs font-bold text-white mt-0.5">
-                    {facility.location || "Toàn bộ khu vực"}
+                    {facility.location || "Entire Facility"}
                   </p>
                 </div>
               </div>
@@ -209,26 +206,26 @@ export default function FacilityDetailModal({
           <div className="bg-[#090d14] rounded-2xl border border-white/[0.08] p-4 space-y-3">
             <h3 className="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              Thông Tin Mua Sắm & Bảo Hành
+              Procurement & Warranty Details
             </h3>
             
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="p-3 rounded-xl bg-[#111622] border border-white/[0.07]">
-                <span className="text-[10px] text-zinc-400 block font-medium">Ngày mua / nhập kho</span>
+                <span className="text-[10px] text-zinc-400 block font-medium">Purchase / Received Date</span>
                 <p className="text-sm font-bold text-white mt-1 tabular-nums">
                   {formatDate(facility.purchaseDate)}
                 </p>
               </div>
 
               <div className="p-3 rounded-xl bg-[#111622] border border-white/[0.07]">
-                <span className="text-[10px] text-zinc-400 block font-medium">Hạn bảo hành chính hãng</span>
+                <span className="text-[10px] text-zinc-400 block font-medium">Warranty Expiration</span>
                 <p className="text-sm font-bold text-white mt-1 tabular-nums">
                   {formatDate(facility.warrantyExpiration)}
                 </p>
               </div>
 
               <div className="p-3 rounded-xl bg-[#111622] border border-white/[0.07]">
-                <span className="text-[10px] text-zinc-400 block font-medium">Tình trạng bảo hành</span>
+                <span className="text-[10px] text-zinc-400 block font-medium">Warranty Status</span>
                 <p
                   className={`text-xs font-semibold mt-1 flex items-center gap-1 ${
                     warranty.isExpired ? "text-rose-400" : "text-emerald-400"
@@ -250,7 +247,7 @@ export default function FacilityDetailModal({
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-2">
                 <Wrench className="w-4 h-4 text-amber-400" />
-                Kế Hoạch & Lịch Sử Bảo Trì Định Kỳ
+                Maintenance Schedule & Service Log
               </h3>
               {maintenanceAlert && (
                 <span
@@ -269,21 +266,21 @@ export default function FacilityDetailModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="p-3 rounded-xl bg-[#111622] border border-white/[0.07]">
-                <span className="text-[10px] text-zinc-400 block font-medium">Chu kỳ bảo dưỡng</span>
+                <span className="text-[10px] text-zinc-400 block font-medium">Maintenance Interval</span>
                 <p className="text-sm font-bold text-white mt-1 tabular-nums">
-                  Mỗi {facility.maintenanceInterval || 90} ngày
+                  Every {facility.maintenanceInterval || 90} days
                 </p>
               </div>
 
               <div className="p-3 rounded-xl bg-[#111622] border border-white/[0.07]">
-                <span className="text-[10px] text-zinc-400 block font-medium">Lần bảo trì gần nhất</span>
+                <span className="text-[10px] text-zinc-400 block font-medium">Last Maintenance Date</span>
                 <p className="text-sm font-bold text-white mt-1 tabular-nums">
                   {formatDate(facility.lastMaintenanceDate)}
                 </p>
               </div>
 
               <div className="p-3 rounded-xl bg-[#111622] border border-white/[0.07]">
-                <span className="text-[10px] text-zinc-400 block font-medium">Bảo trì kế tiếp dự kiến</span>
+                <span className="text-[10px] text-zinc-400 block font-medium">Projected Next Maintenance</span>
                 <p className="text-sm font-bold text-amber-400 mt-1 tabular-nums">
                   {formatDate(facility.nextMaintenanceDate)}
                 </p>
@@ -294,10 +291,10 @@ export default function FacilityDetailModal({
             <div className="p-3 rounded-xl bg-[#111622] border border-white/[0.07] space-y-1">
               <span className="text-[10px] text-zinc-400 font-medium uppercase tracking-wide flex items-center gap-1">
                 <FileText className="w-3 h-3 text-zinc-400" />
-                Ghi chú kỹ thuật & Nhật ký bảo trì
+                Technical Notes & Service History
               </span>
               <p className="text-xs text-zinc-300 whitespace-pre-wrap leading-relaxed">
-                {facility.maintenanceNotes || "Chưa có ghi chú bảo dưỡng nào được ghi lại."}
+                {facility.maintenanceNotes || "No service notes recorded yet."}
               </p>
             </div>
           </div>
@@ -307,9 +304,9 @@ export default function FacilityDetailModal({
             <div className="flex items-center gap-1.5">
               <User className="w-3.5 h-3.5 text-zinc-400" />
               <span>
-                Quản lý phụ trách:{" "}
+                Manager in charge:{" "}
                 <strong className="text-zinc-300">
-                  {facility.managers?.fullName || "Quản Lý Cơ Sở OmniGym"}
+                  {facility.managers?.fullName || "OmniGym Facility Manager"}
                 </strong>
                 {facility.managers?.managerCode && (
                   <span className="text-zinc-500 font-mono ml-1">
@@ -319,7 +316,7 @@ export default function FacilityDetailModal({
               </span>
             </div>
             <div className="tabular-nums">
-              Cập nhật lần cuối:{" "}
+              Last updated:{" "}
               <span className="text-zinc-400">{formatDate(facility.updatedAt)}</span>
             </div>
           </div>
@@ -334,7 +331,7 @@ export default function FacilityDetailModal({
                 className="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-rose-500/20 transition-all flex items-center gap-1.5 cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" />
-                Xóa / Thanh lý
+                Delete / Retire
               </button>
 
               <div className="flex items-center gap-3">
@@ -348,8 +345,8 @@ export default function FacilityDetailModal({
                 >
                   <Wrench className="w-4 h-4" />
                   {facility.status === "MAINT"
-                    ? "Khôi phục hoạt động"
-                    : "Chuyển sang bảo trì"}
+                    ? "Restore to Active"
+                    : "Switch to Maintenance"}
                 </button>
 
                 <button
@@ -357,20 +354,20 @@ export default function FacilityDetailModal({
                   className="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
                 >
                   <Edit className="w-4 h-4" />
-                  Chỉnh Sửa Thông Tin
+                  Edit Information
                 </button>
               </div>
             </>
           ) : (
             <div className="flex items-center justify-between w-full">
               <span className="text-xs text-zinc-400 italic">
-                Chế độ tra cứu cơ sở vật chất dành cho nhân viên (Staff).
+                Equipment lookup mode for staff members.
               </span>
               <button
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors cursor-pointer"
               >
-                Đóng
+                Close
               </button>
             </div>
           )}

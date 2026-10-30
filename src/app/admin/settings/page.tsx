@@ -109,7 +109,7 @@ export default function AdminSettingsPage() {
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
-        toast.error("File quá lớn", "Vui lòng chọn hình ảnh dưới 5MB.");
+        toast.error("File Too Large", "Please select an image smaller than 5MB.");
         return;
       }
       const reader = new FileReader();
@@ -125,19 +125,19 @@ export default function AdminSettingsPage() {
   const handleSaveGalleryImage = (e: React.FormEvent) => {
     e.preventDefault();
     if (!imageForm.url.trim()) {
-      toast.error("Thiếu hình ảnh", "Vui lòng tải lên ảnh từ máy tính hoặc dán URL ảnh.");
+      toast.error("Missing Image", "Please upload an image from your device or enter an image URL.");
       return;
     }
     const newImg = {
       id: Date.now().toString(),
-      title: imageForm.title.trim() || "Không gian OmniGym",
+      title: imageForm.title.trim() || "OmniGym Facility Space",
       url: imageForm.url,
     };
     setGallery(prev => [...prev, newImg]);
     setIsImageModalOpen(false);
     setImageForm({ title: "", url: "" });
     setImagePreview(null);
-    toast.success("Thành công", "Đã thêm hình ảnh mới vào bộ sưu tập.");
+    toast.success("Success", "Added new image to the facility gallery.");
   };
 
   // Workout Zone handlers
@@ -175,7 +175,7 @@ export default function AdminSettingsPage() {
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 5 * 1024 * 1024) {
-        toast.error("File quá lớn", "Vui lòng chọn hình ảnh dưới 5MB.");
+        toast.error("File Too Large", "Please select an image smaller than 5MB.");
         return;
       }
       const reader = new FileReader();
@@ -191,7 +191,7 @@ export default function AdminSettingsPage() {
   const handleSaveZone = (e: React.FormEvent) => {
     e.preventDefault();
     if (!zoneForm.name.trim()) {
-      toast.error("Thiếu thông tin", "Vui lòng nhập tên khu vực tập luyện.");
+      toast.error("Missing Information", "Please enter the workout zone name.");
       return;
     }
 
@@ -212,16 +212,16 @@ export default function AdminSettingsPage() {
       tag: zoneForm.tag,
       image: zoneForm.image.trim() || "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800",
       description: zoneForm.description.trim(),
-      highlights: highlightsList.length > 0 ? highlightsList : ["Không gian hiện đại", "Chuẩn quốc tế"],
-      equipments: equipmentsList.length > 0 ? equipmentsList : ["Thiết bị chuẩn Olympic"],
+      highlights: highlightsList.length > 0 ? highlightsList : ["Modern facility", "International standard"],
+      equipments: equipmentsList.length > 0 ? equipmentsList : ["Olympic standard equipment"],
     };
 
     if (editingZoneId) {
       setWorkoutZones(prev => prev.map(z => (z.id === editingZoneId ? zoneData : z)));
-      toast.success("Cập nhật thành công", `Đã lưu thay đổi khu vực ${zoneData.name}`);
+      toast.success("Updated Successfully", `Saved changes for zone ${zoneData.name}`);
     } else {
       setWorkoutZones(prev => [...prev, zoneData]);
-      toast.success("Thêm mới thành công", `Đã tạo khu vực ${zoneData.name}`);
+      toast.success("Created Successfully", `Created workout zone ${zoneData.name}`);
     }
 
     setIsZoneModalOpen(false);
@@ -229,7 +229,7 @@ export default function AdminSettingsPage() {
 
   const handleDeleteZone = (id: string, name: string) => {
     setWorkoutZones(prev => prev.filter(z => z.id !== id));
-    toast.success("Đã xóa khu vực", `Đã xóa khu vực ${name}`);
+    toast.success("Zone Removed", `Deleted zone ${name}`);
   };
 
   const handleToggleAmenity = (id: string) => {
@@ -281,7 +281,7 @@ export default function AdminSettingsPage() {
           if (d.rules && Array.isArray(d.rules)) setRules(d.rules);
         }
       } catch (err) {
-        console.error("Lỗi khi tải thông tin phòng gym:", err);
+        console.error("Error loading gym profile info:", err);
       } finally {
         setIsLoading(false);
       }
@@ -306,10 +306,10 @@ export default function AdminSettingsPage() {
       await api.put("/api/gym-info", payload);
 
       setIsSaved(true);
-      toast.success("Thành công!", "Đã lưu toàn bộ thông tin phòng gym vào cơ sở dữ liệu.");
+      toast.success("Success!", "Saved all gym information to the database.");
       setTimeout(() => setIsSaved(false), 3000);
     } catch (err: any) {
-      toast.error("Thất bại", err.message || "Không thể lưu cài đặt. Vui lòng thử lại.");
+      toast.error("Failed", err.message || "Could not save settings. Please try again.");
     } finally {
       setIsSaving(false);
     }
@@ -322,10 +322,10 @@ export default function AdminSettingsPage() {
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2.5">
             <Building2 className="w-6 h-6 text-emerald-400" />
-            Thông Tin Phòng Gym
+            Gym Information & Profile
           </h1>
           <p className="text-xs text-zinc-400 mt-1">
-            Quản lý hồ sơ trung tâm, giờ hoạt động, không gian tập luyện, tiện ích, hình ảnh và nội quy sàn tập
+            Manage center profile, operating hours, workout spaces, amenities, photo gallery, and floor rules
           </p>
         </div>
 
@@ -342,15 +342,15 @@ export default function AdminSettingsPage() {
         >
           {isSaved ? (
             <>
-              <CheckCircle2 className="w-4 h-4" /> Đã Lưu
+              <CheckCircle2 className="w-4 h-4" /> Saved
             </>
           ) : isSaving ? (
             <>
-              <span className="w-4 h-4 border-2 border-zinc-500 border-t-transparent rounded-full animate-spin" /> Đang Lưu...
+              <span className="w-4 h-4 border-2 border-zinc-500 border-t-transparent rounded-full animate-spin" /> Saving...
             </>
           ) : (
             <>
-              <Save className="w-4 h-4" /> Lưu Thay Đổi
+              <Save className="w-4 h-4" /> Save Changes
             </>
           )}
         </button>
@@ -359,12 +359,12 @@ export default function AdminSettingsPage() {
       {/* Main Navigation Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-1 border-b border-zinc-800 text-xs font-bold scrollbar-none">
         {[
-          { id: "general", label: "Hồ sơ & Liên hệ", icon: <Info className="w-4 h-4" /> },
-          { id: "hours", label: "Giờ hoạt động", icon: <Clock className="w-4 h-4" /> },
-          { id: "zones", label: "Không gian tập luyện", icon: <Layers className="w-4 h-4" /> },
-          { id: "amenities", label: "Tiện ích & Dịch vụ", icon: <Dumbbell className="w-4 h-4" /> },
-          { id: "gallery", label: "Ảnh phòng tập", icon: <Camera className="w-4 h-4" /> },
-          { id: "rules", label: "Nội quy sàn tập", icon: <ShieldCheck className="w-4 h-4" /> },
+          { id: "general", label: "Profile & Contact", icon: <Info className="w-4 h-4" /> },
+          { id: "hours", label: "Operating Hours", icon: <Clock className="w-4 h-4" /> },
+          { id: "zones", label: "Workout Zones", icon: <Layers className="w-4 h-4" /> },
+          { id: "amenities", label: "Amenities & Services", icon: <Dumbbell className="w-4 h-4" /> },
+          { id: "gallery", label: "Photo Gallery", icon: <Camera className="w-4 h-4" /> },
+          { id: "rules", label: "Floor Rules & Policies", icon: <ShieldCheck className="w-4 h-4" /> },
         ].map(tab => (
           <button
             key={tab.id}
@@ -385,7 +385,7 @@ export default function AdminSettingsPage() {
       {isLoading ? (
         <div className="py-16 text-center space-y-3">
           <div className="w-8 h-8 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs text-zinc-500 font-medium">Đang tải dữ liệu phòng gym từ hệ thống...</p>
+          <p className="text-xs text-zinc-500 font-medium">Loading gym information from system...</p>
         </div>
       ) : (
         <div className="space-y-6 animate-fade-in">

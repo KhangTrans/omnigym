@@ -30,13 +30,13 @@ export const ACCOUNT_STATUS_CONFIG: Record<
   { label: string; badge: string; dot: string; textColor: string }
 > = {
   ACTIVE: {
-    label: "Đang hoạt động",
+    label: "Active",
     badge: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
     dot: "bg-emerald-400",
     textColor: "text-emerald-400",
   },
   LOCKED: {
-    label: "Đã khóa",
+    label: "Locked",
     badge: "bg-rose-500/10 text-rose-400 border-rose-500/30",
     dot: "bg-rose-400",
     textColor: "text-rose-400",
@@ -44,6 +44,6 @@ export const ACCOUNT_STATUS_CONFIG: Record<
 };
 
 export const GENDER_CONFIG: Record<Gender, { label: string; color: string }> = {
-  MALE: { label: "Nam", color: "text-blue-400" },
-  FEMALE: { label: "Nữ", color: "text-pink-400" },
+  MALE: { label: "Male", color: "text-blue-400" },
+  FEMALE: { label: "Female", color: "text-pink-400" },
 };

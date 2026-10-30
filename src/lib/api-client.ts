@@ -77,7 +77,12 @@ export async function request<T = any>(
     }
     const errorMessage =
       (data && typeof data === "object" && (data.message || data.error)) ||
-      (typeof data === "string" && data.length > 0 ? data : `Yêu cầu thất bại với mã lỗi ${response.status}`);
+      (typeof data === "string" &&
+      data.length > 0 &&
+      !data.includes("<!DOCTYPE") &&
+      !data.includes("<html")
+        ? data
+        : `Request failed with status code ${response.status}`);
     throw new ApiError(errorMessage, response.status, data);
   }
 

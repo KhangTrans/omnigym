@@ -10,11 +10,7 @@ import {
   CheckCircle2,
   X,
   ScanFace,
-  ChevronDown,
-  ChevronUp,
   RefreshCw,
-  UploadCloud,
-  Smartphone,
   ExternalLink,
   QrCode,
 } from "lucide-react";
@@ -46,15 +42,8 @@ export function IdentitySection({
   setIdentityNumber,
   identityCardFront,
   setIdentityCardFront,
-  isUploadingFront,
-  frontInputRef,
-  onFrontFile,
   identityCardBack,
   setIdentityCardBack,
-  isUploadingBack,
-  backInputRef,
-  onBackFile,
-  avatarUrl,
   setAvatarUrl,
   kycVerified: externalKycVerified,
   setKycVerified: externalSetKycVerified,
@@ -69,7 +58,6 @@ export function IdentitySection({
   const [diditSessionUrl, setDiditSessionUrl] = useState<string | null>(null);
   const pollTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Lắng nghe postMessage từ Didit (nếu có sự kiện hoàn thành)
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       try {
@@ -83,14 +71,13 @@ export function IdentitySection({
           checkKycStatus(email?.trim() || "");
         }
       } catch {
-        // Bỏ qua
+        // Ignore
       }
     };
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
   }, [email]);
 
-  // Dọn dẹp timer polling khi unmount
   useEffect(() => {
     return () => {
       if (pollTimerRef.current) {
@@ -99,7 +86,6 @@ export function IdentitySection({
     };
   }, []);
 
-  // Kiểm tra trạng thái eKYC từ backend
   const checkKycStatus = async (vendorData: string) => {
     try {
       const res = await fetch(`/api/kyc/status/${encodeURIComponent(vendorData)}`);
@@ -115,7 +101,6 @@ export function IdentitySection({
           pollTimerRef.current = null;
         }
 
-        // Tự động điền số CCCD và ảnh nếu Didit OCR trích xuất được
         if (data.documentNumber && setIdentityNumber) {
           const cleanDoc = String(data.documentNumber).replace(/\D/g, "").slice(0, 12);
           if (cleanDoc.length === 12 || cleanDoc.length === 9) {
@@ -132,7 +117,7 @@ export function IdentitySection({
           setAvatarUrl(data.portraitImage);
         }
 
-        toast.success("Xác thực eKYC thành công! Thông tin CCCD đã được cập nhật.");
+        toast.success("eKYC verified successfully! Identity information updated.");
         return true;
       } else if (data?.status === "REJECTED") {
         setIsPollingKyc(false);
@@ -141,7 +126,7 @@ export function IdentitySection({
           clearInterval(pollTimerRef.current);
           pollTimerRef.current = null;
         }
-        toast.error("Xác minh eKYC bị từ chối. Vui lòng bấm xác minh lại.");
+        toast.error("eKYC verification rejected. Please try again.");
         return false;
       }
       return false;
@@ -150,11 +135,10 @@ export function IdentitySection({
     }
   };
 
-  // Khởi tạo phiên eKYC với Didit và mở Modal QR Custom
   const handleStartDiditKyc = async () => {
     const cleanEmail = email?.trim();
     if (!cleanEmail) {
-      toast.error("Vui lòng nhập Email ở Bước 1 trước khi bắt đầu xác minh eKYC.");
+      toast.error("Please enter your email in Step 1 before starting eKYC verification.");
       return;
     }
 
@@ -177,7 +161,7 @@ export function IdentitySection({
         const msg =
           typeof rawMsg === "string" && !rawMsg.includes("Cannot POST")
             ? rawMsg
-            : "Không thể khởi tạo phiên xác minh eKYC lúc này. Vui lòng thử lại sau.";
+            : "Unable to initiate eKYC verification session. Please try again later.";
         throw new Error(msg);
       }
 
@@ -185,17 +169,17 @@ export function IdentitySection({
         setDiditSessionUrl(data.url_redirect);
         setShowQrModal(true);
 
-        // Polling kiểm tra trạng thái mỗi 3 giây
         setIsPollingKyc(true);
         if (pollTimerRef.current) clearInterval(pollTimerRef.current);
         pollTimerRef.current = setInterval(() => {
           checkKycStatus(cleanEmail);
         }, 3000);
       } else {
-        throw new Error("Không nhận được URL chuyển hướng từ Didit.");
+        throw new Error("Did not receive redirection URL from Didit.");
       }
-    } catch (err: any) {
-      toast.error(err.message || "Lỗi kết nối tới dịch vụ Didit eKYC.");
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Error connecting to Didit eKYC service.";
+      toast.error(msg);
     } finally {
       setIsStartingKyc(false);
     }
@@ -209,20 +193,18 @@ export function IdentitySection({
         </div>
         <div>
           <h3 className="text-base sm:text-lg font-bold text-white flex flex-wrap items-center gap-2">
-            2. Xác thực định danh Căn cước công dân (eKYC)
+            2. National ID Verification (eKYC)
             <span className="text-[11px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/30">
-              Bắt buộc
+              Required
             </span>
           </h3>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Xác thực danh tính điện tử tự động (chụp CCCD 2 mặt & quét khuôn mặt sinh trắc học)
+            Automated electronic identity verification (ID card 2 sides & biometric facial scan)
           </p>
         </div>
       </div>
 
-      {/* ======================================================== */}
-      {/* KHUNG XÁC MINH eKYC TRUNG TÂM (GIAO DIỆN CHÍNH)          */}
-      {/* ======================================================== */}
+      {/* Verification Center Container */}
       {!kycVerified ? (
         <div className="p-6 sm:p-8 rounded-xl border border-white/[0.08] bg-[#111622] text-center flex flex-col items-center justify-center mb-6">
           <div className="w-14 h-14 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mb-4">
@@ -230,15 +212,15 @@ export function IdentitySection({
           </div>
 
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium mb-3">
-            <Sparkles className="w-3.5 h-3.5" /> Xác thực tự động bảo mật cao
+            <Sparkles className="w-3.5 h-3.5" /> High-security automated verification
           </div>
 
           <h4 className="text-base sm:text-lg font-bold text-white mb-2 max-w-md">
-            Xác minh Căn cước công dân & Khuôn mặt
+            ID Card & Facial Biometrics Verification
           </h4>
 
           <p className="text-xs sm:text-sm text-zinc-400 max-w-md mb-6 leading-relaxed">
-            Nhấn nút bên dưới để nhận mã QR xác thực. Bạn chỉ cần dùng điện thoại quét mã để chụp 2 mặt CCCD và quét khuôn mặt trong 30 giây.
+            Click the button below to generate your verification QR code. Scan with your smartphone to capture both ID card sides and complete a quick 30-second facial biometric scan.
           </p>
 
           {isPollingKyc ? (
@@ -249,10 +231,10 @@ export function IdentitySection({
                 className="px-6 py-3 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 text-purple-300 font-semibold text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer shadow-lg shadow-purple-600/10"
               >
                 <QrCode className="w-4 h-4 text-purple-400" />
-                Đang chờ xác minh (Bấm để xem lại mã QR)
+                Waiting for verification (Click to view QR code)
               </button>
               <span className="text-[11px] text-zinc-500">
-                Sau khi quét xong trên điện thoại, hệ thống sẽ tự động cập nhật kết quả
+                Once scanned on your phone, results will update automatically
               </span>
             </div>
           ) : (
@@ -265,19 +247,19 @@ export function IdentitySection({
               {isStartingKyc ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Đang tạo phiên xác minh...
+                  Creating verification session...
                 </>
               ) : (
                 <>
                   <ScanFace className="w-5 h-5" />
-                  Bắt đầu xác minh eKYC (Chụp CCCD & Quét mặt)
+                  Start eKYC Verification (Scan ID & Face)
                 </>
               )}
             </button>
           )}
         </div>
       ) : (
-        /* KHI ĐÃ XÁC THỰC THÀNH CÔNG: HIỂN THỊ THẺ KẾT QUẢ */
+        /* Verified state */
         <div className="mb-6 p-5 sm:p-6 rounded-2xl border border-emerald-500/40 bg-zinc-950/70 shadow-xl shadow-emerald-500/5">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800">
             <div className="flex items-center gap-3">
@@ -286,13 +268,13 @@ export function IdentitySection({
               </div>
               <div>
                 <h4 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                  Đã xác thực eKYC thành công!
+                  eKYC Verified Successfully!
                   <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">
-                    Hợp lệ
+                    Valid
                   </span>
                 </h4>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  Dữ liệu CCCD và sinh trắc học khuôn mặt đã được xác minh và lưu tự động
+                  ID card credentials and facial biometrics verified and stored automatically
                 </p>
               </div>
             </div>
@@ -302,15 +284,15 @@ export function IdentitySection({
               onClick={handleStartDiditKyc}
               className="text-xs text-zinc-400 hover:text-emerald-400 flex items-center gap-1 transition cursor-pointer"
             >
-              <RefreshCw className="w-3.5 h-3.5" /> Xác minh lại
+              <RefreshCw className="w-3.5 h-3.5" /> Re-verify
             </button>
           </div>
 
-          {/* Chi tiết kết quả trích xuất tự động */}
+          {/* Extracted Details */}
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="p-3.5 rounded-xl bg-zinc-900/60 border border-zinc-800 flex flex-col justify-center">
               <label className="text-[11px] text-zinc-400 block mb-1">
-                Số Căn cước công dân:
+                National ID Number:
               </label>
               <input
                 type="text"
@@ -319,42 +301,42 @@ export function IdentitySection({
                   const val = e.target.value.replace(/\D/g, "").slice(0, 12);
                   setIdentityNumber(val);
                 }}
-                placeholder="Nhập 12 số CCCD"
+                placeholder="12-digit ID Number"
                 maxLength={12}
                 className="w-full bg-zinc-950/80 border border-zinc-700/60 focus:border-emerald-500 rounded-lg px-2.5 py-1 text-sm font-bold text-emerald-400 font-mono tracking-wider focus:outline-none transition"
               />
             </div>
 
-            {/* Ảnh mặt trước */}
+            {/* Front Card */}
             <div className="p-3.5 rounded-xl bg-zinc-900/60 border border-zinc-800 flex items-center gap-3">
               <div className="w-12 h-12 rounded-lg bg-zinc-950 border border-zinc-700/60 overflow-hidden shrink-0 flex items-center justify-center">
                 {identityCardFront ? (
-                  <img src={identityCardFront} alt="CCCD Front" className="w-full h-full object-cover" />
+                  <img src={identityCardFront} alt="ID Front" className="w-full h-full object-cover" />
                 ) : (
                   <CreditCard className="w-5 h-5 text-zinc-500" />
                 )}
               </div>
               <div className="min-w-0">
-                <span className="text-[11px] text-zinc-400 block">Mặt trước CCCD:</span>
+                <span className="text-[11px] text-zinc-400 block">ID Card Front:</span>
                 <span className="text-xs font-semibold text-zinc-200 flex items-center gap-1 mt-0.5">
-                  <Check className="w-3 h-3 text-emerald-400" /> Đã quét xong
+                  <Check className="w-3 h-3 text-emerald-400" /> Scanned
                 </span>
               </div>
             </div>
 
-            {/* Ảnh mặt sau */}
+            {/* Back Card */}
             <div className="p-3.5 rounded-xl bg-zinc-900/60 border border-zinc-800 flex items-center gap-3">
               <div className="w-12 h-12 rounded-lg bg-zinc-950 border border-zinc-700/60 overflow-hidden shrink-0 flex items-center justify-center">
                 {identityCardBack ? (
-                  <img src={identityCardBack} alt="CCCD Back" className="w-full h-full object-cover" />
+                  <img src={identityCardBack} alt="ID Back" className="w-full h-full object-cover" />
                 ) : (
                   <CreditCard className="w-5 h-5 text-zinc-500" />
                 )}
               </div>
               <div className="min-w-0">
-                <span className="text-[11px] text-zinc-400 block">Mặt sau CCCD:</span>
+                <span className="text-[11px] text-zinc-400 block">ID Card Back:</span>
                 <span className="text-xs font-semibold text-zinc-200 flex items-center gap-1 mt-0.5">
-                  <Check className="w-3 h-3 text-emerald-400" /> Đã quét xong
+                  <Check className="w-3 h-3 text-emerald-400" /> Scanned
                 </span>
               </div>
             </div>
@@ -362,36 +344,31 @@ export function IdentitySection({
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* MODAL MÃ QR XÁC MINH CUSTOM 100% GIAO DIỆN OMNIGYM      */}
-      {/* ======================================================== */}
+      {/* QR MODAL */}
       {showQrModal && diditSessionUrl && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
           <div className="bg-zinc-950 border border-zinc-800 rounded-3xl w-full max-w-sm p-4 sm:p-5 shadow-2xl flex flex-col items-center relative animate-in fade-in zoom-in-95 duration-200">
-            {/* Nút đóng X */}
             <button
               type="button"
               onClick={() => setShowQrModal(false)}
               className="absolute top-3 right-3 text-zinc-400 hover:text-white p-1.5 rounded-xl hover:bg-zinc-900 transition cursor-pointer z-10"
-              title="Đóng cửa sổ"
+              title="Close window"
             >
               <X className="w-5 h-5" />
             </button>
 
-            {/* Header Modal gọn gàng */}
             <div className="flex items-center gap-2 mb-1 mt-0.5">
               <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <h3 className="text-base font-bold text-white text-center">
-                Xác minh danh tính điện tử
+                Electronic Identity Verification
               </h3>
             </div>
             <p className="text-[11px] text-zinc-400 text-center max-w-xs leading-relaxed">
-              Mở camera hoặc Zalo trên điện thoại quét mã QR bên dưới để chụp CCCD và quét khuôn mặt
+              Open your camera app on mobile to scan the QR code below, capture ID photos, and scan your face
             </p>
 
-            {/* Khung chứa mã QR vừa vặn, không bị tràn màn hình */}
             <div className="relative mt-3 p-2.5 rounded-2xl bg-white shadow-xl shadow-emerald-500/10 border-2 border-emerald-500/40 flex items-center justify-center group shrink-0">
               <img
                 src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
@@ -401,40 +378,36 @@ export function IdentitySection({
                 className="w-40 h-40 sm:w-44 sm:h-44 object-contain rounded-lg"
               />
 
-              {/* Hiệu ứng quét laser chuyển động */}
               <div className="absolute inset-x-3 h-0.5 bg-gradient-to-r from-transparent via-emerald-500 to-transparent animate-pulse top-1/2 -translate-y-1/2 pointer-events-none shadow-md shadow-emerald-500" />
             </div>
 
-            {/* Trạng thái lắng nghe thời gian thực */}
             <div className="mt-3 flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-300 shrink-0">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
-              <span>Đang chờ hoàn tất trên điện thoại...</span>
+              <span>Waiting for mobile verification...</span>
             </div>
 
-            {/* Hướng dẫn từng bước gọn đẹp */}
             <div className="mt-3 w-full bg-zinc-900/60 rounded-xl p-2.5 border border-zinc-800/80 text-left space-y-1 shrink-0">
               <div className="flex items-center gap-2 text-[11px] text-zinc-300">
                 <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-bold shrink-0">1</span>
-                <span>Quét mã QR bằng Camera / Zalo trên điện thoại</span>
+                <span>Scan QR code with your phone camera</span>
               </div>
               <div className="flex items-center gap-2 text-[11px] text-zinc-300">
                 <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-bold shrink-0">2</span>
-                <span>Chụp ảnh 2 mặt CCCD và quét khuôn mặt</span>
+                <span>Capture ID card (both sides) and scan face</span>
               </div>
               <div className="flex items-center gap-2 text-[11px] text-zinc-300">
                 <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-bold shrink-0">3</span>
-                <span>Màn hình này sẽ tự động đóng và cập nhật kết quả</span>
+                <span>This modal will close automatically once verified</span>
               </div>
             </div>
 
-            {/* Nút mở trực tiếp nếu người dùng muốn mở tab mới */}
             <div className="mt-2.5 flex items-center justify-between w-full text-[11px] text-zinc-400 pt-2 border-t border-zinc-900 shrink-0">
               <button
                 type="button"
                 onClick={() => checkKycStatus(email?.trim() || "")}
                 className="text-zinc-400 hover:text-emerald-400 flex items-center gap-1 transition cursor-pointer"
               >
-                <RefreshCw className="w-3 h-3" /> Kiểm tra lại
+                <RefreshCw className="w-3.5 h-3.5" /> Re-check status
               </button>
 
               <button
@@ -442,7 +415,7 @@ export function IdentitySection({
                 onClick={() => window.open(diditSessionUrl, "_blank")}
                 className="text-emerald-400 hover:underline flex items-center gap-1 font-medium cursor-pointer"
               >
-                <ExternalLink className="w-3 h-3" /> Mở trong tab mới
+                <ExternalLink className="w-3.5 h-3.5" /> Open in new tab
               </button>
             </div>
           </div>

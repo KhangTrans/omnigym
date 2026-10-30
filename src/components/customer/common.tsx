@@ -16,7 +16,7 @@ export function CPage({
   children: ReactNode;
 }) {
   const crumbs = [
-    { label: "Cổng hội viên", to: "/customer/dashboard" },
+    { label: "Member Portal", to: "/customer/dashboard" },
     ...(parent ? [parent] : []),
     { label: title },
   ];

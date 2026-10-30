@@ -133,7 +133,20 @@ export function CustomerScheduleCalendar({
       const dateStr = formatLocalDate(d);
       const jsDay = d.getDay();
       const omniDay = jsDay === 0 ? 8 : jsDay + 1;
-      const dayLabel = omniDay === 8 ? "Chủ Nhật" : `Thứ ${omniDay}`;
+      const dayLabel =
+        omniDay === 8
+          ? "Sun"
+          : omniDay === 2
+          ? "Mon"
+          : omniDay === 3
+          ? "Tue"
+          : omniDay === 4
+          ? "Wed"
+          : omniDay === 5
+          ? "Thu"
+          : omniDay === 6
+          ? "Fri"
+          : "Sat";
 
       list.push({
         dateStr,
@@ -146,7 +159,7 @@ export function CustomerScheduleCalendar({
     return list;
   }, [startDate, numDays]);
 
-  // Gom nhóm sessions theo ngày
+  // Group sessions by date
   const sessionsByDate = React.useMemo(() => {
     const map = new Map<string, CustomerScheduleSession[]>();
     for (const s of sessions) {
@@ -157,7 +170,7 @@ export function CustomerScheduleCalendar({
     return map;
   }, [sessions]);
 
-  // Gom nhóm khung giờ rảnh theo thứ trong tuần
+  // Group availabilities by day of week
   const availabilitiesByDay = React.useMemo(() => {
     const map = new Map<number, CustomerAvailabilitySlot[]>();
     for (const a of availabilities) {
@@ -177,14 +190,14 @@ export function CustomerScheduleCalendar({
 
   return (
     <div className="flex flex-col space-y-4">
-      {/* 1. Header Điều Hướng Lịch */}
+      {/* 1. Schedule Navigation Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0a101d] border border-zinc-800/80 rounded-2xl p-4 shadow-sm">
         <div className="flex items-center gap-2">
           <div className="flex items-center rounded-xl bg-zinc-900 border border-zinc-800 p-0.5">
             <button
               type="button"
               onClick={onPrevPeriod}
-              title="Khoảng thời gian trước"
+              title="Previous period"
               className="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition cursor-pointer"
             >
               <ChevronLeft className="size-4" />
@@ -194,12 +207,12 @@ export function CustomerScheduleCalendar({
               onClick={onToday}
               className="px-3 py-1 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-zinc-800 rounded-lg transition cursor-pointer"
             >
-              Hôm nay
+              Today
             </button>
             <button
               type="button"
               onClick={onNextPeriod}
-              title="Khoảng thời gian kế tiếp"
+              title="Next period"
               className="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition cursor-pointer"
             >
               <ChevronRight className="size-4" />
@@ -212,13 +225,13 @@ export function CustomerScheduleCalendar({
           </div>
         </div>
 
-        {/* Chế độ xem: 1 Tuần / 2 Tuần / 4 Tuần */}
+        {/* View Mode: 1 Week / 2 Weeks / 4 Weeks */}
         <div className="flex items-center gap-1.5 bg-zinc-900/90 border border-zinc-800/80 p-1 rounded-xl">
           {(
             [
-              { id: "1week", label: "1 Tuần" },
-              { id: "2weeks", label: "2 Tuần" },
-              { id: "4weeks", label: "4 Tuần" },
+              { id: "1week", label: "1 Week" },
+              { id: "2weeks", label: "2 Weeks" },
+              { id: "4weeks", label: "4 Weeks" },
             ] as const
           ).map((m) => (
             <button
@@ -238,20 +251,20 @@ export function CustomerScheduleCalendar({
         </div>
       </div>
 
-      {/* 2. Banner Nhắc Nhở Quy Tắc Nghiệp Vụ BR-040 */}
+      {/* 2. Business Rule Reminder Banner BR-040 */}
       <div className="flex items-center justify-between gap-3 bg-emerald-500/5 border border-emerald-500/20 rounded-xl px-4 py-2.5 text-xs text-emerald-300">
         <div className="flex items-center gap-2">
           <Info className="size-4 text-emerald-400 shrink-0" />
           <span>
-            <strong>Quy định đặt lịch hẹn:</strong> Học viên đặt lịch hoặc yêu cầu đổi buổi tập với Huấn luyện viên trước thời điểm bắt đầu tối thiểu 12 tiếng.
+            <strong>Booking Policy:</strong> Sessions must be booked or rescheduled at least 12 hours prior to start time.
           </span>
         </div>
         <span className="hidden md:inline font-mono text-[10px] bg-emerald-500/10 px-2 py-0.5 rounded text-emerald-400 border border-emerald-500/20">
-          Chính sách lịch hẹn
+          Booking Policy
         </span>
       </div>
 
-      {/* 3. Lưới Lịch Tuần (Weekly Calendar Grid) */}
+      {/* 3. Weekly Calendar Grid */}
       <div className="border border-zinc-800/80 bg-[#070b13] rounded-2xl overflow-hidden shadow-lg">
         <div className="overflow-x-auto">
           <div
@@ -260,15 +273,15 @@ export function CustomerScheduleCalendar({
               numDays === 7 ? "grid-cols-7" : numDays === 14 ? "grid-cols-7" : "grid-cols-7"
             )}
           >
-            {/* Header cột Thứ */}
-            {["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ Nhật"].map((label, idx) => (
+            {/* Weekday headers */}
+            {["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((label, idx) => (
               <div key={idx} className="py-2.5 text-xs font-bold text-zinc-400 uppercase tracking-wider">
                 {label}
               </div>
             ))}
           </div>
 
-          {/* Body ngày và các ca tập */}
+          {/* Days body and sessions */}
           <div className="grid grid-cols-7 min-w-[760px] divide-x divide-zinc-800/60 bg-[#070b13]">
             {calendarDays.map((day, idx) => {
               const daySessions = sessionsByDate.get(day.dateStr) || [];
@@ -282,7 +295,7 @@ export function CustomerScheduleCalendar({
                     day.isToday ? "bg-emerald-950/10" : "hover:bg-zinc-900/20"
                   )}
                 >
-                  {/* Nhãn ngày & Badge nhiều ca tập */}
+                  {/* Day label & High session badge */}
                   <div className="flex items-center justify-between pb-1 border-b border-zinc-800/40">
                     <div className="flex items-center gap-1.5">
                       <span
@@ -298,20 +311,20 @@ export function CustomerScheduleCalendar({
                       {daySessions.length > 1 && (
                         <span
                           className="text-[9px] font-bold text-amber-400 bg-amber-500/15 px-1.5 py-0.5 rounded border border-amber-500/30 font-mono"
-                          title={`Ngày tập cường độ cao: ${daySessions.length} ca tập`}
+                          title={`High intensity day: ${daySessions.length} sessions`}
                         >
-                          {daySessions.length} ca
+                          {daySessions.length} sessions
                         </span>
                       )}
                     </div>
                     {day.isToday && (
                       <span className="text-[9px] font-bold text-emerald-400 uppercase tracking-wider">
-                        Hôm nay
+                        Today
                       </span>
                     )}
                   </div>
 
-                  {/* Danh sách ca tập trong ngày */}
+                  {/* Sessions list */}
                   <div className="flex-1 flex flex-col gap-2 pt-1">
                     {daySessions.map((session) => {
                       const isSelected = selectedSessionId === session.id;
@@ -333,9 +346,9 @@ export function CustomerScheduleCalendar({
                               : "bg-[#0b1322] border-zinc-700/60 hover:border-emerald-500/50 hover:bg-[#101b30]"
                           )}
                         >
-                          {/* Phần trên: Huấn luyện viên trên cùng, Trạng thái, Khung giờ, Tên bài tập */}
+                          {/* Top: Trainer, Status, Time, Plan name */}
                           <div className="space-y-1.5">
-                            {/* 1. Header trên cùng: Avatar + Toàn bộ tên Huấn Luyện Viên (100% chiều ngang) */}
+                            {/* 1. Header: Avatar + Trainer Name */}
                             <div className="flex items-center gap-2 pb-1.5 border-b border-zinc-800/70">
                               <Avatar
                                 name={session.trainerName}
@@ -350,7 +363,7 @@ export function CustomerScheduleCalendar({
                               </span>
                             </div>
 
-                            {/* 2. Badge Trạng thái & Số bài tập */}
+                            {/* 2. Status badge & exercises count */}
                             <div className="flex items-center justify-between gap-1 pt-0.5">
                               <span
                                 className={cn(
@@ -366,32 +379,32 @@ export function CustomerScheduleCalendar({
                               >
                                 <span className="size-1 rounded-full bg-current" />
                                 {isCompleted
-                                  ? "Hoàn thành"
+                                  ? "Completed"
                                   : session.status === "SCHEDULED"
-                                  ? "Sắp diễn ra"
+                                  ? "Upcoming"
                                   : session.status === "RESCHEDULED"
-                                  ? "Đã dời"
-                                  : "Đã hủy"}
+                                  ? "Rescheduled"
+                                  : "Cancelled"}
                               </span>
 
                               {session.exercisesCount > 0 && (
                                 <span
                                   className="inline-flex items-center gap-1 text-[9px] font-mono font-medium text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded-md shrink-0"
-                                  title={session.exercisesCount + " bài tập"}
+                                  title={session.exercisesCount + " exercises"}
                                 >
                                   <Dumbbell className="size-2.5 shrink-0" />
-                                  <span>{session.exercisesCount} bài</span>
+                                  <span>{session.exercisesCount} exercises</span>
                                 </span>
                               )}
                             </div>
 
-                            {/* 3. Khung giờ ca tập */}
+                            {/* 3. Session time slot */}
                             <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-zinc-200">
                               <Clock className="size-3 text-cyan-400 shrink-0" />
                               <span>{session.startTime} – {session.endTime}</span>
                             </div>
 
-                            {/* 4. Tên bài tập / Tiêu điểm buổi tập */}
+                            {/* 4. Plan name */}
                             <p className="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors line-clamp-2 leading-snug">
                               {session.planName}
                             </p>
@@ -404,7 +417,7 @@ export function CustomerScheduleCalendar({
                       <div className="flex-1 flex flex-col items-center justify-center py-6 text-zinc-600 gap-1.5 select-none">
                         <Coffee className="size-4 opacity-35 stroke-[1.5]" />
                         <span className="text-[11px] font-medium text-zinc-500 tracking-wide">
-                          Nghỉ ngơi
+                          Rest Day
                         </span>
                       </div>
                     )}

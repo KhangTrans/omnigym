@@ -40,7 +40,7 @@ export default function PersonalInfoTab({
   onSave,
   onCancel,
 }: PersonalInfoTabProps) {
-  // Chuẩn hóa mapping giá trị cũ hoặc mã sang mã 5 mục tiêu chuẩn
+  // Normalize mapping of legacy or custom values to standard 5 fitness goals
   const normalizeGoal = (val?: string) => {
     if (!val) return "Muscle Hypertrophy";
     if (val === "Fat Loss" || val === "Giảm mỡ & Thon gọn" || val === "Giảm cân cấp tốc") return "Fat Loss";
@@ -54,16 +54,16 @@ export default function PersonalInfoTab({
     <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 sm:p-6 space-y-6">
       <div>
         <h3 className="text-base sm:text-lg font-semibold text-white tracking-tight">
-          Thông tin cá nhân
+          Personal Information
         </h3>
         <p className="text-xs text-zinc-400 mt-1">
-          Cập nhật thông tin chi tiết và hồ sơ hoạt động của bạn
+          Update your personal details and activity profile
         </p>
       </div>
 
       {isLoadingProfile && (
         <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-xs text-amber-400 font-medium">
-          Đang đồng bộ dữ liệu hồ sơ từ máy chủ...
+          Syncing profile data from server...
         </div>
       )}
 
@@ -78,7 +78,7 @@ export default function PersonalInfoTab({
           {/* Full Name */}
           <div className="space-y-1.5">
             <label className="block text-[11px] font-medium text-zinc-400">
-              Họ và tên
+              Full Name
             </label>
             <input
               type="text"
@@ -95,7 +95,7 @@ export default function PersonalInfoTab({
           {/* Phone */}
           <div className="space-y-1.5">
             <label className="block text-[11px] font-medium text-zinc-400">
-              Số điện thoại
+              Phone Number
             </label>
             <input
               type="text"
@@ -114,7 +114,7 @@ export default function PersonalInfoTab({
             <label className="block text-[11px] font-medium text-zinc-400 flex items-center justify-between">
               <span>Email</span>
               <span className="px-2 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-medium rounded-full">
-                Đã xác thực
+                Verified
               </span>
             </label>
             <input
@@ -129,7 +129,7 @@ export default function PersonalInfoTab({
           {/* DOB */}
           <div className="space-y-1.5">
             <label className="block text-[11px] font-medium text-zinc-400">
-              Ngày sinh
+              Date of Birth
             </label>
             <input
               type="date"
@@ -148,7 +148,7 @@ export default function PersonalInfoTab({
           {/* Gender */}
           <div className="space-y-1.5">
             <label className="block text-[11px] font-medium text-zinc-400">
-              Giới tính
+              Gender
             </label>
             <select
               value={personalInfo.gender}
@@ -160,16 +160,16 @@ export default function PersonalInfoTab({
               }
               className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white focus:outline-none transition-colors"
             >
-              <option value="Nam">Nam</option>
-              <option value="Nữ">Nữ</option>
-              <option value="Khác">Khác</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
             </select>
           </div>
 
           {/* Address */}
           <div className="space-y-1.5 md:col-span-2">
             <label className="block text-[11px] font-medium text-zinc-400">
-              Địa chỉ liên hệ
+              Address
             </label>
             <input
               type="text"
@@ -191,37 +191,37 @@ export default function PersonalInfoTab({
           <>
             <div className="border-t border-white/[0.08] my-4" />
             <div className="space-y-4">
-              {/* Tiêu đề & Nút thao tác nhanh */}
+              {/* Title & Quick Actions */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <div className="flex items-center gap-2">
                     <Activity className="w-4 h-4 text-emerald-400" />
                     <h4 className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">
-                      Hồ sơ thể trạng
+                      Physical Profile
                     </h4>
                   </div>
 
-                  {/* Badge trạng thái khảo sát */}
+                  {/* Assessment status badge */}
                   {hasCompletedAssessment ? (
                     <button
                       type="button"
                       onClick={onOpenAssessmentModal}
                       className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/25 text-[10px] font-medium transition cursor-pointer"
-                      title="Bấm để xem tóm tắt hồ sơ thể trạng"
+                      title="Click to view physical assessment summary"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                      <span>Đã khảo sát thể trạng</span>
-                      <span className="text-[9px] underline opacity-80">(Xem chi tiết)</span>
+                      <span>Assessment Completed</span>
+                      <span className="text-[9px] underline opacity-80">(View details)</span>
                     </button>
                   ) : (
                     <Link
                       href="/khao-sat-suc-khoe"
                       className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/25 text-[10px] font-medium transition"
-                      title="Bấm để thực hiện khảo sát thể trạng ban đầu"
+                      title="Click to complete initial fitness assessment"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                      <span>Chưa khảo sát thể trạng</span>
-                      <span className="text-[9px] underline opacity-80">(Khảo sát ngay →)</span>
+                      <span>Assessment Pending</span>
+                      <span className="text-[9px] underline opacity-80">(Take assessment →)</span>
                     </Link>
                   )}
                 </div>
@@ -232,21 +232,21 @@ export default function PersonalInfoTab({
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#090d14] hover:bg-white/[0.04] text-zinc-300 hover:text-white border border-white/[0.08] text-xs font-medium transition"
                   >
                     <Calculator className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Đo lại chỉ số BMI / TDEE</span>
+                    <span>Recalculate BMI / TDEE</span>
                   </Link>
                 </div>
               </div>
 
-              {/* Card hiển thị chỉ số đo mới nhất nếu có */}
+              {/* Latest metric display card */}
               {latestBodyMetric ? (
                 <div className="p-4 rounded-xl bg-[#090d14] border border-white/[0.08] space-y-4">
-                  {/* Dòng 1: Điểm BMI, BMR, TDEE */}
+                  {/* Row 1: BMI, BMR, TDEE */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {/* BMI */}
                     <div className="p-3.5 rounded-lg bg-[#111622] border border-white/[0.07] space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
-                          Chỉ số BMI
+                          BMI Score
                         </span>
                         <span
                           className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${
@@ -276,7 +276,7 @@ export default function PersonalInfoTab({
                                 ? "text-emerald-400"
                                 : "text-amber-400"
                             }`}
-                            title="So với lần ghi nhận trước đó"
+                            title="Compared to previous record"
                           >
                             {latestBodyMetric.bmiDiff > 0 ? "+" : ""}
                             {latestBodyMetric.bmiDiff}
@@ -289,7 +289,7 @@ export default function PersonalInfoTab({
                     <div className="p-3.5 rounded-lg bg-[#111622] border border-white/[0.07] space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
-                          BMR (Nghỉ ngơi)
+                          BMR (Basal Rate)
                         </span>
                         <Flame className="w-3.5 h-3.5 text-amber-400" />
                       </div>
@@ -298,7 +298,7 @@ export default function PersonalInfoTab({
                           {latestBodyMetric.bmr.toLocaleString()}
                         </span>
                         <span className="text-[11px] text-zinc-500">
-                          kcal/ngày
+                          kcal/day
                         </span>
                       </div>
                     </div>
@@ -307,7 +307,7 @@ export default function PersonalInfoTab({
                     <div className="p-3.5 rounded-lg bg-[#111622] border border-white/[0.07] space-y-1">
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">
-                          TDEE (Tiêu hao)
+                          TDEE (Daily Expenditure)
                         </span>
                         <Zap className="w-3.5 h-3.5 text-emerald-400" />
                       </div>
@@ -316,17 +316,17 @@ export default function PersonalInfoTab({
                           {latestBodyMetric.tdee.toLocaleString()}
                         </span>
                         <span className="text-[11px] text-zinc-500">
-                          kcal/ngày
+                          kcal/day
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Dòng 2: Chi tiết số đo & Ngày ghi nhận */}
+                  {/* Row 2: Metrics details & Last date */}
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/[0.06] text-xs text-zinc-400">
                     <div className="flex flex-wrap items-center gap-3">
                       <span>
-                        Cân nặng:{" "}
+                        Weight:{" "}
                         <strong className="text-white font-medium tabular-nums">
                           {latestBodyMetric.weightKg} kg
                         </strong>
@@ -347,7 +347,7 @@ export default function PersonalInfoTab({
                       </span>
                       <span className="text-zinc-600">•</span>
                       <span>
-                        Chiều cao:{" "}
+                        Height:{" "}
                         <strong className="text-white font-medium tabular-nums">
                           {latestBodyMetric.heightCm} cm
                         </strong>
@@ -356,7 +356,7 @@ export default function PersonalInfoTab({
                         <>
                           <span className="text-zinc-600">•</span>
                           <span>
-                            Mỡ:{" "}
+                            Body Fat:{" "}
                             <strong className="text-white font-medium tabular-nums">
                               {latestBodyMetric.bodyFatPercentage}%
                             </strong>
@@ -367,7 +367,7 @@ export default function PersonalInfoTab({
                         <>
                           <span className="text-zinc-600">•</span>
                           <span>
-                            Cơ:{" "}
+                            Muscle Mass:{" "}
                             <strong className="text-white font-medium tabular-nums">
                               {latestBodyMetric.muscleMassKg} kg
                             </strong>
@@ -380,7 +380,7 @@ export default function PersonalInfoTab({
                       <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
                         <Calendar className="w-3.5 h-3.5" />
                         <span>
-                          Lần đo gần nhất:{" "}
+                          Last recorded:{" "}
                           <strong className="text-zinc-400 tabular-nums">
                             {latestBodyMetric.recordedDate}
                           </strong>
@@ -394,27 +394,27 @@ export default function PersonalInfoTab({
                   <div className="space-y-1">
                     <p className="text-xs font-semibold text-white flex items-center justify-center sm:justify-start gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                      Chưa có lịch sử lưu chỉ số thể lực
+                      No fitness metric history yet
                     </p>
                     <p className="text-[11px] text-zinc-400">
-                      Đo và lưu các chỉ số BMI, BMR, TDEE để hệ thống theo dõi tiến trình thay đổi vóc dáng cho bạn.
+                      Calculate and save BMI, BMR, and TDEE metrics to track your physique transformation.
                     </p>
                   </div>
                   <Link
                     href="/tinh-chi-so"
                     className="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-medium text-xs shrink-0 transition shadow-xs"
                   >
-                    Tính toán ngay
+                    Calculate Now
                   </Link>
                 </div>
               )}
 
-              {/* Các ô chỉnh sửa chiều cao, cân nặng và mục tiêu */}
+              {/* Height, weight, and fitness goal fields */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
                 {/* Height */}
                 <div className="space-y-1.5">
                   <label className="block text-[11px] font-medium text-zinc-400">
-                    Chiều cao (cm)
+                    Height (cm)
                   </label>
                   <input
                     type="number"
@@ -433,7 +433,7 @@ export default function PersonalInfoTab({
                 {/* Weight */}
                 <div className="space-y-1.5">
                   <label className="block text-[11px] font-medium text-zinc-400">
-                    Cân nặng hiện tại (kg)
+                    Current Weight (kg)
                   </label>
                   <input
                     type="number"
@@ -452,7 +452,7 @@ export default function PersonalInfoTab({
                 {/* Goal */}
                 <div className="space-y-1.5">
                   <label className="block text-[11px] font-medium text-zinc-400">
-                    Mục tiêu luyện tập
+                    Fitness Goal
                   </label>
                   <select
                     value={normalizeGoal(personalInfo.fitnessGoal)}
@@ -465,19 +465,19 @@ export default function PersonalInfoTab({
                     className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white focus:outline-none transition-colors"
                   >
                     <option value="Fat Loss">
-                      Giảm mỡ & Thon gọn (Fat Loss)
+                      Fat Loss & Toning
                     </option>
                     <option value="Muscle Hypertrophy">
-                      Tăng cơ & Cải thiện vóc dáng (Muscle Hypertrophy)
+                      Muscle Hypertrophy & Sculpting
                     </option>
                     <option value="Strength">
-                      Phát triển sức mạnh (Strength)
+                      Strength Development
                     </option>
                     <option value="Endurance">
-                      Sức bền & Tim mạch (Endurance)
+                      Cardio & Endurance
                     </option>
                     <option value="Rehabilitation">
-                      Phục hồi & Cải thiện tư thế (Rehabilitation)
+                      Posture & Rehabilitation
                     </option>
                   </select>
                 </div>
@@ -492,12 +492,12 @@ export default function PersonalInfoTab({
             <div className="space-y-3">
               <h4 className="text-xs font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
                 <Award className="w-4 h-4" />
-                Chuyên môn & Bằng cấp Huấn luyện viên
+                Trainer Expertise & Certifications
               </h4>
               <div className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="block text-[11px] font-medium text-zinc-400">
-                    Lĩnh vực chuyên môn
+                    Specialization Area
                   </label>
                   <input
                     type="text"
@@ -515,7 +515,7 @@ export default function PersonalInfoTab({
 
                 <div className="space-y-1.5">
                   <label className="block text-[11px] font-medium text-zinc-400">
-                    Chứng chỉ chuyên ngành
+                    Certifications
                   </label>
                   <input
                     type="text"
@@ -533,7 +533,7 @@ export default function PersonalInfoTab({
 
                 <div className="space-y-1.5">
                   <label className="block text-[11px] font-medium text-zinc-400">
-                    Giới thiệu ngắn (Bio)
+                    Bio / Summary
                   </label>
                   <textarea
                     value={personalInfo.bio}
@@ -559,14 +559,14 @@ export default function PersonalInfoTab({
             onClick={onCancel}
             className="px-4 py-2 bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] text-zinc-300 font-medium text-xs rounded-lg transition-colors cursor-pointer"
           >
-            Hủy bỏ
+            Cancel
           </button>
           <button
             type="submit"
             disabled={isSavingProfile}
             className="px-5 py-2 bg-zinc-100 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed text-zinc-950 font-semibold text-xs rounded-lg shadow-xs transition-all cursor-pointer"
           >
-            {isSavingProfile ? "Đang lưu..." : "Lưu thay đổi"}
+            {isSavingProfile ? "Saving..." : "Save Changes"}
           </button>
         </div>
       </form>

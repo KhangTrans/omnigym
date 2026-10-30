@@ -10,7 +10,7 @@ export async function proxyToBackend(
   try {
     if (!BACKEND_URL) {
       return NextResponse.json(
-        { message: "Backend URL chưa được cấu hình trong biến môi trường." },
+        { message: "Backend URL is not configured in environment variables." },
         { status: 500 }
       );
     }
@@ -36,7 +36,7 @@ export async function proxyToBackend(
   } catch (error: any) {
     console.error(`[API Proxy Error] Lỗi proxy tới ${BACKEND_URL}${endpoint}:`, error);
     return NextResponse.json(
-      { message: error.message || "Đã xảy ra lỗi kết nối tới server backend." },
+      { message: error.message || "Failed to connect to backend server." },
       { status: 500 }
     );
   }

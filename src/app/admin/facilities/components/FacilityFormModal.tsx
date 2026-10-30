@@ -8,13 +8,10 @@ import {
   AlertCircle,
   Loader2,
   Image as ImageIcon,
-  Calendar,
   Building,
   MapPin,
   Hash,
   Wrench,
-  Shield,
-  FileText,
   Sparkles,
   Upload,
   CloudUpload,
@@ -38,35 +35,35 @@ interface FacilityFormModalProps {
 
 const PRESET_IMAGES = [
   {
-    name: "Máy chạy bộ",
+    name: "Treadmill",
     url: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600",
   },
   {
-    name: "Xe đạp tập",
+    name: "Stationary Bike",
     url: "https://images.unsplash.com/photo-1576678927484-cc907957088c?w=600",
   },
   {
-    name: "Khung tạ Smith",
+    name: "Smith Machine",
     url: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600",
   },
   {
-    name: "Dàn tạ đơn",
+    name: "Dumbbell Rack",
     url: "https://images.unsplash.com/photo-1586401100295-7a8096fd231a?w=600",
   },
   {
-    name: "Máy tập cơ ngực",
+    name: "Chest Press Machine",
     url: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=600",
   },
   {
-    name: "Phòng Sauna",
+    name: "Sauna Room",
     url: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=600",
   },
   {
-    name: "Bồn ngâm lạnh",
+    name: "Cold Plunge Tub",
     url: "https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?w=600",
   },
   {
-    name: "Máy InBody",
+    name: "InBody Scanner",
     url: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600",
   },
 ];
@@ -76,7 +73,6 @@ export default function FacilityFormModal({
   onClose,
   onSuccess,
   facilityToEdit,
-  getAccessToken,
   showToast,
 }: FacilityFormModalProps) {
   const isEdit = !!facilityToEdit;
@@ -110,15 +106,13 @@ export default function FacilityFormModal({
   const handleFileUpload = async (file: File) => {
     if (!file) return;
 
-    // Validate size <= 5MB (BR-016 standard)
     if (file.size > 5 * 1024 * 1024) {
-      showToast.error("Ảnh quá lớn", "Dung lượng hình ảnh không được vượt quá 5MB.");
+      showToast.error("Image Too Large", "Image file size must not exceed 5MB.");
       return;
     }
 
-    // Validate mime type
     if (!["image/jpeg", "image/png", "image/webp", "image/jpg"].includes(file.type)) {
-      showToast.error("Định dạng không hợp lệ", "Chỉ chấp nhận tệp ảnh JPG, PNG hoặc WEBP.");
+      showToast.error("Invalid Format", "Only JPG, PNG, or WEBP image files are supported.");
       return;
     }
 
@@ -128,7 +122,7 @@ export default function FacilityFormModal({
       setImageUrl(base64Data);
 
       setIsUploadingImage(true);
-      setUploadProgressText("Đang tải ảnh thiết bị lên Cloudinary...");
+      setUploadProgressText("Uploading equipment image to Cloudinary...");
       try {
         const data = await api.post("/api/facilities/upload", { image: base64Data });
 
@@ -136,12 +130,12 @@ export default function FacilityFormModal({
         if (cloudUrl) {
           setImageUrl(cloudUrl);
           showToast.success(
-            "Tải ảnh thành công",
-            "Hình ảnh thiết bị đã được tải lên Cloudinary an toàn."
+            "Image Upload Successful",
+            "Equipment image has been uploaded securely to Cloudinary."
           );
         }
       } catch (err: any) {
-        showToast.error("Lỗi tải ảnh lên Cloudinary", err.message);
+        showToast.error("Cloudinary Upload Error", err.message);
       } finally {
         setIsUploadingImage(false);
         setUploadProgressText("");
@@ -153,12 +147,12 @@ export default function FacilityFormModal({
   const handleUploadUrlToCloudinary = async () => {
     if (!imageUrl || imageUrl.startsWith("data:image/")) return;
     if (imageUrl.includes("cloudinary.com")) {
-      showToast.success("Thông báo", "Hình ảnh này đã được lưu trữ trên Cloudinary.");
+      showToast.success("Notification", "This image is already hosted on Cloudinary.");
       return;
     }
 
     setIsUploadingImage(true);
-    setUploadProgressText("Đang đồng bộ ảnh từ URL lên Cloudinary...");
+    setUploadProgressText("Syncing image from URL to Cloudinary...");
     try {
       const data = await api.post("/api/facilities/upload", { image: imageUrl });
 
@@ -166,12 +160,12 @@ export default function FacilityFormModal({
       if (cloudUrl) {
         setImageUrl(cloudUrl);
         showToast.success(
-          "Đồng bộ thành công",
-          "Ảnh từ liên kết ngoài đã được lưu trữ trên Cloudinary."
+          "Sync Successful",
+          "External image link has been stored to Cloudinary."
         );
       }
     } catch (err: any) {
-      showToast.error("Lỗi đồng bộ Cloudinary", err.message);
+      showToast.error("Cloudinary Sync Error", err.message);
     } finally {
       setIsUploadingImage(false);
       setUploadProgressText("");
@@ -209,7 +203,7 @@ export default function FacilityFormModal({
       setCategory("STRENGTH");
       setSerialNumber("");
       setManufacturer("");
-      setLocation("Tầng 1 - Khu Huấn Luyện");
+      setLocation("Floor 1 - Training Zone");
       setPurchaseDate(new Date().toISOString().split("T")[0]);
       setWarrantyExpiration(
         new Date(Date.now() + 3 * 365 * 24 * 60 * 60 * 1000)
@@ -243,15 +237,14 @@ export default function FacilityFormModal({
     e.preventDefault();
     setFormError(null);
 
-    // Validation (EX-02)
     if (!name.trim()) {
-      setFormError("Vui lòng nhập tên thiết bị / tiện ích.");
+      setFormError("Please enter the equipment / amenity name.");
       setActiveTab("general");
       return;
     }
 
     if (maintenanceInterval <= 0) {
-      setFormError("Chu kỳ bảo trì định kỳ phải lớn hơn 0 ngày.");
+      setFormError("Periodic maintenance interval must be greater than 0 days.");
       setActiveTab("maintenance");
       return;
     }
@@ -282,16 +275,16 @@ export default function FacilityFormModal({
 
       showToast.success(
         isEdit
-          ? "Cập nhật thiết bị thành công"
-          : "Đăng ký thiết bị mới thành công",
-        `Đã lưu dữ liệu cho: ${data.data?.name || name}`
+          ? "Equipment Updated Successfully"
+          : "New Equipment Registered Successfully",
+        `Saved details for: ${data.data?.name || name}`
       );
 
       onSuccess(data.data, isEdit);
       onClose();
     } catch (err: any) {
-      setFormError(err.message || "Đã xảy ra lỗi khi lưu thông tin thiết bị.");
-      showToast.error("Không thể lưu thiết bị", err.message);
+      setFormError(err.message || "An error occurred while saving equipment data.");
+      showToast.error("Failed to Save Equipment", err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -313,14 +306,14 @@ export default function FacilityFormModal({
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-white tracking-wide">
                   {isEdit
-                    ? "Cập Nhật Hồ Sơ Thiết Bị & Tiện Ích"
-                    : "Đăng Ký Thêm Mới Thiết Bị / Cơ Sở Vật Chất"}
+                    ? "Update Equipment & Amenity Profile"
+                    : "Register New Gym Equipment / Facility"}
                 </h2>
               </div>
               <p className="text-xs text-zinc-400">
                 {isEdit
-                  ? "Điều chỉnh thông số kỹ thuật, lịch bảo dưỡng và trạng thái vận hành"
-                  : "Thêm tài sản mới vào kho trang thiết bị vật tư của phòng gym"}
+                  ? "Adjust technical specifications, maintenance schedule, and operational status"
+                  : "Add a new asset to the gym's equipment and facility inventory"}
               </p>
             </div>
           </div>
@@ -344,7 +337,7 @@ export default function FacilityFormModal({
             }`}
           >
             <Building className="w-3.5 h-3.5" />
-            1. Thông Tin Cơ Bản
+            1. Basic Information
           </button>
           <button
             type="button"
@@ -356,7 +349,7 @@ export default function FacilityFormModal({
             }`}
           >
             <Wrench className="w-3.5 h-3.5" />
-            2. Mua Sắm & Bảo Trì
+            2. Procurement & Maintenance
           </button>
           <button
             type="button"
@@ -368,7 +361,7 @@ export default function FacilityFormModal({
             }`}
           >
             <ImageIcon className="w-3.5 h-3.5" />
-            3. Ảnh & Thông Số Kỹ Thuật
+            3. Media & Specifications
           </button>
         </div>
 
@@ -387,55 +380,54 @@ export default function FacilityFormModal({
             {/* TAB 1: General */}
             {activeTab === "general" && (
               <div className="space-y-4 animate-fade-in">
-                
-                {/* Tên Thiết Bị */}
+                {/* Equipment Name */}
                 <div>
                   <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
-                    Tên thiết bị / tiện ích <span className="text-rose-400">*</span>
+                    Equipment / Amenity Name <span className="text-rose-400">*</span>
                   </label>
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="VD: Máy chạy bộ Technogym Excite Live Run"
+                    placeholder="e.g. Technogym Excite Live Run Treadmill"
                     className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Phân Loại */}
+                  {/* Category */}
                   <div>
                     <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
-                      Phân loại danh mục <span className="text-rose-400">*</span>
+                      Category Classification <span className="text-rose-400">*</span>
                     </label>
                     <select
                       value={category}
                       onChange={(e) => setCategory(e.target.value as FacilityCategory)}
                       className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-white/25 transition-colors"
                     >
-                      <option value="CARDIO">Máy Cardio & Sức Bền (Treadmill, Bike, Rower...)</option>
-                      <option value="STRENGTH">Máy Khối / Cơ Lực (Selectorized / Smith...)</option>
-                      <option value="FREE_WEIGHTS">Tạ Rời & Đòn Tạ (Dumbbells, Barbells, Plates...)</option>
+                      <option value="CARDIO">Cardio & Endurance (Treadmill, Bike, Rower...)</option>
+                      <option value="STRENGTH">Strength & Selectorized (Selectorized / Smith...)</option>
+                      <option value="FREE_WEIGHTS">Free Weights & Barbells (Dumbbells, Barbells, Plates...)</option>
                       <option value="FUNCTIONAL">Functional & Crossfit (Kettlebells, Ropes...)</option>
-                      <option value="RECOVERY">Hồi Phục & Spa (Sauna, Cryo, Jacuzzi...)</option>
-                      <option value="AMENITY">Tiện Ích & Đo Khám (InBody, Locker, Shower...)</option>
-                      <option value="OTHER">Thiết bị khác</option>
+                      <option value="RECOVERY">Recovery & Spa (Sauna, Cryo, Jacuzzi...)</option>
+                      <option value="AMENITY">Amenities & Assessment (InBody, Locker, Shower...)</option>
+                      <option value="OTHER">Other Equipment</option>
                     </select>
                   </div>
 
-                  {/* Số Sê-ri */}
+                  {/* Serial Number */}
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <label className="text-xs font-bold text-zinc-300">
-                        Số sê-ri / Mã tài sản định danh
+                        Serial Number / Asset Tag
                       </label>
                       <button
                         type="button"
                         onClick={handleGenerateSerialNumber}
-                        className="text-[10px] text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1"
+                        className="text-[10px] text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1 cursor-pointer"
                       >
-                        <Sparkles className="w-2.5 h-2.5" /> Tạo tự động
+                        <Sparkles className="w-2.5 h-2.5" /> Auto-generate
                       </button>
                     </div>
                     <div className="relative">
@@ -444,7 +436,7 @@ export default function FacilityFormModal({
                         type="text"
                         value={serialNumber}
                         onChange={(e) => setSerialNumber(e.target.value)}
-                        placeholder="VD: EQ-TG-RUN-001"
+                        placeholder="e.g. EQ-CAR-2026-101"
                         className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-white font-mono placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                       />
                     </div>
@@ -452,10 +444,10 @@ export default function FacilityFormModal({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Nhà sản xuất */}
+                  {/* Manufacturer */}
                   <div>
                     <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
-                      Nhà sản xuất / Hãng
+                      Manufacturer / Brand
                     </label>
                     <div className="relative">
                       <Building className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-3" />
@@ -463,16 +455,16 @@ export default function FacilityFormModal({
                         type="text"
                         value={manufacturer}
                         onChange={(e) => setManufacturer(e.target.value)}
-                        placeholder="VD: Technogym (Italy), LifeFitness..."
+                        placeholder="e.g. Technogym (Italy), LifeFitness..."
                         className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                       />
                     </div>
                   </div>
 
-                  {/* Vị trí trong phòng */}
+                  {/* Location Area */}
                   <div>
                     <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
-                      Vị trí khu vực bố trí
+                      Gym Floor Location / Zone
                     </label>
                     <div className="relative">
                       <MapPin className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-3" />
@@ -480,7 +472,7 @@ export default function FacilityFormModal({
                         type="text"
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
-                        placeholder="VD: Tầng 1 - Khu Cardio Zone A"
+                        placeholder="e.g. Floor 1 - Cardio Zone A"
                         className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                       />
                     </div>
@@ -492,11 +484,10 @@ export default function FacilityFormModal({
             {/* TAB 2: Maintenance & Procurement */}
             {activeTab === "maintenance" && (
               <div className="space-y-4 animate-fade-in">
-                
-                {/* Trạng thái vận hành */}
+                {/* Operating Status */}
                 <div className="bg-[#090d14] p-4 rounded-xl border border-white/[0.08]">
                   <label className="text-xs font-semibold text-zinc-300 block mb-2">
-                    Trạng thái vận hành thiết bị
+                    Equipment Operational Status
                   </label>
                   <div className="grid grid-cols-2 gap-3">
                     <button
@@ -510,9 +501,9 @@ export default function FacilityFormModal({
                     >
                       <span className="w-2 h-2 rounded-full bg-emerald-400 mt-1 shrink-0" />
                       <div>
-                        <p className="text-xs font-semibold text-white">Sẵn Sàng Hoạt Động</p>
+                        <p className="text-xs font-semibold text-white">Ready for Use</p>
                         <p className="text-[10px] text-zinc-400 mt-0.5">
-                          Hoạt động bình thường, học viên sử dụng tốt
+                          Operating normally, available for members
                         </p>
                       </div>
                     </button>
@@ -528,9 +519,9 @@ export default function FacilityFormModal({
                     >
                       <span className="w-2 h-2 rounded-full bg-amber-400 mt-1 shrink-0" />
                       <div>
-                        <p className="text-xs font-semibold text-white">Đang Bảo Trì (MAINT)</p>
+                        <p className="text-xs font-semibold text-white">Under Maintenance</p>
                         <p className="text-[10px] text-zinc-400 mt-0.5">
-                          Tạm ngừng hoạt động để sửa chữa / kiểm định
+                          Temporarily suspended for repair / inspection
                         </p>
                       </div>
                     </button>
@@ -538,10 +529,10 @@ export default function FacilityFormModal({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {/* Ngày Mua */}
+                  {/* Purchase Date */}
                   <div>
                     <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
-                      Ngày mua / Nhập kho
+                      Purchase / Inward Date
                     </label>
                     <input
                       type="date"
@@ -551,10 +542,10 @@ export default function FacilityFormModal({
                     />
                   </div>
 
-                  {/* Hạn Bảo Hành */}
+                  {/* Warranty Expiration */}
                   <div>
                     <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
-                      Hạn bảo hành chính hãng
+                      Warranty Expiration
                     </label>
                     <input
                       type="date"
@@ -564,10 +555,10 @@ export default function FacilityFormModal({
                     />
                   </div>
 
-                  {/* Chu kỳ bảo trì */}
+                  {/* Maintenance Interval */}
                   <div>
                     <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
-                      Chu kỳ bảo dưỡng (ngày)
+                      Maintenance Interval (days)
                     </label>
                     <input
                       type="number"
@@ -581,10 +572,10 @@ export default function FacilityFormModal({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Ngày bảo trì gần nhất */}
+                  {/* Last Maintenance Date */}
                   <div>
                     <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
-                      Ngày bảo trì gần nhất
+                      Last Maintenance Date
                     </label>
                     <input
                       type="date"
@@ -594,10 +585,10 @@ export default function FacilityFormModal({
                     />
                   </div>
 
-                  {/* Ngày bảo trì tiếp theo */}
+                  {/* Next Maintenance Date */}
                   <div>
                     <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
-                      Ngày bảo trì tiếp theo dự kiến
+                      Projected Next Maintenance
                     </label>
                     <input
                       type="date"
@@ -608,16 +599,16 @@ export default function FacilityFormModal({
                   </div>
                 </div>
 
-                {/* Ghi chú bảo trì */}
+                {/* Maintenance Notes */}
                 <div>
                   <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
-                    Ghi chú kỹ thuật & Lịch sử sửa chữa
+                    Technical Notes & Service History
                   </label>
                   <textarea
                     rows={3}
                     value={maintenanceNotes}
                     onChange={(e) => setMaintenanceNotes(e.target.value)}
-                    placeholder="VD: Đã thay dây curoa mới, bôi trơn bạc đạn, kiểm định độ an toàn đạt chuẩn."
+                    placeholder="e.g. Replaced drive belt, lubricated bearings, passed safety inspection."
                     className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                   />
                 </div>
@@ -627,28 +618,27 @@ export default function FacilityFormModal({
             {/* TAB 3: Media & Specs */}
             {activeTab === "media" && (
               <div className="space-y-4 animate-fade-in">
-                
                 {/* 1. Upload from Device */}
                 <div>
                   <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
-                    Tải ảnh từ thiết bị (Tự động tải lên Cloudinary)
+                    Upload from Device (Auto-uploads to Cloudinary)
                   </label>
                   <label className="relative flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-white/[0.08] hover:border-white/20 rounded-2xl cursor-pointer bg-[#090d14] hover:bg-white/[0.02] transition-all group overflow-hidden">
                     {isUploadingImage ? (
                       <div className="flex flex-col items-center justify-center gap-2">
                         <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
                         <span className="text-xs font-semibold text-zinc-300">
-                          {uploadProgressText || "Đang tải ảnh lên Cloudinary..."}
+                          {uploadProgressText || "Uploading image to Cloudinary..."}
                         </span>
                       </div>
                     ) : (
                       <div className="flex flex-col items-center justify-center p-3 text-center">
                         <Upload className="w-6 h-6 text-zinc-400 group-hover:text-white mb-1.5 transition-colors" />
                         <p className="text-xs text-zinc-300 font-semibold group-hover:text-white">
-                          Bấm để chọn file ảnh hoặc kéo thả vào đây
+                          Click to select an image file or drag and drop here
                         </p>
                         <p className="text-[10px] text-zinc-500 mt-0.5">
-                          Hỗ trợ định dạng PNG, JPG, JPEG, WEBP (Tối đa 5MB)
+                          Supports PNG, JPG, JPEG, WEBP (Max 5MB)
                         </p>
                       </div>
                     )}
@@ -670,7 +660,7 @@ export default function FacilityFormModal({
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="text-xs font-semibold text-zinc-300">
-                      Hoặc đường dẫn ảnh thiết bị (Image URL)
+                      Or Direct Image URL
                     </label>
                     {imageUrl && !imageUrl.startsWith("data:image/") && !imageUrl.includes("cloudinary.com") && (
                       <button
@@ -680,7 +670,7 @@ export default function FacilityFormModal({
                         className="text-[11px] font-semibold text-zinc-300 hover:text-white flex items-center gap-1 transition-colors disabled:opacity-50 cursor-pointer"
                       >
                         <CloudUpload className="w-3.5 h-3.5" />
-                        <span>Đồng bộ link này lên Cloudinary</span>
+                        <span>Sync this link to Cloudinary</span>
                       </button>
                     )}
                   </div>
@@ -698,7 +688,7 @@ export default function FacilityFormModal({
                 {/* 3. Preset image suggestions */}
                 <div>
                   <span className="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider block mb-2">
-                    Chọn nhanh ảnh mẫu chuẩn:
+                    Preset reference photos:
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {PRESET_IMAGES.map((preset, idx) => (
@@ -722,15 +712,15 @@ export default function FacilityFormModal({
                 {imageUrl && (
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-xs font-semibold text-zinc-400">Xem trước hình ảnh thiết bị:</span>
+                      <span className="text-xs font-semibold text-zinc-400">Equipment image preview:</span>
                       {imageUrl.includes("cloudinary.com") ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
                           <CheckCircle2 className="w-3 h-3" />
-                          <span>Lưu trữ Cloudinary CDN</span>
+                          <span>Cloudinary CDN Hosted</span>
                         </span>
                       ) : imageUrl.startsWith("data:image/") ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full">
-                          <span>Ảnh từ thiết bị (Sẵn sàng lưu)</span>
+                          <span>Device image (Ready to save)</span>
                         </span>
                       ) : null}
                     </div>
@@ -738,7 +728,7 @@ export default function FacilityFormModal({
                     <div className="relative rounded-xl overflow-hidden bg-black/40 border border-white/[0.08] aspect-video max-w-sm flex items-center justify-center group">
                       <img
                         src={imageUrl}
-                        alt="Xem trước ảnh thiết bị"
+                        alt="Equipment image preview"
                         className="w-full h-full object-cover"
                         onError={(e) => {
                           (e.target as HTMLImageElement).src =
@@ -758,7 +748,7 @@ export default function FacilityFormModal({
                             "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600"
                           )
                         }
-                        title="Đặt lại ảnh mặc định"
+                        title="Reset to default image"
                         className="absolute top-2 right-2 p-1.5 rounded-lg bg-black/60 text-zinc-400 hover:text-rose-400 hover:bg-black/90 transition-all opacity-0 group-hover:opacity-100 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -767,16 +757,16 @@ export default function FacilityFormModal({
                   </div>
                 )}
 
-                {/* 5. Thông số kỹ thuật / Mô tả */}
+                {/* 5. Description & Specifications */}
                 <div>
                   <label className="text-xs font-semibold text-zinc-300 block mb-1.5">
-                    Mô tả thông số kỹ thuật & Hướng dẫn sử dụng
+                    Technical Specifications & Guidelines
                   </label>
                   <textarea
                     rows={4}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="VD: Tải trọng tối đa 200kg, màn hình LED cảm ứng hiển thị nhịp tim, kết nối Bluetooth, độ bền động cơ 10 năm."
+                    placeholder="e.g. Max user capacity 200kg, interactive touchscreen LED console, Bluetooth heart rate connectivity, 10-year motor warranty."
                     className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                   />
                 </div>
@@ -791,7 +781,7 @@ export default function FacilityFormModal({
               onClick={onClose}
               className="px-4 py-2 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] rounded-xl text-xs font-semibold text-zinc-300 hover:text-white transition-colors cursor-pointer"
             >
-              Hủy Bỏ
+              Cancel
             </button>
 
             <button
@@ -802,12 +792,12 @@ export default function FacilityFormModal({
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Đang lưu thiết bị...
+                  Saving equipment...
                 </>
               ) : (
                 <>
                   <Check className="w-4 h-4" />
-                  {isEdit ? "Cập Nhật Hồ Sơ" : "Lưu Thiết Bị Mới"}
+                  {isEdit ? "Update Profile" : "Save New Equipment"}
                 </>
               )}
             </button>

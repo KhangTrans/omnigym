@@ -50,10 +50,10 @@ export default function WorkoutZoneModal({
             </div>
             <div>
               <h3 className="font-bold text-sm text-white">
-                {editingZoneId ? "Chỉnh Sửa Không Gian Tập Luyện" : "Thêm Không Gian Tập Luyện Mới"}
+                {editingZoneId ? "Edit Workout Space" : "Add New Workout Space"}
               </h3>
               <p className="text-[10px] text-zinc-400">
-                Cập nhật chi tiết sàn tập, trang thiết bị và ảnh quảng bá
+                Update training area details, equipment list, and showcase photo
               </p>
             </div>
           </div>
@@ -69,11 +69,11 @@ export default function WorkoutZoneModal({
         <form onSubmit={onSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-300">Tên khu vực tập luyện *</label>
+              <label className="text-xs font-semibold text-zinc-300">Workout Zone Name *</label>
               <input
                 type="text"
                 required
-                placeholder="Ví dụ: Khu Tạ Tự Do (Free Weights)"
+                placeholder="e.g., Free Weights & Resistance Zone"
                 value={zoneForm.name}
                 onChange={e => setZoneForm({ ...zoneForm, name: e.target.value })}
                 className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-white/25"
@@ -81,10 +81,10 @@ export default function WorkoutZoneModal({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-zinc-300">Diện tích sàn</label>
+              <label className="text-xs font-semibold text-zinc-300">Floor Area</label>
               <input
                 type="text"
-                placeholder="Ví dụ: 800 m², 500 m²..."
+                placeholder="e.g., 800 m², 500 m²..."
                 value={zoneForm.area}
                 onChange={e => setZoneForm({ ...zoneForm, area: e.target.value })}
                 className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-white/25"
@@ -93,30 +93,30 @@ export default function WorkoutZoneModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-300">Phân loại khu vực</label>
+            <label className="text-xs font-semibold text-zinc-300">Zone Category</label>
             <select
               value={zoneForm.tag}
               onChange={e => setZoneForm({ ...zoneForm, tag: e.target.value })}
               className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-white/25"
             >
-              <option value="weights">Khu tạ & Kháng lực (weights)</option>
-              <option value="cardio">Khu máy Cardio (cardio)</option>
-              <option value="studio">Studio Yoga & GroupX (studio)</option>
-              <option value="recovery">Xông hơi & Phục hồi (recovery)</option>
-              <option value="ai-lab">Phòng đo chỉ số AI (ai-lab)</option>
-              <option value="combat">Võ thuật & Boxing (combat)</option>
-              <option value="lounge">Khu thư giãn & Bar (lounge)</option>
+              <option value="weights">Free Weights & Resistance (weights)</option>
+              <option value="cardio">Cardio & Endurance (cardio)</option>
+              <option value="studio">Yoga & GroupX Studio (studio)</option>
+              <option value="recovery">Sauna & Recovery Lounge (recovery)</option>
+              <option value="ai-lab">AI Body Metrics Lab (ai-lab)</option>
+              <option value="combat">Combat Sports & Boxing (combat)</option>
+              <option value="lounge">Lounge & Refreshment Bar (lounge)</option>
             </select>
           </div>
 
           {/* Image Upload for Zone */}
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-300">Hình ảnh đại diện khu vực</label>
+            <label className="text-xs font-semibold text-zinc-300">Zone Showcase Image</label>
             <div className="flex flex-col sm:flex-row gap-3">
               <label className="flex-1 flex flex-col items-center justify-center p-4 border border-dashed border-white/[0.08] hover:border-white/20 rounded-xl cursor-pointer bg-[#090d14] hover:bg-white/[0.02] transition-all group">
                 <Upload className="w-5 h-5 text-zinc-500 group-hover:text-zinc-200 mb-1 transition-colors" />
                 <span className="text-xs font-medium text-zinc-400 group-hover:text-zinc-200">
-                  Tải ảnh lên từ máy tính
+                  Upload image from device
                 </span>
                 <input
                   type="file"
@@ -127,7 +127,7 @@ export default function WorkoutZoneModal({
               </label>
               <input
                 type="url"
-                placeholder="Hoặc dán URL ảnh tại đây..."
+                placeholder="Or enter image URL here..."
                 value={zoneForm.image.startsWith("data:") ? "" : zoneForm.image}
                 onChange={e => {
                   setZoneForm({ ...zoneForm, image: e.target.value });
@@ -145,10 +145,10 @@ export default function WorkoutZoneModal({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-300">Mô tả chi tiết khu vực</label>
+            <label className="text-xs font-semibold text-zinc-300">Detailed Zone Description</label>
             <textarea
               rows={3}
-              placeholder="Giới thiệu không gian, hệ thống đối lưu khí, công năng tập luyện..."
+              placeholder="Describe the space, ventilation system, training focus..."
               value={zoneForm.description}
               onChange={e => setZoneForm({ ...zoneForm, description: e.target.value })}
               className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-zinc-300 leading-relaxed focus:outline-none focus:border-white/25"
@@ -157,11 +157,11 @@ export default function WorkoutZoneModal({
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-zinc-300">
-              Đặc điểm nổi bật (Mỗi dòng là một đặc điểm)
+              Key Highlights (One feature per line)
             </label>
             <textarea
               rows={3}
-              placeholder="10+ Giàn Squat & Power Racks cao cấp&#10;Dàn Dumbbell thép 1kg - 60kg&#10;Sàn Deadlift gỗ tự nhiên chống rung"
+              placeholder="10+ Premium Squat & Power Racks&#10;Steel Dumbbells 1kg - 60kg&#10;Natural Hardwood Anti-Vibration Deadlift Platforms"
               value={zoneForm.highlights}
               onChange={e => setZoneForm({ ...zoneForm, highlights: e.target.value })}
               className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-zinc-300 font-mono focus:outline-none focus:border-white/25"
@@ -170,11 +170,11 @@ export default function WorkoutZoneModal({
 
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-zinc-300">
-              Danh sách trang thiết bị (Phân cách bởi dấu phẩy)
+              Equipment List (Comma separated)
             </label>
             <input
               type="text"
-              placeholder="Eleiko Olympic Barbell, Rogue Squat Rack, Flat Bench Technogym"
+              placeholder="Eleiko Olympic Barbell, Rogue Squat Rack, Technogym Flat Bench"
               value={zoneForm.equipments}
               onChange={e => setZoneForm({ ...zoneForm, equipments: e.target.value })}
               className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-white/25"
@@ -187,13 +187,13 @@ export default function WorkoutZoneModal({
               onClick={onClose}
               className="px-4 py-2.5 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 hover:text-white text-xs font-semibold rounded-xl transition-all cursor-pointer"
             >
-              Hủy bỏ
+              Cancel
             </button>
             <button
               type="submit"
               className="px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-all cursor-pointer"
             >
-              Lưu Không Gian
+              Save Zone
             </button>
           </div>
         </form>

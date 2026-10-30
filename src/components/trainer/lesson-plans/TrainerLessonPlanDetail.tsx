@@ -77,16 +77,16 @@ interface LessonPlanDetailData {
   details: ExerciseDetail[];
 }
 
-const PLANS_PARENT = { label: "Danh sách giáo án", to: "/trainer/lesson-plans" };
+const PLANS_PARENT = { label: "Lesson Plans", to: "/trainer/lesson-plans" };
 
 function formatRestTime(seconds?: number | null): string {
-  if (!seconds || seconds <= 0) return "1 phút";
+  if (!seconds || seconds <= 0) return "1 min";
   if (seconds < 60) return `${seconds}s`;
   const minutes = seconds / 60;
   if (Number.isInteger(minutes)) {
-    return `${minutes} phút`;
+    return `${minutes} min`;
   }
-  return `${Number(minutes.toFixed(1))} phút`;
+  return `${Number(minutes.toFixed(1))} min`;
 }
 
 function getWeightSummary(item: ExerciseDetail): string {
@@ -94,7 +94,7 @@ function getWeightSummary(item: ExerciseDetail): string {
     const weights = item.setDetails
       .map((s) => s.weight)
       .filter((w): w is number => w !== undefined && w !== null && w > 0);
-    if (weights.length === 0) return "Tạ tự do";
+    if (weights.length === 0) return "Bodyweight";
     const minW = Math.min(...weights);
     const maxW = Math.max(...weights);
     return minW === maxW ? `${minW} kg` : `${minW} - ${maxW} kg`;
@@ -106,7 +106,7 @@ function getWeightSummary(item: ExerciseDetail): string {
   ) {
     return `${item.targetWeightKg} kg`;
   }
-  return "Tạ tự do";
+  return "Bodyweight";
 }
 
 function getRepsSummary(item: ExerciseDetail): string {
@@ -115,7 +115,6 @@ function getRepsSummary(item: ExerciseDetail): string {
     const uniqueReps = Array.from(new Set(allReps));
     if (uniqueReps.length === 1) return uniqueReps[0]!;
 
-    // Nếu reps khác nhau (vd: "12", "10", "8" hoặc "10-12")
     const numericReps = allReps.flatMap((r) => {
       const parts = r
         .split("-")
@@ -146,7 +145,7 @@ export function TrainerLessonPlanDetail() {
 
     async function fetchPlanDetail() {
       if (!id) {
-        setErrorMsg("Không tìm thấy mã giáo án.");
+        setErrorMsg("Workout plan ID not found.");
         setLoading(false);
         return;
       }
@@ -160,13 +159,13 @@ export function TrainerLessonPlanDetail() {
           if (res?.data) {
             setPlan(res.data);
           } else {
-            setErrorMsg("Không nhận được dữ liệu chi tiết giáo án từ hệ thống.");
+            setErrorMsg("Did not receive workout plan details from system.");
           }
         }
       } catch (err: unknown) {
-        console.error("Lỗi khi tải chi tiết giáo án từ database:", err);
+        console.error("Error loading workout plan details from database:", err);
         if (isMounted) {
-          const message = err instanceof Error ? err.message : "Không thể tải chi tiết giáo án. Vui lòng kiểm tra lại quyền truy cập hoặc kết nối mạng.";
+          const message = err instanceof Error ? err.message : "Unable to load workout plan details. Please check your permissions or network connection.";
           setErrorMsg(message);
         }
       } finally {
@@ -185,7 +184,7 @@ export function TrainerLessonPlanDetail() {
 
   if (loading) {
     return (
-      <OPage area="trainer" title="Chi tiết giáo án" parent={PLANS_PARENT}>
+      <OPage area="trainer" title="Workout Plan Details" parent={PLANS_PARENT}>
         <div className="py-20">
           <LoadingState />
         </div>
@@ -195,18 +194,18 @@ export function TrainerLessonPlanDetail() {
 
   if (errorMsg || !plan) {
     return (
-      <OPage area="trainer" title="Chi tiết giáo án" parent={PLANS_PARENT}>
+      <OPage area="trainer" title="Workout Plan Details" parent={PLANS_PARENT}>
         <div className="py-12">
           <EmptyState
-            title="Không tìm thấy giáo án"
+            title="Workout Plan Not Found"
             description={
               errorMsg ||
-              "Giáo án này không tồn tại hoặc bạn không có quyền truy cập vào giáo án của HLV khác."
+              "This workout plan does not exist or you do not have permission to access another trainer's plan."
             }
             action={
               <ButtonLink variant="outline" to="/trainer/lesson-plans">
                 <ArrowLeft className="w-4 h-4 mr-1.5" />
-                <span>Quay lại danh sách giáo án</span>
+                <span>Back to Lesson Plans</span>
               </ButtonLink>
             }
           />
@@ -229,27 +228,27 @@ export function TrainerLessonPlanDetail() {
               params={{ id: plan.id }}
             >
               <Pencil className="w-3.5 h-3.5 mr-1" />
-              <span>Chỉnh sửa giáo án</span>
+              <span>Edit Workout Plan</span>
             </ButtonLink>
           )}
           <ButtonLink to="/trainer/lesson-plans">
             <ArrowLeft className="w-3.5 h-3.5 mr-1" />
-            <span>Quay lại danh sách</span>
+            <span>Back to List</span>
           </ButtonLink>
         </div>
       }
     >
-      {/* Khối Thông tin tổng quan */}
-      <Panel title="Thông tin giáo án">
+      {/* Overview Information */}
+      <Panel title="Workout Plan Information">
         <div className="grid gap-3.5 sm:grid-cols-2">
-          {/* Tên giáo án */}
+          {/* Plan Name */}
           <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-4 flex items-center gap-3.5 hover:border-zinc-700/80 transition-all shadow-sm">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
               <FileText className="w-5 h-5 text-emerald-400" />
             </div>
             <div className="min-w-0 flex-1">
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
-                Tên giáo án
+                Workout Plan Name
               </span>
               <p className="text-sm font-bold text-white mt-0.5 truncate" title={plan.planName}>
                 {plan.planName}
@@ -257,14 +256,14 @@ export function TrainerLessonPlanDetail() {
             </div>
           </div>
 
-          {/* Mục tiêu rèn luyện */}
+          {/* Goal */}
           <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-4 flex items-center gap-3.5 hover:border-zinc-700/80 transition-all shadow-sm">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
               <Target className="w-5 h-5 text-emerald-400" />
             </div>
             <div className="min-w-0 flex-1">
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
-                Mục tiêu rèn luyện
+                Training Goal
               </span>
               <p className="text-sm font-bold text-white mt-0.5 truncate" title={plan.goal}>
                 {plan.goal}
@@ -274,16 +273,16 @@ export function TrainerLessonPlanDetail() {
         </div>
       </Panel>
 
-      {/* Danh sách bài tập trong giáo án */}
+      {/* Exercises List */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Dumbbell className="w-4 h-4 text-emerald-400" />
             <h2 className="text-base font-semibold text-white">
-              Danh sách bài tập trong giáo án
+              Workout Plan Exercises
             </h2>
             <span className="text-xs text-zinc-400 bg-zinc-800/80 px-2.5 py-0.5 rounded-full ml-1">
-              {plan.details.length} bài tập
+              {plan.details.length} exercises
             </span>
           </div>
         </div>
@@ -291,7 +290,7 @@ export function TrainerLessonPlanDetail() {
         {plan.details.length === 0 ? (
           <Panel>
             <div className="py-12 text-center text-xs text-zinc-400">
-              Giáo án này chưa được thiết lập bài tập chi tiết nào.
+              No detailed exercises configured for this workout plan yet.
             </div>
           </Panel>
         ) : (
@@ -308,7 +307,7 @@ export function TrainerLessonPlanDetail() {
                         type="button"
                         onClick={() => setSelectedExercise(item)}
                         className="text-left font-bold text-white hover:text-emerald-400 transition-colors line-clamp-1 cursor-pointer"
-                        title="Nhấn để xem video & hướng dẫn kỹ thuật bài tập"
+                        title="Click to view video & exercise technical guidance"
                       >
                         {idx + 1}. {item.exercise.name}
                       </button>
@@ -328,28 +327,28 @@ export function TrainerLessonPlanDetail() {
                       type="button"
                       onClick={() => setSelectedExercise(item)}
                       className="flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 px-2 py-1 rounded-lg transition-colors shrink-0 cursor-pointer"
-                      title="Xem video & hướng dẫn chi tiết"
+                      title="View video & detailed instructions"
                     >
                       <Info className="w-3.5 h-3.5" />
-                      <span>Hướng dẫn</span>
+                      <span>Guidance</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Thông số tập luyện tóm tắt gọn gàng trên thẻ bên ngoài */}
+                {/* Specs */}
                 <div className="grid grid-cols-2 gap-2 pt-3 mt-2 border-t border-zinc-800/60 text-zinc-300 text-xs">
                   <div>
                     <span className="text-zinc-500 block text-[10px]">
-                      Số hiệp & lần lặp
+                      Sets & Reps
                     </span>
                     <span className="font-semibold text-white">
-                      {item.targetSets} hiệp × {getRepsSummary(item)}
+                      {item.targetSets} sets × {getRepsSummary(item)}
                     </span>
                   </div>
 
                   <div>
                     <span className="text-zinc-500 block text-[10px]">
-                      Mức tạ & nghỉ
+                      Weight & Rest
                     </span>
                     <span className="truncate block" title={getWeightSummary(item)}>
                       {getWeightSummary(item)} · {formatRestTime(item.restSeconds)}
@@ -362,7 +361,7 @@ export function TrainerLessonPlanDetail() {
         )}
       </div>
 
-      {/* Dialog xem video thị phạm & hướng dẫn kỹ thuật bài tập */}
+      {/* Video & Technical Guidance Dialog */}
       <Dialog
         open={!!selectedExercise}
         onOpenChange={(open) => {
@@ -380,44 +379,44 @@ export function TrainerLessonPlanDetail() {
               </DialogTitle>
               <div className="flex items-center gap-2 mt-2 flex-wrap text-xs">
                 <span className="text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full font-medium">
-                  Nhóm cơ: {selectedExercise?.exercise.muscleGroup}
+                  Muscle Group: {selectedExercise?.exercise.muscleGroup}
                 </span>
                 {selectedExercise?.exercise.equipment ? (
                   <span className="text-zinc-300 bg-zinc-800/80 px-2.5 py-0.5 rounded-full">
-                    Dụng cụ: {selectedExercise.exercise.equipment}
+                    Equipment: {selectedExercise.exercise.equipment}
                   </span>
                 ) : null}
                 {selectedExercise?.exercise.level ? (
                   <span className="text-sky-300 bg-sky-500/10 border border-sky-500/20 px-2.5 py-0.5 rounded-full">
-                    Cấp độ: {selectedExercise.exercise.level}
+                    Level: {selectedExercise.exercise.level}
                   </span>
                 ) : null}
               </div>
             </div>
           </DialogHeader>
 
-          {/* Vùng thân nội dung cuộn mượt mà, thanh cuộn nằm gọn bên dưới Header không đè nút đóng */}
+          {/* Dialog Body */}
           <div
             style={{ colorScheme: "dark" }}
             className="flex-1 min-h-0 overflow-y-auto mt-4 pr-2 scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-zinc-900/60"
           >
             <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-6 items-start pb-4">
-            {/* Cột trái: Video thị phạm & Thông số bài tập (Căn chuẩn cùng chiều ngang) */}
+            {/* Left: Video & Quick specs */}
             <div className="flex flex-col space-y-3 min-w-0">
               <div className="flex items-center gap-2">
                 <Video className="w-4 h-4 text-emerald-400" />
                 <h4 className="text-sm font-semibold text-zinc-200">
-                  Video thị phạm động tác
+                  Exercise Demonstration Video
                 </h4>
               </div>
 
               <div className="w-full max-w-140 mx-auto space-y-3">
                 <ExerciseVideoPlayer
                   videoUrl={selectedExercise?.exercise.videoUrl}
-                  exerciseName={selectedExercise?.exercise.name || "Bài tập"}
+                  exerciseName={selectedExercise?.exercise.name || "Exercise"}
                 />
 
-                {/* Thông số áp dụng trong giáo án: chiều ngang khớp chuẩn 100% với video */}
+                {/* Specs */}
                 {selectedExercise ? (
                   <div className="grid grid-cols-4 gap-2 w-full">
                     <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-2.5 flex flex-col items-center justify-center text-center hover:border-zinc-700/80 transition-all shadow-sm">
@@ -425,7 +424,7 @@ export function TrainerLessonPlanDetail() {
                         <Layers className="w-3.5 h-3.5" />
                       </div>
                       <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block">
-                        Hiệp
+                        Sets
                       </span>
                       <span className="text-sm font-bold text-white mt-0.5">
                         {selectedExercise.targetSets}
@@ -437,7 +436,7 @@ export function TrainerLessonPlanDetail() {
                         <Repeat className="w-3.5 h-3.5" />
                       </div>
                       <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block">
-                        Lần lặp
+                        Reps
                       </span>
                       <span className="text-sm font-bold text-white mt-0.5 truncate max-w-full" title={getRepsSummary(selectedExercise)}>
                         {getRepsSummary(selectedExercise)}
@@ -449,7 +448,7 @@ export function TrainerLessonPlanDetail() {
                         <Weight className="w-3.5 h-3.5" />
                       </div>
                       <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block">
-                        Mức tạ
+                        Weight
                       </span>
                       <span className="text-sm font-bold text-white mt-0.5 truncate max-w-full" title={getWeightSummary(selectedExercise)}>
                         {getWeightSummary(selectedExercise)}
@@ -461,7 +460,7 @@ export function TrainerLessonPlanDetail() {
                         <Timer className="w-3.5 h-3.5" />
                       </div>
                       <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider block">
-                        Nghỉ
+                        Rest
                       </span>
                       <span className="text-sm font-bold text-white mt-0.5">
                         {formatRestTime(selectedExercise.restSeconds)}
@@ -470,12 +469,12 @@ export function TrainerLessonPlanDetail() {
                   </div>
                 ) : null}
 
-                {/* Chi tiết từng hiệp trong Dialog (Tăng / Hạ tạ riêng biệt, hiển thị đầy đủ và lướt cuộn tự do) */}
+                {/* Set details */}
                 {selectedExercise?.setDetails && selectedExercise.setDetails.length > 0 ? (
                   <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-3.5 space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
-                        Cấu hình chi tiết ({selectedExercise.setDetails.length} hiệp):
+                        Set Configuration ({selectedExercise.setDetails.length} sets):
                       </span>
                     </div>
 
@@ -486,13 +485,13 @@ export function TrainerLessonPlanDetail() {
                           className="flex items-center justify-between px-2.5 py-2 rounded-lg bg-zinc-950/70 border border-zinc-800/80 text-xs hover:border-zinc-700/80 transition-colors"
                         >
                           <span className="font-semibold text-emerald-400">
-                            Hiệp {s.set}
+                            Set {s.set}
                           </span>
                           <span className="text-zinc-200">
                             {s.reps} reps ·{" "}
                             {s.weight !== undefined && s.weight !== null && s.weight > 0
                               ? `${s.weight}kg`
-                              : "Tự do"}
+                              : "Bodyweight"}
                           </span>
                         </div>
                       ))}
@@ -502,12 +501,12 @@ export function TrainerLessonPlanDetail() {
               </div>
             </div>
 
-            {/* Cột phải: Hướng dẫn kỹ thuật chuyển động chuyên sâu */}
+            {/* Right: Technical Guidance */}
             <div className="flex flex-col min-h-0 h-full overflow-hidden space-y-2">
               <div className="flex items-center gap-2 shrink-0">
                 <Info className="w-4 h-4 text-emerald-400" />
                 <h4 className="text-sm font-semibold text-zinc-200">
-                  Hướng dẫn kỹ thuật & Lưu ý an toàn
+                  Technical Guidance & Safety Notes
                 </h4>
               </div>
               <div className="flex-1 min-h-0">

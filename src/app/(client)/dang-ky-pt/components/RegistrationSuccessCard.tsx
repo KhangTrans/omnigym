@@ -26,51 +26,49 @@ export function RegistrationSuccessCard({
 
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-white">
-            Hồ sơ Huấn luyện viên đã gửi thành công!
+            Trainer Application Submitted Successfully!
           </h2>
           <p className="text-xs sm:text-sm text-zinc-300 mt-2 leading-relaxed">
-            Cảm ơn bạn <strong className="text-emerald-400">{fullName}</strong> đã
-            quan tâm và nộp hồ sơ ứng tuyển làm Huấn luyện viên cá nhân tại hệ
-            thống OmniGym.
+            Thank you <strong className="text-emerald-400">{fullName}</strong> for
+            applying to become a Personal Trainer with the OmniGym fitness network.
           </p>
         </div>
 
         <div className="bg-[#090d14] border border-white/[0.08] rounded-lg p-3.5 sm:p-4 text-left space-y-2 sm:space-y-2.5">
           <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-1 text-xs sm:text-sm">
-            <span className="text-zinc-400">Trạng thái hồ sơ:</span>
+            <span className="text-zinc-400">Application Status:</span>
             <span className="inline-flex items-center w-fit px-2.5 py-0.5 sm:py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">
-              Chờ duyệt (PENDING)
+              Pending Review (PENDING)
             </span>
           </div>
           <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-1 text-xs sm:text-sm">
-            <span className="text-zinc-400">Email nhận kết quả:</span>
+            <span className="text-zinc-400">Notification Email:</span>
             <span className="text-zinc-200 font-mono text-xs break-all">
               {email}
             </span>
           </div>
           <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-1 text-xs sm:text-sm">
-            <span className="text-zinc-400">Số CCCD xác thực:</span>
+            <span className="text-zinc-400">Verified ID Number:</span>
             <span className="text-zinc-200 font-mono text-xs">
               {identityNumber}
             </span>
           </div>
           <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-1 text-xs sm:text-sm">
-            <span className="text-zinc-400">Ảnh CCCD & Chân dung:</span>
+            <span className="text-zinc-400">ID & Portrait Photos:</span>
             <span className="text-emerald-400 font-semibold flex items-center gap-1 text-xs sm:text-sm">
-              <Check className="w-4 h-4 shrink-0" /> Đã hoàn tất tải lên
+              <Check className="w-4 h-4 shrink-0" /> Upload completed
             </span>
           </div>
           <div className="flex flex-col xs:flex-row xs:items-center justify-between gap-1 text-xs sm:text-sm">
-            <span className="text-zinc-400">Số chứng chỉ đã gửi:</span>
+            <span className="text-zinc-400">Certificates Submitted:</span>
             <span className="text-zinc-200 font-semibold">
-              {certificatesCount} văn bằng
+              {certificatesCount} credentials
             </span>
           </div>
           <div className="pt-2 border-t border-zinc-700/40 text-[11px] sm:text-xs text-zinc-400 leading-relaxed">
-            📧 <strong>Lưu ý:</strong> Một email xác nhận đã được gửi tự động đến
-            hòm thư của bạn. Quản lý phòng gym sẽ thẩm định hồ sơ, đối chiếu
-            giấy tờ tùy thân trong vòng <strong>3 - 5 ngày làm việc</strong> và
-            gửi hướng dẫn kích hoạt tài khoản.
+            📧 <strong>Notice:</strong> A confirmation email has been dispatched to
+            your inbox. Management will audit your credentials and verify identity
+            documents within <strong>3 - 5 business days</strong> and provide account activation guidance.
           </div>
         </div>
 
@@ -79,13 +77,13 @@ export function RegistrationSuccessCard({
             href="/"
             className="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-sm font-medium transition text-center"
           >
-            Về Trang chủ
+            Back to Home
           </Link>
           <Link
             href="/huan-luyen-vien"
             className="w-full sm:w-auto px-6 py-3 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition text-center"
           >
-            Xem Đội ngũ Huấn luyện viên
+            View Trainer Directory
           </Link>
         </div>
       </div>

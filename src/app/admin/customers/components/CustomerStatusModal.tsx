@@ -63,7 +63,7 @@ export default function CustomerStatusModal({
                 <Unlock className="w-4 h-4" />
               </span>
             )}
-            {isLocking ? "Khoá tài khoản khách hàng?" : "Mở khoá tài khoản?"}
+            {isLocking ? "Lock Customer Account?" : "Unlock Customer Account?"}
           </h3>
           <button
             onClick={onClose}
@@ -98,8 +98,8 @@ export default function CustomerStatusModal({
 
           <p className="text-xs text-zinc-300 leading-relaxed">
             {isLocking
-              ? `Tài khoản của khách hàng ${customer.fullName} sẽ bị tạm khoá. Khách hàng sẽ không thể đăng nhập vào hệ thống OmniGym cho đến khi được mở khoá lại.`
-              : `Tài khoản của khách hàng ${customer.fullName} sẽ được mở khoá. Khách hàng có thể đăng nhập tiếp tục sử dụng dịch vụ bình thường.`}
+              ? `The account for customer ${customer.fullName} will be locked. The customer will not be able to log in to OmniGym until unlocked.`
+              : `The account for customer ${customer.fullName} will be unlocked. The customer will regain full access to OmniGym services.`}
           </p>
 
           {/* Ô nhập lý do khóa (khi Admin thực hiện khóa tài khoản) */}
@@ -107,13 +107,13 @@ export default function CustomerStatusModal({
             <div className="space-y-1.5 pt-1">
               <label className="flex items-center gap-1.5 text-xs font-medium text-zinc-300">
                 <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-                Lý do khóa tài khoản (lưu vào hệ thống)
+                Reason for locking (saved to system records)
               </label>
               <input
                 type="text"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Ví dụ: Vi phạm quy định nội quy phòng tập..."
+                placeholder="e.g., Violation of gym floor regulations..."
                 className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
                 maxLength={255}
               />
@@ -128,7 +128,7 @@ export default function CustomerStatusModal({
               disabled={isSubmitting}
               className="px-3.5 py-2 text-xs font-medium text-zinc-400 hover:text-white bg-white/[0.04] border border-white/[0.08] rounded-xl hover:bg-white/[0.08] transition-colors disabled:opacity-50"
             >
-              Huỷ
+              Cancel
             </button>
             <button
               type="button"
@@ -141,7 +141,7 @@ export default function CustomerStatusModal({
               }`}
             >
               {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              <span>{isLocking ? "Khoá tài khoản" : "Mở khoá tài khoản"}</span>
+              <span>{isLocking ? "Lock Account" : "Unlock Account"}</span>
             </button>
           </div>
         </div>

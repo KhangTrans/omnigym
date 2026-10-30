@@ -51,14 +51,14 @@ export default function QrCameraScanner({
             );
             setSelectedCameraId(backCam ? backCam.id : devices[0].id);
           } else {
-            setCameraError("Không tìm thấy thiết bị camera / webcam nào.");
+            setCameraError("No camera or webcam device found.");
           }
         }
       } catch (err: unknown) {
         if (isMounted) {
           const errMsg = err instanceof Error ? err.message : String(err);
           setCameraError(
-            `Không thể truy cập camera. Vui lòng cấp quyền camera trong trình duyệt (${errMsg}).`
+            `Cannot access camera. Please allow camera permissions in your browser (${errMsg}).`
           );
         }
       }
@@ -106,7 +106,7 @@ export default function QrCameraScanner({
 
       const camId = cameraId || selectedCameraId;
       if (!camId) {
-        setCameraError("Vui lòng chọn một thiết bị camera.");
+        setCameraError("Please select a camera device.");
         return;
       }
 
@@ -153,7 +153,7 @@ export default function QrCameraScanner({
                 scannerRef.current.pause(true);
               }
             } catch (err) {
-              console.warn("Lỗi khi pause camera scanner:", err);
+              console.warn("Error pausing camera scanner:", err);
             }
 
             onScanSuccess(decodedText);
@@ -167,7 +167,7 @@ export default function QrCameraScanner({
         setIsScanning(true);
       } catch (err: unknown) {
         const errMsg = err instanceof Error ? err.message : String(err);
-        setCameraError(`Không thể khởi động camera: ${errMsg}`);
+        setCameraError(`Failed to start camera: ${errMsg}`);
         setIsScanning(false);
         isScanningRef.current = false;
       }
@@ -232,23 +232,23 @@ export default function QrCameraScanner({
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-xs sm:text-sm font-semibold text-white">
-                Camera quét mã QR
+                QR Code Scanner
               </h3>
               {isScanning && !isPaused && (
                 <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  Đang quét
+                  Scanning
                 </span>
               )}
               {isScanning && isPaused && (
                 <span className="flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/25">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                  Tạm dừng
+                  Paused
                 </span>
               )}
             </div>
             <p className="text-[11px] text-zinc-400 mt-0.5">
-              Tự động nhận diện mã QR thẻ hội viên qua webcam
+              Automatically scans member QR passes via webcam
             </p>
           </div>
         </div>
@@ -261,7 +261,7 @@ export default function QrCameraScanner({
             className="px-3 py-1.5 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 text-xs font-medium rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <CameraOff className="w-3.5 h-3.5" />
-            <span>Tắt Camera</span>
+            <span>Turn Off Camera</span>
           </button>
         ) : (
           <button
@@ -271,7 +271,7 @@ export default function QrCameraScanner({
             className="px-3.5 py-1.5 bg-zinc-100 hover:bg-white disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Camera className="w-3.5 h-3.5" />
-            <span>Bật Camera</span>
+            <span>Turn On Camera</span>
           </button>
         )}
       </div>
@@ -280,7 +280,7 @@ export default function QrCameraScanner({
       {cameras.length > 1 && (
         <div className="pt-2.5 flex items-center gap-2">
           <Video className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-          <span className="text-[11px] text-zinc-400">Thiết bị:</span>
+          <span className="text-[11px] text-zinc-400">Device:</span>
           <select
             value={selectedCameraId}
             onChange={(e) => {
@@ -314,9 +314,9 @@ export default function QrCameraScanner({
             <div className="w-12 h-12 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-400 mb-2.5">
               <Camera className="w-6 h-6 opacity-80" />
             </div>
-            <p className="text-xs sm:text-sm font-semibold text-zinc-200">Camera chưa được kích hoạt</p>
+            <p className="text-xs sm:text-sm font-semibold text-zinc-200">Camera is inactive</p>
             <p className="text-xs text-zinc-400 mt-1 max-w-xs leading-relaxed">
-              Nhấn &ldquo;Bật Camera&rdquo; để quét mã QR thẻ hội viên hoặc dùng đầu đọc mã vạch tại quầy.
+              Click &ldquo;Turn On Camera&rdquo; to scan member QR passes or use a front-desk barcode reader.
             </p>
             <button
               type="button"
@@ -325,7 +325,7 @@ export default function QrCameraScanner({
               className="mt-3.5 px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-200 font-medium text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Camera className="w-3.5 h-3.5" />
-              Khởi động Camera
+              Start Camera
             </button>
           </div>
         )}
@@ -337,10 +337,10 @@ export default function QrCameraScanner({
               <Pause className="w-5 h-5" />
             </div>
             <span className="text-xs font-semibold text-amber-300">
-              Đã nhận diện mã • Tạm dừng quét
+              Code Detected • Scanning Paused
             </span>
             <p className="text-[11px] text-zinc-400 mt-1 max-w-xs leading-relaxed">
-              Camera tạm dừng để tránh quét lặp. Kết quả đối soát hiển thị ở khung bên cạnh.
+              Camera paused to prevent duplicate scans. Verification results are displayed on the side panel.
             </p>
 
             <button
@@ -349,7 +349,7 @@ export default function QrCameraScanner({
               className="mt-4 px-3.5 py-1.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Tiếp tục quét lượt tiếp theo
+              Scan Next Member
             </button>
           </div>
         )}
@@ -367,12 +367,12 @@ export default function QrCameraScanner({
               {isProcessing && (
                 <div className="bg-black/85 backdrop-blur-xs px-3.5 py-2 rounded-lg border border-white/10 flex items-center gap-2 text-emerald-400 text-xs font-medium">
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  Đang đối soát...
+                  Verifying pass...
                 </div>
               )}
             </div>
             <p className="text-[11px] text-zinc-400 font-medium bg-black/70 px-3 py-0.5 rounded-full mt-3 backdrop-blur-xs">
-              Hướng mã QR vào khung ngắm
+              Align QR code within the frame
             </p>
           </div>
         )}
@@ -383,7 +383,7 @@ export default function QrCameraScanner({
         <div className="mt-3 p-3 bg-rose-500/10 border border-rose-500/25 rounded-lg flex items-start gap-2.5 text-xs text-rose-300">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
           <div className="flex-1">
-            <p className="font-semibold">Lỗi truy cập máy ảnh</p>
+            <p className="font-semibold">Camera Access Error</p>
             <p className="text-[11px] text-rose-300/80 mt-0.5">{cameraError}</p>
           </div>
         </div>

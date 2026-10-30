@@ -37,16 +37,16 @@ export default function BranchDetailPage() {
         <div className="w-16 h-16 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-500">
           <MapPin className="w-8 h-8" />
         </div>
-        <h1 className="text-xl font-bold text-white">Không tìm thấy chi nhánh</h1>
+        <h1 className="text-xl font-bold text-white">Branch Not Found</h1>
         <p className="text-xs text-zinc-400 max-w-sm">
-          Chi nhánh này có thể không tồn tại hoặc đã ngừng hoạt động. Vui lòng quay lại danh sách để chọn chi nhánh khác.
+          This branch may not exist or has ceased operations. Please return to the branch directory to select another location.
         </p>
         <Link
           href="/chi-nhanh"
           className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500 text-zinc-950 text-xs font-bold rounded-xl hover:bg-emerald-400 transition-colors shadow-lg shadow-emerald-500/20"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Quay lại danh sách chi nhánh</span>
+          <span>Back to Branch Directory</span>
         </Link>
       </div>
     );
@@ -69,7 +69,7 @@ export default function BranchDetailPage() {
           className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400 hover:text-emerald-400 transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-          <span>Hệ thống chi nhánh</span>
+          <span>Branch Network</span>
         </Link>
 
         <div className="flex items-center gap-2">
@@ -78,7 +78,7 @@ export default function BranchDetailPage() {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#111622] hover:bg-white/[0.06] border border-white/[0.08] text-xs font-medium text-zinc-300 rounded-lg transition-colors cursor-pointer"
           >
             <Share2 className="w-3.5 h-3.5 text-emerald-400" />
-            <span>{copied ? "Đã sao chép" : "Chia sẻ"}</span>
+            <span>{copied ? "Copied" : "Share"}</span>
           </button>
           <a
             href={`https://www.google.com/maps/dir/?api=1&destination=${branch.lat},${branch.lng}`}
@@ -87,7 +87,7 @@ export default function BranchDetailPage() {
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold rounded-lg transition-all shadow-xs"
           >
             <Navigation className="w-3.5 h-3.5" />
-            <span>Chỉ đường</span>
+            <span>Directions</span>
           </a>
         </div>
       </div>
@@ -125,7 +125,7 @@ export default function BranchDetailPage() {
               <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
               <span className="text-xl font-semibold text-white tabular-nums">{branch.rating}</span>
             </div>
-            <span className="text-[11px] text-zinc-500 tabular-nums">({branch.reviewCount} đánh giá)</span>
+            <span className="text-[11px] text-zinc-500 tabular-nums">({branch.reviewCount} reviews)</span>
           </div>
         </div>
 
@@ -146,7 +146,7 @@ export default function BranchDetailPage() {
               <Clock className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-[10px] text-zinc-500 uppercase font-medium block">Giờ mở cửa</span>
+              <span className="text-[10px] text-zinc-500 uppercase font-medium block">Opening Hours</span>
               <span className="text-xs font-medium text-zinc-200">{branch.hours}</span>
             </div>
           </div>
@@ -156,8 +156,8 @@ export default function BranchDetailPage() {
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-[10px] text-zinc-500 uppercase font-medium block">Cơ sở vật chất</span>
-              <span className="text-xs font-medium text-emerald-400">Tiêu chuẩn quốc tế</span>
+              <span className="text-[10px] text-zinc-500 uppercase font-medium block">Facilities</span>
+              <span className="text-xs font-medium text-emerald-400">International Standard</span>
             </div>
           </div>
         </div>
@@ -173,10 +173,10 @@ export default function BranchDetailPage() {
               <div>
                 <h3 className="text-sm font-semibold text-white flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-emerald-400" />
-                  Vị trí trên Google Maps
+                  Google Maps Location
                 </h3>
                 <p className="text-[11px] text-zinc-400 mt-0.5 tabular-nums">
-                  Tọa độ: {branch.lat}, {branch.lng}
+                  Coordinates: {branch.lat}, {branch.lng}
                 </p>
               </div>
               <a
@@ -186,7 +186,7 @@ export default function BranchDetailPage() {
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 hover:text-white font-medium text-xs rounded-lg transition-all"
               >
                 <Navigation className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Chỉ đường</span>
+                <span>Directions</span>
               </a>
             </div>
 
@@ -210,7 +210,7 @@ export default function BranchDetailPage() {
                 rel="noopener noreferrer"
                 className="text-emerald-400 hover:underline inline-flex items-center gap-1 font-medium shrink-0"
               >
-                <span>Mở app Google Maps</span>
+                <span>Open in Google Maps</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>
@@ -218,7 +218,7 @@ export default function BranchDetailPage() {
 
           {/* About Description */}
           <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-5 space-y-3">
-            <h3 className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">Giới thiệu chi nhánh</h3>
+            <h3 className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">About This Branch</h3>
             <p className="text-xs text-zinc-300 leading-relaxed bg-[#090d14] p-4 rounded-lg border border-white/[0.08]">
               {branch.description}
             </p>
@@ -226,7 +226,7 @@ export default function BranchDetailPage() {
             {/* Amenities tags */}
             <div className="pt-2">
               <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-wider block mb-2">
-                Đặc quyền tiện ích tại cơ sở này:
+                Amenities at this branch:
               </span>
               <div className="flex flex-wrap gap-2">
                 {branch.amenities.map((item, idx) => (
@@ -247,7 +247,7 @@ export default function BranchDetailPage() {
         <div className="lg:col-span-5 space-y-6">
           {/* Ratings & Reviews Breakdown */}
           <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-5 space-y-4">
-            <h3 className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">Đánh giá chung</h3>
+            <h3 className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">Overall Ratings</h3>
 
             <div className="flex items-center gap-5">
               <div className="text-center">
@@ -258,13 +258,13 @@ export default function BranchDetailPage() {
                   ))}
                 </div>
                 <span className="text-[10px] text-zinc-500 mt-1 block font-medium tabular-nums">
-                  {branch.reviewCount} lượt đánh giá
+                  {branch.reviewCount} total reviews
                 </span>
               </div>
 
               <div className="flex-1 space-y-2 text-[11px] text-zinc-400">
                 <div className="flex items-center gap-2">
-                  <span className="w-8 font-medium">5 sao</span>
+                  <span className="w-12 font-medium">5 stars</span>
                   <div className="flex-1 h-2 bg-[#090d14] rounded-full overflow-hidden border border-white/[0.04]">
                     <div
                       className="h-full bg-emerald-500 rounded-full"
@@ -274,7 +274,7 @@ export default function BranchDetailPage() {
                   <span className="w-7 text-right font-medium text-zinc-300 tabular-nums">{branch.ratingBreakdown.r5}%</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-8 font-medium">4 sao</span>
+                  <span className="w-12 font-medium">4 stars</span>
                   <div className="flex-1 h-2 bg-[#090d14] rounded-full overflow-hidden border border-white/[0.04]">
                     <div
                       className="h-full bg-emerald-500/80 rounded-full"
@@ -284,7 +284,7 @@ export default function BranchDetailPage() {
                   <span className="w-7 text-right font-medium text-zinc-300 tabular-nums">{branch.ratingBreakdown.r4}%</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-8 font-medium">3 sao</span>
+                  <span className="w-12 font-medium">3 stars</span>
                   <div className="flex-1 h-2 bg-[#090d14] rounded-full overflow-hidden border border-white/[0.04]">
                     <div
                       className="h-full bg-emerald-500/60 rounded-full"
@@ -299,7 +299,7 @@ export default function BranchDetailPage() {
             {/* Member Reviews */}
             <div className="space-y-2.5 pt-2 border-t border-white/[0.06]">
               <span className="text-[10px] text-zinc-500 font-medium uppercase tracking-wider block">
-                Nhận xét gần đây:
+                Recent Reviews:
               </span>
               {branch.reviews.slice(0, 2).map((rev, i) => (
                 <div key={i} className="p-3 bg-[#090d14] border border-white/[0.08] rounded-lg space-y-1 text-xs">
@@ -319,16 +319,16 @@ export default function BranchDetailPage() {
 
           {/* Quick CTA Box */}
           <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-5 space-y-4">
-            <h4 className="font-semibold text-white text-base">Đăng ký tập luyện tại cơ sở này</h4>
-            <p className="text-xs text-zinc-300">
-              Trải nghiệm cơ sở vật chất chuẩn quốc tế và nhận ngay 01 buổi đo InBody & tư vấn lộ trình cùng Master PT.
+            <h4 className="font-semibold text-white text-base">Train at This Branch</h4>
+            <p className="text-xs text-zinc-300 leading-relaxed">
+              Experience international-standard facilities and receive a complimentary InBody assessment & PT consultation.
             </p>
             <div className="space-y-2">
               <Link
-                href="/goi-hoi-vien"
+                href="/goi-tap"
                 className="w-full py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg flex items-center justify-center gap-2 transition-all shadow-xs"
               >
-                <span>Xem các gói thẻ hội viên</span>
+                <span>View Membership Packages</span>
                 <span>→</span>
               </Link>
               <a
@@ -336,7 +336,7 @@ export default function BranchDetailPage() {
                 className="w-full py-2.5 bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] text-zinc-300 hover:text-white font-medium text-xs rounded-lg flex items-center justify-center gap-2 transition-all"
               >
                 <Phone className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Gọi hotline tư vấn: {branch.phone}</span>
+                <span>Call Hotline: {branch.phone}</span>
               </a>
             </div>
           </div>
@@ -346,9 +346,9 @@ export default function BranchDetailPage() {
       {/* Facilities & Equipment Section */}
       <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-5 sm:p-6 space-y-5">
         <div>
-          <h3 className="text-base sm:text-lg font-semibold text-white">Không gian tiện ích & Trang thiết bị</h3>
+          <h3 className="text-base sm:text-lg font-semibold text-white">Facilities & Equipment</h3>
           <p className="text-xs text-zinc-400 mt-1">
-            Hình ảnh thực tế các khu vực tập luyện và tiện nghi tại {branch.name}
+            Real photos of workout zones and amenities at {branch.name}
           </p>
         </div>
 
@@ -380,9 +380,9 @@ export default function BranchDetailPage() {
       {/* Coaches / PT Crew Section */}
       <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-5 sm:p-6 space-y-5">
         <div>
-          <h3 className="text-base sm:text-lg font-semibold text-white">Đội ngũ Huấn luyện viên phụ trách</h3>
+          <h3 className="text-base sm:text-lg font-semibold text-white">Assigned Personal Trainers</h3>
           <p className="text-xs text-zinc-400 mt-1">
-            Các chuyên gia thể hình và Master PT thường trực giảng dạy tại cơ sở này
+            Fitness experts and Master PTs stationed at this branch
           </p>
         </div>
 
@@ -413,9 +413,9 @@ export default function BranchDetailPage() {
                   <Star className="w-3 h-3 fill-current" />
                   {coach.rating}
                 </span>
-                <span className="text-[10px] text-zinc-500 block mt-0.5 tabular-nums">{coach.reviewsCount} học viên</span>
+                <span className="text-[10px] text-zinc-500 block mt-0.5 tabular-nums">{coach.reviewsCount} clients</span>
                 <span className="text-[10px] text-emerald-400 font-medium mt-1 inline-block group-hover:translate-x-0.5 transition-transform">
-                  Hồ sơ →
+                  Profile →
                 </span>
               </div>
             </div>
@@ -461,7 +461,7 @@ export default function BranchDetailPage() {
             {/* Certifications */}
             <div className="space-y-2">
               <h5 className="text-[10px] font-medium text-zinc-500 uppercase tracking-wider">
-                Chứng chỉ chuyên môn
+                Certifications
               </h5>
               <div className="space-y-1.5">
                 {selectedCoach.certs.map((c, i) => (
@@ -475,7 +475,7 @@ export default function BranchDetailPage() {
 
             {/* Specialties */}
             <div className="space-y-2">
-              <h5 className="text-[10px] font-medium text-zinc-500 uppercase tracking-wider">Thế mạnh giảng dạy</h5>
+              <h5 className="text-[10px] font-medium text-zinc-500 uppercase tracking-wider">Coaching Specialties</h5>
               <div className="flex flex-wrap gap-1.5">
                 {selectedCoach.specs.map((s, i) => (
                   <span
@@ -492,7 +492,7 @@ export default function BranchDetailPage() {
               href="/huan-luyen-vien"
               className="w-full py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg flex items-center justify-center gap-2 transition-all shadow-xs block text-center"
             >
-              <span>Xem danh sách tất cả HLV</span>
+              <span>View All Trainers</span>
             </Link>
           </div>
         </div>

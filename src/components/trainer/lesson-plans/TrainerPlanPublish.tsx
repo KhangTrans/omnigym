@@ -28,44 +28,44 @@ export function TrainerPlanPublish() {
   const [done, setDone] = useState(false);
 
   const checks = [
-    "Đã kiểm tra bài tập phù hợp chấn thương của học viên",
-    "Khối lượng tập tăng không quá 10% so với phiên bản trước",
-    "Đã ghi chú mục tiêu từng giai đoạn",
+    "Verified exercises are suitable for client injuries or limitations",
+    "Workout volume increased by no more than 10% compared to previous version",
+    "Added phase milestone notes and target objectives",
   ];
 
   return (
     <OPage
       area="trainer"
-      title="Xuất bản giáo án"
+      title="Publish Workout Plan"
       parent={{ label: p.name, to: `/trainer/lesson-plans/${p.id}` }}
     >
       <div className="grid gap-6 lg:grid-cols-3">
-        <Panel title="Tóm tắt" className="lg:col-span-2">
+        <Panel title="Summary" className="lg:col-span-2">
           <InfoList
             items={[
-              { label: "Giáo án", value: p.name },
-              { label: "Học viên", value: c.name },
+              { label: "Workout Plan", value: p.name },
+              { label: "Client", value: c.name },
               {
-                label: "Phiên bản xuất bản",
+                label: "Publish Version",
                 value: `v${p.version + (p.status === "draft" ? 0 : 1)}`,
               },
-              { label: "Số buổi/tuần", value: p.days.length },
+              { label: "Sessions/Week", value: p.days.length },
               {
-                label: "Tổng bài tập",
+                label: "Total Exercises",
                 value: p.days.reduce((s, d) => s + d.items.length, 0),
               },
-              { label: "Ngày áp dụng", value: "28/09/2026" },
+              { label: "Effective Date", value: "2026-09-28" },
             ]}
           />
         </Panel>
 
-        <Panel title="Xác nhận xuất bản">
+        <Panel title="Publish Confirmation">
           {done ? (
             <div className="text-center py-6">
               <Check className="mx-auto size-10 text-emerald-400" />
-              <p className="mt-2 font-bold text-white text-base">Đã xuất bản</p>
+              <p className="mt-2 font-bold text-white text-base">Published Successfully</p>
               <p className="text-xs text-zinc-400 mt-1">
-                {c.name} đã nhận thông báo giáo án mới.
+                {c.name} has received notification of the new workout plan.
               </p>
             </div>
           ) : (
@@ -80,24 +80,24 @@ export function TrainerPlanPublish() {
               ))}
               <Dialog>
                 <DialogTrigger asChild>
-                  <Button className="mt-2 w-full">Xuất bản giáo án</Button>
+                  <Button className="mt-2 w-full">Publish Workout Plan</Button>
                 </DialogTrigger>
                 <DialogContent>
                   <DialogHeader>
-                    <DialogTitle>Xuất bản “{p.name}”?</DialogTitle>
+                    <DialogTitle>Publish “{p.name}”?</DialogTitle>
                     <DialogDescription>
-                      Học viên {c.name} sẽ thấy giáo án này trong lộ trình tập.
-                      Phiên bản cũ được lưu vào lịch sử.
+                      Client {c.name} will see this workout plan in their training journey.
+                      Previous versions will be archived in history.
                     </DialogDescription>
                   </DialogHeader>
                   <DialogFooter>
                     <Button
                       onClick={() => {
                         setDone(true);
-                        toast.success("Đã xuất bản giáo án.");
+                        toast.success("Workout plan published successfully.");
                       }}
                     >
-                      Xác nhận xuất bản
+                      Confirm & Publish
                     </Button>
                   </DialogFooter>
                 </DialogContent>
