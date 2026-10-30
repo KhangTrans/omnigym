@@ -36,7 +36,7 @@ export default function AdminTopTrainersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Modal Chi Tiết HLV (UC-55.4)
+  // Modal Chi Tiết HLV 
   const [selectedTrainer, setSelectedTrainer] =
     useState<TrainerDetailData | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -260,7 +260,7 @@ export default function AdminTopTrainersPage() {
         />
       )}
 
-      {/* Modal Chi Tiết HLV (UC-55.4) */}
+      {/* Modal Chi Tiết HLV  */}
       <TrainerDetailModal
         isOpen={isDetailModalOpen}
         onClose={() => setIsDetailModalOpen(false)}

@@ -441,10 +441,10 @@ export default function AdminBillingPage() {
       
       {/* Toast Alert System */}
       {toastMessage && (
-        <div className="fixed top-4 right-4 z-50 flex items-center gap-3 bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl animate-bounce">
-          {toastType === "success" && <CheckCircle2 className="w-5 h-5 text-green-500" />}
+        <div className="fixed top-4 right-4 z-50 flex items-center gap-3 bg-[#171b22] border border-[#2e3440] text-white px-4 py-3 rounded-xl shadow-2xl transition-all duration-200">
+          {toastType === "success" && <CheckCircle2 className="w-5 h-5 text-emerald-400" />}
           {toastType === "info" && <Info className="w-5 h-5 text-cyan-400" />}
-          {toastType === "error" && <AlertCircle className="w-5 h-5 text-red-500" />}
+          {toastType === "error" && <AlertCircle className="w-5 h-5 text-rose-500" />}
           <p className="text-sm font-semibold">{toastMessage}</p>
         </div>
       )}
@@ -953,18 +953,18 @@ export default function AdminBillingPage() {
         <div className="space-y-6 animate-fade-in">
           
           {/* Formula banner */}
-          <div className="bg-slate-900 border-l-4 border-green-500 p-4 rounded-xl flex items-start gap-3 shadow-md">
-            <Info className="w-5 h-5 text-green-400 shrink-0 mt-0.5" />
+          <div className="bg-[#12151b] border border-emerald-500/25 p-4 rounded-xl flex items-start gap-3 shadow-md">
+            <Info className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <h4 className="text-xs uppercase font-extrabold tracking-widest text-green-400">PT Total Earnings Calculation Formula</h4>
-              <p className="text-xs text-zinc-350 leading-relaxed font-mono">
+              <h4 className="text-xs uppercase font-extrabold tracking-widest text-emerald-400">PT Total Earnings Calculation Formula</h4>
+              <p className="text-xs text-zinc-300 leading-relaxed font-mono">
                 Net Total = Base Salary + (Completed Sessions × Session Rate) + (PT Sales × Commission %) - Deductions
               </p>
             </div>
           </div>
 
           {/* Trainer payroll table panel */}
-          <div className="bg-slate-800 border border-slate-700 rounded-2xl shadow-lg p-6 space-y-4">
+          <div className="bg-[#12151b] border border-[#1f232b] rounded-2xl shadow-lg p-6 space-y-4">
             
             {/* PT Filters */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-700/60 pb-4">

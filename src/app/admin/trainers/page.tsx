@@ -198,7 +198,7 @@ export default function AdminTrainersPage() {
     }
   };
 
-  // Gọi API lấy danh sách chứng chỉ bổ sung chờ duyệt (UC-55.2)
+  // Gọi API lấy danh sách chứng chỉ bổ sung chờ duyệt 
   const [isCertsLoading, setIsCertsLoading] = useState(false);
   const fetchPendingCerts = useCallback(async () => {
     setIsCertsLoading(true);
@@ -299,7 +299,7 @@ export default function AdminTrainersPage() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in text-zinc-100 max-w-7xl mx-auto pb-16">
+    <div className="space-y-6 animate-fade-in text-zinc-100 w-full pb-16">
       {/* 1. Header Trang */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800/60 pb-5">
         <div>
@@ -333,7 +333,7 @@ export default function AdminTrainersPage() {
         </div>
       </div>
 
-      {/* Tabs Chuyển Đổi Danh Sách HLV và Duyệt Chứng Chỉ Bổ Sung (Chỉ hiển thị cho Manager theo UC-55.2) */}
+      {/* Tabs Chuyển Đổi Danh Sách HLV và Duyệt Chứng Chỉ Bổ Sung (Chỉ hiển thị cho Manager) */}
       {isManager && (
         <div className="flex items-center gap-2 border-b border-zinc-800 overflow-x-auto no-scrollbar">
           <button
@@ -370,7 +370,7 @@ export default function AdminTrainersPage() {
 
       {!isManager || currentTab === "trainers" ? (
         <>
-          {/* Top 3 Huấn Luyện Viên Xuất Sắc Nhất Tháng (UC-57.4) */}
+          {/* Top 3 Huấn Luyện Viên Xuất Sắc Nhất Tháng  */}
           {(topTrainers.length > 0 || isTopTrainersLoading) && (
             <div className="mb-2">
               <TopTrainersPodium
@@ -744,7 +744,7 @@ export default function AdminTrainersPage() {
           </div>
         </>
       ) : (
-        /* GIAO DIỆN TAB 2: DUYỆT CHỨNG CHỈ BỔ SUNG (UC-55.2) */
+        /* GIAO DIỆN TAB 2: DUYỆT CHỨNG CHỈ BỔ SUNG  */
         <div className="bg-[#111622] border border-white/[0.07] rounded-xl overflow-hidden shadow-xs">
           <div className="p-4 border-b border-white/[0.07] flex items-center justify-between">
             <div>
@@ -882,7 +882,7 @@ export default function AdminTrainersPage() {
         </div>
       )}
 
-      {/* Modal Thẩm Định Chứng Chỉ (UC-55.2) */}
+      {/* Modal Thẩm Định Chứng Chỉ  */}
       <VerifyCertificateModal
         cert={selectedCert}
         isOpen={isVerifyModalOpen}
@@ -896,7 +896,7 @@ export default function AdminTrainersPage() {
         }}
       />
 
-      {/* 5. Modal Chi Tiết Huấn Luyện Viên (UC-55.4 & UC-55.1) */}
+      {/* 5. Modal Chi Tiết Huấn Luyện Viên  */}
       <TrainerDetailModal
         trainer={selectedTrainer}
         isOpen={isDetailModalOpen}

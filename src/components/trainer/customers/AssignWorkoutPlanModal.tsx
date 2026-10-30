@@ -849,7 +849,7 @@ export function AssignWorkoutPlanModal({
                   Client is currently assigned to <strong className="text-white">&quot;{previewData.activePlanInfo.planName}&quot;</strong> with <strong className="text-amber-400">{previewData.activePlanInfo.futureScheduledSessionsCount} upcoming sessions</strong>.
                 </p>
                 <p className="text-zinc-400 text-[11px] leading-relaxed">
-                  Activating the new routine will archive the previous plan and remove pending future sessions to align with BR-047 and BR-109.
+                  Activating the new routine will archive the previous plan and remove pending future sessions to align with gym training policy.
                 </p>
               </div>
 

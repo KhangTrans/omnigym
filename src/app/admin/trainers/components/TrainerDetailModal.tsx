@@ -122,7 +122,7 @@ export default function TrainerDetailModal({
     return name.slice(0, 2).toUpperCase();
   };
 
-  // Xử lý Phê duyệt hồ sơ (UC-55.1)
+  // Xử lý Phê duyệt hồ sơ 
   const handleApproveConfirm = async () => {
     if (!trainer) return;
     setIsSubmitting(true);
@@ -151,13 +151,13 @@ export default function TrainerDetailModal({
     }
   };
 
-  // Xử lý Từ chối hồ sơ (UC-55.1 - AF-1 / EX-03)
+  // Xử lý Từ chối hồ sơ 
   const handleRejectConfirm = async () => {
     if (!trainer) return;
 
-    // Ràng buộc EX-03: Bắt buộc phải có lý do từ chối
+    // Ràng buộc: Bắt buộc phải có lý do từ chối
     if (!rejectReason.trim()) {
-      setRejectError("Please enter a rejection reason (EX-03).");
+      setRejectError("Please enter a rejection reason.");
       return;
     }
 
@@ -862,7 +862,7 @@ export default function TrainerDetailModal({
         </div>
       )}
 
-      {/* MODAL XÁC NHẬN PHÊ DUYỆT (UC-55.1) */}
+      {/* MODAL XÁC NHẬN PHÊ DUYỆT  */}
       {isApproveOpen && trainer && (
         <div
           className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fade-in"
@@ -933,7 +933,7 @@ export default function TrainerDetailModal({
         </div>
       )}
 
-      {/* MODAL XÁC NHẬN TỪ CHỐI (UC-55.1 - AF-1 / EX-03) */}
+      {/* MODAL XÁC NHẬN TỪ CHỐI  */}
       {isRejectOpen && trainer && (
         <div
           className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fade-in"
@@ -966,9 +966,8 @@ export default function TrainerDetailModal({
             </p>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-zinc-300 flex items-center justify-between">
-                <span>Rejection reason (required):</span>
-                <span className="text-[10px] text-zinc-500">EX-03</span>
+              <label className="text-xs font-bold text-zinc-300 block">
+                Rejection reason (required):
               </label>
               <textarea
                 value={rejectReason}

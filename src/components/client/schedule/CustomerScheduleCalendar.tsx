@@ -251,7 +251,7 @@ export function CustomerScheduleCalendar({
         </div>
       </div>
 
-      {/* 2. Business Rule Reminder Banner BR-040 */}
+      {/* 2. Business Rule Reminder Banner */}
       <div className="flex items-center justify-between gap-3 bg-emerald-500/5 border border-emerald-500/20 rounded-xl px-4 py-2.5 text-xs text-emerald-300">
         <div className="flex items-center gap-2">
           <Info className="size-4 text-emerald-400 shrink-0" />

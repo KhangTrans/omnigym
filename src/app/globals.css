@@ -137,8 +137,50 @@ html, main {
   will-change: opacity, transform;
 }
 
+/* ==========================================================================
+   Atmospheric & Cinematic Motion Utilities
+   ========================================================================== */
+
+@keyframes kenBurns {
+  0% {
+    transform: scale(1.04) translate(0%, 0%);
+  }
+  50% {
+    transform: scale(1.14) translate(-1.8%, -1%);
+  }
+  100% {
+    transform: scale(1.08) translate(1.2%, 0.8%);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurns 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    opacity: 0.16;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(1.1);
+  }
+}
+
+.animate-glow-pulse {
+  animation: glowPulse 9s ease-in-out infinite;
+}
+
 /* Accessibility: Gracefully degrade for users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns,
+  .animate-glow-pulse {
+    animation: none !important;
+    transform: none !important;
+  }
+
   @keyframes pageFadeIn {
     from {
       opacity: 0;

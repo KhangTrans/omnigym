@@ -58,7 +58,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             </div>
             <h2 className="text-3xl xl:text-4xl font-extrabold tracking-tight text-white leading-tight">
               Build Your Strength. <br />
-              <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-200 bg-clip-text text-transparent">
+              <span className="text-emerald-400 font-extrabold">
                 Break Every Limit.
               </span>
             </h2>

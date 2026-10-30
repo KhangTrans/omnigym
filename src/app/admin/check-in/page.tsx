@@ -21,7 +21,7 @@ import {
   TodayLogsResponse,
 } from "./types";
 import QrCameraScanner from "./components/QrCameraScanner";
-import CheckInResultCard from "./components/CheckInResultCard";
+import CheckInResultCard, { formatCheckInError } from "./components/CheckInResultCard";
 import TodayCheckInTable from "./components/TodayCheckInTable";
 import CheckInStatisticsTab from "./components/CheckInStatisticsTab";
 
@@ -184,11 +184,12 @@ function CheckInDashboardContent() {
         msg = err.message;
       }
 
-      setErrorMsg(msg);
+      const formatted = formatCheckInError(msg);
+      setErrorMsg(formatted);
       setResult(null);
       playSound("error");
 
-      toast.error("Check-in Denied", msg);
+      toast.error("Check-in Denied", formatted);
     } finally {
       setIsProcessing(false);
       if (inputRef.current) {
@@ -215,7 +216,7 @@ function CheckInDashboardContent() {
   }, []);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Top Banner & Control Actions (Stationary Header) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#111622] border border-white/[0.08] p-4 sm:p-5 rounded-xl shadow-xs">
         <div className="space-y-1">
@@ -399,6 +400,8 @@ function CheckInDashboardContent() {
                   <QrCameraScanner
                     onScanSuccess={handleVerify}
                     isProcessing={isProcessing}
+                    isPaused={isProcessing || Boolean(result || errorMsg)}
+                    onResumeScan={handleReset}
                   />
                 </div>
               </div>

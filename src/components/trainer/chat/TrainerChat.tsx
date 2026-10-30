@@ -578,9 +578,9 @@ export function TrainerChat() {
                       {activePartner.name.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="bg-[#111622] border border-white/[0.08] px-4 py-3 rounded-2xl rounded-tl-none flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" style={{ animationDelay: "0ms" }} />
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" style={{ animationDelay: "150ms" }} />
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" style={{ animationDelay: "300ms" }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" style={{ animationDelay: "0ms" }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" style={{ animationDelay: "200ms" }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" style={{ animationDelay: "400ms" }} />
                       <span className="text-[10px] text-zinc-400 ml-1 font-medium">
                         {activePartner.name} is typing...
                       </span>
@@ -648,7 +648,7 @@ export function TrainerChat() {
                 <button
                   type="submit"
                   disabled={(!inputText.trim() && !filePreview) || isSending}
-                  className="p-2.5 bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 rounded-lg font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+                  className="p-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 disabled:opacity-40 disabled:pointer-events-none rounded-lg font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
                 >
                   {isSending ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

@@ -154,7 +154,7 @@ export function PersonalInfoSection({
                 type="button"
                 onClick={onSendOtp}
                 disabled={otpLoading || (isOtpSent && resendCooldown > 0)}
-                className="px-4 py-2.5 shrink-0 bg-emerald-600 hover:bg-emerald-500 disabled:bg-zinc-800 disabled:text-zinc-500 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm disabled:cursor-not-allowed"
+                className="px-4 py-2.5 shrink-0 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:pointer-events-none text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
               >
                 {otpLoading && !isOtpSent ? (
                   <>

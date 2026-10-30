@@ -104,7 +104,7 @@ export default function AdminPackagesPage() {
   };
 
   return (
-    <div className="space-y-5 text-zinc-100 font-sans max-w-[1400px] mx-auto pb-12">
+    <div className="space-y-5 text-zinc-100 font-sans w-full pb-12">
       {/* 1. Breadcrumbs */}
       <div className="flex items-center gap-1.5 text-xs text-zinc-400">
         <span className="hover:text-zinc-300 transition-colors">Administration</span>
@@ -417,7 +417,7 @@ export default function AdminPackagesPage() {
         />
       )}
 
-      {/* Modal Xem Chi Tiết Gói Huấn Luyện Viên (UC-49.2) */}
+      {/* Modal Xem Chi Tiết Gói Huấn Luyện Viên  */}
       <TrainerPackageDetailModal
         packageId={selectedTrainerPackageId}
         isOpen={isTrainerDetailModalOpen}
@@ -428,7 +428,7 @@ export default function AdminPackagesPage() {
         getAccessToken={getAccessToken}
       />
 
-      {/* Modal Tạo Gói Huấn Luyện Viên Mới (UC-49.3) */}
+      {/* Modal Tạo Gói Huấn Luyện Viên Mới  */}
       <CreateTrainerPackageModal
         isOpen={isCreateTrainerModalOpen}
         onClose={() => setIsCreateTrainerModalOpen(false)}
@@ -439,7 +439,7 @@ export default function AdminPackagesPage() {
         showToast={toast}
       />
 
-      {/* Modal Chỉnh Sửa Gói Huấn Luyện Viên (UC-49.4) */}
+      {/* Modal Chỉnh Sửa Gói Huấn Luyện Viên  */}
       <EditTrainerPackageModal
         packageId={editTrainerPackageId}
         isOpen={isEditTrainerModalOpen}
@@ -454,7 +454,7 @@ export default function AdminPackagesPage() {
         showToast={toast}
       />
 
-      {/* Modal Tạo Gói Hội Viên Mới (UC-53.3) */}
+      {/* Modal Tạo Gói Hội Viên Mới  */}
       <CreateMembershipPackageModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
@@ -465,7 +465,7 @@ export default function AdminPackagesPage() {
         showToast={toast}
       />
 
-      {/* Modal Xem Chi Tiết Gói Hội Viên (UC-53.2) */}
+      {/* Modal Xem Chi Tiết Gói Hội Viên  */}
       <MembershipPackageDetailModal
         packageId={selectedPackageId}
         isOpen={isDetailModalOpen}
@@ -476,7 +476,7 @@ export default function AdminPackagesPage() {
         getAccessToken={getAccessToken}
       />
 
-      {/* Modal Chỉnh Sửa Gói Hội Viên (UC-53.4) */}
+      {/* Modal Chỉnh Sửa Gói Hội Viên  */}
       <EditMembershipPackageModal
         packageId={editPackageId}
         isOpen={isEditModalOpen}

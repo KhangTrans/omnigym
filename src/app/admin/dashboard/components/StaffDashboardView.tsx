@@ -229,7 +229,7 @@ export default function StaffDashboardView() {
   const staffName = user?.fullName || "Front Desk Staff";
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-10">
+    <div className="space-y-6 w-full pb-10">
       {/* 1. WELCOME BANNER & QUICK ACTIONS */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0c1421] via-[#0d1627] to-[#0a121d] border border-white/[0.08] p-5 sm:p-6 shadow-xl">
         <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />

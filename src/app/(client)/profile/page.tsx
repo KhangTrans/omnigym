@@ -902,7 +902,7 @@ export default function ProfilePage() {
               />
             )}
 
-            {/* TAB 6: MEMBER AVAILABILITY (MEMBER ONLY) - UC-14.2 */}
+            {/* TAB 6: MEMBER AVAILABILITY (MEMBER ONLY) */}
             {userRole === "member" && activeTab === "availability" && (
               <AvailabilityTab
                 onToast={triggerToast}

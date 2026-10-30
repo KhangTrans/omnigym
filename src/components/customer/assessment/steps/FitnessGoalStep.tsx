@@ -44,7 +44,7 @@ const FITNESS_GOALS = [
     subtitle: "Strength & Power",
     desc: "Increase maximum lift capacity, enhance bone load tolerance and muscle fiber density.",
     icon: Zap,
-    color: "from-purple-500/20 to-pink-500/10 border-purple-500/30 text-purple-400",
+    color: "from-amber-500/20 to-orange-500/10 border-amber-500/30 text-amber-400",
   },
   {
     id: "Endurance",

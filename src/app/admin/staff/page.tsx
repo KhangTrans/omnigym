@@ -128,7 +128,7 @@ export default function AdminStaffPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 text-zinc-100">
+    <div className="w-full space-y-6 text-zinc-100">
       {/* Page Header (Breadcrumbs + Title + Action) */}
       <div className="flex flex-col gap-3">
         {/* Breadcrumbs */}

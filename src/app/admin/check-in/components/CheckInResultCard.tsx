@@ -27,6 +27,43 @@ interface CheckInResultCardProps {
   autoDismissSeconds?: number;
 }
 
+export function formatCheckInError(rawError: string | null): string {
+  if (!rawError) return "";
+
+  // 1. Loại bỏ các mã kỹ thuật / Exception tags như (EX-01), (EX-02), (BR-031), etc.
+  let cleaned = rawError
+    .replace(/\s*\([A-Z]{2,4}[-_]\d+[^)]*\)/gi, "")
+    .trim();
+
+  // 2. Rút gọn mã quét / chuỗi token quá dài (ví dụ VietQR hoặc mã QR ngoài hệ thống)
+  cleaned = cleaned.replace(/"([^"]{24,})"/g, (_match, longCode) => {
+    return `"${longCode.slice(0, 16)}..."`;
+  });
+
+  // Nếu cả chuỗi lỗi là một mã dài không có khoảng trắng (> 24 ký tự)
+  if (!cleaned.includes(" ") && cleaned.length > 24) {
+    cleaned = `Invalid QR code (${cleaned.slice(0, 16)}...)`;
+  }
+
+  // 3. Chuẩn hóa sang thông điệp tiếng Anh thân thiện, chuyên nghiệp
+  if (cleaned.includes("Không tìm thấy hội viên với mã hoặc SĐT")) {
+    cleaned = cleaned
+      .replace("Không tìm thấy hội viên với mã hoặc SĐT", "Member not found with code or phone")
+      .replace("trong hệ thống.", "in the system.")
+      .replace("trong hệ thống", "in the system");
+  } else if (cleaned.includes("Tài khoản hội viên hiện đang bị khóa")) {
+    cleaned = "Member account is currently locked or suspended.";
+  } else if (cleaned.includes("Hội viên đã điểm danh")) {
+    cleaned = cleaned
+      .replace("Hội viên đã điểm danh vào phòng tập hôm nay lúc", "Member already checked in today at")
+      .replace("Mỗi tài khoản chỉ được phép check-in 1 lần mỗi ngày.", "Limit: 1 check-in per day.");
+  } else if (cleaned.includes("Cổng không mở:")) {
+    cleaned = cleaned.replace("Cổng không mở:", "Gate locked:");
+  }
+
+  return cleaned;
+}
+
 export default function CheckInResultCard({
   result,
   error,
@@ -49,7 +86,7 @@ export default function CheckInResultCard({
       return;
     }
 
-    const duration = error ? Math.max(autoDismissSeconds, 8) : autoDismissSeconds;
+    const duration = error ? 4 : autoDismissSeconds;
     setCountdown(duration);
 
     const timer = setTimeout(() => {
@@ -83,25 +120,27 @@ export default function CheckInResultCard({
 
   // Error state
   if (error) {
+    const formattedError = formatCheckInError(error);
+
     return (
-      <div className="flex flex-col h-full bg-[#111622] border border-rose-500/30 rounded-xl p-5 shadow-xs animate-fade-in">
+      <div className="flex flex-col h-full bg-[#111622] border border-rose-500/30 rounded-xl p-5 shadow-xs animate-fade-in overflow-hidden max-w-full">
         {/* Error Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-rose-500/20">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-rose-500/15 border border-rose-500/25 flex items-center justify-center text-rose-400 shrink-0">
               <ShieldAlert className="w-4 h-4" />
             </div>
-            <div>
+            <div className="min-w-0">
               <span className="text-[10px] font-semibold text-rose-400 uppercase tracking-wider block">
                 Entry Denied
               </span>
-              <h3 className="text-xs sm:text-sm font-bold text-white mt-0.5">Gate Remains Locked</h3>
+              <h3 className="text-xs sm:text-sm font-bold text-white mt-0.5 truncate">Gate Remains Locked</h3>
             </div>
           </div>
           <button
             type="button"
             onClick={onReset}
-            className="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-md transition-colors cursor-pointer"
+            className="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-md transition-colors cursor-pointer shrink-0 ml-2"
             title="Dismiss notice"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -109,14 +148,14 @@ export default function CheckInResultCard({
         </div>
 
         {/* Error Detail */}
-        <div className="flex-1 flex flex-col justify-center py-4 text-center">
-          <div className="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400 mx-auto mb-3">
+        <div className="flex-1 flex flex-col justify-center py-4 text-center overflow-hidden max-w-full">
+          <div className="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400 mx-auto mb-3 shrink-0">
             <XCircle className="w-7 h-7" />
           </div>
-          <p className="text-xs sm:text-sm font-semibold text-white px-2 leading-relaxed">
-            {error}
+          <p className="text-xs sm:text-sm font-semibold text-white px-2 leading-relaxed break-words [overflow-wrap:anywhere] max-w-full">
+            {formattedError}
           </p>
-          <div className="mt-3.5 p-3 bg-[#090d14] rounded-lg border border-white/[0.06] text-left space-y-1">
+          <div className="mt-3.5 p-3 bg-[#090d14] rounded-lg border border-white/[0.06] text-left space-y-1 max-w-full overflow-hidden">
             <p className="font-medium text-zinc-300 text-[11px] flex items-center gap-1.5">
               <AlertTriangle className="w-3 h-3 text-amber-400 shrink-0" />
               Common denial reasons:

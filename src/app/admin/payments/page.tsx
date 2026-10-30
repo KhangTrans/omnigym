@@ -121,7 +121,7 @@ function AdminPaymentContent() {
     endDate: "",
   });
 
-  // State quản lý Modal xem chi tiết hóa đơn (UC-50.2)
+  // State quản lý Modal xem chi tiết hóa đơn 
   const [selectedTransactionId, setSelectedTransactionId] = useState<string | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState<boolean>(false);
 
@@ -425,7 +425,7 @@ function AdminPaymentContent() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 text-zinc-100">
+    <div className="w-full space-y-6 text-zinc-100">
       {/* Header & Breadcrumb */}
       <div className="flex flex-col gap-3">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-zinc-400">
@@ -603,7 +603,7 @@ function AdminPaymentContent() {
             )}
           </div>
 
-          {/* Modal xem chi tiết hóa đơn transactions thanh toán (UC-50.2) */}
+          {/* Modal xem chi tiết hóa đơn transactions thanh toán  */}
           <PaymentDetailModal
             isOpen={isDetailModalOpen}
             transactionId={selectedTransactionId}
