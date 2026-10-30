@@ -402,9 +402,9 @@ export default function LoginPage() {
           href="/admin/login"
           className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-emerald-400 transition-colors group py-1"
         >
-          <span>Huấn luyện viên hoặc Nhân viên phòng tập?</span>
+          <span>Trainer or Staff Member?</span>
           <span className="font-semibold underline underline-offset-4 group-hover:text-emerald-300">
-            Đăng nhập Cổng Nội Bộ ➔
+            Operations Portal Sign In ➔
           </span>
         </Link>
       </div>

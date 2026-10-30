@@ -15,7 +15,6 @@ import {
   Sparkles,
   Building2,
   Dumbbell,
-  CheckCircle2,
 } from "lucide-react";
 import { useAuth, getRedirectPathByRole } from "../../AuthProvider";
 
@@ -29,7 +28,7 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
-  // Tự động chuyển hướng nếu tài khoản nội bộ đã đăng nhập sẵn
+  // Automatically redirect if internal staff is already authenticated
   useEffect(() => {
     if (!authLoading && isSignedIn && user) {
       const role = (user.role || "").toUpperCase();
@@ -53,7 +52,7 @@ export default function AdminLoginPage() {
   const handleAdminLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!identifier.trim() || !password) {
-      setErrorMsg("Vui lòng điền đầy đủ Email/Mã nhân viên và Mật khẩu.");
+      setErrorMsg("Please enter both your Email / Staff Code and password.");
       return;
     }
 
@@ -78,20 +77,20 @@ export default function AdminLoginPage() {
       if (!response.ok) {
         throw new Error(
           data.message ||
-            "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin tài khoản."
+            "Authentication failed. Please verify your credentials or contact system administration."
         );
       }
 
-      // Lưu phiên đăng nhập và token vào hệ thống
+      // Persist session and tokens
       login(data.user, data.accessToken, data.refreshToken);
 
-      // Điều hướng thông minh theo vai trò
+      // Intelligent role-based redirection
       const targetPath = getRedirectPathByRole(data.user);
       router.push(targetPath);
       router.refresh();
     } catch (err: any) {
       setErrorMsg(
-        err.message || "Không thể kết nối đến máy chủ. Vui lòng thử lại sau."
+        err.message || "Unable to connect to the authentication server. Please try again."
       );
     } finally {
       setLoading(false);
@@ -99,6 +98,8 @@ export default function AdminLoginPage() {
   };
 
   const isCustomerError =
+    errorMsg.toLowerCase().includes("member") ||
+    errorMsg.toLowerCase().includes("customer") ||
     errorMsg.toLowerCase().includes("hội viên") ||
     errorMsg.toLowerCase().includes("khách hàng");
 
@@ -128,10 +129,10 @@ export default function AdminLoginPage() {
               <span>Operations & Management Portal</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Cổng Quản Trị & Vận Hành
+              Internal Gateway
             </h1>
             <p className="text-xs sm:text-sm text-zinc-400 max-w-sm mx-auto">
-              Dành riêng cho Huấn luyện viên, Nhân viên Lễ tân, Quản lý và Quản trị viên hệ thống OmniGym
+              Dedicated portal for Personal Trainers, Reception Staff, Branch Managers & System Administrators
             </p>
           </div>
         </div>
@@ -156,7 +157,7 @@ export default function AdminLoginPage() {
                       href="/login"
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-4"
                     >
-                      <span>Chuyển sang Cổng Đăng Nhập Khách Hàng</span>
+                      <span>Switch to Member Portal</span>
                       <ArrowRight className="w-3 h-3" />
                     </Link>
                   </div>
@@ -169,9 +170,9 @@ export default function AdminLoginPage() {
             {/* Account Identifier Input */}
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-zinc-300 flex items-center justify-between">
-                <span>Email hoặc Mã Nhân Viên / Quản Lý</span>
+                <span>Email or Staff / Manager Code</span>
                 <span className="text-[10px] text-zinc-500 font-mono">
-                  VD: ST-001 hoặc admin@omnigym.vn
+                  e.g. ST-001 or admin@omnigym.vn
                 </span>
               </label>
               <div className="relative">
@@ -180,7 +181,7 @@ export default function AdminLoginPage() {
                   required
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="Nhập email hoặc mã nhân viên..."
+                  placeholder="Enter email or staff code..."
                   className="w-full h-11 pl-10 pr-4 bg-[#121620] border border-white/[0.08] focus:border-emerald-500/60 focus:ring-1 focus:ring-emerald-500/40 rounded-xl text-xs sm:text-sm text-white placeholder-zinc-500 transition-all outline-none"
                 />
                 <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -190,12 +191,12 @@ export default function AdminLoginPage() {
             {/* Password Input */}
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-zinc-300 flex items-center justify-between">
-                <span>Mật khẩu</span>
+                <span>Password</span>
                 <Link
                   href="/forgot-password"
                   className="text-[11px] text-zinc-400 hover:text-emerald-400 transition-colors"
                 >
-                  Quên mật khẩu?
+                  Forgot password?
                 </Link>
               </label>
               <div className="relative">
@@ -226,7 +227,7 @@ export default function AdminLoginPage() {
             <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.05] text-[11px] text-zinc-400 flex items-start gap-2">
               <Building2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
               <span>
-                Cổng truy cập được mã hóa và giám sát nhật ký an ninh. Nghiêm cấm mọi hành vi truy cập trái phép.
+                All portal access attempts are encrypted, authenticated, and continuously audited.
               </span>
             </div>
 
@@ -239,12 +240,12 @@ export default function AdminLoginPage() {
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Đang xác thực thông tin...</span>
+                  <span>Authenticating credentials...</span>
                 </>
               ) : (
                 <>
                   <ShieldCheck className="w-4 h-4" />
-                  <span>Đăng Nhập Cổng Nội Bộ</span>
+                  <span>Sign In to Operations Portal</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
@@ -259,9 +260,9 @@ export default function AdminLoginPage() {
             className="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-white transition-colors group px-4 py-2 rounded-xl hover:bg-white/[0.04]"
           >
             <Dumbbell className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Bạn là Hội viên tập luyện?</span>
+            <span>Are you a Gym Member?</span>
             <span className="text-emerald-400 font-semibold group-hover:underline underline-offset-4">
-              Đăng nhập Cổng Khách Hàng ➔
+              Sign In via Member Portal ➔
             </span>
           </Link>
         </div>
