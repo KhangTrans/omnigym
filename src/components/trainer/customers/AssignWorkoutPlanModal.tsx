@@ -280,12 +280,21 @@ export function AssignWorkoutPlanModal({
                 const isRecValid =
                   ds.recommendedSlot &&
                   !recSlot?.isBooked &&
+                  !recSlot?.hasTrainerConflict &&
+                  !recSlot?.isTrainerBusy &&
                   (!hasAvail || recSlot?.isCustomerAvailable);
 
                 const chosenSlot =
                   (isRecValid ? ds.recommendedSlot : null) ||
                   ds.availableSlots?.find(
-                    (a) => (!hasAvail || a.isCustomerAvailable) && !a.isBooked
+                    (a) =>
+                      (!hasAvail || a.isCustomerAvailable) &&
+                      !a.isBooked &&
+                      !a.hasTrainerConflict &&
+                      !a.isTrainerBusy
+                  ) ||
+                  ds.availableSlots?.find(
+                    (a) => !a.isBooked && !a.hasTrainerConflict && !a.isTrainerBusy
                   ) ||
                   ds.availableSlots?.find((a) => !a.isBooked) ||
                   ds.availableSlots?.[0];
@@ -355,6 +364,18 @@ export function AssignWorkoutPlanModal({
           const slotAvail = ds.availableSlots?.find(
             (a) => a.slotNumber === selected.slotNumber
           );
+          if (slotAvail?.isTrainerBusy) {
+            toast.error(
+              `Time slot [Slot ${selected.slotNumber}: ${selected.startTime} - ${selected.endTime}] on ${ds.dayLabel} conflicts with another training session. Please select another slot.`
+            );
+            return;
+          }
+          if (slotAvail?.hasTrainerConflict) {
+            toast.error(
+              `Time slot [Slot ${selected.slotNumber}: ${selected.startTime} - ${selected.endTime}] on ${ds.dayLabel} conflicts with your approved time off. Please select another slot.`
+            );
+            return;
+          }
           if (slotAvail?.isBooked) {
             toast.error(
               `Slot [Slot ${selected.slotNumber}: ${selected.startTime} - ${selected.endTime}] on ${ds.dayLabel} already has a session booked. Please select another slot.`
@@ -451,7 +472,6 @@ export function AssignWorkoutPlanModal({
             The system automatically matches training days against client availability slots to build an optimal weekly schedule.
           </DialogDescription>
         </DialogHeader>
-
         {loadingPlans ? (
           <div className="py-12 flex flex-col items-center justify-center gap-2 text-zinc-400">
             <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
@@ -565,9 +585,6 @@ export function AssignWorkoutPlanModal({
                             <span className="font-bold text-white text-xs truncate">
                               {pkg.packageName}
                             </span>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-amber-300 border border-zinc-700 font-semibold shrink-0">
-                              {pkg.trainerTier}
-                            </span>
                           </div>
                           <div className="flex items-center gap-3 shrink-0 text-[11px]">
                             <span className="text-zinc-400">Exp: {pkg.endDate}</span>
@@ -670,11 +687,6 @@ export function AssignWorkoutPlanModal({
                               {ds.exercisesCount > 0
                                 ? `${ds.exercisesCount} exercises`
                                 : selectedPlan?.planName}
-                              {ds.exerciseNames.length > 0 && (
-                                <span className="text-zinc-400 font-normal ml-1 text-[11px]">
-                                  ({ds.exerciseNames.slice(0, 2).join(", ")}{ds.exerciseNames.length > 2 ? "..." : ""})
-                                </span>
-                              )}
                             </p>
                           </div>
                         </div>
@@ -698,7 +710,7 @@ export function AssignWorkoutPlanModal({
                                 }));
                               }
                             }}
-                            className="w-[195px] sm:w-[215px] px-2 py-1.5 bg-zinc-950 border border-zinc-700 rounded-lg text-xs text-white focus:border-blue-500 cursor-pointer"
+                            className="w-[220px] sm:w-[245px] px-2 py-1.5 bg-zinc-950 border border-zinc-700 rounded-lg text-xs text-white focus:border-blue-500 cursor-pointer"
                           >
                             {STANDARD_SLOTS.map((sl) => {
                               const slotAvail = ds.availableSlots?.find(

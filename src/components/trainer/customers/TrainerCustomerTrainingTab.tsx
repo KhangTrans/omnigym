@@ -28,6 +28,12 @@ const getApiUrl = (path: string) => {
 
 export type CalendarViewMode = "1week" | "2weeks" | "4weeks";
 
+export interface SetDetailItem {
+  set: number;
+  reps: string;
+  weight?: number;
+}
+
 export interface ExerciseItem {
   id: string;
   name: string;
@@ -36,6 +42,7 @@ export interface ExerciseItem {
   reps: string;
   weightKg: number | null;
   restSeconds?: number | null;
+  setDetails?: SetDetailItem[] | null;
 }
 
 export interface WorkoutSessionItem {
