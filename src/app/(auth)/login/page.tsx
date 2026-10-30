@@ -281,9 +281,40 @@ export default function LoginPage() {
 
       {/* Alerts */}
       {errorMsg && (
-        <div className="p-3.5 bg-rose-500/10 border border-rose-500/25 text-rose-300 text-xs font-medium rounded-xl flex items-start gap-2.5 animate-in fade-in slide-in-from-top-1 duration-200">
-          <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
-          <span className="leading-relaxed">{errorMsg}</span>
+        <div
+          className={`p-3.5 text-xs font-medium rounded-xl flex items-start gap-2.5 animate-in fade-in slide-in-from-top-1 duration-200 ${
+            errorMsg.toLowerCase().includes("operations portal") ||
+            errorMsg.toLowerCase().includes("staff") ||
+            errorMsg.toLowerCase().includes("trainer")
+              ? "bg-amber-500/10 border border-amber-500/30 text-amber-300"
+              : "bg-rose-500/10 border border-rose-500/25 text-rose-300"
+          }`}
+        >
+          <AlertCircle
+            className={`w-4 h-4 shrink-0 mt-0.5 ${
+              errorMsg.toLowerCase().includes("operations portal") ||
+              errorMsg.toLowerCase().includes("staff") ||
+              errorMsg.toLowerCase().includes("trainer")
+                ? "text-amber-400"
+                : "text-rose-400"
+            }`}
+          />
+          <div className="space-y-2 flex-1">
+            <span className="leading-relaxed block">{errorMsg}</span>
+            {(errorMsg.toLowerCase().includes("operations portal") ||
+              errorMsg.toLowerCase().includes("staff") ||
+              errorMsg.toLowerCase().includes("trainer")) && (
+              <div>
+                <Link
+                  href="/admin/login"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-4"
+                >
+                  <span>Go to Operations Portal</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
