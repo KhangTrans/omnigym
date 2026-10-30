@@ -751,9 +751,9 @@ export default function AdminLayout({
                     )}
                   </div>
 
-                  <div className="space-y-1">
-                    <p className={`text-sm font-semibold ${checkinResult.status === "success" ? "text-emerald-400" : "text-rose-400"}`}>
-                      {checkinResult.message}
+                  <div className="space-y-1 overflow-hidden max-w-full">
+                    <p className={`text-sm font-semibold break-words [overflow-wrap:anywhere] max-w-full ${checkinResult.status === "success" ? "text-emerald-400" : "text-rose-400"}`}>
+                      {checkinResult.message?.replace(/\s*\([A-Z]{2,4}[-_]\d+[^)]*\)/gi, "")}
                     </p>
                     {checkinResult.status === "success" && (
                       <div className="bg-[#090d14] p-3.5 border border-white/[0.06] rounded-lg space-y-1 mt-3 text-left">
