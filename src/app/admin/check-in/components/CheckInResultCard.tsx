@@ -27,7 +27,7 @@ interface CheckInResultCardProps {
   autoDismissSeconds?: number;
 }
 
-function formatCheckInError(rawError: string | null): string {
+export function formatCheckInError(rawError: string | null): string {
   if (!rawError) return "";
 
   // 1. Loại bỏ các mã kỹ thuật / Exception tags như (EX-01), (EX-02), (BR-031), etc.

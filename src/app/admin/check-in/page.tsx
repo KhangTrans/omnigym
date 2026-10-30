@@ -21,7 +21,7 @@ import {
   TodayLogsResponse,
 } from "./types";
 import QrCameraScanner from "./components/QrCameraScanner";
-import CheckInResultCard from "./components/CheckInResultCard";
+import CheckInResultCard, { formatCheckInError } from "./components/CheckInResultCard";
 import TodayCheckInTable from "./components/TodayCheckInTable";
 import CheckInStatisticsTab from "./components/CheckInStatisticsTab";
 
@@ -184,11 +184,12 @@ function CheckInDashboardContent() {
         msg = err.message;
       }
 
-      setErrorMsg(msg);
+      const formatted = formatCheckInError(msg);
+      setErrorMsg(formatted);
       setResult(null);
       playSound("error");
 
-      toast.error("Check-in Denied", msg);
+      toast.error("Check-in Denied", formatted);
     } finally {
       setIsProcessing(false);
       if (inputRef.current) {
