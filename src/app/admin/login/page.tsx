@@ -198,11 +198,8 @@ export default function AdminLoginPage() {
           <form onSubmit={handleAdminLoginSubmit} className="space-y-4">
             {/* Account Identifier Input */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-zinc-200 flex items-center justify-between">
-                <span>Email or Staff / Manager Code</span>
-                <span className="text-[10px] text-zinc-400 font-mono">
-                  e.g. ST-001 or admin@omnigym.vn
-                </span>
+              <label className="text-xs font-medium text-zinc-200 block">
+                Email or Staff / Manager Code
               </label>
               <div className="relative group">
                 <input
