@@ -104,7 +104,7 @@ export default function AdminPackagesPage() {
   };
 
   return (
-    <div className="space-y-5 text-zinc-100 font-sans max-w-[1400px] mx-auto pb-12">
+    <div className="space-y-5 text-zinc-100 font-sans w-full pb-12">
       {/* 1. Breadcrumbs */}
       <div className="flex items-center gap-1.5 text-xs text-zinc-400">
         <span className="hover:text-zinc-300 transition-colors">Administration</span>

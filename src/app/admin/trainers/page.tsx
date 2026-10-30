@@ -299,7 +299,7 @@ export default function AdminTrainersPage() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in text-zinc-100 max-w-7xl mx-auto pb-16">
+    <div className="space-y-6 animate-fade-in text-zinc-100 w-full pb-16">
       {/* 1. Header Trang */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-800/60 pb-5">
         <div>

@@ -215,7 +215,7 @@ function CheckInDashboardContent() {
   }, []);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Top Banner & Control Actions (Stationary Header) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#111622] border border-white/[0.08] p-4 sm:p-5 rounded-xl shadow-xs">
         <div className="space-y-1">

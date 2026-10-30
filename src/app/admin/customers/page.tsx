@@ -124,7 +124,7 @@ export default function AdminCustomersPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 text-zinc-100">
+    <div className="w-full space-y-6 text-zinc-100">
       {/* Header & Breadcrumb */}
       <div className="flex flex-col gap-3">
         <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-zinc-400">

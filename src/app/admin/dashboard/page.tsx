@@ -403,7 +403,7 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Real Recharts Interactive Chart */}
-          <div className="h-72 w-full pt-2">
+          <div className="h-72 sm:h-80 xl:h-[340px] w-full pt-2">
             {loading ? (
               <Skeleton className="h-full w-full bg-zinc-800 rounded-xl" />
             ) : !stats || stats.trend.length === 0 ? (

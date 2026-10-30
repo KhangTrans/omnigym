@@ -262,64 +262,68 @@ export default function TrainerLayout({
       {/* Main Layout Area */}
       <div className="lg:pl-60 flex flex-col min-h-screen">
         {/* Top Navbar */}
-        <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b border-white/[0.07] bg-[#0c1017]/90 px-4 backdrop-blur-md md:px-6">
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileOpen(true)}
-            className="p-1.5 -ml-1 rounded-md text-zinc-400 hover:bg-zinc-800 lg:hidden flex items-center justify-center cursor-pointer"
-            aria-label="Open menu"
-          >
-            <Menu size={18} />
-          </button>
-
-          <span className="hidden text-xs font-semibold text-zinc-300 md:inline">
-            Personal Trainer Portal
-          </span>
-
-          {/* Spacer */}
-          <div className="ml-auto" />
-
-          {/* Notification Icon */}
-          <Link
-            href="/trainer/notifications"
-            className="relative p-1.5 text-zinc-400 hover:text-zinc-200 rounded-lg hover:bg-zinc-800/50 transition-colors"
-            aria-label="Notifications"
-          >
-            <Bell size={16} />
-            <span className="absolute top-1 right-1 size-1.5 rounded-full bg-emerald-500" />
-          </Link>
-
-          {/* User profile dropdown */}
-          <div className="flex items-center gap-2 pl-2 border-l border-white/[0.08]">
-            <Link
-              href="/trainer/profile"
-              className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 transition-colors hover:bg-zinc-800/50"
-            >
-              <div className="grid size-7 place-items-center rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold border border-emerald-500/30">
-                {initials}
-              </div>
-              <div className="hidden text-left text-xs leading-tight sm:block">
-                <span className="block font-semibold text-zinc-200">
-                  {displayName}
-                </span>
-                <span className="block text-[10px] text-zinc-500">
-                  {displayRole}
-                </span>
-              </div>
-            </Link>
+        <header className="sticky top-0 z-20 flex h-15 items-center border-b border-white/[0.07] bg-[#0c1017]/90 px-4 backdrop-blur-md md:px-6 lg:px-8">
+          <div className="w-full max-w-[1536px] mx-auto flex items-center gap-3 h-full">
+            {/* Mobile Menu Button */}
             <button
-              onClick={logout}
-              title="Sign out"
-              className="p-1.5 text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+              onClick={() => setMobileOpen(true)}
+              className="p-1.5 -ml-1 rounded-md text-zinc-400 hover:bg-zinc-800 lg:hidden flex items-center justify-center cursor-pointer"
+              aria-label="Open menu"
             >
-              <LogOut size={15} />
+              <Menu size={18} />
             </button>
+
+            <span className="hidden text-xs font-semibold text-zinc-300 md:inline">
+              Personal Trainer Portal
+            </span>
+
+            {/* Spacer */}
+            <div className="ml-auto" />
+
+            {/* Notification Icon */}
+            <Link
+              href="/trainer/notifications"
+              className="relative p-1.5 text-zinc-400 hover:text-zinc-200 rounded-lg hover:bg-zinc-800/50 transition-colors"
+              aria-label="Notifications"
+            >
+              <Bell size={16} />
+              <span className="absolute top-1 right-1 size-1.5 rounded-full bg-emerald-500" />
+            </Link>
+
+            {/* User profile dropdown */}
+            <div className="flex items-center gap-2 pl-2 border-l border-white/[0.08]">
+              <Link
+                href="/trainer/profile"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 transition-colors hover:bg-zinc-800/50"
+              >
+                <div className="grid size-7 place-items-center rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold border border-emerald-500/30">
+                  {initials}
+                </div>
+                <div className="hidden text-left text-xs leading-tight sm:block">
+                  <span className="block font-semibold text-zinc-200">
+                    {displayName}
+                  </span>
+                  <span className="block text-[10px] text-zinc-500">
+                    {displayRole}
+                  </span>
+                </div>
+              </Link>
+              <button
+                onClick={logout}
+                title="Sign out"
+                className="p-1.5 text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+              >
+                <LogOut size={15} />
+              </button>
+            </div>
           </div>
         </header>
 
         {/* Content View */}
-        <main className="flex-1 p-4 pb-20 md:p-6 lg:p-7 lg:pb-8 overflow-y-auto">
-          {children}
+        <main className="flex-1 p-4 pb-20 md:p-6 lg:p-8 lg:pb-10 overflow-y-auto">
+          <div className="w-full max-w-[1536px] mx-auto">
+            {children}
+          </div>
         </main>
       </div>
 
