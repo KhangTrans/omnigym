@@ -31,6 +31,7 @@ import NotificationsTab from "./components/NotificationsTab";
 import MembershipTab from "./components/MembershipTab";
 import CheckInHistoryTab from "./components/CheckInHistoryTab";
 import AvailabilityTab from "./components/AvailabilityTab";
+import TransactionHistoryTab from "./components/TransactionHistoryTab";
 import AvatarModal from "./components/AvatarModal";
 import TwoFactorModal from "./components/TwoFactorModal";
 import AssessmentDetailModal from "./components/AssessmentDetailModal";
@@ -48,9 +49,9 @@ export default function ProfilePage() {
 
   const searchParams = useSearchParams();
 
-  // Navigation tabs: 'personal' | 'security' | 'notifications' | 'membership' | 'check-in-history' | 'availability'
+  // Navigation tabs: 'personal' | 'security' | 'notifications' | 'membership' | 'check-in-history' | 'availability' | 'transactions'
   const [activeTab, setActiveTab] = useState<
-    "personal" | "security" | "notifications" | "membership" | "check-in-history" | "availability"
+    "personal" | "security" | "notifications" | "membership" | "check-in-history" | "availability" | "transactions"
   >("personal");
 
   useEffect(() => {
@@ -63,6 +64,14 @@ export default function ProfilePage() {
       setActiveTab("check-in-history");
     } else if (tabParam === "membership") {
       setActiveTab("membership");
+    } else if (
+      tabParam === "transactions" ||
+      tabParam === "purchase-history" ||
+      tabParam === "lich-su-giao-dich" ||
+      tabParam === "orders" ||
+      tabParam === "invoices"
+    ) {
+      setActiveTab("transactions");
     } else if (tabParam === "availability" || tabParam === "schedule") {
       setActiveTab("availability");
     } else if (tabParam === "security") {
@@ -99,15 +108,15 @@ export default function ProfilePage() {
     phone: "",
     email: "",
     dob: "",
-    gender: "Nam",
+    gender: "Male",
     address: "",
     height: "175",
     weight: "72",
     fitnessGoal: "Muscle Hypertrophy",
     staffCode: "",
-    specialization: "Tăng cơ cơ bản, Giảm mỡ chuyên sâu, Siết cơ chuẩn thi đấu",
+    specialization: "Hypertrophy, Advanced Fat Loss, Contest Preparation",
     certificates: "NASM-CPT (Certified Personal Trainer), ACE Group Fitness Instructor",
-    bio: "Hơn 5 năm kinh nghiệm huấn luyện thể chất cá nhân và xây dựng chế độ dinh dưỡng lành mạnh cho mọi lứa tuổi.",
+    bio: "Over 5 years of experience in personal training and designing science-based nutrition plans for all ages.",
   });
 
   const [activeAvatar, setActiveAvatar] = useState<string>(
@@ -130,18 +139,18 @@ export default function ProfilePage() {
       id: "sess-1",
       device: "Windows Chrome",
       ip: "113.161.44.112",
-      location: "Cần Thơ, VN",
+      location: "Can Tho, VN",
       isCurrent: true,
-      lastActive: "Đang hoạt động",
+      lastActive: "Active now",
       icon: <Laptop className="w-4 h-4 text-emerald-400 shrink-0" />,
     },
     {
       id: "sess-2",
       device: "iPhone 15 Pro",
       ip: "14.232.122.95",
-      location: "Hồ Chí Minh, VN",
+      location: "Ho Chi Minh City, VN",
       isCurrent: false,
-      lastActive: "2 giờ trước",
+      lastActive: "2 hours ago",
       icon: <Smartphone className="w-4 h-4 text-zinc-400 shrink-0" />,
     },
   ]);
@@ -176,7 +185,7 @@ export default function ProfilePage() {
             phone: fetchedPhone || prev.phone,
             email: p.email || prev.email,
             dob: p.dob || prev.dob,
-            gender: p.gender === "FEMALE" ? "Nữ" : "Nam",
+            gender: p.gender === "FEMALE" ? "Female" : "Male",
             address: fetchedAddress || prev.address,
             specialization: p.specialization || prev.specialization,
             bio: p.bio || prev.bio,
@@ -270,23 +279,23 @@ export default function ProfilePage() {
       if (!isNaN(hNum) && !isNaN(wNum) && hNum > 0 && wNum > 0) {
         const hM = hNum / 100;
         const newBmi = Math.round((wNum / Math.pow(hM, 2)) * 10) / 10;
-        let newCategory = "Bình thường";
+        let newCategory = "Normal";
         let newCategoryKey = "normal";
         if (newBmi < 18.5) {
-          newCategory = "Gầy (Thiếu cân)";
+          newCategory = "Underweight";
           newCategoryKey = "underweight";
         } else if (newBmi <= 24.9) {
-          newCategory = "Bình thường (Lý tưởng)";
+          newCategory = "Normal (Optimal)";
           newCategoryKey = "normal";
         } else if (newBmi <= 29.9) {
-          newCategory = "Thừa cân";
+          newCategory = "Overweight";
           newCategoryKey = "overweight";
         } else {
-          newCategory = "Béo phì";
+          newCategory = "Obese";
           newCategoryKey = "obese";
         }
 
-        const isMale = personalInfo.gender !== "Nữ";
+        const isMale = personalInfo.gender !== "Female";
         const newBmr = isMale
           ? Math.round(10 * wNum + 6.25 * hNum - 5 * 25 + 5)
           : Math.round(10 * wNum + 6.25 * hNum - 5 * 25 - 161);
@@ -325,7 +334,7 @@ export default function ProfilePage() {
         fullName: personalInfo.fullName,
         phone: personalInfo.phone,
         dob: personalInfo.dob || undefined,
-        gender: personalInfo.gender === "Nữ" ? "FEMALE" : "MALE",
+        gender: personalInfo.gender === "Female" ? "FEMALE" : "MALE",
         address: personalInfo.address || undefined,
         height: userRole === "member" ? parsedHeight : undefined,
         weight: userRole === "member" ? parsedWeight : undefined,
@@ -337,7 +346,7 @@ export default function ProfilePage() {
       const trimmedPhone = personalInfo.phone.trim();
       const trimmedAddress = personalInfo.address.trim();
 
-      // Cập nhật Context khi họ tên hoặc số điện thoại thay đổi thực sự
+      // Update Context if full name or phone changed
       if (
         trimmedFullName !== savedProfile.fullName ||
         trimmedPhone !== savedProfile.phone
@@ -350,7 +359,7 @@ export default function ProfilePage() {
         address: trimmedAddress,
       });
 
-      // Cập nhật lại chỉ số thể trạng từ dữ liệu máy chủ trả về nếu có
+      // Update body metrics from server response
       if (data?.profile?.latestBodyMetric) {
         setLatestBodyMetric(data.profile.latestBodyMetric);
         setPersonalInfo((prev) => ({
@@ -360,7 +369,7 @@ export default function ProfilePage() {
         }));
       }
 
-      // Lưu cache đồng bộ tức thì cho trang /tinh-chi-so
+      // Sync cache for /tinh-chi-so
       try {
         let ageVal = "";
         if (personalInfo.dob) {
@@ -371,7 +380,7 @@ export default function ProfilePage() {
         localStorage.setItem(
           "omnigym_body_metrics",
           JSON.stringify({
-            gender: personalInfo.gender === "Nữ" ? "FEMALE" : "MALE",
+            gender: personalInfo.gender === "Female" ? "FEMALE" : "MALE",
             age: ageVal,
             height: personalInfo.height,
             weight: personalInfo.weight,
@@ -379,10 +388,10 @@ export default function ProfilePage() {
         );
       } catch {}
 
-      triggerToast("Đã lưu thông tin cá nhân thành công!");
+      triggerToast("Personal profile updated successfully!");
     } catch (error: any) {
       setProfileError(
-        error.message || "Lỗi kết nối tới máy chủ khi cập nhật thông tin cá nhân."
+        error.message || "Server connection error while updating profile."
       );
     } finally {
       setIsSavingProfile(false);
@@ -394,15 +403,15 @@ export default function ProfilePage() {
     setPasswordError("");
 
     if (!currentPassword || !newPassword || !confirmPassword) {
-      setPasswordError("Vui lòng điền đầy đủ các trường mật khẩu!");
+      setPasswordError("Please fill in all password fields!");
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError("Mật khẩu mới và mật khẩu xác nhận không trùng khớp!");
+      setPasswordError("New password and confirm password do not match!");
       return;
     }
     if (newPassword.length < 6) {
-      setPasswordError("Mật khẩu mới phải có ít nhất 6 ký tự!");
+      setPasswordError("New password must be at least 6 characters!");
       return;
     }
 
@@ -413,13 +422,13 @@ export default function ProfilePage() {
         newPassword: newPassword,
       });
 
-      triggerToast("Đổi mật khẩu thành công!");
+      triggerToast("Password changed successfully!");
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch (error: any) {
       setPasswordError(
-        error.message || "Đổi mật khẩu thất bại. Vui lòng kiểm tra lại mật khẩu hiện tại."
+        error.message || "Failed to change password. Please verify your current password."
       );
     } finally {
       setIsChangingPassword(false);
@@ -431,13 +440,13 @@ export default function ProfilePage() {
       setShowTwoFactorModal(true);
     } else {
       setIsTwoFactorEnabled(false);
-      triggerToast("Đã tắt xác thực 2 lớp (2FA).");
+      triggerToast("Two-factor authentication (2FA) disabled.");
     }
   };
 
   const handleRemoteLogout = (id: string) => {
     setSessions(sessions.filter((s) => s.id !== id));
-    triggerToast("Đã đăng xuất phiên hoạt động thành công!");
+    triggerToast("Logged out of active session successfully!");
   };
 
   if (isLoadingProfile) {
@@ -445,7 +454,7 @@ export default function ProfilePage() {
       <div className="flex flex-col items-center justify-center min-h-[500px] text-zinc-400">
         <Loader2 className="w-8 h-8 text-emerald-500 animate-spin mb-3" />
         <p className="text-xs font-semibold uppercase tracking-wider">
-          Đang tải thông tin hồ sơ...
+          Loading profile data...
         </p>
       </div>
     );
@@ -486,7 +495,7 @@ export default function ProfilePage() {
             }`}
           >
             <User className="w-4 h-4 shrink-0" />
-            Thông Tin Cá Nhân
+            Personal Information
           </button>
           <button
             onClick={() => setActiveTab("security")}
@@ -497,7 +506,7 @@ export default function ProfilePage() {
             }`}
           >
             <Shield className="w-4 h-4 shrink-0" />
-            Bảo Mật & Mật Khẩu
+            Security & Password
           </button>
           <button
             onClick={() => setActiveTab("notifications")}
@@ -508,7 +517,7 @@ export default function ProfilePage() {
             }`}
           >
             <Bell className="w-4 h-4 shrink-0" />
-            Cài Đặt Thông Báo
+            Notification Settings
           </button>
           {userRole === "member" && (
             <button
@@ -520,7 +529,7 @@ export default function ProfilePage() {
               }`}
             >
               <CreditCard className="w-4 h-4 shrink-0" />
-              Thẻ Thành Viên
+              Membership & Packages
             </button>
           )}
 
@@ -534,7 +543,7 @@ export default function ProfilePage() {
               }`}
             >
               <CalendarCheck className="w-4 h-4 shrink-0" />
-              Lịch Rảnh & Giờ Tập (PT)
+              Availability & Schedule
             </button>
           )}
 
@@ -548,18 +557,22 @@ export default function ProfilePage() {
               }`}
             >
               <History className="w-4 h-4 shrink-0" />
-              Lịch Sử Điểm Danh
+              Check-in History
             </button>
           )}
 
           {userRole === "member" && (
-            <Link
-              href="/lich-su-giao-dich"
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-emerald-400 hover:bg-zinc-800/30 transition-all cursor-pointer"
+            <button
+              onClick={() => setActiveTab("transactions")}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                activeTab === "transactions"
+                  ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/10"
+                  : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/30"
+              }`}
             >
-              <Receipt className="w-4 h-4 shrink-0 text-emerald-400" />
-              Lịch Sử Mua Gói & Giao Dịch
-            </Link>
+              <Receipt className="w-4 h-4 shrink-0" />
+              Transaction History
+            </button>
           )}
 
           {userRole === "member" && (
@@ -568,7 +581,7 @@ export default function ProfilePage() {
               className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-emerald-400 hover:bg-zinc-800/30 transition-all cursor-pointer"
             >
               <HeartPulse className="w-4 h-4 shrink-0 text-emerald-400" />
-              Khảo Sát Thể Trạng Ban Đầu
+              Physical Assessment
             </Link>
           )}
 
@@ -577,7 +590,7 @@ export default function ProfilePage() {
             className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-emerald-400 hover:bg-zinc-800/30 transition-all cursor-pointer"
           >
             <Calculator className="w-4 h-4 shrink-0 text-emerald-400" />
-            Tính Chỉ Số Thể Lực
+            Body Metric Calculator
           </Link>
 
           <div className="border-t border-zinc-800/60 my-2 pt-2" />
@@ -587,7 +600,7 @@ export default function ProfilePage() {
             className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all cursor-pointer"
           >
             <LogOut className="w-4 h-4 shrink-0" />
-            Đăng Xuất
+            Sign Out
           </button>
         </div>
 
@@ -601,7 +614,7 @@ export default function ProfilePage() {
               <>
                 <User className="w-4 h-4 text-emerald-400" />
                 <span className="text-xs font-semibold text-white">
-                  Thông Tin Cá Nhân
+                  Personal Information
                 </span>
               </>
             )}
@@ -609,7 +622,7 @@ export default function ProfilePage() {
               <>
                 <Shield className="w-4.5 h-4.5 text-emerald-400" />
                 <span className="text-xs font-semibold text-white">
-                  Bảo Mật & Mật Khẩu
+                  Security & Password
                 </span>
               </>
             )}
@@ -617,7 +630,7 @@ export default function ProfilePage() {
               <>
                 <Bell className="w-4.5 h-4.5 text-emerald-400" />
                 <span className="text-xs font-semibold text-white">
-                  Cài Đặt Thông Báo
+                  Notification Settings
                 </span>
               </>
             )}
@@ -625,7 +638,7 @@ export default function ProfilePage() {
               <>
                 <CreditCard className="w-4.5 h-4.5 text-emerald-400" />
                 <span className="text-xs font-semibold text-white">
-                  Thẻ Thành Viên
+                  Membership & Packages
                 </span>
               </>
             )}
@@ -633,7 +646,7 @@ export default function ProfilePage() {
               <>
                 <CalendarCheck className="w-4.5 h-4.5 text-emerald-400" />
                 <span className="text-xs font-semibold text-white">
-                  Lịch Rảnh & Giờ Tập (PT)
+                  Availability & Schedule
                 </span>
               </>
             )}
@@ -641,13 +654,21 @@ export default function ProfilePage() {
               <>
                 <History className="w-4.5 h-4.5 text-emerald-400" />
                 <span className="text-xs font-semibold text-white">
-                  Lịch Sử Điểm Danh
+                  Check-in History
+                </span>
+              </>
+            )}
+            {activeTab === "transactions" && (
+              <>
+                <Receipt className="w-4.5 h-4.5 text-emerald-400" />
+                <span className="text-xs font-semibold text-white">
+                  Transaction History
                 </span>
               </>
             )}
           </div>
           <div className="flex items-center gap-1.5 text-zinc-400 hover:text-zinc-200 text-[10px] font-medium bg-[#090d14] px-2.5 py-1 border border-white/[0.08] rounded-md transition-colors">
-            <span>Danh mục</span>
+            <span>Settings Menu</span>
             <Menu className="w-3.5 h-3.5 text-emerald-500" />
           </div>
         </div>
@@ -665,7 +686,7 @@ export default function ProfilePage() {
             <div className="fixed bottom-0 left-0 right-0 bg-[#111622] border-t border-white/[0.08] rounded-t-2xl p-5 z-50 space-y-4 max-h-[80vh] overflow-y-auto shadow-2xl lg:hidden animate-slide-up text-left">
               <div className="flex justify-between items-center pb-2 border-b border-zinc-800/60">
                 <h4 className="text-xs font-black uppercase text-white tracking-widest">
-                  Danh Mục Cài Đặt
+                  Settings Menu
                 </h4>
                 <button
                   onClick={() => setIsMobileNavOpen(false)}
@@ -688,7 +709,7 @@ export default function ProfilePage() {
                   }`}
                 >
                   <User className="w-4 h-4 shrink-0" />
-                  Thông Tin Cá Nhân
+                  Personal Information
                 </button>
 
                 <button
@@ -703,7 +724,7 @@ export default function ProfilePage() {
                   }`}
                 >
                   <Shield className="w-4 h-4 shrink-0" />
-                  Bảo Mật & Mật Khẩu
+                  Security & Password
                 </button>
 
                 <button
@@ -718,7 +739,7 @@ export default function ProfilePage() {
                   }`}
                 >
                   <Bell className="w-4 h-4 shrink-0" />
-                  Cài Đặt Thông Báo
+                  Notification Settings
                 </button>
 
                 {userRole === "member" && (
@@ -734,7 +755,7 @@ export default function ProfilePage() {
                     }`}
                   >
                     <CreditCard className="w-4 h-4 shrink-0" />
-                    Thẻ Thành Viên & Giao Dịch
+                    Membership & Packages
                   </button>
                 )}
 
@@ -751,7 +772,7 @@ export default function ProfilePage() {
                     }`}
                   >
                     <CalendarCheck className="w-4 h-4 shrink-0" />
-                    Lịch Rảnh & Giờ Tập (PT)
+                    Availability & Schedule
                   </button>
                 )}
 
@@ -768,7 +789,24 @@ export default function ProfilePage() {
                     }`}
                   >
                     <History className="w-4 h-4 shrink-0" />
-                    Lịch Sử Điểm Danh
+                    Check-in History
+                  </button>
+                )}
+
+                {userRole === "member" && (
+                  <button
+                    onClick={() => {
+                      setActiveTab("transactions");
+                      setIsMobileNavOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      activeTab === "transactions"
+                        ? "bg-emerald-500 text-white"
+                        : "text-zinc-400 hover:bg-zinc-800/30"
+                    }`}
+                  >
+                    <Receipt className="w-4 h-4 shrink-0" />
+                    Transaction History
                   </button>
                 )}
 
@@ -779,7 +817,7 @@ export default function ProfilePage() {
                     className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-xs font-bold text-zinc-400 hover:text-emerald-400 hover:bg-zinc-800/30 transition-all cursor-pointer"
                   >
                     <HeartPulse className="w-4 h-4 shrink-0 text-emerald-400" />
-                    Khảo Sát Thể Trạng Ban Đầu
+                    Physical Assessment
                   </Link>
                 )}
 
@@ -790,7 +828,7 @@ export default function ProfilePage() {
                   className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-xs font-bold text-red-400 hover:bg-red-500/10 transition-all cursor-pointer"
                 >
                   <LogOut className="w-4 h-4 shrink-0" />
-                  Đăng Xuất
+                  Sign Out
                 </button>
               </div>
             </div>
@@ -799,77 +837,84 @@ export default function ProfilePage() {
 
         {/* Tab contents window */}
         <div className="lg:col-span-3">
-          {/* TAB 1: PERSONAL INFO */}
-          {activeTab === "personal" && (
-            <PersonalInfoTab
-              userRole={userRole}
-              personalInfo={personalInfo}
-              setPersonalInfo={setPersonalInfo}
-              latestBodyMetric={latestBodyMetric}
-              isLoadingProfile={isLoadingProfile}
-              isSavingProfile={isSavingProfile}
-              profileError={profileError}
-              hasCompletedAssessment={hasCompletedAssessment}
-              onOpenAssessmentModal={() => setShowAssessmentModal(true)}
-              onSave={handleSavePersonalInfo}
-              onCancel={() => triggerToast("Hành động bị hủy bỏ")}
-            />
-          )}
+          <div key={activeTab} className="animate-tab-enter">
+            {/* TAB 1: PERSONAL INFO */}
+            {activeTab === "personal" && (
+              <PersonalInfoTab
+                userRole={userRole}
+                personalInfo={personalInfo}
+                setPersonalInfo={setPersonalInfo}
+                latestBodyMetric={latestBodyMetric}
+                isLoadingProfile={isLoadingProfile}
+                isSavingProfile={isSavingProfile}
+                profileError={profileError}
+                hasCompletedAssessment={hasCompletedAssessment}
+                onOpenAssessmentModal={() => setShowAssessmentModal(true)}
+                onSave={handleSavePersonalInfo}
+                onCancel={() => triggerToast("Action cancelled")}
+              />
+            )}
 
-          {/* TAB 2: SECURITY & AUTH */}
-          {activeTab === "security" && (
-            <SecurityTab
-              currentPassword={currentPassword}
-              setCurrentPassword={setCurrentPassword}
-              newPassword={newPassword}
-              setNewPassword={setNewPassword}
-              confirmPassword={confirmPassword}
-              setConfirmPassword={setConfirmPassword}
-              isChangingPassword={isChangingPassword}
-              passwordError={passwordError}
-              onSavePassword={handleSavePassword}
-              isTwoFactorEnabled={isTwoFactorEnabled}
-              onToggle2FA={handleToggle2FA}
-              isGoogleLinked={isGoogleLinked}
-              setIsGoogleLinked={setIsGoogleLinked}
-              isAppleLinked={isAppleLinked}
-              setIsAppleLinked={setIsAppleLinked}
-              userEmail={personalInfo.email}
-              sessions={sessions}
-              onRemoteLogout={handleRemoteLogout}
-              onToast={triggerToast}
-            />
-          )}
+            {/* TAB 2: SECURITY & AUTH */}
+            {activeTab === "security" && (
+              <SecurityTab
+                currentPassword={currentPassword}
+                setCurrentPassword={setCurrentPassword}
+                newPassword={newPassword}
+                setNewPassword={setNewPassword}
+                confirmPassword={confirmPassword}
+                setConfirmPassword={setConfirmPassword}
+                isChangingPassword={isChangingPassword}
+                passwordError={passwordError}
+                onSavePassword={handleSavePassword}
+                isTwoFactorEnabled={isTwoFactorEnabled}
+                onToggle2FA={handleToggle2FA}
+                isGoogleLinked={isGoogleLinked}
+                setIsGoogleLinked={setIsGoogleLinked}
+                isAppleLinked={isAppleLinked}
+                setIsAppleLinked={setIsAppleLinked}
+                userEmail={personalInfo.email}
+                sessions={sessions}
+                onRemoteLogout={handleRemoteLogout}
+                onToast={triggerToast}
+              />
+            )}
 
-          {/* TAB 3: NOTIFICATIONS */}
-          {activeTab === "notifications" && (
-            <NotificationsTab onToast={triggerToast} />
-          )}
+            {/* TAB 3: NOTIFICATIONS */}
+            {activeTab === "notifications" && (
+              <NotificationsTab onToast={triggerToast} />
+            )}
 
-          {/* TAB 4: MEMBERSHIP & BILLING (MEMBER ONLY) */}
-          {userRole === "member" && activeTab === "membership" && (
-            <MembershipTab
-              fullName={savedProfile.fullName || personalInfo.fullName}
-              activePackage={activePackage}
-              onToast={triggerToast}
-            />
-          )}
+            {/* TAB 4: MEMBERSHIP & BILLING (MEMBER ONLY) */}
+            {userRole === "member" && activeTab === "membership" && (
+              <MembershipTab
+                fullName={savedProfile.fullName || personalInfo.fullName}
+                activePackage={activePackage}
+                onToast={triggerToast}
+              />
+            )}
 
-          {/* TAB 5: CHECK-IN HISTORY (MEMBER ONLY) */}
-          {userRole === "member" && activeTab === "check-in-history" && (
-            <CheckInHistoryTab
-              onToast={triggerToast}
-              onOpenQrModal={() => setActiveTab("membership")}
-            />
-          )}
+            {/* TAB 5: CHECK-IN HISTORY (MEMBER ONLY) */}
+            {userRole === "member" && activeTab === "check-in-history" && (
+              <CheckInHistoryTab
+                onToast={triggerToast}
+                onOpenQrModal={() => setActiveTab("membership")}
+              />
+            )}
 
-          {/* TAB 6: MEMBER AVAILABILITY (MEMBER ONLY) - UC-14.2 */}
-          {userRole === "member" && activeTab === "availability" && (
-            <AvailabilityTab
-              onToast={triggerToast}
-              hasCompletedAssessment={hasCompletedAssessment}
-            />
-          )}
+            {/* TAB 6: MEMBER AVAILABILITY (MEMBER ONLY) - UC-14.2 */}
+            {userRole === "member" && activeTab === "availability" && (
+              <AvailabilityTab
+                onToast={triggerToast}
+                hasCompletedAssessment={hasCompletedAssessment}
+              />
+            )}
+
+            {/* TAB 7: TRANSACTION & PURCHASE HISTORY (MEMBER ONLY) */}
+            {userRole === "member" && activeTab === "transactions" && (
+              <TransactionHistoryTab onToast={triggerToast} />
+            )}
+          </div>
         </div>
       </div>
 
