@@ -26,6 +26,7 @@ import {
   ShieldCheck,
   Receipt,
   Video,
+  Utensils,
 } from "lucide-react";
 import CheckInQrModal from "@/components/customer/CheckInQrModal";
 import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
@@ -145,6 +146,11 @@ export default function ClientLayout({
           name: "Khảo sát thể trạng",
           href: "/khao-sat-suc-khoe",
           icon: <Activity className="w-4 h-4" />,
+        },
+        {
+          name: "Giáo án dinh dưỡng",
+          href: "/khao-sat-an-uong",
+          icon: <Utensils className="w-4 h-4" />,
         },
         {
           name: "Hồ sơ & Cài đặt",
