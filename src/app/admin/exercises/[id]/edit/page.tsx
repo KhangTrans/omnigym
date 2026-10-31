@@ -10,7 +10,7 @@ import { api } from "@/lib/api-client";
 import {
   EditExerciseForm,
   type ExerciseDetailResponse,
-} from "../../components/EditExerciseForm";
+} from "@/components/admin/exercises/EditExerciseForm";
 
 export default function AdminExerciseEditPage() {
   const router = useRouter();

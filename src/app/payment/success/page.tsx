@@ -246,7 +246,7 @@ function PaymentSuccessContent() {
 
             <div className="pt-1">
               <Link
-                href="/khao-sat-suc-khoe?returnUrl=/profile?tab=availability"
+                href="/health-assessment?returnUrl=/profile?tab=availability"
                 className="w-full py-2.5 px-4 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
               >
                 <span>Take Health Assessment Now (~2 mins)</span>

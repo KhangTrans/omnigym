@@ -16,10 +16,10 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
-import { Staff, AccountStatus, ACCOUNT_STATUS_CONFIG } from "./types";
-import StaffFormModal from "./components/StaffFormModal";
-import StaffStatusModal from "./components/StaffStatusModal";
-import StaffDetailModal from "./components/StaffDetailModal";
+import { Staff, AccountStatus, ACCOUNT_STATUS_CONFIG } from "@/components/admin/staff/types";
+import StaffFormModal from "@/components/admin/staff/StaffFormModal";
+import StaffStatusModal from "@/components/admin/staff/StaffStatusModal";
+import StaffDetailModal from "@/components/admin/staff/StaffDetailModal";
 
 export default function AdminStaffPage() {
   const { toast } = useToast();

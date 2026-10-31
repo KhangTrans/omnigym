@@ -242,6 +242,7 @@ export function TrainerCustomerTrainingTab({
     viewMode === "1week" ? 7 : viewMode === "4weeks" ? 28 : 14;
 
   const startDate = getMonday(currentBaseDate);
+  const startTime = startDate.getTime();
   const endDate = new Date(startDate);
   endDate.setDate(startDate.getDate() + totalDays - 1);
 
@@ -274,7 +275,7 @@ export function TrainerCustomerTrainingTab({
     } finally {
       setLoading(false);
     }
-  }, [customerId, startDate.getTime(), viewMode, refreshKey, selectedCpkgId]);
+  }, [customerId, startTime, viewMode, refreshKey, selectedCpkgId]);
 
   useEffect(() => {
     fetchCalendarData();
@@ -385,7 +386,7 @@ export function TrainerCustomerTrainingTab({
               onClick={() => setFilterMode("assignment")}
               className={`px-3 py-1 font-semibold rounded-md transition-all ${
                 filterMode === "assignment"
-                  ? "bg-blue-600 text-white shadow-sm"
+                  ? "bg-emerald-500 text-zinc-950 font-bold shadow-sm"
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
@@ -396,7 +397,7 @@ export function TrainerCustomerTrainingTab({
               onClick={() => setFilterMode("history")}
               className={`px-3 py-1 font-semibold rounded-md transition-all ${
                 filterMode === "history"
-                  ? "bg-blue-600 text-white shadow-sm"
+                  ? "bg-emerald-500 text-zinc-950 font-bold shadow-sm"
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
@@ -411,9 +412,9 @@ export function TrainerCustomerTrainingTab({
             <Button
               type="button"
               onClick={() => onOpenAssignPlan(calendarData?.ptPackage?.cpkgId, calendarData?.ptPackage ? { packageName: calendarData.ptPackage.packageName, remainingSessions: calendarData.ptPackage.remainingSessions } : undefined)}
-              className="h-8 px-4 text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white rounded-lg flex items-center gap-1.5 shadow-sm shadow-blue-500/20 border transition-colors"
+              className="h-8 px-4 text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 rounded-lg flex items-center gap-1.5 shadow-sm shadow-emerald-500/20 border-0 transition-colors"
             >
-              <FolderPlus className="w-3.5 h-3.5 text-white" />
+              <FolderPlus className="w-3.5 h-3.5 text-zinc-950" />
               <span>Assign AI Plan</span>
             </Button>
           )}
@@ -510,7 +511,7 @@ export function TrainerCustomerTrainingTab({
                     }}
                     className={`text-[11px] px-2.5 py-1 rounded-lg border font-medium transition-all whitespace-nowrap ${
                       isSelected
-                        ? "bg-blue-600/20 border-blue-500 text-blue-300 font-bold"
+                        ? "bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold"
                         : "bg-zinc-800/70 border-zinc-700/60 text-zinc-400 hover:text-zinc-200"
                     }`}
                   >
@@ -561,7 +562,7 @@ export function TrainerCustomerTrainingTab({
         {/* WEEKS ROWS */}
         {loading ? (
           <div className="py-24 flex flex-col items-center justify-center gap-3 text-zinc-400">
-            <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+            <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
             <span className="text-xs">Loading training calendar grid...</span>
           </div>
         ) : (
@@ -596,7 +597,7 @@ export function TrainerCustomerTrainingTab({
                           <span
                             className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
                               cell.isToday
-                                ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
+                                ? "bg-emerald-500 text-zinc-950 font-extrabold shadow-md shadow-emerald-500/20"
                                 : "text-zinc-400 group-hover:text-zinc-200"
                             }`}
                           >
@@ -607,7 +608,7 @@ export function TrainerCustomerTrainingTab({
                             <button
                               type="button"
                               onClick={() => onOpenAddSession(cell.dateStr, daySessions)}
-                              className={`w-5 h-5 rounded-full flex items-center justify-center bg-zinc-800/90 hover:bg-blue-600 text-zinc-300 hover:text-white transition-all shadow-sm ${
+                              className={`w-5 h-5 rounded-full flex items-center justify-center bg-zinc-800/90 hover:bg-emerald-500 hover:text-zinc-950 text-zinc-300 transition-all shadow-sm ${
                                 isHovered ? "opacity-100 scale-100" : "opacity-0 scale-90"
                               }`}
                               title={`Add workout session for ${cell.dateStr}`}
@@ -634,11 +635,11 @@ export function TrainerCustomerTrainingTab({
                             <div
                               key={sess.id}
                               onClick={() => setSelectedSessionForDetails(sess)}
-                              className="rounded-xl border border-zinc-700/80 bg-zinc-900/90 p-2.5 text-left shadow-sm hover:border-blue-500/60 hover:bg-zinc-850 transition-all cursor-pointer group/card relative"
+                              className="rounded-xl border border-zinc-700/80 bg-zinc-900/90 p-2.5 text-left shadow-sm hover:border-emerald-500/60 hover:bg-zinc-850 transition-all cursor-pointer group/card relative"
                             >
                               <div className="flex items-start justify-between gap-1 mb-1">
                                 <h4
-                                  className="text-[11px] font-black uppercase text-blue-400 group-hover/card:text-blue-300 leading-snug line-clamp-1"
+                                  className="text-[11px] font-black uppercase text-emerald-400 group-hover/card:text-emerald-300 leading-snug line-clamp-1"
                                   title={sess.planName}
                                 >
                                   {sess.planName}
@@ -670,8 +671,8 @@ export function TrainerCustomerTrainingTab({
                                 <span
                                   className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
                                     sess.status === "COMPLETED"
-                                      ? "bg-emerald-500/10 text-emerald-400"
-                                      : "bg-blue-500/10 text-blue-400"
+                                      ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                                      : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                                   }`}
                                 >
                                   {sess.status === "COMPLETED" ? "Done" : "Scheduled"}
@@ -687,7 +688,7 @@ export function TrainerCustomerTrainingTab({
                           <button
                             type="button"
                             onClick={() => onOpenAddSession(cell.dateStr, daySessions)}
-                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-400 hover:text-blue-400 transition-colors"
+                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-400 hover:text-emerald-400 transition-colors"
                           >
                             <Plus className="w-3 h-3" />
                             <span>Add session</span>
@@ -709,7 +710,7 @@ export function TrainerCustomerTrainingTab({
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
             <div className="flex items-start justify-between">
               <div>
-                <span className="text-[10px] font-bold text-blue-400 uppercase tracking-wider block">
+                <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">
                   Session Details
                 </span>
                 <h3 className="text-base font-extrabold text-white mt-0.5">
@@ -742,7 +743,7 @@ export function TrainerCustomerTrainingTab({
               </div>
               <div className="flex justify-between">
                 <span className="text-zinc-400">Status:</span>
-                <span className="font-bold text-blue-400">
+                <span className="font-bold text-emerald-400">
                   {selectedSessionForDetails.status}
                 </span>
               </div>
@@ -827,7 +828,7 @@ export function TrainerCustomerTrainingTab({
                     setSelectedSessionForDetails(null);
                     setSessionToEdit(sess);
                   }}
-                  className="text-xs bg-blue-600 hover:bg-blue-500 text-white flex items-center gap-1"
+                  className="text-xs bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold flex items-center gap-1"
                 >
                   <Edit className="w-3 h-3" />
                   <span>Edit Session</span>

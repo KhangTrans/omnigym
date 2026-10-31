@@ -29,7 +29,7 @@ import {
   PaymentFilters,
 } from "@/components/admin/payments/PaymentFilterBar";
 import { PaymentDetailModal } from "@/components/admin/payments/PaymentDetailModal";
-import PaymentStatisticsTab from "./components/PaymentStatisticsTab";
+import PaymentStatisticsTab from "@/components/admin/payments/PaymentStatisticsTab";
 
 export interface PaymentTransactionItem {
   id: string; // Map từ pay_id để tương thích DataTable

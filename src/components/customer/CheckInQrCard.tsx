@@ -261,7 +261,7 @@ export default function CheckInQrCard({
                 No active membership
               </span>
               <Link
-                href="/goi-tap"
+                href="/packages"
                 className="text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold"
               >
                 Get Package Now
@@ -331,7 +331,7 @@ export default function CheckInQrCard({
             Access gates open only with an active package. Please purchase a membership package to enter.
           </p>
           <Link
-            href="/goi-tap"
+            href="/packages"
             className="inline-block mt-1 text-xs text-emerald-400 hover:underline font-semibold"
           >
             Get Membership Package Now

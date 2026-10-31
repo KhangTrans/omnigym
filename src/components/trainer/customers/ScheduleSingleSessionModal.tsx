@@ -859,7 +859,7 @@ export function ScheduleSingleSessionModal({
                           }}
                           className={`p-2.5 rounded-xl border text-left transition-all flex flex-col justify-between min-h-[64px] ${
                             isSelected
-                              ? "bg-blue-600/25 border-blue-500 text-white ring-2 ring-blue-500 shadow-md shadow-blue-500/10"
+                              ? "bg-emerald-500/25 border-emerald-500 text-white ring-2 ring-emerald-500 shadow-md shadow-emerald-500/10"
                               : "bg-zinc-900/70 border-zinc-800 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800/80"
                           }`}
                         >
@@ -884,7 +884,7 @@ export function ScheduleSingleSessionModal({
           <div className="space-y-3 pt-2 border-t border-zinc-800">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-zinc-200 flex items-center gap-1.5">
-                <Dumbbell className="w-3.5 h-3.5 text-blue-400" />
+                <Dumbbell className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Workout Content for this Session:</span>
               </label>
 
@@ -894,7 +894,7 @@ export function ScheduleSingleSessionModal({
                   onClick={() => setWorkoutMode("template")}
                   className={`px-3 py-1 rounded-md transition-all flex items-center gap-1.5 ${
                     workoutMode === "template"
-                      ? "bg-blue-600 text-white shadow-sm"
+                      ? "bg-emerald-500 text-zinc-950 font-bold shadow-sm"
                       : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
@@ -906,7 +906,7 @@ export function ScheduleSingleSessionModal({
                   onClick={() => setWorkoutMode("custom")}
                   className={`px-3 py-1 rounded-md transition-all flex items-center gap-1.5 ${
                     workoutMode === "custom"
-                      ? "bg-blue-600 text-white shadow-sm"
+                      ? "bg-emerald-500 text-zinc-950 font-bold shadow-sm"
                       : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
@@ -926,7 +926,7 @@ export function ScheduleSingleSessionModal({
                     value={planSearch}
                     onChange={(e) => setPlanSearch(e.target.value)}
                     placeholder="Search templates by name or goal..."
-                    className="w-full pl-9 pr-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                    className="w-full pl-9 pr-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
 
@@ -935,7 +935,7 @@ export function ScheduleSingleSessionModal({
                     onClick={() => setSelectedPlanId("")}
                     className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between ${
                       selectedPlanId === ""
-                        ? "bg-blue-500/15 border-blue-500/60 ring-1 ring-blue-500/30 text-white"
+                        ? "bg-emerald-500/15 border-emerald-500/60 ring-1 ring-emerald-500/30 text-white"
                         : "bg-zinc-900/60 border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700"
                     }`}
                   >
@@ -953,13 +953,13 @@ export function ScheduleSingleSessionModal({
                       </div>
                     </div>
                     {selectedPlanId === "" && (
-                      <CheckCircle2 className="w-4 h-4 text-blue-400" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                     )}
                   </div>
 
                   {loadingPlans && (
                     <div className="py-6 text-center text-zinc-500 text-xs flex items-center justify-center gap-2">
-                      <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+                      <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
                       <span>Loading templates...</span>
                     </div>
                   )}
@@ -967,7 +967,7 @@ export function ScheduleSingleSessionModal({
                   {!loadingPlans && filteredPlans.length === 0 && (
                     <div className="py-6 text-center text-zinc-500 text-xs">
                       No matching templates found. Switch to{" "}
-                      <span className="text-blue-400 font-semibold cursor-pointer" onClick={() => setWorkoutMode("custom")}>
+                      <span className="text-emerald-400 font-semibold cursor-pointer" onClick={() => setWorkoutMode("custom")}>
                         "Custom Exercises"
                       </span>{" "}
                       to pick exercises directly.
@@ -982,12 +982,12 @@ export function ScheduleSingleSessionModal({
                         onClick={() => setSelectedPlanId(plan.id)}
                         className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between ${
                           isSelected
-                            ? "bg-blue-500/15 border-blue-500/60 ring-1 ring-blue-500/30 text-white"
+                            ? "bg-emerald-500/15 border-emerald-500/60 ring-1 ring-emerald-500/30 text-white"
                             : "bg-zinc-900/60 border-zinc-800 text-zinc-300 hover:bg-zinc-900 hover:border-zinc-700"
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-lg bg-blue-500/20 border border-blue-500/30 text-blue-400 flex items-center justify-center font-bold text-xs uppercase">
+                          <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center font-bold text-xs uppercase">
                             {plan.planName.slice(0, 2)}
                           </div>
                           <div>
@@ -1005,7 +1005,7 @@ export function ScheduleSingleSessionModal({
                             {plan.daysPerWeek} days/week
                           </span>
                           {isSelected && (
-                            <CheckCircle2 className="w-4 h-4 text-blue-400" />
+                            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                           )}
                         </div>
                       </div>
@@ -1265,14 +1265,14 @@ export function ScheduleSingleSessionModal({
                       value={exerciseSearch}
                       onChange={(e) => setExerciseSearch(e.target.value)}
                       placeholder="Search exercises by name (e.g., Bench Press, Squat) or muscle..."
-                      className="w-full pl-9 pr-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-blue-500"
+                      className="w-full pl-9 pr-3 py-2 bg-zinc-900 border border-zinc-700 rounded-xl text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
                     {loadingExercises && (
                       <div className="col-span-2 py-4 text-center text-xs text-zinc-500">
-                        <Loader2 className="w-4 h-4 animate-spin inline-block mr-1 text-blue-400" />
+                        <Loader2 className="w-4 h-4 animate-spin inline-block mr-1 text-emerald-400" />
                         Loading exercises...
                       </div>
                     )}
@@ -1290,7 +1290,7 @@ export function ScheduleSingleSessionModal({
                               {ex.name}
                             </p>
                             <div className="flex items-center gap-1.5 text-[10px] text-zinc-400">
-                              <span className="text-blue-400">{ex.muscle_group}</span>
+                              <span className="text-emerald-400">{ex.muscle_group}</span>
                               {ex.equipment && <span>· {ex.equipment}</span>}
                               {ex.isCustom && (
                                 <span className="px-1 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">

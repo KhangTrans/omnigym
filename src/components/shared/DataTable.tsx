@@ -180,13 +180,13 @@ export function DataTable<T extends { id: string | number }>({
         />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-sm whitespace-nowrap">
             <thead>
               <tr className="border-b border-white/[0.08] text-left bg-[#090d14]">
                 {columns.map((col) => (
                   <th
                     key={col.key}
-                    className={cn("px-4 py-3 text-[10px] font-medium text-zinc-400 uppercase tracking-wider", col.className)}
+                    className={cn("px-4 py-3 text-[10px] font-medium text-zinc-400 uppercase tracking-wider whitespace-nowrap", col.className)}
                   >
                     {col.sortable ? (
                       <button

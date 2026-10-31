@@ -320,13 +320,13 @@ export function TrainerCustomerDetail() {
           onClick={() => setActiveTab("training")}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all relative ${
             activeTab === "training"
-              ? "bg-blue-600 text-white shadow-sm shadow-blue-500/20"
+              ? "bg-emerald-500 text-zinc-950 font-bold shadow-sm shadow-emerald-500/20"
               : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60"
           }`}
         >
           <Calendar className="w-3.5 h-3.5" />
           <span>Training Schedule</span>
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span className="w-2 h-2 rounded-full bg-zinc-950 animate-pulse"></span>
         </button>
 
         <button

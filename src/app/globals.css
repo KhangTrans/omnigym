@@ -129,12 +129,10 @@ html, main {
 
 .animate-page-enter {
   animation: pageEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: opacity, transform;
 }
 
 .animate-tab-enter {
   animation: tabEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: opacity, transform;
 }
 
 /* ==========================================================================

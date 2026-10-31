@@ -13,11 +13,11 @@ import {
   ArrowUpDown,
   Users,
 } from "lucide-react";
-import { Manager, MANAGER_STATUS_CONFIG } from "./types";
+import { Manager, MANAGER_STATUS_CONFIG } from "@/components/admin/managers/types";
 import { useToast } from "@/components/ToastProvider";
-import CreateManagerModal from "./components/CreateManagerModal";
-import UpdateManagerModal from "./components/UpdateManagerModal";
-import ManagerDetailModal from "./components/ManagerDetailModal";
+import CreateManagerModal from "@/components/admin/managers/CreateManagerModal";
+import UpdateManagerModal from "@/components/admin/managers/UpdateManagerModal";
+import ManagerDetailModal from "@/components/admin/managers/ManagerDetailModal";
 
 export default function AdminManagersPage() {
   const { toast } = useToast();

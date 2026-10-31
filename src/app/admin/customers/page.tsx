@@ -22,9 +22,9 @@ import {
   CustomerStats,
   ACCOUNT_STATUS_CONFIG,
   GENDER_CONFIG,
-} from "./types";
-import CustomerStatusModal from "./components/CustomerStatusModal";
-import ViewLockReasonModal from "./components/ViewLockReasonModal";
+} from "@/components/admin/customers/types";
+import CustomerStatusModal from "@/components/admin/customers/CustomerStatusModal";
+import ViewLockReasonModal from "@/components/admin/customers/ViewLockReasonModal";
 
 export default function AdminCustomersPage() {
   const { toast } = useToast();

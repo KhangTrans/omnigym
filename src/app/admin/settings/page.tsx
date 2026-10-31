@@ -16,14 +16,14 @@ import {
 } from "lucide-react";
 
 // Sub-components for Gym Information
-import GymGeneralTab from "./components/GymGeneralTab";
-import GymHoursTab from "./components/GymHoursTab";
-import GymZonesTab from "./components/GymZonesTab";
-import GymAmenitiesTab from "./components/GymAmenitiesTab";
-import GymGalleryTab from "./components/GymGalleryTab";
-import GymRulesTab from "./components/GymRulesTab";
-import UploadImageModal from "./components/UploadImageModal";
-import WorkoutZoneModal from "./components/WorkoutZoneModal";
+import GymGeneralTab from "@/components/admin/settings/GymGeneralTab";
+import GymHoursTab from "@/components/admin/settings/GymHoursTab";
+import GymZonesTab from "@/components/admin/settings/GymZonesTab";
+import GymAmenitiesTab from "@/components/admin/settings/GymAmenitiesTab";
+import GymGalleryTab from "@/components/admin/settings/GymGalleryTab";
+import GymRulesTab from "@/components/admin/settings/GymRulesTab";
+import UploadImageModal from "@/components/admin/settings/UploadImageModal";
+import WorkoutZoneModal from "@/components/admin/settings/WorkoutZoneModal";
 
 interface Amenity {
   id: string;

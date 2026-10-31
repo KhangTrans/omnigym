@@ -543,7 +543,7 @@ export function AssignWorkoutPlanModal({
                             <span className="text-xs font-bold text-white truncate">
                               {p.planName}
                             </span>
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0">
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">
                               Routine
                             </span>
                           </div>
@@ -553,7 +553,7 @@ export function AssignWorkoutPlanModal({
                         </div>
                       </div>
                       {isSelected && (
-                        <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                       )}
                     </div>
                   );
@@ -577,7 +577,7 @@ export function AssignWorkoutPlanModal({
                           onClick={() => setSelectedCpkgId(pkg.cpkgId)}
                           className={`p-2.5 px-3 rounded-xl border text-xs cursor-pointer transition-all flex items-center justify-between gap-3 ${
                             isSel
-                              ? "bg-blue-600/15 border-blue-500 text-white ring-1 ring-blue-500 shadow-sm"
+                              ? "bg-emerald-500/15 border-emerald-500 text-white ring-1 ring-emerald-500 shadow-sm"
                               : "bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:border-zinc-700"
                           }`}
                         >
@@ -597,7 +597,7 @@ export function AssignWorkoutPlanModal({
                               )}
                             </span>
                             {isSel && (
-                              <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" />
+                              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                             )}
                           </div>
                         </div>
@@ -606,7 +606,7 @@ export function AssignWorkoutPlanModal({
                   </div>
                 </div>
               ) : (packageInfo || previewData?.ptPackage) ? (
-                <div className="px-3 py-2 bg-blue-950/20 border border-blue-900/40 rounded-xl flex items-center justify-between text-xs">
+                <div className="px-3 py-2 bg-emerald-950/20 border border-emerald-900/40 rounded-xl flex items-center justify-between text-xs">
                   <span className="text-zinc-400">
                     Applied to package:{" "}
                     <strong className="text-white">
@@ -630,7 +630,7 @@ export function AssignWorkoutPlanModal({
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
                     required
-                    className="w-full h-10 px-3 bg-zinc-900 border border-zinc-700 rounded-xl text-xs text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-mono"
+                    className="w-full h-10 px-3 bg-zinc-900 border border-zinc-700 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 font-mono"
                   />
                 </div>
 
@@ -639,7 +639,7 @@ export function AssignWorkoutPlanModal({
                     Expected Duration:
                   </span>
                   <div className="w-full h-10 px-3 bg-zinc-900/80 border border-zinc-800 rounded-xl flex items-center">
-                    <span className="text-xs font-bold text-blue-400 truncate">
+                    <span className="text-xs font-bold text-emerald-400 truncate">
                       {selectedPlan
                         ? `${selectedPlan.durationWeeks} weeks · ${selectedPlan.daysPerWeek} days/week (${selectedPlan.durationWeeks * selectedPlan.daysPerWeek} sessions)`
                         : "No plan selected"}
@@ -658,7 +658,7 @@ export function AssignWorkoutPlanModal({
                 </label>
                 {loadingPreview && (
                   <span className="text-[11px] text-zinc-400 flex items-center gap-1">
-                    <Loader2 className="w-3 h-3 animate-spin text-blue-400" /> Matching slots...
+                    <Loader2 className="w-3 h-3 animate-spin text-emerald-400" /> Matching slots...
                   </span>
                 )}
               </div>
@@ -790,7 +790,7 @@ export function AssignWorkoutPlanModal({
                       </div>
                     </div>
 
-                    <div className="p-2.5 bg-blue-950/20 border border-blue-900/40 rounded-xl text-[11px] text-zinc-300">
+                    <div className="p-2.5 bg-emerald-950/20 border border-emerald-900/40 rounded-xl text-[11px] text-zinc-300">
                       ℹ️ <strong>Advance booking notice:</strong> Sessions must be scheduled at least 12 hours in advance. Sessions too close to current time will automatically shift to the subsequent slot.
                     </div>
                   </div>
@@ -804,7 +804,7 @@ export function AssignWorkoutPlanModal({
                 variant="outline"
                 size="sm"
                 onClick={() => onOpenChange(false)}
-                className="text-xs bg-zinc-900 border-zinc-700 hover:bg-zinc-800 text-zinc-300"
+                className="text-xs bg-zinc-900 border-zinc-700 hover:bg-zinc-800 text-zinc-300 cursor-pointer"
               >
                 Cancel
               </Button>
@@ -812,7 +812,7 @@ export function AssignWorkoutPlanModal({
                 type="submit"
                 size="sm"
                 disabled={submitting || !selectedPlanId}
-                className="text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow-sm"
+                className="text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-sm cursor-pointer disabled:opacity-50"
               >
                 {submitting ? (
                   <>

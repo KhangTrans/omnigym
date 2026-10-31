@@ -83,6 +83,61 @@ const STATUS_COLORS: Record<string, string> = {
   REFUNDED: "#f43f5e", // Rose (Refunded)
 };
 
+const formatFullCurrency = (val: number) => {
+  return new Intl.NumberFormat("vi-VN", {
+    style: "currency",
+    currency: "VND",
+    maximumFractionDigits: 0,
+  }).format(val || 0);
+};
+
+// Custom Tooltip cho biểu đồ dòng tiền xu hướng
+const CustomTrendTooltip = ({ active, payload }: any) => {
+  if (active && payload && payload.length) {
+    const data: TrendPoint = payload[0].payload;
+    return (
+      <div className="bg-[#111622] border border-white/[0.08] p-3 rounded-lg shadow-xl text-xs space-y-2 min-w-[200px]">
+        <div className="font-semibold text-zinc-200 border-b border-white/[0.08] pb-1.5 flex items-center justify-between">
+          <span>Period: {data.label}</span>
+          <span className="text-zinc-400 font-normal tabular-nums">{data.transactionCount} transactions</span>
+        </div>
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-1.5 text-emerald-400">
+              <span className="size-2 rounded-full bg-emerald-400" />
+              Inflow Revenue:
+            </span>
+            <span className="font-semibold text-white tabular-nums">
+              {formatFullCurrency(data.inflow)}
+            </span>
+          </div>
+          {data.outflow > 0 && (
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-rose-400">
+                <span className="size-2 rounded-full bg-rose-400" />
+                Refunds:
+              </span>
+              <span className="font-semibold text-rose-300 tabular-nums">
+                -{formatFullCurrency(data.outflow)}
+              </span>
+            </div>
+          )}
+          <div className="flex items-center justify-between border-t border-white/[0.08] pt-1.5">
+            <span className="flex items-center gap-1.5 text-cyan-400 font-medium">
+              <span className="size-2 rounded-full bg-cyan-400" />
+              Net Cash Flow:
+            </span>
+            <span className="font-bold text-cyan-300 tabular-nums">
+              {formatFullCurrency(data.netFlow)}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return null;
+};
+
 export function PaymentStatisticsCharts({
   trend,
   revenueBySource,
@@ -102,17 +157,19 @@ export function PaymentStatisticsCharts({
   }, [statusBreakdown]);
 
   const displayConversionRate = useMemo(() => {
-    if (conversionRate !== undefined && conversionRate !== null) {
-      return conversionRate;
+    if (conversionRate !== undefined && conversionRate !== null && !isNaN(conversionRate)) {
+      return Number(Number(conversionRate).toFixed(1));
     }
     const total = effectiveStatusBreakdown.reduce(
-      (acc, item) => acc + item.transactionCount,
+      (acc, item) => acc + (item.transactionCount || 0),
       0,
     );
+    if (!total || total <= 0) return 0;
     const paid =
       effectiveStatusBreakdown.find((item) => item.status === "PAID")
         ?.transactionCount || 0;
-    return total > 0 ? Number(((paid / total) * 100).toFixed(1)) : 0;
+    const rate = (paid / total) * 100;
+    return isFinite(rate) ? Number(rate.toFixed(1)) : 0;
   }, [conversionRate, effectiveStatusBreakdown]);
 
   const formatCurrency = (val: number) => {
@@ -126,14 +183,6 @@ export function PaymentStatisticsCharts({
       return `${(val / 1_000).toFixed(0)}k VND`;
     }
     return `${val} VND`;
-  };
-
-  const formatFullCurrency = (val: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(val);
   };
 
   if (loading) {
@@ -156,53 +205,6 @@ export function PaymentStatisticsCharts({
       </div>
     );
   }
-
-  // Custom Tooltip cho biểu đồ dòng tiền xu hướng
-  const CustomTrendTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      const data: TrendPoint = payload[0].payload;
-      return (
-        <div className="bg-[#111622] border border-white/[0.08] p-3 rounded-lg shadow-xl text-xs space-y-2 min-w-[200px]">
-          <div className="font-semibold text-zinc-200 border-b border-white/[0.08] pb-1.5 flex items-center justify-between">
-            <span>Period: {data.label}</span>
-            <span className="text-zinc-400 font-normal tabular-nums">{data.transactionCount} transactions</span>
-          </div>
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-emerald-400">
-                <span className="size-2 rounded-full bg-emerald-400" />
-                Inflow Revenue:
-              </span>
-              <span className="font-semibold text-white tabular-nums">
-                {formatFullCurrency(data.inflow)}
-              </span>
-            </div>
-            {data.outflow > 0 && (
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-rose-400">
-                  <span className="size-2 rounded-full bg-rose-400" />
-                  Refunds:
-                </span>
-                <span className="font-semibold text-rose-300 tabular-nums">
-                  -{formatFullCurrency(data.outflow)}
-                </span>
-              </div>
-            )}
-            <div className="flex items-center justify-between border-t border-white/[0.08] pt-1.5">
-              <span className="flex items-center gap-1.5 text-cyan-400 font-medium">
-                <span className="size-2 rounded-full bg-cyan-400" />
-                Net Cash Flow:
-              </span>
-              <span className="font-bold text-cyan-300 tabular-nums">
-                {formatFullCurrency(data.netFlow)}
-              </span>
-            </div>
-          </div>
-        </div>
-      );
-    }
-    return null;
-  };
 
   return (
     <div className="space-y-6">
