@@ -66,7 +66,7 @@ export function TrainerProfile() {
     setIsResubmitting(true);
     try {
       const data = await api.post<{ message?: string }>(
-        "/api/trainers/resubmit-application",
+        "/api/trainers/resubmit",
         {}
       );
       toast.success(

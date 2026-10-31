@@ -167,37 +167,32 @@ export function useScheduleSession({
 
     async function fetchTrainerScheduleAndDayOff() {
       try {
-        const [calRes, dayOffRes] = await Promise.all([
-          authFetch(
-            getApiUrl(
-              `/workout-plans/my-calendar?startDate=${selectedDate}&endDate=${selectedDate}`
-            )
-          ),
-          authFetch(getApiUrl("/trainers/day-offs")),
-        ]);
+        const calRes = await authFetch(
+          getApiUrl(
+            `/trainers/me/schedules?startDate=${selectedDate}&endDate=${selectedDate}`
+          )
+        );
 
         if (calRes.ok) {
           const calJson = await calRes.json();
-          const sessions = Array.isArray(calJson?.data)
-            ? calJson.data
-            : calJson?.data?.sessions || [];
+          const sessions = Array.isArray(calJson?.data?.sessions)
+            ? calJson.data.sessions
+            : Array.isArray(calJson?.data)
+              ? calJson.data
+              : [];
           const otherClientSessions = sessions.filter(
-            (s: any) => s.customerId !== customerId
+            (s: any) => s.customer?.id !== customerId && s.customerId !== customerId
           );
           setTrainerBusySessions(otherClientSessions);
-        }
 
-        if (dayOffRes.ok) {
-          const dayOffJson = await dayOffRes.json();
-          const dayOffs = Array.isArray(dayOffJson?.data)
-            ? dayOffJson.data
-            : dayOffJson?.data?.dayOffs || [];
-          const isOff = dayOffs.some(
-            (d: any) =>
-              d.status === "APPROVED" &&
-              selectedDate >= (d.startDate || "").slice(0, 10) &&
-              selectedDate <= (d.endDate || "").slice(0, 10)
-          );
+          const dayOffs = Array.isArray(calJson?.data?.dayOffs)
+            ? calJson.data.dayOffs
+            : [];
+          const isOff = dayOffs.some((d: any) => {
+            if (d.status && d.status !== "APPROVED") return false;
+            const offDateStr = d.offDate ? String(d.offDate).slice(0, 10) : "";
+            return offDateStr === selectedDate;
+          });
           setTrainerHasDayOff(isOff);
         }
       } catch (err) {
