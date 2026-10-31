@@ -208,18 +208,24 @@ export function TrainerProfile() {
       });
 
       // OCR check
-      const checkRes = await fetch("/api/trainers/certificates/check", {
+      const checkRes = await fetch("/api/trainers/certificates/pre-check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageBase64: base64String }),
+        body: JSON.stringify({ file: base64String }),
       });
 
       const checkData = await checkRes.json().catch(() => ({}));
 
       if (!checkRes.ok || !checkData.valid) {
-        const msg =
-          checkData.message ||
-          "Certificate image does not meet validation standards or characters could not be recognized.";
+        let msg = checkData.reason;
+        if (!msg) {
+          const rawMsg = typeof checkData.message === "string" ? checkData.message : "";
+          if (rawMsg && !rawMsg.includes("Cannot ") && !rawMsg.includes("POST /")) {
+            msg = rawMsg;
+          } else {
+            msg = "Certificate document does not meet validation standards.";
+          }
+        }
         setOcrError(msg);
         toast.error(msg);
         setIsCheckingOcr(false);
@@ -229,11 +235,14 @@ export function TrainerProfile() {
       setOcrSuccess(true);
       toast.success("Certificate image valid! Passed OCR inspection.");
 
-      // Upload image
-      const uploadRes = await fetch("/api/trainers/certificates/upload", {
+      // Upload image to Cloudinary storage via /api/trainers/upload
+      const uploadRes = await fetch("/api/trainers/upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageBase64: base64String }),
+        body: JSON.stringify({
+          file: base64String,
+          folder: "omnigym/trainers/certificates",
+        }),
       });
 
       const uploadData = await uploadRes.json().catch(() => ({}));
@@ -302,23 +311,13 @@ export function TrainerProfile() {
 
     setIsSubmittingCert(true);
     try {
-      const res = await fetch("/api/trainers/certificates", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: uploadFormData.name.trim(),
-          issuer: uploadFormData.issuer.trim(),
-          issueDate: uploadFormData.issueDate,
-          expiryDate: uploadFormData.expiryDate || undefined,
-          certificateUrl: uploadedCertUrl,
-        }),
+      await api.post("/api/trainers/certificates", {
+        name: uploadFormData.name.trim(),
+        issuer: uploadFormData.issuer.trim(),
+        issueDate: uploadFormData.issueDate,
+        expiryDate: uploadFormData.expiryDate || undefined,
+        certificateUrl: uploadedCertUrl,
       });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        throw new Error(data.message || "Failed to save certificate.");
-      }
 
       toast.success(
         "Certificate uploaded successfully! Awaiting manager verification.",
@@ -337,15 +336,7 @@ export function TrainerProfile() {
     if (!certToDelete) return;
     setIsDeletingCert(true);
     try {
-      const res = await fetch(`/api/trainers/certificates/${certToDelete.id}`, {
-        method: "DELETE",
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        throw new Error(data.message || "Failed to delete certificate.");
-      }
+      await api.delete(`/api/trainers/certificates/${certToDelete.id}`);
 
       toast.success("Certificate deleted successfully!");
       setCertToDelete(null);
