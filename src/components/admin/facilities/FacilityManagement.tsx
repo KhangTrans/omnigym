@@ -26,6 +26,7 @@ import {
 import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
+import { formatDate } from "@/lib/format";
 import {
   Facility,
   FacilityStats,
@@ -184,12 +185,6 @@ export default function FacilityManagement() {
     } finally {
       setTogglingId(null);
     }
-  };
-
-  const formatDate = (dateStr?: string | null) => {
-    if (!dateStr) return "-";
-    const d = new Date(dateStr);
-    return isNaN(d.getTime()) ? "-" : d.toLocaleDateString("en-US");
   };
 
   // Remaining days to next maintenance

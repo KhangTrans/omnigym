@@ -35,6 +35,7 @@ import {
   Cell,
 } from "recharts";
 import { api } from "@/lib/api-client";
+import { formatCurrency } from "@/lib/format";
 import { useAuth } from "@/app/AuthProvider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TopTrainersPodium } from "@/components/admin/trainers/ranking/TopTrainersPodium";
@@ -187,14 +188,6 @@ export default function AdminDashboardPage() {
   if (isStaffOnly) {
     return <StaffDashboardView />;
   }
-
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
 
   const formatShortCurrency = (val: number) => {
     if (val >= 1_000_000_000) return `${(val / 1_000_000_000).toFixed(1)}B`;

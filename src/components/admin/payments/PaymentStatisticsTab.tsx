@@ -30,6 +30,7 @@ import {
   PaymentStatisticsTopPackages,
   TopPackageItem,
 } from "@/components/admin/payments/PaymentStatisticsTopPackages";
+import { formatCurrency } from "@/lib/format";
 
 interface StatisticsResponseData {
   success: boolean;
@@ -174,14 +175,6 @@ export default function PaymentStatisticsTab() {
     };
     setFilters(resetValues);
     fetchStatistics(resetValues);
-  };
-
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(val);
   };
 
   return (

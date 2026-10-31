@@ -3,6 +3,7 @@
 import React from "react";
 import { X, Pencil } from "lucide-react";
 import { Staff } from "./types";
+import { formatDate } from "@/lib/format";
 
 interface StaffDetailModalProps {
   staff: Staff | null;
@@ -18,16 +19,6 @@ export default function StaffDetailModal({
   onEdit,
 }: StaffDetailModalProps) {
   if (!isOpen || !staff) return null;
-
-  const formatDate = (dateStr?: string | Date) => {
-    if (!dateStr) return "Not updated";
-    try {
-      const d = new Date(dateStr);
-      return isNaN(d.getTime()) ? String(dateStr) : d.toLocaleDateString("en-US");
-    } catch {
-      return String(dateStr);
-    }
-  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">

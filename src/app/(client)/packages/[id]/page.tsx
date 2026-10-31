@@ -8,7 +8,7 @@ import SelectTrainerModal from "@/components/customer/packages/SelectTrainerModa
 import ConfirmPTPackageModal from "@/components/customer/packages/ConfirmPTPackageModal";
 import { useAuth } from "@/app/AuthProvider";
 import { api } from "@/lib/api-client";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatVND } from "@/lib/format";
 import {
   ArrowLeft,
   ArrowRight,
@@ -160,10 +160,6 @@ function PackageDetailContent({
       scrollToTop();
     }
   }, [loading]);
-
-  const formatVND = (amount: number) => {
-    return formatCurrency(amount);
-  };
 
   const handleActionClick = () => {
     if (pkg?.type === "PT" && !trainerId) {

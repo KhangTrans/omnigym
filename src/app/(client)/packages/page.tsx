@@ -18,7 +18,7 @@ import SelectTrainerModal from "@/components/customer/packages/SelectTrainerModa
 import PackageFilterTabs, {
   PackageTabType,
 } from "@/components/customer/packages/PackageFilterTabs";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatVND } from "@/lib/format";
 
 export interface PackageItem {
   id: string;
@@ -114,10 +114,6 @@ export default function PackageListPage() {
       ignore = true;
     };
   }, []);
-
-  const formatVND = (amount: number) => {
-    return formatCurrency(amount);
-  };
 
   const experts = [
     {

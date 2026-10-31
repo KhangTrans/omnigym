@@ -17,6 +17,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { Facility, CATEGORY_LABELS, STATUS_CONFIG } from "./types";
+import { formatDate } from "@/lib/format";
 
 interface FacilityDetailModalProps {
   facility: Facility | null;
@@ -43,12 +44,6 @@ export default function FacilityDetailModal({
     CATEGORY_LABELS[facility.category] || CATEGORY_LABELS.OTHER;
   const statusMeta =
     STATUS_CONFIG[facility.status] || STATUS_CONFIG.AVAILABLE;
-
-  const formatDate = (dateStr?: string | null) => {
-    if (!dateStr) return "Not updated";
-    const d = new Date(dateStr);
-    return isNaN(d.getTime()) ? "Not updated" : d.toLocaleDateString("en-US");
-  };
 
   // Warranty status calculation
   const getWarrantyStatus = () => {

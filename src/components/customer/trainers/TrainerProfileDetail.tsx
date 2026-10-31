@@ -29,7 +29,7 @@ import {
 import { useAuth } from "@/app/AuthProvider";
 import { api } from "@/lib/api-client";
 import ConfirmPTPackageModal from "@/components/customer/packages/ConfirmPTPackageModal";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatVND } from "@/lib/format";
 
 interface Certificate {
   id: string;
@@ -211,10 +211,6 @@ export default function TrainerProfileDetail({
       }
     }
   }, [loading]);
-
-  const formatVND = (amount: number) => {
-    return formatCurrency(amount);
-  };
 
   const getInitials = (name: string) => {
     const parts = name.trim().split(" ");

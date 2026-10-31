@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
+import { formatDate } from "@/lib/format";
 
 export interface TrainerDetailData {
   id: string;
@@ -109,12 +110,6 @@ export default function TrainerDetailModal({
   const effectiveStatus = overrideStatus ?? trainer?.approvalStatus;
 
   if (!isOpen) return null;
-
-  const formatDate = (dateStr?: string | null) => {
-    if (!dateStr) return "Not updated";
-    const d = new Date(dateStr);
-    return isNaN(d.getTime()) ? "Not updated" : d.toLocaleDateString("en-US");
-  };
 
   const getInitials = (name: string) => {
     const parts = name.trim().split(" ");

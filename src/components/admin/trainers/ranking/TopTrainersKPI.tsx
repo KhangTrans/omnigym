@@ -8,6 +8,7 @@ import {
   Star,
 } from "lucide-react";
 import { TopTrainersSummary } from "./types";
+import { formatCurrency } from "@/lib/format";
 
 interface TopTrainersKPIProps {
   summary: TopTrainersSummary;
@@ -39,14 +40,6 @@ export function TopTrainersKPI({ summary, loading }: TopTrainersKPIProps) {
       </div>
     );
   }
-
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(val || 0);
-  };
 
   const top = summary.topPerformer;
 

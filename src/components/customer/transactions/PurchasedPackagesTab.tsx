@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { api } from "@/lib/api-client";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { PurchasedPackageItem } from "./types";
 
 interface PurchasedPackagesTabProps {
@@ -85,35 +85,6 @@ export default function PurchasedPackagesTab({
       toast.error(msg);
     } finally {
       setLoadingOrderCode(null);
-    }
-  };
-
-  const formatDate = (dateStr: string) => {
-    try {
-      const d = new Date(dateStr);
-      return d.toLocaleDateString("en-US", {
-        month: "short",
-        day: "2-digit",
-        year: "numeric",
-      });
-    } catch {
-      return dateStr;
-    }
-  };
-
-  const formatDateTime = (dateStr?: string | Date | null) => {
-    if (!dateStr) return "";
-    try {
-      const d = new Date(dateStr);
-      return d.toLocaleDateString("en-US", {
-        month: "short",
-        day: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    } catch {
-      return String(dateStr);
     }
   };
 
