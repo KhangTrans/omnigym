@@ -4,6 +4,7 @@ import React, { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { X, Pencil, User, Mail, Phone, Calendar, MapPin, ShieldCheck, Hash } from "lucide-react";
 import { Staff } from "./types";
+import { formatDate } from "@/lib/format";
 
 interface StaffDetailModalProps {
   staff: Staff | null;
@@ -39,16 +40,6 @@ export default function StaffDetailModal({
 
   if (!isOpen || !staff || !isClient) return null;
 
-  const formatDate = (dateStr?: string | Date) => {
-    if (!dateStr) return "Not updated";
-    try {
-      const d = new Date(dateStr);
-      return isNaN(d.getTime()) ? String(dateStr) : d.toLocaleDateString("en-US");
-    } catch {
-      return String(dateStr);
-    }
-  };
-
   const modalContent = (
     <div
       onClick={onClose}
@@ -57,7 +48,7 @@ export default function StaffDetailModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl max-h-[82vh] flex flex-col shadow-2xl overflow-hidden text-left text-zinc-100"
+        className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100"
       >
         {/* Header Modal */}
         <div className="p-5 md:p-6 border-b border-white/[0.06] flex items-start justify-between bg-[#111622] shrink-0">

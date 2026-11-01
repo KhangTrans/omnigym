@@ -3,6 +3,7 @@
 import React from "react";
 import { Star, Clock, DollarSign, ChevronRight, Sparkles, Trophy, Medal } from "lucide-react";
 import { TopTrainerItem } from "./types";
+import { formatCurrency } from "@/lib/format";
 
 export interface TopTrainersPodiumProps {
   rankings: TopTrainerItem[];
@@ -84,14 +85,6 @@ export function TopTrainersPodium({
   const top1 = rankings.find((t) => t.rank === 1);
   const top2 = rankings.find((t) => t.rank === 2);
   const top3 = rankings.find((t) => t.rank === 3);
-
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(val || 0);
-  };
 
   const renderTrainerCard = (
     item: TopTrainerItem | undefined,

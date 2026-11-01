@@ -4,6 +4,7 @@ import React, { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { X, Pencil, User, Mail, Phone, Calendar, MapPin, ShieldCheck, Hash, Briefcase } from "lucide-react";
 import { Manager, MANAGER_STATUS_CONFIG } from "./types";
+import { formatDate } from "@/lib/format";
 
 interface ManagerDetailModalProps {
   manager: Manager | null;
@@ -38,24 +39,6 @@ export default function ManagerDetailModal({
   }, [isOpen]);
 
   if (!isOpen || !manager || !isClient) return null;
-
-  const formatDate = (dateStr?: string | Date | null) => {
-    if (!dateStr) return "Not updated";
-    try {
-      const raw = String(dateStr).trim();
-      if (raw.includes("T")) {
-        const parts = raw.split("T")[0].split("-");
-        if (parts.length === 3) return `${parts[1]}/${parts[2]}/${parts[0]}`;
-      } else if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
-        const parts = raw.split("-");
-        return `${parts[1]}/${parts[2]}/${parts[0]}`;
-      }
-      const d = new Date(raw);
-      return isNaN(d.getTime()) ? String(dateStr) : d.toLocaleDateString("en-US");
-    } catch {
-      return String(dateStr);
-    }
-  };
 
   const statusConfig = MANAGER_STATUS_CONFIG[manager.status] || {
     label: manager.status,
@@ -166,7 +149,7 @@ export default function ManagerDetailModal({
                   <Calendar className="w-3.5 h-3.5" /> Date of Birth
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-white">
-                  {formatDate(manager.dob)}
+                  {formatDate(manager.dob, "Not updated")}
                 </div>
               </div>
 

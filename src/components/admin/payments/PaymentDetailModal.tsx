@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
+import { formatCurrency, formatDateTime, formatDate } from "@/lib/format";
 
 export interface PaymentDetailData {
   payId: string;
@@ -119,49 +120,6 @@ export function PaymentDetailModal({
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
-
-  // Định dạng tiền tệ VNĐ
-  const formatCurrency = (amount?: number) => {
-    if (amount === undefined || amount === null) return "0 VND";
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-    }).format(amount);
-  };
-
-  // Định dạng ngày giờ chuẩn Việt Nam (DD/MM/YYYY HH:mm)
-  const formatDateTime = (dateStr?: string) => {
-    if (!dateStr) return "—";
-    try {
-      const d = new Date(dateStr);
-      if (isNaN(d.getTime())) return String(dateStr);
-      return new Intl.DateTimeFormat("vi-VN", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(d);
-    } catch {
-      return String(dateStr);
-    }
-  };
-
-  // Định dạng ngày (DD/MM/YYYY)
-  const formatDate = (dateStr?: string) => {
-    if (!dateStr) return "—";
-    try {
-      const d = new Date(dateStr);
-      if (isNaN(d.getTime())) return String(dateStr);
-      return new Intl.DateTimeFormat("vi-VN", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      }).format(d);
-    } catch {
-      return String(dateStr);
-    }
-  };
 
   // Badge trạng thái thanh toán
   const renderStatusBadge = (status?: string) => {

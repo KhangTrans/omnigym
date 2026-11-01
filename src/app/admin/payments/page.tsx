@@ -30,6 +30,7 @@ import {
 } from "@/components/admin/payments/PaymentFilterBar";
 import { PaymentDetailModal } from "@/components/admin/payments/PaymentDetailModal";
 import PaymentStatisticsTab from "@/components/admin/payments/PaymentStatisticsTab";
+import { formatCurrency, formatDateTime } from "@/lib/format";
 
 export interface PaymentTransactionItem {
   id: string; // Map từ pay_id để tương thích DataTable
@@ -226,31 +227,6 @@ function AdminPaymentContent() {
     if (newPage < 1 || newPage > pagination.totalPages || newPage === pagination.page) return;
     setPagination((prev) => ({ ...prev, page: newPage }));
     fetchTransactions(newPage, filters);
-  };
-
-  // Định dạng số tiền VNĐ
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-    }).format(amount);
-  };
-
-  // Định dạng ngày giờ
-  const formatDateTime = (dateStr: string) => {
-    if (!dateStr) return "—";
-    try {
-      const d = new Date(dateStr);
-      return new Intl.DateTimeFormat("en-US", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(d);
-    } catch {
-      return dateStr;
-    }
   };
 
   // Badge phương thức thanh toán

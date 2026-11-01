@@ -12,6 +12,7 @@ import {
   CreditCard,
 } from "lucide-react";
 import { api } from "@/lib/api-client";
+import { formatCurrency } from "@/lib/format";
 
 interface OrderStatusData {
   orderCode: number;
@@ -90,11 +91,6 @@ function PaymentCheckoutContent() {
       isMounted = false;
     };
   }, [orderCodeStr, router]);
-
-  const formatVND = (amount?: number) => {
-    if (!amount) return "0 VND";
-    return new Intl.NumberFormat("en-US").format(amount) + " VND";
-  };
 
   if (loading) {
     return (
@@ -197,7 +193,7 @@ function PaymentCheckoutContent() {
           <div className="flex justify-between">
             <span className="text-zinc-400">Payment amount:</span>
             <span className="font-mono font-bold text-emerald-400 text-sm tabular-nums">
-              {formatVND(orderData.amount)}
+              {formatCurrency(orderData.amount)}
             </span>
           </div>
         </div>

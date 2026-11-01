@@ -32,6 +32,7 @@ import {
 } from "recharts";
 import { api } from "@/lib/api-client";
 import { useAuth } from "@/app/AuthProvider";
+import { formatCurrency } from "@/lib/format";
 
 interface TodayCheckInLog {
   chkId: string;
@@ -605,10 +606,7 @@ export default function StaffDashboardView() {
 
                       <div className="text-right shrink-0">
                         <p className="text-xs font-bold text-emerald-400 tabular-nums">
-                          {new Intl.NumberFormat("en-US", {
-                            style: "currency",
-                            currency: "VND",
-                          }).format(tx.amount || 0)}
+                          {formatCurrency(tx.amount || 0)}
                         </p>
                         <p className="text-[10px] text-zinc-500 font-mono mt-0.5">
                           {timeFormatted}

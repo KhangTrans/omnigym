@@ -28,6 +28,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatCurrency } from "@/lib/format";
 
 export interface TrendPoint {
   period: string;
@@ -83,14 +84,6 @@ const STATUS_COLORS: Record<string, string> = {
   REFUNDED: "#f43f5e", // Rose (Refunded)
 };
 
-const formatFullCurrency = (val: number) => {
-  return new Intl.NumberFormat("vi-VN", {
-    style: "currency",
-    currency: "VND",
-    maximumFractionDigits: 0,
-  }).format(val || 0);
-};
-
 // Custom Tooltip cho biểu đồ dòng tiền xu hướng
 const CustomTrendTooltip = ({ active, payload }: any) => {
   if (active && payload && payload.length) {
@@ -108,7 +101,7 @@ const CustomTrendTooltip = ({ active, payload }: any) => {
               Inflow Revenue:
             </span>
             <span className="font-semibold text-white tabular-nums">
-              {formatFullCurrency(data.inflow)}
+              {formatCurrency(data.inflow)}
             </span>
           </div>
           {data.outflow > 0 && (
@@ -118,7 +111,7 @@ const CustomTrendTooltip = ({ active, payload }: any) => {
                 Refunds:
               </span>
               <span className="font-semibold text-rose-300 tabular-nums">
-                -{formatFullCurrency(data.outflow)}
+                -{formatCurrency(data.outflow)}
               </span>
             </div>
           )}
@@ -128,7 +121,7 @@ const CustomTrendTooltip = ({ active, payload }: any) => {
               Net Cash Flow:
             </span>
             <span className="font-bold text-cyan-300 tabular-nums">
-              {formatFullCurrency(data.netFlow)}
+              {formatCurrency(data.netFlow)}
             </span>
           </div>
         </div>
@@ -172,7 +165,7 @@ export function PaymentStatisticsCharts({
     return isFinite(rate) ? Number(rate.toFixed(1)) : 0;
   }, [conversionRate, effectiveStatusBreakdown]);
 
-  const formatCurrency = (val: number) => {
+  const formatCompactCurrency = (val: number) => {
     if (val >= 1_000_000_000) {
       return `${(val / 1_000_000_000).toFixed(1)}B VND`;
     }
@@ -303,7 +296,7 @@ export function PaymentStatisticsCharts({
                   fontSize={11}
                   tickLine={false}
                   axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
-                  tickFormatter={formatCurrency}
+                  tickFormatter={formatCompactCurrency}
                 />
                 <Tooltip content={<CustomTrendTooltip />} />
                 <Legend
@@ -406,7 +399,7 @@ export function PaymentStatisticsCharts({
                   </Pie>
                   <Tooltip
                     formatter={(value: any, name: any, item: any) => [
-                      `${formatFullCurrency(Number(value))} (${item.payload.percentage}%)`,
+                      `${formatCurrency(Number(value))} (${item.payload.percentage}%)`,
                       name,
                     ]}
                     contentStyle={{
@@ -505,7 +498,7 @@ export function PaymentStatisticsCharts({
                     fontSize={11}
                     tickLine={false}
                     axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
-                    tickFormatter={formatCurrency}
+                    tickFormatter={formatCompactCurrency}
                   />
                   <Tooltip
                     cursor={{ fill: "rgba(255, 255, 255, 0.04)", radius: 6 }}
@@ -545,7 +538,7 @@ export function PaymentStatisticsCharts({
                                     : "text-rose-400"
                               }`}
                             >
-                              {formatFullCurrency(item.revenue)}
+                              {formatCurrency(item.revenue)}
                             </span>
                           </div>
                         </div>

@@ -4,6 +4,7 @@ import React, { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { X, User, Phone, Mail, Calendar, MapPin, Activity, HeartPulse } from "lucide-react";
 import { Customer, ACCOUNT_STATUS_CONFIG, GENDER_CONFIG } from "./types";
+import { formatDate } from "@/lib/format";
 
 interface CustomerDetailModalProps {
   customer: Customer | null;
@@ -38,16 +39,6 @@ export default function CustomerDetailModal({
   }, [isOpen]);
 
   if (!isOpen || !customer || !isClient) return null;
-
-  const formatDate = (dateStr?: string | Date | null) => {
-    if (!dateStr) return "Not updated";
-    try {
-      const d = new Date(dateStr);
-      return isNaN(d.getTime()) ? String(dateStr) : d.toLocaleDateString("en-US");
-    } catch {
-      return String(dateStr);
-    }
-  };
 
   const statusConfig = ACCOUNT_STATUS_CONFIG[customer.status] || {
     label: customer.status,
@@ -151,7 +142,7 @@ export default function CustomerDetailModal({
                   <Calendar className="w-3.5 h-3.5" /> Date of Birth
                 </label>
                 <div className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] rounded-xl text-sm text-white">
-                  {formatDate(customer.dob)}
+                  {formatDate(customer.dob, "Not updated")}
                 </div>
               </div>
 
