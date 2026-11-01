@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   Award,
@@ -36,6 +37,8 @@ interface Props {
   onSuccess: () => void;
 }
 
+const emptySubscribe = () => () => {};
+
 export default function VerifyCertificateModal({
   cert,
   isOpen,
@@ -47,29 +50,45 @@ export default function VerifyCertificateModal({
   const [rejectReason, setRejectReason] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
 
-  if (!isOpen || !cert) return null;
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  // Prevent background scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      const originalStyle = window.getComputedStyle(document.body).overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
+    }
+  }, [isOpen]);
+
+  if (!isOpen || !cert || !isClient) return null;
 
   const handleApprove = async () => {
     setIsSubmitting(true);
     setErrorMsg("");
     try {
-        await api.patch(`/api/trainers/admin/certificates/${cert.id}/verify`, {
+      await api.patch(`/api/trainers/admin/certificates/${cert.id}/verify`, {
         status: "APPROVED",
-        });
-        onSuccess();
-        onClose();
+      });
+      onSuccess();
+      onClose();
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       setErrorMsg(error.response?.data?.message || "Error approving certificate.");
-    }finally{
-              setIsSubmitting(false);
-
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleReject = async () => {
     if (!rejectReason.trim()) {
-      setErrorMsg("Please enter a rejection reason.");
+      setErrorMsg("Please provide a rejection reason.");
       return;
     }
     setIsSubmitting(true);
@@ -89,11 +108,18 @@ export default function VerifyCertificateModal({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl">
+  const modalContent = (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+      style={{ isolation: "isolate" }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-2xl max-h-[82vh] flex flex-col overflow-hidden shadow-2xl text-left text-zinc-100"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-white/[0.07]">
+        <div className="flex items-center justify-between p-5 border-b border-white/[0.07] shrink-0 bg-[#111622]">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-white/[0.06] text-white border border-white/[0.08]">
               <Award className="w-5 h-5" />
@@ -109,7 +135,7 @@ export default function VerifyCertificateModal({
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <div className="p-6 space-y-4 overflow-y-auto flex-1 min-h-0 overscroll-contain custom-scrollbar">
           {errorMsg && (
             <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -124,55 +150,65 @@ export default function VerifyCertificateModal({
               <span className="font-bold text-white">{cert.certificateName}</span>
             </div>
             <div>
-              <span className="text-zinc-500 block">Issuing Body:</span>
-              <span className="font-bold text-white">{cert.issuingOrg}</span>
+              <span className="text-zinc-500 block">Issuing Organization:</span>
+              <span className="text-zinc-300">{cert.issuingOrg}</span>
             </div>
             <div>
-              <span className="text-zinc-500 block">Issued Date:</span>
-              <span className="text-zinc-300 tabular-nums">{new Date(cert.issueDate).toLocaleDateString("en-US")}</span>
+              <span className="text-zinc-500 block">Issue Date:</span>
+              <span className="text-zinc-300">{cert.issueDate ? new Date(cert.issueDate).toLocaleDateString() : "N/A"}</span>
             </div>
             <div>
               <span className="text-zinc-500 block">Expiry Date:</span>
-              <span className="text-zinc-300 tabular-nums">{cert.expiryDate ? new Date(cert.expiryDate).toLocaleDateString("en-US") : "Lifetime / No Expiry"}</span>
+              <span className="text-zinc-300">{cert.expiryDate ? new Date(cert.expiryDate).toLocaleDateString() : "Lifetime"}</span>
             </div>
           </div>
 
-          {/* Ảnh chứng chỉ */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-semibold text-zinc-300">Original Certificate Scan:</label>
-              {cert.certificateUrl && (
-                <a href={cert.certificateUrl} target="_blank" rel="noreferrer" className="text-[11px] text-zinc-300 hover:text-white hover:underline flex items-center gap-1">
-                  Open Full Image <ExternalLink className="w-3 h-3" />
+          {/* Xem ảnh / file chứng chỉ */}
+          {cert.certificateUrl && (
+            <div className="space-y-2">
+              <span className="text-xs font-semibold text-zinc-400">Attached Certificate File:</span>
+              <div className="rounded-xl border border-white/[0.08] bg-[#090d14] p-3 flex items-center justify-between">
+                <span className="text-xs text-zinc-300 truncate max-w-[300px]">
+                  {cert.certificateUrl.split("/").pop() || "certificate_file"}
+                </span>
+                <a
+                  href={cert.certificateUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/[0.06] hover:bg-white/[0.1] text-zinc-200 transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  View Original Document
                 </a>
+              </div>
+              {/* Preview image if image URL */}
+              {/\.(jpe?g|png|webp|gif)$/i.test(cert.certificateUrl) && (
+                <div className="mt-2 rounded-xl overflow-hidden border border-white/[0.08] max-h-56 flex items-center justify-center bg-black/40">
+                  <img src={cert.certificateUrl} alt="Certificate preview" className="max-h-56 object-contain" />
+                </div>
               )}
             </div>
-            {cert.certificateUrl ? (
-              <div className="relative rounded-xl overflow-hidden border border-white/[0.08] bg-[#090d14] max-h-80 flex items-center justify-center">
-                <img src={cert.certificateUrl} alt={cert.certificateName} className="max-h-80 w-auto object-contain" />
-              </div>
-            ) : (
-              <p className="text-xs text-zinc-500 italic">No image attached.</p>
-            )}
-          </div>
+          )}
 
-          {/* Ô nhập lý do từ chối nếu bấm từ chối */}
+          {/* Nhập lý do từ chối nếu rejectMode */}
           {rejectMode && (
-            <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2">
-              <label className="text-xs font-semibold text-rose-300 block">Rejection reason (*):</label>
+            <div className="space-y-1.5 pt-2 border-t border-white/[0.07]">
+              <label className="text-xs font-semibold text-rose-400">
+                Rejection Reason (required):
+              </label>
               <textarea
-                rows={3}
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
-                placeholder="Enter detailed reason to inform the trainer..."
-                className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-rose-500"
+                placeholder="Specify reason for certificate rejection..."
+                rows={3}
+                className="w-full p-3 rounded-xl bg-[#090d14] border border-white/[0.08] text-white text-xs focus:outline-none focus:border-rose-500 transition-colors"
               />
             </div>
           )}
         </div>
 
-        {/* Footer Actions */}
-        <div className="p-4 bg-[#111622] border-t border-white/[0.07] flex items-center justify-end gap-2.5">
+        {/* Footer */}
+        <div className="p-4 bg-[#111622] border-t border-white/[0.07] flex items-center justify-end gap-2.5 shrink-0">
           <button type="button" onClick={onClose} disabled={isSubmitting} className="px-4 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:text-white bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] transition-colors cursor-pointer">
             Close
           </button>
@@ -214,4 +250,5 @@ export default function VerifyCertificateModal({
     </div>
   );
 
+  return createPortal(modalContent, document.body);
 }
