@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import {
   ChevronLeft,
   ChevronRight,
@@ -25,6 +26,8 @@ const getApiUrl = (path: string) => {
   const cleanBase = base.replace(/\/api\/?$/, "");
   return `${cleanBase}/api${path.startsWith("/") ? path : `/${path}`}`;
 };
+
+const emptySubscribe = () => () => {};
 
 export type CalendarViewMode = "1week" | "2weeks" | "4weeks";
 
@@ -177,6 +180,22 @@ export function TrainerCustomerTrainingTab({
   const [sessionToDelete, setSessionToDelete] =
     useState<WorkoutSessionItem | null>(null);
   const [deletingSession, setDeletingSession] = useState<boolean>(false);
+
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  useEffect(() => {
+    if (selectedSessionForDetails || sessionToDelete) {
+      const originalStyle = window.getComputedStyle(document.body).overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
+    }
+  }, [selectedSessionForDetails, sessionToDelete]);
 
   const handleDeleteSession = async () => {
     if (!sessionToDelete) return;
@@ -705,139 +724,148 @@ export function TrainerCustomerTrainingTab({
       </div>
 
       {/* 4. SESSION DETAILS MODAL */}
-      {selectedSessionForDetails && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">
-                  Session Details
-                </span>
-                <h3 className="text-base font-extrabold text-white mt-0.5">
-                  {selectedSessionForDetails.planName}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedSessionForDetails(null)}
-                className="w-7 h-7 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center text-sm"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="bg-zinc-950/60 rounded-xl p-3 border border-zinc-800/80 space-y-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Time:</span>
-                <span className="font-semibold text-white">
-                  {selectedSessionForDetails.dayLabel},{" "}
-                  {selectedSessionForDetails.date} ({selectedSessionForDetails.startTime} -{" "}
-                  {selectedSessionForDetails.endTime})
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Trainer:</span>
-                <span className="font-semibold text-white">
-                  {selectedSessionForDetails.trainerName}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Status:</span>
-                <span className="font-bold text-emerald-400">
-                  {selectedSessionForDetails.status}
-                </span>
-              </div>
-              {selectedSessionForDetails.sessionNotes && (
-                <div className="pt-2 border-t border-zinc-800/80">
-                  <span className="text-zinc-400 block mb-1">Session Notes:</span>
-                  <p className="text-zinc-200 italic">
-                    {selectedSessionForDetails.sessionNotes}
-                  </p>
+      {selectedSessionForDetails && isClient &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+            style={{ isolation: "isolate" }}
+            onClick={() => setSelectedSessionForDetails(null)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 text-left text-zinc-100 max-h-[88vh] flex flex-col my-auto"
+            >
+              <div className="flex items-start justify-between shrink-0">
+                <div>
+                  <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">
+                    Session Details
+                  </span>
+                  <h3 className="text-base font-extrabold text-white mt-0.5">
+                    {selectedSessionForDetails.planName}
+                  </h3>
                 </div>
-              )}
-            </div>
-
-            {/* Exercises list in session */}
-            <div>
-              <span className="text-xs font-bold text-zinc-300 block mb-2">
-                Exercise List ({selectedSessionForDetails.exercises.length}):
-              </span>
-              <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
-                {selectedSessionForDetails.exercises.map((ex, idx) => (
-                  <div
-                    key={ex.id || idx}
-                    className="flex items-center justify-between bg-zinc-800/60 p-2 rounded-lg text-xs"
-                  >
-                    <div>
-                      <span className="font-semibold text-white">
-                        {idx + 1}. {ex.name}
-                      </span>
-                      <span className="text-[10px] text-zinc-400 block">
-                        {ex.muscleGroup}
-                      </span>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-[11px] text-emerald-400 font-medium block">
-                        {ex.sets} sets × {ex.reps}
-                      </span>
-                      <span className="text-[10px] text-zinc-400">
-                        {ex.weightKg != null ? `${ex.weightKg}kg · ` : ""}{!ex.restSeconds || ex.restSeconds === 60 ? "1 min rest" : ex.restSeconds % 60 === 0 ? `${ex.restSeconds / 60} mins rest` : ex.restSeconds < 60 ? `${ex.restSeconds}s rest` : `${(ex.restSeconds / 60).toFixed(1)} mins rest`}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+                <button
+                  type="button"
+                  onClick={() => setSelectedSessionForDetails(null)}
+                  className="w-7 h-7 rounded-lg bg-[#090d14] text-zinc-400 hover:text-white hover:bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-sm cursor-pointer transition-colors"
+                >
+                  ✕
+                </button>
               </div>
-            </div>
 
-            <div className="pt-2 flex justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setSelectedSessionForDetails(null)}
-                className="text-xs"
-              >
-                Close
-              </Button>
+              <div className="bg-[#090d14] rounded-xl p-3.5 border border-white/[0.07] space-y-2 text-xs shrink-0">
+                <div className="flex justify-between">
+                  <span className="text-zinc-400">Time:</span>
+                  <span className="font-semibold text-white">
+                    {selectedSessionForDetails.dayLabel},{" "}
+                    {selectedSessionForDetails.date} ({selectedSessionForDetails.startTime} -{" "}
+                    {selectedSessionForDetails.endTime})
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-zinc-400">Trainer:</span>
+                  <span className="font-semibold text-white">
+                    {selectedSessionForDetails.trainerName}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-zinc-400">Status:</span>
+                  <span className="font-bold text-emerald-400">
+                    {selectedSessionForDetails.status}
+                  </span>
+                </div>
+                {selectedSessionForDetails.sessionNotes && (
+                  <div className="pt-2 border-t border-white/[0.07]">
+                    <span className="text-zinc-400 block mb-1">Session Notes:</span>
+                    <p className="text-zinc-200 italic">
+                      {selectedSessionForDetails.sessionNotes}
+                    </p>
+                  </div>
+                )}
+              </div>
 
-              {/* Cancel session button */}
-              {selectedSessionForDetails.status !== "COMPLETED" && (
+              {/* Exercises list in session */}
+              <div className="flex-1 overflow-y-auto min-h-0 overscroll-contain custom-scrollbar space-y-2">
+                <span className="text-xs font-bold text-zinc-300 block">
+                  Exercise List ({selectedSessionForDetails.exercises.length}):
+                </span>
+                <div className="space-y-1.5 pr-1">
+                  {selectedSessionForDetails.exercises.map((ex, idx) => (
+                    <div
+                      key={ex.id || idx}
+                      className="flex items-center justify-between bg-[#090d14] p-2.5 rounded-xl border border-white/[0.06] text-xs"
+                    >
+                      <div>
+                        <span className="font-semibold text-white">
+                          {idx + 1}. {ex.name}
+                        </span>
+                        <span className="text-[10px] text-zinc-400 block">
+                          {ex.muscleGroup}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[11px] text-emerald-400 font-medium block">
+                          {ex.sets} sets × {ex.reps}
+                        </span>
+                        <span className="text-[10px] text-zinc-400">
+                          {ex.weightKg != null ? `${ex.weightKg}kg · ` : ""}{!ex.restSeconds || ex.restSeconds === 60 ? "1 min rest" : ex.restSeconds % 60 === 0 ? `${ex.restSeconds / 60} mins rest` : ex.restSeconds < 60 ? `${ex.restSeconds}s rest` : `${(ex.restSeconds / 60).toFixed(1)} mins rest`}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-white/[0.07] flex justify-end gap-2 shrink-0">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => {
-                    const sess = selectedSessionForDetails;
-                    setSelectedSessionForDetails(null);
-                    setSessionToDelete(sess);
-                  }}
-                  className="text-xs border-rose-500/30 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 flex items-center gap-1"
+                  onClick={() => setSelectedSessionForDetails(null)}
+                  className="text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-200"
                 >
-                  <Trash2 className="w-3 h-3" />
-                  <span>Cancel Session</span>
+                  Close
                 </Button>
-              )}
 
-              {/* Edit session button */}
-              {selectedSessionForDetails.status !== "COMPLETED" && (
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => {
-                    const sess = selectedSessionForDetails;
-                    setSelectedSessionForDetails(null);
-                    setSessionToEdit(sess);
-                  }}
-                  className="text-xs bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold flex items-center gap-1"
-                >
-                  <Edit className="w-3 h-3" />
-                  <span>Edit Session</span>
-                </Button>
-              )}
+                {/* Cancel session button */}
+                {selectedSessionForDetails.status !== "COMPLETED" && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const sess = selectedSessionForDetails;
+                      setSelectedSessionForDetails(null);
+                      setSessionToDelete(sess);
+                    }}
+                    className="text-xs border-rose-500/30 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 flex items-center gap-1 cursor-pointer"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>Cancel Session</span>
+                  </Button>
+                )}
+
+                {/* Edit session button */}
+                {selectedSessionForDetails.status !== "COMPLETED" && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      const sess = selectedSessionForDetails;
+                      setSelectedSessionForDetails(null);
+                      setSessionToEdit(sess);
+                    }}
+                    className="text-xs bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold flex items-center gap-1 cursor-pointer"
+                  >
+                    <Edit className="w-3 h-3" />
+                    <span>Edit Session</span>
+                  </Button>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* MODAL: Edit scheduled session */}
       <EditScheduledSessionModal
@@ -859,112 +887,121 @@ export function TrainerCustomerTrainingTab({
       />
 
       {/* MODAL: Confirm delete/cancel session */}
-      {sessionToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2">
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                  isCancellable ? "bg-rose-500/10 text-rose-400 border border-rose-500/20" : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
-                }`}>
-                  {isCancellable ? <Trash2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+      {sessionToDelete && isClient &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+            style={{ isolation: "isolate" }}
+            onClick={() => setSessionToDelete(null)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 text-left text-zinc-100 my-auto"
+            >
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                    isCancellable ? "bg-rose-500/10 text-rose-400 border border-rose-500/20" : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                  }`}>
+                    {isCancellable ? <Trash2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+                  </div>
+                  <div>
+                    <h3 className="text-base font-extrabold text-white">
+                      {isCancellable ? "Confirm Session Cancellation" : "Cannot Cancel Session"}
+                    </h3>
+                    <span className="text-[11px] text-zinc-400">12-Hour Cancellation Rule</span>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-base font-extrabold text-white">
-                    {isCancellable ? "Confirm Session Cancellation" : "Cannot Cancel Session"}
-                  </h3>
-                  <span className="text-[11px] text-zinc-400">12-Hour Cancellation Rule</span>
+                <button
+                  type="button"
+                  onClick={() => setSessionToDelete(null)}
+                  className="w-7 h-7 rounded-lg bg-[#090d14] text-zinc-400 hover:text-white hover:bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-sm cursor-pointer transition-colors"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* Session info */}
+              <div className="bg-[#090d14] rounded-xl p-3.5 border border-white/[0.07] space-y-2 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-zinc-400">Workout:</span>
+                  <span className="font-semibold text-white">{sessionToDelete.planName}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-zinc-400">Time:</span>
+                  <span className="font-semibold text-white">
+                    {sessionToDelete.dayLabel}, {sessionToDelete.date} ({sessionToDelete.startTime} - {sessionToDelete.endTime})
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-zinc-400">Client:</span>
+                  <span className="font-semibold text-white">{calendarData?.customer?.fullName || "Client"}</span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setSessionToDelete(null)}
-                className="w-7 h-7 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center text-sm"
-              >
-                ✕
-              </button>
-            </div>
 
-            {/* Session info */}
-            <div className="bg-zinc-950/60 rounded-xl p-3 border border-zinc-800/80 space-y-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Workout:</span>
-                <span className="font-semibold text-white">{sessionToDelete.planName}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Time:</span>
-                <span className="font-semibold text-white">
-                  {sessionToDelete.dayLabel}, {sessionToDelete.date} ({sessionToDelete.startTime} - {sessionToDelete.endTime})
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Client:</span>
-                <span className="font-semibold text-white">{calendarData?.customer?.fullName || "Client"}</span>
-              </div>
-            </div>
-
-            {/* 12-hour rule message */}
-            {isCancellable ? (
-              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 space-y-1">
-                <div className="flex items-center gap-1.5 font-semibold text-emerald-400">
-                  <span>✓ Eligible for Cancellation</span>
+              {/* 12-hour rule message */}
+              {isCancellable ? (
+                <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 space-y-1">
+                  <div className="flex items-center gap-1.5 font-semibold text-emerald-400">
+                    <span>✓ Eligible for Cancellation</span>
+                  </div>
+                  <p className="text-[11px] text-emerald-200/80 leading-relaxed">
+                    The session will be removed from the schedule. Your client's package session credit will be preserved for rescheduling.
+                  </p>
                 </div>
-                <p className="text-[11px] text-emerald-200/80 leading-relaxed">
-                  The session will be removed from the schedule. Your client's package session credit will be preserved for rescheduling.
-                </p>
-              </div>
-            ) : (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 space-y-1.5">
-                <div className="flex items-center gap-1.5 font-bold text-rose-400">
-                  <ShieldAlert className="w-4 h-4 shrink-0" />
-                  <span>12-Hour Rule Violation</span>
+              ) : (
+                <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 space-y-1.5">
+                  <div className="flex items-center gap-1.5 font-bold text-rose-400">
+                    <ShieldAlert className="w-4 h-4 shrink-0" />
+                    <span>12-Hour Rule Violation</span>
+                  </div>
+                  <p className="text-[11px] text-rose-200/90 leading-relaxed">
+                    This session is scheduled to start in <strong className="text-white">{Math.max(0, hoursRemainingForDelete).toFixed(1)} hours</strong>. Per gym policy, trainers may only cancel sessions at least 12 hours prior to start time to prevent last-minute schedule disruption for clients.
+                  </p>
+                  <p className="text-[10px] text-rose-300/70 italic">
+                    * For unavoidable emergencies or client-requested cancellations, please contact gym management for special assistance.
+                  </p>
                 </div>
-                <p className="text-[11px] text-rose-200/90 leading-relaxed">
-                  This session is scheduled to start in <strong className="text-white">{Math.max(0, hoursRemainingForDelete).toFixed(1)} hours</strong>. Per gym policy, trainers may only cancel sessions at least 12 hours prior to start time to prevent last-minute schedule disruption for clients.
-                </p>
-                <p className="text-[10px] text-rose-300/70 italic">
-                  * For unavoidable emergencies or client-requested cancellations, please contact gym management for special assistance.
-                </p>
-              </div>
-            )}
+              )}
 
-            {/* Actions */}
-            <div className="pt-2 flex justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setSessionToDelete(null)}
-                className="text-xs"
-              >
-                {isCancellable ? "Dismiss" : "Understood & Close"}
-              </Button>
-
-              {isCancellable && (
+              {/* Actions */}
+              <div className="pt-3 border-t border-white/[0.07] flex justify-end gap-2">
                 <Button
                   type="button"
+                  variant="outline"
                   size="sm"
-                  disabled={deletingSession}
-                  onClick={handleDeleteSession}
-                  className="text-xs bg-rose-600 hover:bg-rose-500 text-white flex items-center gap-1 font-semibold"
+                  onClick={() => setSessionToDelete(null)}
+                  className="text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-200 cursor-pointer"
                 >
-                  {deletingSession ? (
-                    <>
-                      <Loader2 className="w-3 h-3 animate-spin" />
-                      <span>Deleting session...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Trash2 className="w-3 h-3" />
-                      <span>Confirm Cancellation</span>
-                    </>
-                  )}
+                  {isCancellable ? "Dismiss" : "Understood & Close"}
                 </Button>
-              )}
+
+                {isCancellable && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={deletingSession}
+                    onClick={handleDeleteSession}
+                    className="text-xs bg-rose-600 hover:bg-rose-500 text-white flex items-center gap-1 font-semibold cursor-pointer"
+                  >
+                    {deletingSession ? (
+                      <>
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                        <span>Deleting session...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Trash2 className="w-3 h-3" />
+                        <span>Confirm Cancellation</span>
+                      </>
+                    )}
+                  </Button>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

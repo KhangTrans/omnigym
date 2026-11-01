@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { Dumbbell, Video, ChevronRight, X } from "lucide-react";
 import { ButtonLink } from "@/components/ops/kit";
 import { Button } from "@/components/ui/button";
@@ -22,30 +23,55 @@ interface LessonPlanModalProps {
   onWatchVideo: (item: PersonalSessionExerciseItem) => void;
 }
 
+const emptySubscribe = () => () => {};
+
 export function LessonPlanModal({
   session,
   onClose,
   onWatchVideo,
 }: LessonPlanModalProps) {
-  if (!session) return null;
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  useEffect(() => {
+    if (session) {
+      const originalStyle = window.getComputedStyle(document.body).overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
+    }
+  }, [session]);
+
+  if (!session || !isClient) return null;
 
   const sessionDay = getSessionDayOfWeek(session.startTime);
   const allDetails = session.workoutPlanDetails || [];
   const todayExercises = allDetails.filter((d) => d.dayOfWeek === sessionDay);
   const displayExercises = todayExercises.length > 0 ? todayExercises : allDetails;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-in fade-in">
-      <div className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl border border-zinc-800 bg-[#0c1424] p-5 sm:p-6 shadow-2xl text-white overflow-hidden">
+  const modalContent = (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+      style={{ isolation: "isolate" }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-4xl max-h-[88vh] flex flex-col rounded-3xl border border-white/[0.08] bg-[#0c1424] p-5 sm:p-6 shadow-2xl text-white overflow-hidden my-auto text-left"
+      >
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white z-10 cursor-pointer"
+          className="absolute right-4 top-4 rounded-xl p-1.5 text-zinc-400 hover:bg-white/[0.06] hover:text-white z-10 cursor-pointer transition-colors"
         >
           <X className="size-5" />
         </button>
 
-        <div className="flex items-start gap-3.5 pb-4 border-b border-zinc-800/80 shrink-0 pr-10">
+        <div className="flex items-start gap-3.5 pb-4 border-b border-white/[0.07] shrink-0 pr-10">
           <div className="flex size-11 items-center justify-center rounded-2xl bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 shrink-0">
             <Dumbbell className="size-6" />
           </div>
@@ -67,10 +93,10 @@ export function LessonPlanModal({
 
         <div
           style={{ colorScheme: "dark" }}
-          className="flex-1 min-h-0 overflow-y-auto mt-4 pr-1.5 space-y-4 scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-zinc-900/60"
+          className="flex-1 min-h-0 overflow-y-auto mt-4 pr-1.5 space-y-4 overscroll-contain custom-scrollbar"
         >
           {displayExercises.length === 0 ? (
-            <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30">
+            <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-white/[0.08] bg-[#090d14]">
               <Dumbbell className="size-10 mx-auto text-zinc-600 mb-3" />
               <h4 className="text-sm font-semibold text-zinc-300">
                 No predetermined exercises assigned
@@ -96,7 +122,7 @@ export function LessonPlanModal({
                 {displayExercises.map((item, idx) => (
                   <div
                     key={item.id || idx}
-                    className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 shadow-sm hover:border-zinc-700/80 transition-all flex flex-col justify-between"
+                    className="rounded-2xl border border-white/[0.08] bg-[#090d14] p-4 shadow-sm hover:border-white/20 transition-all flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2 mb-2">
@@ -109,7 +135,7 @@ export function LessonPlanModal({
                               {item.exercise.muscleGroup}
                             </span>
                             {item.exercise.equipment && (
-                              <span className="text-[11px] text-zinc-300 bg-zinc-800/80 px-2 py-0.5 rounded-md">
+                              <span className="text-[11px] text-zinc-300 bg-white/[0.06] border border-white/[0.08] px-2 py-0.5 rounded-md">
                                 {item.exercise.equipment}
                               </span>
                             )}
@@ -128,7 +154,7 @@ export function LessonPlanModal({
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2 text-xs text-zinc-400 my-2.5 pt-1.5 border-t border-zinc-800/60 flex-wrap">
+                      <div className="flex items-center gap-2 text-xs text-zinc-400 my-2.5 pt-1.5 border-t border-white/[0.07] flex-wrap">
                         <span className="font-medium text-white">{item.targetSets} sets</span>
                         <span>•</span>
                         <span>{getRepsSummary(item)} reps</span>
@@ -138,18 +164,18 @@ export function LessonPlanModal({
                         <span>Rest: {formatRestTime(item.restSeconds)}</span>
                       </div>
 
-                      <div className="mt-2.5 overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-950/70">
+                      <div className="mt-2.5 overflow-hidden rounded-xl border border-white/[0.08] bg-[#05080f]">
                         <table className="w-full text-xs">
                           <thead>
-                            <tr className="border-b border-zinc-800/80 bg-zinc-900/60 text-zinc-400 font-medium">
+                            <tr className="border-b border-white/[0.08] bg-[#090d14] text-zinc-400 font-medium">
                               <th className="py-2 px-3 text-left">Set</th>
                               <th className="py-2 px-3 text-center">Reps</th>
                               <th className="py-2 px-3 text-right">Suggested Weight</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-zinc-800/50">
+                          <tbody className="divide-y divide-white/[0.06]">
                             {getExerciseSetsTable(item).map((s) => (
-                              <tr key={s.set} className="hover:bg-zinc-900/30 transition-colors">
+                              <tr key={s.set} className="hover:bg-white/[0.03] transition-colors">
                                 <td className="py-2 px-3 font-semibold text-white">Set {s.set}</td>
                                 <td className="py-2 px-3 text-center text-zinc-300">{s.reps}</td>
                                 <td className="py-2 px-3 text-right font-semibold text-emerald-400">
@@ -168,11 +194,11 @@ export function LessonPlanModal({
           )}
         </div>
 
-        <div className="mt-5 pt-3.5 border-t border-zinc-800/80 flex items-center justify-between shrink-0 gap-3">
+        <div className="mt-5 pt-3.5 border-t border-white/[0.07] flex items-center justify-between shrink-0 gap-3">
           <Button
             variant="outline"
             onClick={onClose}
-            className="cursor-pointer"
+            className="cursor-pointer border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-200"
           >
             Close
           </Button>
@@ -189,4 +215,6 @@ export function LessonPlanModal({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }
