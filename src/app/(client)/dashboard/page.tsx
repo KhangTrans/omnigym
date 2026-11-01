@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { latestArticles } from "../kien-thuc/articlesData";
+import { latestArticles } from "../knowledge/articlesData";
 import {
   Zap,
   Calendar,
@@ -217,7 +217,7 @@ export default function ClientDashboardPage() {
 
                 <div className="flex items-center justify-between gap-2 pt-1 text-[11px]">
                   <Link
-                    href="/goi-tap"
+                    href="/packages"
                     className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
                   >
                     View Membership Plans
@@ -257,7 +257,7 @@ export default function ClientDashboardPage() {
                 </h3>
               </div>
               <Link
-                href="/phong-gym"
+                href="/gym-info"
                 className="px-3 py-1.5 bg-[#171b22] hover:bg-[#202530] text-zinc-200 border border-[#2a2f3a] rounded-lg text-xs font-medium transition-colors flex items-center gap-1 shrink-0"
               >
                 <span>View Details</span>
@@ -380,7 +380,7 @@ export default function ClientDashboardPage() {
               </p>
             </div>
             <Link
-              href="/huan-luyen-vien"
+              href="/trainers"
               className="text-xs text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1 transition self-start sm:self-center"
             >
               <span>View All Coaches</span>
@@ -425,7 +425,7 @@ export default function ClientDashboardPage() {
 
                 {/* Profile button */}
                 <Link
-                  href={`/huan-luyen-vien/${coach.id || ""}`}
+                  href={`/trainers/${coach.id || ""}`}
                   className="w-full py-1.5 bg-[#12151b] hover:bg-[#202530] text-zinc-200 border border-[#232833] rounded-lg text-xs font-medium transition-colors text-center flex items-center justify-center gap-1.5"
                 >
                   <Calendar className="w-3.5 h-3.5 text-emerald-400" />
@@ -445,7 +445,7 @@ export default function ClientDashboardPage() {
                 Training Insights
               </h3>
               <Link
-                href="/kien-thuc"
+                href="/knowledge"
                 className="text-[11px] font-medium text-zinc-400 hover:text-white transition-colors flex items-center gap-0.5"
               >
                 Read More <ChevronRight className="w-3 h-3" />
@@ -456,7 +456,7 @@ export default function ClientDashboardPage() {
               {news.map((item, index) => (
                 <Link
                   key={index}
-                  href={`/kien-thuc/${item.slug}`}
+                  href={`/knowledge/${item.slug}`}
                   className="block group p-3 rounded-lg border border-[#232833] bg-[#171b22] hover:border-[#2e3440] hover:bg-[#1a1e27] transition-colors"
                 >
                   <div className="flex items-center gap-2 text-[10px]">

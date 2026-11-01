@@ -70,7 +70,7 @@ function PaymentCancelContent() {
 
         <div className="space-y-2.5 pt-1">
           <Link
-            href="/goi-tap"
+            href="/packages"
             className="w-full py-2.5 px-4 rounded-xl bg-zinc-100 text-zinc-950 font-semibold text-xs hover:bg-white transition-all flex items-center justify-center gap-2 shadow-xs"
           >
             <RotateCcw className="w-4 h-4" />

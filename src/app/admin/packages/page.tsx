@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import useSWR from "swr";
 import {
   Search,
@@ -17,14 +17,14 @@ import {
 import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
-import { MembershipPackage } from "./types";
-import CreateMembershipPackageModal from "./components/CreateMembershipPackageModal";
-import MembershipPackageDetailModal from "./components/MembershipPackageDetailModal";
-import EditMembershipPackageModal from "./components/EditMembershipPackageModal";
-import CreateTrainerPackageModal from "./components/CreateTrainerPackageModal";
-import TrainerPackageDetailModal from "./components/TrainerPackageDetailModal";
-import EditTrainerPackageModal from "./components/EditTrainerPackageModal";
-import TrainerPackageListTab from "./components/TrainerPackageListTab";
+import { MembershipPackage } from "@/components/admin/packages/types";
+import CreateMembershipPackageModal from "@/components/admin/packages/CreateMembershipPackageModal";
+import MembershipPackageDetailModal from "@/components/admin/packages/MembershipPackageDetailModal";
+import EditMembershipPackageModal from "@/components/admin/packages/EditMembershipPackageModal";
+import CreateTrainerPackageModal from "@/components/admin/packages/CreateTrainerPackageModal";
+import TrainerPackageDetailModal from "@/components/admin/packages/TrainerPackageDetailModal";
+import EditTrainerPackageModal from "@/components/admin/packages/EditTrainerPackageModal";
+import TrainerPackageListTab from "@/components/admin/packages/TrainerPackageListTab";
 
 export default function AdminPackagesPage() {
   const { getAccessToken } = useAuth();
@@ -70,17 +70,15 @@ export default function AdminPackagesPage() {
   }, [search]);
 
   // SWR Cache cho danh sách gói tập hội viên
-  const swrKey = activeTab === "membership"
-    ? [
-        "/api/packages/membership",
-        {
-          search: debouncedSearch.trim() || undefined,
-          isActive: statusFilter !== "ALL" ? statusFilter : undefined,
-          page: currentPage,
-          limit,
-        },
-      ]
-    : null;
+  const swrKey = useMemo(() => {
+    if (activeTab !== "membership") return null;
+    const params = new URLSearchParams();
+    if (debouncedSearch.trim()) params.set("search", debouncedSearch.trim());
+    if (statusFilter !== "ALL") params.set("isActive", statusFilter);
+    params.set("page", String(currentPage));
+    params.set("limit", String(limit));
+    return `/api/packages/membership?${params.toString()}`;
+  }, [activeTab, debouncedSearch, statusFilter, currentPage, limit]);
 
   const { data: result, isLoading, mutate: mutateMembership } = useSWR(swrKey);
 

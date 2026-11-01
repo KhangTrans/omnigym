@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { AuthProvider } from "./AuthProvider";
-import { ToastProvider } from "@/components/ToastProvider";
-import { SWRProvider } from "@/components/SWRProvider";
-import TopProgressBar from "@/components/TopProgressBar";
+import {
+  SWRProvider,
+  ToastProvider,
+  TopProgressBar,
+} from "@/components/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {

@@ -16,10 +16,11 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
-import { Staff, AccountStatus, ACCOUNT_STATUS_CONFIG } from "./types";
-import StaffFormModal from "./components/StaffFormModal";
-import StaffStatusModal from "./components/StaffStatusModal";
-import StaffDetailModal from "./components/StaffDetailModal";
+import { Staff, AccountStatus, ACCOUNT_STATUS_CONFIG } from "@/components/admin/staff/types";
+import StaffFormModal from "@/components/admin/staff/StaffFormModal";
+import StaffStatusModal from "@/components/admin/staff/StaffStatusModal";
+import StaffDetailModal from "@/components/admin/staff/StaffDetailModal";
+import { formatDate } from "@/lib/format";
 
 export default function AdminStaffPage() {
   const { toast } = useToast();
@@ -66,17 +67,6 @@ export default function AdminStaffPage() {
   const staffList: Staff[] = result?.data && Array.isArray(result.data) ? result.data : [];
   const totalPages: number = result?.meta?.totalPages || 1;
   const totalCount: number = result?.meta?.total || 0;
-
-  // Helpers
-  const formatDate = (dateStr?: string | Date) => {
-    if (!dateStr) return "-";
-    try {
-      const d = new Date(dateStr);
-      return isNaN(d.getTime()) ? String(dateStr) : d.toLocaleDateString("en-US");
-    } catch {
-      return String(dateStr);
-    }
-  };
 
   // Handlers
   const handleOpenDetail = (staff: Staff) => {

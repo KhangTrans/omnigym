@@ -54,10 +54,10 @@ export default function ClientLayout({
 
   // Danh sách các trang yêu cầu đăng nhập tài khoản Hội viên (Customer-only)
   const CUSTOMER_ONLY_PATHS = [
-    "/luyen-tap",
-    "/lich-su-giao-dich",
-    "/tro-ly-ai",
-    "/tin-nhan",
+    "/workout",
+    "/transaction-history",
+    "/ai-assistant",
+    "/messages",
     "/profile",
     "/check-in-history",
   ];
@@ -122,22 +122,22 @@ export default function ClientLayout({
         { name: "Home", href: "/", icon: <Home className="w-4 h-4" /> },
         {
           name: "Workouts & PT Schedule",
-          href: "/luyen-tap",
+          href: "/workout",
           icon: <Dumbbell className="w-4 h-4" />,
         },
         {
           name: "Trainer Chat",
-          href: "/tin-nhan",
+          href: "/messages",
           icon: <MessageSquare className="w-4 h-4" />,
         },
         {
           name: "Omni AI Assistant",
-          href: "/tro-ly-ai",
+          href: "/ai-assistant",
           icon: <Bot className="w-4 h-4" />,
         },
         {
           name: "Health Assessment",
-          href: "/khao-sat-suc-khoe",
+          href: "/health-assessment",
           icon: <Activity className="w-4 h-4" />,
         },
         {
@@ -152,32 +152,32 @@ export default function ClientLayout({
       items: [
         {
           name: "Exercise Library",
-          href: "/bai-tap",
+          href: "/exercises",
           icon: <Video className="w-4 h-4" />,
         },
         {
           name: "Gym Info & Locations",
-          href: "/phong-gym",
+          href: "/gym-info",
           icon: <MapPin className="w-4 h-4" />,
         },
         {
           name: "Personal Trainers",
-          href: "/huan-luyen-vien",
+          href: "/trainers",
           icon: <Users className="w-4 h-4" />,
         },
         {
           name: "Packages & Pricing",
-          href: "/goi-tap",
+          href: "/packages",
           icon: <ShoppingBag className="w-4 h-4" />,
         },
         {
           name: "Fitness Calculator",
-          href: "/tinh-chi-so",
+          href: "/fitness-calculator",
           icon: <Activity className="w-4 h-4" />,
         },
         {
           name: "Knowledge Hub",
-          href: "/kien-thuc",
+          href: "/knowledge",
           icon: <BookOpen className="w-4 h-4" />,
         },
       ],
@@ -192,37 +192,37 @@ export default function ClientLayout({
         { name: "Home", href: "/", icon: <Home className="w-4 h-4" /> },
         {
           name: "Gym Info & Locations",
-          href: "/phong-gym",
+          href: "/gym-info",
           icon: <MapPin className="w-4 h-4" />,
         },
         {
           name: "Personal Trainers",
-          href: "/huan-luyen-vien",
+          href: "/trainers",
           icon: <Users className="w-4 h-4" />,
         },
         {
           name: "Packages & Pricing",
-          href: "/goi-tap",
+          href: "/packages",
           icon: <ShoppingBag className="w-4 h-4" />,
         },
         {
           name: "Exercise Library",
-          href: "/bai-tap",
+          href: "/exercises",
           icon: <Video className="w-4 h-4" />,
         },
         {
           name: "Fitness Calculator",
-          href: "/tinh-chi-so",
+          href: "/fitness-calculator",
           icon: <Activity className="w-4 h-4" />,
         },
         {
           name: "Knowledge Hub",
-          href: "/kien-thuc",
+          href: "/knowledge",
           icon: <BookOpen className="w-4 h-4" />,
         },
         {
           name: "Become a Trainer",
-          href: "/dang-ky-pt",
+          href: "/trainer-registration",
           icon: <ShieldCheck className="w-4 h-4" />,
         },
       ],
@@ -237,7 +237,7 @@ export default function ClientLayout({
         { name: "Home", href: "/", icon: <Home className="w-4.5 h-4.5" /> },
         {
           name: "Workouts",
-          href: "/luyen-tap",
+          href: "/workout",
           icon: <Dumbbell className="w-4.5 h-4.5" />,
         },
         {
@@ -249,7 +249,7 @@ export default function ClientLayout({
         },
         {
           name: "Packages",
-          href: "/goi-tap",
+          href: "/packages",
           icon: <ShoppingBag className="w-4.5 h-4.5" />,
         },
         {
@@ -262,17 +262,17 @@ export default function ClientLayout({
         { name: "Home", href: "/", icon: <Home className="w-4.5 h-4.5" /> },
         {
           name: "Gym Info",
-          href: "/phong-gym",
+          href: "/gym-info",
           icon: <MapPin className="w-4.5 h-4.5" />,
         },
         {
           name: "Trainers",
-          href: "/huan-luyen-vien",
+          href: "/trainers",
           icon: <Users className="w-4.5 h-4.5" />,
         },
         {
           name: "Packages",
-          href: "/goi-tap",
+          href: "/packages",
           icon: <ShoppingBag className="w-4.5 h-4.5" />,
         },
         {
@@ -324,7 +324,7 @@ export default function ClientLayout({
                       {item.icon}
                     </span>
                     <span className="flex-1 truncate">{item.name}</span>
-                    {item.href === "/tin-nhan" && unreadChatCount > 0 && (
+                    {item.href === "/messages" && unreadChatCount > 0 && (
                       <span
                         title={`${unreadChatCount} unread messages`}
                         className="min-w-[18px] h-4.5 px-1 bg-rose-500 text-white font-semibold text-[10px] rounded-full flex items-center justify-center shrink-0 ml-auto"
@@ -429,7 +429,7 @@ export default function ClientLayout({
                           <span className="truncate">{item.name}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          {item.href === "/tin-nhan" && unreadChatCount > 0 && (
+                          {item.href === "/messages" && unreadChatCount > 0 && (
                             <span
                               title={`${unreadChatCount} unread messages`}
                               className="min-w-[18px] h-4.5 px-1 bg-rose-500 text-white font-semibold text-[9px] rounded-full flex items-center justify-center"
@@ -558,14 +558,14 @@ export default function ClientLayout({
             {/* Quick Action Button - Tablet & Desktop */}
             {isSignedIn ? (
               <Link
-                href="/luyen-tap"
+                href="/workout"
                 className="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 bg-[#171b22] hover:bg-[#1f242e] text-zinc-200 border border-[#2e3440] font-medium text-xs rounded-lg transition-colors shrink-0"
               >
                 <span>Book Session</span>
               </Link>
             ) : (
               <Link
-                href="/goi-tap"
+                href="/packages"
                 className="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 bg-[#171b22] hover:bg-[#1f242e] text-zinc-200 border border-[#2e3440] font-medium text-xs rounded-lg transition-colors shrink-0"
               >
                 <ShoppingBag className="w-3.5 h-3.5 text-emerald-400" />

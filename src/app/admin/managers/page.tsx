@@ -13,11 +13,12 @@ import {
   ArrowUpDown,
   Users,
 } from "lucide-react";
-import { Manager, MANAGER_STATUS_CONFIG } from "./types";
+import { Manager, MANAGER_STATUS_CONFIG } from "@/components/admin/managers/types";
 import { useToast } from "@/components/ToastProvider";
-import CreateManagerModal from "./components/CreateManagerModal";
-import UpdateManagerModal from "./components/UpdateManagerModal";
-import ManagerDetailModal from "./components/ManagerDetailModal";
+import CreateManagerModal from "@/components/admin/managers/CreateManagerModal";
+import UpdateManagerModal from "@/components/admin/managers/UpdateManagerModal";
+import ManagerDetailModal from "@/components/admin/managers/ManagerDetailModal";
+import { formatDate } from "@/lib/format";
 
 export default function AdminManagersPage() {
   const { toast } = useToast();
@@ -59,17 +60,6 @@ export default function AdminManagersPage() {
   const managerList: Manager[] = result?.data && Array.isArray(result.data) ? result.data : [];
   const totalPages: number = result?.meta?.totalPages || 1;
   const totalCount: number = result?.meta?.total || 0;
-
-  // Format date helper
-  const formatDate = (dateStr?: string | Date) => {
-    if (!dateStr) return "-";
-    try {
-      const d = new Date(dateStr);
-      return isNaN(d.getTime()) ? String(dateStr) : d.toLocaleDateString("en-US");
-    } catch {
-      return String(dateStr);
-    }
-  };
 
   return (
     <div className="w-full space-y-6 text-zinc-100">

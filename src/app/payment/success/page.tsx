@@ -15,6 +15,7 @@ import {
   Dumbbell,
   HeartPulse,
 } from "lucide-react";
+import { formatCurrency, formatDate } from "@/lib/format";
 
 interface OrderStatusData {
   orderCode: number;
@@ -36,7 +37,6 @@ function PaymentSuccessContent() {
 
   const [orderData, setOrderData] = useState<OrderStatusData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   // Trạng thái khảo sát thể trạng của hội viên
   const [hasCompletedAssessment, setHasCompletedAssessment] = useState<boolean>(true);
@@ -101,23 +101,6 @@ function PaymentSuccessContent() {
       isMounted = false;
     };
   }, [orderCode]);
-
-  const formatVND = (amount: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
-
-  const formatDate = (dateStr?: string) => {
-    if (!dateStr) return "N/A";
-    return new Date(dateStr).toLocaleDateString("vi-VN", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    });
-  };
 
   if (loading) {
     return (
@@ -197,7 +180,7 @@ function PaymentSuccessContent() {
             <div className="flex items-center justify-between pb-3 border-b border-white/[0.06] text-xs">
               <span className="text-zinc-400">Total Paid Amount:</span>
               <span className="font-bold text-white text-base tabular-nums">
-                {formatVND(orderData.amount)}
+                {formatCurrency(orderData.amount)}
               </span>
             </div>
           )}
@@ -246,7 +229,7 @@ function PaymentSuccessContent() {
 
             <div className="pt-1">
               <Link
-                href="/khao-sat-suc-khoe?returnUrl=/profile?tab=availability"
+                href="/health-assessment?returnUrl=/profile?tab=availability"
                 className="w-full py-2.5 px-4 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
               >
                 <span>Take Health Assessment Now (~2 mins)</span>

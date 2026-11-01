@@ -9,6 +9,7 @@ import {
   ChevronLeft,
 } from "lucide-react";
 import { TopTrainerItem } from "./types";
+import { formatCurrency } from "@/lib/format";
 
 interface TopTrainersTableProps {
   rankings: TopTrainerItem[];
@@ -23,14 +24,6 @@ export function TopTrainersTable({
 }: TopTrainersTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
-
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(val || 0);
-  };
 
   const totalPages = Math.ceil(rankings.length / pageSize) || 1;
   const pagedItems = rankings.slice(

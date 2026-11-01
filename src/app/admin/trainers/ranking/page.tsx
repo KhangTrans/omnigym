@@ -21,7 +21,7 @@ import { TopTrainersKPI } from "@/components/admin/trainers/ranking/TopTrainersK
 import { TopTrainersPodium } from "@/components/admin/trainers/ranking/TopTrainersPodium";
 import TrainerDetailModal, {
   TrainerDetailData,
-} from "../components/TrainerDetailModal";
+} from "@/components/admin/trainers/TrainerDetailModal";
 
 export default function AdminTopTrainersPage() {
   const { toast } = useToast();
