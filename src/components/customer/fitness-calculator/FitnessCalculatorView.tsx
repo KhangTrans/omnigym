@@ -61,32 +61,11 @@ interface FitnessResponse {
 export default function CalculateFitnessPage() {
   const { isSignedIn } = useAuth();
 
-  // Read cache from session for instantaneous UI display
-  const getCachedMetrics = () => {
-    if (typeof window !== "undefined") {
-      try {
-        const raw = localStorage.getItem("omnigym_body_metrics");
-        if (raw) return JSON.parse(raw);
-      } catch {}
-    }
-    return null;
-  };
-
-  const initialMetrics = getCachedMetrics();
-
-  // Form State
-  const [gender, setGender] = useState<"male" | "female">(
-    initialMetrics?.gender === "FEMALE" ? "female" : "male"
-  );
-  const [age, setAge] = useState<string>(
-    initialMetrics?.age ? String(initialMetrics.age) : ""
-  );
-  const [heightCm, setHeightCm] = useState<string>(
-    initialMetrics?.height ? String(initialMetrics.height) : ""
-  );
-  const [weightKg, setWeightKg] = useState<string>(
-    initialMetrics?.weight ? String(initialMetrics.weight) : ""
-  );
+  // Form State: Khởi tạo giá trị tĩnh chuẩn SSR chống lỗi Hydration Mismatch
+  const [gender, setGender] = useState<"male" | "female">("male");
+  const [age, setAge] = useState<string>("");
+  const [heightCm, setHeightCm] = useState<string>("");
+  const [weightKg, setWeightKg] = useState<string>("");
   const [activityLevel, setActivityLevel] =
     useState<ActivityLevelType>("moderately_active");
   const [autoSaveToProfile, setAutoSaveToProfile] = useState<boolean>(true);
@@ -98,6 +77,27 @@ export default function CalculateFitnessPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
   const [result, setResult] = useState<FitnessResponse | null>(null);
+
+  // Đọc bộ nhớ tạm localStorage an toàn bên trong useEffect (Client-only, tránh hydration mismatch)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      try {
+        const raw = localStorage.getItem("omnigym_body_metrics");
+        if (raw) {
+          const cached = JSON.parse(raw);
+          if (cached?.gender === "FEMALE" || cached?.gender === "female") {
+            setGender("female");
+          } else if (cached?.gender === "MALE" || cached?.gender === "male") {
+            setGender("male");
+          }
+          if (cached?.age) setAge(String(cached.age));
+          if (cached?.height) setHeightCm(String(cached.height));
+          if (cached?.weight) setWeightKg(String(cached.weight));
+        }
+      } catch {}
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Auto-load profile metrics for authenticated user
   useEffect(() => {
