@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { X, Loader2 } from "lucide-react";
 import { Manager } from "./types";
 import ProvinceSelect from "@/components/ProvinceSelect";
@@ -17,12 +18,31 @@ interface CreateManagerModalProps {
   };
 }
 
+const emptySubscribe = () => () => {};
+
 export default function CreateManagerModal({
   isOpen,
   onClose,
   onSuccess,
   showToast,
 }: CreateManagerModalProps) {
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  // Prevent background scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      const originalStyle = window.getComputedStyle(document.body).overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
+    }
+  }, [isOpen]);
+
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -50,7 +70,7 @@ export default function CreateManagerModal({
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !isClient) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,17 +173,26 @@ export default function CreateManagerModal({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+  const modalContent = (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+      style={{ isolation: "isolate" }}
+    >
       <div
-        className="relative w-full max-w-lg rounded-2xl border border-white/[0.08] bg-[#111622] p-6 shadow-2xl transition-all"
+        className="relative w-full max-w-lg max-h-[82vh] flex flex-col rounded-2xl border border-white/[0.08] bg-[#111622] shadow-2xl overflow-hidden text-left text-zinc-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header: Title + Close button */}
-        <div className="flex items-center justify-between pb-3">
-          <h2 className="text-base font-semibold text-white tracking-tight">
-            Create Manager Account
-          </h2>
+        <div className="p-5 md:p-6 border-b border-white/[0.06] flex items-start justify-between bg-[#111622] shrink-0">
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold text-white tracking-tight">
+              Create Manager Account
+            </h2>
+            <p className="text-xs text-zinc-400 font-normal">
+              Account Profile Information
+            </p>
+          </div>
           <button
             type="button"
             onClick={onClose}
@@ -173,19 +202,14 @@ export default function CreateManagerModal({
           </button>
         </div>
 
-        {/* Subtitle */}
-        <p className="text-xs text-zinc-400 mb-5 font-normal">
-          Account Profile Information
-        </p>
-
-        {/* Error notification */}
-        {formError && (
-          <div className="mb-4 rounded-xl bg-rose-500/10 border border-rose-500/20 p-3 text-xs text-rose-400">
-            {formError}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+          <div className="p-5 md:p-6 space-y-4 overflow-y-auto flex-1 min-h-0 overscroll-contain custom-scrollbar">
+            {/* Error notification */}
+            {formError && (
+              <div className="mb-4 rounded-xl bg-rose-500/10 border border-rose-500/20 p-3 text-xs text-rose-400">
+                {formError}
+              </div>
+            )}
           {/* Row 1: Name & Email */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -291,8 +315,10 @@ export default function CreateManagerModal({
             A temporary password will be sent via email. Account will remain in &ldquo;Unverified&rdquo; state until activated by the manager.
           </p>
 
+          </div>
+
           {/* Action Buttons: Cancel & Submit */}
-          <div className="flex items-center justify-end gap-3 pt-4">
+          <div className="flex items-center justify-end gap-3 p-4 md:p-5 border-t border-white/[0.06] bg-[#111622] shrink-0">
             <button
               type="button"
               onClick={onClose}
@@ -320,4 +346,6 @@ export default function CreateManagerModal({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }

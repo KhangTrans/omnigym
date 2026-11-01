@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   X,
@@ -83,6 +84,8 @@ interface TrainerDetailModalProps {
   onActionSuccess?: () => void;
 }
 
+const emptySubscribe = () => () => {};
+
 export default function TrainerDetailModal({
   trainer,
   isOpen,
@@ -91,6 +94,23 @@ export default function TrainerDetailModal({
   onActionSuccess,
 }: TrainerDetailModalProps) {
   const { toast } = useToast();
+
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  // Prevent background scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      const originalStyle = window.getComputedStyle(document.body).overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
+    }
+  }, [isOpen]);
 
   const [activeTab, setActiveTab] = useState<"info" | "certs" | "reviews">("info");
 
@@ -187,10 +207,19 @@ export default function TrainerDetailModal({
     }
   };
 
-  return (
+  if (!isOpen || !isClient) return null;
+
+  const modalContent = (
     <>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-fade-in">
-        <div className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div
+        onClick={onClose}
+        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+        style={{ isolation: "isolate" }}
+      >
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl text-left text-zinc-100"
+        >
           {/* 1. Modal Header */}
           <div className="p-4 sm:p-5 border-b border-white/[0.07] bg-[#111622] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
@@ -221,7 +250,7 @@ export default function TrainerDetailModal({
               <p className="text-xs font-semibold">Retrieving trainer details...</p>
             </div>
           ) : (
-            <div className="overflow-y-auto flex-1 p-6 space-y-6 text-xs custom-scrollbar">
+            <div className="overflow-y-auto flex-1 min-h-0 overscroll-contain p-6 space-y-6 text-xs custom-scrollbar">
               {/* Header Profile Card */}
               <div className="p-4 bg-[#090d14] rounded-xl border border-white/[0.07] flex flex-col sm:flex-row items-center sm:items-start gap-4">
                 {trainer.avatarUrl ? (
@@ -830,11 +859,12 @@ export default function TrainerDetailModal({
       {/* POPUP PHÓNG TO HÌNH ẢNH (Lightbox để xem rõ CCCD & Bằng cấp) */}
       {previewImage && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-fade-in"
+          className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/75 backdrop-blur-[2px] animate-fade-in"
+          style={{ isolation: "isolate" }}
           onClick={() => setPreviewImage(null)}
         >
           <div
-            className="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center animate-scale-in"
+            className="relative max-w-4xl w-full max-h-[85vh] flex flex-col items-center animate-scale-in"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-full flex items-center justify-between pb-3 text-white border-b border-zinc-800/80 mb-3">
@@ -862,11 +892,12 @@ export default function TrainerDetailModal({
       {/* MODAL XÁC NHẬN PHÊ DUYỆT  */}
       {isApproveOpen && trainer && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-[10000] flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+          style={{ isolation: "isolate" }}
           onClick={() => !isSubmitting && setIsApproveOpen(false)}
         >
           <div
-            className="bg-[#162032] border border-emerald-500/30 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-scale-in"
+            className="bg-[#111622] border border-emerald-500/30 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-scale-in text-left text-zinc-100"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3">
@@ -933,11 +964,12 @@ export default function TrainerDetailModal({
       {/* MODAL XÁC NHẬN TỪ CHỐI  */}
       {isRejectOpen && trainer && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-[10000] flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+          style={{ isolation: "isolate" }}
           onClick={() => !isSubmitting && setIsRejectOpen(false)}
         >
           <div
-            className="bg-[#162032] border border-rose-500/30 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-scale-in"
+            className="bg-[#111622] border border-rose-500/30 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-scale-in text-left text-zinc-100"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-3">
@@ -1017,4 +1049,6 @@ export default function TrainerDetailModal({
       )}
     </>
   );
+
+  return createPortal(modalContent, document.body);
 }

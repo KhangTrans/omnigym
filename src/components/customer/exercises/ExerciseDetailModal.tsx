@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   Flame,
@@ -24,24 +25,24 @@ interface ExerciseDetailModalProps {
   onClose: () => void;
 }
 
+const emptySubscribe = () => () => {};
+
 export function ExerciseDetailModal({
   exercise,
   isOpen,
   onClose,
 }: ExerciseDetailModalProps) {
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
   // Prevent page scroll and listen to ESC key when modal opens
   useEffect(() => {
     if (!isOpen || !exercise) return;
 
     const originalOverflow = document.body.style.overflow;
-    const originalPaddingRight = document.body.style.paddingRight;
-
-    // Calculate scrollbar width to prevent layout shift
-    const scrollBarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
-    if (scrollBarWidth > 0) {
-      document.body.style.paddingRight = `${scrollBarWidth}px`;
-    }
     document.body.style.overflow = "hidden";
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -53,12 +54,11 @@ export function ExerciseDetailModal({
 
     return () => {
       document.body.style.overflow = originalOverflow;
-      document.body.style.paddingRight = originalPaddingRight;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, exercise, onClose]);
 
-  if (!isOpen || !exercise) return null;
+  if (!isOpen || !exercise || !isClient) return null;
 
   const getLevelBadge = (level?: string | null) => {
     const formatted = formatExerciseLevel(level);
@@ -73,18 +73,19 @@ export function ExerciseDetailModal({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto overscroll-contain">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/80 backdrop-blur-xs transition-opacity overscroll-contain"
-        onClick={onClose}
-      />
-
+  const modalContent = (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[10000] flex items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+      style={{ isolation: "isolate" }}
+    >
       {/* Modal Dialog Content */}
-      <div className="relative w-full max-w-3xl rounded-2xl bg-[#111622] border border-white/[0.08] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh] my-auto overscroll-contain">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-xl rounded-2xl bg-[#111622] border border-white/[0.08] shadow-2xl overflow-hidden flex flex-col max-h-[88vh] my-auto overscroll-contain text-left text-zinc-100"
+      >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/[0.07] bg-[#111622] sticky top-0 z-20">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-white/[0.07] bg-[#111622] shrink-0">
           <div className="space-y-1 pr-4">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#090d14] text-zinc-300 border border-white/[0.07]">
@@ -115,7 +116,7 @@ export function ExerciseDetailModal({
         </div>
 
         {/* Modal Scrollable Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 overscroll-contain">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 overscroll-contain custom-scrollbar">
           {/* Video Player */}
           <div className="space-y-2">
             <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
@@ -162,7 +163,7 @@ export function ExerciseDetailModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="px-5 sm:px-6 py-3.5 border-t border-white/[0.07] bg-[#111622] flex items-center justify-between gap-3">
+        <div className="px-5 sm:px-6 py-3.5 border-t border-white/[0.07] bg-[#111622] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-1.5 text-xs text-zinc-500">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
             <span>Standard technique verified by OmniGym</span>
@@ -179,4 +180,6 @@ export function ExerciseDetailModal({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { X, AlertCircle, ShieldAlert } from "lucide-react";
 import { Customer } from "./types";
 
@@ -10,12 +11,31 @@ interface ViewLockReasonModalProps {
   onClose: () => void;
 }
 
+const emptySubscribe = () => () => {};
+
 export default function ViewLockReasonModal({
   customer,
   isOpen,
   onClose,
 }: ViewLockReasonModalProps) {
-  if (!isOpen || !customer) return null;
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  // Prevent background scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      const originalStyle = window.getComputedStyle(document.body).overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
+    }
+  }, [isOpen]);
+
+  if (!isOpen || !customer || !isClient) return null;
 
   const initials = customer.fullName
     .split(" ")
@@ -25,11 +45,18 @@ export default function ViewLockReasonModal({
     .join("")
     .toUpperCase();
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl text-left text-zinc-100">
+  const modalContent = (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+      style={{ isolation: "isolate" }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl text-left text-zinc-100"
+      >
         {/* Header Modal */}
-        <div className="p-5 border-b border-white/[0.07] flex items-center justify-between">
+        <div className="p-5 border-b border-white/[0.07] flex items-center justify-between shrink-0 bg-[#111622]">
           <h3 className="text-sm font-semibold text-white flex items-center gap-2">
             <span className="p-1 rounded-lg bg-rose-500/10 text-rose-400">
               <ShieldAlert className="w-4 h-4" />
@@ -38,7 +65,7 @@ export default function ViewLockReasonModal({
           </h3>
           <button
             onClick={onClose}
-            className="p-1 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.05] transition-colors"
+            className="p-1 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.05] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -83,7 +110,7 @@ export default function ViewLockReasonModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-zinc-200 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] rounded-xl transition-colors"
+              className="px-4 py-2 text-xs font-medium text-zinc-200 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] rounded-xl transition-colors cursor-pointer"
             >
               Close
             </button>
@@ -92,4 +119,6 @@ export default function ViewLockReasonModal({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }

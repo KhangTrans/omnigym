@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { Lock, Unlock, X, Loader2 } from "lucide-react";
 import { Staff } from "./types";
 
@@ -11,6 +12,8 @@ interface StaffStatusModalProps {
   onConfirm: () => Promise<void> | void;
 }
 
+const emptySubscribe = () => () => {};
+
 export default function StaffStatusModal({
   staff,
   isOpen,
@@ -19,7 +22,24 @@ export default function StaffStatusModal({
 }: StaffStatusModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (!isOpen || !staff) return null;
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  // Prevent background scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      const originalStyle = window.getComputedStyle(document.body).overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
+    }
+  }, [isOpen]);
+
+  if (!isOpen || !staff || !isClient) return null;
 
   const isLocking = staff.status !== "LOCKED";
 
@@ -32,10 +52,17 @@ export default function StaffStatusModal({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
-        <div className="p-5 border-b border-white/[0.06] flex items-center justify-between">
+  const modalContent = (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+      style={{ isolation: "isolate" }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100"
+      >
+        <div className="p-5 border-b border-white/[0.06] flex items-center justify-between shrink-0">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-white flex items-center gap-2">
             {isLocking ? (
               <span className="p-1 rounded-lg bg-rose-500/10 text-rose-400">
@@ -109,4 +136,6 @@ export default function StaffStatusModal({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }

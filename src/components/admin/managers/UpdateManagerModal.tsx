@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { X, Mail, Loader2, KeyRound } from "lucide-react";
 import { Manager, AccountStatus, Gender } from "./types";
 import ProvinceSelect from "@/components/ProvinceSelect";
@@ -19,6 +20,8 @@ interface UpdateManagerModalProps {
   };
 }
 
+const emptySubscribe = () => () => {};
+
 export default function UpdateManagerModal({
   isOpen,
   onClose,
@@ -26,6 +29,22 @@ export default function UpdateManagerModal({
   managerToEdit,
   showToast,
 }: UpdateManagerModalProps) {
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  // Prevent background scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      const originalStyle = window.getComputedStyle(document.body).overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
+    }
+  }, [isOpen]);
   const [formData, setFormData] = useState({
     fullName: "",
     managerCode: "",
@@ -246,14 +265,20 @@ export default function UpdateManagerModal({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">
+  if (!isOpen || !managerToEdit || !isClient) return null;
+
+  const modalContent = (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+      style={{ isolation: "isolate" }}
+    >
       <div
-        className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100"
+        className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl max-h-[82vh] flex flex-col shadow-2xl overflow-hidden text-left text-zinc-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Modal */}
-        <div className="p-5 md:p-6 border-b border-white/[0.06] flex items-start justify-between bg-[#111622]">
+        <div className="p-5 md:p-6 border-b border-white/[0.06] flex items-start justify-between bg-[#111622] shrink-0">
           <div className="space-y-1">
             <h3 className="text-base md:text-lg font-semibold text-white tracking-tight">
               Update Manager
@@ -272,15 +297,16 @@ export default function UpdateManagerModal({
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-5 md:p-6 space-y-6">
-          {formError && (
-            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400 font-medium">
-              {formError}
-            </div>
-          )}
+        {/* Form Body - scrollable */}
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+          <div className="p-5 md:p-6 space-y-6 overflow-y-auto flex-1 min-h-0 overscroll-contain custom-scrollbar">
+            {formError && (
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400 font-medium">
+                {formError}
+              </div>
+            )}
 
-          {/* Group 1: Personal info */}
+            {/* Group 1: Personal info */}
           <div className="space-y-3.5">
             <h4 className="text-xs font-semibold text-zinc-400">
               Manager Information
@@ -482,8 +508,10 @@ export default function UpdateManagerModal({
             </div>
           </div>
 
+          </div>
+
           {/* Footer Form Buttons */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-white/[0.06]">
+          <div className="flex justify-end gap-3 p-4 md:p-5 border-t border-white/[0.06] bg-[#111622] shrink-0">
             <button
               type="button"
               onClick={onClose}
@@ -511,4 +539,6 @@ export default function UpdateManagerModal({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }

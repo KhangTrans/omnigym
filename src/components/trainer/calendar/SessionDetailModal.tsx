@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import {
   CalendarDays,
   Phone,
@@ -24,26 +25,51 @@ interface SessionDetailModalProps {
   onViewPlan: (session: PersonalSessionItem) => void;
 }
 
+const emptySubscribe = () => () => {};
+
 export function SessionDetailModal({
   session,
   onClose,
   onViewPlan,
 }: SessionDetailModalProps) {
-  if (!session) return null;
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm animate-in fade-in">
-      <div className="relative w-full max-w-xl rounded-3xl border border-zinc-800 bg-[#0c1424] p-6 shadow-2xl text-white">
+  useEffect(() => {
+    if (session) {
+      const originalStyle = window.getComputedStyle(document.body).overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
+    }
+  }, [session]);
+
+  if (!session || !isClient) return null;
+
+  const modalContent = (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+      style={{ isolation: "isolate" }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-xl max-h-[88vh] flex flex-col rounded-3xl border border-white/[0.08] bg-[#0c1424] p-5 sm:p-6 shadow-2xl text-white text-left my-auto overflow-hidden"
+      >
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
+          className="absolute right-4 top-4 rounded-xl p-1.5 text-zinc-400 hover:bg-white/[0.06] hover:text-white cursor-pointer transition-colors z-10"
         >
           <X className="size-5" />
         </button>
 
-        <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+        <div className="flex items-center gap-3 shrink-0 pr-8">
+          <div className="flex size-10 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
             <CalendarDays className="size-5" />
           </div>
           <div>
@@ -54,9 +80,9 @@ export function SessionDetailModal({
           </div>
         </div>
 
-        <div className="mt-5 space-y-4">
+        <div className="mt-5 space-y-4 overflow-y-auto flex-1 min-h-0 overscroll-contain custom-scrollbar pr-1">
           {/* Time & Status */}
-          <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-4">
+          <div className="rounded-2xl border border-white/[0.07] bg-[#090d14] p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-zinc-400">Session Time</p>
@@ -72,12 +98,12 @@ export function SessionDetailModal({
           </div>
 
           {/* Customer Details */}
-          <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-4">
+          <div className="rounded-2xl border border-white/[0.07] bg-[#090d14] p-4">
             <div className="flex items-center gap-3">
               <Avatar
                 name={session.customer.fullName}
                 src={session.customer.avatarUrl || undefined}
-                className="size-12 shrink-0 border border-zinc-700"
+                className="size-12 shrink-0 border border-white/[0.08]"
               />
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-zinc-400">Client</p>
@@ -99,7 +125,7 @@ export function SessionDetailModal({
 
           {/* Package & Plan */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-3.5">
+            <div className="rounded-2xl border border-white/[0.07] bg-[#090d14] p-3.5">
               <span className="text-[11px] text-zinc-400 flex items-center gap-1">
                 <PackageIcon className="size-3 text-emerald-400" /> Package
               </span>
@@ -112,7 +138,7 @@ export function SessionDetailModal({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-3.5">
+            <div className="rounded-2xl border border-white/[0.07] bg-[#090d14] p-3.5">
               <span className="text-[11px] text-zinc-400 flex items-center gap-1">
                 <Activity className="size-3 text-cyan-400" /> Lesson Plan
               </span>
@@ -126,7 +152,7 @@ export function SessionDetailModal({
           </div>
 
           {/* Booking Policy Verification */}
-          <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-3.5 space-y-2 text-xs">
+          <div className="rounded-2xl border border-white/[0.07] bg-[#090d14] p-3.5 space-y-2 text-xs">
             <div className="flex items-center justify-between text-zinc-300">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="size-4 text-emerald-400" />
@@ -156,7 +182,7 @@ export function SessionDetailModal({
 
           {/* Session Notes */}
           {session.sessionNotes && (
-            <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-3 text-xs text-zinc-300">
+            <div className="rounded-2xl border border-white/[0.07] bg-[#090d14] p-3 text-xs text-zinc-300">
               <span className="font-bold text-zinc-400">Notes:</span>{" "}
               {session.sessionNotes}
             </div>
@@ -164,12 +190,12 @@ export function SessionDetailModal({
         </div>
 
         {/* Action buttons */}
-        <div className="mt-6 pt-3.5 border-t border-zinc-800/80 grid grid-cols-3 gap-2.5 sm:gap-3 w-full">
+        <div className="mt-5 pt-3.5 border-t border-white/[0.07] grid grid-cols-3 gap-2.5 sm:gap-3 w-full shrink-0">
           <Button
             type="button"
             variant="outline"
             onClick={onClose}
-            className="w-full h-10 text-xs font-semibold flex items-center justify-center shadow-sm cursor-pointer"
+            className="w-full h-10 text-xs font-semibold flex items-center justify-center shadow-sm cursor-pointer border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-200"
           >
             Close
           </Button>
@@ -178,7 +204,7 @@ export function SessionDetailModal({
             type="button"
             variant="outline"
             onClick={() => onViewPlan(session)}
-            className="w-full h-10 border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/10 hover:text-cyan-300 font-semibold flex items-center justify-center gap-1.5 shadow-sm text-xs px-2 truncate cursor-pointer"
+            className="w-full h-10 border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/10 hover:text-cyan-300 font-semibold flex items-center justify-center gap-1.5 shadow-sm text-xs px-2 truncate cursor-pointer bg-cyan-950/20"
             title="View Lesson Plan"
           >
             <Dumbbell className="size-3.5 text-cyan-400 shrink-0" />
@@ -241,4 +267,6 @@ export function SessionDetailModal({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }
