@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
-import { X, User, Phone, Mail, Calendar, MapPin, Activity, ShieldCheck, HeartPulse } from "lucide-react";
+import React, { useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { X, User, Phone, Mail, Calendar, MapPin, Activity, HeartPulse } from "lucide-react";
 import { Customer, ACCOUNT_STATUS_CONFIG, GENDER_CONFIG } from "./types";
 
 interface CustomerDetailModalProps {
@@ -11,13 +12,32 @@ interface CustomerDetailModalProps {
   onToggleStatus?: (customer: Customer) => void;
 }
 
+const emptySubscribe = () => () => {};
+
 export default function CustomerDetailModal({
   customer,
   isOpen,
   onClose,
   onToggleStatus,
 }: CustomerDetailModalProps) {
-  if (!isOpen || !customer) return null;
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  // Prevent background scroll when modal is open
+  useEffect(() => {
+    if (isOpen) {
+      const originalStyle = window.getComputedStyle(document.body).overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
+    }
+  }, [isOpen]);
+
+  if (!isOpen || !customer || !isClient) return null;
 
   const formatDate = (dateStr?: string | Date | null) => {
     if (!dateStr) return "Not updated";
@@ -35,11 +55,18 @@ export default function CustomerDetailModal({
     dot: "bg-zinc-400",
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto">
-      <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100">
+  const modalContent = (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+      style={{ isolation: "isolate" }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100"
+      >
         {/* Header Modal */}
-        <div className="p-5 md:p-6 border-b border-white/[0.07] flex items-start justify-between bg-[#111622]">
+        <div className="p-5 md:p-6 border-b border-white/[0.07] flex items-start justify-between bg-[#111622] shrink-0">
           <div className="space-y-1">
             <h3 className="text-lg md:text-xl font-bold text-white tracking-tight">
               Customer Profile Details
@@ -51,7 +78,7 @@ export default function CustomerDetailModal({
 
           <button
             onClick={onClose}
-            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors"
+            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer"
             title="Close"
           >
             <X className="w-5 h-5" />
@@ -59,7 +86,7 @@ export default function CustomerDetailModal({
         </div>
 
         {/* Content Body */}
-        <div className="p-5 md:p-6 space-y-6 overflow-y-auto flex-1 custom-scrollbar">
+        <div className="p-5 md:p-6 space-y-6 overflow-y-auto flex-1 min-h-0 overscroll-contain custom-scrollbar">
           {/* Nhóm 1: Thông tin cơ bản */}
           <div className="space-y-3.5">
             <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
@@ -205,12 +232,12 @@ export default function CustomerDetailModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 md:p-5 border-t border-white/[0.07] bg-[#111622] flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 md:p-5 border-t border-white/[0.07] bg-[#111622] flex flex-wrap items-center justify-between gap-3 shrink-0">
           {onToggleStatus && (
             <button
               type="button"
               onClick={() => onToggleStatus(customer)}
-              className={`px-4 py-2 text-xs font-semibold rounded-xl transition-colors border ${
+              className={`px-4 py-2 text-xs font-semibold rounded-xl transition-colors border cursor-pointer ${
                 customer.status === "ACTIVE"
                   ? "bg-rose-500/10 text-rose-400 border-rose-500/30 hover:bg-rose-500/20"
                   : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20"
@@ -223,7 +250,7 @@ export default function CustomerDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="ml-auto px-4 py-2 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-200 text-xs font-semibold rounded-xl transition-colors"
+            className="ml-auto px-4 py-2 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-200 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
           >
             Close
           </button>
@@ -231,4 +258,6 @@ export default function CustomerDetailModal({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }
