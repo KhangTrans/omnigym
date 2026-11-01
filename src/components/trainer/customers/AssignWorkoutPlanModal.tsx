@@ -460,7 +460,7 @@ export function AssignWorkoutPlanModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl w-full bg-[#111622] border border-white/[0.08] text-zinc-100 p-5 sm:p-6 rounded-xl shadow-2xl max-h-[92vh] overflow-y-auto overflow-x-hidden">
+      <DialogContent className="max-w-2xl w-full bg-[#111622] border border-white/[0.08] text-zinc-100 p-5 sm:p-6 rounded-2xl shadow-2xl max-h-[88vh] overflow-y-auto min-h-0 overscroll-contain custom-scrollbar overflow-x-hidden">
         <DialogHeader>
           <div className="flex items-center gap-2 text-blue-400 text-xs font-bold uppercase tracking-wider mb-1">
             <span>AI Workout Plan & Schedule Assignment</span>
