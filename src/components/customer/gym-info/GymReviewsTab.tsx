@@ -162,15 +162,12 @@ export default function GymReviewsTab({
 
                 {rev.reply && (
                   <div className="p-3 bg-[#111622] rounded-lg border border-white/[0.07] text-zinc-400 text-[11px] space-y-1">
-                    <strong className="text-emerald-400 font-semibold block">Reply from OmniGym:</strong>
+                    <strong className="text-emerald-400 font-semibold block">OmniGym Customer Support Staff:</strong>
                     <p>{rev.reply}</p>
                   </div>
                 )}
 
-                <div className="pt-2 border-t border-white/[0.07] flex justify-between items-center text-[10px] text-zinc-500">
-                  <span className="px-2 py-0.5 bg-[#111622] rounded text-emerald-400 border border-white/[0.07]">
-                    #GymExperience
-                  </span>
+                <div className="pt-2 border-t border-white/[0.07] flex justify-end items-center text-[10px] text-zinc-500">
                   <span className="tabular-nums">{rev.date}</span>
                 </div>
               </div>

@@ -4,6 +4,9 @@ import React, { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import {
   CalendarDays,
+  AlertCircle,
+  Clock,
+  CheckCircle,
   Phone,
   Package as PackageIcon,
   Activity,
@@ -18,11 +21,13 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PersonalSessionItem } from "./types";
 import { formatTime, formatFullDate, getSessionTimeStatus } from "./calendar-utils";
+import { TrainerRescheduleModal } from "./TrainerRescheduleModal";
 
 interface SessionDetailModalProps {
   session: PersonalSessionItem | null;
   onClose: () => void;
   onViewPlan: (session: PersonalSessionItem) => void;
+  onRescheduleSuccess?: () => void;
 }
 
 const emptySubscribe = () => () => {};
@@ -31,7 +36,11 @@ export function SessionDetailModal({
   session,
   onClose,
   onViewPlan,
+  onRescheduleSuccess,
 }: SessionDetailModalProps) {
+  const [rescheduleModalOpen, setRescheduleModalOpen] = React.useState(false);
+  const [toastMessage, setToastMessage] = React.useState<string | null>(null);
+
   const isClient = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -47,6 +56,20 @@ export function SessionDetailModal({
       };
     }
   }, [session]);
+
+  const handleOpenReschedule = () => {
+    if (!session) return;
+    const fourHoursMs = 4 * 60 * 60 * 1000;
+    const timeUntilStart = new Date(session.startTime).getTime() - Date.now();
+    if (timeUntilStart < fourHoursMs) {
+      setToastMessage(
+        "Rescheduling is only permitted at least 4 hours prior to session start time."
+      );
+      setTimeout(() => setToastMessage(null), 4000);
+      return;
+    }
+    setRescheduleModalOpen(true);
+  };
 
   if (!session || !isClient) return null;
 
@@ -96,6 +119,28 @@ export function SessionDetailModal({
               <StatusBadge status={session.status.toLowerCase()} />
             </div>
           </div>
+
+          {/* Pending Reschedule Request Banner (UC-25) */}
+          {session.rescheduleTime && (
+            <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-300 space-y-1.5">
+              <div className="flex items-center gap-2 font-bold text-amber-400">
+                <AlertCircle className="size-4 shrink-0" />
+                <span>Client Requested Reschedule:</span>
+              </div>
+              <p className="text-zinc-200">
+                Proposed Time Slot:{" "}
+                <strong className="text-white">
+                  {formatTime(session.rescheduleTime)} –{" "}
+                  {formatFullDate(session.rescheduleTime)}
+                </strong>
+              </p>
+              {session.rescheduleReason && (
+                <p className="text-zinc-400 italic text-[11px]">
+                  Reason: &quot;{session.rescheduleReason}&quot;
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Customer Details */}
           <div className="rounded-2xl border border-white/[0.07] bg-[#090d14] p-4">
@@ -190,7 +235,19 @@ export function SessionDetailModal({
         </div>
 
         {/* Action buttons */}
-        <div className="mt-5 pt-3.5 border-t border-white/[0.07] grid grid-cols-3 gap-2.5 sm:gap-3 w-full shrink-0">
+        <div className="mt-5 pt-3.5 border-t border-white/[0.07] flex flex-col gap-2.5 w-full shrink-0">
+          {session.status === "SCHEDULED" && !session.rescheduleTime && (
+            <button
+              type="button"
+              onClick={handleOpenReschedule}
+              className="w-full h-9 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+            >
+              <Clock className="size-3.5 text-amber-400 shrink-0" />
+              <span>Request Reschedule</span>
+            </button>
+          )}
+
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 w-full">
           <Button
             type="button"
             variant="outline"
@@ -263,8 +320,34 @@ export function SessionDetailModal({
               </span>
             </Button>
           )}
+          </div>
         </div>
       </div>
+
+      {/* Reschedule Proposal Modal */}
+      <TrainerRescheduleModal
+        isOpen={rescheduleModalOpen}
+        session={session}
+        onClose={() => setRescheduleModalOpen(false)}
+        onSuccess={(msg) => {
+          setToastMessage(msg);
+          if (onRescheduleSuccess) {
+            onRescheduleSuccess();
+          }
+          setTimeout(() => {
+            setToastMessage(null);
+            onClose();
+          }, 1500);
+        }}
+      />
+
+      {/* Toast Alert */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-[10001] rounded-2xl bg-zinc-900 border border-emerald-500/40 text-emerald-400 p-4 shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4">
+          <CheckCircle className="size-5 shrink-0 text-emerald-400" />
+          <span className="text-xs font-semibold">{toastMessage}</span>
+        </div>
+      )}
     </div>
   );
 
