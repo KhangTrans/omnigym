@@ -55,6 +55,8 @@ export interface CustomerScheduleSession {
   isAdvanceBookingCompliant: boolean;
   canReschedule: boolean;
   hoursUntilStart: number;
+  rescheduleTime?: string | null;
+  rescheduleReason?: string | null;
 }
 
 export interface CustomerAvailabilitySlot {

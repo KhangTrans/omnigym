@@ -848,6 +848,15 @@ export function TrainerCalendar() {
                                     </span>
                                   </div>
 
+                                  {s.rescheduleTime && (
+                                    <div className="mt-1">
+                                      <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-amber-300">
+                                        <Clock className="size-2.5" />
+                                        <span>Reschedule Requested</span>
+                                      </span>
+                                    </div>
+                                  )}
+
                                   {/* 3. Customer Info */}
                                   <div className="mt-2 flex items-center gap-2">
                                     <Avatar
@@ -979,6 +988,28 @@ export function TrainerCalendar() {
                     <StatusBadge status={selectedSession.status.toLowerCase()} />
                   </div>
                 </div>
+
+                {/* Pending Reschedule Request Banner (UC-25) */}
+                {selectedSession.rescheduleTime && (
+                  <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs text-amber-300 space-y-1.5">
+                    <div className="flex items-center gap-2 font-bold text-amber-400">
+                      <AlertCircle className="size-4 shrink-0" />
+                      <span>Client Requested Reschedule:</span>
+                    </div>
+                    <p className="text-zinc-200">
+                      Proposed Time Slot:{" "}
+                      <strong className="text-white">
+                        {formatTime(selectedSession.rescheduleTime)} –{" "}
+                        {formatFullDate(selectedSession.rescheduleTime)}
+                      </strong>
+                    </p>
+                    {selectedSession.rescheduleReason && (
+                      <p className="text-zinc-400 italic text-[11px]">
+                        Reason: &quot;{selectedSession.rescheduleReason}&quot;
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {/* Customer Details */}
                 <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-4">

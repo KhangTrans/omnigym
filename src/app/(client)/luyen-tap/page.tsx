@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import useSWR from "swr";
 import {
   Clock,
+  AlertCircle,
   CheckCircle,
   User,
   Video,
@@ -99,6 +100,14 @@ export default function ClientWorkoutsPage() {
   const [sessionDetailModalOpen, setSessionDetailModalOpen] = useState(false);
   const [modalSession, setModalSession] = useState<CustomerScheduleSession | null>(null);
 
+  // Reschedule request modal (UC-25)
+  const [rescheduleModalOpen, setRescheduleModalOpen] = useState(false);
+  const [rescheduleDate, setRescheduleDate] = useState("");
+  const [rescheduleTime, setRescheduleTime] = useState("");
+  const [rescheduleReason, setRescheduleReason] = useState("");
+  const [isSubmittingReschedule, setIsSubmittingReschedule] = useState(false);
+  const [rescheduleError, setRescheduleError] = useState<string | null>(null);
+
   // Restore view mode from localStorage
   useEffect(() => {
     try {
@@ -190,6 +199,90 @@ export default function ClientWorkoutsPage() {
     setTimeout(() => {
       setToastMessage(null);
     }, 4000);
+  };
+
+  // Open reschedule modal (UC-25)
+  const handleOpenRescheduleModal = (session: CustomerScheduleSession) => {
+    if (session.hoursUntilStart < 4) {
+      showToast(
+        "Rescheduling is only permitted at least 4 hours prior to session start time."
+      );
+      return;
+    }
+    // Mặc định gợi ý sang ngày kế tiếp để không bị trùng khung giờ hiện tại
+    const sessionD = new Date(session.date);
+    const nextDay = new Date(sessionD);
+    nextDay.setDate(nextDay.getDate() + 1);
+    setRescheduleDate(formatLocalDate(nextDay));
+    setRescheduleTime(session.startTime || "09:00");
+    setRescheduleReason(session.rescheduleReason || "");
+    setRescheduleError(null);
+    setRescheduleModalOpen(true);
+  };
+
+  // Submit reschedule request (UC-25)
+  const handleSubmitReschedule = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!modalSession) return;
+    if (!rescheduleDate || !rescheduleTime) {
+      setRescheduleError("Please select a proposed date and start time.");
+      return;
+    }
+    if (rescheduleReason.trim().length < 5) {
+      setRescheduleError("Reason must be at least 5 characters long.");
+      return;
+    }
+
+    const proposedDateTime = new Date(`${rescheduleDate}T${rescheduleTime}:00`);
+    if (isNaN(proposedDateTime.getTime())) {
+      setRescheduleError("Please select a valid date and time.");
+      return;
+    }
+
+    // 1. Không được chọn thời gian trong quá khứ
+    if (proposedDateTime.getTime() <= Date.now()) {
+      setRescheduleError("Proposed time cannot be in the past.");
+      return;
+    }
+
+    // 2. Không được chọn trùng chính xác khung giờ hiện tại
+    if (
+      rescheduleDate === modalSession.date &&
+      rescheduleTime === modalSession.startTime
+    ) {
+      setRescheduleError(
+        "Proposed time cannot be the same as the current session time."
+      );
+      return;
+    }
+
+    // 3. Khung giờ mới đề xuất phải cách thời điểm hiện tại tối thiểu 4 tiếng
+    const fourHoursMs = 4 * 60 * 60 * 1000;
+    if (proposedDateTime.getTime() - Date.now() < fourHoursMs) {
+      setRescheduleError(
+        "Proposed time must be at least 4 hours from the current time."
+      );
+      return;
+    }
+
+    setIsSubmittingReschedule(true);
+    setRescheduleError(null);
+    try {
+      await api.post(`/api/workout-plans/sessions/${modalSession.id}/reschedule-request`, {
+        proposedStartTime: proposedDateTime.toISOString(),
+        reason: rescheduleReason.trim(),
+      });
+
+      showToast("Reschedule request submitted to trainer successfully!");
+      setRescheduleModalOpen(false);
+      setSessionDetailModalOpen(false);
+      mutate();
+    } catch (err: unknown) {
+      const error = err as Error;
+      setRescheduleError(error?.message || "Failed to submit reschedule request. Please try again!");
+    } finally {
+      setIsSubmittingReschedule(false);
+    }
   };
 
   // Open exercise guide
@@ -419,6 +512,24 @@ export default function ClientWorkoutsPage() {
               style={{ colorScheme: "dark" }}
               className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-zinc-900/60"
             >
+              {/* Pending Reschedule Alert (UC-25) */}
+              {modalSession.rescheduleTime && (
+                <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 flex items-start gap-3 text-xs text-amber-300">
+                  <AlertCircle className="size-4 shrink-0 text-amber-400 mt-0.5" />
+                  <div>
+                    <span className="font-bold">Pending Trainer Review for Reschedule:</span>
+                    <p className="text-zinc-300 mt-0.5">
+                      Proposed Time: {new Date(modalSession.rescheduleTime).toLocaleString("en-US")}
+                    </p>
+                    {modalSession.rescheduleReason && (
+                      <p className="text-zinc-400 italic text-[11px] mt-0.5">
+                        Reason: &quot;{modalSession.rescheduleReason}&quot;
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Trainer & Package Info Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-zinc-900/60 border border-zinc-800">
@@ -586,7 +697,19 @@ export default function ClientWorkoutsPage() {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 sm:px-6 border-t border-zinc-800 flex justify-end gap-2 bg-zinc-900/40 shrink-0">
+            <div className="p-4 sm:px-6 border-t border-zinc-800 flex justify-between items-center gap-2 bg-zinc-900/40 shrink-0">
+              <div>
+                {modalSession.status === "SCHEDULED" && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenRescheduleModal(modalSession)}
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500/15 border border-amber-500/30 hover:bg-amber-500/25 text-amber-300 transition cursor-pointer flex items-center gap-1.5 shadow-sm"
+                  >
+                    <Clock className="size-3.5" />
+                    <span>Request Reschedule</span>
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => setSessionDetailModalOpen(false)}
@@ -595,6 +718,135 @@ export default function ClientWorkoutsPage() {
                 Close
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* UC-25: RESCHEDULE REQUEST MODAL */}
+      {rescheduleModalOpen && modalSession && (
+        <div
+          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] flex items-center justify-center p-4 animate-in fade-in duration-150"
+          onClick={() => setRescheduleModalOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-lg rounded-3xl border border-zinc-800 bg-[#0c1424] shadow-2xl text-white overflow-hidden animate-in zoom-in-95 duration-150 p-6 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-zinc-800 pb-4">
+              <div>
+                <h3 className="text-lg font-black text-white flex items-center gap-2">
+                  <Clock className="size-5 text-amber-400" />
+                  Request Session Reschedule
+                </h3>
+                <p className="text-xs text-zinc-400 mt-1">
+                  Submit a reschedule proposal to Trainer {modalSession.trainerName}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRescheduleModalOpen(false)}
+                className="rounded-xl p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white transition cursor-pointer"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
+            {/* Current Session Summary */}
+            <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-3.5 text-xs space-y-1">
+              <span className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">
+                Current Session
+              </span>
+              <p className="font-semibold text-white">
+                {modalSession.planName}
+              </p>
+              <p className="text-zinc-300 font-mono">
+                {modalSession.startTime} – {modalSession.endTime}, {modalSession.date} ({modalSession.dayLabel})
+              </p>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleSubmitReschedule} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-zinc-300">
+                    Proposed New Date <span className="text-rose-400">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    min={formatLocalDate(new Date())}
+                    value={rescheduleDate}
+                    onChange={(e) => setRescheduleDate(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-white text-xs focus:outline-none focus:border-emerald-500/50"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-zinc-300">
+                    Proposed Start Time <span className="text-rose-400">*</span>
+                  </label>
+                  <input
+                    type="time"
+                    required
+                    min="06:00"
+                    max="21:00"
+                    value={rescheduleTime}
+                    onChange={(e) => setRescheduleTime(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-white text-xs focus:outline-none focus:border-emerald-500/50"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-zinc-300">
+                  Reason for Reschedule <span className="text-rose-400">*</span>
+                </label>
+                <textarea
+                  required
+                  rows={3}
+                  minLength={5}
+                  maxLength={255}
+                  value={rescheduleReason}
+                  onChange={(e) => setRescheduleReason(e.target.value)}
+                  placeholder="Enter reason for reschedule request (minimum 5 characters)..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-white text-xs focus:outline-none focus:border-emerald-500/50 resize-none"
+                />
+              </div>
+
+              {/* Policy note */}
+              <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-[11px] text-amber-300 leading-relaxed">
+                <strong>Reschedule Policy:</strong> Requests must be submitted at least 4 hours before session start time and within package validity. Your Trainer will review available slots and process your request.
+              </div>
+
+              {rescheduleError && (
+                <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-xs text-rose-400">
+                  {rescheduleError}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2.5 pt-2 border-t border-zinc-800">
+                <button
+                  type="button"
+                  onClick={() => setRescheduleModalOpen(false)}
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmittingReschedule}
+                  className="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-zinc-950 transition cursor-pointer flex items-center gap-1.5 shadow-md shadow-emerald-500/20"
+                >
+                  {isSubmittingReschedule ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin" />
+                      <span>Submitting...</span>
+                    </>
+                  ) : (
+                    <span>Submit Request</span>
+                  )}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
