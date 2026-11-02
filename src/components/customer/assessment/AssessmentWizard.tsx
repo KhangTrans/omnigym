@@ -111,6 +111,12 @@ export default function AssessmentWizard() {
                   res.data.assessment.medicalHistory?.injuryDetails ?? "",
                 hasSevereInjury:
                   res.data.assessment.medicalHistory?.hasSevereInjury ?? false,
+                digestiveConditions:
+                  res.data.assessment.medicalHistory?.digestiveConditions ?? [
+                    "No digestive conditions",
+                  ],
+                digestiveDetails:
+                  res.data.assessment.medicalHistory?.digestiveDetails ?? "",
               },
               fitnessGoals: {
                 primaryGoal:
@@ -123,8 +129,21 @@ export default function AssessmentWizard() {
                   res.data.assessment.lifestyleHabits?.activityLevel ?? "MODERATE",
                 sleepHoursPerNight:
                   res.data.assessment.lifestyleHabits?.sleepHoursPerNight ?? 7,
+                mealsPerDay:
+                  res.data.assessment.lifestyleHabits?.mealsPerDay ?? 3,
+                dailyBudget:
+                  res.data.assessment.lifestyleHabits?.dailyBudget ??
+                  "100,000 - 150,000 VND / day",
+                allergies:
+                  res.data.assessment.lifestyleHabits?.allergies ?? [
+                    "No food allergies",
+                  ],
+                allergiesOther:
+                  res.data.assessment.lifestyleHabits?.allergiesOther ?? "",
                 dietaryHabit:
-                  res.data.assessment.lifestyleHabits?.dietaryHabit ?? "",
+                  res.data.assessment.lifestyleHabits?.dietaryHabit ?? "Standard / Balanced",
+                dietaryNotes:
+                  res.data.assessment.lifestyleHabits?.dietaryNotes ?? "",
               },
               bodyMetrics: {
                 heightCm:
@@ -211,6 +230,23 @@ export default function AssessmentWizard() {
         scrollToField("injuryDetailsInput");
         return false;
       }
+      if (
+        !formData.medicalHistory.digestiveConditions ||
+        formData.medicalHistory.digestiveConditions.length === 0
+      ) {
+        setValidationError("Please select your digestive health condition.");
+        toast.error("Please select your digestive condition status");
+        return false;
+      }
+      if (
+        formData.medicalHistory.digestiveConditions.includes("Other") &&
+        (!formData.medicalHistory.digestiveDetails ||
+          formData.medicalHistory.digestiveDetails.trim() === "")
+      ) {
+        setValidationError("Please specify your other digestive conditions.");
+        toast.error("Please enter other digestive details");
+        return false;
+      }
       return true;
     }
 
@@ -259,6 +295,54 @@ export default function AssessmentWizard() {
         formData.lifestyleHabits.sleepHoursPerNight > 24
       ) {
         setValidationError("Sleep duration must be between 1 and 24 hours.");
+        return false;
+      }
+      if (!formData.lifestyleHabits.dietaryHabit?.trim()) {
+        setValidationError("Please select your dietary regimen or specify your eating habits.");
+        toast.error("Please select a dietary regimen");
+        return false;
+      }
+      if (
+        formData.lifestyleHabits.dietaryHabit === "Other" &&
+        (!formData.lifestyleHabits.dietaryNotes ||
+          formData.lifestyleHabits.dietaryNotes.trim() === "")
+      ) {
+        setValidationError("Please specify your custom dietary regimen.");
+        toast.error("Please specify your custom dietary regimen");
+        return false;
+      }
+      if (
+        !formData.lifestyleHabits.mealsPerDay ||
+        formData.lifestyleHabits.mealsPerDay < 1
+      ) {
+        setValidationError("Please select daily meal frequency.");
+        toast.error("Please select daily meal frequency");
+        return false;
+      }
+      if (
+        !formData.lifestyleHabits.dailyBudget ||
+        formData.lifestyleHabits.dailyBudget.trim() === "" ||
+        formData.lifestyleHabits.dailyBudget === "Other"
+      ) {
+        setValidationError("Please select or enter your daily food budget.");
+        toast.error("Please enter your custom daily food budget");
+        return false;
+      }
+      if (
+        !formData.lifestyleHabits.allergies ||
+        formData.lifestyleHabits.allergies.length === 0
+      ) {
+        setValidationError("Please select your food allergy status.");
+        toast.error("Please select food allergies or choose No allergies");
+        return false;
+      }
+      if (
+        formData.lifestyleHabits.allergies.includes("Other") &&
+        (!formData.lifestyleHabits.allergiesOther ||
+          formData.lifestyleHabits.allergiesOther.trim() === "")
+      ) {
+        setValidationError("Please specify your other food allergies.");
+        toast.error("Please specify your other food allergies");
         return false;
       }
       return true;
@@ -354,6 +438,8 @@ export default function AssessmentWizard() {
           hasSpineOrJointInjuries: formData.medicalHistory.hasSpineOrJointInjuries,
           injuryDetails: formData.medicalHistory.injuryDetails?.trim() || undefined,
           hasSevereInjury: formData.medicalHistory.hasSevereInjury,
+          digestiveConditions: formData.medicalHistory.digestiveConditions,
+          digestiveDetails: formData.medicalHistory.digestiveDetails?.trim() || undefined,
         },
         fitnessGoals: {
           primaryGoal: formData.fitnessGoals.primaryGoal,
@@ -362,7 +448,12 @@ export default function AssessmentWizard() {
         lifestyleHabits: {
           activityLevel: formData.lifestyleHabits.activityLevel,
           sleepHoursPerNight: Number(formData.lifestyleHabits.sleepHoursPerNight),
-          dietaryHabit: formData.lifestyleHabits.dietaryHabit?.trim() || undefined,
+          dietaryHabit: formData.lifestyleHabits.dietaryHabit,
+          dietaryNotes: formData.lifestyleHabits.dietaryNotes?.trim() || undefined,
+          mealsPerDay: Number(formData.lifestyleHabits.mealsPerDay),
+          dailyBudget: formData.lifestyleHabits.dailyBudget,
+          allergies: formData.lifestyleHabits.allergies,
+          allergiesOther: formData.lifestyleHabits.allergiesOther?.trim() || undefined,
         },
         bodyMetrics: {
           heightCm: Number(formData.bodyMetrics.heightCm),
