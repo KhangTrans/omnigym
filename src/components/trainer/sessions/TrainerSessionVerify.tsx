@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { QrCode, RefreshCw, Loader2, Clock } from "lucide-react";
+import { QrCode, RefreshCw, Loader2, Clock, CheckCircle2 } from "lucide-react";
 import QRCode from "qrcode";
 import { toast } from "@/lib/toast";
 
@@ -9,6 +9,7 @@ import { ButtonLink, OPage, Panel } from "@/components/ops/kit";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatTime } from "@/lib/format";
 import { api } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
 import { useId } from "../useId";
 
 interface VerificationData {
@@ -28,6 +29,9 @@ export function TrainerSessionVerify() {
   const [data, setData] = useState<VerificationData | null>(null);
   const [qrImageUrl, setQrImageUrl] = useState<string | null>(null);
   const [timeLeft, setTimeLeft] = useState<number>(0);
+  const [isCompleted, setIsCompleted] = useState<boolean>(false);
+  const [completedAt, setCompletedAt] = useState<string | null>(null);
+  const [verifyMethod, setVerifyMethod] = useState<string | null>(null);
 
   // Generate OTP and dynamic QR verification code (UC-40.3)
   const handleInitiateCompletion = useCallback(async () => {
@@ -64,9 +68,96 @@ export function TrainerSessionVerify() {
     }
   }, [sessionId]);
 
+  // Check initial session status on mount
+  useEffect(() => {
+    if (!sessionId) return;
+    const currentSessionId = sessionId;
+    let isMounted = true;
+
+    async function fetchInitialStatus() {
+      try {
+        const res = await api.get<any>(
+          `/api/workout-plans/sessions/${currentSessionId}/status`
+        );
+        const payload = (
+          res && typeof res === "object" && "data" in res && res.data
+            ? res.data
+            : res
+        ) as any;
+
+        if (isMounted && payload) {
+          if (payload.isCompleted) {
+            setIsCompleted(true);
+            setCompletedAt(payload.completedAt);
+            setVerifyMethod(payload.verifyMethod);
+          }
+          setData((prev) =>
+            prev
+              ? prev
+              : {
+                  sessionId: currentSessionId,
+                  otp: "",
+                  qrPayload: "",
+                  expiresInSeconds: 0,
+                  customerName: payload.customerName || "Member",
+                  planName: payload.planName || "Personal Training Session",
+                  startTime: new Date().toISOString(),
+                  endTime: new Date().toISOString(),
+                }
+          );
+        }
+      } catch {
+        // Silently continue if session not yet initiated
+      }
+    }
+
+    fetchInitialStatus();
+    return () => {
+      isMounted = false;
+    };
+  }, [sessionId]);
+
+  // Poll session status every 3 seconds to auto-detect student completion (UC-32 / BR-041)
+  useEffect(() => {
+    if (!sessionId || isCompleted) return;
+
+    let isMounted = true;
+
+    const checkStatus = async () => {
+      try {
+        const res = await api.get<any>(
+          `/api/workout-plans/sessions/${sessionId}/status`
+        );
+        const payload = (
+          res && typeof res === "object" && "data" in res && res.data
+            ? res.data
+            : res
+        ) as any;
+
+        if (isMounted && payload && payload.isCompleted) {
+          setIsCompleted(true);
+          setCompletedAt(payload.completedAt || new Date().toISOString());
+          setVerifyMethod(payload.verifyMethod || "OTP");
+          toast.success("Member has verified attendance successfully!");
+        }
+      } catch {
+        // Network blip ignored
+      }
+    };
+
+    // Run check immediately on mount, then poll every 3 seconds
+    checkStatus();
+    const interval = setInterval(checkStatus, 3000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
+  }, [sessionId, isCompleted]);
+
   // Countdown timer for 10-minute expiration window (BR-041)
   useEffect(() => {
-    if (!data || timeLeft <= 0) return;
+    if (!data || timeLeft <= 0 || isCompleted) return;
 
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
@@ -79,7 +170,7 @@ export function TrainerSessionVerify() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [data, timeLeft]);
+  }, [data, timeLeft, isCompleted]);
 
   const formatCountdown = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -87,7 +178,7 @@ export function TrainerSessionVerify() {
     return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
-  const isExpired = data !== null && timeLeft <= 0;
+  const isExpired = data !== null && timeLeft <= 0 && !isCompleted;
 
   return (
     <OPage
@@ -101,10 +192,54 @@ export function TrainerSessionVerify() {
       }
     >
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Left Panel: Verification Method (QR & OTP) */}
+        {/* Left Panel: Verification Method (QR & OTP) or Success State */}
         <Panel title="Verification Method">
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/30 p-8 text-center min-h-[360px]">
-            {data && qrImageUrl ? (
+            {isCompleted ? (
+              /* COMPLETED SUCCESS STATE (Auto-detected from student verification) */
+              <div className="flex flex-col items-center space-y-4 py-4 animate-fade-in">
+                <div className="size-16 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shadow-lg shadow-emerald-500/10">
+                  <CheckCircle2 className="size-10" />
+                </div>
+                <div className="space-y-1.5">
+                  <h3 className="text-xl font-bold text-white">
+                    Workout Session Verified!
+                  </h3>
+                  <p className="text-xs text-zinc-300 max-w-sm mx-auto leading-relaxed">
+                    Member{" "}
+                    <span className="font-semibold text-emerald-400">
+                      {data?.customerName || "Student"}
+                    </span>{" "}
+                    has confirmed attendance via{" "}
+                    <span className="font-semibold text-white">
+                      {verifyMethod === "QR_SCAN" ? "QR Scanner" : "OTP Code"}
+                    </span>
+                    .
+                  </p>
+                  {completedAt && (
+                    <p className="text-[11px] text-zinc-400 font-mono">
+                      Completed at: {formatDate(completedAt)} {formatTime(completedAt)}
+                    </p>
+                  )}
+                </div>
+                <div className="pt-3 flex gap-3">
+                  <ButtonLink
+                    variant="outline"
+                    to="/trainer/calendar"
+                    className="text-xs font-semibold"
+                  >
+                    Back to Schedule
+                  </ButtonLink>
+                  <ButtonLink
+                    to={`/trainer/sessions/${sessionId}/feedback`}
+                    className="bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold"
+                  >
+                    Post Session Notes
+                  </ButtonLink>
+                </div>
+              </div>
+            ) : data && qrImageUrl ? (
+              /* ACTIVE QR & OTP VERIFICATION DISPLAY */
               <div className="flex flex-col items-center space-y-4">
                 <div className="rounded-xl overflow-hidden bg-white p-2 shadow-lg border border-zinc-200">
                   <img
@@ -160,6 +295,7 @@ export function TrainerSessionVerify() {
                 )}
               </div>
             ) : (
+              /* INITIAL GENERATE BUTTON */
               <div className="space-y-4">
                 <div className="mx-auto flex size-24 items-center justify-center rounded-full bg-zinc-800/60 border border-zinc-700">
                   <QrCode className="size-12 text-zinc-400" />
@@ -193,10 +329,23 @@ export function TrainerSessionVerify() {
           </div>
         </Panel>
 
-        {/* Right Panel: Session Information & Verification Checklist */}
+        {/* Right Panel: Session Information & Status */}
         <Panel title="Session Information">
           <div className="space-y-6">
             <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 space-y-3">
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-zinc-400">Status:</span>
+                <span
+                  className={cn(
+                    "text-xs font-semibold px-2.5 py-0.5 rounded-full border",
+                    isCompleted
+                      ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/30"
+                      : "text-amber-400 bg-amber-500/10 border-amber-500/30"
+                  )}
+                >
+                  {isCompleted ? "COMPLETED" : "Awaiting Member Sign-off"}
+                </span>
+              </div>
               <div className="flex justify-between items-center text-sm">
                 <span className="text-zinc-400">Workout Plan:</span>
                 <span className="font-semibold text-white">
@@ -224,7 +373,7 @@ export function TrainerSessionVerify() {
               <ButtonLink variant="outline" to="/trainer/calendar">
                 Back to Schedule
               </ButtonLink>
-              {data && !isExpired && (
+              {data && !isExpired && !isCompleted && (
                 <Button
                   variant="outline"
                   onClick={handleInitiateCompletion}
