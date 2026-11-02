@@ -142,11 +142,6 @@ export default function ClientLayout({
           icon: <Activity className="w-4 h-4" />,
         },
         {
-          name: "Nutrition Plan",
-          href: "/khao-sat-an-uong",
-          icon: <Utensils className="w-4 h-4" />,
-        },
-        {
           name: "Profile & Settings",
           href: "/profile",
           icon: <User className="w-4 h-4" />,

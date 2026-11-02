@@ -21,8 +21,6 @@ import {
   AlertTriangle,
   Activity,
   Target,
-  Wallet,
-  Zap,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 
@@ -73,7 +71,6 @@ export function TrainerNutritionPlan() {
   const profile = customerApiResponse?.profile;
   const metrics = customerApiResponse?.metrics;
   const assessment = profile?.assessment;
-  const healthSurvey = profile?.healthSurvey;
 
   const goalMap: Record<string, string> = {
     "Fat Loss": "Giảm mỡ & Thon gọn (Fat Loss)",
@@ -82,25 +79,15 @@ export function TrainerNutritionPlan() {
     "Endurance": "Sức bền & Tim mạch (Endurance)",
     "Rehabilitation": "Phục hồi & Cải thiện tư thế (Rehabilitation)",
   };
-  const rawGoal =
-    healthSurvey?.fitnessGoal ||
-    assessment?.fitnessGoals?.primaryGoal ||
-    profile?.goal;
+  const rawGoal = assessment?.fitnessGoals?.primaryGoal || profile?.goal;
   const displayGoal = rawGoal
     ? goalMap[rawGoal] || rawGoal
     : "Giảm mỡ & Thon gọn (Fat Loss)";
   const displayInjuries =
     profile?.injuries ||
-    (healthSurvey?.medicalConditions?.length > 0
-      ? healthSurvey.medicalConditions.join(", ")
-      : "Sức khỏe tốt, không có chấn thương");
-  const displayDiet =
-    healthSurvey?.dietaryPreference ||
-    assessment?.lifestyleHabits?.dietaryHabit ||
-    "Ăn uống bình thường";
-  const allergiesList = healthSurvey?.allergies || [];
-  const allergiesOther = healthSurvey?.allergiesOther;
-  const hasAllergies = allergiesList.length > 0 || !!allergiesOther;
+    assessment?.medicalHistory?.injuries ||
+    "Sức khỏe tốt, không có chấn thương";
+
   const currentWeight = metrics?.weight;
   const currentHeight = assessment?.bodyMetrics?.heightCm;
 
@@ -355,17 +342,17 @@ export function TrainerNutritionPlan() {
           </Panel>
         )}
 
-        {/* Khung Khảo sát Sức khỏe & Thói quen Dinh dưỡng của Học viên */}
+        {/* Khung Hồ sơ Thể trạng của Học viên */}
         <Panel
           title={
             <div className="flex items-center gap-2">
               <HeartPulse className="size-4 text-rose-400" />
-              <span>Hồ sơ Thể trạng & Khảo sát Sức khỏe của Học viên</span>
+              <span>Hồ sơ Thể trạng & Mục tiêu của Học viên</span>
             </div>
           }
           className="border-rose-500/20 bg-zinc-900/60"
         >
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+          <div className="grid gap-3 sm:grid-cols-3 text-xs">
             {/* Mục tiêu rèn luyện */}
             <div className="rounded-xl bg-zinc-800/60 p-3 border border-zinc-800 space-y-1">
               <div className="flex items-center gap-1.5 text-zinc-400 font-semibold uppercase text-[10px]">
@@ -397,74 +384,17 @@ export function TrainerNutritionPlan() {
               </p>
             </div>
 
-            {/* Cường độ vận động thể chất & Thể thao (TDEE) */}
+            {/* Tiền sử chấn thương & Sức khỏe */}
             <div className="rounded-xl bg-zinc-800/60 p-3 border border-zinc-800 space-y-1">
               <div className="flex items-center gap-1.5 text-zinc-400 font-semibold uppercase text-[10px]">
-                <Zap className="size-3 text-rose-400" />
-                <span>Vận động & Thể thao (TDEE)</span>
+                <AlertTriangle className="size-3 text-amber-400" />
+                <span>Tiền sử sức khỏe & Chấn thương</span>
               </div>
-              <p className="font-bold text-rose-300 text-sm">
-                {healthSurvey?.activityLevel || "Vận động vừa (Tập 3-5 buổi/tuần)"}
+              <p className="font-bold text-amber-300 text-sm truncate" title={displayInjuries}>
+                {displayInjuries}
               </p>
               <p className="text-[11px] text-zinc-400">
-                Dùng tính toán tổng mức tiêu hao năng lượng mỗi ngày
-              </p>
-            </div>
-
-            {/* Ngân sách ăn uống dự kiến */}
-            <div className="rounded-xl bg-zinc-800/60 p-3 border border-zinc-800 space-y-1">
-              <div className="flex items-center gap-1.5 text-zinc-400 font-semibold uppercase text-[10px]">
-                <Wallet className="size-3 text-amber-400" />
-                <span>Ngân sách ăn uống</span>
-              </div>
-              <p className="font-bold text-amber-300 text-sm">
-                {healthSurvey?.dailyBudget || "100.000–150.000 VNĐ"}
-              </p>
-              <p className="text-[11px] text-zinc-400">
-                Cân đối nguyên liệu phù hợp khả năng chi tiêu mỗi ngày
-              </p>
-            </div>
-
-            {/* Trường phái ăn uống & Lối sống */}
-            <div className="rounded-xl bg-zinc-800/60 p-3 border border-zinc-800 space-y-1">
-              <div className="flex items-center gap-1.5 text-zinc-400 font-semibold uppercase text-[10px]">
-                <Apple className="size-3 text-amber-400" />
-                <span>Thói quen dinh dưỡng</span>
-              </div>
-              <p className="font-bold text-amber-300 text-sm">
-                {displayDiet}
-              </p>
-              <p className="text-[11px] text-zinc-400">
-                {healthSurvey?.mealsPerDay ? `${healthSurvey.mealsPerDay} bữa/ngày` : "Thường ăn 3 bữa"}
-                {healthSurvey?.waterIntake ? ` • Nước: ${healthSurvey.waterIntake}` : ""}
-              </p>
-            </div>
-
-            {/* Cảnh báo Dị ứng & Bệnh lý */}
-            <div
-              className={cn(
-                "rounded-xl p-3 border space-y-1",
-                hasAllergies || (displayInjuries && !displayInjuries.toLowerCase().includes("không có"))
-                  ? "bg-rose-950/20 border-rose-500/30"
-                  : "bg-zinc-800/60 border-zinc-800"
-              )}
-            >
-              <div className="flex items-center gap-1.5 font-semibold uppercase text-[10px] text-rose-400">
-                <AlertTriangle className="size-3 text-rose-400" />
-                <span>Dị ứng & Tiền sử bệnh</span>
-              </div>
-              <p
-                className={cn(
-                  "font-bold text-xs",
-                  hasAllergies ? "text-amber-300" : "text-zinc-300"
-                )}
-              >
-                {hasAllergies
-                  ? `Dị ứng: ${[...allergiesList, allergiesOther].filter(Boolean).join(", ")}`
-                  : "Không dị ứng thực phẩm"}
-              </p>
-              <p className="text-[10px] text-zinc-400 line-clamp-1" title={displayInjuries}>
-                Bệnh lý: {displayInjuries}
+                Lưu ý an toàn khi lên thực đơn & bài tập
               </p>
             </div>
           </div>
