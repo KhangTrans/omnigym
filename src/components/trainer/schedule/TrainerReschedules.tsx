@@ -1,11 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { Plus } from "lucide-react";
 
 import {
   ApprovalActions,
-  ButtonLink,
   OPage,
 } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
@@ -65,11 +63,6 @@ export function TrainerReschedules() {
     <OPage
       area="trainer"
       title="Manage Reschedule Requests"
-      actions={
-        <ButtonLink to="/trainer/reschedule/create">
-          <Plus className="size-4" /> Submit Reschedule Request
-        </ButtonLink>
-      }
     >
       <DataTable
         data={rows}

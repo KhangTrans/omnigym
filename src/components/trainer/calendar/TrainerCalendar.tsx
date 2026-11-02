@@ -995,6 +995,7 @@ export function TrainerCalendar() {
           session={selectedSession}
           onClose={() => setSelectedSession(null)}
           onViewPlan={(s) => setViewingPlanSession(s)}
+          onRescheduleSuccess={() => mutate()}
         />
 
         {/* 5. WORKOUT PLAN MODAL */}

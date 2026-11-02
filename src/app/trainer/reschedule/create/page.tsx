@@ -1,7 +1,14 @@
 "use client";
 
-import { TrainerRescheduleCreate } from "@/components/trainer";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function TrainerRescheduleCreatePage() {
-  return <TrainerRescheduleCreate />;
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace("/trainer/calendar");
+  }, [router]);
+
+  return null;
 }
