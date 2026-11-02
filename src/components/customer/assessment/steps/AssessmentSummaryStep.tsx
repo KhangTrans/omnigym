@@ -36,6 +36,69 @@ export default function AssessmentSummaryStep({
     return "Obese";
   }, [bmi]);
 
+  // Gastrointestinal / Digestive text formatted inline (comma-separated)
+  const digestiveDisplay = useMemo(() => {
+    const list = medicalHistory.digestiveConditions || [];
+    const isNormal = list.every(
+      (d) => d === "No digestive conditions" || d === "Không có bệnh lý tiêu hóa"
+    );
+    if (isNormal || list.length === 0) return "Normal";
+
+    const formattedList = list.map((item) =>
+      item === "Other" && medicalHistory.digestiveDetails
+        ? `Other, ${medicalHistory.digestiveDetails}`
+        : item
+    );
+    const baseText = formattedList.join(", ");
+
+    if (
+      medicalHistory.digestiveDetails &&
+      !list.includes("Other") &&
+      !baseText.includes(medicalHistory.digestiveDetails)
+    ) {
+      return `${baseText}, ${medicalHistory.digestiveDetails}`;
+    }
+    return baseText;
+  }, [medicalHistory.digestiveConditions, medicalHistory.digestiveDetails]);
+
+  // Food allergies text formatted inline (comma-separated)
+  const allergiesDisplay = useMemo(() => {
+    const list = lifestyleHabits.allergies || [];
+    const isNone = list.every(
+      (a) => a === "No food allergies" || a === "Không dị ứng thực phẩm"
+    );
+    if (isNone || list.length === 0) return "No allergies";
+
+    const formattedList = list.map((item) =>
+      item === "Other" && lifestyleHabits.allergiesOther
+        ? `Other, ${lifestyleHabits.allergiesOther}`
+        : item
+    );
+    const baseText = formattedList.join(", ");
+
+    if (
+      lifestyleHabits.allergiesOther &&
+      !list.includes("Other") &&
+      !baseText.includes(lifestyleHabits.allergiesOther)
+    ) {
+      return `${baseText}, ${lifestyleHabits.allergiesOther}`;
+    }
+    return baseText;
+  }, [lifestyleHabits.allergies, lifestyleHabits.allergiesOther]);
+
+  // Dietary regimen text formatted inline (comma-separated)
+  const dietaryDisplay = useMemo(() => {
+    const habit = lifestyleHabits.dietaryHabit || "Standard / Balanced";
+    if (habit === "Other") {
+      return lifestyleHabits.dietaryNotes
+        ? `Other, ${lifestyleHabits.dietaryNotes}`
+        : "Other";
+    }
+    return lifestyleHabits.dietaryNotes
+      ? `${habit}, ${lifestyleHabits.dietaryNotes}`
+      : habit;
+  }, [lifestyleHabits.dietaryHabit, lifestyleHabits.dietaryNotes]);
+
   return (
     <div className="space-y-4">
       {/* Block 1: Medical History */}
@@ -117,18 +180,28 @@ export default function AssessmentSummaryStep({
               }`}
             >
               {medicalHistory.hasSpineOrJointInjuries
-                ? "Has injury history"
+                ? medicalHistory.injuryDetails
+                  ? `Has injury history, ${medicalHistory.injuryDetails}`
+                  : "Has injury history"
                 : "Healthy"}
             </span>
           </div>
-        </div>
 
-        {medicalHistory.hasSpineOrJointInjuries && medicalHistory.injuryDetails && (
-          <div className="mt-3 rounded-xl bg-[#090d14] border border-white/[0.08] px-3.5 py-2 text-xs text-zinc-300">
-            <span className="font-medium text-amber-300">Injury details:</span>{" "}
-            {medicalHistory.injuryDetails}
+          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2 sm:col-span-2">
+            <span className="text-zinc-400">Gastrointestinal / Digestion:</span>
+            <span
+              className={`font-medium ${
+                medicalHistory.digestiveConditions?.some(
+                  (d) => d !== "No digestive conditions" && d !== "Không có bệnh lý tiêu hóa"
+                )
+                  ? "text-amber-400"
+                  : "text-zinc-200"
+              }`}
+            >
+              {digestiveDisplay}
+            </span>
           </div>
-        )}
+        </div>
 
         {medicalHistory.hasSevereInjury && (
           <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
@@ -227,6 +300,14 @@ export default function AssessmentSummaryStep({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-6 text-xs">
+          {/* Dietary Regimen */}
+          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2 sm:col-span-2">
+            <span className="text-zinc-400">Dietary Regimen:</span>
+            <span className="font-semibold text-emerald-400">
+              {dietaryDisplay}
+            </span>
+          </div>
+
           <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
             <span className="text-zinc-400">Activity Level:</span>
             <span className="font-medium text-zinc-200">
@@ -246,14 +327,37 @@ export default function AssessmentSummaryStep({
               {lifestyleHabits.sleepHoursPerNight} hrs / night
             </span>
           </div>
-        </div>
 
-        {lifestyleHabits.dietaryHabit && (
-          <div className="mt-3 rounded-xl bg-[#090d14] border border-white/[0.08] px-3.5 py-2 text-xs text-zinc-300">
-            <span className="font-medium text-zinc-400">Dietary habits:</span>{" "}
-            {lifestyleHabits.dietaryHabit}
+          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
+            <span className="text-zinc-400">Daily Meals:</span>
+            <span className="font-medium text-emerald-400 tabular-nums">
+              {lifestyleHabits.mealsPerDay} meals / day
+            </span>
           </div>
-        )}
+
+          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
+            <span className="text-zinc-400">Daily Budget:</span>
+            <span className="font-medium text-amber-300">
+              {lifestyleHabits.dailyBudget}
+            </span>
+          </div>
+
+          {/* Food Allergies */}
+          <div className="flex items-center justify-between border-b border-white/[0.06] pb-2 sm:col-span-2">
+            <span className="text-zinc-400">Food Allergies:</span>
+            <span
+              className={`font-medium ${
+                lifestyleHabits.allergies?.some(
+                  (a) => a !== "No food allergies" && a !== "Không dị ứng thực phẩm"
+                )
+                  ? "text-rose-400"
+                  : "text-zinc-200"
+              }`}
+            >
+              {allergiesDisplay}
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );
