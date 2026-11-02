@@ -17,13 +17,13 @@ export function TrainerPlanVersions() {
   return (
     <OPage
       area="trainer"
-      title="Lịch sử phiên bản giáo án"
+      title="Lesson Plan Version History"
       parent={{ label: p.name, to: `/trainer/lesson-plans/${p.id}` }}
     >
       <Panel>
         <Timeline
           items={PLAN_VERSIONS.map((v, i) => ({
-            title: `Phiên bản ${v.version} — ${v.status}`,
+            title: `Version ${v.version} — ${v.status}`,
             time: v.date,
             tone: i === 0 ? "success" : "neutral",
             description: `${v.note} (${v.author})`,
@@ -32,12 +32,12 @@ export function TrainerPlanVersions() {
         <div className="mt-6 flex gap-2">
           <Button
             variant="outline"
-            onClick={() => toast.success("Đã khôi phục v2 thành bản nháp mới.")}
+            onClick={() => toast.success("Restored v2 as a new draft.")}
           >
-            Khôi phục phiên bản 2
+            Restore Version 2
           </Button>
           <ButtonLink to="/trainer/lesson-plans/$id/edit" params={{ id: p.id }}>
-            Tạo phiên bản mới
+            Create New Version
           </ButtonLink>
         </div>
       </Panel>

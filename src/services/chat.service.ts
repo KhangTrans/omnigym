@@ -31,6 +31,8 @@ export interface ChatMessageItem {
   isRead: boolean;
   sentAt: string;
   isMe: boolean;
+  senderId?: string;
+  receiverId?: string;
 }
 
 export interface ChatHistoryResponse {
@@ -66,11 +68,17 @@ export const chatService = {
    * Gửi tin nhắn mới
    */
   async sendMessage(payload: {
-    partnerId: string;
+    partnerId?: string;
+    receiverId?: string;
     content?: string;
     attachmentUrl?: string;
   }): Promise<ChatMessageItem> {
-    return api.post<ChatMessageItem>("/api/chat/send", payload);
+    const finalPayload = {
+      partnerId: payload.partnerId || payload.receiverId || "",
+      content: payload.content,
+      attachmentUrl: payload.attachmentUrl,
+    };
+    return api.post<ChatMessageItem>("/api/chat/send", finalPayload);
   },
 
   /**
@@ -83,9 +91,24 @@ export const chatService = {
   /**
    * Tải tệp đính kèm hoặc hình ảnh lên Cloudinary
    */
-  async uploadAttachment(fileData: string): Promise<{ secureUrl: string }> {
-    return api.post<{ secureUrl: string }>("/api/chat/upload-attachment", {
-      fileData,
+  async uploadAttachment(fileData: string | File): Promise<{ secureUrl: string; url: string }> {
+    let payloadStr = "";
+    if (typeof fileData === "string") {
+      payloadStr = fileData;
+    } else {
+      payloadStr = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(fileData);
+      });
+    }
+    const res = await api.post<{ secureUrl: string; url?: string }>("/api/chat/upload-attachment", {
+      fileData: payloadStr,
     });
+    return {
+      secureUrl: res.secureUrl,
+      url: res.url || res.secureUrl,
+    };
   },
 };

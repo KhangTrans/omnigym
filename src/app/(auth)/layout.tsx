@@ -45,7 +45,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-            Hệ thống đang hoạt động
+            System Operational
           </div>
         </div>
 
@@ -54,16 +54,16 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-white/[0.05] border border-white/[0.1] text-zinc-300 text-xs font-medium backdrop-blur-md">
               <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Số hóa phòng tập tiêu chuẩn thế hệ mới</span>
+              <span>Next-Gen Smart Gym Experience</span>
             </div>
             <h2 className="text-3xl xl:text-4xl font-extrabold tracking-tight text-white leading-tight">
-              Kiến tạo thể chất. <br />
-              <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-200 bg-clip-text text-transparent">
-                Bứt phá mọi giới hạn.
+              Build Your Strength. <br />
+              <span className="text-emerald-400 font-extrabold">
+                Break Every Limit.
               </span>
             </h2>
             <p className="text-zinc-300/90 text-sm leading-relaxed">
-              Trải nghiệm tập luyện đồng bộ giữa Hội viên, Huấn luyện viên và Ban quản lý với sự hỗ trợ toàn diện từ công nghệ AI.
+              Seamlessly connect Members, Trainers, and Gym Management with cutting-edge AI assistance.
             </p>
           </div>
 
@@ -74,8 +74,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 <QrCode className="w-5 h-5" />
               </span>
               <div>
-                <h4 className="font-semibold text-sm text-zinc-100">Check-in một chạm qua mã QR</h4>
-                <p className="text-xs text-zinc-400 mt-0.5">Điểm danh tức thì tại cổng xoay tự động hoặc lễ tân phòng gym</p>
+                <h4 className="font-semibold text-sm text-zinc-100">One-Touch QR Check-in</h4>
+                <p className="text-xs text-zinc-400 mt-0.5">Instant check-in at automated turnstiles or front desk</p>
               </div>
             </div>
 
@@ -84,8 +84,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 <Activity className="w-5 h-5" />
               </span>
               <div>
-                <h4 className="font-semibold text-sm text-zinc-100">Theo dõi chỉ số & AI Lộ trình</h4>
-                <p className="text-xs text-zinc-400 mt-0.5">Tự động phân tích InBody, calo tiêu thụ và gợi ý giáo án bài bản</p>
+                <h4 className="font-semibold text-sm text-zinc-100">Body Metrics & AI Roadmaps</h4>
+                <p className="text-xs text-zinc-400 mt-0.5">Automated InBody analysis, calorie tracking, and smart routines</p>
               </div>
             </div>
 
@@ -94,8 +94,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 <Dumbbell className="w-5 h-5" />
               </span>
               <div>
-                <h4 className="font-semibold text-sm text-zinc-100">Huấn luyện viên cá nhân 1-1</h4>
-                <p className="text-xs text-zinc-400 mt-0.5">Đặt lịch trực tiếp, trao đổi tin nhắn và giáo án mục tiêu cá nhân</p>
+                <h4 className="font-semibold text-sm text-zinc-100">1-on-1 Personal Training</h4>
+                <p className="text-xs text-zinc-400 mt-0.5">Book sessions, chat directly, and follow customized plans</p>
               </div>
             </div>
           </div>
@@ -108,8 +108,8 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                   TL
                 </div>
                 <div>
-                  <h5 className="font-semibold text-xs text-zinc-200">Trần Thị Linh</h5>
-                  <p className="text-[10px] text-zinc-400">Hội viên VIP • 2 năm gắn bó</p>
+                  <h5 className="font-semibold text-xs text-zinc-200">Linh Tran</h5>
+                  <p className="text-[10px] text-zinc-400">VIP Member • 2 Years</p>
                 </div>
               </div>
               <div className="flex gap-0.5 text-amber-400">
@@ -119,7 +119,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               </div>
             </div>
             <p className="text-xs text-zinc-300 italic leading-relaxed">
-              &ldquo;Check-in bằng mã QR tiện lợi, giáo án tập luyện và lịch hẹn với HLV luôn được cập nhật rõ ràng trên điện thoại!&rdquo;
+              &ldquo;QR Check-in is so fast and convenient. My workouts and PT schedules are always updated in real time on my phone!&rdquo;
             </p>
           </div>
         </div>
@@ -127,16 +127,16 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         {/* Stats footer */}
         <div className="relative z-10 grid grid-cols-3 gap-4 border-t border-white/[0.08] pt-6">
           <div>
-            <p className="text-xl font-black text-white tabular-nums tracking-tight">1.200+</p>
-            <p className="text-[11px] text-zinc-400 font-medium mt-0.5">Hội viên tích cực</p>
+            <p className="text-xl font-black text-white tabular-nums tracking-tight">1,200+</p>
+            <p className="text-[11px] text-zinc-400 font-medium mt-0.5">Active Members</p>
           </div>
           <div>
             <p className="text-xl font-black text-emerald-400 tabular-nums tracking-tight">98.5%</p>
-            <p className="text-[11px] text-zinc-400 font-medium mt-0.5">Hài lòng dịch vụ</p>
+            <p className="text-[11px] text-zinc-400 font-medium mt-0.5">Satisfaction Rate</p>
           </div>
           <div>
             <p className="text-xl font-black text-white tabular-nums tracking-tight">24/7</p>
-            <p className="text-[11px] text-zinc-400 font-medium mt-0.5">Hỗ trợ & Quản lý</p>
+            <p className="text-[11px] text-zinc-400 font-medium mt-0.5">Support & System</p>
           </div>
         </div>
       </div>
@@ -153,7 +153,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               OMNIGYM
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             </span>
-            <p className="text-xs text-zinc-400">Hệ thống quản lý & tập luyện thể hình thông minh</p>
+            <p className="text-xs text-zinc-400">Smart Fitness & Gym Management Platform</p>
           </div>
 
           {children}

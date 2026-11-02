@@ -19,11 +19,11 @@ import {
   CheckInVerifyResponse,
   TodayLogItem,
   TodayLogsResponse,
-} from "./types";
-import QrCameraScanner from "./components/QrCameraScanner";
-import CheckInResultCard from "./components/CheckInResultCard";
-import TodayCheckInTable from "./components/TodayCheckInTable";
-import CheckInStatisticsTab from "./components/CheckInStatisticsTab";
+} from "@/components/admin/check-in/types";
+import QrCameraScanner from "@/components/admin/check-in/QrCameraScanner";
+import CheckInResultCard, { formatCheckInError } from "@/components/admin/check-in/CheckInResultCard";
+import TodayCheckInTable from "@/components/admin/check-in/TodayCheckInTable";
+import CheckInStatisticsTab from "@/components/admin/check-in/CheckInStatisticsTab";
 
 function CheckInDashboardContent() {
   const { toast } = useToast();
@@ -136,11 +136,11 @@ function CheckInDashboardContent() {
     try {
       setIsLogsLoading(true);
       const res = await api.get<TodayLogsResponse>("/api/check-in/today-logs");
-      if (res && res.data) {
-        setLogs(res.data.logs || []);
+      if (res) {
+        setLogs(res.logs || []);
         setStats({
-          totalToday: res.data.totalToday || 0,
-          uniqueMembers: res.data.uniqueMembers || 0,
+          totalToday: res.stats?.totalToday || 0,
+          uniqueMembers: res.stats?.uniqueMembers || 0,
         });
       }
     } catch (err: unknown) {
@@ -177,22 +177,19 @@ function CheckInDashboardContent() {
       // Clear input
       setManualInput("");
     } catch (err: unknown) {
-      let msg = "Không thể xác thực thông tin check-in.";
+      let msg = "Unable to verify check-in credentials.";
       if (err instanceof ApiError) {
         msg = err.message;
       } else if (err instanceof Error) {
         msg = err.message;
       }
 
-      setErrorMsg(msg);
+      const formatted = formatCheckInError(msg);
+      setErrorMsg(formatted);
       setResult(null);
       playSound("error");
 
-      toast({
-        title: "Từ chối điểm danh",
-        description: msg,
-        variant: "destructive",
-      });
+      toast.error("Check-in Denied", formatted);
     } finally {
       setIsProcessing(false);
       if (inputRef.current) {
@@ -219,13 +216,13 @@ function CheckInDashboardContent() {
   }, []);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6 w-full">
       {/* Top Banner & Control Actions (Stationary Header) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#111622] border border-white/[0.08] p-4 sm:p-5 rounded-xl shadow-xs">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-sm font-bold text-white tracking-wide">
-              Điểm Danh & Quét Mã Check-in
+              Attendance & QR Check-in
             </span>
             <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-900 border border-zinc-800 text-zinc-300">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -233,7 +230,7 @@ function CheckInDashboardContent() {
             </div>
           </div>
           <p className="text-xs text-zinc-400">
-            Hệ thống đối soát tự động điều kiện gói tập thành viên và thống kê lưu lượng khách theo thời gian thực.
+            Automated verification of member package eligibility and real-time visitor traffic monitoring.
           </p>
         </div>
 
@@ -248,17 +245,17 @@ function CheckInDashboardContent() {
                   ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
                   : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200"
               }`}
-              title={soundEnabled ? "Tắt âm thanh thông báo" : "Bật âm thanh thông báo"}
+              title={soundEnabled ? "Mute notification sound" : "Unmute notification sound"}
             >
               {soundEnabled ? (
                 <>
                   <Volume2 className="w-3.5 h-3.5" />
-                  <span>Âm thanh: Bật</span>
+                  <span>Sound: On</span>
                 </>
               ) : (
                 <>
                   <VolumeX className="w-3.5 h-3.5" />
-                  <span>Âm thanh: Tắt</span>
+                  <span>Sound: Off</span>
                 </>
               )}
             </button>
@@ -269,13 +266,13 @@ function CheckInDashboardContent() {
               className="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Làm mới</span>
+              <span>Refresh</span>
             </button>
           </div>
         )}
       </div>
 
-      {/* Navigation Tabs Switcher (Smooth in-page client tab, zero layout jitter) */}
+      {/* Navigation Tabs Switcher */}
       <div className="flex border-b border-white/[0.08] gap-4">
         <button
           type="button"
@@ -291,7 +288,7 @@ function CheckInDashboardContent() {
               activeTab === "checkin" ? "text-emerald-400" : "text-zinc-400"
             }`}
           />
-          <span>Quét mã & Điểm danh trực tiếp</span>
+          <span>Scan & Live Check-in</span>
         </button>
 
         <button
@@ -308,46 +305,46 @@ function CheckInDashboardContent() {
               activeTab === "statistics" ? "text-emerald-400" : "text-zinc-400"
             }`}
           />
-          <span>Mật độ & Khung giờ cao điểm</span>
+          <span>Traffic Density & Peak Hours</span>
         </button>
       </div>
 
       {/* TAB CONTENT */}
       {activeTab === "checkin" ? (
         <div className="space-y-6 animate-fade-in">
-          {/* KPI Stats Row (Clean 4 metrics, no rainbow boxes) */}
+          {/* KPI Stats Row */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 flex flex-col justify-between">
               <div className="flex items-center justify-between text-zinc-400 text-xs">
-                <span className="font-medium">Lượt vào hôm nay</span>
+                <span className="font-medium">Today's Entries</span>
                 <Activity className="w-4 h-4 text-zinc-500" />
               </div>
               <div className="mt-2">
                 <p className="text-2xl font-bold tracking-tight text-white tabular-nums">
                   {stats.totalToday}{" "}
-                  <span className="text-xs font-normal text-zinc-400">lượt</span>
+                  <span className="text-xs font-normal text-zinc-400">entries</span>
                 </p>
-                <p className="text-[11px] text-zinc-500 mt-0.5">Thời gian thực trong ngày</p>
+                <p className="text-[11px] text-zinc-500 mt-0.5">Real-time today</p>
               </div>
             </div>
 
             <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 flex flex-col justify-between">
               <div className="flex items-center justify-between text-zinc-400 text-xs">
-                <span className="font-medium">Hội viên duy nhất</span>
+                <span className="font-medium">Unique Members</span>
                 <Users className="w-4 h-4 text-zinc-500" />
               </div>
               <div className="mt-2">
                 <p className="text-2xl font-bold tracking-tight text-white tabular-nums">
                   {stats.uniqueMembers}{" "}
-                  <span className="text-xs font-normal text-zinc-400">khách</span>
+                  <span className="text-xs font-normal text-zinc-400">members</span>
                 </p>
-                <p className="text-[11px] text-zinc-500 mt-0.5">Không tính trùng lặp</p>
+                <p className="text-[11px] text-zinc-500 mt-0.5">Unique daily visitors</p>
               </div>
             </div>
 
             <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 flex flex-col justify-between">
               <div className="flex items-center justify-between text-zinc-400 text-xs">
-                <span className="font-medium">Tỷ lệ hợp lệ</span>
+                <span className="font-medium">Validation Rate</span>
                 <span className="w-2 h-2 rounded-full bg-emerald-500" />
               </div>
               <div className="mt-2">
@@ -361,21 +358,21 @@ function CheckInDashboardContent() {
                     : 100}
                   %
                 </p>
-                <p className="text-[11px] text-zinc-500 mt-0.5">Hồ sơ gói tập hợp lệ</p>
+                <p className="text-[11px] text-zinc-500 mt-0.5">Valid membership packages</p>
               </div>
             </div>
 
             <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-4 flex flex-col justify-between">
               <div className="flex items-center justify-between text-zinc-400 text-xs">
-                <span className="font-medium">Trạng thái cổng quét</span>
+                <span className="font-medium">Scanner Gate Status</span>
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               </div>
               <div className="mt-2">
                 <p className="text-2xl font-bold tracking-tight text-emerald-400">
-                  Sẵn sàng
+                  Ready
                 </p>
                 <p className="text-[11px] text-zinc-500 mt-0.5">
-                  Camera + Máy quét mã vạch
+                  Camera + Barcode Scanner
                 </p>
               </div>
             </div>
@@ -391,18 +388,20 @@ function CheckInDashboardContent() {
                   <div className="flex items-center gap-2">
                     <Camera className="w-4 h-4 text-emerald-400" />
                     <span className="text-xs font-semibold text-white">
-                      Camera Quét Mã QR Hội Viên
+                      Member QR Camera Scanner
                     </span>
                   </div>
                   <span className="text-[11px] text-zinc-400">
-                    Tự động nhận diện trong 0.2s
+                    Auto-detects within 0.2s
                   </span>
                 </div>
 
                 <div className="overflow-hidden rounded-lg bg-black/40 border border-zinc-800">
                   <QrCameraScanner
-                    onScan={handleVerify}
+                    onScanSuccess={handleVerify}
                     isProcessing={isProcessing}
+                    isPaused={isProcessing || Boolean(result || errorMsg)}
+                    onResumeScan={handleReset}
                   />
                 </div>
               </div>
@@ -413,10 +412,10 @@ function CheckInDashboardContent() {
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-medium text-zinc-300 flex items-center gap-1.5">
                       <Keyboard className="w-3.5 h-3.5 text-zinc-400" />
-                      <span>Nhập mã hội viên / Số điện thoại / Mã thẻ</span>
+                      <span>Enter Member Code / Phone Number / Card ID</span>
                     </label>
                     <span className="text-[10px] text-zinc-500">
-                      Hỗ trợ máy quét tia Laser USB
+                      Supports USB laser barcode scanners
                     </span>
                   </div>
 
@@ -424,7 +423,7 @@ function CheckInDashboardContent() {
                     <input
                       ref={inputRef}
                       type="text"
-                      placeholder="Quét mã vạch hoặc nhập mã CUS-... / SĐT..."
+                      placeholder="Scan barcode or enter CUS-... / Phone number..."
                       value={manualInput}
                       onChange={(e) => setManualInput(e.target.value)}
                       disabled={isProcessing}
@@ -435,7 +434,7 @@ function CheckInDashboardContent() {
                       disabled={isProcessing || !manualInput.trim()}
                       className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-zinc-100 hover:bg-white disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 text-xs font-semibold rounded-md transition-colors cursor-pointer"
                     >
-                      {isProcessing ? "Đang xử lý..." : "Xác nhận"}
+                      {isProcessing ? "Processing..." : "Verify"}
                     </button>
                   </div>
                 </form>

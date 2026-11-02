@@ -28,6 +28,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatCurrency } from "@/lib/format";
 
 export interface TrendPoint {
   period: string;
@@ -78,9 +79,56 @@ const METHOD_COLORS: Record<string, string> = {
   CASH: "#10b981", // Emerald
 };
 const STATUS_COLORS: Record<string, string> = {
-  PAID: "#10b981", // Emerald (Thành công)
-  PENDING: "#f59e0b", // Amber (Chờ quét mã)
-  REFUNDED: "#f43f5e", // Rose (Hoàn tiền)
+  PAID: "#10b981", // Emerald (Success)
+  PENDING: "#f59e0b", // Amber (Pending)
+  REFUNDED: "#f43f5e", // Rose (Refunded)
+};
+
+// Custom Tooltip cho biểu đồ dòng tiền xu hướng
+const CustomTrendTooltip = ({ active, payload }: any) => {
+  if (active && payload && payload.length) {
+    const data: TrendPoint = payload[0].payload;
+    return (
+      <div className="bg-[#111622] border border-white/[0.08] p-3 rounded-lg shadow-xl text-xs space-y-2 min-w-[200px]">
+        <div className="font-semibold text-zinc-200 border-b border-white/[0.08] pb-1.5 flex items-center justify-between">
+          <span>Period: {data.label}</span>
+          <span className="text-zinc-400 font-normal tabular-nums">{data.transactionCount} transactions</span>
+        </div>
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-1.5 text-emerald-400">
+              <span className="size-2 rounded-full bg-emerald-400" />
+              Inflow Revenue:
+            </span>
+            <span className="font-semibold text-white tabular-nums">
+              {formatCurrency(data.inflow)}
+            </span>
+          </div>
+          {data.outflow > 0 && (
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-rose-400">
+                <span className="size-2 rounded-full bg-rose-400" />
+                Refunds:
+              </span>
+              <span className="font-semibold text-rose-300 tabular-nums">
+                -{formatCurrency(data.outflow)}
+              </span>
+            </div>
+          )}
+          <div className="flex items-center justify-between border-t border-white/[0.08] pt-1.5">
+            <span className="flex items-center gap-1.5 text-cyan-400 font-medium">
+              <span className="size-2 rounded-full bg-cyan-400" />
+              Net Cash Flow:
+            </span>
+            <span className="font-bold text-cyan-300 tabular-nums">
+              {formatCurrency(data.netFlow)}
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return null;
 };
 
 export function PaymentStatisticsCharts({
@@ -102,38 +150,32 @@ export function PaymentStatisticsCharts({
   }, [statusBreakdown]);
 
   const displayConversionRate = useMemo(() => {
-    if (conversionRate !== undefined && conversionRate !== null) {
-      return conversionRate;
+    if (conversionRate !== undefined && conversionRate !== null && !isNaN(conversionRate)) {
+      return Number(Number(conversionRate).toFixed(1));
     }
     const total = effectiveStatusBreakdown.reduce(
-      (acc, item) => acc + item.transactionCount,
+      (acc, item) => acc + (item.transactionCount || 0),
       0,
     );
+    if (!total || total <= 0) return 0;
     const paid =
       effectiveStatusBreakdown.find((item) => item.status === "PAID")
         ?.transactionCount || 0;
-    return total > 0 ? Number(((paid / total) * 100).toFixed(1)) : 0;
+    const rate = (paid / total) * 100;
+    return isFinite(rate) ? Number(rate.toFixed(1)) : 0;
   }, [conversionRate, effectiveStatusBreakdown]);
 
-  const formatCurrency = (val: number) => {
+  const formatCompactCurrency = (val: number) => {
     if (val >= 1_000_000_000) {
-      return `${(val / 1_000_000_000).toFixed(1)} Tỷ ₫`;
+      return `${(val / 1_000_000_000).toFixed(1)}B VND`;
     }
     if (val >= 1_000_000) {
-      return `${(val / 1_000_000).toFixed(1)} Tr ₫`;
+      return `${(val / 1_000_000).toFixed(1)}M VND`;
     }
     if (val >= 1_000) {
-      return `${(val / 1_000).toFixed(0)}k ₫`;
+      return `${(val / 1_000).toFixed(0)}k VND`;
     }
-    return `${val} ₫`;
-  };
-
-  const formatFullCurrency = (val: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(val);
+    return `${val} VND`;
   };
 
   if (loading) {
@@ -157,53 +199,6 @@ export function PaymentStatisticsCharts({
     );
   }
 
-  // Custom Tooltip cho biểu đồ dòng tiền xu hướng
-  const CustomTrendTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      const data: TrendPoint = payload[0].payload;
-      return (
-        <div className="bg-[#111622] border border-white/[0.08] p-3 rounded-lg shadow-xl text-xs space-y-2 min-w-[200px]">
-          <div className="font-semibold text-zinc-200 border-b border-white/[0.08] pb-1.5 flex items-center justify-between">
-            <span>Mốc: {data.label}</span>
-            <span className="text-zinc-400 font-normal tabular-nums">{data.transactionCount} giao dịch</span>
-          </div>
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-emerald-400">
-                <span className="size-2 rounded-full bg-emerald-400" />
-                Doanh thu thu vào:
-              </span>
-              <span className="font-semibold text-white tabular-nums">
-                {formatFullCurrency(data.inflow)}
-              </span>
-            </div>
-            {data.outflow > 0 && (
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-rose-400">
-                  <span className="size-2 rounded-full bg-rose-400" />
-                  Tiền hoàn trả:
-                </span>
-                <span className="font-semibold text-rose-300 tabular-nums">
-                  -{formatFullCurrency(data.outflow)}
-                </span>
-              </div>
-            )}
-            <div className="flex items-center justify-between border-t border-white/[0.08] pt-1.5">
-              <span className="flex items-center gap-1.5 text-cyan-400 font-medium">
-                <span className="size-2 rounded-full bg-cyan-400" />
-                Dòng tiền ròng:
-              </span>
-              <span className="font-bold text-cyan-300 tabular-nums">
-                {formatFullCurrency(data.netFlow)}
-              </span>
-            </div>
-          </div>
-        </div>
-      );
-    }
-    return null;
-  };
-
   return (
     <div className="space-y-6">
       {/* 1. Biểu đồ diện tích xu hướng dòng tiền (Cash Flow Trend AreaChart) */}
@@ -215,11 +210,11 @@ export function PaymentStatisticsCharts({
                 <TrendingUp className="w-4 h-4" />
               </div>
               <h3 className="text-base sm:text-lg font-semibold text-white">
-                Xu Hướng Dòng Tiền Theo Mốc Thời Gian
+                Cash Flow Trend Over Time
               </h3>
             </div>
             <p className="text-xs text-zinc-400 mt-1">
-              Phân tích biến động dòng tiền thu vào (Inflow), hoàn trả và dòng tiền ròng thực tế
+              Analysis of incoming cash flow (Inflow), refunds, and net cash flow
             </p>
           </div>
 
@@ -233,7 +228,7 @@ export function PaymentStatisticsCharts({
                   : "text-zinc-400 hover:text-white"
               }`}
             >
-              Tất cả chỉ số
+              All Metrics
             </button>
             <button
               onClick={() => setActiveMetric("inflow")}
@@ -243,7 +238,7 @@ export function PaymentStatisticsCharts({
                   : "text-zinc-400 hover:text-white"
               }`}
             >
-              Doanh thu gộp
+              Gross Revenue
             </button>
             <button
               onClick={() => setActiveMetric("netFlow")}
@@ -253,7 +248,7 @@ export function PaymentStatisticsCharts({
                   : "text-zinc-400 hover:text-white"
               }`}
             >
-              Dòng tiền ròng
+              Net Cash Flow
             </button>
           </div>
         </div>
@@ -261,7 +256,7 @@ export function PaymentStatisticsCharts({
         {trend.length === 0 ? (
           <div className="h-72 flex flex-col items-center justify-center text-zinc-500 text-sm">
             <Info className="w-8 h-8 mb-2 opacity-50" />
-            Không có dữ liệu dòng tiền trong khoảng thời gian này
+            No cash flow data available for this time range
           </div>
         ) : (
           <div className="h-80 w-full">
@@ -301,7 +296,7 @@ export function PaymentStatisticsCharts({
                   fontSize={11}
                   tickLine={false}
                   axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
-                  tickFormatter={formatCurrency}
+                  tickFormatter={formatCompactCurrency}
                 />
                 <Tooltip content={<CustomTrendTooltip />} />
                 <Legend
@@ -311,9 +306,9 @@ export function PaymentStatisticsCharts({
                   iconType="circle"
                   formatter={(val) => {
                     const map: Record<string, string> = {
-                      inflow: "Doanh thu vào",
-                      netFlow: "Dòng tiền ròng",
-                      outflow: "Tiền hoàn trả",
+                      inflow: "Inflow Revenue",
+                      netFlow: "Net Cash Flow",
+                      outflow: "Refunds",
                     };
                     return (
                       <span className="text-xs text-zinc-300 font-medium">
@@ -372,10 +367,10 @@ export function PaymentStatisticsCharts({
               </div>
               <div>
                 <h3 className="text-base sm:text-lg font-semibold text-white">
-                  Cơ Cấu Nguồn Thu Của Trung Tâm
+                  Center Revenue Breakdown
                 </h3>
                 <p className="text-xs text-zinc-400">
-                  Tỷ trọng đóng góp giữa Gói Hội Viên và Gói PT (Huấn Luyện Viên)
+                  Revenue contribution between Membership Packages and Trainer Packages (PT)
                 </p>
               </div>
             </div>
@@ -404,7 +399,7 @@ export function PaymentStatisticsCharts({
                   </Pie>
                   <Tooltip
                     formatter={(value: any, name: any, item: any) => [
-                      `${formatFullCurrency(Number(value))} (${item.payload.percentage}%)`,
+                      `${formatCurrency(Number(value))} (${item.payload.percentage}%)`,
                       name,
                     ]}
                     contentStyle={{
@@ -448,7 +443,7 @@ export function PaymentStatisticsCharts({
                   </span>
                 </div>
                 <div className="text-[10px] sm:text-[11px] text-zinc-500 mt-0.5 truncate tabular-nums">
-                  {source.transactionCount} lượt đăng ký
+                  {source.transactionCount} subscriptions
                 </div>
               </div>
             ))}
@@ -465,10 +460,10 @@ export function PaymentStatisticsCharts({
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-semibold text-white">
-                    Tỷ Lệ Chuyển Đổi & Trạng Thái Giao Dịch
+                    Conversion Rate & Transaction Status
                   </h3>
                   <p className="text-xs text-zinc-400">
-                    Phân tích số đơn thanh toán thành công (PAID) vs chờ quét PayOS (PENDING)
+                    Analysis of completed payments (PAID) vs pending checkouts (PENDING)
                   </p>
                 </div>
               </div>
@@ -476,7 +471,7 @@ export function PaymentStatisticsCharts({
               {/* Conversion Rate Badge */}
               <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold shrink-0 tabular-nums">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Hoàn tất: {displayConversionRate}%</span>
+                <span>Completed: {displayConversionRate}%</span>
               </div>
             </div>
 
@@ -503,7 +498,7 @@ export function PaymentStatisticsCharts({
                     fontSize={11}
                     tickLine={false}
                     axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
-                    tickFormatter={formatCurrency}
+                    tickFormatter={formatCompactCurrency}
                   />
                   <Tooltip
                     cursor={{ fill: "rgba(255, 255, 255, 0.04)", radius: 6 }}
@@ -521,18 +516,18 @@ export function PaymentStatisticsCharts({
                             </span>
                           </div>
                           <div className="flex items-center justify-between gap-4 text-zinc-300">
-                            <span>Số lượng đơn:</span>
+                            <span>Order Count:</span>
                             <span className="font-semibold text-white tabular-nums">
-                              {item.transactionCount} đơn ({item.percentage}%)
+                              {item.transactionCount} orders ({item.percentage}%)
                             </span>
                           </div>
                           <div className="flex items-center justify-between gap-4 text-zinc-300">
                             <span>
                               {isPending
-                                ? "Tiền đang chờ:"
+                                ? "Pending Amount:"
                                 : isPaid
-                                  ? "Doanh thu thực:"
-                                  : "Tiền hoàn trả:"}
+                                  ? "Realized Revenue:"
+                                  : "Refunds:"}
                             </span>
                             <span
                               className={`font-semibold tabular-nums ${
@@ -543,7 +538,7 @@ export function PaymentStatisticsCharts({
                                     : "text-rose-400"
                               }`}
                             >
-                              {formatFullCurrency(item.revenue)}
+                              {formatCurrency(item.revenue)}
                             </span>
                           </div>
                         </div>
@@ -599,7 +594,7 @@ export function PaymentStatisticsCharts({
                     {formatCurrency(item.revenue)}
                   </div>
                   <div className="text-[9px] sm:text-[10px] text-zinc-400 font-medium mt-0.5 truncate tabular-nums">
-                    {item.transactionCount} đơn ({item.percentage}%)
+                    {item.transactionCount} orders ({item.percentage}%)
                   </div>
                 </div>
               );

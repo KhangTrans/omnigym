@@ -42,10 +42,10 @@ export default function CheckInQrModal({
             </div>
             <div>
               <h3 className="text-sm font-semibold text-white tracking-wide uppercase">
-                Mã Check-in Vào Cửa
+                Access Check-in QR
               </h3>
               <p className="text-[10px] text-zinc-400">
-                Thẻ hội viên điện tử • Xuất trình tại cổng quét
+                Digital Membership Card • Present at gate scanner
               </p>
             </div>
           </div>
@@ -53,7 +53,7 @@ export default function CheckInQrModal({
           <button
             onClick={onClose}
             className="p-1.5 text-zinc-400 hover:text-white hover:bg-white/[0.04] rounded-lg transition cursor-pointer"
-            title="Đóng"
+            title="Close"
           >
             <X className="w-4 h-4" />
           </button>

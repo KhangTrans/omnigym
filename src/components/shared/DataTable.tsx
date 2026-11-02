@@ -49,7 +49,7 @@ export function DataTable<T extends { id: string | number }>({
   columns,
   rowActions,
   filters,
-  searchPlaceholder = "Tìm kiếm…",
+  searchPlaceholder = "Search...",
   pageSize = 8,
   loading = false,
   emptyTitle,
@@ -157,7 +157,7 @@ export function DataTable<T extends { id: string | number }>({
                   <SelectValue placeholder={filter.label} />
                 </SelectTrigger>
                 <SelectContent className="max-h-80 overflow-y-auto">
-                  <SelectItem value="all">{filter.label}: Tất cả</SelectItem>
+                  <SelectItem value="all">{filter.label}: All</SelectItem>
                   {filter.options.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
@@ -175,18 +175,18 @@ export function DataTable<T extends { id: string | number }>({
         <LoadingState />
       ) : pageRows.length === 0 ? (
         <EmptyState
-          title={emptyTitle ?? "Không tìm thấy kết quả"}
+          title={emptyTitle ?? "No results found"}
           {...(emptyDescription ? { description: emptyDescription } : {})}
         />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-sm whitespace-nowrap">
             <thead>
               <tr className="border-b border-white/[0.08] text-left bg-[#090d14]">
                 {columns.map((col) => (
                   <th
                     key={col.key}
-                    className={cn("px-4 py-3 text-[10px] font-medium text-zinc-400 uppercase tracking-wider", col.className)}
+                    className={cn("px-4 py-3 text-[10px] font-medium text-zinc-400 uppercase tracking-wider whitespace-nowrap", col.className)}
                   >
                     {col.sortable ? (
                       <button
@@ -212,7 +212,7 @@ export function DataTable<T extends { id: string | number }>({
                 ))}
                 {rowActions?.length ? (
                   <th className="px-4 py-3 text-right text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-                    Hành động
+                    Actions
                   </th>
                 ) : null}
               </tr>
@@ -232,7 +232,7 @@ export function DataTable<T extends { id: string | number }>({
                     <td className="px-4 py-3 text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label="Mở menu hành động">
+                          <Button variant="ghost" size="icon" aria-label="Open actions menu">
                             <MoreHorizontal size={16} />
                           </Button>
                         </DropdownMenuTrigger>
@@ -260,7 +260,7 @@ export function DataTable<T extends { id: string | number }>({
       {!hidePagination && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] p-4 text-xs text-zinc-400 tabular-nums">
           <p>
-            Hiển thị <span className="font-semibold text-zinc-200">{pageRows.length}</span> / {rows.length} bản ghi
+            Showing <span className="font-semibold text-zinc-200">{pageRows.length}</span> of {rows.length} records
           </p>
           <div className="flex items-center gap-2">
             <Button
@@ -269,10 +269,10 @@ export function DataTable<T extends { id: string | number }>({
               disabled={currentPage <= 1}
               onClick={() => setPage(currentPage - 1)}
             >
-              Trước
+              Previous
             </Button>
             <span className="px-2 font-medium text-zinc-300">
-              Trang {currentPage} / {totalPages}
+              Page {currentPage} of {totalPages}
             </span>
             <Button
               variant="outline"
@@ -280,7 +280,7 @@ export function DataTable<T extends { id: string | number }>({
               disabled={currentPage >= totalPages}
               onClick={() => setPage(currentPage + 1)}
             >
-              Sau
+              Next
             </Button>
           </div>
         </div>

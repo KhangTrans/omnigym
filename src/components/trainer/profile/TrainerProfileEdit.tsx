@@ -60,7 +60,7 @@ export function TrainerProfileEdit() {
         setIdentityCardBack(data.identityCardBack || "");
         setAvatarUrl(data.avatarUrl || "");
       } catch (err: any) {
-        toast.error("Không thể tải thông tin hồ sơ hiện tại.");
+        toast.error("Unable to load current profile information.");
       } finally {
         setLoading(false);
       }
@@ -92,9 +92,9 @@ export function TrainerProfileEdit() {
     try {
       const url = await uploadImage(file, "omnigym/avatars");
       setAvatarUrl(url);
-      toast.success("Tải ảnh đại diện thành công!");
+      toast.success("Avatar uploaded successfully!");
     } catch (err: any) {
-      toast.error(err.message || "Lỗi tải ảnh đại diện.");
+      toast.error(err.message || "Failed to upload avatar.");
     } finally {
       setIsUploadingAvatar(false);
       if (avatarInputRef.current) avatarInputRef.current.value = "";
@@ -105,7 +105,7 @@ export function TrainerProfileEdit() {
     e.preventDefault();
 
     if (!fullName.trim()) {
-      toast.error("Vui lòng nhập họ và tên.");
+      toast.error("Please enter your full name.");
       return;
     }
 
@@ -120,11 +120,11 @@ export function TrainerProfileEdit() {
       });
 
       toast.success(
-        "Hồ sơ đã được lưu thành công! Quản trị viên sẽ tiến hành thẩm định thông tin mới."
+        "Profile saved successfully! An administrator will review your updated information."
       );
       router.push("/trainer/profile");
     } catch (err: any) {
-      toast.error(err.message || "Lỗi khi cập nhật hồ sơ.");
+      toast.error(err.message || "Failed to update profile.");
     } finally {
       setSubmitting(false);
     }
@@ -132,11 +132,11 @@ export function TrainerProfileEdit() {
 
   if (loading) {
     return (
-      <OPage area="trainer" title="Cập nhật hồ sơ">
+      <OPage area="trainer" title="Edit Profile">
         <div className="flex h-64 items-center justify-center">
           <div className="flex items-center gap-3 text-zinc-400">
             <Loader2 className="size-6 animate-spin text-primary" />
-            <span className="text-sm">Đang tải thông tin hồ sơ...</span>
+            <span className="text-sm">Loading profile information...</span>
           </div>
         </div>
       </OPage>
@@ -146,21 +146,20 @@ export function TrainerProfileEdit() {
   return (
     <OPage
       area="trainer"
-      title="Cập nhật hồ sơ huấn luyện viên"
-      parent={{ label: "Hồ sơ", to: "/trainer/profile" }}
+      title="Edit Personal Trainer Profile"
+      parent={{ label: "Profile", to: "/trainer/profile" }}
     >
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid gap-6 lg:grid-cols-3">
-          {/* Cột trái: Ảnh đại diện & CCCD */}
+          {/* Left column: Avatar & Citizen ID */}
           <div className="space-y-6">
-            {/* Ảnh đại diện */}
-            <Panel title="Ảnh chân dung / Đại diện">
+            <Panel title="Profile Photo / Avatar">
               <div className="flex flex-col items-center text-center">
                 <div className="relative size-28 overflow-hidden rounded-full border-2 border-zinc-700 bg-zinc-900">
                   {avatarUrl ? (
                     <img
                       src={avatarUrl}
-                      alt="Ảnh đại diện"
+                      alt="Avatar"
                       className="size-full object-cover"
                     />
                   ) : (
@@ -190,85 +189,82 @@ export function TrainerProfileEdit() {
                   className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-800/80 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-700 transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   <Upload className="size-3.5 text-primary" />
-                  {isUploadingAvatar ? "Đang tải ảnh..." : "Thay đổi ảnh"}
+                  {isUploadingAvatar ? "Uploading..." : "Change Photo"}
                 </button>
               </div>
             </Panel>
 
-            {/* Hồ sơ CCCD (Khóa chỉnh sửa - BR-015) */}
             <Panel
               title={
                 <span className="flex items-center gap-2">
                   <CreditCard className="size-4 text-primary" />
-                  Căn cước công dân (CCCD)
+                  Citizen Identity Card (National ID)
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20 ml-auto">
-                    <ShieldCheck className="size-3" /> Đã xác thực
+                    <ShieldCheck className="size-3" /> Verified
                   </span>
                 </span>
               }
             >
               <div className="space-y-4">
-                <Field label="Số CCCD / Định danh cá nhân">
+                <Field label="Citizen ID / Personal Identification Number">
                   <Input
-                    value={identityNumber || "Chưa cập nhật"}
+                    value={identityNumber || "Not updated"}
                     disabled
                     readOnly
                     className="bg-zinc-950/60 font-mono font-bold text-zinc-300 cursor-not-allowed opacity-90"
                   />
                 </Field>
 
-                {/* Ảnh Mặt trước CCCD (Xem - Không chỉnh sửa) */}
                 <div>
                   <span className="block text-xs font-medium text-zinc-400 mb-1.5">
-                    Ảnh mặt trước CCCD
+                    Citizen ID Front Photo
                   </span>
                   <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
                     {identityCardFront ? (
                       <img
                         src={identityCardFront}
-                        alt="Mặt trước CCCD"
+                        alt="Citizen ID Front"
                         className="size-full object-cover"
                       />
                     ) : (
                       <div className="flex size-full items-center justify-center text-xs text-zinc-600">
-                        Chưa có ảnh mặt trước
+                        No front photo
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* Ảnh Mặt sau CCCD (Xem - Không chỉnh sửa) */}
                 <div>
                   <span className="block text-xs font-medium text-zinc-400 mb-1.5">
-                    Ảnh mặt sau CCCD
+                    Citizen ID Back Photo
                   </span>
                   <div className="relative aspect-[3/2] w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
                     {identityCardBack ? (
                       <img
                         src={identityCardBack}
-                        alt="Mặt sau CCCD"
+                        alt="Citizen ID Back"
                         className="size-full object-cover"
                       />
                     ) : (
                       <div className="flex size-full items-center justify-center text-xs text-zinc-600">
-                        Chưa có ảnh mặt sau
+                        No back photo
                       </div>
                     )}
                   </div>
                 </div>
 
                 <div className="rounded-xl bg-zinc-950/80 border border-zinc-800/80 p-3 text-[11px] text-zinc-400 leading-relaxed">
-                  Thông tin Căn cước công dân đã được xác minh qua eKYC và không thể chỉnh sửa. Nếu cần thay đổi thông tin định danh, vui lòng liên hệ quản lý phòng gym.
+                  Citizen ID information has been verified via eKYC and is locked. To modify your national identity details, please contact gym management.
                 </div>
               </div>
             </Panel>
           </div>
 
-          {/* Cột phải: Thông tin cá nhân & Chuyên môn */}
+          {/* Right column */}
           <div className="space-y-6 lg:col-span-2">
-            <Panel title="Thông tin cá nhân & Chuyên môn">
+            <Panel title="Personal Information & Credentials">
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Họ và tên *">
+                <Field label="Full Name *">
                   <Input
                     required
                     value={fullName}
@@ -276,7 +272,7 @@ export function TrainerProfileEdit() {
                   />
                 </Field>
 
-                <Field label="Số điện thoại liên hệ *">
+                <Field label="Phone Number *">
                   <Input
                     required
                     value={phone}
@@ -284,7 +280,7 @@ export function TrainerProfileEdit() {
                   />
                 </Field>
 
-                <Field label="Địa chỉ Email (Định danh đăng nhập)">
+                <Field label="Email Address (Login Identity)">
                   <Input
                     type="email"
                     disabled
@@ -294,8 +290,8 @@ export function TrainerProfileEdit() {
                 </Field>
 
                 <Field
-                  label="Cấp bậc Huấn luyện viên"
-                  hint="Cố định theo hồ sơ ứng tuyển & thẩm định"
+                  label="Trainer Tier"
+                  hint="Determined by employment review & qualifications"
                 >
                   <Input
                     disabled
@@ -313,37 +309,36 @@ export function TrainerProfileEdit() {
 
               <div className="mt-4">
                 <Field
-                  label="Chuyên môn huấn luyện"
-                  hint="VD: Tăng cơ, Giảm mỡ chuyên sâu, Siết cơ chuẩn thi đấu, Phục hồi chức năng"
+                  label="Training Specializations"
+                  hint="e.g. Muscle Hypertrophy, Targeted Fat Loss, Contest Preparation, Functional Rehabilitation"
                 >
                   <Input
                     value={specialization}
                     onChange={(e) => setSpecialization(e.target.value)}
-                    placeholder="Tăng cơ, Giảm mỡ, Yoga, Phục hồi sau chấn thương..."
+                    placeholder="Muscle Hypertrophy, Fat Loss, Yoga, Injury Rehabilitation..."
                   />
                 </Field>
               </div>
 
               <div className="mt-4">
                 <Field
-                  label="Giới thiệu bản thân & Tiểu sử nghề nghiệp"
-                  hint="Tối đa 1000 ký tự. Hiển thị trên hồ sơ công khai của bạn để học viên tìm hiểu."
+                  label="Biography & Coaching Philosophy"
+                  hint="Max 1000 characters. Displayed on your public profile for clients to read."
                 >
                   <Textarea
                     rows={5}
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
-                    placeholder="Mô tả phong cách huấn luyện, thành tích và triết lý rèn luyện thể chất..."
+                    placeholder="Describe your coaching style, athletic achievements, and fitness philosophy..."
                   />
                 </Field>
               </div>
             </Panel>
 
-            {/* Lưu & Nộp lại */}
             <div className="flex items-center justify-end gap-3 rounded-2xl border border-zinc-800 bg-[#0c1220] p-4">
               <ButtonLink variant="outline" to="/trainer/profile">
                 <ArrowLeft className="size-4 mr-1.5" />
-                Quay lại hồ sơ
+                Back to Profile
               </ButtonLink>
               <Button
                 type="submit"
@@ -355,7 +350,7 @@ export function TrainerProfileEdit() {
                 ) : (
                   <Save className="size-4" />
                 )}
-                Lưu thay đổi hồ sơ
+                Save Profile Changes
               </Button>
             </div>
           </div>

@@ -101,10 +101,11 @@ export default function AdminLayout({
 
   // Kiểm tra phân quyền truy cập Admin & Staff
   useEffect(() => {
+    if (pathname === "/admin/login") return;
     if (!loading) {
       if (!isSignedIn) {
-        if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
-          router.push("/login");
+        if (typeof window !== "undefined" && !window.location.pathname.startsWith("/admin/login")) {
+          router.push("/admin/login");
         }
       } else {
         const isAllowed = isManagerOrAdmin || isStaffOnly;
@@ -146,48 +147,48 @@ export default function AdminLayout({
 
   const menuGroups: MenuGroup[] = [
     {
-      title: "Tổng quan & Hội viên",
+      title: "Overview & Members",
       items: [
         {
-          name: isStaffOnly ? "Tổng Quan Lễ Tân" : "Trang Quản Trị",
+          name: isStaffOnly ? "Reception Overview" : "Admin Dashboard",
           href: "/admin/dashboard",
           icon: <LayoutDashboard className="w-4 h-4" />,
           roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
-          name: "Quét Mã Check-in",
+          name: "Scan Check-in QR",
           href: "/admin/check-in",
           icon: <QrCode className="w-4 h-4 text-emerald-400" />,
         },
         {
-          name: "Quản Lý Khách Hàng",
+          name: "Customer Management",
           href: "/admin/customers",
           icon: <Users2 className="w-4 h-4" />,
         },
         {
-          name: "Gói Tập & Dịch Vụ",
+          name: "Packages & Services",
           href: "/admin/packages",
           icon: <CreditCard className="w-4 h-4" />,
         },
       ],
     },
     {
-      title: "Huấn luyện viên (PT)",
+      title: "Personal Trainers (PT)",
       items: [
         {
-          name: "Quản Lý Huấn Luyện Viên",
+          name: "Trainer Management",
           href: "/admin/trainers",
           icon: <Award className="w-4 h-4" />,
           roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
-          name: "Lịch Dạy Huấn Luyện Viên",
+          name: "Trainer Schedules",
           href: "/admin/schedule",
           icon: <CalendarRange className="w-4 h-4" />,
           roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
-          name: "Kho Bài Tập Hệ Thống",
+          name: "System Exercise Library",
           href: "/admin/exercises",
           icon: <Flame className="w-4 h-4" />,
           roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
@@ -195,10 +196,10 @@ export default function AdminLayout({
       ],
     },
     {
-      title: "Tài chính & Vận hành",
+      title: "Finance & Operations",
       items: [
         {
-          name: isStaffOnly ? "Danh Sách Thanh Toán" : "Báo Cáo Doanh Thu",
+          name: isStaffOnly ? "Payment Records" : "Revenue Reports",
           href: "/admin/payments",
           icon: isStaffOnly ? (
             <Receipt className="w-4 h-4" />
@@ -208,40 +209,40 @@ export default function AdminLayout({
           roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
-          name: "Doanh Thu & Hoa Hồng",
+          name: "Revenue & Commissions",
           href: "/admin/billing",
           icon: <CircleDollarSign className="w-4 h-4" />,
           roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
-          name: "Cơ Sở Vật Chất & Thiết Bị",
+          name: "Facilities & Equipment",
           href: "/admin/facilities",
           icon: <Dumbbell className="w-4 h-4" />,
         },
         {
-          name: "Kiểm Duyệt Blog & Đánh Giá",
+          name: "Blog & Review Moderation",
           href: "/admin/blog-reviews",
           icon: <BookOpen className="w-4 h-4" />,
         },
       ],
     },
     {
-      title: "Quản trị & Hệ thống",
+      title: "Administration & System",
       items: [
         {
-          name: "Quản Lý Nhân Viên",
+          name: "Staff Management",
           href: "/admin/staff",
           icon: <UserCheck className="w-4 h-4" />,
           roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
-          name: "Danh Sách Quản Lý",
+          name: "Manager Directory",
           href: "/admin/managers",
           icon: <ShieldCheck className="w-4 h-4" />,
           roles: ["ADMIN", "SYSTEM_ADMIN"],
         },
         {
-          name: "Cài Đặt Hệ Thống",
+          name: "System Settings",
           href: "/admin/settings",
           icon: <Settings className="w-4 h-4" />,
           roles: ["ADMIN", "SYSTEM_ADMIN"],
@@ -294,14 +295,14 @@ export default function AdminLayout({
 
       setCheckinResult({
         status: "success",
-        message: res.message || "Điểm danh vào cổng thành công!",
+        message: res.message || "Entry check-in successful!",
         memberName: res.customer?.fullName,
         membershipTier: res.packageInfo
-          ? `${res.packageInfo.packageName} (Còn ${res.packageInfo.remainingDays} ngày)`
-          : "Hội viên có gói tập hợp lệ",
+          ? `${res.packageInfo.packageName} (${res.packageInfo.remainingDays} days remaining)`
+          : "Member with valid package",
       });
     } catch (err: unknown) {
-      let msg = "Không tìm thấy thông tin hoặc từ chối điểm danh.";
+      let msg = "Member not found or check-in rejected.";
       if (err instanceof ApiError) {
         msg = err.message;
       } else if (err instanceof Error) {
@@ -321,21 +322,26 @@ export default function AdminLayout({
     setCheckinResult(null);
   };
 
+  // Trang đăng nhập nội bộ chuyên biệt không sử dụng khung Admin Shell
+  if (pathname === "/admin/login") {
+    return <>{children}</>;
+  }
+
   if (loading || !isSignedIn) {
     return (
       <div className="min-h-screen bg-[#090d14] flex items-center justify-center text-zinc-400">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-2 border-emerald-500/40 border-t-emerald-500 rounded-full animate-spin" />
-          <p className="text-xs font-medium tracking-wide text-zinc-400">Đang kiểm tra quyền truy cập Admin...</p>
+          <p className="text-xs font-medium tracking-wide text-zinc-400">Verifying Admin access permissions...</p>
         </div>
       </div>
     );
   }
 
-  const displayName = user?.fullName || "Quản trị viên";
+  const displayName = user?.fullName || "Administrator";
   const isStaff = user?.role === "STAFF" || user?.roles?.includes("STAFF");
   const isManager = user?.role === "MANAGER" || user?.roles?.includes("MANAGER");
-  const displayRole = isStaff ? "Staff Lễ tân" : isManager ? "Quản lý Cơ sở" : "Admin";
+  const displayRole = isStaff ? "Reception Staff" : isManager ? "Branch Manager" : "Admin";
   const initials = displayName
     .split(" ")
     .filter(Boolean)
@@ -378,7 +384,7 @@ export default function AdminLayout({
           {!isCollapsed && (
             <button
               onClick={toggleSidebarCollapse}
-              title="Thu gọn thanh menu"
+              title="Collapse menu"
               className="p-1.5 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-800/60 transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -391,7 +397,7 @@ export default function AdminLayout({
           <div className="pt-2 px-2 flex justify-center">
             <button
               onClick={toggleSidebarCollapse}
-              title="Mở rộng thanh menu"
+              title="Expand menu"
               className="w-full py-1.5 flex items-center justify-center rounded-md bg-zinc-900/60 hover:bg-zinc-800 text-zinc-400 hover:text-emerald-400 transition-colors cursor-pointer border border-zinc-800"
             >
               <ChevronRight className="w-4 h-4" />
@@ -475,7 +481,7 @@ export default function AdminLayout({
           </Link>
           <button
             onClick={logout}
-            title="Đăng xuất"
+            title="Log Out"
             className="p-1.5 text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors shrink-0 cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
@@ -557,107 +563,111 @@ export default function AdminLayout({
       <div className="flex-1 flex flex-col min-w-0">
 
         {/* TOP HEADER (Height 60px) */}
-        <header className="h-15 border-b border-white/[0.07] bg-[#0c1017]/90 backdrop-blur-md flex items-center justify-between px-4 sm:px-6 sticky top-0 z-10">
-          <div className="flex items-center gap-3">
-            {/* Mobile menu trigger */}
-            <button
-              onClick={() => setIsSidebarOpen(true)}
-              className="p-1.5 -ml-1 rounded-md text-zinc-400 hover:bg-zinc-800 lg:hidden flex items-center justify-center cursor-pointer"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
+        <header className="h-15 border-b border-white/[0.07] bg-[#0c1017]/90 backdrop-blur-md sticky top-0 z-10 px-4 sm:px-6 lg:px-8">
+          <div className="w-full max-w-[1536px] mx-auto flex items-center justify-between h-full">
+            <div className="flex items-center gap-3">
+              {/* Mobile menu trigger */}
+              <button
+                onClick={() => setIsSidebarOpen(true)}
+                className="p-1.5 -ml-1 rounded-md text-zinc-400 hover:bg-zinc-800 lg:hidden flex items-center justify-center cursor-pointer"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
 
-            {/* Desktop Collapse Toggle */}
-            <button
-              onClick={toggleSidebarCollapse}
-              title={isCollapsed ? "Mở rộng thanh menu" : "Thu gọn thanh menu"}
-              className="p-1.5 -ml-1 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-800/60 hidden lg:flex items-center justify-center cursor-pointer transition-colors"
-            >
-              <Menu className="w-4 h-4" />
-            </button>
+              {/* Desktop Collapse Toggle */}
+              <button
+                onClick={toggleSidebarCollapse}
+                title={isCollapsed ? "Expand menu" : "Collapse menu"}
+                className="p-1.5 -ml-1 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-800/60 hidden lg:flex items-center justify-center cursor-pointer transition-colors"
+              >
+                <Menu className="w-4 h-4" />
+              </button>
 
-            {/* Title & Gym Info */}
-            <div className="flex items-center gap-2.5">
-              <span className="text-xs font-semibold text-zinc-300 hidden md:inline">OmniGym Management</span>
-              <span className="text-zinc-700 hidden md:inline">•</span>
-              <div className="flex items-center gap-1.5 px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded-md text-[11px] font-medium text-zinc-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <MapPin className="w-3 h-3 text-zinc-400" />
-                <span>OmniGym Central</span>
+              {/* Title & Gym Info */}
+              <div className="flex items-center gap-2.5">
+                <span className="text-xs font-semibold text-zinc-300 hidden md:inline">OmniGym Management</span>
+                <span className="text-zinc-700 hidden md:inline">•</span>
+                <div className="flex items-center gap-1.5 px-2.5 py-1 bg-zinc-900 border border-zinc-800 rounded-md text-[11px] font-medium text-zinc-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  <MapPin className="w-3 h-3 text-zinc-400" />
+                  <span>OmniGym Central</span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Search Box */}
-            <div className="hidden lg:flex items-center gap-2 px-2.5 py-1.5 border border-zinc-800 rounded-lg bg-zinc-900/70 text-xs text-zinc-400 w-44 focus-within:w-60 focus-within:border-zinc-700 transition-all">
-              <Search className="w-3.5 h-3.5 text-zinc-500" />
-              <input
-                type="text"
-                placeholder="Tìm nhanh..."
-                className="bg-transparent border-none text-xs text-zinc-200 focus:outline-none placeholder-zinc-500 w-full"
-              />
-              <kbd className="hidden sm:inline-block px-1 py-0.5 text-[9px] font-mono text-zinc-500 bg-zinc-800 rounded border border-zinc-700/60">
-                ⌘K
-              </kbd>
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              {/* Search Box */}
+              <div className="hidden lg:flex items-center gap-2 px-2.5 py-1.5 border border-zinc-800 rounded-lg bg-zinc-900/70 text-xs text-zinc-400 w-44 focus-within:w-60 focus-within:border-zinc-700 transition-all">
+                <Search className="w-3.5 h-3.5 text-zinc-500" />
+                <input
+                  type="text"
+                  placeholder="Quick search..."
+                  className="bg-transparent border-none text-xs text-zinc-200 focus:outline-none placeholder-zinc-500 w-full"
+                />
+                <kbd className="hidden sm:inline-block px-1 py-0.5 text-[9px] font-mono text-zinc-500 bg-zinc-800 rounded border border-zinc-700/60">
+                  ⌘K
+                </kbd>
+              </div>
+
+              {/* Quick Check-in Button */}
+              <button
+                onClick={() => setIsCheckinOpen(true)}
+                className="h-8 px-3 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Quick Check-in</span>
+                <span className="sm:hidden">Check-in</span>
+              </button>
+
+              {/* Notifications Trigger */}
+              <button className="p-1.5 text-zinc-400 hover:text-zinc-200 rounded-lg hover:bg-zinc-800/50 transition-colors relative">
+                <Bell className="w-4 h-4" />
+                <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500" />
+              </button>
+
+              {/* User Profile Avatar Details */}
+              <Link href="/admin/profile" className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-white/[0.08] hover:opacity-90 transition-opacity">
+                <div className="w-7 h-7 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center font-bold text-[11px] text-emerald-400 shadow-xs">
+                  {initials}
+                </div>
+                <div className="hidden xl:block text-left leading-tight">
+                  <p className="text-xs font-semibold text-zinc-200 truncate">{displayName}</p>
+                  <p className="text-[10px] text-zinc-500 font-medium">{displayRole}</p>
+                </div>
+              </Link>
             </div>
-
-            {/* Quick Check-in Button */}
-            <button
-              onClick={() => setIsCheckinOpen(true)}
-              className="h-8 px-3 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
-            >
-              <Plus className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">Điểm danh nhanh</span>
-              <span className="sm:hidden">Check-in</span>
-            </button>
-
-            {/* Notifications Trigger */}
-            <button className="p-1.5 text-zinc-400 hover:text-zinc-200 rounded-lg hover:bg-zinc-800/50 transition-colors relative">
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500" />
-            </button>
-
-            {/* User Profile Avatar Details */}
-            <Link href="/admin/profile" className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-white/[0.08] hover:opacity-90 transition-opacity">
-              <div className="w-7 h-7 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center font-bold text-[11px] text-emerald-400 shadow-xs">
-                {initials}
-              </div>
-              <div className="hidden xl:block text-left leading-tight">
-                <p className="text-xs font-semibold text-zinc-200 truncate">{displayName}</p>
-                <p className="text-[10px] text-zinc-500 font-medium">{displayRole}</p>
-              </div>
-            </Link>
           </div>
         </header>
 
         {/* PAGE CONTENT ROUTER */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-7 overflow-y-auto bg-[#090d14]">
-          {isRouteUnauthorized ? (
-            <div className="flex-1 min-h-[500px] flex items-center justify-center p-6 text-zinc-300">
-              <div className="max-w-md w-full p-8 rounded-2xl bg-zinc-900/90 border border-white/10 text-center space-y-4 shadow-2xl backdrop-blur-xl">
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-500/10">
-                  <ShieldAlert className="w-7 h-7" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-white tracking-wide">Quyền truy cập bị từ chối</h3>
-                  <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
-                    Tài khoản của bạn ({displayRole}) không có quyền truy cập vào chức năng này.
-                  </p>
-                </div>
-                <div className="pt-2">
-                  <Link
-                    href={isStaffOnly ? "/admin/check-in" : "/admin/dashboard"}
-                    className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold tracking-wide transition shadow-lg shadow-emerald-600/20"
-                  >
-                    {isStaffOnly ? "Về Màn Hình Quét Mã Check-in" : "Về Trang Quản Trị"}
-                  </Link>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto bg-[#090d14]">
+          <div className="w-full max-w-[1536px] mx-auto">
+            {isRouteUnauthorized ? (
+              <div className="flex-1 min-h-[500px] flex items-center justify-center p-6 text-zinc-300">
+                <div className="max-w-md w-full p-8 rounded-2xl bg-zinc-900/90 border border-white/10 text-center space-y-4 shadow-2xl backdrop-blur-xl">
+                  <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-500/10">
+                    <ShieldAlert className="w-7 h-7" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-white tracking-wide">Access Denied</h3>
+                    <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
+                      Your account ({displayRole}) does not have permission to access this function.
+                    </p>
+                  </div>
+                  <div className="pt-2">
+                    <Link
+                      href={isStaffOnly ? "/admin/check-in" : "/admin/dashboard"}
+                      className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold tracking-wide transition shadow-lg shadow-emerald-600/20"
+                    >
+                      {isStaffOnly ? "Back to Check-in Scanner" : "Back to Admin Dashboard"}
+                    </Link>
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : (
-            children
-          )}
+            ) : (
+              children
+            )}
+          </div>
         </main>
       </div>
 
@@ -668,7 +678,7 @@ export default function AdminLayout({
             <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between">
               <h3 className="text-sm font-semibold text-white flex items-center gap-2">
                 <QrCode className="w-4 h-4 text-emerald-400" />
-                Điểm danh thẻ / Vào cổng
+                Member Card Check-in / Gate Entry
               </h3>
               <button
                 type="button"
@@ -684,13 +694,13 @@ export default function AdminLayout({
                 <form onSubmit={handleQuickCheckinSubmit} className="space-y-4">
                   <div className="space-y-1.5">
                     <label className="block text-xs font-medium text-zinc-400">
-                      Mã hội viên (CUS-...) hoặc số điện thoại
+                      Member Code (CUS-...) or Phone Number
                     </label>
                     <input
                       type="text"
                       required
                       autoFocus
-                      placeholder="VD: CUS-0001 hoặc 0901234567"
+                      placeholder="e.g. CUS-0001 or 0901234567"
                       value={checkinInput}
                       onChange={(e) => setCheckinInput(e.target.value)}
                       disabled={isCheckinSubmitting}
@@ -705,7 +715,7 @@ export default function AdminLayout({
                       className="text-xs font-medium text-emerald-400 hover:text-emerald-300 hover:underline flex items-center justify-center gap-1"
                     >
                       <QrCode className="w-3.5 h-3.5" />
-                      Mở màn hình Quầy Lễ Tân & Quét Camera &rarr;
+                      Open Reception Desk & Camera Scanner &rarr;
                     </Link>
                   </div>
 
@@ -715,15 +725,15 @@ export default function AdminLayout({
                       onClick={() => setIsCheckinOpen(false)}
                       className="px-3.5 py-2 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 font-medium text-xs rounded-lg transition-colors cursor-pointer"
                     >
-                      Đóng
+                      Close
                     </button>
                     <button
                       type="submit"
                       disabled={isCheckinSubmitting || !checkinInput.trim()}
-                      className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 font-semibold text-xs rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 disabled:opacity-40 disabled:pointer-events-none font-semibold text-xs rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       {isCheckinSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                      Xác nhận vào cổng
+                      Confirm Entry
                     </button>
                   </div>
                 </form>
@@ -741,17 +751,17 @@ export default function AdminLayout({
                     )}
                   </div>
 
-                  <div className="space-y-1">
-                    <p className={`text-sm font-semibold ${checkinResult.status === "success" ? "text-emerald-400" : "text-rose-400"}`}>
-                      {checkinResult.message}
+                  <div className="space-y-1 overflow-hidden max-w-full">
+                    <p className={`text-sm font-semibold break-words [overflow-wrap:anywhere] max-w-full ${checkinResult.status === "success" ? "text-emerald-400" : "text-rose-400"}`}>
+                      {checkinResult.message?.replace(/\s*\([A-Z]{2,4}[-_]\d+[^)]*\)/gi, "")}
                     </p>
                     {checkinResult.status === "success" && (
                       <div className="bg-[#090d14] p-3.5 border border-white/[0.06] rounded-lg space-y-1 mt-3 text-left">
                         <p className="text-xs text-zinc-400">
-                          Hội viên: <span className="font-semibold text-white">{checkinResult.memberName}</span>
+                          Member: <span className="font-semibold text-white">{checkinResult.memberName}</span>
                         </p>
                         <p className="text-xs text-zinc-400 mt-0.5">
-                          Gói dịch vụ: <span className="font-medium text-emerald-400">{checkinResult.membershipTier}</span>
+                          Service Package: <span className="font-medium text-emerald-400">{checkinResult.membershipTier}</span>
                         </p>
                       </div>
                     )}
@@ -763,14 +773,14 @@ export default function AdminLayout({
                       onClick={resetCheckin}
                       className="px-3.5 py-2 bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 font-medium text-xs rounded-lg transition-colors cursor-pointer"
                     >
-                      Điểm danh tiếp
+                      Check-in Next
                     </button>
                     <button
                       type="button"
                       onClick={() => { setIsCheckinOpen(false); resetCheckin(); }}
                       className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-semibold text-xs rounded-lg transition-colors cursor-pointer"
                     >
-                      Hoàn thành
+                      Done
                     </button>
                   </div>
                 </div>

@@ -100,3 +100,98 @@ html, main {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(156, 163, 175, 0.45);
 }
+
+/* ==========================================================================
+   Page & Tab Transitions (Smooth 60fps Native Feel)
+   ========================================================================== */
+
+@keyframes pageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tabEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-tab-enter {
+  animation: tabEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ==========================================================================
+   Atmospheric & Cinematic Motion Utilities
+   ========================================================================== */
+
+@keyframes kenBurns {
+  0% {
+    transform: scale(1.04) translate(0%, 0%);
+  }
+  50% {
+    transform: scale(1.14) translate(-1.8%, -1%);
+  }
+  100% {
+    transform: scale(1.08) translate(1.2%, 0.8%);
+  }
+}
+
+.animate-ken-burns {
+  animation: kenBurns 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    opacity: 0.16;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(1.1);
+  }
+}
+
+.animate-glow-pulse {
+  animation: glowPulse 9s ease-in-out infinite;
+}
+
+/* Accessibility: Gracefully degrade for users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-ken-burns,
+  .animate-glow-pulse {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  @keyframes pageFadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .animate-page-enter,
+  .animate-tab-enter {
+    animation: pageFadeIn 0.18s ease-out both !important;
+    transform: none !important;
+    will-change: opacity !important;
+  }
+}

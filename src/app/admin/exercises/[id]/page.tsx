@@ -30,6 +30,24 @@ interface ExerciseDetailData {
   acc_id: string | null;
 }
 
+const MUSCLE_TRANSLATIONS: Record<string, string> = {
+  "ngực": "Chest",
+  "lưng": "Back",
+  "bụng": "Abs",
+  "chân": "Legs",
+  "vai": "Shoulders",
+  "tay trước": "Biceps",
+  "tay sau": "Triceps",
+};
+
+const EQUIPMENT_TRANSLATIONS: Record<string, string> = {
+  "tạ đơn": "Dumbbell",
+  "tạ đòn": "Barbell",
+  "máy khối": "Machine",
+  "dây cáp": "Cable",
+  "trọng lượng cơ thể": "Bodyweight",
+};
+
 export default function AdminExerciseDetailPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
@@ -39,7 +57,7 @@ export default function AdminExerciseDetailPage() {
 
   const { toast } = useToast();
 
-  // Kiểm tra quyền truy cập bài tập
+  // Role check: Staff cannot access exercise details
   useEffect(() => {
     if (!authLoading && user) {
       const role = (user.role || "").toUpperCase();
@@ -51,7 +69,7 @@ export default function AdminExerciseDetailPage() {
         allRoles.includes("SYSTEM_ADMIN");
 
       if (!isAllowed) {
-        toast.error("Từ chối truy cập", "Bạn không có quyền xem chi tiết bài tập.");
+        toast.error("Access Denied", "You do not have permission to view exercise details.");
         router.replace("/admin/dashboard");
       }
     }
@@ -72,8 +90,8 @@ export default function AdminExerciseDetailPage() {
       } catch (err: unknown) {
         if (ignore) return;
         const message =
-          err instanceof Error ? err.message : "Đã xảy ra lỗi khi tải dữ liệu bài tập.";
-        toast.error("Lỗi truy xuất", message);
+          err instanceof Error ? err.message : "An error occurred while loading exercise data.";
+        toast.error("Query Error", message);
       } finally {
         if (!ignore) {
           setIsLoading(false);
@@ -93,14 +111,14 @@ export default function AdminExerciseDetailPage() {
       <div className="space-y-6 pb-12">
         <div className="flex items-center gap-2 text-xs text-zinc-400">
           <Link href="/admin/exercises" className="hover:text-zinc-200 transition">
-            Kho bài tập chuẩn
+            Standard Exercise Library
           </Link>
           <span>/</span>
-          <span className="text-zinc-200">Chi tiết bài tập</span>
+          <span className="text-zinc-200">Exercise Details</span>
         </div>
         <div className="p-20 flex flex-col items-center justify-center space-y-3 text-center">
           <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-          <p className="text-sm text-zinc-400">Đang truy xuất thông tin bài tập từ hệ thống...</p>
+          <p className="text-sm text-zinc-400">Loading exercise details from system...</p>
         </div>
       </div>
     );
@@ -111,10 +129,10 @@ export default function AdminExerciseDetailPage() {
       <div className="space-y-6 pb-12">
         <div className="flex items-center gap-2 text-xs text-zinc-400">
           <Link href="/admin/exercises" className="hover:text-zinc-200 transition">
-            Kho bài tập chuẩn
+            Standard Exercise Library
           </Link>
           <span>/</span>
-          <span className="text-zinc-200">Không tìm thấy bài tập</span>
+          <span className="text-zinc-200">Exercise Not Found</span>
         </div>
         <div className="p-16 rounded-2xl border border-white/[0.08] bg-[#111622] text-center space-y-4">
           <div className="inline-flex p-3 rounded-full bg-[#090d14] border border-white/[0.08] text-zinc-500">
@@ -122,10 +140,10 @@ export default function AdminExerciseDetailPage() {
           </div>
           <div>
             <h3 className="text-base font-semibold text-white">
-              Không tìm thấy thông tin bài tập trong kho dữ liệu hệ thống.
+              Exercise not found in the system library.
             </h3>
             <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
-              Bài tập này có thể đã bị xóa hoặc đường dẫn liên kết không chính xác.
+              This exercise may have been deleted or the link is invalid.
             </p>
           </div>
           <Link
@@ -133,14 +151,19 @@ export default function AdminExerciseDetailPage() {
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-300 bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] hover:text-white rounded-xl transition cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            Quay lại kho bài tập
+            Back to Exercise Library
           </Link>
         </div>
       </div>
     );
   }
 
-  const exerciseLevel = exercise.level?.trim() || "Mới bắt đầu";
+  const exerciseLevel = exercise.level?.trim() || "Beginner";
+  const displayMuscle =
+    MUSCLE_TRANSLATIONS[exercise.muscle_group?.toLowerCase()] || exercise.muscle_group;
+  const displayEquipment = exercise.equipment
+    ? EQUIPMENT_TRANSLATIONS[exercise.equipment.toLowerCase()] || exercise.equipment
+    : "No equipment required (Bodyweight)";
 
   return (
     <div className="space-y-6 pb-12">
@@ -153,10 +176,10 @@ export default function AdminExerciseDetailPage() {
               className="hover:text-white transition flex items-center gap-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              Kho bài tập chuẩn
+              Standard Exercise Library
             </Link>
             <span>/</span>
-            <span className="text-zinc-300 font-medium">Chi tiết bài tập</span>
+            <span className="text-zinc-300 font-medium">Exercise Details</span>
           </div>
           <div className="flex items-center gap-3">
             <span className="p-2 rounded-xl bg-white/[0.06] text-white border border-white/[0.08]">
@@ -174,14 +197,14 @@ export default function AdminExerciseDetailPage() {
             className="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-zinc-300 bg-[#090d14] border border-white/[0.08] rounded-xl hover:bg-white/[0.06] hover:text-white transition cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Quay lại kho bài tập
+            Back to Library
           </Link>
           <Link
             href={`/admin/exercises/${id}/edit`}
             className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-950 bg-zinc-100 hover:bg-white rounded-xl shadow-xs transition active:scale-95 cursor-pointer"
           >
             <Edit className="w-3.5 h-3.5" />
-            Chỉnh Sửa Bài Tập
+            Edit Exercise
           </Link>
         </div>
       </div>
@@ -199,50 +222,54 @@ export default function AdminExerciseDetailPage() {
         {/* Quick Specs Panel */}
         <div className="p-5 rounded-2xl border border-white/[0.07] bg-[#111622] space-y-4 shadow-xl">
           <h2 className="text-sm font-semibold text-white pb-3 border-b border-white/[0.07]">
-            Thông tin tổng quan
+            Overview Information
           </h2>
 
           <div className="space-y-3.5">
             <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.08]">
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
-                Nhóm cơ tác động chính
+                Primary Target Muscle
               </span>
               <div className="mt-1 flex items-center gap-1.5">
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/[0.06] text-zinc-200 border border-white/[0.08]">
-                  {exercise.muscle_group}
+                  {displayMuscle}
                 </span>
               </div>
             </div>
 
             <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.08]">
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
-                Thiết bị / Dụng cụ yêu cầu
+                Required Equipment
               </span>
               <span className="mt-1 text-sm font-semibold text-zinc-200 block">
-                {exercise.equipment || "Không yêu cầu dụng cụ (Trọng lượng cơ thể)"}
+                {displayEquipment}
               </span>
             </div>
 
-            {/* Mức độ vận động với 3 màu Xanh lá / Vàng / Đỏ */}
+            {/* Level with 3 badges: Green / Amber / Rose */}
             <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.08]">
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
-                Mức độ
+                Difficulty Level
               </span>
               <div className="mt-1.5">
-                {exerciseLevel.toLowerCase().includes("mới") || exerciseLevel.toLowerCase().includes("bắt đầu") ? (
+                {exerciseLevel.toLowerCase().includes("mới") ||
+                exerciseLevel.toLowerCase().includes("bắt đầu") ||
+                exerciseLevel.toLowerCase().includes("begin") ? (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    Mới bắt đầu
+                    Beginner
                   </span>
-                ) : exerciseLevel.toLowerCase().includes("nâng cao") || exerciseLevel.toLowerCase().includes("khó") ? (
+                ) : exerciseLevel.toLowerCase().includes("nâng cao") ||
+                  exerciseLevel.toLowerCase().includes("khó") ||
+                  exerciseLevel.toLowerCase().includes("advanc") ? (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
                     <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                    Nâng cao
+                    Advanced
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                    Trung bình
+                    Intermediate
                   </span>
                 )}
               </div>
@@ -255,10 +282,10 @@ export default function AdminExerciseDetailPage() {
       <div className="p-6 rounded-2xl border border-white/[0.07] bg-[#111622] space-y-4 shadow-xl">
         <div>
           <h2 className="text-base font-bold text-white tracking-tight">
-            Hướng dẫn kỹ thuật chuyên sâu & Tiêu chuẩn vận động
+            Technical Guidance & Movement Standards
           </h2>
           <p className="text-xs text-zinc-400 mt-0.5">
-            Cung cấp hướng dẫn chi tiết từng bước chuyển động, nhịp thở chuẩn và lưu ý an toàn cho HLV và học viên.
+            Detailed step-by-step instructions, proper breathing patterns, and safety precautions for trainers and members.
           </p>
         </div>
         <ExerciseTechnicalGuidance instruction={exercise.instruction} />
@@ -266,4 +293,3 @@ export default function AdminExerciseDetailPage() {
     </div>
   );
 }
-

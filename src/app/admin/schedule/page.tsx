@@ -2,7 +2,7 @@
 
 import React, { Suspense } from "react";
 import { CalendarDays, Loader2 } from "lucide-react";
-import TrainerScheduleView from "./components/TrainerScheduleView";
+import TrainerScheduleView from "@/components/admin/schedule/TrainerScheduleView";
 
 export default function AdminSchedulePage() {
   return (
@@ -12,20 +12,20 @@ export default function AdminSchedulePage() {
         <div>
           <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
             <CalendarDays className="w-7 h-7 text-emerald-400" />
-            Thời Khóa Biểu & Lịch Dạy Huấn Luyện Viên
+            Personal Trainer Schedule & Shifts
           </h1>
           <p className="text-xs text-zinc-400 mt-1">
-            Theo dõi thời khóa biểu hàng tuần và ca dạy của đội ngũ Huấn luyện viên (PT)
+            Monitor weekly schedules and coaching shifts for Personal Trainers (PT)
           </p>
         </div>
       </div>
 
-      {/* TRAINER SCHEDULE MASTER VIEW (UC-55.5) */}
+      {/* TRAINER SCHEDULE MASTER VIEW  */}
       <Suspense
         fallback={
           <div className="p-16 text-center text-zinc-400 bg-[#131b2e] rounded-2xl border border-zinc-800/80 flex flex-col items-center justify-center gap-3">
             <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-            <p className="text-xs font-bold">Đang tải dữ liệu thời khóa biểu Huấn luyện viên...</p>
+            <p className="text-xs font-bold">Loading trainer schedule data...</p>
           </div>
         }
       >

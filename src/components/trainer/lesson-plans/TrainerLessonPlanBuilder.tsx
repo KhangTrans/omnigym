@@ -61,13 +61,13 @@ interface ExerciseOption {
 }
 
 const MUSCLE_GROUPS = [
-  "Ngực",
-  "Lưng",
-  "Bụng",
-  "Chân",
-  "Vai",
-  "Tay trước",
-  "Tay sau",
+  "Chest",
+  "Back",
+  "Abs",
+  "Legs",
+  "Shoulders",
+  "Biceps",
+  "Triceps",
 ];
 
 export function PlanBuilder({
@@ -127,7 +127,7 @@ export function PlanBuilder({
 
   // Form states
   const [planName, setPlanName] = useState(initial?.name || "");
-  const [muscleGroup, setMuscleGroup] = useState(initial?.muscleGroup || "Ngực");
+  const [muscleGroup, setMuscleGroup] = useState(initial?.muscleGroup || "Chest");
   const [goal, setGoal] = useState(initial?.goal || "");
   const [items, setItems] = useState<PlanExerciseItem[]>(initialItems);
 
@@ -155,7 +155,7 @@ export function PlanBuilder({
           const mappedEx: ExerciseOption[] = exRes.data.map((e: any) => ({
             id: e.id,
             name: e.name,
-            muscle: e.muscle_group || e.muscleGroup || "Toàn thân",
+            muscle: e.muscle_group || e.muscleGroup || "Full Body",
             equipment: e.equipment,
             videoUrl: e.videoUrl,
             isCustom: Boolean(e.isCustom),
@@ -163,7 +163,7 @@ export function PlanBuilder({
           setExercisesList(mappedEx);
         }
       } catch (err) {
-        console.error("Lỗi khi tải danh mục bài tập từ database:", err);
+        console.error("Error loading exercises from database:", err);
       } finally {
         if (isMounted) {
           setLoadingData(false);
@@ -229,7 +229,7 @@ export function PlanBuilder({
         if (idx !== exerciseIndex) return item;
         const currentSets = item.setDetails || [];
         if (currentSets.length <= 1) {
-          toast.error("Mỗi bài tập cần duy trì ít nhất 1 hiệp");
+          toast.error("Each exercise must maintain at least 1 set");
           return item;
         }
         const updated = currentSets
@@ -282,7 +282,7 @@ export function PlanBuilder({
   const handleAddExercise = (exerciseId: string) => {
     const isExisted = items.some((it) => it.exerciseId === exerciseId);
     if (isExisted) {
-      toast.error("Bài tập này đã có trong danh sách của giáo án.");
+      toast.error("This exercise is already added to the plan.");
       return;
     }
 
@@ -299,14 +299,14 @@ export function PlanBuilder({
         ],
       },
     ]);
-    toast.success("Đã thêm bài tập vào giáo án");
+    toast.success("Added exercise to workout plan");
   };
 
   // Tìm thông tin bài tập theo ID
   const getExerciseInfo = (id: string) => {
     const found = exercisesList.find((e) => e.id === id);
     if (found) return found;
-    return { id, name: "Bài tập thể hình", muscle: "Chung", isCustom: false };
+    return { id, name: "Fitness Exercise", muscle: "General", isCustom: false };
   };
 
   // Xử lý gửi biểu mẫu tạo / cập nhật giáo án mẫu (UC-41.3)
@@ -317,23 +317,23 @@ export function PlanBuilder({
     } = {};
 
     if (!planName || !planName.trim()) {
-      newErrors.planName = "Vui lòng nhập tên giáo án mẫu.";
+      newErrors.planName = "Please enter a workout plan name.";
     }
 
     if (!goal || !goal.trim()) {
-      newErrors.goal = "Vui lòng nhập mục tiêu thể hình / mô tả buổi tập.";
+      newErrors.goal = "Please enter fitness goal / workout description.";
     }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       const firstError = newErrors.planName || newErrors.goal;
-      toast.error(firstError || "Vui lòng kiểm tra lại các trường bắt buộc.");
+      toast.error(firstError || "Please check the required fields.");
       return;
     }
 
     if (items.length === 0) {
       toast.error(
-        "Giáo án cần ít nhất một bài tập. Hãy chọn bài tập từ Thư viện ở cột bên phải."
+        "Workout plan must have at least one exercise. Please select exercises from the library on the right."
       );
       return;
     }
@@ -343,7 +343,7 @@ export function PlanBuilder({
       const it = items[i]!;
       const sets = it.setDetails || [];
       if (sets.length === 0) {
-        toast.error(`Bài tập thứ ${i + 1} phải có ít nhất 1 hiệp.`);
+        toast.error(`Exercise #${i + 1} must have at least 1 set.`);
         return;
       }
 
@@ -351,7 +351,7 @@ export function PlanBuilder({
         const curSet = sets[s]!;
         if (!curSet.reps || !String(curSet.reps).trim()) {
           toast.error(
-            `Vui lòng nhập số lần lặp (Reps) cho Hiệp ${s + 1} của bài tập thứ ${i + 1}.`
+            `Please enter repetitions (Reps) for Set ${s + 1} of exercise #${i + 1}.`
           );
           return;
         }
@@ -426,20 +426,20 @@ export function PlanBuilder({
 
       if (mode === "edit" && initial?.id) {
         const updateRes = await api.put<any>(`/api/workout-plans/${initial.id}`, payload);
-        toast.success(updateRes?.message || "Cập nhật giáo án mẫu thành công!");
+        toast.success(updateRes?.message || "Workout plan updated successfully!");
       } else {
         const createRes = await api.post<any>("/api/workout-plans", payload);
         if (createRes?.message) {
           toast.success(createRes.message);
         } else {
-          toast.success("Tạo giáo án mẫu thành công!");
+          toast.success("Workout plan created successfully!");
         }
       }
 
       router.push("/trainer/lesson-plans");
     } catch (err: any) {
-      console.error("Lỗi khi lưu giáo án:", err);
-      let msg = "Không thể lưu giáo án. Vui lòng kiểm tra lại thông tin.";
+      console.error("Error saving workout plan:", err);
+      let msg = "Unable to save workout plan. Please check the information.";
       if (err?.data?.message) {
         msg = Array.isArray(err.data.message)
           ? err.data.message.join(", ")
@@ -468,12 +468,12 @@ export function PlanBuilder({
 
   return (
     <div className="space-y-6">
-      {/* THÔNG TIN TỔNG QUAN GIÁO ÁN MẪU */}
-      <Panel title="Thông tin giáo án mẫu">
+      {/* Overview Information */}
+      <Panel title="Template Workout Plan Information">
         <div className="space-y-4">
           <div>
             <label className="text-xs font-semibold text-zinc-300 block mb-2">
-              Nhóm cơ tiêu điểm
+              Target Muscle Group
             </label>
             <div className="flex flex-wrap gap-2">
               {MUSCLE_GROUPS.map((mg) => {
@@ -498,7 +498,7 @@ export function PlanBuilder({
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Tên giáo án *">
+            <Field label="Workout Plan Name *">
               <Input
                 value={planName}
                 onChange={(e) => {
@@ -507,7 +507,7 @@ export function PlanBuilder({
                     setErrors((prev) => ({ ...prev, planName: undefined }));
                   }
                 }}
-                placeholder="VD: Giáo án tập Ngực & Tay sau"
+                placeholder="e.g. Chest & Triceps Hypertrophy"
                 className={cn(
                   errors.planName &&
                     "border-rose-500 focus-visible:ring-rose-500 bg-rose-500/5"
@@ -520,7 +520,7 @@ export function PlanBuilder({
               )}
             </Field>
 
-            <Field label="Mục tiêu thể hình *">
+            <Field label="Fitness Goal *">
               <Input
                 value={goal}
                 onChange={(e) => {
@@ -529,7 +529,7 @@ export function PlanBuilder({
                     setErrors((prev) => ({ ...prev, goal: undefined }));
                   }
                 }}
-                placeholder="VD: Tăng cơ ngực, cắt nét tay sau"
+                placeholder="e.g. Build chest mass, tone triceps"
                 className={cn(
                   errors.goal &&
                     "border-rose-500 focus-visible:ring-rose-500 bg-rose-500/5"
@@ -545,19 +545,19 @@ export function PlanBuilder({
         </div>
       </Panel>
 
-      {/* KHU VỰC THIẾT LẬP BÀI TẬP (2 CỘT: DANH SÁCH BÀI TẬP VÀ THƯ VIỆN BÀI TẬP) */}
+      {/* Routine Setup & Library */}
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-        {/* CỘT TRÁI: CÁC BÀI TẬP TRONG GIÁO ÁN */}
+        {/* Left column: Plan exercises */}
         <Panel
           title={
             <div className="flex items-center gap-2">
               <Dumbbell className="w-4 h-4 text-emerald-400" />
-              <span>Danh sách bài tập trong giáo án</span>
+              <span>Workout Plan Exercises</span>
             </div>
           }
           action={
             <span className="text-xs text-zinc-400 font-medium px-2.5 py-0.5 rounded-full bg-zinc-800/80 border border-zinc-700/60">
-              {items.length} bài
+              {items.length} exercises
             </span>
           }
         >
@@ -568,10 +568,10 @@ export function PlanBuilder({
               </div>
               <div className="space-y-1">
                 <p className="font-semibold text-zinc-300">
-                  Chưa có bài tập nào trong giáo án này
+                  No exercises added to this plan yet
                 </p>
                 <p className="text-[11px] text-zinc-500 max-w-sm">
-                  Chọn các bài tập từ Thư viện bài tập ở cột bên phải để thêm vào giáo án theo đúng trình tự rèn luyện.
+                  Select exercises from the Exercise Library on the right column to add them to the workout routine.
                 </p>
               </div>
             </div>
@@ -584,7 +584,7 @@ export function PlanBuilder({
                     key={it.exerciseId + "-" + i}
                     className="rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-3.5 space-y-3 hover:border-zinc-700/80 transition-all shadow-sm"
                   >
-                    {/* Header bài tập */}
+                    {/* Exercise Header */}
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span className="w-6 h-6 rounded-lg bg-zinc-800 text-zinc-300 flex items-center justify-center text-xs font-mono font-bold shrink-0">
@@ -598,12 +598,12 @@ export function PlanBuilder({
                             {exInfo.isCustom ? (
                               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/20 whitespace-nowrap">
                                 <UserCheck className="w-2.5 h-2.5" />
-                                Của tôi
+                                Custom
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 whitespace-nowrap">
                                 <CheckCircle2 className="w-2.5 h-2.5" />
-                                Hệ thống
+                                System
                               </span>
                             )}
                           </div>
@@ -613,17 +613,17 @@ export function PlanBuilder({
                         </div>
                       </div>
 
-                      {/* Nút Lên / Xuống / Xóa */}
+                      {/* Move & Remove buttons */}
                       <div className="flex items-center gap-1 shrink-0">
                         <Button
                           type="button"
                           size="icon"
                           variant="ghost"
                           className="h-7 w-7 text-zinc-400 hover:text-white cursor-pointer"
-                          aria-label="Lên"
+                          aria-label="Up"
                           disabled={i === 0}
                           onClick={() => moveItem(i, -1)}
-                          title="Di chuyển lên"
+                          title="Move up"
                         >
                           <ArrowUp className="size-3.5" />
                         </Button>
@@ -632,10 +632,10 @@ export function PlanBuilder({
                           size="icon"
                           variant="ghost"
                           className="h-7 w-7 text-zinc-400 hover:text-white cursor-pointer"
-                          aria-label="Xuống"
+                          aria-label="Down"
                           disabled={i === items.length - 1}
                           onClick={() => moveItem(i, 1)}
-                          title="Di chuyển xuống"
+                          title="Move down"
                         >
                           <ArrowDown className="size-3.5" />
                         </Button>
@@ -644,20 +644,20 @@ export function PlanBuilder({
                           size="icon"
                           variant="ghost"
                           className="h-7 w-7 text-rose-400 hover:bg-rose-500/10 cursor-pointer ml-1"
-                          aria-label="Xoá"
+                          aria-label="Delete"
                           onClick={() => removeItem(i)}
-                          title="Xoá bài tập"
+                          title="Remove exercise"
                         >
                           <Trash2 className="size-3.5" />
                         </Button>
                       </div>
                     </div>
 
-                    {/* Thanh công cụ bài tập: Thời gian nghỉ & Nút thêm hiệp */}
+                    {/* Rest time & Add set toolbar */}
                     <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-zinc-800/60 flex-wrap">
                       <div className="flex items-center gap-2">
                         <span className="text-[11px] text-zinc-400 font-medium whitespace-nowrap">
-                          Nghỉ giữa hiệp:
+                          Rest between sets:
                         </span>
                         <div className="flex items-center gap-1 w-24">
                           <Input
@@ -671,7 +671,7 @@ export function PlanBuilder({
                             }
                             className="h-7 text-xs font-medium px-2"
                           />
-                          <span className="text-[10px] text-zinc-400">phút</span>
+                          <span className="text-[10px] text-zinc-400">min</span>
                         </div>
                       </div>
 
@@ -683,21 +683,19 @@ export function PlanBuilder({
                         className="h-7 px-2.5 text-[11px] font-medium border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 hover:border-emerald-500/50 cursor-pointer flex items-center gap-1"
                       >
                         <Plus className="w-3 h-3" />
-                        <span>Thêm hiệp</span>
+                        <span>Add Set</span>
                       </Button>
                     </div>
 
-                    {/* BẢNG CÁC HIỆP TẬP RIÊNG BIỆT (PYRAMID / DROP SET) */}
+                    {/* Sets Table */}
                     <div className="space-y-1.5 pt-1">
-                      {/* Tiêu đề cột */}
                       <div className="grid grid-cols-[80px_1fr_1fr_32px] gap-2 px-1 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
-                        <span>Hiệp</span>
-                        <span>Số reps *</span>
-                        <span>Mức tạ (kg)</span>
-                        <span className="text-center">Xóa</span>
+                        <span>Set</span>
+                        <span>Reps *</span>
+                        <span>Weight (kg)</span>
+                        <span className="text-center">Delete</span>
                       </div>
 
-                      {/* Danh sách từng hiệp (Cuộn kéo lên xuống khi có nhiều hiệp) */}
                       <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
                         {(it.setDetails || []).map((s, sIdx) => {
                           const canDelete = (it.setDetails || []).length > 1;
@@ -706,27 +704,24 @@ export function PlanBuilder({
                               key={sIdx}
                               className="grid grid-cols-[80px_1fr_1fr_32px] gap-2 items-center bg-zinc-950/60 border border-zinc-800/60 rounded-xl px-2 py-1.5 hover:border-zinc-700/60 transition-colors"
                             >
-                              {/* Cột 1: Tên hiệp */}
                               <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-zinc-800 text-zinc-200 border border-zinc-700/50 whitespace-nowrap">
-                                Hiệp {s.set}
+                                Set {s.set}
                               </span>
 
-                              {/* Cột 2: Số lần lặp (Reps) */}
                               <Input
                                 value={s.reps}
-                                placeholder="VD: 10-12"
+                                placeholder="e.g. 10-12"
                                 onChange={(e) =>
                                   updateSetInExercise(i, sIdx, "reps", e.target.value)
                                 }
                                 className="h-7 text-xs px-2 font-medium bg-zinc-900 border-zinc-800 focus-visible:border-emerald-500"
                               />
 
-                              {/* Cột 3: Mức tạ (kg) */}
                               <Input
                                 type="number"
                                 min={0}
                                 step={0.5}
-                                placeholder="Tự do"
+                                placeholder="Bodyweight"
                                 value={s.weight !== undefined && s.weight !== null ? s.weight : ""}
                                 onChange={(e) =>
                                   updateSetInExercise(
@@ -739,7 +734,6 @@ export function PlanBuilder({
                                 className="h-7 text-xs px-2 font-medium bg-zinc-900 border-zinc-800 focus-visible:border-emerald-500"
                               />
 
-                              {/* Cột 4: Nút xóa hiệp */}
                               <div className="flex justify-center">
                                 <Button
                                   type="button"
@@ -753,7 +747,7 @@ export function PlanBuilder({
                                       ? "text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10"
                                       : "text-zinc-700 opacity-30 cursor-not-allowed"
                                   )}
-                                  title={canDelete ? "Xóa hiệp này" : "Tối thiểu 1 hiệp"}
+                                  title={canDelete ? "Delete this set" : "Minimum 1 set required"}
                                 >
                                   <Trash2 className="w-3 h-3" />
                                 </Button>
@@ -770,28 +764,28 @@ export function PlanBuilder({
           )}
         </Panel>
 
-        {/* CỘT PHẢI: THƯ VIỆN BÀI TẬP */}
+        {/* Right column: Exercise Library */}
         <Panel
-          title="Thư viện bài tập"
+          title="Exercise Library"
           action={
             <span className="text-xs text-zinc-400 font-medium px-2.5 py-0.5 rounded-full bg-zinc-800/80 border border-zinc-700/60">
-              {filteredExercises.length} bài
+              {filteredExercises.length} exercises
             </span>
           }
         >
-          {/* Ô tìm kiếm & lọc nhanh */}
+          {/* Search & Filters */}
           <div className="space-y-2.5 mb-3">
             <div className="relative">
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
               <Input
-                placeholder="Tìm tên bài tập..."
+                placeholder="Search exercise name..."
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 className="pl-8 text-xs"
               />
             </div>
 
-            {/* Bộ lọc nguồn bài tập: Tất cả / Hệ thống / Của tôi */}
+            {/* Origin filters */}
             <div className="flex items-center gap-1.5 p-1 rounded-xl bg-zinc-900/80 border border-zinc-800 text-xs">
               <button
                 type="button"
@@ -803,7 +797,7 @@ export function PlanBuilder({
                     : "text-zinc-400 hover:text-zinc-200"
                 )}
               >
-                Tất cả
+                All
               </button>
               <button
                 type="button"
@@ -816,7 +810,7 @@ export function PlanBuilder({
                 )}
               >
                 <CheckCircle2 className="w-3 h-3" />
-                <span>Hệ thống</span>
+                <span>System</span>
               </button>
               <button
                 type="button"
@@ -829,11 +823,11 @@ export function PlanBuilder({
                 )}
               >
                 <UserCheck className="w-3 h-3" />
-                <span>Của tôi</span>
+                <span>My Exercises</span>
               </button>
             </div>
 
-            {/* Filter nhóm cơ nhanh trong thư viện */}
+            {/* Muscle group filters */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
               <button
                 type="button"
@@ -845,7 +839,7 @@ export function PlanBuilder({
                     : "bg-zinc-900 text-zinc-400 hover:text-white"
                 )}
               >
-                Tất cả
+                All
               </button>
               {MUSCLE_GROUPS.map((mg) => (
                 <button
@@ -865,15 +859,15 @@ export function PlanBuilder({
             </div>
           </div>
 
-          {/* Danh sách bài tập */}
+          {/* Exercises List */}
           {loadingData ? (
             <div className="py-12 text-center text-xs text-zinc-500 flex flex-col items-center justify-center gap-2">
               <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
-              <span>Đang tải thư viện bài tập...</span>
+              <span>Loading exercise library...</span>
             </div>
           ) : filteredExercises.length === 0 ? (
             <div className="py-8 text-center text-xs text-zinc-500">
-              Không tìm thấy bài tập nào phù hợp.
+              No matching exercises found.
             </div>
           ) : (
             <ul className="space-y-2 max-h-125 overflow-y-auto pr-1">
@@ -897,12 +891,12 @@ export function PlanBuilder({
                         {e.isCustom ? (
                           <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/20 whitespace-nowrap">
                             <UserCheck className="w-2.5 h-2.5" />
-                            Của tôi
+                            Custom
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[9px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20 whitespace-nowrap">
                             <CheckCircle2 className="w-2.5 h-2.5" />
-                            Hệ thống
+                            System
                           </span>
                         )}
                       </div>
@@ -924,12 +918,12 @@ export function PlanBuilder({
                       {isAdded ? (
                         <span className="flex items-center gap-1 text-[11px] font-semibold">
                           <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                          Đã thêm
+                          Added
                         </span>
                       ) : (
                         <span className="flex items-center gap-1 text-[11px]">
                           <Plus className="w-3 h-3" />
-                          Thêm
+                          Add
                         </span>
                       )}
                     </Button>
@@ -941,10 +935,10 @@ export function PlanBuilder({
         </Panel>
       </div>
 
-      {/* THANH HÀNH ĐỘNG DƯỚI CÙNG */}
+      {/* Bottom Action Bar */}
       <div className="flex items-center justify-between border-t border-zinc-800/80 pt-4">
         <ButtonLink variant="outline" to="/trainer/lesson-plans">
-          Quay lại danh sách
+          Back to List
         </ButtonLink>
 
         <Button
@@ -958,7 +952,7 @@ export function PlanBuilder({
           ) : (
             <FileText className="size-4 mr-1.5" />
           )}
-          <span>{mode === "create" ? "Lưu giáo án mẫu" : "Cập nhật giáo án mẫu"}</span>
+          <span>{mode === "create" ? "Save Workout Plan" : "Update Workout Plan"}</span>
         </Button>
       </div>
     </div>

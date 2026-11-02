@@ -8,7 +8,7 @@ import { api } from "@/lib/api-client";
 import { useId } from "../useId";
 import { PlanBuilder, type LessonPlanInitial } from "./TrainerLessonPlanBuilder";
 
-const PLANS = { label: "Danh sách giáo án", to: "/trainer/lesson-plans" };
+const PLANS = { label: "Lesson Plans", to: "/trainer/lesson-plans" };
 
 export function TrainerLessonPlanEdit() {
   const id = useId();
@@ -26,7 +26,7 @@ export function TrainerLessonPlanEdit() {
 
     async function fetchPlan() {
       if (!id) {
-        setErrorMsg("Không tìm thấy mã giáo án cần chỉnh sửa.");
+        setErrorMsg("Workout plan ID not found.");
         setLoading(false);
         return;
       }
@@ -45,7 +45,7 @@ export function TrainerLessonPlanEdit() {
               status: plan.status,
             });
 
-            // Danh sách các bài tập của giáo án (quy đổi restSeconds sang phút cho form và khôi phục các hiệp riêng biệt)
+            // Parse plan exercises
             const items = (plan.details || []).map((d: any) => {
               let restDisplay = "1";
               if (d.restSeconds !== undefined && d.restSeconds !== null) {
@@ -94,15 +94,15 @@ export function TrainerLessonPlanEdit() {
               items,
             });
           } else {
-            setErrorMsg("Không tìm thấy thông tin giáo án.");
+            setErrorMsg("Workout plan details not found.");
           }
         }
       } catch (err: any) {
-        console.error("Lỗi khi tải thông tin giáo án để chỉnh sửa:", err);
+        console.error("Error loading workout plan for editing:", err);
         if (isMounted) {
           setErrorMsg(
             err?.message ||
-              "Không thể tải thông tin giáo án. Vui lòng kiểm tra lại quyền truy cập."
+              "Unable to load workout plan. Please check your permissions."
           );
         }
       } finally {
@@ -121,7 +121,7 @@ export function TrainerLessonPlanEdit() {
 
   if (loading) {
     return (
-      <OPage area="trainer" title="Chỉnh sửa giáo án" parent={PLANS}>
+      <OPage area="trainer" title="Edit Workout Plan" parent={PLANS}>
         <div className="py-20">
           <LoadingState />
         </div>
@@ -131,18 +131,18 @@ export function TrainerLessonPlanEdit() {
 
   if (errorMsg || !initialData) {
     return (
-      <OPage area="trainer" title="Chỉnh sửa giáo án" parent={PLANS}>
+      <OPage area="trainer" title="Edit Workout Plan" parent={PLANS}>
         <div className="py-12">
           <EmptyState
-            title="Không tìm thấy giáo án"
+            title="Workout Plan Not Found"
             description={
               errorMsg ||
-              "Giáo án này không tồn tại hoặc bạn không có quyền chỉnh sửa giáo án của HLV khác."
+              "This workout plan does not exist or you do not have permission to edit another trainer's plan."
             }
             action={
               <ButtonLink variant="outline" to="/trainer/lesson-plans">
                 <ArrowLeft className="w-4 h-4 mr-1.5" />
-                <span>Quay lại danh sách giáo án</span>
+                <span>Back to Lesson Plans</span>
               </ButtonLink>
             }
           />
@@ -156,12 +156,12 @@ export function TrainerLessonPlanEdit() {
   return (
     <OPage
       area="trainer"
-      title="Chỉnh sửa giáo án"
+      title="Edit Workout Plan"
       parent={PLANS}
       description={
         isCurrentActive
-          ? `${planInfo?.name} · Đang ở v${planInfo?.version} (ACTIVE). Khi lưu chỉnh sửa, hệ thống sẽ tự động tăng phiên bản lên v${(planInfo?.version || 1) + 1} và lưu trữ bản cũ (BR-046).`
-          : `${planInfo?.name} · Đang ở trạng thái Bản nháp (DRAFT). Bạn có thể chỉnh sửa và cập nhật trực tiếp.`
+          ? `${planInfo?.name} · Currently at v${planInfo?.version} (ACTIVE). Saving modifications will automatically increment to v${(planInfo?.version || 1) + 1} and archive previous version.`
+          : `${planInfo?.name} · Currently in Draft status. You can edit and update directly.`
       }
     >
       <PlanBuilder key={initialData.id} mode="edit" initial={initialData} />

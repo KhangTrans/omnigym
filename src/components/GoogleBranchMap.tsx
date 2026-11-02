@@ -49,8 +49,8 @@ export default function GoogleBranchMap({
   const [activeBranch, setActiveBranch] = useState<BranchLocation>(
     selectedBranch || branches[0] || {
       id: "b1",
-      name: "OmniGym - Quận 1 (Flagship)",
-      address: "85 Lê Lợi, Phường Bến Thành, Quận 1, TP. HCM",
+      name: "OmniGym - District 1 (Flagship)",
+      address: "85 Le Loi, Ben Thanh Ward, District 1, HCMC",
       lat: 10.7725,
       lng: 106.6980,
     }
@@ -72,7 +72,7 @@ export default function GoogleBranchMap({
   // Handle GPS location to find nearest branch
   const handleLocateMe = () => {
     if (!navigator.geolocation) {
-      alert("Trình duyệt của bạn không hỗ trợ định vị GPS.");
+      alert("Your browser does not support GPS geolocation.");
       return;
     }
 
@@ -106,7 +106,7 @@ export default function GoogleBranchMap({
       },
       (err) => {
         console.warn("GPS Error:", err);
-        alert("Không thể lấy vị trí hiện tại của bạn. Vui lòng cho phép quyền định vị trên trình duyệt.");
+        alert("Unable to get your current location. Please grant location permissions in your browser.");
         setIsLocating(false);
       },
       { enableHighAccuracy: true, timeout: 8000 }
@@ -134,7 +134,7 @@ export default function GoogleBranchMap({
           {/* Branch Selectors */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
             <span className="text-[10px] uppercase font-medium text-emerald-400 tracking-wider mr-1 hidden sm:inline">
-              Chi nhánh:
+              Branch:
             </span>
             {branches.map((b) => {
               const isSelected = activeBranch.id === b.id;
@@ -159,7 +159,7 @@ export default function GoogleBranchMap({
           <div className="flex items-center gap-2 shrink-0">
             {nearestBranch && (
               <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-md text-[11px] font-medium text-emerald-400 tabular-nums">
-                <span>Gần nhất: ~{nearestBranch.distance} km</span>
+                <span>Nearest: ~{nearestBranch.distance} km</span>
               </div>
             )}
 
@@ -173,7 +173,7 @@ export default function GoogleBranchMap({
               ) : (
                 <Locate className="w-3.5 h-3.5 text-emerald-400" />
               )}
-              <span>{isLocating ? "Đang định vị..." : "Gần tôi"}</span>
+              <span>{isLocating ? "Locating..." : "Near Me"}</span>
             </button>
 
             <a
@@ -183,7 +183,7 @@ export default function GoogleBranchMap({
               className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-all"
             >
               <Navigation className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Chỉ đường</span>
+              <span className="hidden sm:inline">Directions</span>
             </a>
           </div>
         </div>
@@ -194,7 +194,7 @@ export default function GoogleBranchMap({
         {!mapLoaded && (
           <div className="absolute inset-0 z-10 bg-[#090d14] flex flex-col items-center justify-center gap-2 text-xs font-medium text-zinc-400">
             <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
-            <span>Đang tải Google Maps chính chủ...</span>
+            <span>Loading Google Maps...</span>
           </div>
         )}
 

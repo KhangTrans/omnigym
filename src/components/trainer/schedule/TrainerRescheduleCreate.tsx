@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-// Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/trainer/reschedule/create)
+// Mock data (replace with API: /api/trainer/reschedule/create)
 import { SESSIONS, findCustomer } from "@/lib/mock/trainer";
 
 export function TrainerRescheduleCreate() {
@@ -20,17 +20,17 @@ export function TrainerRescheduleCreate() {
   return (
     <OPage
       area="trainer"
-      title="Gửi yêu cầu đổi lịch"
-      parent={{ label: "Yêu cầu đổi lịch", to: "/trainer/reschedule/requests" }}
+      title="Submit Reschedule Request"
+      parent={{ label: "Reschedule Requests", to: "/trainer/reschedule/requests" }}
     >
       <form
         className="grid gap-6 lg:grid-cols-3"
         onSubmit={(e) => {
           e.preventDefault();
-          toast.success("Đã gửi yêu cầu. Học viên sẽ nhận thông báo để đồng ý.");
+          toast.success("Reschedule request submitted. The client will be notified to confirm.");
         }}
       >
-        <Panel title="Chọn buổi cần đổi" className="lg:col-span-2">
+        <Panel title="Select Session to Reschedule" className="lg:col-span-2">
           <div className="space-y-2">
             {upcoming.map((s) => (
               <label
@@ -61,22 +61,22 @@ export function TrainerRescheduleCreate() {
             ))}
           </div>
         </Panel>
-        <Panel title="Thời gian đề xuất">
+        <Panel title="Proposed Schedule">
           <div className="space-y-4">
-            <Field label="Ngày mới">
+            <Field label="New Date">
               <Input type="date" defaultValue="2026-09-28" />
             </Field>
-            <Field label="Giờ bắt đầu">
+            <Field label="Start Time">
               <Input type="time" defaultValue="18:00" />
             </Field>
-            <Field label="Lý do">
+            <Field label="Reason">
               <Textarea
                 rows={3}
-                defaultValue="HLV tham gia khoá đào tạo nội bộ."
+                defaultValue="Trainer attending internal training workshop."
               />
             </Field>
             <Button type="submit" className="w-full">
-              Gửi yêu cầu
+              Submit Request
             </Button>
           </div>
         </Panel>

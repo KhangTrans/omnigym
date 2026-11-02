@@ -29,14 +29,14 @@ export interface TrainerCertificateItem {
 const certFields = [
   {
     name: "name",
-    label: "Tên chứng chỉ",
-    placeholder: "VD: NASM Certified Personal Trainer",
+    label: "Certificate Name",
+    placeholder: "e.g. NASM Certified Personal Trainer",
   },
-  { name: "issuer", label: "Đơn vị cấp" },
-  { name: "code", label: "Mã chứng chỉ" },
-  { name: "issued", label: "Ngày cấp", type: "date" as const },
-  { name: "expires", label: "Ngày hết hạn", type: "date" as const },
-  { name: "file", label: "Tệp chứng chỉ", type: "file" as const },
+  { name: "issuer", label: "Issuing Organization" },
+  { name: "code", label: "Certificate Code" },
+  { name: "issued", label: "Issue Date", type: "date" as const },
+  { name: "expires", label: "Expiry Date", type: "date" as const },
+  { name: "file", label: "Certificate File", type: "file" as const },
 ];
 
 export function TrainerCertificates() {
@@ -58,19 +58,19 @@ export function TrainerCertificates() {
   return (
     <OPage
       area="trainer"
-      title="Danh sách chứng chỉ"
-      description="Chứng chỉ được quản lý xác minh trước khi hiển thị trên hồ sơ công khai."
+      title="Certifications"
+      description="Certificates are verified by management before appearing on your public profile."
       actions={
         <FormDrawer
           trigger={
             <Button>
-              <Plus className="size-4" /> Tải chứng chỉ
+              <Plus className="size-4" /> Upload Certificate
             </Button>
           }
-          title="Tải chứng chỉ mới"
-          description="Chứng chỉ sẽ ở trạng thái chờ duyệt trong 1–3 ngày làm việc."
+          title="Upload New Certificate"
+          description="Certificates are reviewed by management within 1–3 business days."
           fields={certFields}
-          submitLabel="Gửi duyệt"
+          submitLabel="Submit for Review"
         />
       }
     >
@@ -96,14 +96,14 @@ export function TrainerCertificates() {
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20 gap-3 text-zinc-400 text-sm">
           <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-          <span>Đang tải danh sách chứng chỉ...</span>
+          <span>Loading certifications...</span>
         </div>
       ) : certs.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 gap-3 rounded-2xl border border-white/[0.08] bg-[#111622] text-zinc-400 text-sm text-center px-4">
           <Award className="w-10 h-10 text-zinc-600" />
-          <p className="font-semibold text-white">Chưa có chứng chỉ nào</p>
+          <p className="font-semibold text-white">No certifications added</p>
           <p className="text-xs text-zinc-500 max-w-sm">
-            Bạn chưa tải lên chứng chỉ chuyên môn nào. Nhấn &quot;Tải chứng chỉ&quot; để gửi duyệt với ban quản lý.
+            You have not uploaded any professional certifications yet. Click &quot;Upload Certificate&quot; to submit credentials for review.
           </p>
         </div>
       ) : (
@@ -125,15 +125,15 @@ export function TrainerCertificates() {
                 <h3 className="mt-3 font-bold text-white text-sm">{c.name}</h3>
                 <p className="text-xs text-zinc-400">{c.issuer}</p>
                 <p className="mt-2 text-xs text-zinc-500">
-                  Cấp {c.issueDate ? formatDate(c.issueDate) : "—"} · Hết hạn{" "}
-                  {c.expiryDate ? formatDate(c.expiryDate) : "Vô thời hạn"}
+                  Issued {c.issueDate ? formatDate(c.issueDate) : "—"} · Expires{" "}
+                  {c.expiryDate ? formatDate(c.expiryDate) : "No Expiry"}
                 </p>
                 {c.verificationNotes ? (
                   <p className="mt-2 text-xs text-rose-400">{c.verificationNotes}</p>
                 ) : null}
                 <div className="mt-auto pt-4">
                   <TextLink to="/trainer/certificates/$id" params={{ id: c.id }}>
-                    Xem chi tiết
+                    View Details
                   </TextLink>
                 </div>
               </div>

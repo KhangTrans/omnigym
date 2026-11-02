@@ -67,21 +67,21 @@ export function TrainerLiveSession() {
   return (
     <OPage
       area="trainer"
-      title={`Đang hướng dẫn: ${c.name}`}
-      parent={{ label: "Lịch huấn luyện", to: "/trainer/calendar" }}
+      title={`Training in Progress: ${c.name}`}
+      parent={{ label: "Training Schedule", to: "/trainer/calendar" }}
       actions={
         <div className="flex items-center gap-2">
           <Button
             variant={running ? "outline" : "default"}
             onClick={() => setRunning((r) => !r)}
           >
-            {running ? "Tạm dừng" : "Bắt đầu tính giờ"}
+            {running ? "Pause" : "Start Timer"}
           </Button>
           <ButtonLink
             to="/trainer/sessions/$id/verify"
             params={{ id: s.id }}
           >
-            Kết thúc buổi
+            End Session
           </ButtonLink>
         </div>
       }
@@ -89,7 +89,7 @@ export function TrainerLiveSession() {
       <div className="grid gap-4 sm:grid-cols-4">
         <Panel className="text-center">
           <p className="text-[10px] uppercase font-bold text-zinc-500">
-            Thời gian
+            Elapsed Time
           </p>
           <p className="font-mono text-3xl font-bold text-white">
             {mm}:{ss}
@@ -97,7 +97,7 @@ export function TrainerLiveSession() {
         </Panel>
         <Panel className="text-center">
           <p className="text-[10px] uppercase font-bold text-zinc-500">
-            Tiến độ hiệp
+            Set Progress
           </p>
           <p className="font-mono text-3xl font-bold text-emerald-400">
             {doneCount}/{total}
@@ -105,15 +105,15 @@ export function TrainerLiveSession() {
         </Panel>
         <Panel className="text-center">
           <p className="text-[10px] uppercase font-bold text-zinc-500">
-            Tổng khối lượng
+            Total Volume
           </p>
           <p className="font-mono text-3xl font-bold text-cyan-400">
-            {volume.toLocaleString("vi-VN")} kg
+            {volume.toLocaleString("en-US")} kg
           </p>
         </Panel>
         <Panel className="text-center">
           <p className="text-[10px] uppercase font-bold text-zinc-500">
-            Bài hiện tại
+            Current Exercise
           </p>
           <p className="text-sm font-bold text-white truncate">
             {findExercise(items[active]!.exerciseId).name}
@@ -122,7 +122,7 @@ export function TrainerLiveSession() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-        <Panel title="Danh sách bài tập">
+        <Panel title="Exercise List">
           <ul className="space-y-1">
             {items.map((it, i) => {
               const e = findExercise(it.exerciseId);
@@ -158,7 +158,7 @@ export function TrainerLiveSession() {
           title={findExercise(items[active]!.exerciseId).name}
           action={
             <span className="text-xs text-zinc-400">
-              Nghỉ {items[active]!.rest} giữa các hiệp
+              Rest {items[active]!.rest} between sets
             </span>
           }
         >
@@ -166,11 +166,11 @@ export function TrainerLiveSession() {
             <table className="w-full min-w-[520px] text-xs">
               <thead>
                 <tr className="text-left text-zinc-400 border-b border-zinc-800/80">
-                  <th className="p-2">Hiệp</th>
-                  <th className="p-2">Lần lặp</th>
-                  <th className="p-2">Mức tạ (kg)</th>
+                  <th className="p-2">Set</th>
+                  <th className="p-2">Reps</th>
+                  <th className="p-2">Weight (kg)</th>
                   <th className="p-2">RPE (1–10)</th>
-                  <th className="p-2">Xong</th>
+                  <th className="p-2">Done</th>
                 </tr>
               </thead>
               <tbody>
@@ -223,7 +223,7 @@ export function TrainerLiveSession() {
                           upd(active, j, { done: !!v });
                           if (v)
                             toast.success(
-                              `Hiệp ${j + 1} xong — nghỉ ${items[active]!.rest}`
+                              `Set ${j + 1} completed — rest ${items[active]!.rest}`
                             );
                         }}
                       />
@@ -234,7 +234,7 @@ export function TrainerLiveSession() {
             </table>
           </div>
           <p className="mt-3 text-[11px] text-zinc-400">
-            RPE: mức gắng sức cảm nhận, 10 là không thể thực hiện thêm lần nào.
+            RPE: Rate of Perceived Exertion (1-10), 10 means maximum effort with no reps in reserve.
           </p>
         </Panel>
       </div>

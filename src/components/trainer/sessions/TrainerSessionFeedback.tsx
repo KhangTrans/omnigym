@@ -22,56 +22,56 @@ export function TrainerSessionFeedback() {
   return (
     <OPage
       area="trainer"
-      title="Phản hồi sau buổi tập"
-      parent={{ label: "Lịch huấn luyện", to: "/trainer/calendar" }}
+      title="Post-Session Feedback"
+      parent={{ label: "Training Schedule", to: "/trainer/calendar" }}
       description={`${c.name} · ${formatDate(s.date)} · ${s.focus}`}
     >
       <form
         className="grid gap-6 lg:grid-cols-3"
         onSubmit={(e) => {
           e.preventDefault();
-          toast.success("Đã gửi phản hồi tới học viên.");
+          toast.success("Feedback sent to client successfully.");
         }}
       >
-        <Panel title="Đánh giá buổi tập" className="lg:col-span-2">
+        <Panel title="Session Assessment" className="lg:col-span-2">
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Kỹ thuật (1–10)">
+            <Field label="Technique & Form (1–10)">
               <Input type="number" defaultValue={8} />
             </Field>
-            <Field label="Mức độ tập trung (1–10)">
+            <Field label="Focus & Engagement (1–10)">
               <Input type="number" defaultValue={9} />
             </Field>
-            <Field label="Sức bền (1–10)">
+            <Field label="Endurance & Stamina (1–10)">
               <Input type="number" defaultValue={7} />
             </Field>
           </div>
           <div className="mt-4 space-y-4">
-            <Field label="Điểm làm tốt">
+            <Field label="Strengths & Highlights">
               <Textarea
                 rows={3}
-                defaultValue="Giữ lưng thẳng tốt ở bài squat, hoàn thành đủ 4 hiệp."
+                defaultValue="Maintained great neutral spine during squats, completed all 4 sets."
               />
             </Field>
-            <Field label="Cần cải thiện">
+            <Field label="Areas for Improvement">
               <Textarea
                 rows={3}
-                defaultValue="Hạ tạ chậm hơn ở pha lệch tâm, thở ra khi đẩy."
+                defaultValue="Control eccentric phase slower, exhale on concentric drive."
               />
             </Field>
-            <Field label="Bài tập về nhà">
+            <Field label="Homework / Recovery">
               <Textarea
                 rows={2}
-                defaultValue="Giãn cơ hông 10 phút mỗi tối, đi bộ 7.000 bước/ngày."
+                defaultValue="10 mins hip mobility daily, aim for 7,000 steps/day."
               />
             </Field>
           </div>
         </Panel>
-        <Panel title="Điều chỉnh buổi sau">
+        <Panel title="Next Session Adjustments">
           {[
-            "Tăng mức tạ squat +2,5 kg",
-            "Giữ nguyên khối lượng",
-            "Thêm bài giãn cơ",
-            "Giảm cường độ HIIT",
+            "Increase squat weight by +2.5 kg",
+            "Maintain current training volume",
+            "Add mobility & stretching drills",
+            "Reduce HIIT conditioning intensity",
           ].map((t, i) => (
             <label
               key={t}
@@ -81,7 +81,7 @@ export function TrainerSessionFeedback() {
             </label>
           ))}
           <Button type="submit" className="mt-4 w-full">
-            Gửi phản hồi
+            Send Feedback
           </Button>
         </Panel>
       </form>

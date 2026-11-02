@@ -3,6 +3,7 @@
 import React from "react";
 import { Star, Clock, DollarSign, ChevronRight, Sparkles, Trophy, Medal } from "lucide-react";
 import { TopTrainerItem } from "./types";
+import { formatCurrency } from "@/lib/format";
 
 export interface TopTrainersPodiumProps {
   rankings: TopTrainerItem[];
@@ -85,14 +86,6 @@ export function TopTrainersPodium({
   const top2 = rankings.find((t) => t.rank === 2);
   const top3 = rankings.find((t) => t.rank === 3);
 
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(val || 0);
-  };
-
   const renderTrainerCard = (
     item: TopTrainerItem | undefined,
     position: "gold" | "silver" | "bronze",
@@ -104,7 +97,7 @@ export function TopTrainersPodium({
           <div className="w-8 h-8 rounded-full border border-zinc-700 bg-zinc-800 flex items-center justify-center text-zinc-500 mb-1 font-bold text-xs">
             #{rankNumber}
           </div>
-          <span className="text-[11px] text-zinc-500 font-medium">Chưa có ứng viên</span>
+          <span className="text-[11px] text-zinc-500 font-medium">No candidates</span>
         </div>
       );
     }
@@ -115,7 +108,7 @@ export function TopTrainersPodium({
         bg: "bg-gradient-to-b from-amber-500/[0.06] via-[#111622] to-[#111622]",
         ribbonBg: "bg-amber-500/15 border border-amber-500/30 text-amber-300 font-semibold",
         ringColor: "ring-amber-500/30",
-        medalText: "Quán quân • Hạng 1",
+        medalText: "Champion • 1st Place",
         icon: <Trophy className="w-3 h-3 text-amber-400 shrink-0" />,
       },
       silver: {
@@ -123,7 +116,7 @@ export function TopTrainersPodium({
         bg: "bg-gradient-to-b from-zinc-500/[0.05] via-[#111622] to-[#111622]",
         ribbonBg: "bg-zinc-500/15 border border-zinc-500/30 text-zinc-200 font-semibold",
         ringColor: "ring-zinc-400/30",
-        medalText: "Á quân • Hạng 2",
+        medalText: "Runner-up • 2nd Place",
         icon: <Medal className="w-3 h-3 text-zinc-300 shrink-0" />,
       },
       bronze: {
@@ -131,7 +124,7 @@ export function TopTrainersPodium({
         bg: "bg-gradient-to-b from-amber-700/[0.06] via-[#111622] to-[#111622]",
         ribbonBg: "bg-amber-700/15 border border-amber-700/30 text-amber-200 font-semibold",
         ringColor: "ring-amber-700/30",
-        medalText: "Quý quân • Hạng 3",
+        medalText: "3rd Place",
         icon: <Medal className="w-3 h-3 text-amber-600 shrink-0" />,
       },
     }[position];
@@ -190,9 +183,9 @@ export function TopTrainersPodium({
             </div>
             <p
               className="text-[11px] text-zinc-400 truncate mt-0.5"
-              title={item.specialization || "Huấn luyện viên cá nhân"}
+              title={item.specialization || "Personal Trainer"}
             >
-              {item.specialization || "Huấn luyện viên cá nhân"}
+              {item.specialization || "Personal Trainer"}
             </p>
           </div>
         </div>
@@ -215,7 +208,7 @@ export function TopTrainersPodium({
           <div className="flex flex-col items-center justify-center min-w-0 px-1 border-x border-white/[0.06]">
             <span className="text-[10px] text-zinc-400 font-medium flex items-center gap-1">
               <Clock className="w-3 h-3 text-sky-400 shrink-0" />
-              <span className="truncate">Giờ dạy</span>
+              <span className="truncate">Teaching Hours</span>
             </span>
             <strong className="text-xs font-semibold text-zinc-200 mt-0.5 tabular-nums truncate max-w-full">
               {item.completedTeachingHours}h{" "}
@@ -228,7 +221,7 @@ export function TopTrainersPodium({
           <div className="flex flex-col items-center justify-center min-w-0 px-1">
             <span className="text-[10px] text-zinc-400 font-medium flex items-center gap-1">
               <Star className="w-3 h-3 text-amber-400 fill-amber-400 shrink-0" />
-              <span className="truncate">Đánh giá</span>
+              <span className="truncate">Rating</span>
             </span>
             <strong className="text-xs font-semibold text-amber-300 mt-0.5 tabular-nums truncate max-w-full">
               {item.ratingAvg}{" "}
@@ -246,7 +239,7 @@ export function TopTrainersPodium({
             onClick={() => onSelectTrainer(item.id)}
             className="w-full mt-0.5 py-1.5 px-3 rounded-lg text-xs font-medium bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.07] hover:border-white/15 text-zinc-300 hover:text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            <span>Chi tiết hồ sơ</span>
+            <span>Profile Details</span>
             <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 text-zinc-400 group-hover:text-white" />
           </button>
         )}
@@ -260,11 +253,11 @@ export function TopTrainersPodium({
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-zinc-400" />
           <h3 className="text-xs sm:text-sm font-semibold text-white tracking-tight">
-            Top 3 huấn luyện viên xuất sắc trong tháng
+            Top 3 Personal Trainers of the Month
           </h3>
         </div>
         <span className="text-[11px] text-zinc-500 hidden sm:inline">
-          Xếp hạng tự động theo chỉ số OPS
+          Ranked automatically by OPS performance score
         </span>
       </div>
 

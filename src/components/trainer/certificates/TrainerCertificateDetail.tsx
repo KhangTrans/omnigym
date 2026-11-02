@@ -31,14 +31,14 @@ export interface TrainerCertificateDetailData {
 const certFields = [
   {
     name: "name",
-    label: "Tên chứng chỉ",
-    placeholder: "VD: NASM Certified Personal Trainer",
+    label: "Certificate Name",
+    placeholder: "e.g. NASM Certified Personal Trainer",
   },
-  { name: "issuer", label: "Đơn vị cấp" },
-  { name: "code", label: "Mã chứng chỉ" },
-  { name: "issued", label: "Ngày cấp", type: "date" as const },
-  { name: "expires", label: "Ngày hết hạn", type: "date" as const },
-  { name: "file", label: "Tệp chứng chỉ", type: "file" as const },
+  { name: "issuer", label: "Issuing Organization" },
+  { name: "code", label: "Certificate Code" },
+  { name: "issued", label: "Issue Date", type: "date" as const },
+  { name: "expires", label: "Expiry Date", type: "date" as const },
+  { name: "file", label: "Certificate File", type: "file" as const },
 ];
 
 export function TrainerCertificateDetail() {
@@ -51,12 +51,12 @@ export function TrainerCertificateDetail() {
     return (
       <OPage
         area="trainer"
-        title="Chi tiết chứng chỉ"
-        parent={{ label: "Chứng chỉ", to: "/trainer/certificates" }}
+        title="Certificate Details"
+        parent={{ label: "Certificates", to: "/trainer/certificates" }}
       >
         <div className="flex flex-col items-center justify-center py-24 gap-3 text-zinc-400 text-sm">
           <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-          <span>Đang tải thông tin chứng chỉ...</span>
+          <span>Loading certificate details...</span>
         </div>
       </OPage>
     );
@@ -66,12 +66,12 @@ export function TrainerCertificateDetail() {
     return (
       <OPage
         area="trainer"
-        title="Không tìm thấy chứng chỉ"
-        parent={{ label: "Chứng chỉ", to: "/trainer/certificates" }}
+        title="Certificate Not Found"
+        parent={{ label: "Certificates", to: "/trainer/certificates" }}
       >
         <div className="flex flex-col items-center justify-center py-16 gap-3 rounded-2xl border border-white/[0.08] bg-[#111622] text-zinc-400 text-sm text-center px-4">
           <Award className="w-10 h-10 text-zinc-600" />
-          <p className="font-semibold text-white">Chứng chỉ không tồn tại hoặc đã bị gỡ</p>
+          <p className="font-semibold text-white">Certificate does not exist or was removed</p>
         </div>
       </OPage>
     );
@@ -81,16 +81,16 @@ export function TrainerCertificateDetail() {
 
   const steps = [
     {
-      title: "Đã tải lên hệ thống",
+      title: "Uploaded to system",
       time: cert.issueDate ? formatDate(cert.issueDate) : "—",
       tone: "info" as const,
-      description: cert.certificateUrl ? "Đã đính kèm tệp chứng chỉ số" : undefined,
+      description: cert.certificateUrl ? "Digital certificate file attached" : undefined,
     },
     ...(normalizedStatus === "pending"
       ? [
           {
-            title: "Đang chờ quản lý xác minh",
-            time: "Dự kiến 1–3 ngày làm việc",
+            title: "Pending manager verification",
+            time: "Estimated 1–3 business days",
             tone: "warning" as const,
           },
         ]
@@ -98,7 +98,7 @@ export function TrainerCertificateDetail() {
     ...(normalizedStatus === "approved"
       ? [
           {
-            title: "Đã được xác minh và duyệt",
+            title: "Verified and approved",
             time: cert.issueDate ? formatDate(cert.issueDate) : "—",
             tone: "success" as const,
           },
@@ -107,17 +107,17 @@ export function TrainerCertificateDetail() {
     ...(normalizedStatus === "rejected"
       ? [
           {
-            title: "Bị từ chối xác thực",
+            title: "Verification rejected",
             time: "—",
             tone: "danger" as const,
-            description: cert.verificationNotes || "Không đạt tiêu chuẩn kiểm duyệt của OmniGym.",
+            description: cert.verificationNotes || "Does not meet OmniGym accreditation standards.",
           },
         ]
       : []),
     ...(normalizedStatus === "expired"
       ? [
           {
-            title: "Đã hết hạn",
+            title: "Expired",
             time: cert.expiryDate ? formatDate(cert.expiryDate) : "—",
             tone: "neutral" as const,
           },
@@ -129,17 +129,17 @@ export function TrainerCertificateDetail() {
     <OPage
       area="trainer"
       title={cert.name}
-      parent={{ label: "Chứng chỉ", to: "/trainer/certificates" }}
+      parent={{ label: "Certificates", to: "/trainer/certificates" }}
       actions={<StatusBadge status={normalizedStatus} />}
     >
       <div className="grid gap-6 lg:grid-cols-3">
-        <Panel title="Thông tin chứng chỉ" className="lg:col-span-2">
+        <Panel title="Certificate Information" className="lg:col-span-2">
           <InfoList
             items={[
-              { label: "Đơn vị cấp", value: cert.issuer },
-              { label: "Mã chứng chỉ", value: cert.code || "—" },
-              { label: "Ngày cấp", value: cert.issueDate ? formatDate(cert.issueDate) : "—" },
-              { label: "Ngày hết hạn", value: cert.expiryDate ? formatDate(cert.expiryDate) : "Vô thời hạn" },
+              { label: "Issuing Organization", value: cert.issuer },
+              { label: "Certificate Code", value: cert.code || "—" },
+              { label: "Issue Date", value: cert.issueDate ? formatDate(cert.issueDate) : "—" },
+              { label: "Expiry Date", value: cert.expiryDate ? formatDate(cert.expiryDate) : "No Expiry" },
             ]}
           />
           <div className="mt-4 grid aspect-[16/9] place-items-center rounded-xl border border-dashed border-zinc-700 bg-zinc-900/40 text-sm text-zinc-400">
@@ -152,18 +152,18 @@ export function TrainerCertificateDetail() {
                   rel="noreferrer"
                   className="text-emerald-400 hover:underline"
                 >
-                  Xem tệp đính kèm chứng chỉ
+                  View attached certificate file
                 </a>
               ) : (
-                <span>Không có tệp đính kèm</span>
+                <span>No attachment</span>
               )}
             </div>
           </div>
           {normalizedStatus === "rejected" || normalizedStatus === "expired" ? (
             <div className="mt-4">
               <FormDrawer
-                trigger={<Button>Tải lại chứng chỉ</Button>}
-                title="Tải lại chứng chỉ"
+                trigger={<Button>Re-upload Certificate</Button>}
+                title="Re-upload Certificate"
                 fields={certFields.map((f) => ({
                   ...f,
                   defaultValue:
@@ -175,12 +175,12 @@ export function TrainerCertificateDetail() {
                       ? cert.code
                       : undefined,
                 }))}
-                submitLabel="Gửi duyệt lại"
+                submitLabel="Resubmit for Review"
               />
             </div>
           ) : null}
         </Panel>
-        <Panel title="Trạng thái xác minh">
+        <Panel title="Verification Timeline">
           <Timeline items={steps} />
         </Panel>
       </div>

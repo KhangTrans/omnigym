@@ -35,10 +35,11 @@ import {
   Cell,
 } from "recharts";
 import { api } from "@/lib/api-client";
+import { formatCurrency } from "@/lib/format";
 import { useAuth } from "@/app/AuthProvider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TopTrainersPodium } from "@/components/admin/trainers/ranking/TopTrainersPodium";
-import StaffDashboardView from "./components/StaffDashboardView";
+import StaffDashboardView from "@/components/admin/dashboard/StaffDashboardView";
 import {
   TopTrainersResponse,
   TopTrainerItem,
@@ -146,23 +147,7 @@ export default function AdminDashboardPage() {
     }
   }, [isStaffOnly]);
 
-  useEffect(() => {
-    if (!authLoading && !isStaffOnly) {
-      fetchDashboardStats(timeRange);
-    }
-  }, [timeRange, fetchDashboardStats, authLoading, isStaffOnly]);
-
-  useEffect(() => {
-    if (!authLoading && !isStaffOnly) {
-      fetchTodayCheckIns();
-    }
-  }, [fetchTodayCheckIns, authLoading, isStaffOnly]);
-
-  if (isStaffOnly) {
-    return <StaffDashboardView />;
-  }
-
-  // Top 3 Trainers (UC-57.4)
+  // Top 3 Trainers
   const [topTrainers, setTopTrainers] = useState<TopTrainerItem[]>([]);
   const [isTopTrainersLoading, setIsTopTrainersLoading] = useState(false);
 
@@ -183,29 +168,39 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    fetchTopTrainers();
-  }, [fetchTopTrainers]);
+    if (!authLoading && !isStaffOnly) {
+      fetchDashboardStats(timeRange);
+    }
+  }, [timeRange, fetchDashboardStats, authLoading, isStaffOnly]);
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
+  useEffect(() => {
+    if (!authLoading && !isStaffOnly) {
+      fetchTodayCheckIns();
+    }
+  }, [fetchTodayCheckIns, authLoading, isStaffOnly]);
+
+  useEffect(() => {
+    if (!authLoading && !isStaffOnly) {
+      fetchTopTrainers();
+    }
+  }, [fetchTopTrainers, authLoading, isStaffOnly]);
+
+  if (isStaffOnly) {
+    return <StaffDashboardView />;
+  }
 
   const formatShortCurrency = (val: number) => {
-    if (val >= 1_000_000_000) return `${(val / 1_000_000_000).toFixed(1)} Tỷ`;
-    if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1)} Tr`;
+    if (val >= 1_000_000_000) return `${(val / 1_000_000_000).toFixed(1)}B`;
+    if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1)}M`;
     if (val >= 1_000) return `${(val / 1_000).toFixed(0)}k`;
-    return `${val}đ`;
+    return `${val} VND`;
   };
 
   const recentActivities = [
-    { text: "HLV Phạm Hoàng D ứng tuyển làm PT", time: "10 phút trước", type: "system" },
-    { text: "Học viên Lê Minh Quân gia hạn gói tập qua PayOS", time: "1 giờ trước", type: "success" },
-    { text: "Cổng PayOS ghi nhận thanh toán hóa đơn mới", time: "2 giờ trước", type: "success" },
-    { text: "Hệ thống kiểm tra 27 giao dịch đang chờ xử lý", time: "5 giờ trước", type: "warning" },
+    { text: "Trainer Pham Hoang D applied for PT role", time: "10 mins ago", type: "system" },
+    { text: "Member Le Minh Quan renewed package via PayOS", time: "1 hour ago", type: "success" },
+    { text: "PayOS gateway recorded a new invoice payment", time: "2 hours ago", type: "success" },
+    { text: "System checked 27 pending transactions", time: "5 hours ago", type: "warning" },
   ];
 
   const grossRevenue = stats?.summary?.grossRevenue ?? 0;
@@ -219,10 +214,10 @@ export default function AdminDashboardPage() {
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
             <ShieldCheck className="w-6 h-6 text-emerald-400" />
-            <span>Trung tâm quản trị vận hành</span>
+            <span>Operations Management Center</span>
           </h1>
           <p className="text-zinc-400 text-xs mt-1">
-            Tổng quan chỉ số hoạt động, phân tích tài chính PayOS & lượt ra vào phòng tập
+            Operational KPI overview, PayOS financial analytics & gym visitor traffic
           </p>
         </div>
 
@@ -232,7 +227,7 @@ export default function AdminDashboardPage() {
             className="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors"
           >
             <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Báo cáo tài chính</span>
+            <span>Financial Reports</span>
           </Link>
           <div className="bg-[#111622] border border-white/[0.08] rounded-lg px-2.5 py-1.5 flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -250,7 +245,7 @@ export default function AdminDashboardPage() {
         >
           <div className="flex justify-between items-start">
             <span className="text-xs text-zinc-400 font-medium">
-              Check-in hôm nay
+              Today&apos;s Check-ins
             </span>
             <QrCode className="w-4 h-4 text-emerald-400" />
           </div>
@@ -260,11 +255,11 @@ export default function AdminDashboardPage() {
             ) : (
               <p className="text-2xl font-bold text-white tabular-nums flex items-baseline gap-1.5">
                 <span>{todayCheckIns.totalToday}</span>
-                <span className="text-xs font-normal text-zinc-400">lượt vào</span>
+                <span className="text-xs font-normal text-zinc-400">entries</span>
               </p>
             )}
             <p className="text-xs text-emerald-400 font-medium flex items-center gap-1 mt-1">
-              <span>{todayCheckIns.uniqueMembers} hội viên đến tập</span>
+              <span>{todayCheckIns.uniqueMembers} members checked in</span>
               <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </p>
           </div>
@@ -274,7 +269,7 @@ export default function AdminDashboardPage() {
         <div className="bg-[#111622] p-4 sm:p-5 rounded-xl border border-white/[0.07] flex flex-col justify-between h-36">
           <div className="flex justify-between items-start">
             <span className="text-xs text-zinc-400 font-medium truncate">
-              Doanh thu ({timeRange === "THIS_MONTH" ? "Tháng này" : timeRange === "LAST_7_DAYS" ? "7 ngày" : "30 ngày"})
+              Revenue ({timeRange === "THIS_MONTH" ? "This Month" : timeRange === "LAST_7_DAYS" ? "7 Days" : "30 Days"})
             </span>
             <DollarSign className="w-4 h-4 text-zinc-400" />
           </div>
@@ -297,11 +292,11 @@ export default function AdminDashboardPage() {
                   <span className={isPositiveGrowth ? "text-emerald-400" : "text-rose-400"}>
                     {growthRate > 0 ? `+${growthRate}%` : `${growthRate}%`}
                   </span>
-                  <span className="text-zinc-500 font-normal">vs kỳ trước</span>
+                  <span className="text-zinc-500 font-normal">vs prev period</span>
                 </>
               ) : (
                 <span className="text-zinc-400 font-normal">
-                  {stats?.summary?.totalPaidTransactions ?? 0} đơn thanh toán
+                  {stats?.summary?.totalPaidTransactions ?? 0} paid orders
                 </span>
               )}
             </p>
@@ -312,7 +307,7 @@ export default function AdminDashboardPage() {
         <div className="bg-[#111622] p-4 sm:p-5 rounded-xl border border-white/[0.07] flex flex-col justify-between h-36">
           <div className="flex justify-between items-start">
             <span className="text-xs text-zinc-400 font-medium">
-              Thanh toán PayOS
+              PayOS Payments
             </span>
             <CreditCard className="w-4 h-4 text-zinc-400" />
           </div>
@@ -321,11 +316,11 @@ export default function AdminDashboardPage() {
               <Skeleton className="h-7 w-24 bg-zinc-800" />
             ) : (
               <p className="text-2xl font-bold text-white tabular-nums">
-                {stats?.summary?.totalPaidTransactions ?? 0} đơn
+                {stats?.summary?.totalPaidTransactions ?? 0} orders
               </p>
             )}
             <p className="text-xs text-amber-400 font-medium flex items-center gap-1 mt-1">
-              <span>{stats?.summary?.pendingTransactions ?? 0} đơn chờ xử lý</span>
+              <span>{stats?.summary?.pendingTransactions ?? 0} pending orders</span>
             </p>
           </div>
         </div>
@@ -334,15 +329,15 @@ export default function AdminDashboardPage() {
         <div className="bg-[#111622] p-4 sm:p-5 rounded-xl border border-white/[0.07] flex flex-col justify-between h-36">
           <div className="flex justify-between items-start">
             <span className="text-xs text-zinc-400 font-medium">
-              Tổng hội viên
+              Total Members
             </span>
             <Users className="w-4 h-4 text-zinc-400" />
           </div>
           <div>
-            <p className="text-2xl font-bold text-white tabular-nums">324 Thành viên</p>
+            <p className="text-2xl font-bold text-white tabular-nums">324 Members</p>
             <p className="text-xs text-zinc-400 font-medium flex items-center gap-1 mt-1">
               <span className="text-emerald-400 font-semibold">+42</span>
-              <span className="text-zinc-500">mới tuần này</span>
+              <span className="text-zinc-500">new this week</span>
             </p>
           </div>
         </div>
@@ -351,14 +346,14 @@ export default function AdminDashboardPage() {
         <div className="bg-[#111622] p-4 sm:p-5 rounded-xl border border-white/[0.07] flex flex-col justify-between h-36">
           <div className="flex justify-between items-start">
             <span className="text-xs text-zinc-400 font-medium">
-              HLV Hoạt động
+              Active Trainers
             </span>
             <GraduationCap className="w-4 h-4 text-zinc-400" />
           </div>
           <div>
-            <p className="text-2xl font-bold text-white tabular-nums">16 PT</p>
+            <p className="text-2xl font-bold text-white tabular-nums">16 PTs</p>
             <p className="text-xs text-amber-400 font-medium flex items-center gap-1 mt-1">
-              <span>2 hồ sơ mới chờ duyệt</span>
+              <span>2 new applications pending</span>
             </p>
           </div>
         </div>
@@ -372,20 +367,20 @@ export default function AdminDashboardPage() {
             <div>
               <h3 className="font-extrabold text-white text-base flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-emerald-400" />
-                Thống Kê Dòng Tiền & Doanh Thu Thực Tế
+                Cash Flow & Actual Revenue Statistics
               </h3>
               <p className="text-xs text-zinc-400 mt-0.5">
-                Dữ liệu trực tiếp từ cổng thanh toán PayOS theo mốc thời gian
+                Real-time data from PayOS payment gateway by time range
               </p>
             </div>
 
             {/* Quick Time Range Preset Switcher */}
             <div className="flex items-center gap-1 bg-[#090d14] border border-white/[0.08] p-1 rounded-xl text-xs">
               {[
-                { id: "LAST_7_DAYS", label: "7 Ngày" },
-                { id: "LAST_30_DAYS", label: "30 Ngày" },
-                { id: "THIS_MONTH", label: "Tháng Này" },
-                { id: "THIS_YEAR", label: "Năm Nay" },
+                { id: "LAST_7_DAYS", label: "7 Days" },
+                { id: "LAST_30_DAYS", label: "30 Days" },
+                { id: "THIS_MONTH", label: "This Month" },
+                { id: "THIS_YEAR", label: "This Year" },
               ].map((preset) => (
                 <button
                   key={preset.id}
@@ -403,12 +398,12 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Real Recharts Interactive Chart */}
-          <div className="h-72 w-full pt-2">
+          <div className="h-72 sm:h-80 xl:h-[340px] w-full pt-2">
             {loading ? (
               <Skeleton className="h-full w-full bg-zinc-800 rounded-xl" />
             ) : !stats || stats.trend.length === 0 ? (
               <div className="h-full flex items-center justify-center text-slate-500 text-xs">
-                Chưa có dữ liệu giao dịch trong khoảng thời gian này
+                No transaction data available for this time range
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -438,7 +433,7 @@ export default function AdminDashboardPage() {
                     tickFormatter={formatShortCurrency}
                   />
                   <Tooltip
-                    formatter={(val: any) => [formatCurrency(Number(val)), "Doanh thu"]}
+                    formatter={(val: any) => [formatCurrency(Number(val)), "Revenue"]}
                     contentStyle={{
                       backgroundColor: "#0b1322",
                       borderColor: "#1e2e4a",
@@ -454,7 +449,7 @@ export default function AdminDashboardPage() {
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#dashColorInflow)"
-                    name="Doanh thu"
+                    name="Revenue"
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -481,7 +476,7 @@ export default function AdminDashboardPage() {
               href="/admin/payments?tab=statistics"
               className="text-zinc-300 hover:text-white font-medium flex items-center gap-1 transition-colors"
             >
-              Xem đầy đủ biểu đồ cơ cấu <ChevronRight className="w-3.5 h-3.5" />
+              View full structure charts <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
@@ -489,8 +484,8 @@ export default function AdminDashboardPage() {
         {/* Right pane: System Logs activity feed (4 cols) */}
         <div className="lg:col-span-4 rounded-2xl p-6 border border-white/[0.07] bg-[#111622] flex flex-col space-y-5">
           <div className="flex items-center justify-between">
-            <h3 className="font-extrabold text-white text-base">Hoạt động gần đây</h3>
-            <span className="text-[11px] text-zinc-500">Hôm nay</span>
+            <h3 className="font-extrabold text-white text-base">Recent Activities</h3>
+            <span className="text-[11px] text-zinc-500">Today</span>
           </div>
 
           <div className="flex-1 overflow-y-auto space-y-4 pr-1">
@@ -520,12 +515,12 @@ export default function AdminDashboardPage() {
             href="/admin/payments"
             className="w-full py-2.5 bg-[#090d14] hover:bg-white/[0.05] border border-white/[0.08] text-zinc-300 hover:text-white rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            Quản lý danh sách giao dịch <ArrowUpRight className="w-4 h-4" />
+            Manage Transaction Records <ArrowUpRight className="w-4 h-4" />
           </Link>
         </div>
       </div>
 
-      {/* Top 3 Huấn Luyện Viên Xuất Sắc Nhất Tháng (UC-57.4) */}
+      {/* Top 3 Huấn Luyện Viên Xuất Sắc Nhất Tháng  */}
       <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
           <div className="flex items-center gap-3">
@@ -534,13 +529,13 @@ export default function AdminDashboardPage() {
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-bold text-white text-sm sm:text-base">Top 3 Huấn Luyện Viên Xuất Sắc</h3>
+                <h3 className="font-bold text-white text-sm sm:text-base">Top 3 Outstanding Personal Trainers</h3>
                 <span className="text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 font-semibold uppercase tracking-wider">
-                  Tháng Này
+                  This Month
                 </span>
               </div>
               <p className="text-[11px] sm:text-xs text-zinc-400 mt-0.5">
-                Vinh danh các huấn luyện viên dẫn đầu về giờ dạy hoàn thành, doanh thu gói PT và đánh giá học viên
+                Honoring leading personal trainers in completed sessions, PT package revenue, and client ratings
               </p>
             </div>
           </div>
@@ -548,7 +543,7 @@ export default function AdminDashboardPage() {
             href="/admin/trainers"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#090d14] hover:bg-white/[0.05] border border-white/[0.08] text-zinc-300 hover:text-white rounded-xl text-xs font-semibold transition-all cursor-pointer w-fit shrink-0 self-start sm:self-auto"
           >
-            <span>Xem Danh Sách HLV</span>
+            <span>View Trainer Directory</span>
             <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
@@ -557,7 +552,7 @@ export default function AdminDashboardPage() {
           <TopTrainersPodium rankings={topTrainers} isLoading={isTopTrainersLoading} />
         ) : (
           <div className="py-8 text-center text-zinc-500 text-xs">
-            Chưa có đủ dữ liệu xếp hạng huấn luyện viên trong tháng này.
+            Insufficient trainer ranking data for this month.
           </div>
         )}
       </div>

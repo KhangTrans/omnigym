@@ -34,26 +34,26 @@ const STORAGE_KEY = "omnigym_assessment_draft";
 const STEPS = [
   {
     id: 0,
-    title: "Tiền sử bệnh lý",
-    subtitle: "Tim mạch, hô hấp & chấn thương",
+    title: "Medical History",
+    subtitle: "Cardiovascular, respiratory & injuries",
     icon: HeartPulse,
   },
   {
     id: 1,
-    title: "Mục tiêu thể hình",
-    subtitle: "Mục tiêu & chỉ số cơ thể",
+    title: "Fitness Goals",
+    subtitle: "Goals & body metrics",
     icon: Target,
   },
   {
     id: 2,
-    title: "Thói quen sinh hoạt",
-    subtitle: "Vận động, giấc ngủ, dinh dưỡng",
+    title: "Lifestyle Habits",
+    subtitle: "Activity, sleep, nutrition",
     icon: Activity,
   },
   {
     id: 3,
-    title: "Xác nhận & Hoàn tất",
-    subtitle: "Rà soát thông tin tổng quan",
+    title: "Review & Submit",
+    subtitle: "Summary verification",
     icon: CheckCircle2,
   },
 ];
@@ -142,12 +142,12 @@ export default function AssessmentWizard() {
           }
         }
       } catch (err) {
-        console.warn("Chưa có khảo sát lưu trên server, tải bản nháp từ bộ nhớ tạm:", err);
+        console.warn("No survey stored on server, loading draft from local cache:", err);
       } finally {
         if (isMounted) setIsLoading(false);
       }
 
-      // Nếu chưa có trên server, thử đọc từ localStorage draft
+      // If not on server, try reading from localStorage draft
       try {
         const savedDraft = localStorage.getItem(STORAGE_KEY);
         if (savedDraft) {
@@ -160,7 +160,7 @@ export default function AssessmentWizard() {
           }
         }
       } catch (e) {
-        console.warn("Lỗi đọc draft:", e);
+        console.warn("Error reading draft:", e);
       }
     }
 
@@ -170,13 +170,13 @@ export default function AssessmentWizard() {
     };
   }, []);
 
-  // Tự động lưu nháp vào localStorage mỗi khi formData thay đổi
+  // Auto-save draft to localStorage whenever formData changes
   useEffect(() => {
     if (!isLoading && !submitSuccess) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
       } catch (e) {
-        console.warn("Không thể lưu draft vào localStorage:", e);
+        console.warn("Unable to save draft to localStorage:", e);
       }
     }
   }, [formData, isLoading, submitSuccess]);
@@ -205,9 +205,9 @@ export default function AssessmentWizard() {
           formData.medicalHistory.injuryDetails.trim() === "")
       ) {
         const msg =
-          "Bạn đã chọn có tiền sử chấn thương xương khớp. Vui lòng mô tả ngắn gọn vị trí hoặc tình trạng đau nhức để huấn luyện viên hỗ trợ.";
+          "You selected a history of bone/joint injury. Please provide a brief description of the affected area or pain to assist your trainer.";
         setValidationError(msg);
-        toast.error("Vui lòng nhập chi tiết chấn thương trước khi tiếp tục");
+        toast.error("Please enter injury details before continuing");
         scrollToField("injuryDetailsInput");
         return false;
       }
@@ -216,8 +216,8 @@ export default function AssessmentWizard() {
 
     if (stepIndex === 1) {
       if (!formData.fitnessGoals.primaryGoal) {
-        setValidationError("Vui lòng chọn 1 mục tiêu thể hình chính.");
-        toast.error("Vui lòng chọn 1 mục tiêu thể hình chính");
+        setValidationError("Please select 1 primary fitness goal.");
+        toast.error("Please select 1 primary fitness goal");
         return false;
       }
       if (
@@ -225,8 +225,8 @@ export default function AssessmentWizard() {
         formData.bodyMetrics.heightCm < 50 ||
         formData.bodyMetrics.heightCm > 250
       ) {
-        setValidationError("Chiều cao hợp lệ trong khoảng từ 50 đến 250 cm.");
-        toast.error("Vui lòng nhập chiều cao hợp lệ (50 - 250 cm)");
+        setValidationError("Valid height is between 50 and 250 cm.");
+        toast.error("Please enter a valid height (50 - 250 cm)");
         scrollToField("heightCmInput");
         return false;
       }
@@ -235,8 +235,8 @@ export default function AssessmentWizard() {
         formData.bodyMetrics.weightKg < 20 ||
         formData.bodyMetrics.weightKg > 300
       ) {
-        setValidationError("Cân nặng hợp lệ trong khoảng từ 20 đến 300 kg.");
-        toast.error("Vui lòng nhập cân nặng hợp lệ (20 - 300 kg)");
+        setValidationError("Valid weight is between 20 and 300 kg.");
+        toast.error("Please enter a valid weight (20 - 300 kg)");
         scrollToField("weightKgInput");
         return false;
       }
@@ -245,8 +245,8 @@ export default function AssessmentWizard() {
         (formData.fitnessGoals.targetWeightKg < 20 ||
           formData.fitnessGoals.targetWeightKg > 300)
       ) {
-        setValidationError("Cân nặng mục tiêu phải từ 20 đến 300 kg.");
-        toast.error("Cân nặng mục tiêu phải từ 20 đến 300 kg");
+        setValidationError("Target weight must be between 20 and 300 kg.");
+        toast.error("Target weight must be between 20 and 300 kg");
         return false;
       }
       return true;
@@ -258,7 +258,7 @@ export default function AssessmentWizard() {
         formData.lifestyleHabits.sleepHoursPerNight < 1 ||
         formData.lifestyleHabits.sleepHoursPerNight > 24
       ) {
-        setValidationError("Thời lượng ngủ phải từ 1 đến 24 giờ.");
+        setValidationError("Sleep duration must be between 1 and 24 hours.");
         return false;
       }
       return true;
@@ -313,28 +313,28 @@ export default function AssessmentWizard() {
   const handleSaveDraft = () => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(formData));
-      toast.success("Đã lưu bản nháp khảo sát vào thiết bị của bạn thành công.");
+      toast.success("Assessment draft saved to your device successfully.");
     } catch {
-      toast.error("Không thể lưu bản nháp. Vui lòng kiểm tra bộ nhớ trình duyệt.");
+      toast.error("Unable to save draft. Please check your browser storage.");
     }
   };
 
   const handleResetForm = () => {
     if (
       window.confirm(
-        "Bạn có chắc muốn đặt lại toàn bộ biểu mẫu khảo sát về trạng thái mặc định ban đầu?"
+        "Are you sure you want to reset the entire assessment form to default?"
       )
     ) {
       setFormData(defaultAssessmentFormData);
       localStorage.removeItem(STORAGE_KEY);
       setCurrentStep(0);
       setValidationError(null);
-      toast.info("Đã đặt lại dữ liệu khảo sát.");
+      toast.info("Assessment data has been reset.");
     }
   };
 
   const handleSubmit = async () => {
-    // Validate toàn bộ các bước trước khi gửi
+    // Validate all steps before submitting
     for (let i = 0; i < STEPS.length - 1; i++) {
       if (!validateStep(i)) {
         setCurrentStep(i);
@@ -378,29 +378,28 @@ export default function AssessmentWizard() {
         setHasCompletedBefore(true);
         toast.success(
           returnUrl
-            ? "Ghi nhận hồ sơ thể trạng thành công! Đang chuyển bạn trở lại..."
-            : "Khảo sát thể trạng ban đầu đã được ghi nhận vào hồ sơ cá nhân thành công!"
+            ? "Health profile saved successfully! Redirecting you back..."
+            : "Initial physical assessment saved to your personal profile successfully!"
         );
 
-        // Nếu có returnUrl, tự động chuyển hướng trả người dùng về đúng vị trí cũ
         if (returnUrl) {
           setTimeout(() => {
             router.push(returnUrl);
           }, 1500);
         }
       } else {
-        throw new Error(res?.message || "Có lỗi xảy ra khi lưu khảo sát.");
+        throw new Error(res?.message || "An error occurred while saving assessment.");
       }
     } catch (err: any) {
-      console.error("Lỗi gửi khảo sát:", err);
+      console.error("Failed to submit assessment:", err);
       const msg =
         err?.data?.message ||
         err?.message ||
-        "Không thể gửi khảo sát. Vui lòng thử lại sau giây lát.";
+        "Unable to submit assessment. Please try again shortly.";
       setValidationError(
         Array.isArray(msg) ? msg.join(", ") : String(msg)
       );
-      toast.error("Gửi khảo sát không thành công. Vui lòng kiểm tra lại thông tin.");
+      toast.error("Failed to submit assessment. Please check your inputs.");
     } finally {
       setIsSubmitting(false);
     }
@@ -411,13 +410,13 @@ export default function AssessmentWizard() {
       <div className="flex min-h-[400px] flex-col items-center justify-center space-y-4 rounded-2xl border border-white/[0.07] bg-[#111622] p-8 text-center">
         <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
         <p className="text-sm text-zinc-400">
-          Đang nạp dữ liệu hồ sơ thể trạng của bạn...
+          Loading your physical assessment profile...
         </p>
       </div>
     );
   }
 
-  // Màn hình thành công sau khi gửi
+  // Success view
   if (submitSuccess) {
     return (
       <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-8 sm:p-12 text-center shadow-xl">
@@ -426,12 +425,12 @@ export default function AssessmentWizard() {
         </div>
 
         <h2 className="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">
-          Ghi nhận hồ sơ thể trạng thành công!
+          Physical Assessment Saved Successfully!
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-zinc-400">
-          Cảm ơn bạn đã hoàn thành khảo sát đánh giá thể trạng ban đầu. Toàn bộ thông tin
-          y tế, mục tiêu hình thể và số đo nhân trắc học đã được tích hợp an toàn vào
-          hồ sơ cá nhân, làm cơ sở xây dựng lộ trình luyện tập chuẩn khoa học dành riêng cho bạn.
+          Thank you for completing your initial physical assessment. All medical history,
+          fitness goals, and body metrics have been securely recorded in your personal profile to construct
+          a science-based personalized training regimen.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
@@ -441,7 +440,7 @@ export default function AssessmentWizard() {
               onClick={() => router.push(returnUrl)}
               className="flex items-center gap-2 rounded-xl bg-zinc-100 px-6 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-white cursor-pointer shadow-xs"
             >
-              Tiếp tục quay lại đặt lịch
+              Continue to Booking
               <ArrowRight className="h-4 w-4" />
             </button>
           ) : (
@@ -450,7 +449,7 @@ export default function AssessmentWizard() {
               onClick={() => router.push("/profile")}
               className="flex items-center gap-2 rounded-xl bg-zinc-100 px-6 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-white cursor-pointer shadow-xs"
             >
-              Về hồ sơ cá nhân
+              Return to Profile
               <ArrowRight className="h-4 w-4" />
             </button>
           )}
@@ -462,7 +461,7 @@ export default function AssessmentWizard() {
             }}
             className="rounded-xl border border-white/[0.08] bg-[#090d14] px-5 py-2.5 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.05] hover:text-white cursor-pointer"
           >
-            Xem lại khảo sát
+            Review Assessment
           </button>
         </div>
       </div>
@@ -471,23 +470,23 @@ export default function AssessmentWizard() {
 
   return (
     <div className="space-y-8">
-      {/* Thông báo nếu đã từng hoàn tất khảo sát */}
+      {/* Notice if completed previously */}
       {hasCompletedBefore && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-white/[0.03] px-5 py-3 text-xs text-zinc-300">
           <div className="flex items-center gap-2.5">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
             <span>
-              Bạn đã hoàn thành khảo sát này trước đây
+              You have previously completed this assessment
               {lastSubmittedAt
-                ? ` (Lần cập nhật gần nhất: ${new Date(
+                ? ` (Last updated: ${new Date(
                     lastSubmittedAt
-                  ).toLocaleDateString("vi-VN")})`
+                  ).toLocaleDateString("en-US")})`
                 : ""}
-              . Bạn có thể cập nhật lại thông tin mới bất kỳ lúc nào.
+              . You can update your information at any time.
             </span>
           </div>
           <span className="font-semibold text-emerald-400">
-            Hồ sơ đang hiệu lực
+            Active Profile
           </span>
         </div>
       )}
@@ -541,7 +540,7 @@ export default function AssessmentWizard() {
                           : "text-zinc-400"
                       }`}
                     >
-                      Bước {idx + 1}
+                      Step {idx + 1}
                     </span>
                   </div>
                   <span
@@ -557,7 +556,7 @@ export default function AssessmentWizard() {
           })}
         </div>
 
-        {/* Thanh tiến trình phần trăm */}
+        {/* Progress bar percentage */}
         <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-[#090d14]">
           <div
             className="h-full bg-emerald-400 transition-all duration-300"
@@ -568,13 +567,13 @@ export default function AssessmentWizard() {
         </div>
       </div>
 
-      {/* Banner chế độ chỉnh sửa nhanh từ Bước 4 */}
+      {/* Fast review return banner */}
       {hasVisitedSummary && currentStep < 3 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 shrink-0 text-emerald-400" />
             <span>
-              Bạn đang chỉnh sửa lại thông tin. Sau khi sửa xong, bạn có thể lưu & gửi ngay hoặc quay về xem lại Bước 4.
+              You are editing information. Once updated, you can submit directly or return to review at Step 4.
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -583,13 +582,13 @@ export default function AssessmentWizard() {
               onClick={handleReturnToSummary}
               className="font-semibold text-emerald-300 hover:text-white underline underline-offset-2 transition"
             >
-              Về Bước 4 (Xác nhận) →
+              Back to Step 4 (Review) →
             </button>
           </div>
         </div>
       )}
 
-      {/* Nội dung từng bước */}
+      {/* Step content */}
       <div className="min-h-[420px]">
         {currentStep === 0 && (
           <MedicalHistoryStep
@@ -630,7 +629,7 @@ export default function AssessmentWizard() {
         )}
       </div>
 
-      {/* Thông báo lỗi validation hiển thị ngay phía trên nút điều hướng */}
+      {/* Validation error */}
       {validationError && (
         <div className="flex items-center gap-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-300 animate-shake">
           <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-500/20 text-rose-400 font-bold">
@@ -640,7 +639,7 @@ export default function AssessmentWizard() {
         </div>
       )}
 
-      {/* Thanh điều hướng chân trang (Back / Next / Save Draft / Submit) */}
+      {/* Footer navigation */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-white/[0.06] pt-6">
         <div className="flex items-center gap-2 shrink-0">
           <button
@@ -649,7 +648,7 @@ export default function AssessmentWizard() {
             className="flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#090d14] px-3.5 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.05] hover:text-white cursor-pointer"
           >
             <Save className="h-3.5 w-3.5" />
-            Lưu nháp
+            Save Draft
           </button>
           <button
             type="button"
@@ -657,7 +656,7 @@ export default function AssessmentWizard() {
             className="flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#090d14] px-3.5 py-2 text-xs font-medium text-zinc-400 transition hover:bg-white/[0.05] hover:text-zinc-200 cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Đặt lại
+            Reset
           </button>
         </div>
 
@@ -670,11 +669,10 @@ export default function AssessmentWizard() {
               className="flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#090d14] px-3.5 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.05] hover:text-white disabled:opacity-50 cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
-              Quay lại
+              Back
             </button>
           )}
 
-          {/* Khi đã từng vào Bước 4 (chế độ review/edit), cho phép quay lại Bước 4 hoặc gửi khảo sát ngay */}
           {hasVisitedSummary && currentStep < STEPS.length - 1 && (
             <>
               <button
@@ -683,7 +681,7 @@ export default function AssessmentWizard() {
                 disabled={isSubmitting}
                 className="flex items-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3.5 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.08] disabled:opacity-50 whitespace-nowrap cursor-pointer"
               >
-                Về Bước 4
+                Back to Step 4
               </button>
 
               <button
@@ -695,12 +693,12 @@ export default function AssessmentWizard() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Đang lưu...
+                    Saving...
                   </>
                 ) : (
                   <>
                     <ShieldCheck className="h-4 w-4" />
-                    Gửi khảo sát
+                    Submit Assessment
                   </>
                 )}
               </button>
@@ -713,7 +711,7 @@ export default function AssessmentWizard() {
               onClick={handleNext}
               className="flex items-center gap-1 rounded-xl bg-zinc-100 hover:bg-white px-4 py-2 text-xs font-semibold text-zinc-950 transition whitespace-nowrap shadow-xs cursor-pointer"
             >
-              Tiếp tục
+              Continue
               <ChevronRight className="h-4 w-4" />
             </button>
           ) : (
@@ -726,12 +724,12 @@ export default function AssessmentWizard() {
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Đang xử lý lưu hồ sơ...
+                  Processing and saving profile...
                 </>
               ) : (
                 <>
                   <ShieldCheck className="h-4 w-4" />
-                  Xác nhận gửi khảo sát
+                  Confirm & Submit Assessment
                 </>
               )}
             </button>

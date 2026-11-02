@@ -10,16 +10,15 @@ import {
   Pencil,
   Eye,
   Loader2,
-  Shield,
   ArrowUpDown,
   Users,
 } from "lucide-react";
+import { Manager, MANAGER_STATUS_CONFIG } from "@/components/admin/managers/types";
 import { useToast } from "@/components/ToastProvider";
-import { api } from "@/lib/api-client";
-import { Manager, MANAGER_STATUS_CONFIG } from "./types";
-import CreateManagerModal from "./components/CreateManagerModal";
-import UpdateManagerModal from "./components/UpdateManagerModal";
-import ManagerDetailModal from "./components/ManagerDetailModal";
+import CreateManagerModal from "@/components/admin/managers/CreateManagerModal";
+import UpdateManagerModal from "@/components/admin/managers/UpdateManagerModal";
+import ManagerDetailModal from "@/components/admin/managers/ManagerDetailModal";
+import { formatDate } from "@/lib/format";
 
 export default function AdminManagersPage() {
   const { toast } = useToast();
@@ -46,7 +45,7 @@ export default function AdminManagersPage() {
     return () => clearTimeout(handler);
   }, [search]);
 
-  // SWR Cache cho danh sách quản lý
+  // SWR Cache for manager list
   const swrKey = [
     "/api/managers",
     {
@@ -56,44 +55,32 @@ export default function AdminManagersPage() {
     },
   ];
 
-  const { data: result, isLoading: isInitialLoading, isValidating: isFetching, mutate } = useSWR(swrKey);
+  const { data: result, isLoading: isInitialLoading, mutate } = useSWR(swrKey);
 
   const managerList: Manager[] = result?.data && Array.isArray(result.data) ? result.data : [];
   const totalPages: number = result?.meta?.totalPages || 1;
   const totalCount: number = result?.meta?.total || 0;
 
-  const fetchManagerList = () => {
-    mutate();
-  };
-
-  // Format date helper
-  const formatDate = (dateStr?: string | Date) => {
-    if (!dateStr) return "-";
-    try {
-      const d = new Date(dateStr);
-      return isNaN(d.getTime()) ? String(dateStr) : d.toLocaleDateString("vi-VN");
-    } catch {
-      return String(dateStr);
-    }
-  };
-
   return (
-    <div className="mx-auto max-w-7xl space-y-6 text-zinc-100">
+    <div className="w-full space-y-6 text-zinc-100">
       {/* Page Header (Breadcrumbs + Title + Action) */}
       <div className="flex flex-col gap-3">
         {/* Breadcrumbs */}
-        <nav aria-label="Đường dẫn" className="flex items-center gap-1.5 text-sm text-zinc-400">
-          <span className="hover:text-zinc-200 transition-colors">Quản trị hệ thống</span>
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-zinc-400">
+          <span className="hover:text-zinc-200 transition-colors">Administration</span>
           <ChevronRight size={14} className="text-zinc-600" />
-          <span className="text-white font-medium">Danh sách quản lý</span>
+          <span className="text-white font-medium">Managers</span>
         </nav>
 
         {/* Title & Actions */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
-              Danh sách quản lý
+              Manager Directory
             </h1>
+            <p className="max-w-2xl text-sm text-zinc-400">
+              Branch managers, operations heads, and facility executives of OmniGym.
+            </p>
           </div>
 
           <button
@@ -101,7 +88,7 @@ export default function AdminManagersPage() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition shadow-xs cursor-pointer"
           >
             <Plus className="size-4" />
-            <span>Thêm quản lý</span>
+            <span>Add Manager</span>
           </button>
         </div>
       </div>
@@ -117,7 +104,7 @@ export default function AdminManagersPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm theo tên, email, phạm vi..."
+            placeholder="Search by name, email, scope..."
             className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl pl-10 pr-3.5 py-2 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
           />
         </div>
@@ -130,7 +117,7 @@ export default function AdminManagersPage() {
           <div className="p-16 text-center flex flex-col items-center justify-center gap-3">
             <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
             <p className="text-xs text-zinc-400 uppercase tracking-widest font-semibold">
-              Đang tải danh sách quản lý...
+              Loading manager directory...
             </p>
           </div>
         ) : managerList.length === 0 ? (
@@ -138,15 +125,15 @@ export default function AdminManagersPage() {
             <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-zinc-400">
               <Users className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-semibold text-white mt-1">Không tìm thấy quản lý nào</h3>
+            <h3 className="text-base font-semibold text-white mt-1">No managers found</h3>
             <p className="text-xs text-zinc-400 max-w-sm">
-              Không có dữ liệu phù hợp với từ khoá tìm kiếm của bạn.
+              No managers match your current search query.
             </p>
             <button
               onClick={() => setSearch("")}
               className="mt-2 px-4 py-2 bg-white/[0.06] hover:bg-white/[0.1] text-xs font-semibold text-white rounded-xl border border-white/[0.1] transition-all cursor-pointer"
             >
-              Đặt lại tìm kiếm
+              Reset Search
             </button>
           </div>
         ) : (
@@ -156,17 +143,17 @@ export default function AdminManagersPage() {
                 <tr className="border-b border-white/[0.07] bg-[#0c1017] text-zinc-400 text-[11px] uppercase tracking-wider font-semibold">
                   <th className="py-3 px-4 whitespace-nowrap min-w-[240px]">
                     <span className="inline-flex items-center gap-1">
-                      Quản lý <ArrowUpDown size={12} className="text-zinc-500" />
+                      Manager <ArrowUpDown size={12} className="text-zinc-500" />
                     </span>
                   </th>
-                  <th className="py-3 px-4 whitespace-nowrap min-w-[180px]">Phạm vi phụ trách</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[180px]">Scope / Responsibility</th>
                   <th className="py-3 px-4 whitespace-nowrap min-w-[140px]">
                     <span className="inline-flex items-center gap-1">
-                      Ngày tạo <ArrowUpDown size={12} className="text-zinc-500" />
+                      Created Date <ArrowUpDown size={12} className="text-zinc-500" />
                     </span>
                   </th>
-                  <th className="py-3 px-4 whitespace-nowrap min-w-[160px]">Trạng thái</th>
-                  <th className="py-3 px-4 whitespace-nowrap text-right min-w-[100px]">Thao tác</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[160px]">Status</th>
+                  <th className="py-3 px-4 whitespace-nowrap text-right min-w-[100px]">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.06]">
@@ -178,7 +165,7 @@ export default function AdminManagersPage() {
                       .slice(-2)
                       .map((w) => w[0])
                       .join("")
-                      .toUpperCase() || "QL";
+                      .toUpperCase() || "MG";
 
                   const statusConfig =
                     MANAGER_STATUS_CONFIG[mgr.status] || {
@@ -191,7 +178,7 @@ export default function AdminManagersPage() {
                       key={mgr.mgr_id}
                       className="hover:bg-white/[0.02] transition-colors group"
                     >
-                      {/* Cột Quản lý: Avatar + Tên + Email */}
+                      {/* Manager: Avatar + Name + Email */}
                       <td className="py-3 px-4 whitespace-nowrap">
                         <div className="flex items-center gap-3">
                           <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center font-semibold text-xs text-zinc-200 shrink-0">
@@ -214,17 +201,17 @@ export default function AdminManagersPage() {
                         </div>
                       </td>
 
-                      {/* Cột Phạm vi phụ trách */}
+                      {/* Scope */}
                       <td className="py-3 px-4 text-zinc-300 text-xs whitespace-nowrap">
-                        {mgr.scope || "Vận hành chung, tài chính"}
+                        {mgr.scope || "General operations, finance"}
                       </td>
 
-                      {/* Cột Ngày tạo */}
+                      {/* Created Date */}
                       <td className="py-3.5 px-4 text-zinc-300 text-xs whitespace-nowrap">
                         {formatDate(mgr.createdAt)}
                       </td>
 
-                      {/* Cột Trạng thái */}
+                      {/* Status */}
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <span
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap shadow-sm ${
@@ -248,7 +235,7 @@ export default function AdminManagersPage() {
                         </span>
                       </td>
 
-                      {/* Cột Hành động */}
+                      {/* Actions */}
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
@@ -258,7 +245,7 @@ export default function AdminManagersPage() {
                               setIsDetailOpen(true);
                             }}
                             className="p-1.5 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition-all cursor-pointer"
-                            title="Xem chi tiết quản lý"
+                            title="View manager details"
                           >
                             <Eye className="w-3.5 h-3.5" />
                           </button>
@@ -270,7 +257,7 @@ export default function AdminManagersPage() {
                               setIsUpdateOpen(true);
                             }}
                             className="p-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition-all cursor-pointer"
-                            title="Chỉnh sửa quản lý"
+                            title="Edit manager"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -284,10 +271,10 @@ export default function AdminManagersPage() {
           </div>
         )}
 
-        {/* Footer Phân trang */}
+        {/* Footer Pagination */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] p-4 text-xs text-zinc-400 bg-[#111622]">
           <p className="tabular-nums">
-            Hiển thị {managerList.length} / {totalCount} bản ghi
+            Showing {managerList.length} of {totalCount} records
           </p>
 
           <div className="flex items-center gap-2">
@@ -296,33 +283,36 @@ export default function AdminManagersPage() {
               disabled={currentPage <= 1}
               className="px-3 py-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              Trước
+              Previous
             </button>
             <span className="px-1 text-zinc-300 tabular-nums">
-              Trang {currentPage} / {totalPages}
+              Page {currentPage} of {totalPages}
             </span>
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage >= totalPages}
               className="px-3 py-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              Sau
+              Next
             </button>
           </div>
         </div>
       </div>
 
-      {/* Modal Tạo tài khoản Quản lý */}
+      {/* Modal Create Manager */}
       <CreateManagerModal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         onSuccess={() => {
           mutate();
         }}
-        showToast={toast}
+        showToast={{
+          success: (title, desc) => toast.success(title, desc),
+          error: (title, desc) => toast.error(title, desc),
+        }}
       />
 
-      {/* Modal Cập nhật tài khoản Quản lý */}
+      {/* Modal Update Manager */}
       <UpdateManagerModal
         isOpen={isUpdateOpen}
         onClose={() => {
@@ -333,10 +323,13 @@ export default function AdminManagersPage() {
         onSuccess={() => {
           mutate();
         }}
-        showToast={toast}
+        showToast={{
+          success: (title, desc) => toast.success(title, desc),
+          error: (title, desc) => toast.error(title, desc),
+        }}
       />
 
-      {/* Modal Chi tiết tài khoản Quản lý */}
+      {/* Modal Manager Details */}
       <ManagerDetailModal
         isOpen={isDetailOpen}
         onClose={() => {

@@ -10,26 +10,26 @@ const toneClass: Record<StatusTone, string> = {
   info: "bg-cyan-500/10 text-cyan-400 border-cyan-500/30",
 };
 
-/** Bản đồ trạng thái nghiệp vụ -> nhãn tiếng Việt + màu. */
+/** Business status map -> English label + color tone. */
 export const STATUS_MAP: Record<string, { label: string; tone: StatusTone }> = {
-  active: { label: "Đang hoạt động", tone: "success" },
-  approved: { label: "Đã duyệt", tone: "success" },
-  completed: { label: "Hoàn thành", tone: "success" },
-  paid: { label: "Đã thanh toán", tone: "success" },
-  pending: { label: "Chờ xử lý", tone: "warning" },
-  warning: { label: "Cần chú ý", tone: "warning" },
-  processing: { label: "Đang xử lý", tone: "warning" },
-  rejected: { label: "Bị từ chối", tone: "danger" },
-  failed: { label: "Thất bại", tone: "danger" },
-  cancelled: { label: "Đã huỷ", tone: "danger" },
-  locked: { label: "Đã khoá", tone: "danger" },
-  draft: { label: "Bản nháp", tone: "neutral" },
-  inactive: { label: "Không hoạt động", tone: "neutral" },
-  expired: { label: "Hết hạn", tone: "neutral" },
-  scheduled: { label: "Sắp diễn ra", tone: "info" },
-  refunded: { label: "Đã hoàn tiền", tone: "neutral" },
-  upcoming: { label: "Sắp tới", tone: "neutral" },
-  unread: { label: "Chưa đọc", tone: "info" },
+  active: { label: "Active", tone: "success" },
+  approved: { label: "Approved", tone: "success" },
+  completed: { label: "Completed", tone: "success" },
+  paid: { label: "Paid", tone: "success" },
+  pending: { label: "Pending", tone: "warning" },
+  warning: { label: "Needs Attention", tone: "warning" },
+  processing: { label: "Processing", tone: "warning" },
+  rejected: { label: "Rejected", tone: "danger" },
+  failed: { label: "Failed", tone: "danger" },
+  cancelled: { label: "Cancelled", tone: "danger" },
+  locked: { label: "Locked", tone: "danger" },
+  draft: { label: "Draft", tone: "neutral" },
+  inactive: { label: "Inactive", tone: "neutral" },
+  expired: { label: "Expired", tone: "neutral" },
+  scheduled: { label: "Scheduled", tone: "info" },
+  refunded: { label: "Refunded", tone: "neutral" },
+  upcoming: { label: "Upcoming", tone: "neutral" },
+  unread: { label: "Unread", tone: "info" },
 };
 
 export function StatusBadge({
@@ -45,7 +45,7 @@ export function StatusBadge({
 }) {
   const mapped = status ? STATUS_MAP[status] : undefined;
   const finalTone = tone ?? mapped?.tone ?? "neutral";
-  const finalLabel = label ?? mapped?.label ?? status ?? "Không rõ";
+  const finalLabel = label ?? mapped?.label ?? status ?? "Unknown";
 
   return (
     <span

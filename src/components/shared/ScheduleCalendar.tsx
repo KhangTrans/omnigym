@@ -5,20 +5,20 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MONTHS = [
-  "Tháng 1",
-  "Tháng 2",
-  "Tháng 3",
-  "Tháng 4",
-  "Tháng 5",
-  "Tháng 6",
-  "Tháng 7",
-  "Tháng 8",
-  "Tháng 9",
-  "Tháng 10",
-  "Tháng 11",
-  "Tháng 12",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 export type CalendarEvent = {
@@ -68,7 +68,7 @@ export function ScheduleCalendar({
           <Button
             variant="outline"
             size="icon"
-            aria-label="Tháng trước"
+            aria-label="Previous month"
             onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}
           >
             <ChevronLeft size={16} />
@@ -76,7 +76,7 @@ export function ScheduleCalendar({
           <Button
             variant="outline"
             size="icon"
-            aria-label="Tháng sau"
+            aria-label="Next month"
             onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}
           >
             <ChevronRight size={16} />
@@ -136,7 +136,7 @@ export function ScheduleCalendar({
                 ))}
                 {dayEvents.length > 2 ? (
                   <span className="block px-1 text-[10px] text-zinc-400">
-                    +{dayEvents.length - 2} ca khác
+                    +{dayEvents.length - 2} more
                   </span>
                 ) : null}
               </span>

@@ -21,13 +21,12 @@ export function TrainerMilestones() {
   return (
     <OPage
       area="trainer"
-      title="Đánh giá cột mốc"
+      title="Milestone Evaluation"
       parent={{ label: p.name, to: `/trainer/lesson-plans/${p.id}` }}
     >
       <Panel>
         <p className="text-xs text-zinc-400">
-          Đã đạt {MILESTONES.filter((m) => m.done).length}/{MILESTONES.length} cột
-          mốc
+          Achieved {MILESTONES.filter((m) => m.done).length}/{MILESTONES.length} milestones
         </p>
         <ProgressBar
           value={
@@ -47,7 +46,7 @@ export function TrainerMilestones() {
               <div className="flex items-center gap-2">
                 <StatusBadge
                   status={m.done ? "completed" : "processing"}
-                  label={m.done ? "Đã đạt" : "Đang tiến hành"}
+                  label={m.done ? "Achieved" : "In Progress"}
                 />
               </div>
               <p className="mt-2 font-semibold text-white text-sm">{m.title}</p>
@@ -55,13 +54,13 @@ export function TrainerMilestones() {
             <div className="grid grid-cols-2 gap-2 text-xs tabular-nums">
               <div className="bg-[#090d14] p-2 rounded-lg border border-white/[0.08]">
                 <p className="text-[10px] font-medium text-zinc-500">
-                  Mục tiêu
+                  Target
                 </p>
                 <p className="font-semibold text-white text-sm mt-0.5">{m.target}</p>
               </div>
               <div className="bg-[#090d14] p-2 rounded-lg border border-white/[0.08]">
                 <p className="text-[10px] font-medium text-zinc-500">
-                  Thực tế
+                  Actual
                 </p>
                 <p className="font-semibold text-white text-sm mt-0.5">{m.actual}</p>
               </div>
@@ -69,7 +68,7 @@ export function TrainerMilestones() {
             <div className="flex gap-2">
               <Textarea
                 rows={2}
-                placeholder="Nhận xét của HLV..."
+                placeholder="Trainer notes & feedback..."
                 value={notes[m.id] ?? ""}
                 onChange={(e) =>
                   setNotes((n) => ({ ...n, [m.id]: e.target.value }))
@@ -78,10 +77,10 @@ export function TrainerMilestones() {
               />
               <Button
                 variant="outline"
-                onClick={() => toast.success("Đã lưu nhận xét cột mốc.")}
+                onClick={() => toast.success("Milestone notes saved successfully.")}
                 className="border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 rounded-lg text-xs"
               >
-                Lưu
+                Save
               </Button>
             </div>
           </div>

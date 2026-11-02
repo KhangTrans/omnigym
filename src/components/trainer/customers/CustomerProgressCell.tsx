@@ -24,7 +24,7 @@ export function CustomerProgressCell({
     <div className={cn("w-36 space-y-1.5", className)}>
       <div className="flex items-center justify-between text-xs">
         <span className="font-medium text-zinc-200">
-          {completedSessions}/{totalSessions} buổi
+          {completedSessions}/{totalSessions} sessions
         </span>
         <span
           className={cn(
