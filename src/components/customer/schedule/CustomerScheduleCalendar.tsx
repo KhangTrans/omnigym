@@ -57,6 +57,9 @@ export interface CustomerScheduleSession {
   hoursUntilStart: number;
   rescheduleTime?: string | null;
   rescheduleReason?: string | null;
+  completionRequestedAt?: string | null;
+  completedAt?: string | null;
+  verifyMethod?: string | null;
 }
 
 export interface CustomerAvailabilitySlot {
