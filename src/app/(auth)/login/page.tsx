@@ -6,6 +6,12 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff, AlertCircle, Loader2, Dumbbell, Mail, Lock, Sparkles, ArrowRight } from "lucide-react";
 import { useAuth, getRedirectPathByRole } from "../../AuthProvider";
 
+function isSafeRedirect(url: string | null): boolean {
+  if (!url || typeof url !== "string") return false;
+  // Must be an internal relative path starting with a single '/' and not protocol-relative
+  return url.startsWith("/") && !url.startsWith("//") && !url.startsWith("/\\");
+}
+
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const { login, isSignedIn, user, loading: authLoading } = useAuth();
@@ -19,7 +25,7 @@ export default function LoginPage() {
       if (typeof window !== "undefined") {
         const params = new URLSearchParams(window.location.search);
         const redirectUrl = params.get("redirect");
-        if (defaultPath === "/" && redirectUrl) {
+        if (defaultPath === "/" && redirectUrl && isSafeRedirect(redirectUrl)) {
           router.push(redirectUrl);
           return;
         }
@@ -73,7 +79,7 @@ export default function LoginPage() {
       if (typeof window !== "undefined") {
         const params = new URLSearchParams(window.location.search);
         const redirectUrl = params.get("redirect");
-        if (defaultPath === "/" && redirectUrl) {
+        if (defaultPath === "/" && redirectUrl && isSafeRedirect(redirectUrl)) {
           targetPath = redirectUrl;
         }
       }
@@ -193,7 +199,7 @@ export default function LoginPage() {
       if (typeof window !== "undefined") {
         const params = new URLSearchParams(window.location.search);
         const redirectUrl = params.get("redirect");
-        if (defaultPath === "/" && redirectUrl) {
+        if (defaultPath === "/" && redirectUrl && isSafeRedirect(redirectUrl)) {
           targetPath = redirectUrl;
         }
       }
@@ -420,7 +426,7 @@ export default function LoginPage() {
           </div>
         </div>
         <Link
-          href="/dang-ky-pt"
+          href="/trainer-registration"
           className="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 hover:border-emerald-500/50 text-emerald-300 hover:text-emerald-200 text-xs font-semibold rounded-lg transition-all shrink-0 cursor-pointer"
         >
           Apply Now →

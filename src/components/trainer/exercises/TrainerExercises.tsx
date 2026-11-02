@@ -143,12 +143,34 @@ export function TrainerExercises() {
     async function loadData() {
       setIsLoading(true);
       try {
+        const params: Record<string, string | number> = {
+          limit: 100,
+        };
+
+        if (search.trim()) {
+          params.search = search.trim();
+        }
+        if (activeTab === "system") {
+          params.isCustom = "false";
+        } else if (activeTab === "custom") {
+          params.isCustom = "true";
+        }
+        if (selectedMuscle !== "All" && selectedMuscle !== "Tất cả") {
+          params.muscle_group = selectedMuscle;
+        }
+        if (selectedEquipment !== "All" && selectedEquipment !== "Tất cả") {
+          params.equipment = selectedEquipment;
+        }
+        if (selectedLevel !== "All" && selectedLevel !== "Tất cả") {
+          params.level = selectedLevel;
+        }
+
         const json = await api.get<{
           data: ExerciseItem[];
           total: number;
           standardCount?: number;
           withVideoCount?: number;
-        }>("/api/exercises", { params: { limit: 100 } });
+        }>("/api/exercises", { params });
 
         if (!ignore) {
           setExercises(json.data || []);
@@ -177,7 +199,7 @@ export function TrainerExercises() {
     return () => {
       ignore = true;
     };
-  }, [refreshKey, toast]);
+  }, [refreshKey, search, activeTab, selectedMuscle, selectedEquipment, selectedLevel, toast]);
 
   const customCount = useMemo(() => {
     return exercises.filter((e) => e.isCustom).length;

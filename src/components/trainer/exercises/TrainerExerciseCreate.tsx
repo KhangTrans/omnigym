@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/components/ToastProvider";
+import { useAuth } from "@/app/AuthProvider";
 import { api } from "@/lib/api-client";
 
 const EX = { label: "Exercises", to: "/trainer/exercises" };
@@ -55,6 +56,7 @@ const LEVELS = ["Beginner", "Intermediate", "Advanced"];
 export function TrainerExerciseCreate() {
   const router = useRouter();
   const { toast } = useToast();
+  const { user } = useAuth();
 
   const [name, setName] = useState("");
   const [muscleGroup, setMuscleGroup] = useState("Chest");
@@ -178,6 +180,14 @@ export function TrainerExerciseCreate() {
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault();
 
+    if (user && user.role !== "TRAINER") {
+      toast.error(
+        "Permission Denied",
+        "Only certified trainers are authorized to author custom exercises."
+      );
+      return;
+    }
+
     if (!validateForm()) {
       toast.error(
         "Missing Required Information",
@@ -238,6 +248,11 @@ export function TrainerExerciseCreate() {
           ...prev,
           name: "An exercise with this name already exists in your library.",
         }));
+      } else if (err.status === 403 || err.message?.includes("Forbidden")) {
+        toast.error(
+          "Permission Denied",
+          "You do not have permission to create custom exercises. Only trainers can perform this action."
+        );
       } else {
         toast.error(
           "Failed to Create Exercise",

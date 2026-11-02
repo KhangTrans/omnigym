@@ -16,15 +16,16 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
+import { formatDate } from "@/lib/format";
 import {
   Customer,
   AccountStatus,
   CustomerStats,
   ACCOUNT_STATUS_CONFIG,
   GENDER_CONFIG,
-} from "./types";
-import CustomerStatusModal from "./components/CustomerStatusModal";
-import ViewLockReasonModal from "./components/ViewLockReasonModal";
+} from "@/components/admin/customers/types";
+import CustomerStatusModal from "@/components/admin/customers/CustomerStatusModal";
+import ViewLockReasonModal from "@/components/admin/customers/ViewLockReasonModal";
 
 export default function AdminCustomersPage() {
   const { toast } = useToast();
@@ -73,17 +74,6 @@ export default function AdminCustomersPage() {
     total: 0,
     active: 0,
     locked: 0,
-  };
-
-  // Helpers
-  const formatDate = (dateStr?: string | Date | null) => {
-    if (!dateStr) return "-";
-    try {
-      const d = new Date(dateStr);
-      return isNaN(d.getTime()) ? String(dateStr) : d.toLocaleDateString("vi-VN");
-    } catch {
-      return String(dateStr);
-    }
   };
 
   // Handlers mở modal khóa/mở khóa 

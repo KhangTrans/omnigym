@@ -19,11 +19,11 @@ import {
   CheckInVerifyResponse,
   TodayLogItem,
   TodayLogsResponse,
-} from "./types";
-import QrCameraScanner from "./components/QrCameraScanner";
-import CheckInResultCard, { formatCheckInError } from "./components/CheckInResultCard";
-import TodayCheckInTable from "./components/TodayCheckInTable";
-import CheckInStatisticsTab from "./components/CheckInStatisticsTab";
+} from "@/components/admin/check-in/types";
+import QrCameraScanner from "@/components/admin/check-in/QrCameraScanner";
+import CheckInResultCard, { formatCheckInError } from "@/components/admin/check-in/CheckInResultCard";
+import TodayCheckInTable from "@/components/admin/check-in/TodayCheckInTable";
+import CheckInStatisticsTab from "@/components/admin/check-in/CheckInStatisticsTab";
 
 function CheckInDashboardContent() {
   const { toast } = useToast();

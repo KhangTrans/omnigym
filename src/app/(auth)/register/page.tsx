@@ -349,7 +349,7 @@ export default function RegisterPage() {
 
         <div className="flex flex-col items-center gap-3 text-xs">
           <div className="text-zinc-500">
-            Didn't receive code?{" "}
+            Didn&apos;t receive code?{" "}
             {resendCooldown > 0 ? (
               <span className="text-zinc-400">Resend in {resendCooldown}s</span>
             ) : (
@@ -567,7 +567,7 @@ export default function RegisterPage() {
           </div>
         </div>
         <Link
-          href="/dang-ky-pt"
+          href="/trainer-registration"
           className="px-3 py-1.5 bg-white/[0.06] border border-white/[0.1] hover:bg-white/[0.1] text-zinc-200 text-xs font-medium rounded-lg transition-colors shrink-0 cursor-pointer"
         >
           Apply Now

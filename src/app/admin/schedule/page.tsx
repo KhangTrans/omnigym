@@ -2,7 +2,7 @@
 
 import React, { Suspense } from "react";
 import { CalendarDays, Loader2 } from "lucide-react";
-import TrainerScheduleView from "./components/TrainerScheduleView";
+import TrainerScheduleView from "@/components/admin/schedule/TrainerScheduleView";
 
 export default function AdminSchedulePage() {
   return (

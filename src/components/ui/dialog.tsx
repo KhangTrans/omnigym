@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +11,7 @@ interface DialogContextValue {
 }
 
 const DialogContext = React.createContext<DialogContextValue | undefined>(undefined);
+const emptySubscribe = () => () => {};
 
 export function Dialog({
   open: controlledOpen,
@@ -31,6 +33,17 @@ export function Dialog({
     },
     [isControlled, onOpenChange]
   );
+
+  // Prevent background scroll when dialog is open
+  React.useEffect(() => {
+    if (open) {
+      const originalStyle = window.getComputedStyle(document.body).overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
+    }
+  }, [open]);
 
   return (
     <DialogContext.Provider value={{ open, setOpen }}>
@@ -76,22 +89,27 @@ export function DialogContent({
   children: React.ReactNode;
 }) {
   const ctx = React.useContext(DialogContext);
-  if (!ctx || !ctx.open) return null;
+  const isClient = React.useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  if (!ctx || !ctx.open || !isClient) return null;
 
   const hasCustomMaxWidth = className && /\bmax-w-/.test(className);
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Overlay */}
-      <div
-        className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
-        onClick={() => ctx.setOpen(false)}
-      />
-
+  const dialogContent = (
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+      style={{ isolation: "isolate" }}
+      onClick={() => ctx.setOpen(false)}
+    >
       {/* Content */}
       <div
+        onClick={(e) => e.stopPropagation()}
         className={cn(
-          "relative z-50 grid w-full gap-4 rounded-2xl border border-white/[0.08] bg-[#111622] p-6 shadow-2xl text-zinc-100 duration-200 animate-in fade-in-0 zoom-in-95",
+          "relative grid w-full gap-4 rounded-2xl border border-white/[0.08] bg-[#111622] p-5 sm:p-6 shadow-2xl text-zinc-100 duration-200 animate-in fade-in-0 zoom-in-95",
           !hasCustomMaxWidth && "max-w-lg",
           className
         )}
@@ -107,6 +125,8 @@ export function DialogContent({
       </div>
     </div>
   );
+
+  return createPortal(dialogContent, document.body);
 }
 
 export function DialogHeader({

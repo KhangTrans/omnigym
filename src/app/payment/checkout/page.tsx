@@ -12,6 +12,7 @@ import {
   CreditCard,
 } from "lucide-react";
 import { api } from "@/lib/api-client";
+import { formatCurrency } from "@/lib/format";
 
 interface OrderStatusData {
   orderCode: number;
@@ -43,11 +44,11 @@ function PaymentCheckoutContent() {
     const orderCode = Number(orderCodeStr);
     let isMounted = true;
     api
-      .get<{ data: OrderStatusData }>(`/api/payments/status/${orderCode}`)
+      .get<OrderStatusData | { data: OrderStatusData }>(`/api/payments/status/${orderCode}`)
       .then((res) => {
         if (!isMounted) return;
-        const data = res?.data;
-        if (!data) {
+        const data = (res && "data" in res && res.data ? res.data : res) as OrderStatusData;
+        if (!data || !data.status) {
           setError("Unable to load order details.");
           return;
         }
@@ -60,10 +61,21 @@ function PaymentCheckoutContent() {
           return;
         }
 
-        // 2. If PENDING with checkoutUrl -> redirect to PayOS
+        // 2. If PENDING with checkoutUrl -> redirect to PayOS with protocol validation
         if (data.status === "PENDING" && data.checkoutUrl) {
-          window.location.assign(data.checkoutUrl);
-          return;
+          try {
+            const parsed = new URL(data.checkoutUrl);
+            if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+              window.location.assign(data.checkoutUrl);
+              return;
+            } else {
+              setError("Invalid payment gateway redirect protocol.");
+              return;
+            }
+          } catch {
+            setError("Invalid payment gateway URL format.");
+            return;
+          }
         }
       })
       .catch((err: unknown) => {
@@ -79,11 +91,6 @@ function PaymentCheckoutContent() {
       isMounted = false;
     };
   }, [orderCodeStr, router]);
-
-  const formatVND = (amount?: number) => {
-    if (!amount) return "0 VND";
-    return new Intl.NumberFormat("en-US").format(amount) + " VND";
-  };
 
   if (loading) {
     return (
@@ -107,13 +114,13 @@ function PaymentCheckoutContent() {
           </p>
           <div className="pt-2 flex flex-col gap-2">
             <Link
-              href="/lich-su-giao-dich"
+              href="/transaction-history"
               className="py-2.5 px-4 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs font-medium text-white transition-colors border border-white/[0.08]"
             >
               View Order History
             </Link>
             <Link
-              href="/goi-tap"
+              href="/packages"
               className="py-2.5 px-4 rounded-xl bg-zinc-100 hover:bg-white text-xs font-semibold text-zinc-950 transition-colors shadow-xs"
             >
               Choose Another Package
@@ -144,14 +151,14 @@ function PaymentCheckoutContent() {
 
           <div className="pt-2 flex flex-col gap-2.5">
             <Link
-              href="/goi-tap"
+              href="/packages"
               className="py-2.5 px-4 rounded-xl bg-zinc-100 hover:bg-white text-xs font-semibold text-zinc-950 transition-colors flex items-center justify-center gap-1.5 shadow-xs"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reorder Package</span>
             </Link>
             <Link
-              href="/lich-su-giao-dich"
+              href="/transaction-history"
               className="py-2.5 px-4 rounded-xl border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.04] text-xs font-medium text-zinc-300 transition-colors"
             >
               Back to My Purchased Packages
@@ -186,7 +193,7 @@ function PaymentCheckoutContent() {
           <div className="flex justify-between">
             <span className="text-zinc-400">Payment amount:</span>
             <span className="font-mono font-bold text-emerald-400 text-sm tabular-nums">
-              {formatVND(orderData.amount)}
+              {formatCurrency(orderData.amount)}
             </span>
           </div>
         </div>
@@ -205,7 +212,7 @@ function PaymentCheckoutContent() {
               Payment link has expired. Please place a new order.
             </p>
             <Link
-              href="/goi-tap"
+              href="/packages"
               className="w-full py-2.5 px-4 rounded-xl bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.04] text-white font-medium text-xs flex items-center justify-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -216,7 +223,7 @@ function PaymentCheckoutContent() {
 
         <div className="text-center pt-1">
           <Link
-            href="/lich-su-giao-dich"
+            href="/transaction-history"
             className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
           >
             ← Back to transaction history

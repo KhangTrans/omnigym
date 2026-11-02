@@ -35,10 +35,11 @@ import {
   Cell,
 } from "recharts";
 import { api } from "@/lib/api-client";
+import { formatCurrency } from "@/lib/format";
 import { useAuth } from "@/app/AuthProvider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TopTrainersPodium } from "@/components/admin/trainers/ranking/TopTrainersPodium";
-import StaffDashboardView from "./components/StaffDashboardView";
+import StaffDashboardView from "@/components/admin/dashboard/StaffDashboardView";
 import {
   TopTrainersResponse,
   TopTrainerItem,
@@ -146,23 +147,7 @@ export default function AdminDashboardPage() {
     }
   }, [isStaffOnly]);
 
-  useEffect(() => {
-    if (!authLoading && !isStaffOnly) {
-      fetchDashboardStats(timeRange);
-    }
-  }, [timeRange, fetchDashboardStats, authLoading, isStaffOnly]);
-
-  useEffect(() => {
-    if (!authLoading && !isStaffOnly) {
-      fetchTodayCheckIns();
-    }
-  }, [fetchTodayCheckIns, authLoading, isStaffOnly]);
-
-  if (isStaffOnly) {
-    return <StaffDashboardView />;
-  }
-
-  // Top 3 Trainers 
+  // Top 3 Trainers
   const [topTrainers, setTopTrainers] = useState<TopTrainerItem[]>([]);
   const [isTopTrainersLoading, setIsTopTrainersLoading] = useState(false);
 
@@ -183,16 +168,26 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    fetchTopTrainers();
-  }, [fetchTopTrainers]);
+    if (!authLoading && !isStaffOnly) {
+      fetchDashboardStats(timeRange);
+    }
+  }, [timeRange, fetchDashboardStats, authLoading, isStaffOnly]);
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
+  useEffect(() => {
+    if (!authLoading && !isStaffOnly) {
+      fetchTodayCheckIns();
+    }
+  }, [fetchTodayCheckIns, authLoading, isStaffOnly]);
+
+  useEffect(() => {
+    if (!authLoading && !isStaffOnly) {
+      fetchTopTrainers();
+    }
+  }, [fetchTopTrainers, authLoading, isStaffOnly]);
+
+  if (isStaffOnly) {
+    return <StaffDashboardView />;
+  }
 
   const formatShortCurrency = (val: number) => {
     if (val >= 1_000_000_000) return `${(val / 1_000_000_000).toFixed(1)}B`;
@@ -250,7 +245,7 @@ export default function AdminDashboardPage() {
         >
           <div className="flex justify-between items-start">
             <span className="text-xs text-zinc-400 font-medium">
-              Today's Check-ins
+              Today&apos;s Check-ins
             </span>
             <QrCode className="w-4 h-4 text-emerald-400" />
           </div>

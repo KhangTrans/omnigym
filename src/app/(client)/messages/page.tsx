@@ -1,0 +1,717 @@
+"use client";
+
+import React, { useState, useEffect, useRef, Suspense, useCallback } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import {
+  Send,
+  Paperclip,
+  Search,
+  Check,
+  CheckCheck,
+  User,
+  Sparkles,
+  X,
+  Loader2,
+  RefreshCw,
+  ExternalLink,
+} from "lucide-react";
+import { chatService, ConversationItem, ChatMessageItem, ChatPartner } from "@/services/chat.service";
+import { getChatSocket } from "@/lib/socket";
+import { useAuth } from "@/app/AuthProvider";
+
+function ChatContent() {
+  const searchParams = useSearchParams();
+  const coachParam = searchParams.get("coach");
+  const { user } = useAuth();
+
+  const [conversations, setConversations] = useState<ConversationItem[]>([]);
+  const [activePartnerId, setActivePartnerId] = useState<string>("");
+  const [activePartner, setActivePartner] = useState<ChatPartner | null>(null);
+  const [messages, setMessages] = useState<ChatMessageItem[]>([]);
+  const [inputText, setInputText] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isLoadingConversations, setIsLoadingConversations] = useState(true);
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [isPartnerTyping, setIsPartnerTyping] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [filePreview, setFilePreview] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [previewModalImg, setPreviewModalImg] = useState<string | null>(null);
+
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // 1. Load customer conversations
+  const loadConversations = useCallback(async () => {
+    try {
+      setIsLoadingConversations(true);
+      const list = await chatService.getConversations();
+      setConversations(list);
+
+      setActivePartnerId((current) => {
+        if (current) return current;
+        if (coachParam) return coachParam;
+        return list.length > 0 ? list[0].partnerId : "";
+      });
+    } catch (err) {
+      console.error("Failed to load conversation list:", err);
+    } finally {
+      setIsLoadingConversations(false);
+    }
+  }, [coachParam]);
+
+  useEffect(() => {
+    loadConversations();
+  }, [loadConversations]);
+
+  // 2. Load messages when activePartnerId changes
+  const loadMessages = useCallback(async (partnerId: string) => {
+    if (!partnerId) return;
+    try {
+      setIsLoadingMessages(true);
+      const data = await chatService.getMessages(partnerId);
+      setActivePartner(data.partner);
+      const uniqueMessages = (data.messages || []).filter(
+        (m, index, self) => index === self.findIndex((t) => t.id === m.id)
+      );
+      setMessages(uniqueMessages);
+
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.partnerId === partnerId ? { ...c, unreadCount: 0 } : c
+        )
+      );
+    } catch (err) {
+      console.error(`Failed to load messages with ${partnerId}:`, err);
+    } finally {
+      setIsLoadingMessages(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (activePartnerId) {
+      loadMessages(activePartnerId);
+    }
+  }, [activePartnerId, loadMessages]);
+
+  // 3. Scroll to bottom
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isPartnerTyping]);
+
+  // 4. WebSocket setup
+  useEffect(() => {
+    const socket = getChatSocket();
+    if (!socket || !activePartnerId) return;
+
+    socket.emit("join_room", { partnerId: activePartnerId });
+
+    const handleConnect = () => {
+      loadMessages(activePartnerId);
+    };
+
+    const handleNewMessage = (msg: ChatMessageItem) => {
+      if (
+        msg.senderId === activePartnerId ||
+        msg.receiverId === activePartnerId ||
+        (msg.isMe && msg.receiverId === activePartnerId)
+      ) {
+        setMessages((prev) => {
+          if (prev.some((m) => m.id === msg.id)) {
+            return prev;
+          }
+          return [...prev, msg];
+        });
+
+        if (!msg.isMe && msg.senderId === activePartnerId) {
+          socket.emit("mark_read", { messageIds: [msg.id], partnerId: activePartnerId });
+        }
+      }
+
+      setConversations((prev) => {
+        const found = prev.find((c) => c.partnerId === msg.senderId || c.partnerId === msg.receiverId);
+        const otherId = msg.senderId === user?.id ? msg.receiverId : msg.senderId;
+        const currentCount = found ? found.unreadCount : 0;
+        const addUnread = (!msg.isMe && otherId !== activePartnerId) ? 1 : 0;
+
+        return prev.map((c) => {
+          if (c.partnerId === otherId) {
+            return {
+              ...c,
+              lastMessage: msg.content || "Sent an attachment",
+              lastMessageTime: msg.sentAt,
+              unreadCount: otherId === activePartnerId ? 0 : currentCount + addUnread,
+            };
+          }
+          return c;
+        });
+      });
+    };
+
+    const handlePartnerTyping = (data: { partnerId: string; isTyping: boolean }) => {
+      if (data.partnerId === activePartnerId) {
+        setIsPartnerTyping(data.isTyping);
+      }
+    };
+
+    const handleMessageRead = (data: { messageIds: string[]; readAt: string }) => {
+      setMessages((prev) =>
+        prev.map((m) =>
+          data.messageIds.includes(m.id) ? { ...m, isRead: true } : m
+        )
+      );
+    };
+
+    socket.on("connect", handleConnect);
+    socket.on("new_message", handleNewMessage);
+    socket.on("user_typing", handlePartnerTyping);
+    socket.on("message_read", handleMessageRead);
+
+    return () => {
+      socket.off("connect", handleConnect);
+      socket.off("new_message", handleNewMessage);
+      socket.off("user_typing", handlePartnerTyping);
+      socket.off("message_read", handleMessageRead);
+    };
+  }, [activePartnerId, loadMessages, user?.id]);
+
+  // Handle file select
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("File size exceeds 5MB limit.");
+      return;
+    }
+
+    setSelectedFile(file);
+    const reader = new FileReader();
+    reader.onload = () => {
+      setFilePreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const removeSelectedFile = () => {
+    setSelectedFile(null);
+    setFilePreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  // Typing event
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setInputText(e.target.value);
+
+    const socket = getChatSocket();
+    if (!socket || !activePartnerId) return;
+
+    socket.emit("typing", { partnerId: activePartnerId, isTyping: true });
+
+    if (typingTimeoutRef.current) {
+      clearTimeout(typingTimeoutRef.current);
+    }
+    typingTimeoutRef.current = setTimeout(() => {
+      socket.emit("typing", { partnerId: activePartnerId, isTyping: false });
+    }, 2000);
+  };
+
+  // Send message
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if ((!inputText.trim() && !selectedFile) || !activePartnerId || isSending) return;
+
+    const textToSend = inputText.trim();
+    const fileToSend = selectedFile;
+
+    setInputText("");
+    removeSelectedFile();
+    setIsSending(true);
+
+    try {
+      let attachmentUrl = "";
+      if (fileToSend) {
+        setIsUploading(true);
+        const uploadRes = await chatService.uploadAttachment(fileToSend);
+        attachmentUrl = uploadRes.url;
+        setIsUploading(false);
+      }
+
+      const sentMsg = await chatService.sendMessage({
+        receiverId: activePartnerId,
+        content: textToSend,
+        attachmentUrl: attachmentUrl || undefined,
+      });
+
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === sentMsg.id)) {
+          return prev;
+        }
+        return [...prev, sentMsg];
+      });
+
+      const socket = getChatSocket();
+      if (socket) {
+        socket.emit("send_message", {
+          ...sentMsg,
+          receiverId: activePartnerId,
+        });
+        socket.emit("typing", { partnerId: activePartnerId, isTyping: false });
+      }
+
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.partnerId === activePartnerId
+            ? {
+                ...c,
+                lastMessage: textToSend || "Sent an attachment",
+                lastMessageTime: sentMsg.sentAt,
+              }
+            : c
+        )
+      );
+    } catch (err: any) {
+      console.error("Failed to send message:", err);
+      alert(err.message || "Failed to send message. Please try again.");
+    } finally {
+      setIsSending(false);
+      setIsUploading(false);
+    }
+  };
+
+  const filteredConversations = conversations.filter((c) =>
+    c.partnerName.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const totalUnread = conversations.reduce((acc, cur) => acc + (cur.unreadCount || 0), 0);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("chat_unread_count_updated", { detail: { count: totalUnread } }));
+  }, [totalUnread]);
+
+  return (
+    <div className="flex h-[calc(100vh-5rem)] max-w-7xl mx-auto border border-white/[0.08] rounded-2xl overflow-hidden bg-[#111622] shadow-2xl">
+      {/* Sidebar */}
+      <div className="w-full sm:w-80 md:w-96 border-r border-white/[0.08] bg-[#111622] flex flex-col shrink-0">
+        {/* Header */}
+        <div className="p-4 border-b border-white/[0.08] flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <Sparkles className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-semibold tracking-wide text-white">
+                  Trainer Messages
+                </h2>
+                {totalUnread > 0 && (
+                  <span className="min-w-[20px] h-5 px-1.5 bg-rose-500 text-white text-[10px] font-medium rounded-full flex items-center justify-center tabular-nums">
+                    {totalUnread > 5 ? "5+" : totalUnread}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+          <button
+            onClick={loadConversations}
+            title="Refresh list"
+            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Search */}
+        <div className="p-3 border-b border-white/[0.06]">
+          <div className="relative">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
+            <input
+              type="text"
+              placeholder="Search by trainer name..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-3 py-2 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none transition-colors"
+            />
+          </div>
+        </div>
+
+        {/* Conversations List */}
+        <div className="flex-1 overflow-y-auto p-2 space-y-1">
+          {isLoadingConversations ? (
+            <div className="flex flex-col items-center justify-center h-40 gap-2 text-zinc-400 text-xs">
+              <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
+              <span>Loading trainers...</span>
+            </div>
+          ) : filteredConversations.length === 0 ? (
+            <div className="text-center py-10 px-4 text-zinc-500 text-xs">
+              No conversations yet. Choose a trainer to get started!
+            </div>
+          ) : (
+            filteredConversations.map((c) => {
+              const isActive = c.partnerId === activePartnerId;
+              const initials = c.partnerName
+                .split(" ")
+                .filter(Boolean)
+                .slice(-2)
+                .map((n) => n[0])
+                .join("")
+                .toUpperCase() || "PT";
+
+              return (
+                <button
+                  key={c.partnerId}
+                  onClick={() => setActivePartnerId(c.partnerId)}
+                  className={`w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left cursor-pointer ${
+                    isActive
+                      ? "bg-white/[0.07] border border-white/[0.12]"
+                      : "hover:bg-white/[0.03] border border-transparent"
+                  }`}
+                >
+                  <div className="relative shrink-0">
+                    {c.partnerAvatar ? (
+                      <img
+                        src={c.partnerAvatar}
+                        alt={c.partnerName}
+                        className="w-10 h-10 rounded-full object-cover border border-white/[0.08]"
+                      />
+                    ) : (
+                      <div className="w-10 h-10 rounded-full bg-[#090d14] border border-white/[0.08] flex items-center justify-center text-zinc-300 text-xs font-semibold">
+                        {initials}
+                      </div>
+                    )}
+                    <span className="absolute bottom-0 right-0 w-2.5 h-2.5 border-2 border-[#111622] rounded-full bg-emerald-500" />
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex justify-between items-baseline">
+                      <h3
+                        className={`text-xs truncate ${
+                          c.unreadCount > 0
+                            ? "font-semibold text-white"
+                            : "font-medium text-zinc-300"
+                        }`}
+                      >
+                        {c.partnerName}
+                      </h3>
+                      {c.lastMessageTime && (
+                        <span
+                          className={`text-[10px] font-medium tabular-nums ${
+                            c.unreadCount > 0
+                              ? "text-rose-400 font-semibold"
+                              : "text-zinc-500"
+                          }`}
+                        >
+                          {new Date(c.lastMessageTime).toLocaleTimeString("en-US", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      )}
+                    </div>
+                    {c.specialization && (
+                      <p className="text-[10px] text-emerald-400 font-medium truncate mt-0.5">
+                        {c.specialization}
+                      </p>
+                    )}
+                    <p
+                      className={`text-xs truncate mt-0.5 ${
+                        c.unreadCount > 0
+                          ? "text-zinc-100 font-medium"
+                          : "text-zinc-400"
+                      }`}
+                    >
+                      {c.lastMessage || "Click to start conversation..."}
+                    </p>
+                  </div>
+
+                  {c.unreadCount > 0 && (
+                    <span
+                      title={`${c.unreadCount} unread messages`}
+                      className="min-w-[18px] h-4.5 px-1.5 bg-rose-500 text-white font-medium text-[10px] rounded-full flex items-center justify-center shrink-0 tabular-nums"
+                    >
+                      {c.unreadCount > 5 ? "5+" : c.unreadCount}
+                    </span>
+                  )}
+                </button>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      {/* Chat Detail Screen */}
+      <div className="hidden sm:flex flex-1 flex-col bg-[#090d14]">
+        {activePartner ? (
+          <>
+            {/* Chat Room Header */}
+            <div className="p-3.5 px-4 md:px-5 border-b border-white/[0.08] bg-[#111622] flex items-center justify-between">
+              <Link
+                href={`/trainers/${activePartner.id}`}
+                className="flex items-center gap-3 group select-none hover:opacity-95 transition-all p-1 -m-1 rounded-lg"
+                title="Click to view trainer profile"
+              >
+                <div className="relative">
+                  {activePartner.avatar ? (
+                    <img
+                      src={activePartner.avatar}
+                      alt={activePartner.name}
+                      className="w-10 h-10 rounded-full object-cover border border-white/[0.1] group-hover:scale-105 transition-all"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-[#090d14] border border-white/[0.08] flex items-center justify-center text-zinc-300 text-xs font-semibold group-hover:scale-105 transition-all">
+                      {activePartner.name.slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
+                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 border-2 border-[#111622] rounded-full bg-emerald-500" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-semibold text-white flex items-center gap-1.5 group-hover:text-emerald-400 transition-colors">
+                    {activePartner.name}
+                    <span className="text-[9px] bg-emerald-500/10 text-emerald-400 font-medium px-1.5 py-0.5 rounded-full border border-emerald-500/20">
+                      Personal Trainer
+                    </span>
+                    <ExternalLink className="w-3 h-3 text-zinc-500 group-hover:text-emerald-400 transition-colors ml-0.5" />
+                  </h3>
+                  <p className="text-[10px] text-zinc-400 font-medium flex items-center gap-1 mt-0.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    Online • Ready to assist
+                  </p>
+                </div>
+              </Link>
+
+              {/* View Trainer Profile Link */}
+              <Link
+                href={`/trainers/${activePartner.id}`}
+                className="px-3 py-1.5 bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white rounded-lg border border-white/[0.08] transition-all flex items-center gap-1.5 text-xs font-medium"
+                title="View Trainer Profile"
+              >
+                <User className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="hidden sm:inline text-[11px]">View Trainer Profile</span>
+              </Link>
+            </div>
+
+            {/* Message Stream */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              {isLoadingMessages ? (
+                <div className="flex flex-col items-center justify-center h-48 gap-2 text-zinc-400 text-xs">
+                  <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
+                  <span>Loading messages...</span>
+                </div>
+              ) : messages.length === 0 ? (
+                <div className="flex flex-col items-center justify-center h-64 text-center text-zinc-400 space-y-2">
+                  <div className="w-12 h-12 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-emerald-400 mb-2">
+                    <Sparkles className="w-6 h-6" />
+                  </div>
+                  <h4 className="text-sm font-semibold text-white">
+                    Start a conversation with {activePartner.name}
+                  </h4>
+                  <p className="text-xs max-w-sm text-zinc-400 leading-relaxed">
+                    You can ask questions about your workout schedule, meal plans, or share progress photos for coaching feedback.
+                  </p>
+                </div>
+              ) : (
+                messages.map((msg, index) => {
+                  const isMe = msg.isMe;
+                  return (
+                    <div
+                      key={`${msg.id || "msg"}-${index}`}
+                      className={`flex gap-2.5 max-w-[80%] ${
+                        isMe ? "ml-auto flex-row-reverse" : "mr-auto"
+                      }`}
+                    >
+                      {!isMe && (
+                        <div className="w-7 h-7 rounded-full bg-[#111622] border border-white/[0.08] flex items-center justify-center text-zinc-300 text-[10px] font-semibold shrink-0">
+                          {activePartner.name.slice(0, 2).toUpperCase()}
+                        </div>
+                      )}
+
+                      <div className="space-y-1">
+                        <div
+                          className={`px-4 py-2.5 rounded-xl text-xs leading-relaxed ${
+                            isMe
+                              ? "bg-zinc-100 text-zinc-950 font-medium rounded-tr-none shadow-xs"
+                              : "bg-[#111622] text-zinc-100 border border-white/[0.08] rounded-tl-none"
+                          }`}
+                        >
+                          {msg.attachmentUrl && (
+                            <div className="mb-2">
+                              <img
+                                src={msg.attachmentUrl}
+                                alt="Attachment"
+                                onClick={() => setPreviewModalImg(msg.attachmentUrl)}
+                                className="max-h-60 rounded-lg object-cover cursor-pointer hover:opacity-90 transition-opacity border border-white/[0.1]"
+                              />
+                            </div>
+                          )}
+                          {msg.content && <p className="whitespace-pre-wrap">{msg.content}</p>}
+                        </div>
+
+                        <div
+                          className={`text-[10px] text-zinc-500 font-medium tabular-nums flex items-center gap-1.5 ${
+                            isMe ? "justify-end" : "justify-start"
+                          }`}
+                        >
+                          <span>
+                            {new Date(msg.sentAt).toLocaleTimeString("en-US", {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                          {isMe && (
+                            <span title={msg.isRead ? "Seen" : "Delivered"}>
+                              {msg.isRead ? (
+                                <CheckCheck className="w-3.5 h-3.5 text-emerald-400" />
+                              ) : (
+                                <Check className="w-3.5 h-3.5 text-zinc-500" />
+                              )}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+
+              {/* Typing indicator */}
+              {isPartnerTyping && (
+                <div className="flex gap-2.5 max-w-[75%] mr-auto items-center">
+                  <div className="w-7 h-7 rounded-full bg-[#111622] border border-white/[0.08] flex items-center justify-center text-zinc-300 text-[10px] font-semibold shrink-0">
+                    {activePartner.name.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div className="bg-[#111622] border border-white/[0.08] px-4 py-2.5 rounded-xl rounded-tl-none flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" style={{ animationDelay: "0ms" }} />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" style={{ animationDelay: "200ms" }} />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" style={{ animationDelay: "400ms" }} />
+                    <span className="text-[10px] text-zinc-400 ml-1 font-medium">
+                      {activePartner.name} is typing...
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Preview modal file */}
+            {filePreview && (
+              <div className="px-4 py-2 border-t border-white/[0.08] bg-[#111622] flex items-center gap-3">
+                <div className="relative">
+                  <img
+                    src={filePreview}
+                    alt="Preview"
+                    className="w-14 h-14 rounded-lg object-cover border border-white/[0.1]"
+                  />
+                  <button
+                    onClick={removeSelectedFile}
+                    className="absolute -top-1.5 -right-1.5 p-1 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors cursor-pointer"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+                <div className="text-xs text-zinc-300">
+                  <p className="font-medium truncate max-w-xs">{selectedFile?.name}</p>
+                  <p className="text-[10px] text-zinc-500 tabular-nums">
+                    {selectedFile && (selectedFile.size / 1024).toFixed(1)} KB • Ready to send
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Input Bar */}
+            <form
+              onSubmit={handleSendMessage}
+              className="p-3 border-t border-white/[0.08] bg-[#111622] flex items-center gap-2"
+            >
+              <input
+                type="file"
+                ref={fileInputRef}
+                accept="image/png,image/jpeg,image/webp"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                title="Attach image (max 5MB)"
+                className="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer"
+              >
+                <Paperclip className="w-4 h-4" />
+              </button>
+
+              <input
+                type="text"
+                placeholder={`Type a message to ${activePartner.name}...`}
+                value={inputText}
+                onChange={handleInputChange}
+                className="flex-1 px-3.5 py-2 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none transition-colors"
+              />
+
+              <button
+                type="submit"
+                disabled={(!inputText.trim() && !filePreview) || isSending}
+                className="p-2.5 bg-zinc-100 hover:bg-white disabled:opacity-40 text-zinc-950 rounded-lg font-medium transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+              >
+                {isSending ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Send className="w-4 h-4 shrink-0" />
+                )}
+              </button>
+            </form>
+          </>
+        ) : (
+          <div className="flex-1 flex flex-col items-center justify-center text-zinc-500 p-8 text-center">
+            <User className="w-12 h-12 text-zinc-600 mb-3" />
+            <h3 className="text-sm font-semibold text-zinc-300">No conversation selected</h3>
+            <p className="text-xs text-zinc-400 mt-1 max-w-sm">
+              Please select a trainer from the list on the left to discuss your schedule and nutrition plans.
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Enlarged image preview modal */}
+      {previewModalImg && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setPreviewModalImg(null)}
+        >
+          <div className="relative max-w-3xl max-h-[90vh]">
+            <img
+              src={previewModalImg}
+              alt="Enlarged preview"
+              className="rounded-xl max-h-[85vh] object-contain border border-white/[0.1] shadow-2xl"
+            />
+            <button
+              onClick={() => setPreviewModalImg(null)}
+              className="absolute top-3 right-3 p-2 bg-[#111622] hover:bg-white/[0.1] text-white rounded-full transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function CustomerChatPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-[500px] text-zinc-400 text-xs">
+          <Loader2 className="w-5 h-5 animate-spin mr-2 text-emerald-400" />
+          Initializing chat portal...
+        </div>
+      }
+    >
+      <ChatContent />
+    </Suspense>
+  );
+}

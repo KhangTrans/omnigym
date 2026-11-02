@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import {
@@ -92,6 +93,8 @@ export interface CustomerMetricsApiResponse {
   metricHistory: MetricHistoryItemData[];
   lessonPlans: LessonPlanSummaryData[];
 }
+
+const emptySubscribe = () => () => {};
 
 const CUS = { label: "Clients", to: "/trainer/customers" };
 const kg = (n: number) => `${Number(n).toFixed(1)} kg`;
@@ -320,13 +323,13 @@ export function TrainerCustomerDetail() {
           onClick={() => setActiveTab("training")}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all relative ${
             activeTab === "training"
-              ? "bg-blue-600 text-white shadow-sm shadow-blue-500/20"
+              ? "bg-emerald-500 text-zinc-950 font-bold shadow-sm shadow-emerald-500/20"
               : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60"
           }`}
         >
           <Calendar className="w-3.5 h-3.5" />
           <span>Training Schedule</span>
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span className="w-2 h-2 rounded-full bg-zinc-950 animate-pulse"></span>
         </button>
 
         <button
@@ -719,6 +722,12 @@ function TrainerAssessmentDetailModal({
   avatarUrl?: string | null;
   assessment: any;
 }) {
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
   React.useEffect(() => {
     if (isOpen) {
       const prev = document.body.style.overflow;
@@ -729,7 +738,7 @@ function TrainerAssessmentDetailModal({
     }
   }, [isOpen]);
 
-  if (!isOpen || !assessment) return null;
+  if (!isOpen || !assessment || !isClient) return null;
 
   const medical = assessment.medicalHistory || assessment.medical || {};
   const goals = assessment.fitnessGoals || assessment.goals || {};
@@ -758,12 +767,18 @@ function TrainerAssessmentDetailModal({
     ? new Date(assessment.submittedAt).toLocaleDateString("en-US")
     : null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="fixed inset-0 bg-black/80 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-2xl rounded-xl border border-white/[0.08] bg-[#111622] text-zinc-100 shadow-2xl overflow-hidden z-10 max-h-[90vh] flex flex-col">
+  const modalContent = (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+      style={{ isolation: "isolate" }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-2xl rounded-2xl border border-white/[0.08] bg-[#111622] text-zinc-100 shadow-2xl overflow-hidden max-h-[88vh] flex flex-col my-auto text-left"
+      >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-4 bg-[#111622]">
+        <div className="flex items-center justify-between border-b border-white/[0.08] px-5 sm:px-6 py-4 bg-[#111622] shrink-0">
           <div className="flex items-center gap-3">
             <Avatar
               name={customerName}
@@ -785,7 +800,7 @@ function TrainerAssessmentDetailModal({
         </div>
 
         {/* Content */}
-        <div className="overflow-y-auto p-6 space-y-4 flex-1">
+        <div className="overflow-y-auto p-5 sm:p-6 space-y-4 flex-1 min-h-0 overscroll-contain custom-scrollbar">
           {/* 1. Medical history & injuries */}
           <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-4 space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-400">
@@ -913,11 +928,11 @@ function TrainerAssessmentDetailModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end border-t border-white/[0.08] bg-[#111622] px-6 py-3.5">
+        <div className="flex items-center justify-end border-t border-white/[0.08] bg-[#111622] px-5 sm:px-6 py-3.5 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-white/[0.08] bg-[#090d14] px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white transition cursor-pointer"
+            className="rounded-xl border border-white/[0.08] bg-[#090d14] px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white transition cursor-pointer"
           >
             Close
           </button>
@@ -925,4 +940,6 @@ function TrainerAssessmentDetailModal({
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }

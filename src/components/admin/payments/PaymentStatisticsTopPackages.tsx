@@ -3,6 +3,7 @@
 import React from "react";
 import { Award, Trophy, Dumbbell, CreditCard, ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatCurrency } from "@/lib/format";
 
 export interface TopPackageItem {
   packageId: string;
@@ -23,14 +24,6 @@ export function PaymentStatisticsTopPackages({
   topPackages,
   loading,
 }: PaymentStatisticsTopPackagesProps) {
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(val);
-  };
-
   if (loading) {
     return (
       <div className="p-4 sm:p-5 bg-[#111622] border border-white/[0.07] rounded-xl">
