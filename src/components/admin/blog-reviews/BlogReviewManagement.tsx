@@ -84,6 +84,7 @@ export default function AdminBlogReviewsPage() {
     useState<ReviewDetailData | null>(null);
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
   const [replyInput, setReplyInput] = useState("");
+  const [isSubmittingReply, setIsSubmittingReply] = useState(false);
 
   // Review list state from API
   const [reviews, setReviews] = useState<ReviewFeed[]>([]);
@@ -226,26 +227,47 @@ export default function AdminBlogReviewsPage() {
     triggerToast(`Rejected article "${title}".`);
   };
 
-  const submitReviewReply = (e: React.FormEvent) => {
+  const submitReviewReply = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!replyInput.trim() || !selectedReview) return;
+    const trimmed = replyInput.trim();
+    if (!trimmed || !selectedReview) return;
 
-    setReviews(
-      reviews.map((r) => {
-        if (r.id === selectedReview.id) {
-          return {
-            ...r,
-            status: "Replied",
-            replyText: replyInput.trim(),
-          };
-        }
-        return r;
-      }),
-    );
+    setIsSubmittingReply(true);
+    try {
+      await api.post(`/api/gym-info/reviews/staff/${selectedReview.id}/reply`, {
+        replyComment: trimmed,
+      });
 
-    setSelectedReview(null);
-    setReplyInput("");
-    triggerToast(`Saved response for member ${selectedReview.memberName}!`);
+      setReviews((prev) =>
+        prev.map((r) => {
+          if (r.id === selectedReview.id) {
+            return {
+              ...r,
+              status: "Replied",
+              replyText: trimmed,
+            };
+          }
+          return r;
+        }),
+      );
+
+      if (selectedReview.status === "Unanswered") {
+        setReviewStats((prev) => ({
+          ...prev,
+          unrepliedCount: Math.max(0, prev.unrepliedCount - 1),
+        }));
+      }
+
+      setSelectedReview(null);
+      setReplyInput("");
+      triggerToast(`Đã gửi phản hồi thành công cho hội viên ${selectedReview.memberName}!`);
+    } catch (err: unknown) {
+      const error = err as Error;
+      console.error("Failed to post gym review reply:", err);
+      triggerToast(error?.message || "Không thể gửi phản hồi. Vui lòng thử lại!");
+    } finally {
+      setIsSubmittingReply(false);
+    }
   };
 
   const pendingBlogs = blogs.filter((b) => b.status === "Pending");
@@ -590,7 +612,10 @@ export default function AdminBlogReviewsPage() {
                               <Eye className="w-3.5 h-3.5 text-zinc-400" /> Details
                             </button>
                             <button
-                              onClick={() => setSelectedReview(r)}
+                              onClick={() => {
+                                setSelectedReview(r);
+                                setReplyInput(r.replyText || "");
+                              }}
                               className="px-2.5 py-1.5 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
                               title="Reply to review"
                             >
@@ -769,9 +794,18 @@ export default function AdminBlogReviewsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                  disabled={isSubmittingReply}
+                  className="px-4 py-2 bg-zinc-100 hover:bg-white disabled:opacity-50 text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Send className="w-3.5 h-3.5" /> Send Response
+                  {isSubmittingReply ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-3.5 h-3.5" /> Send Response
+                    </>
+                  )}
                 </button>
               </div>
             </form>
@@ -952,6 +986,7 @@ export default function AdminBlogReviewsPage() {
                   };
                   setSelectedReviewDetail(null);
                   setSelectedReview(targetRev);
+                  setReplyInput(targetRev.replyText || "");
                 }}
                 className="px-4 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
               >

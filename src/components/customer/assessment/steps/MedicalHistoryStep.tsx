@@ -17,10 +17,39 @@ interface MedicalHistoryStepProps {
   onChange: (data: MedicalHistoryData) => void;
 }
 
+const COMMON_DIGESTIVE_OPTIONS = [
+  { id: "No digestive conditions", label: "No digestive conditions (Normal)" },
+  { id: "Acid Reflux / GERD", label: "Stomach ache / Acid reflux (GERD)" },
+  { id: "Irritable Bowel Syndrome (IBS)", label: "Irritable Bowel Syndrome (IBS)" },
+  { id: "Colitis / Poor Digestion", label: "Colitis / Poor digestion" },
+  { id: "Chronic Bloating / Indigestion", label: "Chronic bloating / Indigestion" },
+  { id: "Other", label: "Other condition" },
+];
+
 export default function MedicalHistoryStep({
   data,
   onChange,
 }: MedicalHistoryStepProps) {
+  const handleToggleDigestive = (optionId: string) => {
+    let current = Array.isArray(data.digestiveConditions) ? [...data.digestiveConditions] : [];
+    if (optionId === "No digestive conditions") {
+      updateField("digestiveConditions", ["No digestive conditions"]);
+      return;
+    }
+
+    current = current.filter((id) => id !== "No digestive conditions");
+    if (current.includes(optionId)) {
+      current = current.filter((id) => id !== optionId);
+    } else {
+      current.push(optionId);
+    }
+
+    if (current.length === 0) {
+      current = ["No digestive conditions"];
+    }
+    updateField("digestiveConditions", current);
+  };
+
   const updateField = <K extends keyof MedicalHistoryData>(
     field: K,
     value: MedicalHistoryData[K]
@@ -75,10 +104,7 @@ export default function MedicalHistoryStep({
                 : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
-            {!data.hasCardiovascularIssues && (
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-            )}
-            No history
+{!data.hasCardiovascularIssues && <CheckCircle2 className="h-4 w-4 text-emerald-400" />} No history
           </button>
           <button
             type="button"
@@ -89,10 +115,7 @@ export default function MedicalHistoryStep({
                 : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
-            {data.hasCardiovascularIssues && (
-              <AlertTriangle className="h-4 w-4 text-rose-400" />
-            )}
-            Has heart condition history
+{data.hasCardiovascularIssues && <AlertTriangle className="h-4 w-4 text-rose-400" />} Has heart condition history
           </button>
         </div>
       </div>
@@ -125,10 +148,7 @@ export default function MedicalHistoryStep({
                 : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
-            {!data.hasAsthmaOrRespiratory && (
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-            )}
-            No respiratory issues
+{!data.hasAsthmaOrRespiratory && <CheckCircle2 className="h-4 w-4 text-emerald-400" />} No respiratory issues
           </button>
           <button
             type="button"
@@ -139,10 +159,7 @@ export default function MedicalHistoryStep({
                 : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
-            {data.hasAsthmaOrRespiratory && (
-              <AlertTriangle className="h-4 w-4 text-amber-400" />
-            )}
-            Has asthma / shortness of breath
+{data.hasAsthmaOrRespiratory && <AlertTriangle className="h-4 w-4 text-amber-400" />} Has asthma / shortness of breath
           </button>
         </div>
       </div>
@@ -264,10 +281,7 @@ export default function MedicalHistoryStep({
                 : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
-            {!data.hasSpineOrJointInjuries && (
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-            )}
-            Healthy joints & spine
+{!data.hasSpineOrJointInjuries && <CheckCircle2 className="h-4 w-4 text-emerald-400" />} Healthy joints & spine
           </button>
           <button
             type="button"
@@ -278,10 +292,7 @@ export default function MedicalHistoryStep({
                 : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
-            {data.hasSpineOrJointInjuries && (
-              <AlertTriangle className="h-4 w-4 text-amber-400" />
-            )}
-            Has injury history
+{data.hasSpineOrJointInjuries && <AlertTriangle className="h-4 w-4 text-amber-400" />} Has injury history
           </button>
         </div>
 
@@ -323,6 +334,70 @@ export default function MedicalHistoryStep({
             </div>
           </div>
         )}
+      </div>
+      {/* 5. Digestive & Gastrointestinal Conditions */}
+      <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm transition hover:border-white/20">
+        <div className="mb-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-amber-400">
+              <Stethoscope className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-zinc-100 flex items-center gap-1.5">
+                5. Gastrointestinal & Digestive Conditions
+                <span className="text-rose-400 text-xs">*</span>
+              </h3>
+              <p className="text-xs text-zinc-400">
+                Select any digestive issues (Required - helps tailor meal timing and avoid discomfort)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+          {COMMON_DIGESTIVE_OPTIONS.map((item) => {
+            const isSelected = data.digestiveConditions?.includes(item.id);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleToggleDigestive(item.id)}
+                className={`flex items-center justify-between rounded-xl border p-3 text-left transition cursor-pointer text-xs font-medium ${
+                  isSelected
+                    ? item.id === "No digestive conditions"
+                      ? "border-emerald-400 bg-white/[0.05] text-white"
+                      : "border-amber-500 bg-amber-500/10 text-amber-200"
+                    : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
+                }`}
+              >
+                <span>{item.label}</span>
+                {isSelected && (
+                  <CheckCircle2
+                    className={`h-4 w-4 shrink-0 ${
+                      item.id === "No digestive conditions"
+                        ? "text-emerald-400"
+                        : "text-amber-400"
+                    }`}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Additional input for digestive conditions */}
+        <div className="mt-3.5 space-y-1.5">
+          <label className="block text-[11px] font-medium text-zinc-300">
+            Additional notes or specify other digestive symptoms:
+          </label>
+          <input
+            type="text"
+            value={data.digestiveDetails || ""}
+            onChange={(e) => updateField("digestiveDetails", e.target.value)}
+            placeholder="e.g. Mild bloating after meals, past history of stomach ulcers..."
+            className="w-full rounded-xl border border-white/[0.08] bg-[#090d14] px-3.5 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-amber-400"
+          />
+        </div>
       </div>
     </div>
   );

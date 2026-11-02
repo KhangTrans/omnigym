@@ -891,6 +891,15 @@ export function TrainerCalendar() {
                                     </span>
                                   </div>
 
+                                  {s.rescheduleTime && (
+                                    <div className="mt-1">
+                                      <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-amber-300">
+                                        <Clock className="size-2.5" />
+                                        <span>Reschedule Requested</span>
+                                      </span>
+                                    </div>
+                                  )}
+
                                   {/* 3. Customer Info */}
                                   <div className="mt-2 flex items-center gap-2">
                                     <Avatar
@@ -982,10 +991,11 @@ export function TrainerCalendar() {
         )}
 
         {/* 4. SESSION DETAIL MODAL */}
-        <SessionDetailModal
+<SessionDetailModal
           session={selectedSession}
           onClose={() => setSelectedSession(null)}
           onViewPlan={(s) => setViewingPlanSession(s)}
+          onRescheduleSuccess={() => mutate()}
         />
 
         {/* 5. WORKOUT PLAN MODAL */}
