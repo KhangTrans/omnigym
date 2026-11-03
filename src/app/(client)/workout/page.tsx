@@ -25,6 +25,7 @@ import {
   CustomerScheduleSession,
   CustomerAvailabilitySlot,
   ScheduledExercise,
+  CustomerSessionVerifyModal,
 } from "@/components/customer/schedule";
 
 interface PTPackageSummary {
@@ -110,6 +111,10 @@ export default function ClientWorkoutsPage() {
   const [rescheduleReason, setRescheduleReason] = useState("");
   const [isSubmittingReschedule, setIsSubmittingReschedule] = useState(false);
   const [rescheduleError, setRescheduleError] = useState<string | null>(null);
+
+  // Session verification modal (UC-32)
+  const [verifyModalOpen, setVerifyModalOpen] = useState(false);
+  const [verifyingSession, setVerifyingSession] = useState<CustomerScheduleSession | null>(null);
 
   // Hydration safety for React Portals
   const isClient = useSyncExternalStore(
@@ -611,6 +616,31 @@ export default function ClientWorkoutsPage() {
                   </div>
                 )}
 
+                {/* Pending Completion Verification Alert (UC-32) */}
+                {modalSession.status === "SCHEDULED" && modalSession.completionRequestedAt && (
+                  <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5 flex items-center justify-between gap-3 text-xs text-emerald-300">
+                    <div className="flex items-start gap-2.5">
+                      <CheckCircle className="size-4 shrink-0 text-emerald-400 mt-0.5" />
+                      <div>
+                        <span className="font-bold">Completion Sign-off Requested:</span>
+                        <p className="text-zinc-300 mt-0.5">
+                          Coach {modalSession.trainerName} has requested session sign-off. Please verify with your 6-digit OTP or scan the QR code.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVerifyingSession(modalSession);
+                        setVerifyModalOpen(true);
+                      }}
+                      className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-black transition shrink-0 cursor-pointer shadow-md shadow-emerald-500/20"
+                    >
+                      Verify Now
+                    </button>
+                  </div>
+                )}
+
                 {/* Trainer & Package Info Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#090d14] border border-white/[0.07]">
@@ -779,7 +809,7 @@ export default function ClientWorkoutsPage() {
 
               {/* Modal Footer */}
               <div className="p-4 sm:px-6 border-t border-white/[0.07] flex justify-between items-center gap-2 bg-[#111622] shrink-0">
-                <div>
+                <div className="flex items-center gap-2">
                   {modalSession.status === "SCHEDULED" && (
                     <button
                       type="button"
@@ -788,6 +818,19 @@ export default function ClientWorkoutsPage() {
                     >
                       <Clock className="size-3.5" />
                       <span>Request Reschedule</span>
+                    </button>
+                  )}
+                  {modalSession.status === "SCHEDULED" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVerifyingSession(modalSession);
+                        setVerifyModalOpen(true);
+                      }}
+                      className="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-black transition-all cursor-pointer shadow-md shadow-emerald-500/20 flex items-center gap-1.5"
+                    >
+                      <CheckCircle className="size-3.5" />
+                      <span>Verify & Finish</span>
                     </button>
                   )}
                 </div>
@@ -933,6 +976,28 @@ export default function ClientWorkoutsPage() {
               </form>
             </div>
           </div>,
+          document.body
+        )}
+
+      {/* UC-32: CUSTOMER SESSION VERIFICATION MODAL */}
+      {verifyModalOpen && verifyingSession && isClient &&
+        createPortal(
+          <CustomerSessionVerifyModal
+            isOpen={verifyModalOpen}
+            onClose={() => {
+              setVerifyModalOpen(false);
+              setVerifyingSession(null);
+            }}
+            session={verifyingSession}
+            onSuccess={() => {
+              mutate();
+              if (modalSession && modalSession.id === verifyingSession.id) {
+                setModalSession((prev) =>
+                  prev ? { ...prev, status: "COMPLETED" } : null
+                );
+              }
+            }}
+          />,
           document.body
         )}
 
