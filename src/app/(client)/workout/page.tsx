@@ -29,6 +29,7 @@ import {
   CustomerSessionVerifyModal,
   CustomerRescheduleModal,
 } from "@/components/customer/schedule";
+import { RoadmapTab, RoadmapExercise } from "@/components/customer/roadmap";
 
 interface PTPackageSummary {
   cpkgId: string;
@@ -84,6 +85,9 @@ function formatRestTime(seconds?: number): string {
 }
 
 export default function ClientWorkoutsPage() {
+  // Tab chuyển đổi giữa Lịch tập tuần và Lộ trình rèn luyện
+  const [activeTab, setActiveTab] = useState<"calendar" | "roadmap">("calendar");
+
   // Calendar range management
   const [viewMode, setViewMode] = useState<"1week" | "2weeks" | "4weeks">("1week");
   const [startDate, setStartDate] = useState<string>(() => {
@@ -387,6 +391,24 @@ export default function ClientWorkoutsPage() {
     }
   };
 
+  // Mở ExerciseDetailModal khi chọn bài tập trên lộ trình rèn luyện (UC-27 / UC-28)
+  const handleRoadmapSelectExercise = (exercise: RoadmapExercise) => {
+    setGuideExercise({
+      id: exercise.id,
+      name: exercise.name,
+      muscle_group: exercise.muscleGroup,
+      equipment: exercise.equipment || null,
+      level: exercise.level || "Trung bình",
+      videoUrl: exercise.videoUrl || null,
+      instruction:
+        exercise.instruction ||
+        "Duy trì đúng tư thế kỹ thuật, hít thở đều và kiểm soát cơ bắp mục tiêu trong suốt bài tập.",
+      isCustom: false,
+      acc_id: null,
+    });
+    setIsGuideOpen(true);
+  };
+
   return (
     <div className="space-y-6 pb-20 max-w-7xl mx-auto px-4 sm:px-6">
       {/* Toast Alert */}
@@ -402,127 +424,167 @@ export default function ClientWorkoutsPage() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">
-              Schedule & Training
+              Rèn luyện & Thể lực
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            Workout Calendar
+            {activeTab === "calendar" ? "Lịch tập của tôi" : "Lộ trình rèn luyện"}
           </h1>
           <p className="text-xs sm:text-sm text-zinc-400">
-            Personal training schedule, trainer sessions, and customized fitness workout plans
+            {activeTab === "calendar"
+              ? "Theo dõi lịch hẹn tập cùng HLV, buổi tập tự luyện và xác thực hoàn thành ca tập"
+              : "Lộ trình rèn luyện cá nhân hóa theo từng giai đoạn được thiết kế bởi Huấn luyện viên"}
           </p>
         </div>
       </div>
 
-      {/* KPI METRICS & PT PACKAGE INFO */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {/* Completed */}
-        <div className="rounded-2xl border border-zinc-800 bg-[#0e1626]/80 p-4 shadow-sm">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">
-            Completed Sessions
-          </span>
-          <div className="text-2xl font-black tracking-tight text-white">
-            {completedCount} <span className="text-xs font-normal text-zinc-400">sessions</span>
-          </div>
-          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-400">
-            <CheckCircle className="size-3" /> Verified completed
-          </div>
-        </div>
+      {/* NAVIGATION TABS */}
+      <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
+        <button
+          type="button"
+          onClick={() => setActiveTab("calendar")}
+          className={cn(
+            "flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all cursor-pointer",
+            activeTab === "calendar"
+              ? "bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20"
+              : "text-zinc-400 hover:text-white hover:bg-zinc-800/60"
+          )}
+        >
+          <Clock className="w-4 h-4" />
+          <span>Lịch tập của tôi</span>
+        </button>
 
-        {/* Scheduled */}
-        <div className="rounded-2xl border border-zinc-800 bg-[#0e1626]/80 p-4 shadow-sm">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">
-            Upcoming Sessions
-          </span>
-          <div className="text-2xl font-black tracking-tight text-white">
-            {scheduledCount} <span className="text-xs font-normal text-zinc-400">sessions</span>
-          </div>
-          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-cyan-400">
-            <Clock className="size-3 text-cyan-400" /> Upcoming on calendar
-          </div>
-        </div>
-
-        {/* PT Package */}
-        <div className="rounded-2xl border border-zinc-800 bg-[#0e1626]/80 p-4 shadow-sm">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">
-            Your PT Package
-          </span>
-          <div className="text-base font-bold text-white truncate" title={ptPackage?.packageName}>
-            {ptPackage?.packageName || "Personal Training"}
-          </div>
-          <div className="mt-1 text-[11px] text-emerald-400 font-mono">
-            {ptPackage?.remainingSessions ?? 0}/{ptPackage?.totalSessions ?? 0} sessions remaining
-          </div>
-        </div>
-
-        {/* Trainer */}
-        <div className="rounded-2xl border border-zinc-800 bg-[#0e1626]/80 p-4 shadow-sm">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">
-            Assigned Trainer
-          </span>
-          <div className="text-base font-bold text-white truncate">
-            {ptPackage?.trainerName || "1:1 Personal Trainer"}
-          </div>
-          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-400">
-            <User className="size-3 text-emerald-400" /> 1:1 Dedicated Coach
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => setActiveTab("roadmap")}
+          className={cn(
+            "flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all cursor-pointer",
+            activeTab === "roadmap"
+              ? "bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20"
+              : "text-zinc-400 hover:text-white hover:bg-zinc-800/60"
+          )}
+        >
+          <Dumbbell className="w-4 h-4" />
+          <span>Lộ trình rèn luyện</span>
+        </button>
       </div>
 
-      {/* MAIN SCHEDULE CALENDAR */}
-      <div className="rounded-3xl border border-zinc-800 bg-[#0c1424] shadow-xl overflow-hidden p-4 sm:p-6">
-        <div className="relative">
-          {isLoading && (
-            <div className="absolute inset-0 bg-[#0c1424]/70 backdrop-blur-xs flex items-center justify-center z-20 rounded-2xl">
-              <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
-                <Loader2 className="size-5 animate-spin" />
-                <span>Loading workout schedule...</span>
+      {/* TAB CONTENT: CALENDAR OR ROADMAP */}
+      {activeTab === "calendar" ? (
+        <>
+          {/* KPI METRICS & PT PACKAGE INFO */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {/* Completed */}
+            <div className="rounded-2xl border border-zinc-800 bg-[#0e1626]/80 p-4 shadow-sm">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">
+                Completed Sessions
+              </span>
+              <div className="text-2xl font-black tracking-tight text-white">
+                {completedCount} <span className="text-xs font-normal text-zinc-400">sessions</span>
+              </div>
+              <div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-400">
+                <CheckCircle className="size-3" /> Verified completed
               </div>
             </div>
-          )}
 
-          {error ? (
-            <div className="p-10 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center mx-auto">
-                <Dumbbell className="w-6 h-6" />
+            {/* Scheduled */}
+            <div className="rounded-2xl border border-zinc-800 bg-[#0e1626]/80 p-4 shadow-sm">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">
+                Upcoming Sessions
+              </span>
+              <div className="text-2xl font-black tracking-tight text-white">
+                {scheduledCount} <span className="text-xs font-normal text-zinc-400">sessions</span>
               </div>
-              <p className="text-sm font-bold text-white">
-                Unable to load workout schedule
-              </p>
-              <p className="text-xs text-zinc-400 max-w-sm mx-auto">
-                {error.message && !error.message.includes("<")
-                  ? error.message
-                  : "We could not retrieve your training calendar. Please try refreshing or checking your connection."}
-              </p>
-              <button
-                type="button"
-                onClick={() => mutate()}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition cursor-pointer shadow-lg shadow-emerald-500/20"
-              >
-                Retry
-              </button>
+              <div className="mt-1 flex items-center gap-1.5 text-[11px] text-cyan-400">
+                <Clock className="size-3 text-cyan-400" /> Upcoming on calendar
+              </div>
             </div>
-          ) : (
-            <CustomerScheduleCalendar
-              sessions={sessions}
-              availabilities={availabilities}
-              startDate={startDate}
-              endDate={endDate}
-              onPrevPeriod={handlePrevPeriod}
-              onNextPeriod={handleNextPeriod}
-              onToday={handleToday}
-              viewMode={viewMode}
-              onChangeViewMode={handleViewModeChange}
-              selectedSessionId={selectedSessionId}
-              onSelectSession={(session) => {
-                setSelectedSessionId(session.id);
-                setModalSession(session);
-                setSessionDetailModalOpen(true);
-              }}
-            />
-          )}
-        </div>
-      </div>
+
+            {/* PT Package */}
+            <div className="rounded-2xl border border-zinc-800 bg-[#0e1626]/80 p-4 shadow-sm">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">
+                Your PT Package
+              </span>
+              <div className="text-base font-bold text-white truncate" title={ptPackage?.packageName}>
+                {ptPackage?.packageName || "Personal Training"}
+              </div>
+              <div className="mt-1 text-[11px] text-emerald-400 font-mono">
+                {ptPackage?.remainingSessions ?? 0}/{ptPackage?.totalSessions ?? 0} sessions remaining
+              </div>
+            </div>
+
+            {/* Trainer */}
+            <div className="rounded-2xl border border-zinc-800 bg-[#0e1626]/80 p-4 shadow-sm">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">
+                Assigned Trainer
+              </span>
+              <div className="text-base font-bold text-white truncate">
+                {ptPackage?.trainerName || "1:1 Personal Trainer"}
+              </div>
+              <div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-400">
+                <User className="size-3 text-emerald-400" /> 1:1 Dedicated Coach
+              </div>
+            </div>
+          </div>
+
+          {/* MAIN SCHEDULE CALENDAR */}
+          <div className="rounded-3xl border border-zinc-800 bg-[#0c1424] shadow-xl overflow-hidden p-4 sm:p-6">
+            <div className="relative">
+              {isLoading && (
+                <div className="absolute inset-0 bg-[#0c1424]/70 backdrop-blur-xs flex items-center justify-center z-20 rounded-2xl">
+                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
+                    <Loader2 className="size-5 animate-spin" />
+                    <span>Loading workout schedule...</span>
+                  </div>
+                </div>
+              )}
+
+              {error ? (
+                <div className="p-10 text-center space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center mx-auto">
+                    <Dumbbell className="w-6 h-6" />
+                  </div>
+                  <p className="text-sm font-bold text-white">
+                    Unable to load workout schedule
+                  </p>
+                  <p className="text-xs text-zinc-400 max-w-sm mx-auto">
+                    {error.message && !error.message.includes("<")
+                      ? error.message
+                      : "We could not retrieve your training calendar. Please try refreshing or checking your connection."}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => mutate()}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-bold transition cursor-pointer shadow-lg shadow-emerald-500/20"
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : (
+                <CustomerScheduleCalendar
+                  sessions={sessions}
+                  availabilities={availabilities}
+                  startDate={startDate}
+                  endDate={endDate}
+                  onPrevPeriod={handlePrevPeriod}
+                  onNextPeriod={handleNextPeriod}
+                  onToday={handleToday}
+                  viewMode={viewMode}
+                  onChangeViewMode={handleViewModeChange}
+                  selectedSessionId={selectedSessionId}
+                  onSelectSession={(session) => {
+                    setSelectedSessionId(session.id);
+                    setModalSession(session);
+                    setSessionDetailModalOpen(true);
+                  }}
+                />
+              )}
+            </div>
+          </div>
+        </>
+      ) : (
+        <RoadmapTab onSelectExercise={handleRoadmapSelectExercise} />
+      )}
 
       {/* SESSION DETAIL MODAL */}
       {sessionDetailModalOpen && modalSession && isClient &&
