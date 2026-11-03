@@ -25,6 +25,7 @@ import {
   ChevronRight,
   ShieldCheck,
   Video,
+  Utensils,
 } from "lucide-react";
 import CheckInQrModal from "@/components/customer/CheckInQrModal";
 import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
@@ -124,6 +125,11 @@ export default function ClientLayout({
           name: "Workouts & PT Schedule",
           href: "/workout",
           icon: <Dumbbell className="w-4 h-4" />,
+        },
+        {
+          name: "Diet & Nutrition Plan",
+          href: "/nutrition-plan",
+          icon: <Utensils className="w-4 h-4" />,
         },
         {
           name: "Trainer Chat",
