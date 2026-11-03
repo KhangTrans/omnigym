@@ -86,16 +86,14 @@ export default function AssessmentSummaryStep({
     return baseText;
   }, [lifestyleHabits.allergies, lifestyleHabits.allergiesOther]);
 
-  // Dietary regimen text formatted inline (comma-separated)
+  // Dietary regimen text formatted inline
   const dietaryDisplay = useMemo(() => {
     const habit = lifestyleHabits.dietaryHabit || "Standard / Balanced";
-    if (habit === "Other") {
-      return lifestyleHabits.dietaryNotes
-        ? `Other, ${lifestyleHabits.dietaryNotes}`
-        : "Other";
+    if (habit === "Other" || habit === "Khác") {
+      return lifestyleHabits.dietaryNotes?.trim() || "Other";
     }
     return lifestyleHabits.dietaryNotes
-      ? `${habit}, ${lifestyleHabits.dietaryNotes}`
+      ? `${habit}, ${lifestyleHabits.dietaryNotes.trim()}`
       : habit;
   }, [lifestyleHabits.dietaryHabit, lifestyleHabits.dietaryNotes]);
 

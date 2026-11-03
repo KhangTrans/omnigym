@@ -271,17 +271,7 @@ export function TrainerCustomerDetail() {
       parent={CUS}
       actions={
         <div className="flex items-center gap-2">
-          {assessment && (
-            <button
-              type="button"
-              onClick={() => setShowAssessmentModal(true)}
-              className="flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/20 transition cursor-pointer shrink-0"
-            >
-              <HeartPulse className="size-4" />
-              <span>Health</span>
-              <span className="hidden sm:inline">&nbsp;Assessment</span>
-            </button>
-          )}
+
           <ButtonLink
             variant="outline"
             to="/trainer/customers/$id/nutrition-plan"
