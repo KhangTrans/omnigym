@@ -15,6 +15,7 @@ import {
   Loader2,
   RefreshCw,
   ExternalLink,
+  ArrowLeft,
 } from "lucide-react";
 import { chatService, ConversationItem, ChatMessageItem, ChatPartner } from "@/services/chat.service";
 import { getChatSocket } from "@/lib/socket";
@@ -41,6 +42,7 @@ function ChatContent() {
   const [previewModalImg, setPreviewModalImg] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -54,7 +56,10 @@ function ChatContent() {
       setActivePartnerId((current) => {
         if (current) return current;
         if (coachParam) return coachParam;
-        return list.length > 0 ? list[0].partnerId : "";
+        if (typeof window !== "undefined" && window.innerWidth >= 640) {
+          return list.length > 0 ? list[0].partnerId : "";
+        }
+        return "";
       });
     } catch (err) {
       console.error("Failed to load conversation list:", err);
@@ -97,9 +102,12 @@ function ChatContent() {
     }
   }, [activePartnerId, loadMessages]);
 
-  // 3. Scroll to bottom
+  // 3. Scroll to bottom inside messages container
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop =
+        messagesContainerRef.current.scrollHeight;
+    }
   }, [messages, isPartnerTyping]);
 
   // 4. WebSocket setup
@@ -114,40 +122,42 @@ function ChatContent() {
     };
 
     const handleNewMessage = (msg: ChatMessageItem) => {
-      if (
-        msg.senderId === activePartnerId ||
-        msg.receiverId === activePartnerId ||
-        (msg.isMe && msg.receiverId === activePartnerId)
-      ) {
+      const isRelated =
+        msg.trnId === activePartnerId ||
+        msg.cusId === activePartnerId ||
+        (activePartner &&
+          (msg.trnId === activePartner.id || msg.cusId === activePartner.id));
+
+      if (isRelated) {
         setMessages((prev) => {
           if (prev.some((m) => m.id === msg.id)) {
             return prev;
           }
-          return [...prev, msg];
+          const isMe = msg.senderType === "CUSTOMER";
+          return [...prev, { ...msg, isMe }];
         });
 
-        if (!msg.isMe && msg.senderId === activePartnerId) {
-          socket.emit("mark_read", { messageIds: [msg.id], partnerId: activePartnerId });
+        if (msg.senderType === "TRAINER") {
+          socket.emit("mark_read", { partnerId: activePartnerId });
         }
       }
 
       setConversations((prev) => {
-        const found = prev.find((c) => c.partnerId === msg.senderId || c.partnerId === msg.receiverId);
-        const otherId = msg.senderId === user?.id ? msg.receiverId : msg.senderId;
-        const currentCount = found ? found.unreadCount : 0;
-        const addUnread = (!msg.isMe && otherId !== activePartnerId) ? 1 : 0;
-
-        return prev.map((c) => {
-          if (c.partnerId === otherId) {
-            return {
-              ...c,
-              lastMessage: msg.content || "Sent an attachment",
-              lastMessageTime: msg.sentAt,
-              unreadCount: otherId === activePartnerId ? 0 : currentCount + addUnread,
-            };
-          }
-          return c;
-        });
+        return prev.map((c) =>
+          c.partnerId === msg.trnId || c.partnerId === msg.cusId
+            ? {
+                ...c,
+                lastMessage: msg.content || "Sent an attachment",
+                lastMessageTime: msg.sentAt,
+                unreadCount:
+                  c.partnerId === activePartnerId
+                    ? 0
+                    : msg.senderType === "TRAINER"
+                    ? c.unreadCount + 1
+                    : c.unreadCount,
+              }
+            : c
+        );
       });
     };
 
@@ -157,26 +167,27 @@ function ChatContent() {
       }
     };
 
-    const handleMessageRead = (data: { messageIds: string[]; readAt: string }) => {
-      setMessages((prev) =>
-        prev.map((m) =>
-          data.messageIds.includes(m.id) ? { ...m, isRead: true } : m
-        )
-      );
+    const handleMessagesRead = (data: { readerId: string; partnerId: string }) => {
+      if (
+        data.partnerId === activePartnerId ||
+        data.readerId === activePartnerId
+      ) {
+        setMessages((prev) => prev.map((m) => ({ ...m, isRead: true })));
+      }
     };
 
     socket.on("connect", handleConnect);
     socket.on("new_message", handleNewMessage);
     socket.on("user_typing", handlePartnerTyping);
-    socket.on("message_read", handleMessageRead);
+    socket.on("messages_read", handleMessagesRead);
 
     return () => {
       socket.off("connect", handleConnect);
       socket.off("new_message", handleNewMessage);
       socket.off("user_typing", handlePartnerTyping);
-      socket.off("message_read", handleMessageRead);
+      socket.off("messages_read", handleMessagesRead);
     };
-  }, [activePartnerId, loadMessages, user?.id]);
+  }, [activePartnerId, loadMessages, user?.id, activePartner]);
 
   // Handle file select
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -252,15 +263,11 @@ function ChatContent() {
         if (prev.some((m) => m.id === sentMsg.id)) {
           return prev;
         }
-        return [...prev, sentMsg];
+        return [...prev, { ...sentMsg, isMe: true }];
       });
 
       const socket = getChatSocket();
       if (socket) {
-        socket.emit("send_message", {
-          ...sentMsg,
-          receiverId: activePartnerId,
-        });
         socket.emit("typing", { partnerId: activePartnerId, isTyping: false });
       }
 
@@ -295,9 +302,13 @@ function ChatContent() {
   }, [totalUnread]);
 
   return (
-    <div className="flex h-[calc(100vh-5rem)] max-w-7xl mx-auto border border-white/[0.08] rounded-2xl overflow-hidden bg-[#111622] shadow-2xl">
+    <div className="flex h-[calc(100dvh-9.5rem)] lg:h-[calc(100dvh-6.5rem)] w-full max-w-7xl mx-auto border border-white/[0.08] rounded-2xl overflow-hidden bg-[#111622] shadow-2xl">
       {/* Sidebar */}
-      <div className="w-full sm:w-80 md:w-96 border-r border-white/[0.08] bg-[#111622] flex flex-col shrink-0">
+      <div
+        className={`w-full sm:w-80 md:w-88 lg:w-96 border-r border-white/[0.08] bg-[#111622] flex flex-col shrink-0 h-full min-h-0 ${
+          activePartnerId ? "hidden sm:flex" : "flex"
+        }`}
+      >
         {/* Header */}
         <div className="p-4 border-b border-white/[0.08] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -445,16 +456,30 @@ function ChatContent() {
       </div>
 
       {/* Chat Detail Screen */}
-      <div className="hidden sm:flex flex-1 flex-col bg-[#090d14]">
+      <div
+        className={`flex-1 flex flex-col bg-[#090d14] min-w-0 h-full min-h-0 ${
+          !activePartnerId ? "hidden sm:flex" : "flex"
+        }`}
+      >
         {activePartner ? (
           <>
             {/* Chat Room Header */}
-            <div className="p-3.5 px-4 md:px-5 border-b border-white/[0.08] bg-[#111622] flex items-center justify-between">
-              <Link
-                href={`/trainers/${activePartner.id}`}
-                className="flex items-center gap-3 group select-none hover:opacity-95 transition-all p-1 -m-1 rounded-lg"
-                title="Click to view trainer profile"
-              >
+            <div className="p-3.5 px-3 md:px-5 border-b border-white/[0.08] bg-[#111622] flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setActivePartnerId("")}
+                  className="sm:hidden p-1.5 -ml-1 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
+                  title="Back to trainers list"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+
+                <Link
+                  href={`/trainers/${activePartner.id}`}
+                  className="flex items-center gap-3 group select-none hover:opacity-95 transition-all p-1 -m-1 rounded-lg min-w-0"
+                  title="Click to view trainer profile"
+                >
                 <div className="relative">
                   {activePartner.avatar ? (
                     <img
@@ -483,8 +508,9 @@ function ChatContent() {
                   </p>
                 </div>
               </Link>
+            </div>
 
-              {/* View Trainer Profile Link */}
+            {/* View Trainer Profile Link */}
               <Link
                 href={`/trainers/${activePartner.id}`}
                 className="px-3 py-1.5 bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white rounded-lg border border-white/[0.08] transition-all flex items-center gap-1.5 text-xs font-medium"
@@ -496,7 +522,10 @@ function ChatContent() {
             </div>
 
             {/* Message Stream */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div
+              ref={messagesContainerRef}
+              className="flex-1 overflow-y-auto min-h-0 p-4 space-y-4"
+            >
               {isLoadingMessages ? (
                 <div className="flex flex-col items-center justify-center h-48 gap-2 text-zinc-400 text-xs">
                   <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
@@ -626,7 +655,7 @@ function ChatContent() {
             {/* Input Bar */}
             <form
               onSubmit={handleSendMessage}
-              className="p-3 border-t border-white/[0.08] bg-[#111622] flex items-center gap-2"
+              className="p-3 border-t border-white/[0.08] bg-[#111622] flex items-center gap-2 shrink-0 z-10"
             >
               <input
                 type="file"

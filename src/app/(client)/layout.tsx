@@ -65,6 +65,8 @@ export default function ClientLayout({
   const isCustomerOnlyRoute = CUSTOMER_ONLY_PATHS.some(
     (p) => pathname === p || pathname.startsWith(p + "/")
   );
+  const isMessagesPage =
+    pathname === "/messages" || pathname.startsWith("/messages/");
 
   // Đóng mobile menu khi chuyển trang
   useEffect(() => {
@@ -289,7 +291,11 @@ export default function ClientLayout({
       ];
 
   return (
-    <div className="flex min-h-screen bg-[#0b0d11] text-zinc-100 font-sans transition-colors duration-200">
+    <div
+      className={`flex bg-[#0b0d11] text-zinc-100 font-sans transition-colors duration-200 ${
+        isMessagesPage ? "h-screen max-h-screen overflow-hidden" : "min-h-screen"
+      }`}
+    >
       {/* Sidebar - Desktop (>= 1024px) */}
       <aside className="w-64 border-r border-[#1f232b] bg-[#0e1015] hidden lg:flex flex-col z-40 sticky top-0 h-screen">
         <div className="h-16 flex items-center px-6 border-b border-[#1f232b] gap-3">
@@ -499,8 +505,12 @@ export default function ClientLayout({
       )}
 
       {/* Main Content Container */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 border-b border-[#1f232b] bg-[#0e1015]/90 backdrop-blur-md flex items-center justify-between px-3 sm:px-6 sticky top-0 z-30">
+      <div
+        className={`flex-1 flex flex-col min-w-0 ${
+          isMessagesPage ? "h-screen max-h-screen overflow-hidden" : ""
+        }`}
+      >
+        <header className="h-16 shrink-0 border-b border-[#1f232b] bg-[#0e1015]/90 backdrop-blur-md flex items-center justify-between px-3 sm:px-6 sticky top-0 z-30">
           <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
             {/* Hamburger Button for Mobile & Tablet */}
             <button
@@ -610,7 +620,13 @@ export default function ClientLayout({
         </header>
 
         {/* Main Content Area */}
-        <main className="flex-1 p-3.5 sm:p-5 lg:p-8 overflow-y-auto pb-24 lg:pb-8 w-full">
+        <main
+          className={`flex-1 w-full ${
+            isMessagesPage
+              ? "p-2 sm:p-3 lg:p-4 overflow-hidden flex flex-col justify-start"
+              : "p-3.5 sm:p-5 lg:p-8 overflow-y-auto pb-24 lg:pb-8"
+          }`}
+        >
           <div className="max-w-7xl mx-auto w-full">
             {children}
           </div>

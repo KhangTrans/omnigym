@@ -58,7 +58,7 @@ export const chatService = {
   /**
    * Lấy chi tiết lịch sử tin nhắn với đối tác
    */
-  async getMessages(partnerId: string, limit = 50): Promise<ChatHistoryResponse> {
+  async getMessages(partnerId: string, limit = 100): Promise<ChatHistoryResponse> {
     return api.get<ChatHistoryResponse>(`/api/chat/messages/${partnerId}`, {
       params: { limit },
     });
