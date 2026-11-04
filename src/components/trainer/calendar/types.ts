@@ -64,6 +64,7 @@ export interface PersonalSessionItem {
   status: "SCHEDULED" | "COMPLETED" | "RESCHEDULED" | "CANCELLED";
   rescheduleTime: string | null;
   rescheduleReason: string | null;
+  rescheduleCount?: number;
   sessionNotes: string | null;
   rpeScore: number | null;
   customer: PersonalCustomerInfo;

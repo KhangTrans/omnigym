@@ -139,6 +139,10 @@ export default function ClientWorkoutsPage() {
   // Reschedule request modal (UC-25)
   const [rescheduleModalOpen, setRescheduleModalOpen] = useState(false);
 
+  // Process reschedule proposal from trainer (UC-26)
+  const [isProcessingRescheduleAction, setIsProcessingRescheduleAction] = useState<string | null>(null);
+  const [rescheduleActionError, setRescheduleActionError] = useState<string | null>(null);
+
   // Session verification modal (UC-32)
   const [verifyModalOpen, setVerifyModalOpen] = useState(false);
   const [verifyingSession, setVerifyingSession] = useState<CustomerScheduleSession | null>(null);
@@ -152,6 +156,7 @@ export default function ClientWorkoutsPage() {
     if (!modalSession || modalSession.status !== "SCHEDULED") return true;
     if (modalSession.rescheduleTime) return true;
     if (modalSession.canReschedule === false) return true;
+    if (((modalSession as any)?.rescheduleCount || 0) >= 2) return true;
 
     try {
       let sessionStartMs = 0;
@@ -175,6 +180,7 @@ export default function ClientWorkoutsPage() {
     if (!modalSession) return "";
     if (modalSession.status !== "SCHEDULED") return "Chỉ có thể dời lịch ca tập sắp diễn ra";
     if (modalSession.rescheduleTime) return "Yêu cầu dời lịch đang chờ Huấn luyện viên phản hồi";
+    if (((modalSession as any)?.rescheduleCount || 0) >= 2) return "Buổi tập đã đạt giới hạn dời lịch tối đa (2 lần) theo quy định";
     try {
       let sessionStartMs = 0;
       if (modalSession.startTime && modalSession.startTime.includes("T")) {
@@ -185,7 +191,7 @@ export default function ClientWorkoutsPage() {
       if (sessionStartMs > 0) {
         if (sessionStartMs <= Date.now()) return "Buổi tập đã qua thời gian bắt đầu";
         const diffHours = (sessionStartMs - Date.now()) / (1000 * 60 * 60);
-        if (diffHours < 4) return "Không thể dời lịch khi cách giờ tập dưới 4 tiếng (Quy định BR-042)";
+        if (diffHours < 4) return "Không thể dời lịch khi cách giờ tập dưới 4 tiếng";
       }
     } catch {
       // ignore
@@ -303,6 +309,34 @@ export default function ClientWorkoutsPage() {
     setTimeout(() => {
       setToastMessage(null);
     }, 4000);
+  };
+
+  // Process reschedule proposal from trainer (UC-26: Accept or Decline)
+  const handleCustomerProcessReschedule = async (action: "ACCEPT" | "DECLINE") => {
+    if (!modalSession) return;
+    setIsProcessingRescheduleAction(action);
+    setRescheduleActionError(null);
+    try {
+      const res = await api.post<{ message?: string }>(
+        `/api/workout-plans/sessions/${modalSession.id}/customer-reschedule-response`,
+        { action }
+      );
+      const msg =
+        res?.message ||
+        (action === "ACCEPT"
+          ? "Reschedule proposal accepted! Workout schedule has been updated."
+          : "Reschedule proposal declined. Original schedule preserved.");
+      showToast(msg);
+      setSessionDetailModalOpen(false);
+      await mutate();
+    } catch (err: unknown) {
+      const errorObj = err as Error;
+      setRescheduleActionError(
+        errorObj?.message || "Failed to process reschedule response. Please try again!"
+      );
+    } finally {
+      setIsProcessingRescheduleAction(null);
+    }
   };
 
   // Open reschedule modal (UC-25)
@@ -672,20 +706,86 @@ export default function ClientWorkoutsPage() {
                 style={{ colorScheme: "dark" }}
                 className="flex-1 overflow-y-auto min-h-0 p-5 sm:p-6 space-y-5 overscroll-contain custom-scrollbar"
               >
-                {/* Pending Reschedule Alert (UC-25) */}
+                {/* Pending Reschedule Review & Action (UC-26) */}
                 {modalSession.rescheduleTime && (
-                  <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 flex items-start gap-3 text-xs text-amber-300">
-                    <AlertCircle className="size-4 shrink-0 text-amber-400 mt-0.5" />
-                    <div>
-                      <span className="font-bold">Pending Trainer Review for Reschedule:</span>
-                      <p className="text-zinc-300 mt-0.5">
-                        Proposed Time: {new Date(modalSession.rescheduleTime).toLocaleString("en-US")}
-                      </p>
-                      {modalSession.rescheduleReason && (
-                        <p className="text-zinc-400 italic text-[11px] mt-0.5">
-                          Reason: &quot;{modalSession.rescheduleReason}&quot;
+                  <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 text-xs space-y-3">
+                    <div className="flex items-start gap-3">
+                      <Clock className="size-5 shrink-0 text-amber-400 mt-0.5" />
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="font-bold text-amber-300 text-sm">
+                            Reschedule Proposal Pending
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            Awaiting Your Decision
+                          </span>
+                        </div>
+                        <p className="text-zinc-200">
+                          <span className="text-zinc-400">Proposed New Time: </span>
+                          <strong className="text-white font-mono">
+                            {new Date(modalSession.rescheduleTime).toLocaleString("en-US", {
+                              weekday: "short",
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </strong>
                         </p>
-                      )}
+                        {modalSession.rescheduleReason && (
+                          <p className="text-zinc-300 text-[11px] bg-black/20 p-2 rounded-xl border border-white/5">
+                            <span className="text-zinc-400 font-semibold">Coach Reason: </span>
+                            &ldquo;{modalSession.rescheduleReason}&rdquo;
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {rescheduleActionError && (
+                      <div className="p-2.5 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-400 text-xs">
+                        {rescheduleActionError}
+                      </div>
+                    )}
+
+                    {/* Customer Action Buttons */}
+                    <div className="flex items-center justify-end gap-2.5 pt-1 border-t border-amber-500/20">
+                      <button
+                        type="button"
+                        disabled={Boolean(isProcessingRescheduleAction)}
+                        onClick={() => handleCustomerProcessReschedule("DECLINE")}
+                        className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/[0.04] hover:bg-rose-500/10 hover:border-rose-500/30 text-zinc-300 hover:text-rose-300 border border-white/10 transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                      >
+                        {isProcessingRescheduleAction === "DECLINE" ? (
+                          <>
+                            <Loader2 className="size-3.5 animate-spin" />
+                            <span>Declining...</span>
+                          </>
+                        ) : (
+                          <>
+                            <X className="size-3.5" />
+                            <span>Decline</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={Boolean(isProcessingRescheduleAction)}
+                        onClick={() => handleCustomerProcessReschedule("ACCEPT")}
+                        className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5 shadow-md shadow-emerald-500/20"
+                      >
+                        {isProcessingRescheduleAction === "ACCEPT" ? (
+                          <>
+                            <Loader2 className="size-3.5 animate-spin" />
+                            <span>Accepting...</span>
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle className="size-3.5" />
+                            <span>Accept New Time</span>
+                          </>
+                        )}
+                      </button>
                     </div>
                   </div>
                 )}
