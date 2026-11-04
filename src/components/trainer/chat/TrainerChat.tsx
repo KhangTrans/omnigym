@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
-import { OPage } from "@/components/ops/kit";
 import {
   Send,
   Paperclip,
@@ -16,6 +15,7 @@ import {
   MessageSquare,
   Sparkles,
   ExternalLink,
+  ArrowLeft,
 } from "lucide-react";
 import {
   chatService,
@@ -44,6 +44,7 @@ export function TrainerChat() {
   const [previewModalImg, setPreviewModalImg] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -55,7 +56,10 @@ export function TrainerChat() {
       setConversations(list);
       setActivePartnerId((current) => {
         if (current) return current;
-        return list.length > 0 ? list[0].partnerId : "";
+        if (typeof window !== "undefined" && window.innerWidth >= 640) {
+          return list.length > 0 ? list[0].partnerId : "";
+        }
+        return "";
       });
     } catch (err) {
       console.error("Error loading client conversations:", err);
@@ -99,9 +103,12 @@ export function TrainerChat() {
     }
   }, [activePartnerId, loadMessages]);
 
-  // 3. Auto-scroll on new messages
+  // 3. Auto-scroll on new messages inside message container
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop =
+        messagesContainerRef.current.scrollHeight;
+    }
   }, [messages, isPartnerTyping]);
 
   // 4. WebSocket connection
@@ -287,10 +294,14 @@ export function TrainerChat() {
   }, [totalUnread]);
 
   return (
-    <OPage area="trainer" title="Client Messages">
-      <div className="card-surface min-h-[640px] rounded-2xl border border-white/[0.08] bg-[#111622] shadow-xs overflow-hidden flex flex-col md:flex-row">
+    <>
+      <div className="card-surface h-[calc(100dvh-8.5rem)] lg:h-[calc(100dvh-6rem)] rounded-2xl border border-white/[0.08] bg-[#111622] shadow-xs overflow-hidden flex flex-col sm:flex-row">
         {/* Left Conversations Sidebar */}
-        <div className="w-full md:w-80 lg:w-96 border-b md:border-b-0 md:border-r border-white/[0.08] flex flex-col bg-[#090d14]">
+        <div
+          className={`w-full sm:w-80 md:w-88 lg:w-96 border-b sm:border-b-0 sm:border-r border-white/[0.08] flex flex-col bg-[#090d14] shrink-0 h-full min-h-0 ${
+            activePartnerId ? "hidden sm:flex" : "flex"
+          }`}
+        >
           {/* Header */}
           <div className="p-4 border-b border-white/[0.07] flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -439,16 +450,29 @@ export function TrainerChat() {
         </div>
 
         {/* Chat Main Screen */}
-        <div className="flex-1 flex flex-col bg-[#090d14] relative">
+        <div
+          className={`flex-1 flex flex-col bg-[#090d14] relative min-w-0 h-full min-h-0 ${
+            !activePartnerId ? "hidden sm:flex" : "flex"
+          }`}
+        >
           {activePartner ? (
             <>
               {/* Header */}
-              <div className="p-3.5 px-4 md:px-5 border-b border-white/[0.08] bg-[#111622] flex items-center justify-between">
-                <Link
-                  href={`/trainer/customers/${activePartner.id}`}
-                  className="flex items-center gap-3 group select-none hover:opacity-95 transition-all p-1 -m-1 rounded-lg hover:bg-white/[0.04]"
-                  title="Click to view client health profile and metrics"
-                >
+              <div className="p-3.5 px-3 md:px-5 border-b border-white/[0.08] bg-[#111622] flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setActivePartnerId("")}
+                    className="sm:hidden p-1.5 -ml-1 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
+                    title="Back to clients list"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
+                  <Link
+                    href={`/trainer/customers/${activePartner.id}`}
+                    className="flex items-center gap-3 group select-none hover:opacity-95 transition-all p-1 -m-1 rounded-lg hover:bg-white/[0.04] min-w-0"
+                    title="Click to view client health profile and metrics"
+                  >
                   <div className="relative">
                     {activePartner.avatar ? (
                       <img
@@ -477,8 +501,9 @@ export function TrainerChat() {
                     </p>
                   </div>
                 </Link>
+              </div>
 
-                <Link
+              <Link
                   href={`/trainer/customers/${activePartner.id}`}
                   className="px-3 py-1.5 bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white rounded-lg border border-white/[0.08] transition-all flex items-center gap-1.5 text-xs font-medium"
                   title="View client health profile and metrics"
@@ -489,7 +514,10 @@ export function TrainerChat() {
               </div>
 
               {/* Messages Stream */}
-              <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 max-h-[500px] bg-[#090d14]">
+              <div
+                ref={messagesContainerRef}
+                className="flex-1 overflow-y-auto min-h-0 p-4 md:p-6 space-y-4 bg-[#090d14]"
+              >
                 {isLoadingMessages ? (
                   <div className="flex flex-col items-center justify-center h-48 gap-2 text-zinc-400 text-xs">
                     <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
@@ -619,7 +647,7 @@ export function TrainerChat() {
               {/* Input Bar */}
               <form
                 onSubmit={handleSendMessage}
-                className="p-3 border-t border-white/[0.08] bg-[#111622] flex items-center gap-2"
+                className="p-3 border-t border-white/[0.08] bg-[#111622] flex items-center gap-2 shrink-0 z-10"
               >
                 <input
                   type="file"
@@ -690,6 +718,6 @@ export function TrainerChat() {
           </div>
         </div>
       )}
-    </OPage>
+    </>
   );
 }

@@ -171,6 +171,9 @@ export default function TrainerLayout({
       .join("")
       .toUpperCase() || "PT";
 
+  const isChatPage =
+    pathname === "/trainer/chat" || pathname.startsWith("/trainer/chat/");
+
   const isItemActive = (to: string) => {
     if (to === "/trainer/dashboard") {
       return pathname === "/trainer" || pathname === "/trainer/dashboard";
@@ -179,7 +182,11 @@ export default function TrainerLayout({
   };
 
   return (
-    <div className="min-h-screen bg-[#090d14] text-zinc-100 font-sans antialiased">
+    <div
+      className={`bg-[#090d14] text-zinc-100 font-sans antialiased ${
+        isChatPage ? "h-screen max-h-screen overflow-hidden flex" : "min-h-screen"
+      }`}
+    >
       {/* Desktop Fixed Sidebar */}
       <aside className="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-white/[0.07] bg-[#0c1017] lg:flex z-30">
         {/* Brand logo */}
@@ -260,7 +267,11 @@ export default function TrainerLayout({
       </aside>
 
       {/* Main Layout Area */}
-      <div className="lg:pl-60 flex flex-col min-h-screen">
+      <div
+        className={`lg:pl-60 flex flex-col flex-1 min-w-0 ${
+          isChatPage ? "h-screen max-h-screen overflow-hidden" : "min-h-screen"
+        }`}
+      >
         {/* Top Navbar */}
         <header className="sticky top-0 z-20 flex h-15 items-center border-b border-white/[0.07] bg-[#0c1017]/90 px-4 backdrop-blur-md md:px-6 lg:px-8">
           <div className="w-full max-w-[1536px] mx-auto flex items-center gap-3 h-full">
@@ -320,8 +331,18 @@ export default function TrainerLayout({
         </header>
 
         {/* Content View */}
-        <main className="flex-1 p-4 pb-20 md:p-6 lg:p-8 lg:pb-10 overflow-y-auto">
-          <div className="w-full max-w-[1536px] mx-auto">
+        <main
+          className={`flex-1 w-full ${
+            isChatPage
+              ? "p-2 sm:p-3 lg:p-4 overflow-hidden flex flex-col justify-start"
+              : "p-4 pb-20 md:p-6 lg:p-8 lg:pb-10 overflow-y-auto"
+          }`}
+        >
+          <div
+            className={`w-full max-w-[1536px] mx-auto ${
+              isChatPage ? "flex-1 flex flex-col min-h-0 h-full" : ""
+            }`}
+          >
             {children}
           </div>
         </main>
