@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
   CalendarDays,
@@ -14,10 +15,13 @@ import {
   ShieldCheck,
   Lock,
   Dumbbell,
+  Loader2,
 } from "lucide-react";
 import { Avatar, ButtonLink } from "@/components/ops/kit";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { api } from "@/lib/api-client";
+import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { PersonalSessionItem } from "./types";
 import { formatTime, formatFullDate, getSessionTimeStatus } from "./calendar-utils";
@@ -38,8 +42,10 @@ export function SessionDetailModal({
   onViewPlan,
   onRescheduleSuccess,
 }: SessionDetailModalProps) {
+  const router = useRouter();
   const [rescheduleModalOpen, setRescheduleModalOpen] = React.useState(false);
   const [toastMessage, setToastMessage] = React.useState<string | null>(null);
+  const [isStartingLive, setIsStartingLive] = React.useState(false);
 
   const isClient = useSyncExternalStore(
     emptySubscribe,
@@ -56,6 +62,22 @@ export function SessionDetailModal({
       };
     }
   }, [session]);
+
+  const handleStartLive = async () => {
+    if (!session || isStartingLive) return;
+    setIsStartingLive(true);
+    try {
+      await api.post(`/api/workout-plans/sessions/${session.sessionId}/start-live`);
+      router.push(`/trainer/live-sessions/${session.sessionId}`);
+    } catch (err: any) {
+      const msg =
+        err?.message ||
+        err?.data?.message ||
+        "Không thể bắt đầu ca tập trực tiếp lúc này. Vui lòng thử lại.";
+      toast.error(msg);
+      setIsStartingLive(false);
+    }
+  };
 
   const timeUntilStartHours = session
     ? (new Date(session.startTime).getTime() - Date.now()) / (1000 * 60 * 60)
@@ -327,12 +349,18 @@ export function SessionDetailModal({
               );
             }
             return (
-              <ButtonLink
-                to={`/trainer/live-sessions/${session.sessionId}`}
-                className="w-full h-10 bg-emerald-500 font-bold text-zinc-950 hover:bg-emerald-400 shadow-md text-xs px-2 truncate text-center flex items-center justify-center"
+              <Button
+                type="button"
+                onClick={handleStartLive}
+                disabled={isStartingLive}
+                className="w-full h-10 bg-emerald-500 font-bold text-zinc-950 hover:bg-emerald-400 shadow-md text-xs px-2 truncate text-center flex items-center justify-center cursor-pointer"
               >
-                <span className="truncate">Start Session</span>
-              </ButtonLink>
+                {isStartingLive ? (
+                  <Loader2 className="size-4 animate-spin text-zinc-950" />
+                ) : (
+                  <span className="truncate">Start Session</span>
+                )}
+              </Button>
             );
           })() : session.status === "COMPLETED" ? (
             <ButtonLink

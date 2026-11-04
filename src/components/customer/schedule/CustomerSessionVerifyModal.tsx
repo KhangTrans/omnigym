@@ -5,6 +5,7 @@ import {
   X,
   ShieldCheck,
   CheckCircle2,
+  Award,
   Loader2,
   KeyRound,
   QrCode,
@@ -26,6 +27,7 @@ interface CustomerSessionVerifyModalProps {
   onClose: () => void;
   session: CustomerScheduleSession;
   onSuccess: () => void;
+  onViewFeedback?: (session: CustomerScheduleSession) => void;
 }
 
 export function CustomerSessionVerifyModal({
@@ -33,6 +35,7 @@ export function CustomerSessionVerifyModal({
   onClose,
   session,
   onSuccess,
+  onViewFeedback,
 }: CustomerSessionVerifyModalProps) {
   const [activeTab, setActiveTab] = useState<"otp" | "qr">("otp");
   const [otpDigits, setOtpDigits] = useState<string[]>(["", "", "", "", "", ""]);
@@ -300,15 +303,39 @@ export function CustomerSessionVerifyModal({
               </div>
             </div>
 
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="w-full py-3 rounded-xl font-bold text-xs bg-emerald-500 hover:bg-emerald-400 text-black transition-all cursor-pointer shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2"
-              >
-                <span>Done</span>
-                <ArrowRight className="size-4" />
-              </button>
+            <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
+              {onViewFeedback ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onViewFeedback(session);
+                    }}
+                    className="flex-1 py-3 px-4 rounded-xl font-bold text-xs bg-emerald-500 hover:bg-emerald-400 text-black transition-all cursor-pointer shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2"
+                  >
+                    <Award className="size-4 shrink-0" />
+                    <span>View Feedback</span>
+                    <ArrowRight className="size-4 shrink-0" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="py-3 px-5 rounded-xl font-bold text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-all cursor-pointer border border-zinc-700"
+                  >
+                    Close
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full py-3 rounded-xl font-bold text-xs bg-emerald-500 hover:bg-emerald-400 text-black transition-all cursor-pointer shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2"
+                >
+                  <span>Done</span>
+                  <ArrowRight className="size-4" />
+                </button>
+              )}
             </div>
           </div>
         ) : (
