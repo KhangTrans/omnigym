@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -11,6 +11,8 @@ import {
   Video,
   Loader2,
   Dumbbell,
+  Award,
+  Sparkles,
   X,
   Flame,
   Activity,
@@ -30,6 +32,7 @@ import {
   ScheduledExercise,
   CustomerSessionVerifyModal,
   CustomerRescheduleModal,
+  CustomerSessionFeedbackModal,
 } from "@/components/customer/schedule";
 import { RoadmapTab, RoadmapExercise } from "@/components/customer/roadmap";
 
@@ -86,6 +89,29 @@ function formatRestTime(seconds?: number): string {
   return s > 0 ? `${m}m ${s}s` : `${m} mins`;
 }
 
+interface ParsedTrainerFeedback {
+  techniqueScore?: number;
+  focusScore?: number;
+  enduranceScore?: number;
+  rpeScore?: number;
+  strengths: string;
+  improvements?: string;
+  recoveryAdvice?: string;
+  nextSessionAdjustments?: string[];
+}
+
+function parseTrainerFeedback(rawNotes?: string | null): ParsedTrainerFeedback | string | null {
+  if (!rawNotes) return null;
+  try {
+    const parsed = JSON.parse(rawNotes);
+    if (parsed && typeof parsed === "object" && parsed.strengths) {
+      return parsed as ParsedTrainerFeedback;
+    }
+  } catch {
+    // raw plain text note
+  }
+  return rawNotes;
+}
 export default function ClientWorkoutsPage() {
   // Tab chuyển đổi giữa Lịch tập tuần và Lộ trình rèn luyện
   const [activeTab, setActiveTab] = useState<"calendar" | "roadmap">("calendar");
@@ -115,15 +141,24 @@ export default function ClientWorkoutsPage() {
   // Reschedule request modal (UC-25)
   const [rescheduleModalOpen, setRescheduleModalOpen] = useState(false);
 
+  // Process reschedule proposal from trainer (UC-26)
+  const [isProcessingRescheduleAction, setIsProcessingRescheduleAction] = useState<string | null>(null);
+  const [rescheduleActionError, setRescheduleActionError] = useState<string | null>(null);
+
   // Session verification modal (UC-32)
   const [verifyModalOpen, setVerifyModalOpen] = useState(false);
   const [verifyingSession, setVerifyingSession] = useState<CustomerScheduleSession | null>(null);
+
+  // Post-Session Feedback modal (UC-62)
+  const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
+  const [feedbackSession, setFeedbackSession] = useState<CustomerScheduleSession | null>(null);
 
   // Reschedule eligibility check (BR-042: At least 4 hours advance notice, not in past, not pending)
   const isRescheduleDisabled = useMemo(() => {
     if (!modalSession || modalSession.status !== "SCHEDULED") return true;
     if (modalSession.rescheduleTime) return true;
     if (modalSession.canReschedule === false) return true;
+    if (((modalSession as any)?.rescheduleCount || 0) >= 2) return true;
 
     try {
       let sessionStartMs = 0;
@@ -147,6 +182,7 @@ export default function ClientWorkoutsPage() {
     if (!modalSession) return "";
     if (modalSession.status !== "SCHEDULED") return "Chỉ có thể dời lịch ca tập sắp diễn ra";
     if (modalSession.rescheduleTime) return "Yêu cầu dời lịch đang chờ Huấn luyện viên phản hồi";
+    if (((modalSession as any)?.rescheduleCount || 0) >= 2) return "Buổi tập đã đạt giới hạn dời lịch tối đa (2 lần) theo quy định";
     try {
       let sessionStartMs = 0;
       if (modalSession.startTime && modalSession.startTime.includes("T")) {
@@ -157,7 +193,7 @@ export default function ClientWorkoutsPage() {
       if (sessionStartMs > 0) {
         if (sessionStartMs <= Date.now()) return "Buổi tập đã qua thời gian bắt đầu";
         const diffHours = (sessionStartMs - Date.now()) / (1000 * 60 * 60);
-        if (diffHours < 4) return "Không thể dời lịch khi cách giờ tập dưới 4 tiếng (Quy định BR-042)";
+        if (diffHours < 4) return "Không thể dời lịch khi cách giờ tập dưới 4 tiếng";
       }
     } catch {
       // ignore
@@ -317,6 +353,34 @@ export default function ClientWorkoutsPage() {
     setTimeout(() => {
       setToastMessage(null);
     }, 4000);
+  };
+
+  // Process reschedule proposal from trainer (UC-26: Accept or Decline)
+  const handleCustomerProcessReschedule = async (action: "ACCEPT" | "DECLINE") => {
+    if (!modalSession) return;
+    setIsProcessingRescheduleAction(action);
+    setRescheduleActionError(null);
+    try {
+      const res = await api.post<{ message?: string }>(
+        `/api/workout-plans/sessions/${modalSession.id}/customer-reschedule-response`,
+        { action }
+      );
+      const msg =
+        res?.message ||
+        (action === "ACCEPT"
+          ? "Reschedule proposal accepted! Workout schedule has been updated."
+          : "Reschedule proposal declined. Original schedule preserved.");
+      showToast(msg);
+      setSessionDetailModalOpen(false);
+      await mutate();
+    } catch (err: unknown) {
+      const errorObj = err as Error;
+      setRescheduleActionError(
+        errorObj?.message || "Failed to process reschedule response. Please try again!"
+      );
+    } finally {
+      setIsProcessingRescheduleAction(null);
+    }
   };
 
   // Open reschedule modal (UC-25)
@@ -654,8 +718,18 @@ export default function ClientWorkoutsPage() {
                   selectedSessionId={selectedSessionId}
                   onSelectSession={(session) => {
                     setSelectedSessionId(session.id);
-                    setModalSession(session);
-                    setSessionDetailModalOpen(true);
+                    if (session.status === "COMPLETED") {
+                      setFeedbackSession(session);
+                      setFeedbackModalOpen(true);
+                    } else {
+                      setModalSession(session);
+                      setSessionDetailModalOpen(true);
+                    }
+                  }}
+                  onViewFeedback={(session) => {
+                    setSelectedSessionId(session.id);
+                    setFeedbackSession(session);
+                    setFeedbackModalOpen(true);
                   }}
                 />
               )}
@@ -712,20 +786,86 @@ export default function ClientWorkoutsPage() {
                 style={{ colorScheme: "dark" }}
                 className="flex-1 overflow-y-auto min-h-0 p-5 sm:p-6 space-y-5 overscroll-contain custom-scrollbar"
               >
-                {/* Pending Reschedule Alert (UC-25) */}
+                {/* Pending Reschedule Review & Action (UC-26) */}
                 {modalSession.rescheduleTime && (
-                  <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5 flex items-start gap-3 text-xs text-amber-300">
-                    <AlertCircle className="size-4 shrink-0 text-amber-400 mt-0.5" />
-                    <div>
-                      <span className="font-bold">Pending Trainer Review for Reschedule:</span>
-                      <p className="text-zinc-300 mt-0.5">
-                        Proposed Time: {new Date(modalSession.rescheduleTime).toLocaleString("en-US")}
-                      </p>
-                      {modalSession.rescheduleReason && (
-                        <p className="text-zinc-400 italic text-[11px] mt-0.5">
-                          Reason: &quot;{modalSession.rescheduleReason}&quot;
+                  <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 text-xs space-y-3">
+                    <div className="flex items-start gap-3">
+                      <Clock className="size-5 shrink-0 text-amber-400 mt-0.5" />
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="font-bold text-amber-300 text-sm">
+                            Reschedule Proposal Pending
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                            Awaiting Your Decision
+                          </span>
+                        </div>
+                        <p className="text-zinc-200">
+                          <span className="text-zinc-400">Proposed New Time: </span>
+                          <strong className="text-white font-mono">
+                            {new Date(modalSession.rescheduleTime).toLocaleString("en-US", {
+                              weekday: "short",
+                              year: "numeric",
+                              month: "short",
+                              day: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </strong>
                         </p>
-                      )}
+                        {modalSession.rescheduleReason && (
+                          <p className="text-zinc-300 text-[11px] bg-black/20 p-2 rounded-xl border border-white/5">
+                            <span className="text-zinc-400 font-semibold">Coach Reason: </span>
+                            &ldquo;{modalSession.rescheduleReason}&rdquo;
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {rescheduleActionError && (
+                      <div className="p-2.5 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-400 text-xs">
+                        {rescheduleActionError}
+                      </div>
+                    )}
+
+                    {/* Customer Action Buttons */}
+                    <div className="flex items-center justify-end gap-2.5 pt-1 border-t border-amber-500/20">
+                      <button
+                        type="button"
+                        disabled={Boolean(isProcessingRescheduleAction)}
+                        onClick={() => handleCustomerProcessReschedule("DECLINE")}
+                        className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/[0.04] hover:bg-rose-500/10 hover:border-rose-500/30 text-zinc-300 hover:text-rose-300 border border-white/10 transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                      >
+                        {isProcessingRescheduleAction === "DECLINE" ? (
+                          <>
+                            <Loader2 className="size-3.5 animate-spin" />
+                            <span>Declining...</span>
+                          </>
+                        ) : (
+                          <>
+                            <X className="size-3.5" />
+                            <span>Decline</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={Boolean(isProcessingRescheduleAction)}
+                        onClick={() => handleCustomerProcessReschedule("ACCEPT")}
+                        className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5 shadow-md shadow-emerald-500/20"
+                      >
+                        {isProcessingRescheduleAction === "ACCEPT" ? (
+                          <>
+                            <Loader2 className="size-3.5 animate-spin" />
+                            <span>Accepting...</span>
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle className="size-3.5" />
+                            <span>Accept New Time</span>
+                          </>
+                        )}
+                      </button>
                     </div>
                   </div>
                 )}
@@ -793,19 +933,123 @@ export default function ClientWorkoutsPage() {
                   </div>
                 </div>
 
-                {/* Trainer Notes */}
-                {modalSession.sessionNotes && (
-                  <div className="p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-xs text-amber-300 flex items-start gap-2.5">
-                    <span className="font-bold uppercase tracking-wider text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/30 shrink-0 mt-0.5">
-                      Trainer Notes
-                    </span>
-                    <span className="leading-relaxed flex-1">
-                      {modalSession.sessionNotes}
-                    </span>
-                  </div>
-                )}
+                {/* Trainer Post-Session Evaluation / Notes (UC-47.3) */}
+                {(() => {
+                  const parsed = parseTrainerFeedback(modalSession.sessionNotes);
+                  if (!parsed) return null;
 
-                {/* Exercise List */}
+                  if (typeof parsed === "string") {
+                    return (
+                      <div className="p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-xs text-amber-300 flex items-start gap-2.5">
+                        <span className="font-bold uppercase tracking-wider text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/30 shrink-0 mt-0.5">
+                          Trainer Notes
+                        </span>
+                        <span className="leading-relaxed flex-1">{parsed}</span>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="p-4 sm:p-5 rounded-2xl bg-zinc-900/80 border border-emerald-500/30 space-y-4 shadow-lg shadow-emerald-500/5">
+                      <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                        <div className="flex items-center gap-2">
+                          <div className="size-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                            <Award className="size-4" />
+                          </div>
+                          <div>
+                            <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+                              Trainer Post-Session Evaluation
+                            </h4>
+                            <p className="text-[11px] text-zinc-400">
+                              Professional feedback recorded by Coach {modalSession.trainerName}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md uppercase">
+                          Evaluated
+                        </span>
+                      </div>
+
+                      {/* 4 Score Metrics */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div className="p-2.5 rounded-xl bg-zinc-950/60 border border-white/[0.06] text-center">
+                          <span className="text-[10px] uppercase font-bold text-zinc-400 block tracking-wider">
+                            Technique
+                          </span>
+                          <span className="text-base font-black font-mono text-emerald-400 block mt-0.5">
+                            {parsed.techniqueScore ?? 8}<span className="text-xs text-zinc-500 font-normal">/10</span>
+                          </span>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-zinc-950/60 border border-white/[0.06] text-center">
+                          <span className="text-[10px] uppercase font-bold text-zinc-400 block tracking-wider">
+                            Focus
+                          </span>
+                          <span className="text-base font-black font-mono text-cyan-400 block mt-0.5">
+                            {parsed.focusScore ?? 8}<span className="text-xs text-zinc-500 font-normal">/10</span>
+                          </span>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-zinc-950/60 border border-white/[0.06] text-center">
+                          <span className="text-[10px] uppercase font-bold text-zinc-400 block tracking-wider">
+                            Endurance
+                          </span>
+                          <span className="text-base font-black font-mono text-purple-400 block mt-0.5">
+                            {parsed.enduranceScore ?? 7}<span className="text-xs text-zinc-500 font-normal">/10</span>
+                          </span>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-zinc-950/60 border border-white/[0.06] text-center">
+                          <span className="text-[10px] uppercase font-bold text-zinc-400 block tracking-wider">
+                            Exertion
+                          </span>
+                          <span className="text-base font-black font-mono text-emerald-400 block mt-0.5">
+                            {parsed.rpeScore ?? 7}<span className="text-xs text-zinc-500 font-normal">/10</span>
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Strengths */}
+                      <div className="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/15 space-y-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                          <CheckCircle className="size-3" />
+                          <span>Member Performance & Attitude</span>
+                        </span>
+                        <p className="text-xs text-zinc-200 leading-relaxed">
+                          {parsed.strengths}
+                        </p>
+                      </div>
+
+                      {/* Improvements / Form Correction */}
+                      {parsed.improvements && (
+                        <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/15 space-y-1">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                            <AlertCircle className="size-3" />
+                            <span>Form Correction & Technical Errors</span>
+                          </span>
+                          <p className="text-xs text-zinc-200 leading-relaxed">
+                            {parsed.improvements}
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Additional Notes */}
+                      {parsed.recoveryAdvice && (
+                        <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                            <Sparkles className="size-3" />
+                            <span>Additional Notes</span>
+                          </span>
+                          <p className="text-xs text-zinc-200 leading-relaxed">
+                            {parsed.recoveryAdvice}
+                          </p>
+                        </div>
+                      )}
+
+
+                    </div>
+                  );
+                })()}
+
+                {/* Exercise List - Only displayed for upcoming sessions */}
+                {modalSession.status !== "COMPLETED" && (
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between px-0.5">
                     <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
@@ -919,7 +1163,8 @@ export default function ClientWorkoutsPage() {
                     </div>
                   )}
                 </div>
-              </div>
+
+                )}              </div>
 
               {/* Modal Footer */}
               <div className="p-4 sm:px-6 border-t border-white/[0.07] flex justify-between items-center gap-2 bg-[#111622] shrink-0">
@@ -1000,6 +1245,20 @@ export default function ClientWorkoutsPage() {
                 );
               }
             }}
+          />,
+          document.body
+        )}
+
+      {/* UC-62: CUSTOMER SESSION FEEDBACK MODAL */}
+      {feedbackModalOpen && feedbackSession && isClient &&
+        createPortal(
+          <CustomerSessionFeedbackModal
+            isOpen={feedbackModalOpen}
+            onClose={() => {
+              setFeedbackModalOpen(false);
+              setFeedbackSession(null);
+            }}
+            session={feedbackSession}
           />,
           document.body
         )}

@@ -11,6 +11,7 @@ import {
   Dumbbell,
   AlertCircle,
   CalendarCheck,
+  Award,
   Sparkles,
   Info,
   Coffee,
@@ -60,6 +61,8 @@ export interface CustomerScheduleSession {
   completionRequestedAt?: string | null;
   completedAt?: string | null;
   verifyMethod?: string | null;
+  isReviewed?: boolean;
+  rpeScore?: number | null;
 }
 
 export interface CustomerAvailabilitySlot {
@@ -82,6 +85,7 @@ interface CustomerScheduleCalendarProps {
   viewMode: "1week" | "2weeks" | "4weeks";
   onChangeViewMode: (mode: "1week" | "2weeks" | "4weeks") => void;
   onSelectSession?: (session: CustomerScheduleSession) => void;
+  onViewFeedback?: (session: CustomerScheduleSession) => void;
   selectedSessionId?: string | null;
 }
 
@@ -104,6 +108,22 @@ const STANDARD_SLOTS = [
   { slotNumber: 8, startTime: "19:30", endTime: "21:00" },
 ];
 
+
+function checkHasTrainerFeedback(session: CustomerScheduleSession): boolean {
+  if (session.isReviewed) return true;
+  if (session.rpeScore !== null && session.rpeScore !== undefined) return true;
+  if (!session.sessionNotes) return false;
+  try {
+    const parsed = JSON.parse(session.sessionNotes);
+    if (parsed && typeof parsed === "object" && (parsed.strengths || parsed.techniqueScore)) {
+      return true;
+    }
+  } catch {
+    // plain string
+  }
+  return false;
+}
+
 export function CustomerScheduleCalendar({
   sessions,
   availabilities = [],
@@ -115,6 +135,7 @@ export function CustomerScheduleCalendar({
   viewMode,
   onChangeViewMode,
   onSelectSession,
+  onViewFeedback,
   selectedSessionId,
 }: CustomerScheduleCalendarProps) {
   // Tạo danh sách các ngày cần hiển thị dựa trên startDate và viewMode
@@ -335,15 +356,25 @@ export function CustomerScheduleCalendar({
                       const isSelected = selectedSessionId === session.id;
                       const isCompleted = session.status === "COMPLETED";
                       const isCancelled = session.status === "CANCELLED";
+const hasFeedback = checkHasTrainerFeedback(session);
+                      const hasPendingReschedule = Boolean(session.rescheduleTime);
 
                       return (
                         <div
                           key={session.id}
-                          onClick={() => onSelectSession?.(session)}
+                          onClick={() => {
+                            if (isCompleted && onViewFeedback) {
+                              onViewFeedback(session);
+                            } else {
+                              onSelectSession?.(session);
+                            }
+                          }}
                           className={cn(
                             "group text-left rounded-xl p-2.5 border transition-all cursor-pointer relative flex flex-col justify-between gap-2.5 overflow-hidden w-full",
                             isSelected
                               ? "bg-[#142036] border-emerald-500/70 shadow-md ring-1 ring-emerald-500/40"
+                              : hasPendingReschedule
+                              ? "bg-[#181408] border-amber-500/70 hover:border-amber-400 hover:bg-[#221c0b] shadow-md shadow-amber-500/10 ring-1 ring-amber-500/40"
                               : isCompleted
                               ? "bg-zinc-900/50 border-cyan-500/30 hover:border-cyan-500/60"
                               : isCancelled
@@ -372,19 +403,30 @@ export function CustomerScheduleCalendar({
                             <div className="flex flex-wrap items-center justify-between gap-1 pt-0.5 min-w-0">
                               <span
                                 className={cn(
-                                  "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] font-medium border whitespace-nowrap shrink-0",
-                                  isCompleted
-                                    ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
+                                  "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] whitespace-nowrap shrink-0",
+                                  hasPendingReschedule
+                                    ? "border border-amber-500/50 bg-amber-500/20 text-amber-300 font-bold shadow-xs"
+                                    : isCompleted
+                                    ? "border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 font-medium"
                                     : session.status === "SCHEDULED"
-                                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                                    ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-medium"
                                     : session.status === "RESCHEDULED"
-                                    ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
-                                    : "border-zinc-700 bg-zinc-800 text-zinc-400"
+                                    ? "border border-amber-500/30 bg-amber-500/10 text-amber-300 font-medium"
+                                    : "border border-zinc-700 bg-zinc-800 text-zinc-400 font-medium"
                                 )}
                               >
-                                <span className="size-1 rounded-full bg-current shrink-0" />
+                                {hasPendingReschedule ? (
+                                  <span className="relative flex size-1.5">
+                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                                    <span className="relative inline-flex rounded-full size-1.5 bg-amber-400" />
+                                  </span>
+                                ) : (
+                                  <span className="size-1 rounded-full bg-current shrink-0" />
+                                )}
                                 <span>
-                                  {isCompleted
+                                  {hasPendingReschedule
+                                    ? "PT Reschedule Request"
+                                    : isCompleted
                                     ? "Completed"
                                     : session.status === "SCHEDULED"
                                     ? "Upcoming"
@@ -412,9 +454,53 @@ export function CustomerScheduleCalendar({
                             </div>
 
                             {/* 4. Plan name */}
-                            <p className="text-xs font-bold text-white group-hover:text-emerald-300 transition-colors line-clamp-2 leading-snug break-words">
+                            <p className={cn(
+                              "text-xs font-bold text-white transition-colors line-clamp-2 leading-snug break-words",
+                              hasPendingReschedule ? "group-hover:text-amber-300" : "group-hover:text-emerald-300"
+                            )}>
                               {session.planName}
                             </p>
+
+                            {/* 5. Action Button: View Feedback (UC-62) or Confirm Session (UC-32) */}
+                            {isCompleted ? (
+                              <div className="pt-2 border-t border-zinc-800/80 mt-1">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (onViewFeedback) {
+                                      onViewFeedback(session);
+                                    } else {
+                                      onSelectSession?.(session);
+                                    }
+                                  }}
+                                  className={cn(
+                                    "w-full flex items-center justify-center gap-1.5 py-1 px-1.5 rounded-lg text-[10px] font-bold transition-all shadow-xs cursor-pointer text-center whitespace-nowrap overflow-hidden",
+                                    hasFeedback
+                                      ? "bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 hover:text-emerald-200 shadow-emerald-500/10"
+                                      : "border-zinc-700/70 bg-zinc-800/70 text-zinc-300 hover:border-cyan-500/40 hover:bg-cyan-500/10 hover:text-cyan-300"
+                                  )}
+                                  title={hasFeedback ? "View feedback from Coach" : "Awaiting feedback from Coach"}
+                                >
+                                  <Award className={cn("size-3 shrink-0", hasFeedback ? "text-emerald-400" : "text-zinc-400")} />
+                                  <span className="truncate">{hasFeedback ? "Reviewed ✓" : "Review →"}</span>
+                                </button>
+                              </div>
+                            ) : session.status === "SCHEDULED" && session.completionRequestedAt ? (
+                              <div className="pt-2 border-t border-zinc-800/80 mt-1">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onSelectSession?.(session);
+                                  }}
+                                  className="w-full flex items-center justify-center gap-1.5 py-1 px-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-[10px] font-bold text-amber-300 hover:text-amber-200 transition-all cursor-pointer text-center whitespace-nowrap overflow-hidden"
+                                >
+                                  <CalendarCheck className="size-3 text-amber-400 shrink-0" />
+                                  <span className="truncate">Confirm →</span>
+                                </button>
+                              </div>
+                            ) : null}
                           </div>
                         </div>
                       );
