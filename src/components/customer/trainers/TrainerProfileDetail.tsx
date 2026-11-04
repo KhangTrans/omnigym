@@ -28,7 +28,9 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/app/AuthProvider";
 import { api } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
 import ConfirmPTPackageModal from "@/components/customer/packages/ConfirmPTPackageModal";
+import TrainerReviewModal from "./TrainerReviewModal";
 import { formatCurrency, formatVND } from "@/lib/format";
 
 interface Certificate {
@@ -126,7 +128,7 @@ export default function TrainerProfileDetail({
   params: Promise<{ id: string }>;
 }) {
   const router = useRouter();
-  const { isSignedIn } = useAuth();
+  const { isSignedIn, user } = useAuth();
   const resolvedParams = use(params);
   const trainerId = resolvedParams.id;
 
@@ -143,6 +145,82 @@ export default function TrainerProfileDetail({
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [isSubmittingCheckout, setIsSubmittingCheckout] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [reviewEligibilityLoading, setReviewEligibilityLoading] = useState(false);
+  const [reviewToast, setReviewToast] = useState<{ message: string; type: "error" | "success" } | null>(null);
+
+  const handleOpenReviewModal = async () => {
+    if (!isSignedIn) {
+      router.push(`/login?redirect=/trainers/${trainerId}`);
+      return;
+    }
+    if (user?.role !== "CUSTOMER") {
+      setReviewToast({
+        message: "Only customer accounts can submit reviews for personal trainers.",
+        type: "error",
+      });
+      setTimeout(() => setReviewToast(null), 4000);
+      return;
+    }
+
+    try {
+      setReviewEligibilityLoading(true);
+      const res = await api.get<any>(`/api/trainers/${trainerId}/review-eligibility`);
+      const data = res && "data" in res && res.data ? res.data : res;
+
+      if (!data.isEligible) {
+        setReviewToast({
+          message: "You must complete at least 1 workout session with this trainer before submitting a review.",
+          type: "error",
+        });
+        setTimeout(() => setReviewToast(null), 5000);
+        return;
+      }
+
+      if (data.hasReviewed) {
+        setReviewToast({
+          message: "You have already reviewed this trainer.",
+          type: "error",
+        });
+        setTimeout(() => setReviewToast(null), 5000);
+        return;
+      }
+
+      setShowReviewModal(true);
+    } catch (err: any) {
+      setReviewToast({
+        message: err?.message || "Unable to check review eligibility. Please try again later.",
+        type: "error",
+      });
+      setTimeout(() => setReviewToast(null), 4000);
+    } finally {
+      setReviewEligibilityLoading(false);
+    }
+  };
+
+  const handleReviewSuccess = (newReview: any) => {
+    setReviewToast({
+      message: "Thank you for reviewing this trainer!",
+      type: "success",
+    });
+    setTimeout(() => setReviewToast(null), 5000);
+
+    if (trainer) {
+      const addedReview = {
+        id: newReview.reviewId || Date.now().toString(),
+        rating: newReview.rating,
+        comment: newReview.comment || "",
+        customerName: user?.fullName || "Member",
+        createdAt: newReview.createdAt || new Date().toISOString(),
+      };
+      setTrainer({
+        ...trainer,
+        ratingAvg: newReview.newTrainerRatingAvg || trainer.ratingAvg,
+        reviewCount: (trainer.reviewCount || 0) + 1,
+        reviews: [addedReview, ...(trainer.reviews || [])],
+      });
+    }
+  };
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -749,14 +827,46 @@ export default function TrainerProfileDetail({
                 </div>
               </div>
 
-              <div className="text-right">
-                <div className="text-base font-bold text-amber-400 flex items-center gap-1 tabular-nums">
-                  <Star className="w-4 h-4 fill-amber-400" />
-                  <span>{trainer.ratingAvg.toFixed(1)}</span>
+              <div className="flex items-center gap-3 text-right">
+                <button
+                  type="button"
+                  disabled={reviewEligibilityLoading}
+                  onClick={handleOpenReviewModal}
+                  className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  title="Review trainer performance and service quality"
+                >
+                  {reviewEligibilityLoading ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Star className="w-3.5 h-3.5 fill-emerald-400" />
+                  )}
+                  <span>Write a Review</span>
+                </button>
+                <div>
+                  <div className="text-base font-bold text-amber-400 flex items-center gap-1 tabular-nums">
+                    <Star className="w-4 h-4 fill-amber-400" />
+                    <span>{trainer.ratingAvg.toFixed(1)}</span>
+                  </div>
+                  <div className="text-[10px] text-zinc-500 tabular-nums">{trainer.reviewCount} reviews</div>
                 </div>
-                <div className="text-[10px] text-zinc-500 tabular-nums">{trainer.reviewCount} reviews</div>
               </div>
             </div>
+
+            {reviewToast && (
+              <div className={cn(
+                "p-3 rounded-xl border text-xs flex items-center gap-2 animate-in fade-in duration-200",
+                reviewToast.type === "success"
+                  ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-300"
+                  : "bg-rose-500/10 border-rose-500/20 text-rose-300"
+              )}>
+                {reviewToast.type === "success" ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+                )}
+                <span>{reviewToast.message}</span>
+              </div>
+            )}
 
             <div className="space-y-3 pt-1">
               {trainer.reviews.length === 0 ? (
@@ -1011,6 +1121,15 @@ export default function TrainerProfileDetail({
         onConfirmCheckout={handleProceedPayment}
         isCheckingOut={isSubmittingCheckout}
         checkoutError={checkoutError}
+      />
+
+      {/* TRAINER REVIEW MODAL (UC-63) */}
+      <TrainerReviewModal
+        isOpen={showReviewModal}
+        onClose={() => setShowReviewModal(false)}
+        trainerId={trainer.id}
+        trainerName={trainer.fullName}
+        onSuccess={handleReviewSuccess}
       />
     </div>
   );
