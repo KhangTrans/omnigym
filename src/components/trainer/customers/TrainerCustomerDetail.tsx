@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import {
@@ -9,7 +8,6 @@ import {
   Loader2,
   AlertCircle,
   HeartPulse,
-  X,
   Calendar,
   Activity,
   Target,
@@ -18,6 +16,7 @@ import {
   Phone,
   Dumbbell,
   CheckCircle2,
+  Plus,
 } from "lucide-react";
 
 import {
@@ -29,6 +28,7 @@ import {
   Panel,
   TextLink,
 } from "@/components/ops/kit";
+import { Button } from "@/components/ui/button";
 import { SimpleLineChart } from "@/components/shared/charts";
 import { StatCard } from "@/components/shared/StatCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -41,6 +41,8 @@ import {
 } from "./TrainerCustomerTrainingTab";
 import { ScheduleSingleSessionModal } from "./ScheduleSingleSessionModal";
 import { AssignWorkoutPlanModal } from "./AssignWorkoutPlanModal";
+import { TrainerAssessmentDetailModal } from "./TrainerAssessmentDetailModal";
+import { RecordBodyMetricModal } from "./RecordBodyMetricModal";
 import type { MyTrainerCustomer } from "./types";
 
 // Data Source: Real data from API /api/trainers/me/customers/:id
@@ -64,6 +66,8 @@ export interface MetricSummaryData {
   weight: number;
   startWeight: number;
   trend: number;
+  height?: number | null;
+  bmi?: number | null;
   bodyFat: number | null;
   muscle: number | null;
   sessionsDone: number;
@@ -75,6 +79,8 @@ export interface MetricHistoryItemData {
   date: string;
   recordedDate: string;
   weight: number;
+  height?: number | null;
+  bmi?: number | null;
   bodyFat?: number | null;
   muscle?: number | null;
 }
@@ -93,8 +99,6 @@ export interface CustomerMetricsApiResponse {
   metricHistory: MetricHistoryItemData[];
   lessonPlans: LessonPlanSummaryData[];
 }
-
-const emptySubscribe = () => () => {};
 
 const CUS = { label: "Clients", to: "/trainer/customers" };
 const kg = (n: number) => `${Number(n).toFixed(1)} kg`;
@@ -149,7 +153,7 @@ export function TrainerCustomerDetail() {
 
   // Fetch actual data from Database via Next.js Proxy
   const isUuid = id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
-  const { data: apiData, error, isLoading } = useSWR<CustomerMetricsApiResponse>(
+  const { data: apiData, error, isLoading, mutate: mutateMetrics } = useSWR<CustomerMetricsApiResponse>(
     isUuid ? `/api/trainers/me/customers/${id}` : null,
     {
       revalidateOnFocus: false,
@@ -178,6 +182,7 @@ export function TrainerCustomerDetail() {
   const [selectedDateSessions, setSelectedDateSessions] = useState<WorkoutSessionItem[]>([]);
   const [assignPlanModalOpen, setAssignPlanModalOpen] = useState(false);
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
+  const [recordMetricModalOpen, setRecordMetricModalOpen] = useState(false);
 
   if (isLoading && isUuid) {
     return (
@@ -242,10 +247,16 @@ export function TrainerCustomerDetail() {
     ? apiData!.metrics.sessionsTotal
     : (matchedCustomer?.totalSessions ?? 0);
 
-  // InBody history
+  // InBody history & initial height for recording modal
   const chartData = hasRealData && apiData!.metricHistory.length > 0
     ? apiData!.metricHistory
     : [];
+
+  const initialHeight =
+    apiData?.metrics?.height ||
+    apiData?.metricHistory?.find((m) => m.height && Number(m.height) > 0)?.height ||
+    apiData?.profile?.assessment?.bodyMetrics?.heightCm ||
+    null;
 
   const hasAnyBodyFat = chartData.some(
     (d) => d.bodyFat !== null && d.bodyFat !== undefined && Number(d.bodyFat) > 0
@@ -529,7 +540,19 @@ export function TrainerCustomerDetail() {
                 />
               </Grid>
 
-              <Panel title="Metric History">
+              <Panel
+                title="Metric History"
+                action={
+                  <Button
+                    size="sm"
+                    onClick={() => setRecordMetricModalOpen(true)}
+                    className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs h-7 sm:h-8 px-2.5 sm:px-3 gap-1.5 shadow-sm shadow-emerald-600/20"
+                  >
+                    <Plus className="size-3.5" />
+                    <span>Record InBody</span>
+                  </Button>
+                }
+              >
                 {chartData.length > 0 ? (
                   <>
                     {chartData.length === 1 && (
@@ -626,7 +649,19 @@ export function TrainerCustomerDetail() {
               value={`${sessionsDone}/${sessionsTotal}`}
             />
           </Grid>
-          <Panel title="Progress Tracking (InBody Tracking)">
+          <Panel
+            title="Progress Tracking (InBody Tracking)"
+            action={
+              <Button
+                size="sm"
+                onClick={() => setRecordMetricModalOpen(true)}
+                className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs h-7 sm:h-8 px-2.5 sm:px-3 gap-1.5 shadow-sm shadow-emerald-600/20"
+              >
+                <Plus className="size-3.5" />
+                <span>Record InBody</span>
+              </Button>
+            }
+          >
             {chartData.length > 0 ? (
               <>
                 {chartData.length === 1 && (
@@ -692,244 +727,19 @@ export function TrainerCustomerDetail() {
           assessment={assessment}
         />
       )}
+
+      {/* Modal: Record Customer Body Metrics */}
+      <RecordBodyMetricModal
+        open={recordMetricModalOpen}
+        onOpenChange={setRecordMetricModalOpen}
+        customerId={customerId}
+        customerName={customerName}
+        initialHeight={initialHeight}
+        onSuccess={() => {
+          mutateMetrics();
+        }}
+      />
     </OPage>
   );
 }
 
-/**
- * Modal showing initial fitness assessment for trainer
- */
-function TrainerAssessmentDetailModal({
-  isOpen,
-  onClose,
-  customerName,
-  avatarUrl,
-  assessment,
-}: {
-  isOpen: boolean;
-  onClose: () => void;
-  customerName: string;
-  avatarUrl?: string | null;
-  assessment: any;
-}) {
-  const isClient = useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
-  );
-
-  React.useEffect(() => {
-    if (isOpen) {
-      const prev = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = prev;
-      };
-    }
-  }, [isOpen]);
-
-  if (!isOpen || !assessment || !isClient) return null;
-
-  const medical = assessment.medicalHistory || assessment.medical || {};
-  const goals = assessment.fitnessGoals || assessment.goals || {};
-  const lifestyle = assessment.lifestyleHabits || assessment.lifestyle || {};
-  const metrics = assessment.bodyMetrics || {};
-
-  const heightCm = metrics.heightCm;
-  const weightKg = metrics.weightKg;
-  let bmi: number | null = null;
-  if (heightCm && weightKg) {
-    const h = heightCm / 100;
-    if (h > 0) {
-      bmi = Math.round((weightKg / (h * h)) * 10) / 10;
-    }
-  }
-
-  const getBmiCategory = (val: number | null) => {
-    if (!val) return "";
-    if (val < 18.5) return "Underweight";
-    if (val <= 24.9) return "Normal";
-    if (val <= 29.9) return "Overweight";
-    return "Obese";
-  };
-
-  const submittedDate = assessment.submittedAt
-    ? new Date(assessment.submittedAt).toLocaleDateString("en-US")
-    : null;
-
-  const modalContent = (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
-      style={{ isolation: "isolate" }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl rounded-2xl border border-white/[0.08] bg-[#111622] text-zinc-100 shadow-2xl overflow-hidden max-h-[88vh] flex flex-col my-auto text-left"
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/[0.08] px-5 sm:px-6 py-4 bg-[#111622] shrink-0">
-          <div className="flex items-center gap-3">
-            <Avatar
-              name={customerName}
-              src={avatarUrl}
-              className="size-10 text-xs border border-white/[0.08] shrink-0"
-            />
-            <div>
-              <h3 className="text-base font-bold text-white">Initial Health & Fitness Assessment</h3>
-              <p className="text-xs text-zinc-400">Client: <strong className="text-zinc-200">{customerName}</strong> {submittedDate && `· Recorded on ${submittedDate}`}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/[0.04] hover:text-white transition cursor-pointer"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="overflow-y-auto p-5 sm:p-6 space-y-4 flex-1 min-h-0 overscroll-contain custom-scrollbar">
-          {/* 1. Medical history & injuries */}
-          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-400">
-              <ShieldAlert className="h-4 w-4" />
-              <span>Medical History & Injuries</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-4 text-xs">
-              <div className="flex justify-between border-b border-zinc-800/40 pb-1.5">
-                <span className="text-zinc-400">Cardiovascular:</span>
-                <span className={`font-semibold ${medical.hasCardiovascularIssues ? "text-rose-400" : "text-zinc-200"}`}>
-                  {medical.hasCardiovascularIssues ? "History of heart condition" : "Normal"}
-                </span>
-              </div>
-              <div className="flex justify-between border-b border-zinc-800/40 pb-1.5">
-                <span className="text-zinc-400">Respiratory / Asthma:</span>
-                <span className={`font-semibold ${medical.hasAsthmaOrRespiratory || medical.hasAsthmaOrBreathingIssues ? "text-amber-400" : "text-zinc-200"}`}>
-                  {medical.hasAsthmaOrRespiratory || medical.hasAsthmaOrBreathingIssues ? "Respiratory issue / Asthma" : "Normal"}
-                </span>
-              </div>
-              <div className="flex justify-between border-b border-zinc-800/40 pb-1.5">
-                <span className="text-zinc-400">Blood Pressure:</span>
-                <span className="font-semibold text-zinc-200">
-                  {medical.bloodPressure === "HIGH" ? "High BP" : medical.bloodPressure === "LOW" ? "Low BP" : "Normal"}
-                </span>
-              </div>
-              <div className="flex justify-between border-b border-zinc-800/40 pb-1.5">
-                <span className="text-zinc-400">Musculoskeletal:</span>
-                <span className={`font-semibold ${medical.hasSevereInjury || medical.hasSpineOrJointInjuries ? "text-rose-400" : "text-zinc-200"}`}>
-                  {medical.hasSevereInjury || medical.hasSpineOrJointInjuries ? "Has injury" : "None"}
-                </span>
-              </div>
-            </div>
-            {(medical.injuryDetails || medical.jointIssuesDetails) && (
-              <div className="rounded-lg bg-rose-500/10 border border-rose-500/20 p-2.5 text-xs text-rose-300">
-                <span className="font-bold">Injury Details:</span> {medical.injuryDetails || medical.jointIssuesDetails}
-              </div>
-            )}
-            {medical.otherNotes && (
-              <div className="rounded-lg bg-zinc-800/50 p-2.5 text-xs text-zinc-300">
-                <span className="font-bold text-zinc-400">Additional Notes:</span> {medical.otherNotes}
-              </div>
-            )}
-          </div>
-
-          {/* 2. Fitness Goals */}
-          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400">
-              <Target className="h-4 w-4" />
-              <span>Training Goals</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-4 text-xs">
-              <div className="flex justify-between border-b border-zinc-800/40 pb-1.5">
-                <span className="text-zinc-400">Primary Goal:</span>
-                <span className="font-semibold text-emerald-400">
-                  {goals.primaryGoal || "Fitness & Conditioning"}
-                </span>
-              </div>
-              <div className="flex justify-between border-b border-zinc-800/40 pb-1.5">
-                <span className="text-zinc-400">Target Weight:</span>
-                <span className="font-semibold text-zinc-200">
-                  {goals.targetWeightKg ? `${goals.targetWeightKg} kg` : "Not specified"}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* 3. Lifestyle */}
-          <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-400">
-              <Activity className="h-4 w-4" />
-              <span>Lifestyle Habits</span>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 gap-x-4 text-xs">
-              <div className="flex justify-between border-b border-zinc-800/40 pb-1.5">
-                <span className="text-zinc-400">Activity Level:</span>
-                <span className="font-semibold text-zinc-200">
-                  {lifestyle.activityLevel === "SEDENTARY"
-                    ? "Sedentary (Desk bound)"
-                    : lifestyle.activityLevel === "LIGHT"
-                    ? "Light (1-2 days/week)"
-                    : lifestyle.activityLevel === "MODERATE"
-                    ? "Moderate (3-5 days/week)"
-                    : lifestyle.activityLevel === "VERY_ACTIVE"
-                    ? "Very Active (Daily)"
-                    : lifestyle.activityLevel || "Moderate"}
-                </span>
-              </div>
-              <div className="flex justify-between border-b border-zinc-800/40 pb-1.5">
-                <span className="text-zinc-400">Sleep per Night:</span>
-                <span className="font-semibold text-zinc-200">
-                  {lifestyle.sleepHoursPerNight ? `${lifestyle.sleepHoursPerNight} hrs` : "7 hrs"}
-                </span>
-              </div>
-            </div>
-            {(lifestyle.dietaryHabit || lifestyle.dietType) && (
-              <div className="rounded-lg bg-zinc-800/50 p-2.5 text-xs text-zinc-300">
-                <span className="font-bold text-zinc-400">Dietary Habits:</span> {lifestyle.dietaryHabit || lifestyle.dietType}
-              </div>
-            )}
-          </div>
-
-          {/* 4. Baseline anthropometrics */}
-          {heightCm && weightKg && (
-            <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-4 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-400">
-                <Calendar className="h-4 w-4" />
-                <span>Initial Baseline Metrics</span>
-              </div>
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-lg bg-zinc-800/60 p-2.5">
-                  <p className="text-[11px] text-zinc-400">Height</p>
-                  <p className="text-sm font-bold text-white mt-0.5">{heightCm} cm</p>
-                </div>
-                <div className="rounded-lg bg-zinc-800/60 p-2.5">
-                  <p className="text-[11px] text-zinc-400">Initial Weight</p>
-                  <p className="text-sm font-bold text-white mt-0.5">{weightKg} kg</p>
-                </div>
-                <div className="rounded-lg bg-zinc-800/60 p-2.5">
-                  <p className="text-[11px] text-zinc-400">Est. BMI</p>
-                  <p className="text-sm font-bold text-emerald-400 mt-0.5">{bmi || "--"} ({getBmiCategory(bmi)})</p>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-end border-t border-white/[0.08] bg-[#111622] px-5 sm:px-6 py-3.5 shrink-0">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-white/[0.08] bg-[#090d14] px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white transition cursor-pointer"
-          >
-            Close
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-
-  return createPortal(modalContent, document.body);
-}
