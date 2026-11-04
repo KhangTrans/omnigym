@@ -1,241 +1,426 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
+import useSWR from "swr";
+import {
+  Play,
+  Pause,
+  CheckCircle2,
+  Clock,
+  Dumbbell,
+  Flame,
+  Loader2,
+  AlertCircle,
+} from "lucide-react";
 import { toast } from "@/lib/toast";
-
 import { ButtonLink, OPage, Panel } from "@/components/ops/kit";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
+import { api } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { useId } from "../useId";
-
-// Data Source: Dữ liệu mẫu (sau này thay bằng API live session)
-import {
-  LESSON_PLANS,
-  findCustomer,
-  findExercise,
-  findSession,
-} from "@/lib/mock/trainer";
-
-type SetRow = { reps: number; weight: number; rpe: number; done: boolean };
+import { LiveSessionData, LiveExerciseItem, SetRow } from "./live-session-types";
+import { LiveExerciseSetTable } from "./LiveExerciseSetTable";
 
 export function TrainerLiveSession() {
   const id = useId();
-  const s = findSession(id);
-  const c = findCustomer(s.customerId);
-  const plan =
-    LESSON_PLANS.find((p) => p.customerId === c.id) ?? LESSON_PLANS[0]!;
-  const items = plan.days[0]!.items;
 
-  const [running, setRunning] = useState(false);
-  const [sec, setSec] = useState(0);
-  const [active, setActive] = useState(0);
-  const [sets, setSets] = useState<SetRow[][]>(() =>
-    items.map((it) =>
-      Array.from({ length: it.sets }, () => ({
-        reps: parseInt(it.reps) || 10,
-        weight: 20,
-        rpe: 7,
-        done: false,
-      }))
-    )
+  // Fetch real live session status via SWR
+  const { data: res, error, isLoading, mutate } = useSWR<{ data: LiveSessionData } | LiveSessionData>(
+    id ? `/api/workout-plans/sessions/${id}/live-status` : null,
+    (url: string) => api.get(url),
+    { refreshInterval: 5000 }
   );
 
+  const sessionData = useMemo(() => {
+    if (!res) return null;
+    return (res && "data" in res && res.data ? res.data : res) as LiveSessionData;
+  }, [res]);
+
+  const [activeExerciseIndex, setActiveExerciseIndex] = useState(0);
+  const [setsMap, setSetsMap] = useState<Record<string, SetRow[]>>({});
+  const [isTogglingTimer, setIsTogglingTimer] = useState(false);
+  const [isStartingLive, setIsStartingLive] = useState(false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  const exercises = sessionData?.exercises || [];
+  const activeExercise: LiveExerciseItem | null =
+    exercises[activeExerciseIndex] || exercises[0] || null;
+
+  // Initialize interactive sets for each exercise
   useEffect(() => {
-    if (!running) return;
-    const t = setInterval(() => setSec((x) => x + 1), 1000);
-    return () => clearInterval(t);
-  }, [running]);
+    if (!exercises.length) return;
 
-  const mm = String(Math.floor(sec / 60)).padStart(2, "0");
-  const ss = String(sec % 60).padStart(2, "0");
-  const doneCount = sets.flat().filter((x) => x.done).length;
-  const total = sets.flat().length;
-  const volume = sets
-    .flat()
-    .filter((x) => x.done)
-    .reduce((a, x) => a + x.reps * x.weight, 0);
+    setSetsMap((prev) => {
+      const next = { ...prev };
+      let changed = false;
 
-  const upd = (i: number, j: number, patch: Partial<SetRow>) =>
-    setSets((all) =>
-      all.map((r, a) =>
-        a === i ? r.map((x, b) => (b === j ? { ...x, ...patch } : x)) : r
-      )
+      exercises.forEach((ex) => {
+        if (!next[ex.exerciseId] || next[ex.exerciseId].length === 0) {
+          changed = true;
+          const targetSets = ex.targetSets > 0 ? ex.targetSets : 3;
+          let parsedReps = parseInt(ex.targetReps) || 10;
+          if (parsedReps <= 0) parsedReps = 10;
+
+          next[ex.exerciseId] = Array.from({ length: targetSets }, () => ({
+            reps: parsedReps,
+            weight: ex.targetWeightKg > 0 ? ex.targetWeightKg : 20,
+            rpe: 7,
+            done: false,
+          }));
+        }
+      });
+
+      return changed ? next : prev;
+    });
+  }, [exercises]);
+
+  // Resilient Stopwatch: calculates based on base elapsed + real-time elapsed delta
+  useEffect(() => {
+    if (!sessionData?.isLive || !sessionData?.startedAt) {
+      setElapsedSeconds(0);
+      return;
+    }
+
+    if (sessionData.isPaused) {
+      setElapsedSeconds(sessionData.elapsedSeconds || 0);
+      return;
+    }
+
+    const baseElapsed = sessionData.elapsedSeconds || 0;
+    const fetchTimestamp = Date.now();
+    setElapsedSeconds(baseElapsed);
+
+    const interval = setInterval(() => {
+      const deltaSeconds = Math.floor((Date.now() - fetchTimestamp) / 1000);
+      setElapsedSeconds(baseElapsed + deltaSeconds);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [
+    sessionData?.isLive,
+    sessionData?.startedAt,
+    sessionData?.isPaused,
+    sessionData?.elapsedSeconds,
+  ]);
+
+  // Formatting stopwatch display
+  const mm = String(Math.floor(elapsedSeconds / 60)).padStart(2, "0");
+  const ss = String(elapsedSeconds % 60).padStart(2, "0");
+
+  // Calculate volume and set progress
+  const allSetRows = useMemo(() => {
+    return Object.values(setsMap).flat();
+  }, [setsMap]);
+
+  const doneCount = allSetRows.filter((s) => s.done).length;
+  const totalSetsCount = allSetRows.length;
+  const totalVolumeKg = allSetRows
+    .filter((s) => s.done)
+    .reduce((acc, s) => acc + s.reps * s.weight, 0);
+
+  // Update specific set row
+  const updateSetRow = (
+    exerciseId: string,
+    setIndex: number,
+    patch: Partial<SetRow>
+  ) => {
+    setSetsMap((prev) => {
+      const currentList = prev[exerciseId] || [];
+      const updatedList = currentList.map((row, idx) =>
+        idx === setIndex ? { ...row, ...patch } : row
+      );
+      return { ...prev, [exerciseId]: updatedList };
+    });
+  };
+
+  // Toggle Pause / Resume Stopwatch Timer (AF-1)
+  const handleToggleTimer = async () => {
+    if (!id || isTogglingTimer) return;
+    setIsTogglingTimer(true);
+    try {
+      const res = await api.post(`/api/workout-plans/sessions/${id}/pause-timer`);
+      const updated = res && "data" in res && res.data ? res.data : res;
+      mutate(updated, false);
+      toast.success(
+        updated.isPaused
+          ? "Đã tạm dừng đồng hồ bấm giờ."
+          : "Đã tiếp tục đồng hồ bấm giờ."
+      );
+    } catch (err: any) {
+      const msg =
+        err?.message ||
+        err?.data?.message ||
+        "Không thể cập nhật trạng thái đồng hồ bấm giờ.";
+      toast.error(msg);
+    } finally {
+      setIsTogglingTimer(false);
+    }
+  };
+
+  // Start live session if accessed directly before starting
+  const handleStartLive = async () => {
+    if (!id || isStartingLive) return;
+    setIsStartingLive(true);
+    try {
+      const res = await api.post(`/api/workout-plans/sessions/${id}/start-live`);
+      const payload = res && "data" in res && res.data ? res.data : res;
+      mutate(payload, false);
+      toast.success("Đã bắt đầu buổi tập trực tiếp thành công!");
+    } catch (err: any) {
+      const msg =
+        err?.message ||
+        err?.data?.message ||
+        "Không thể bắt đầu ca tập trực tiếp lúc này.";
+      toast.error(msg);
+    } finally {
+      setIsStartingLive(false);
+    }
+  };
+
+  if (isLoading && !sessionData) {
+    return (
+      <OPage
+        area="trainer"
+        title="Đang tải phiên tập trực tiếp..."
+        parent={{ label: "Lịch làm việc", to: "/trainer/calendar" }}
+      >
+        <div className="flex flex-col items-center justify-center py-24 text-zinc-400 gap-3">
+          <Loader2 className="size-8 animate-spin text-emerald-400" />
+          <p className="text-sm">Đang đồng bộ dữ liệu buổi tập với máy chủ...</p>
+        </div>
+      </OPage>
     );
+  }
+
+  if (error || !sessionData) {
+    return (
+      <OPage
+        area="trainer"
+        title="Không tìm thấy ca tập"
+        parent={{ label: "Lịch làm việc", to: "/trainer/calendar" }}
+      >
+        <Panel className="p-8 text-center text-zinc-300">
+          <AlertCircle className="size-10 text-rose-400 mx-auto mb-3" />
+          <h3 className="text-lg font-bold text-white mb-1">
+            Không thể tải thông tin ca tập
+          </h3>
+          <p className="text-xs text-zinc-400 mb-6">
+            Ca tập có thể không tồn tại hoặc bạn không có quyền truy cập ca tập này.
+          </p>
+          <ButtonLink to="/trainer/calendar" variant="outline">
+            Quay lại Lịch làm việc
+          </ButtonLink>
+        </Panel>
+      </OPage>
+    );
+  }
+
+  const isLive = sessionData.isLive;
+  const isPaused = sessionData.isPaused;
+  const currentSets = activeExercise ? setsMap[activeExercise.exerciseId] || [] : [];
 
   return (
     <OPage
       area="trainer"
-      title={`Training in Progress: ${c.name}`}
-      parent={{ label: "Training Schedule", to: "/trainer/calendar" }}
+      title={`Theo dõi trực tiếp: ${sessionData.customerName}`}
+      parent={{ label: "Lịch làm việc", to: "/trainer/calendar" }}
       actions={
         <div className="flex items-center gap-2">
-          <Button
-            variant={running ? "outline" : "default"}
-            onClick={() => setRunning((r) => !r)}
-          >
-            {running ? "Pause" : "Start Timer"}
-          </Button>
-          <ButtonLink
-            to="/trainer/sessions/$id/verify"
-            params={{ id: s.id }}
-          >
-            End Session
-          </ButtonLink>
+          {isLive ? (
+            <>
+              <Button
+                variant={isPaused ? "default" : "outline"}
+                onClick={handleToggleTimer}
+                disabled={isTogglingTimer}
+                className={cn(
+                  "cursor-pointer text-xs font-semibold gap-1.5",
+                  isPaused
+                    ? "bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-bold"
+                    : "border-white/10 hover:bg-white/[0.06] text-zinc-200"
+                )}
+              >
+                {isTogglingTimer ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : isPaused ? (
+                  <>
+                    <Play className="size-3.5 fill-current" />
+                    <span>Tiếp tục</span>
+                  </>
+                ) : (
+                  <>
+                    <Pause className="size-3.5" />
+                    <span>Tạm dừng</span>
+                  </>
+                )}
+              </Button>
+
+              <ButtonLink
+                to={`/trainer/sessions/${sessionData.sessionId}/verify`}
+                className="bg-amber-500 font-bold text-zinc-950 hover:bg-amber-400 text-xs shadow-md"
+              >
+                Kết thúc buổi tập
+              </ButtonLink>
+            </>
+          ) : (
+            <Button
+              onClick={handleStartLive}
+              disabled={isStartingLive}
+              className="bg-emerald-500 font-bold text-zinc-950 hover:bg-emerald-400 text-xs shadow-md cursor-pointer gap-1.5"
+            >
+              {isStartingLive ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <>
+                  <Play className="size-3.5 fill-current" />
+                  <span>Bắt đầu buổi tập</span>
+                </>
+              )}
+            </Button>
+          )}
         </div>
       }
     >
-      <div className="grid gap-4 sm:grid-cols-4">
-        <Panel className="text-center">
-          <p className="text-[10px] uppercase font-bold text-zinc-500">
-            Elapsed Time
-          </p>
-          <p className="font-mono text-3xl font-bold text-white">
+      {/* KPI METRIC CARDS */}
+      <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
+        {/* Stopwatch Card */}
+        <Panel className="text-center p-4 border border-white/[0.08] bg-[#0c1424]">
+          <div className="flex items-center justify-center gap-1.5 text-[11px] uppercase font-bold text-zinc-400 mb-1">
+            <Clock className="size-3.5 text-emerald-400" />
+            <span>Thời gian tập</span>
+          </div>
+          <p className="font-mono text-3xl font-black text-white tracking-tight">
             {mm}:{ss}
           </p>
-        </Panel>
-        <Panel className="text-center">
-          <p className="text-[10px] uppercase font-bold text-zinc-500">
-            Set Progress
-          </p>
-          <p className="font-mono text-3xl font-bold text-emerald-400">
-            {doneCount}/{total}
-          </p>
-        </Panel>
-        <Panel className="text-center">
-          <p className="text-[10px] uppercase font-bold text-zinc-500">
-            Total Volume
-          </p>
-          <p className="font-mono text-3xl font-bold text-cyan-400">
-            {volume.toLocaleString("en-US")} kg
+          <p className="text-[11px] text-zinc-400 mt-1">
+            {isPaused ? (
+              <span className="text-amber-400 font-semibold">Tạm dừng</span>
+            ) : isLive ? (
+              <span className="text-emerald-400 font-semibold">Đang tính giờ</span>
+            ) : (
+              "Chưa bắt đầu"
+            )}
           </p>
         </Panel>
-        <Panel className="text-center">
-          <p className="text-[10px] uppercase font-bold text-zinc-500">
-            Current Exercise
+
+        {/* Set Progress Card */}
+        <Panel className="text-center p-4 border border-white/[0.08] bg-[#0c1424]">
+          <div className="flex items-center justify-center gap-1.5 text-[11px] uppercase font-bold text-zinc-400 mb-1">
+            <CheckCircle2 className="size-3.5 text-emerald-400" />
+            <span>Tiến độ hiệp</span>
+          </div>
+          <p className="font-mono text-3xl font-black text-emerald-400 tracking-tight">
+            {doneCount}/{totalSetsCount}
           </p>
-          <p className="text-sm font-bold text-white truncate">
-            {findExercise(items[active]!.exerciseId).name}
+          <p className="text-[11px] text-zinc-400 mt-1">
+            {totalSetsCount > 0
+              ? `${Math.round((doneCount / totalSetsCount) * 100)}% hoàn thành`
+              : "0% hoàn thành"}
+          </p>
+        </Panel>
+
+        {/* Total Volume Card */}
+        <Panel className="text-center p-4 border border-white/[0.08] bg-[#0c1424]">
+          <div className="flex items-center justify-center gap-1.5 text-[11px] uppercase font-bold text-cyan-400 mb-1">
+            <Flame className="size-3.5 text-cyan-400" />
+            <span>Khối lượng tạ</span>
+          </div>
+          <p className="font-mono text-3xl font-black text-cyan-400 tracking-tight">
+            {totalVolumeKg.toLocaleString("en-US")} <span className="text-sm font-normal text-zinc-400">kg</span>
+          </p>
+          <p className="text-[11px] text-zinc-400 mt-1">Tổng mức tạ đã hoàn tất</p>
+        </Panel>
+
+        {/* Current Exercise Card */}
+        <Panel className="text-center p-4 border border-white/[0.08] bg-[#0c1424]">
+          <div className="flex items-center justify-center gap-1.5 text-[11px] uppercase font-bold text-zinc-400 mb-1">
+            <Dumbbell className="size-3.5 text-emerald-400" />
+            <span>Bài tập hiện tại</span>
+          </div>
+          <p className="text-base font-bold text-white truncate px-2" title={activeExercise?.exerciseName || "Chưa có bài tập"}>
+            {activeExercise?.exerciseName || "Chưa có bài tập"}
+          </p>
+          <p className="text-[11px] text-emerald-400 truncate mt-1">
+            {activeExercise?.muscleGroup || "Bài tập thể hình"}
           </p>
         </Panel>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-        <Panel title="Exercise List">
-          <ul className="space-y-1">
-            {items.map((it, i) => {
-              const e = findExercise(it.exerciseId);
-              const allDone = sets[i]!.every((x) => x.done);
-              return (
-                <li key={i}>
-                  <button
-                    type="button"
-                    onClick={() => setActive(i)}
-                    className={cn(
-                      "w-full text-left rounded-xl p-2.5 text-xs transition-colors flex items-center justify-between",
-                      active === i
-                        ? "bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30"
-                        : "text-zinc-300 hover:bg-zinc-800/40"
-                    )}
-                  >
-                    <span className="truncate">{e.name}</span>
-                    {allDone ? (
-                      <span className="text-emerald-400 font-bold">✓</span>
-                    ) : (
-                      <span className="text-[10px] text-zinc-500 font-mono">
-                        {sets[i]!.filter((x) => x.done).length}/{it.sets}
-                      </span>
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+      {/* WORKOUT CONTENT: EXERCISE LIST & SETS TABLE */}
+      <div className="grid gap-6 lg:grid-cols-[280px_1fr] mt-6">
+        {/* Left Sidebar: Exercise List */}
+        <Panel title="Danh sách bài tập" className="border border-white/[0.08] bg-[#0c1424]">
+          {exercises.length === 0 ? (
+            <div className="py-8 text-center text-xs text-zinc-400">
+              Không có bài tập nào được gán cho ca tập này.
+            </div>
+          ) : (
+            <ul className="space-y-1.5">
+              {exercises.map((item, idx) => {
+                const itemSets = setsMap[item.exerciseId] || [];
+                const itemDoneCount = itemSets.filter((s) => s.done).length;
+                const isAllDone = itemSets.length > 0 && itemDoneCount === itemSets.length;
+                const isActive = activeExerciseIndex === idx;
+
+                return (
+                  <li key={item.exerciseId || idx}>
+                    <button
+                      type="button"
+                      onClick={() => setActiveExerciseIndex(idx)}
+                      className={cn(
+                        "w-full text-left rounded-xl p-3 text-xs transition-all flex items-center justify-between cursor-pointer border",
+                        isActive
+                          ? "bg-emerald-500/15 text-emerald-300 font-bold border-emerald-500/30 shadow-sm"
+                          : "text-zinc-300 hover:bg-white/[0.04] border-transparent"
+                      )}
+                    >
+                      <div className="min-w-0 pr-2">
+                        <p className="truncate text-white font-medium">
+                          {idx + 1}. {item.exerciseName}
+                        </p>
+                        <p className="text-[10px] text-zinc-400 truncate mt-0.5">
+                          {item.muscleGroup} • {item.targetSets} hiệp
+                        </p>
+                      </div>
+
+                      {isAllDone ? (
+                        <span className="flex size-5 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold shrink-0">
+                          ✓
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-zinc-400 font-mono shrink-0">
+                          {itemDoneCount}/{item.targetSets}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </Panel>
 
+        {/* Right Main Panel: Active Exercise Details & Set Rows */}
         <Panel
-          title={findExercise(items[active]!.exerciseId).name}
+          title={activeExercise?.exerciseName || "Chi tiết bài tập"}
           action={
-            <span className="text-xs text-zinc-400">
-              Rest {items[active]!.rest} between sets
-            </span>
+            activeExercise?.restSeconds ? (
+              <span className="text-xs text-zinc-400 flex items-center gap-1">
+                <Clock className="size-3.5 text-emerald-400" />
+                Nghỉ {activeExercise.restSeconds}s giữa các hiệp
+              </span>
+            ) : null
           }
+          className="border border-white/[0.08] bg-[#0c1424]"
         >
-          <div className="relative overflow-x-auto">
-            <table className="w-full min-w-[520px] text-xs">
-              <thead>
-                <tr className="text-left text-zinc-400 border-b border-zinc-800/80">
-                  <th className="p-2">Set</th>
-                  <th className="p-2">Reps</th>
-                  <th className="p-2">Weight (kg)</th>
-                  <th className="p-2">RPE (1–10)</th>
-                  <th className="p-2">Done</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sets[active]!.map((x, j) => (
-                  <tr
-                    key={j}
-                    className={cn(
-                      "border-t border-zinc-800/60",
-                      x.done && "bg-emerald-500/5"
-                    )}
-                  >
-                    <td className="p-2 font-bold text-white">{j + 1}</td>
-                    <td className="p-2">
-                      <Input
-                        type="number"
-                        className="w-20"
-                        value={x.reps}
-                        onChange={(e) =>
-                          upd(active, j, { reps: Number(e.target.value) })
-                        }
-                      />
-                    </td>
-                    <td className="p-2">
-                      <Input
-                        type="number"
-                        step="2.5"
-                        className="w-24"
-                        value={x.weight}
-                        onChange={(e) =>
-                          upd(active, j, { weight: Number(e.target.value) })
-                        }
-                      />
-                    </td>
-                    <td className="p-2">
-                      <Input
-                        type="number"
-                        min={1}
-                        max={10}
-                        className="w-20"
-                        value={x.rpe}
-                        onChange={(e) =>
-                          upd(active, j, { rpe: Number(e.target.value) })
-                        }
-                      />
-                    </td>
-                    <td className="p-2">
-                      <Checkbox
-                        checked={x.done}
-                        onCheckedChange={(v) => {
-                          upd(active, j, { done: !!v });
-                          if (v)
-                            toast.success(
-                              `Set ${j + 1} completed — rest ${items[active]!.rest}`
-                            );
-                        }}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-3 text-[11px] text-zinc-400">
-            RPE: Rate of Perceived Exertion (1-10), 10 means maximum effort with no reps in reserve.
-          </p>
+          <LiveExerciseSetTable
+            exercise={activeExercise}
+            sets={currentSets}
+            onUpdateSet={(j, patch) => {
+              if (activeExercise) {
+                updateSetRow(activeExercise.exerciseId, j, patch);
+              }
+            }}
+          />
         </Panel>
       </div>
     </OPage>

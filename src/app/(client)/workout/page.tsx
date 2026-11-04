@@ -13,7 +13,9 @@ import {
   Dumbbell,
   X,
   Flame,
+  Activity,
 } from "lucide-react";
+import { formatTime } from "@/lib/format";
 import { api } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ops/kit";
@@ -250,6 +252,48 @@ export default function ClientWorkoutsPage() {
   const availabilities = data?.data?.availabilities || [];
   const ptPackage = data?.data?.ptPackage || null;
 
+  // Live session synchronization for Customer (UC-47.1 / AF-2)
+  const { data: liveRes } = useSWR<{ data: any } | any>(
+    "/api/workout-plans/customer/active-live-session",
+    (url: string) => api.get(url),
+    { refreshInterval: 5000 }
+  );
+  const activeLiveSession =
+    (liveRes && "data" in liveRes ? liveRes.data : liveRes) || null;
+
+  const [liveElapsedSeconds, setLiveElapsedSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!activeLiveSession?.isLive || !activeLiveSession?.startedAt) {
+      setLiveElapsedSeconds(0);
+      return;
+    }
+
+    if (activeLiveSession.isPaused) {
+      setLiveElapsedSeconds(activeLiveSession.elapsedSeconds || 0);
+      return;
+    }
+
+    const baseElapsed = activeLiveSession.elapsedSeconds || 0;
+    const fetchTimestamp = Date.now();
+    setLiveElapsedSeconds(baseElapsed);
+
+    const timer = setInterval(() => {
+      const deltaSeconds = Math.floor((Date.now() - fetchTimestamp) / 1000);
+      setLiveElapsedSeconds(baseElapsed + deltaSeconds);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [
+    activeLiveSession?.isLive,
+    activeLiveSession?.startedAt,
+    activeLiveSession?.isPaused,
+    activeLiveSession?.elapsedSeconds,
+  ]);
+
+  const liveMm = String(Math.floor(liveElapsedSeconds / 60)).padStart(2, "0");
+  const liveSs = String(liveElapsedSeconds % 60).padStart(2, "0");
+
   // Selected session
   const selectedSession = useMemo(() => {
     if (!selectedSessionId) return null;
@@ -472,6 +516,42 @@ export default function ClientWorkoutsPage() {
       {/* TAB CONTENT: CALENDAR OR ROADMAP */}
       {activeTab === "calendar" ? (
         <>
+          {/* LIVE WORKOUT ACTIVITY BANNER (UC-47.1 / AF-2) */}
+          {activeLiveSession && activeLiveSession.isLive && (
+            <div className="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 sm:p-5 text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5">
+                <div className="relative flex size-12 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shrink-0">
+                  <Activity className="size-6 animate-pulse" />
+                  <span className="absolute -top-1 -right-1 flex size-3">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full size-3 bg-emerald-500"></span>
+                  </span>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                      Phiên tập trực tiếp đang diễn ra
+                    </span>
+                    {activeLiveSession.isPaused && (
+                      <span className="text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                        Tạm dừng
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm sm:text-base font-bold text-white mt-0.5">
+                    Buổi tập trực tiếp cùng HLV {activeLiveSession.trainerName} đang diễn ra. Bắt đầu lúc {formatTime(activeLiveSession.startedAt)}!
+                  </p>
+                  <p className="text-xs text-zinc-300 mt-0.5">
+                    Thời gian đã tập: <span className="font-mono font-bold text-emerald-300">{liveMm}:{liveSs}</span>
+                    {activeLiveSession.planName && (
+                      <span className="ml-2 text-zinc-400">• {activeLiveSession.planName}</span>
+                    )}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* KPI METRICS & PT PACKAGE INFO */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {/* Completed */}
