@@ -39,6 +39,7 @@ import {
   getSessionLocalDateStr,
   getSessionTimeStatus,
   findSessionInSlot,
+  isSessionReviewed,
 } from "./calendar-utils";
 import { SessionDetailModal } from "./SessionDetailModal";
 import { LessonPlanModal } from "./LessonPlanModal";
@@ -726,15 +727,30 @@ export function TrainerCalendar() {
                                 >
                                   <span>Start Session →</span>
                                 </Link>
-                              ) : isCompleted ? (
-                                <Link
-                                  href={`/trainer/sessions/${s.sessionId}/feedback`}
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="flex w-full items-center justify-center gap-1 rounded-lg border border-zinc-700/70 bg-zinc-800/70 py-1.5 text-[10px] font-semibold text-zinc-200 hover:border-cyan-500/40 hover:bg-cyan-500/10 hover:text-cyan-300 transition-all text-center"
-                                >
-                                  <span>Review →</span>
-                                </Link>
-                              ) : (
+                              ) : isCompleted ? (() => {
+                                const isReviewed = isSessionReviewed(s);
+                                return (
+                                  <Link
+                                    href={`/trainer/sessions/${s.sessionId}/feedback`}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className={cn(
+                                      "flex w-full items-center justify-center gap-1 rounded-lg py-1 text-[10px] font-semibold transition-all text-center border",
+                                      isReviewed
+                                        ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 hover:border-emerald-500/60 shadow-sm"
+                                        : "border-zinc-700/70 bg-zinc-800/70 text-zinc-300 hover:border-cyan-500/40 hover:bg-cyan-500/10 hover:text-cyan-300"
+                                    )}
+                                  >
+                                    {isReviewed ? (
+                                      <>
+                                        <CheckCircle2 className="size-3 text-emerald-400" />
+                                        <span>Reviewed ✓</span>
+                                      </>
+                                    ) : (
+                                      <span>Review →</span>
+                                    )}
+                                  </Link>
+                                );
+                              })() : (
                                 <div className="text-[10px] text-zinc-500 font-mono text-center py-1">
                                   {s.status}
                                 </div>
@@ -952,15 +968,30 @@ export function TrainerCalendar() {
                                     >
                                       <span>Start Session →</span>
                                     </Link>
-                                  ) : isCompleted ? (
-                                    <Link
-                                      href={`/trainer/sessions/${s.sessionId}/feedback`}
-                                      onClick={(e) => e.stopPropagation()}
-                                      className="flex w-full items-center justify-center gap-1 rounded-md border border-zinc-700/70 bg-zinc-800/70 py-1 text-[10px] font-semibold text-zinc-200 hover:border-cyan-500/40 hover:bg-cyan-500/10 hover:text-cyan-300 transition-all text-center"
-                                    >
+                                  ) : isCompleted ? (() => {
+                                const isReviewed = isSessionReviewed(s);
+                                return (
+                                  <Link
+                                    href={`/trainer/sessions/${s.sessionId}/feedback`}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className={cn(
+                                      "flex w-full items-center justify-center gap-1 rounded-lg py-1 text-[10px] font-semibold transition-all text-center border",
+                                      isReviewed
+                                        ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 hover:border-emerald-500/60 shadow-sm"
+                                        : "border-zinc-700/70 bg-zinc-800/70 text-zinc-300 hover:border-cyan-500/40 hover:bg-cyan-500/10 hover:text-cyan-300"
+                                    )}
+                                  >
+                                    {isReviewed ? (
+                                      <>
+                                        <CheckCircle2 className="size-3 text-emerald-400" />
+                                        <span>Reviewed ✓</span>
+                                      </>
+                                    ) : (
                                       <span>Review →</span>
-                                    </Link>
-                                  ) : (
+                                    )}
+                                  </Link>
+                                );
+                              })() : (
                                     <div className="text-[10px] text-zinc-500 font-mono text-center py-0.5">
                                       Slot {slot.slotNumber}
                                     </div>

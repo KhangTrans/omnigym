@@ -74,6 +74,7 @@ export interface PersonalSessionItem {
   workoutPlanDetails?: PersonalSessionExerciseItem[];
   isAdvanceBookingCompliant: boolean;
   isVerifiedCompleted: boolean;
+  isReviewed?: boolean;
 }
 
 export interface PersonalDayOffItem {

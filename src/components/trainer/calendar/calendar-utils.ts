@@ -224,3 +224,20 @@ export function findSessionInSlot(
     return Math.abs(sTotalMin - slotStartMin) <= 45;
   });
 }
+
+// Check if a completed session has trainer evaluation review
+export function isSessionReviewed(session: PersonalSessionItem): boolean {
+  if (session.isReviewed) return true;
+  if (session.rpeScore !== null && session.rpeScore !== undefined) return true;
+  if (!session.sessionNotes) return false;
+  try {
+    const p = JSON.parse(session.sessionNotes);
+    return Boolean(
+      p &&
+        typeof p === "object" &&
+        (p.strengths || p.techniqueScore || p.rpeScore)
+    );
+  } catch {
+    return false;
+  }
+}
