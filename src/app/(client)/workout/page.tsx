@@ -30,6 +30,7 @@ import {
   ScheduledExercise,
   CustomerSessionVerifyModal,
   CustomerRescheduleModal,
+  CustomerSessionFeedbackModal,
 } from "@/components/customer/schedule";
 import { RoadmapTab, RoadmapExercise } from "@/components/customer/roadmap";
 
@@ -141,6 +142,10 @@ export default function ClientWorkoutsPage() {
   // Session verification modal (UC-32)
   const [verifyModalOpen, setVerifyModalOpen] = useState(false);
   const [verifyingSession, setVerifyingSession] = useState<CustomerScheduleSession | null>(null);
+
+  // Post-Session Feedback modal (UC-62)
+  const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
+  const [feedbackSession, setFeedbackSession] = useState<CustomerScheduleSession | null>(null);
 
   // Reschedule eligibility check (BR-042: At least 4 hours advance notice, not in past, not pending)
   const isRescheduleDisabled = useMemo(() => {
@@ -599,8 +604,18 @@ export default function ClientWorkoutsPage() {
                   selectedSessionId={selectedSessionId}
                   onSelectSession={(session) => {
                     setSelectedSessionId(session.id);
-                    setModalSession(session);
-                    setSessionDetailModalOpen(true);
+                    if (session.status === "COMPLETED") {
+                      setFeedbackSession(session);
+                      setFeedbackModalOpen(true);
+                    } else {
+                      setModalSession(session);
+                      setSessionDetailModalOpen(true);
+                    }
+                  }}
+                  onViewFeedback={(session) => {
+                    setSelectedSessionId(session.id);
+                    setFeedbackSession(session);
+                    setFeedbackModalOpen(true);
                   }}
                 />
               )}
@@ -853,7 +868,8 @@ export default function ClientWorkoutsPage() {
                   );
                 })()}
 
-                {/* Exercise List */}
+                {/* Exercise List - Only displayed for upcoming sessions */}
+                {modalSession.status !== "COMPLETED" && (
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between px-0.5">
                     <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
@@ -967,7 +983,8 @@ export default function ClientWorkoutsPage() {
                     </div>
                   )}
                 </div>
-              </div>
+
+                )}              </div>
 
               {/* Modal Footer */}
               <div className="p-4 sm:px-6 border-t border-white/[0.07] flex justify-between items-center gap-2 bg-[#111622] shrink-0">
@@ -1048,6 +1065,20 @@ export default function ClientWorkoutsPage() {
                 );
               }
             }}
+          />,
+          document.body
+        )}
+
+      {/* UC-62: CUSTOMER SESSION FEEDBACK MODAL */}
+      {feedbackModalOpen && feedbackSession && isClient &&
+        createPortal(
+          <CustomerSessionFeedbackModal
+            isOpen={feedbackModalOpen}
+            onClose={() => {
+              setFeedbackModalOpen(false);
+              setFeedbackSession(null);
+            }}
+            session={feedbackSession}
           />,
           document.body
         )}
