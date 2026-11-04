@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   Dumbbell,
   FileText,
+  History,
   Info,
   Layers,
   Pencil,
@@ -221,6 +222,14 @@ export function TrainerLessonPlanDetail() {
       parent={PLANS_PARENT}
       actions={
         <div className="flex items-center gap-2">
+          <ButtonLink
+            variant="outline"
+            to="/trainer/lesson-plans/$id/versions"
+            params={{ id: plan.id }}
+          >
+            <History className="w-3.5 h-3.5 mr-1" />
+            <span>Version History</span>
+          </ButtonLink>
           {plan.status !== "ARCHIVED" && (
             <ButtonLink
               variant="outline"

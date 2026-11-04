@@ -112,7 +112,7 @@ export function TrainerRescheduleCreate() {
       return;
     }
 
-    // 3. Current session 4-hour rule (BR-042, BR-043)
+    // 3. Current session 4-hour rule (BR-042)
     const fourHoursMs = 4 * 60 * 60 * 1000;
     if (currentStart - Date.now() < fourHoursMs) {
       setFormError(
