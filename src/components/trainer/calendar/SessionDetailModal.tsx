@@ -57,10 +57,26 @@ export function SessionDetailModal({
     }
   }, [session]);
 
+  const timeUntilStartHours = session
+    ? (new Date(session.startTime).getTime() - Date.now()) / (1000 * 60 * 60)
+    : 0;
+  const isWithin12Hours = timeUntilStartHours <= 12;
+  const isUnder4HoursOrPast = timeUntilStartHours < 4;
+  const isRescheduleLimitReached = (session?.rescheduleCount || 0) >= 2;
+  const isRescheduleDisabled = isUnder4HoursOrPast || isRescheduleLimitReached;
+
   const handleOpenReschedule = () => {
     if (!session) return;
     const fourHoursMs = 4 * 60 * 60 * 1000;
+    const twelveHoursMs = 12 * 60 * 60 * 1000;
     const timeUntilStart = new Date(session.startTime).getTime() - Date.now();
+    if (timeUntilStart > twelveHoursMs) {
+      setToastMessage(
+        "Reschedule proposals are only permitted for sessions starting within 12 hours."
+      );
+      setTimeout(() => setToastMessage(null), 4000);
+      return;
+    }
     if (timeUntilStart < fourHoursMs) {
       setToastMessage(
         "Rescheduling is only permitted at least 4 hours prior to session start time."
@@ -236,13 +252,28 @@ export function SessionDetailModal({
 
         {/* Action buttons */}
         <div className="mt-5 pt-3.5 border-t border-white/[0.07] flex flex-col gap-2.5 w-full shrink-0">
-          {session.status === "SCHEDULED" && !session.rescheduleTime && (
+          {session.status === "SCHEDULED" && !session.rescheduleTime && isWithin12Hours && (
             <button
               type="button"
-              onClick={handleOpenReschedule}
-              className="w-full h-9 rounded-xl border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+              disabled={isRescheduleDisabled}
+              onClick={() => {
+                if (!isRescheduleDisabled) handleOpenReschedule();
+              }}
+              className={cn(
+                "w-full h-9 rounded-xl border font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-xs",
+                isRescheduleDisabled
+                  ? "border-white/[0.08] bg-white/[0.03] text-zinc-500 cursor-not-allowed opacity-40 select-none shadow-none"
+                  : "border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 cursor-pointer"
+              )}
+              title={
+                isRescheduleLimitReached
+                  ? "Buổi tập đã đạt giới hạn dời lịch tối đa (2 lần) theo quy định"
+                  : isUnder4HoursOrPast
+                  ? "Không thể dời lịch ca dạy đã qua hoặc cách giờ dạy dưới 4 tiếng"
+                  : "Đề xuất dời lịch ca dạy"
+              }
             >
-              <Clock className="size-3.5 text-amber-400 shrink-0" />
+              <Clock className={cn("size-3.5 shrink-0", isRescheduleDisabled ? "text-zinc-500" : "text-amber-400")} />
               <span>Request Reschedule</span>
             </button>
           )}
