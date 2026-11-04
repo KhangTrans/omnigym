@@ -208,6 +208,9 @@ export function useScheduleSession({
 
     return STANDARD_SLOTS.map((slot) => {
       const bookedSession = existingSessions.find((s) => {
+        if (s.slotNumber === slot.slotNumber) {
+          return true;
+        }
         if (
           s.sessionNotes &&
           s.sessionNotes.includes(`[Slot ${slot.slotNumber} `)
