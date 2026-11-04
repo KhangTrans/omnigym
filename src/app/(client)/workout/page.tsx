@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useMemo, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -11,6 +11,8 @@ import {
   Video,
   Loader2,
   Dumbbell,
+  Award,
+  Sparkles,
   X,
   Flame,
 } from "lucide-react";
@@ -84,6 +86,29 @@ function formatRestTime(seconds?: number): string {
   return s > 0 ? `${m}m ${s}s` : `${m} mins`;
 }
 
+interface ParsedTrainerFeedback {
+  techniqueScore?: number;
+  focusScore?: number;
+  enduranceScore?: number;
+  rpeScore?: number;
+  strengths: string;
+  improvements?: string;
+  recoveryAdvice?: string;
+  nextSessionAdjustments?: string[];
+}
+
+function parseTrainerFeedback(rawNotes?: string | null): ParsedTrainerFeedback | string | null {
+  if (!rawNotes) return null;
+  try {
+    const parsed = JSON.parse(rawNotes);
+    if (parsed && typeof parsed === "object" && parsed.strengths) {
+      return parsed as ParsedTrainerFeedback;
+    }
+  } catch {
+    // raw plain text note
+  }
+  return rawNotes;
+}
 export default function ClientWorkoutsPage() {
   // Tab chuyển đổi giữa Lịch tập tuần và Lộ trình rèn luyện
   const [activeTab, setActiveTab] = useState<"calendar" | "roadmap">("calendar");
@@ -713,17 +738,120 @@ export default function ClientWorkoutsPage() {
                   </div>
                 </div>
 
-                {/* Trainer Notes */}
-                {modalSession.sessionNotes && (
-                  <div className="p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-xs text-amber-300 flex items-start gap-2.5">
-                    <span className="font-bold uppercase tracking-wider text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/30 shrink-0 mt-0.5">
-                      Trainer Notes
-                    </span>
-                    <span className="leading-relaxed flex-1">
-                      {modalSession.sessionNotes}
-                    </span>
-                  </div>
-                )}
+                {/* Trainer Post-Session Evaluation / Notes (UC-47.3) */}
+                {(() => {
+                  const parsed = parseTrainerFeedback(modalSession.sessionNotes);
+                  if (!parsed) return null;
+
+                  if (typeof parsed === "string") {
+                    return (
+                      <div className="p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-xs text-amber-300 flex items-start gap-2.5">
+                        <span className="font-bold uppercase tracking-wider text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded border border-amber-500/30 shrink-0 mt-0.5">
+                          Trainer Notes
+                        </span>
+                        <span className="leading-relaxed flex-1">{parsed}</span>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div className="p-4 sm:p-5 rounded-2xl bg-zinc-900/80 border border-emerald-500/30 space-y-4 shadow-lg shadow-emerald-500/5">
+                      <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                        <div className="flex items-center gap-2">
+                          <div className="size-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                            <Award className="size-4" />
+                          </div>
+                          <div>
+                            <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+                              Trainer Post-Session Evaluation
+                            </h4>
+                            <p className="text-[11px] text-zinc-400">
+                              Professional feedback recorded by Coach {modalSession.trainerName}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md uppercase">
+                          Evaluated
+                        </span>
+                      </div>
+
+                      {/* 4 Score Metrics */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div className="p-2.5 rounded-xl bg-zinc-950/60 border border-white/[0.06] text-center">
+                          <span className="text-[10px] uppercase font-bold text-zinc-400 block tracking-wider">
+                            Technique
+                          </span>
+                          <span className="text-base font-black font-mono text-emerald-400 block mt-0.5">
+                            {parsed.techniqueScore ?? 8}<span className="text-xs text-zinc-500 font-normal">/10</span>
+                          </span>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-zinc-950/60 border border-white/[0.06] text-center">
+                          <span className="text-[10px] uppercase font-bold text-zinc-400 block tracking-wider">
+                            Focus
+                          </span>
+                          <span className="text-base font-black font-mono text-cyan-400 block mt-0.5">
+                            {parsed.focusScore ?? 8}<span className="text-xs text-zinc-500 font-normal">/10</span>
+                          </span>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-zinc-950/60 border border-white/[0.06] text-center">
+                          <span className="text-[10px] uppercase font-bold text-zinc-400 block tracking-wider">
+                            Endurance
+                          </span>
+                          <span className="text-base font-black font-mono text-purple-400 block mt-0.5">
+                            {parsed.enduranceScore ?? 7}<span className="text-xs text-zinc-500 font-normal">/10</span>
+                          </span>
+                        </div>
+                        <div className="p-2.5 rounded-xl bg-zinc-950/60 border border-white/[0.06] text-center">
+                          <span className="text-[10px] uppercase font-bold text-zinc-400 block tracking-wider">
+                            Exertion
+                          </span>
+                          <span className="text-base font-black font-mono text-emerald-400 block mt-0.5">
+                            {parsed.rpeScore ?? 7}<span className="text-xs text-zinc-500 font-normal">/10</span>
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Strengths */}
+                      <div className="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/15 space-y-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                          <CheckCircle className="size-3" />
+                          <span>Member Performance & Attitude</span>
+                        </span>
+                        <p className="text-xs text-zinc-200 leading-relaxed">
+                          {parsed.strengths}
+                        </p>
+                      </div>
+
+                      {/* Improvements / Form Correction */}
+                      {parsed.improvements && (
+                        <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/15 space-y-1">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                            <AlertCircle className="size-3" />
+                            <span>Form Correction & Technical Errors</span>
+                          </span>
+                          <p className="text-xs text-zinc-200 leading-relaxed">
+                            {parsed.improvements}
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Additional Notes */}
+                      {parsed.recoveryAdvice && (
+                        <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                            <Sparkles className="size-3" />
+                            <span>Additional Notes</span>
+                          </span>
+                          <p className="text-xs text-zinc-200 leading-relaxed">
+                            {parsed.recoveryAdvice}
+                          </p>
+                        </div>
+                      )}
+
+
+                    </div>
+                  );
+                })()}
 
                 {/* Exercise List */}
                 <div className="space-y-3.5">

@@ -20,7 +20,7 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PersonalSessionItem } from "./types";
-import { formatTime, formatFullDate, getSessionTimeStatus } from "./calendar-utils";
+import { formatTime, formatFullDate, getSessionTimeStatus, isSessionReviewed } from "./calendar-utils";
 import { TrainerRescheduleModal } from "./TrainerRescheduleModal";
 
 interface SessionDetailModalProps {
