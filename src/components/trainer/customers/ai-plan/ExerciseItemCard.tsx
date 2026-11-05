@@ -12,8 +12,16 @@ import {
   Sparkles,
   Plus,
   Info,
+  MoreVertical,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { ExerciseItem, getEnrichedSetNote } from "./types";
 
 interface ExerciseItemCardProps {
@@ -53,51 +61,52 @@ export function ExerciseItemCard({
       )}
     >
       {/* Exercise Header */}
-      <div className="p-3.5 bg-[#111622]/70 border-b border-white/[0.06] flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-start sm:items-center gap-3 min-w-0">
+      <div className="p-3.5 bg-[#111622]/70 border-b border-white/[0.06] flex items-start sm:items-center justify-between gap-3">
+        {/* Left: exercise index & title & badges */}
+        <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
           <span className="flex items-center justify-center size-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold text-xs shrink-0 mt-0.5 sm:mt-0 font-mono">
             {String(eIdx + 1).padStart(2, "0")}
           </span>
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="font-bold text-xs sm:text-sm text-white">
+              <h4 className="font-bold text-xs sm:text-sm text-white truncate">
                 {ex.exerciseName}
               </h4>
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.05] text-zinc-300 border border-white/[0.08]">
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.05] text-zinc-300 border border-white/[0.08] shrink-0">
                 {ex.muscleGroup}
               </span>
 
               {/* Badges indicating modification state */}
               {ex.isReplaced ? (
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center gap-1 shrink-0">
                   <RefreshCw className="size-2.5" />
-                  Replaced by Trainer
+                  Replaced
                 </span>
               ) : ex.isCustomAdded ? (
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1 shrink-0">
                   <Plus className="size-2.5" />
-                  Custom Added
+                  Added
                 </span>
               ) : ex.isCustomized ? (
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1 shrink-0">
                   <Pencil className="size-2.5" />
-                  Trainer Edited
+                  Edited
                 </span>
               ) : (
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.05] text-zinc-400 border border-white/[0.08] flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.05] text-zinc-400 border border-white/[0.08] flex items-center gap-1 shrink-0">
                   <Sparkles className="size-2.5 text-emerald-400" />
-                  AI Suggested
+                  AI
                 </span>
               )}
             </div>
 
             {ex.isReplaced && ex.originalExerciseName && (
-              <p className="text-[10px] text-zinc-400 mt-0.5">
+              <p className="text-[10px] text-zinc-400 mt-0.5 truncate">
                 Replaces: <span className="line-through text-zinc-500">{ex.originalExerciseName}</span>
               </p>
             )}
 
-            <div className="flex items-center gap-2.5 mt-1 text-[11px] text-zinc-400 flex-wrap">
+            <div className="flex items-center gap-2 sm:gap-2.5 mt-1 text-[11px] text-zinc-400 flex-wrap">
               <span className="flex items-center gap-1">
                 <Clock className="size-3 text-zinc-500" />
                 Rest: <strong className="text-zinc-300 font-medium">{ex.restSeconds || 60}s</strong>
@@ -122,8 +131,84 @@ export function ExerciseItemCard({
           </div>
         </div>
 
-        {/* Action buttons toolbar: Swap, Edit, Move, Delete */}
-        <div className="flex items-center gap-1.5 flex-wrap w-full md:w-auto justify-end md:justify-start pt-2.5 md:pt-0 border-t border-white/[0.06] md:border-t-0 shrink-0">
+        {/* 1. MOBILE 3-DOTS ACTION MENU (Shown on mobile screens < md) */}
+        <div className="flex md:hidden items-center shrink-0">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="size-8 rounded-lg bg-[#090d14] hover:bg-white/[0.08] active:scale-95 border border-white/[0.08] text-zinc-300 hover:text-white transition flex items-center justify-center cursor-pointer shadow-xs"
+                aria-label="More exercise actions"
+              >
+                <MoreVertical className="size-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52 bg-[#111622] border-white/[0.1] shadow-2xl p-1.5 z-50">
+              {ex.videoUrl && (
+                <DropdownMenuItem
+                  onClick={() => onOpenVideo(ex)}
+                  className="text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 cursor-pointer flex items-center gap-2 py-2"
+                >
+                  <Play className="size-3.5 fill-emerald-400 text-emerald-400" />
+                  <span>Watch Demo Video</span>
+                </DropdownMenuItem>
+              )}
+
+              <DropdownMenuItem
+                onClick={() => onEditParameters(dayIndex, eIdx)}
+                className="text-zinc-200 hover:text-white cursor-pointer flex items-center gap-2 py-2"
+              >
+                <Pencil className="size-3.5 text-emerald-400" />
+                <span>Edit Sets &amp; Weights</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
+                onClick={() => onSwapExercise(dayIndex, eIdx)}
+                className="text-blue-300 hover:text-blue-200 hover:bg-blue-500/10 cursor-pointer flex items-center gap-2 py-2"
+              >
+                <RefreshCw className="size-3.5 text-blue-400" />
+                <span>Swap Exercise</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
+                onClick={() => onMoveExercise(dayIndex, eIdx, -1)}
+                disabled={eIdx === 0}
+                className={cn(
+                  "text-zinc-300 cursor-pointer flex items-center gap-2 py-2",
+                  eIdx === 0 && "opacity-40 pointer-events-none"
+                )}
+              >
+                <ArrowUp className="size-3.5 text-zinc-400" />
+                <span>Move Up</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
+                onClick={() => onMoveExercise(dayIndex, eIdx, 1)}
+                disabled={eIdx === totalExercises - 1}
+                className={cn(
+                  "text-zinc-300 cursor-pointer flex items-center gap-2 py-2",
+                  eIdx === totalExercises - 1 && "opacity-40 pointer-events-none"
+                )}
+              >
+                <ArrowDown className="size-3.5 text-zinc-400" />
+                <span>Move Down</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator className="bg-white/[0.08] my-1" />
+
+              <DropdownMenuItem
+                onClick={() => onDeleteExercise(dayIndex, eIdx)}
+                className="text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer flex items-center gap-2 py-2"
+              >
+                <Trash2 className="size-3.5" />
+                <span>Remove Exercise</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        {/* 2. DESKTOP ACTION BUTTONS TOOLBAR (Shown on desktop >= md) */}
+        <div className="hidden md:flex items-center gap-1.5 shrink-0">
           {/* Video button */}
           {ex.videoUrl && (
             <button
