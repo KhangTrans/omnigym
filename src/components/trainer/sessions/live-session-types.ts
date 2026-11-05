@@ -37,7 +37,6 @@ export interface SetRow {
   setNumber: number;
   reps: number;
   weight: number;
-  rpe: number;
   done: boolean;
 }
 
@@ -59,7 +58,6 @@ export interface WorkoutSessionLogsResponse {
   status: string;
   totalVolumeKg: number;
   estimatedCalories: number;
-  rpeScore?: number | null;
   sessionNotes?: string | null;
   completedSetsCount: number;
   totalSetsCount: number;

@@ -13,8 +13,6 @@ import {
   Repeat,
   Weight,
   ChevronRight,
-  Info,
-  Filter,
 } from "lucide-react";
 import { RoadmapDaySchedule, RoadmapExercise } from "./types";
 import { cn } from "@/lib/utils";
@@ -29,7 +27,7 @@ export function RoadmapScheduleList({
   schedule,
   onSelectExercise,
 }: RoadmapScheduleListProps) {
-  // Bộ lọc theo ngày (0: Xem toàn bộ các ngày)
+  // Day filter (0: View all scheduled days)
   const [selectedDay, setSelectedDay] = useState<number>(0);
 
   if (!schedule || schedule.length === 0) {
@@ -37,10 +35,10 @@ export function RoadmapScheduleList({
       <div className="w-full rounded-2xl bg-zinc-900/60 border border-zinc-800 p-8 text-center space-y-3">
         <Dumbbell className="w-10 h-10 text-zinc-600 mx-auto" />
         <h3 className="text-base font-semibold text-zinc-300">
-          Chưa có bài tập nào được phân chia theo buổi
+          No exercises scheduled yet
         </h3>
         <p className="text-sm text-zinc-500 max-w-md mx-auto">
-          Huấn luyện viên đang hoàn thiện cấu trúc bài tập cho các ngày trong tuần.
+          Your personal trainer is currently finalizing the workout routine for each training day.
         </p>
       </div>
     );
@@ -58,7 +56,7 @@ export function RoadmapScheduleList({
         <div className="flex items-center gap-2">
           <CalendarDays className="w-5 h-5 text-emerald-400" />
           <h2 className="text-lg font-bold text-white tracking-tight">
-            Lịch phân bổ bài tập theo tuần
+            Weekly Workout Breakdown
           </h2>
         </div>
 
@@ -74,7 +72,7 @@ export function RoadmapScheduleList({
                 : "bg-zinc-800/80 text-zinc-300 hover:bg-zinc-800 hover:text-white"
             )}
           >
-            Tất cả các buổi ({schedule.length})
+            All Sessions ({schedule.length})
           </button>
           {schedule.map((day) => {
             let shortDate: string | null = null;
@@ -136,7 +134,19 @@ export function RoadmapScheduleList({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-zinc-800/60">
               <div className="flex items-center gap-3 min-w-0">
                 <span className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold text-sm flex items-center justify-center shrink-0">
-                  {day.dayOfWeek === 8 ? "CN" : `T${day.dayOfWeek}`}
+                  {day.dayOfWeek === 8
+                    ? "SUN"
+                    : day.dayOfWeek === 2
+                    ? "MON"
+                    : day.dayOfWeek === 3
+                    ? "TUE"
+                    : day.dayOfWeek === 4
+                    ? "WED"
+                    : day.dayOfWeek === 5
+                    ? "THU"
+                    : day.dayOfWeek === 6
+                    ? "FRI"
+                    : "SAT"}
                 </span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -150,7 +160,7 @@ export function RoadmapScheduleList({
                       </span>
                     ) : (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-zinc-800 text-zinc-400 border border-zinc-700/60">
-                        Chưa có lịch hẹn
+                        No session scheduled
                       </span>
                     )}
                   </div>
@@ -162,7 +172,9 @@ export function RoadmapScheduleList({
                       </span>
                     )}
                     {day.sessionTime && <span>•</span>}
-                    <span>{day.totalExercises} bài tập rèn luyện</span>
+                    <span>
+                      {day.totalExercises} {day.totalExercises > 1 ? "exercises" : "exercise"}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -173,18 +185,18 @@ export function RoadmapScheduleList({
                   {day.sessionStatus === "COMPLETED" && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      Đã hoàn thành
+                      Completed
                     </span>
                   )}
                   {day.sessionStatus === "SCHEDULED" && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30">
                       <Clock className="w-3.5 h-3.5" />
-                      Sắp diễn ra
+                      Scheduled
                     </span>
                   )}
                   {day.sessionStatus === "IN_PROGRESS" && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 animate-pulse">
-                      Đang tập luyện
+                      In Progress
                     </span>
                   )}
                 </div>
@@ -198,7 +210,7 @@ export function RoadmapScheduleList({
                 const weightDisplay =
                   exercise.targetWeightKg && exercise.targetWeightKg > 0
                     ? `${exercise.targetWeightKg} kg`
-                    : "Tự trọng";
+                    : "Bodyweight";
 
                 return (
                   <div
@@ -238,7 +250,7 @@ export function RoadmapScheduleList({
                       {hasVideo && (
                         <span
                           className="shrink-0 p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 group-hover:bg-emerald-500/20 transition-colors"
-                          title="Xem video hướng dẫn kỹ thuật"
+                          title="View technique guide video"
                         >
                           <PlayCircle className="w-4 h-4" />
                         </span>
@@ -250,7 +262,7 @@ export function RoadmapScheduleList({
                       <div className="space-y-0.5">
                         <span className="text-[10px] uppercase tracking-wider text-zinc-400 flex items-center justify-center gap-0.5">
                           <Layers className="w-3 h-3 text-emerald-400" />
-                          Hiệp
+                          Sets
                         </span>
                         <p className="text-xs font-bold text-zinc-200">
                           {exercise.targetSets}
@@ -270,7 +282,7 @@ export function RoadmapScheduleList({
                       <div className="space-y-0.5">
                         <span className="text-[10px] uppercase tracking-wider text-zinc-400 flex items-center justify-center gap-0.5">
                           <Weight className="w-3 h-3 text-emerald-400" />
-                          Mức tạ
+                          Weight
                         </span>
                         <p className="text-xs font-bold text-zinc-200 truncate" title={weightDisplay}>
                           {weightDisplay}
@@ -280,7 +292,7 @@ export function RoadmapScheduleList({
                       <div className="space-y-0.5">
                         <span className="text-[10px] uppercase tracking-wider text-zinc-400 flex items-center justify-center gap-0.5">
                           <Timer className="w-3 h-3 text-emerald-400" />
-                          Nghỉ
+                          Rest
                         </span>
                         <p className="text-xs font-bold text-zinc-200">
                           {exercise.restSeconds || 60}s
@@ -290,7 +302,7 @@ export function RoadmapScheduleList({
 
                     {/* Footer cue */}
                     <div className="mt-2.5 flex items-center justify-end text-[11px] text-zinc-400 group-hover:text-emerald-400 transition-colors">
-                      <span>Chi tiết động tác</span>
+                      <span>Exercise details</span>
                       <ChevronRight className="w-3.5 h-3.5 ml-0.5 group-hover:translate-x-0.5 transition-transform" />
                     </div>
                   </div>

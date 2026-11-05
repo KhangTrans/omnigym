@@ -262,7 +262,7 @@ export function RestTimerWidget({
               placeholder="+ Sec"
               value={customSecondsInput}
               onChange={(e) => setCustomSecondsInput(e.target.value)}
-              className="h-7 w-20 text-xs bg-[#090d14] border-white/10 text-white placeholder:text-zinc-600"
+              className="h-7 w-20 text-xs bg-[#090d14] border-white/10 text-white placeholder:text-zinc-600 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
             <Button
               type="submit"

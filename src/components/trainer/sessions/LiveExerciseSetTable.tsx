@@ -105,7 +105,7 @@ export function LiveExerciseSetTable({
                           step="0.5"
                           min={0}
                           max={300}
-                          className="w-20 h-8 text-center text-xs font-mono font-bold bg-[#0c1424] border-white/10 text-white focus-visible:border-emerald-500/50"
+                          className="w-20 h-8 text-center text-xs font-mono font-bold bg-[#0c1424] border-white/10 text-white focus-visible:border-emerald-500/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                           value={row.weight}
                           onChange={(e) => {
                             const val = parseFloat(e.target.value);
@@ -147,7 +147,7 @@ export function LiveExerciseSetTable({
                           step="1"
                           min={1}
                           max={50}
-                          className="w-16 h-8 text-center text-xs font-mono font-bold bg-[#0c1424] border-white/10 text-white focus-visible:border-emerald-500/50"
+                          className="w-16 h-8 text-center text-xs font-mono font-bold bg-[#0c1424] border-white/10 text-white focus-visible:border-emerald-500/50 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                           value={row.reps}
                           onChange={(e) => {
                             const val = parseInt(e.target.value, 10);
