@@ -66,25 +66,25 @@ export function ExercisePickerModal({
   if (!pickerModal.isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto overscroll-contain">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 overflow-y-auto overscroll-contain">
       <div
         className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
-      <div className="relative w-full max-w-2xl rounded-2xl bg-[#111622] border border-white/[0.1] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[88vh] my-auto">
+      <div className="relative w-full max-w-2xl rounded-t-2xl sm:rounded-2xl bg-[#111622] border border-white/[0.1] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[94vh] sm:max-h-[88vh] my-0 sm:my-auto">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08] bg-[#111622] sticky top-0 z-20">
-          <div className="space-y-0.5">
+        <div className="flex items-center justify-between px-4 py-3 sm:px-5 sm:py-4 border-b border-white/[0.08] bg-[#111622] sticky top-0 z-20 shrink-0">
+          <div className="space-y-0.5 min-w-0 pr-2">
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                OmniGym Exercise Library
+                OmniGym Library
               </span>
               <span className="text-zinc-400 text-xs font-mono">
-                ({filteredExercises.length} available)
+                ({filteredExercises.length})
               </span>
             </div>
-            <h3 className="text-base font-bold text-white tracking-tight">
+            <h3 className="text-sm sm:text-base font-bold text-white tracking-tight truncate">
               {pickerModal.mode === "replace"
                 ? "Select Replacement Exercise"
                 : "Add New Exercise to Session"}
@@ -94,27 +94,28 @@ export function ExercisePickerModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-400 hover:text-white transition cursor-pointer"
+            className="size-9 rounded-lg bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-400 hover:text-white transition cursor-pointer flex items-center justify-center shrink-0"
+            aria-label="Close dialog"
           >
-            <X className="w-4 h-4" />
+            <X className="size-4" />
           </button>
         </div>
 
         {/* Search & Filter Bar */}
-        <div className="p-4 border-b border-white/[0.06] bg-[#0c1018] space-y-3">
+        <div className="p-3.5 sm:p-4 border-b border-white/[0.06] bg-[#0c1018] space-y-2.5 sm:space-y-3 shrink-0">
           <div className="relative">
-            <Search className="absolute left-3 top-2.5 size-4 text-zinc-500" />
+            <Search className="absolute left-3 top-3 sm:top-2.5 size-4 text-zinc-500" />
             <Input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search by exercise name, muscle group, equipment (e.g. Bench Press, Squat, Dumbbell...)"
-              className="pl-9 bg-[#111622] border-white/[0.08] text-xs h-9 text-white placeholder:text-zinc-500 rounded-lg"
+              placeholder="Search by name, muscle, equipment..."
+              className="pl-9 bg-[#111622] border-white/[0.08] text-xs h-10 sm:h-9 text-white placeholder:text-zinc-500 rounded-xl"
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm("")}
-                className="absolute right-2.5 top-2.5 text-zinc-400 hover:text-white cursor-pointer"
+                className="absolute right-2.5 top-2.5 size-7 text-zinc-400 hover:text-white cursor-pointer flex items-center justify-center"
               >
                 <X className="size-4" />
               </button>
@@ -129,9 +130,9 @@ export function ExercisePickerModal({
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
                 className={cn(
-                  "px-2.5 py-1 rounded-md whitespace-nowrap transition cursor-pointer font-medium",
+                  "px-3 py-1.5 rounded-lg whitespace-nowrap transition cursor-pointer font-medium active:scale-95",
                   selectedCategory === cat.id
-                    ? "bg-emerald-500 text-zinc-950 font-bold"
+                    ? "bg-emerald-500 text-zinc-950 font-bold shadow-xs"
                     : "bg-[#111622] text-zinc-400 hover:text-white border border-white/[0.06]"
                 )}
               >
@@ -199,13 +200,13 @@ export function ExercisePickerModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="px-5 py-3 border-t border-white/[0.08] bg-[#0c1018] flex items-center justify-end">
+        <div className="px-4 py-3 sm:px-5 sm:py-3 border-t border-white/[0.08] bg-[#0c1018] flex items-center justify-end shrink-0">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={onClose}
-            className="text-xs border-white/[0.08] bg-[#111622] text-zinc-300"
+            className="w-full sm:w-auto text-xs border-white/[0.08] bg-[#111622] text-zinc-300 h-10 sm:h-8 active:scale-95"
           >
             Close
           </Button>

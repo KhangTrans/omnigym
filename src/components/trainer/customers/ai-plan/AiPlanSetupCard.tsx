@@ -66,11 +66,11 @@ export function AiPlanSetupCard({
   const displayGoalLabel =
     GOAL_ENGLISH_LABELS[currentGoalKey] || "Fat Loss & Body Recomposition";
   return (
-    <div className="card-surface p-5 bg-[#111622] border border-white/[0.08] rounded-xl flex flex-col gap-4">
+    <div className="card-surface p-4 sm:p-5 bg-[#111622] border border-white/[0.08] rounded-xl flex flex-col gap-3.5 sm:gap-4">
       {/* Card Header */}
       <div className="flex items-center gap-2 border-b border-white/[0.08] pb-3">
         <Dumbbell className="size-4 text-emerald-400" />
-        <h3 className="font-semibold text-white text-xs">
+        <h3 className="font-semibold text-white text-xs sm:text-sm">
           AI Parameter Configuration
         </h3>
       </div>
@@ -242,7 +242,7 @@ export function AiPlanSetupCard({
       <Button
         onClick={onGeneratePlan}
         disabled={loading}
-        className="mt-2 w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold py-2.5 rounded-lg text-xs shadow-xs cursor-pointer transition-all active:scale-[0.98]"
+        className="mt-2 w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold sm:font-semibold py-3 sm:py-2.5 rounded-xl text-xs shadow-xs cursor-pointer transition-all active:scale-[0.98] h-11 sm:h-auto flex items-center justify-center"
       >
         {loading ? (
           <>

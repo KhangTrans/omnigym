@@ -36,17 +36,17 @@ export function PlanReviewToolbar({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-center gap-2 self-stretch sm:self-auto justify-end">
+      <div className="flex items-center gap-2 w-full sm:w-auto justify-end sm:justify-start">
         {totalModifications > 0 && (
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={onResetToAiOriginal}
-            className="text-xs text-zinc-400 hover:text-white cursor-pointer h-8"
+            className="flex-1 sm:flex-initial text-xs text-zinc-400 hover:text-white cursor-pointer h-9 sm:h-8 active:scale-95"
           >
             <Undo2 className="mr-1.5 size-3.5" />
-            Revert to Original AI
+            Revert to AI
           </Button>
         )}
         <Button
@@ -54,7 +54,7 @@ export function PlanReviewToolbar({
           variant="outline"
           size="sm"
           onClick={onOpenEditPlanModal}
-          className="text-xs border-white/[0.08] bg-[#090d14] text-zinc-300 hover:text-white cursor-pointer h-8"
+          className="flex-1 sm:flex-initial text-xs border-white/[0.08] bg-[#090d14] text-zinc-300 hover:text-white cursor-pointer h-9 sm:h-8 active:scale-95"
         >
           <Pencil className="mr-1.5 size-3.5 text-emerald-400" />
           Edit Plan Details

@@ -123,17 +123,17 @@ export function ExerciseItemCard({
         </div>
 
         {/* Action buttons toolbar: Swap, Edit, Move, Delete */}
-        <div className="flex items-center gap-1.5 flex-wrap self-end md:self-center shrink-0">
+        <div className="flex items-center gap-1.5 flex-wrap w-full md:w-auto justify-end md:justify-start pt-2.5 md:pt-0 border-t border-white/[0.06] md:border-t-0 shrink-0">
           {/* Video button */}
           {ex.videoUrl && (
             <button
               type="button"
               onClick={() => onOpenVideo(ex)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 active:scale-95 transition cursor-pointer h-8"
               title="Watch video demonstration"
             >
               <Play className="size-3 fill-emerald-400 text-emerald-400 shrink-0" />
-              <span className="hidden sm:inline">Demo Video</span>
+              <span>Video</span>
             </button>
           )}
 
@@ -141,7 +141,7 @@ export function ExerciseItemCard({
           <button
             type="button"
             onClick={() => onSwapExercise(dayIndex, eIdx)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-blue-500/10 text-blue-300 border border-blue-500/20 hover:bg-blue-500/20 transition cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-blue-500/10 text-blue-300 border border-blue-500/20 hover:bg-blue-500/20 active:scale-95 transition cursor-pointer h-8"
             title="Swap with another exercise from library"
           >
             <RefreshCw className="size-3 text-blue-400 shrink-0" />
@@ -152,7 +152,7 @@ export function ExerciseItemCard({
           <button
             type="button"
             onClick={() => onEditParameters(dayIndex, eIdx)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white/[0.06] text-zinc-200 border border-white/[0.1] hover:bg-white/[0.12] transition cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-white/[0.06] text-zinc-200 border border-white/[0.1] hover:bg-white/[0.12] active:scale-95 transition cursor-pointer h-8"
             title="Edit sets, reps, weight, and rest intervals"
           >
             <Pencil className="size-3 text-emerald-400 shrink-0" />
@@ -160,24 +160,24 @@ export function ExerciseItemCard({
           </button>
 
           {/* Reorder buttons */}
-          <div className="flex items-center bg-[#090d14] rounded-lg border border-white/[0.08] p-0.5">
+          <div className="flex items-center bg-[#090d14] rounded-lg border border-white/[0.08] p-0.5 h-8">
             <button
               type="button"
               disabled={eIdx === 0}
               onClick={() => onMoveExercise(dayIndex, eIdx, -1)}
-              className="p-1 rounded text-zinc-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+              className="size-7 rounded text-zinc-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center active:scale-95"
               title="Move Up"
             >
-              <ArrowUp className="size-3" />
+              <ArrowUp className="size-3.5" />
             </button>
             <button
               type="button"
               disabled={eIdx === totalExercises - 1}
               onClick={() => onMoveExercise(dayIndex, eIdx, 1)}
-              className="p-1 rounded text-zinc-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+              className="size-7 rounded text-zinc-400 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center active:scale-95"
               title="Move Down"
             >
-              <ArrowDown className="size-3" />
+              <ArrowDown className="size-3.5" />
             </button>
           </div>
 
@@ -185,10 +185,10 @@ export function ExerciseItemCard({
           <button
             type="button"
             onClick={() => onDeleteExercise(dayIndex, eIdx)}
-            className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 transition cursor-pointer border border-rose-500/20"
+            className="size-8 rounded-lg text-rose-400 hover:bg-rose-500/10 active:scale-95 transition cursor-pointer border border-rose-500/20 flex items-center justify-center"
             title="Remove exercise from session"
           >
-            <Trash2 className="size-3" />
+            <Trash2 className="size-3.5" />
           </button>
         </div>
       </div>

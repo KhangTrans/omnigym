@@ -17,16 +17,16 @@ export function ExerciseVideoModal({
   if (!exercise) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-6 overflow-y-auto overscroll-contain">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 overflow-y-auto overscroll-contain">
       <div
         className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity overscroll-contain"
         onClick={onClose}
       />
 
-      <div className="relative w-full max-w-3xl rounded-xl bg-[#111622] border border-white/[0.08] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[92vh] sm:max-h-[90vh] my-auto overscroll-contain">
+      <div className="relative w-full max-w-3xl rounded-t-2xl sm:rounded-2xl bg-[#111622] border border-white/[0.08] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[94vh] sm:max-h-[90vh] my-0 sm:my-auto overscroll-contain">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-white/[0.08] bg-[#111622] sticky top-0 z-20">
-          <div className="space-y-1 pr-3">
+        <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b border-white/[0.08] bg-[#111622] sticky top-0 z-20 shrink-0">
+          <div className="space-y-1 pr-3 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-[#090d14] text-zinc-300 border border-white/[0.08]">
                 <Flame className="w-3 h-3 text-orange-400" />
@@ -37,7 +37,7 @@ export function ExerciseVideoModal({
                 OmniGym Demonstration
               </span>
             </div>
-            <h2 className="text-sm sm:text-lg font-bold text-white tracking-tight">
+            <h2 className="text-sm sm:text-lg font-bold text-white tracking-tight truncate">
               {exercise.exerciseName}
             </h2>
           </div>
@@ -45,7 +45,7 @@ export function ExerciseVideoModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-400 hover:text-white transition flex-shrink-0 cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
+            className="size-9 rounded-lg bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-400 hover:text-white transition flex-shrink-0 cursor-pointer flex items-center justify-center shrink-0"
             aria-label="Close"
           >
             <X className="w-4 h-4" />

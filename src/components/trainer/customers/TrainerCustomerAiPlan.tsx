@@ -7,12 +7,15 @@ import {
   Dumbbell,
   Loader2,
   Plus,
+  Calendar,
+  SlidersHorizontal,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 
 import { OPage } from "@/components/ops/kit";
 import { useId } from "../useId";
 import { authFetch } from "@/app/AuthProvider";
+import { cn } from "@/lib/utils";
 
 import {
   CustomerProfile,
@@ -74,6 +77,7 @@ export function TrainerCustomerAiPlan() {
   const [originalAiPlan, setOriginalAiPlan] = useState<PlanStructure | null>(null);
 
   const [activeDayIndex, setActiveDayIndex] = useState<number>(0);
+  const [mobileViewTab, setMobileViewTab] = useState<"plan" | "params">("plan");
   const [selectedExerciseForVideo, setSelectedExerciseForVideo] =
     useState<ExerciseItem | null>(null);
 
@@ -192,6 +196,7 @@ export function TrainerCustomerAiPlan() {
       setEditablePlan(clonedPlan);
       setOriginalAiPlan(JSON.parse(JSON.stringify(data.suggestedPlan)));
       setActiveDayIndex(0);
+      setMobileViewTab("plan");
       toast.success(
         "Google Gemini AI successfully analyzed client profile and generated personalized workout plan!"
       );
@@ -523,27 +528,64 @@ export function TrainerCustomerAiPlan() {
       }}
     >
       {/* HEADER BANNER */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-white/[0.08] bg-[#111622] px-5 py-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 rounded-xl border border-white/[0.08] bg-[#111622] p-4 sm:px-5 sm:py-4">
         <div>
-          <h2 className="font-semibold text-white text-sm tracking-tight flex items-center gap-2">
-            <Sparkles className="size-4 text-emerald-400" />
-            Personalized Routine Generation with Full Trainer Manual Review &amp; Refinement
+          <h2 className="font-bold sm:font-semibold text-white text-xs sm:text-sm tracking-tight flex items-center gap-2">
+            <Sparkles className="size-4 text-emerald-400 shrink-0" />
+            <span>Personalized Routine with Manual Trainer Control</span>
           </h2>
-          <p className="text-zinc-400 text-xs mt-0.5">
-            AI evaluates biometrics, health cautions, and goals. Trainers retain complete control to review, replace exercises, or customize sets, reps, and weights prior to activation.
+          <p className="text-zinc-400 text-[11px] sm:text-xs mt-1 leading-relaxed">
+            AI evaluates biometrics and goals. Trainers retain full autonomy to inspect, replace exercises, or calibrate sets, reps, and weights prior to activation.
           </p>
         </div>
-        <div className="hidden sm:flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 text-xs text-zinc-300">
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 text-[11px] text-zinc-300">
             <ShieldCheck className="size-3.5 text-emerald-400" />
-            Injury Prevention &amp; Safety First
+            Safety &amp; Injury Prevention
           </span>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-2 items-start">
+      {/* Mobile Segmented Switcher when plan exists */}
+      {editablePlan && (
+        <div className="flex lg:hidden items-center p-1 rounded-xl bg-[#111622] border border-white/[0.08] mt-3">
+          <button
+            type="button"
+            onClick={() => setMobileViewTab("plan")}
+            className={cn(
+              "flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95",
+              mobileViewTab === "plan"
+                ? "bg-emerald-500 text-zinc-950 shadow-xs"
+                : "text-zinc-400 hover:text-white"
+            )}
+          >
+            <Calendar className="size-3.5" />
+            <span>Routine ({editablePlan.schedule.length} Sessions)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileViewTab("params")}
+            className={cn(
+              "flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95",
+              mobileViewTab === "params"
+                ? "bg-emerald-500 text-zinc-950 shadow-xs"
+                : "text-zinc-400 hover:text-white"
+            )}
+          >
+            <SlidersHorizontal className="size-3.5" />
+            <span>AI Setup</span>
+          </button>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 mt-3 sm:mt-4 items-start">
         {/* LEFT COLUMN: PARAMETER SETUP */}
-        <div className="lg:col-span-4 min-w-0 lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto pr-1 flex flex-col gap-5">
+        <div
+          className={cn(
+            "lg:col-span-4 min-w-0 lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto pr-1 flex-col gap-5",
+            editablePlan && mobileViewTab !== "params" ? "hidden lg:flex" : "flex"
+          )}
+        >
           <AiPlanSetupCard
             customerProfile={customerProfile}
             goal={goal}
@@ -562,7 +604,12 @@ export function TrainerCustomerAiPlan() {
         </div>
 
         {/* RIGHT COLUMN: AI RESULTS & EDITABLE BREAKDOWN */}
-        <div className="lg:col-span-8 min-w-0 flex flex-col gap-5">
+        <div
+          className={cn(
+            "lg:col-span-8 min-w-0 flex-col gap-5",
+            editablePlan && mobileViewTab !== "plan" ? "hidden lg:flex" : "flex"
+          )}
+        >
           {!editablePlan && !loading && (
             <div className="card-surface p-12 bg-[#111622] border border-dashed border-white/[0.08] rounded-xl flex flex-col items-center justify-center text-center">
               <div className="size-14 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-3">
