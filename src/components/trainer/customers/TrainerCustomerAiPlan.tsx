@@ -1757,19 +1757,28 @@ export function TrainerCustomerAiPlan() {
             onClick={() => setEditExerciseModal(null)}
           />
 
-          <div className="relative w-full max-w-2xl rounded-2xl bg-[#111622] border border-white/[0.1] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[90vh] my-auto">
+          <div className="relative w-full max-w-4xl rounded-2xl bg-[#111622] border border-white/[0.1] shadow-2xl overflow-hidden z-10 flex flex-col max-h-[92vh] my-auto">
             {/* Modal Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08] bg-[#111622] sticky top-0 z-20">
               <div>
                 <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                   Hiệu chỉnh thủ công bởi Huấn luyện viên
                 </span>
-                <h3 className="text-base font-bold text-white tracking-tight mt-0.5">
-                  {
-                    editablePlan?.schedule[editExerciseModal.dayIndex].exercises[
-                      editExerciseModal.exerciseIndex
-                    ].exerciseName
-                  }
+                <h3 className="text-base font-bold text-white tracking-tight mt-0.5 flex items-center gap-2">
+                  <span>
+                    {
+                      editablePlan?.schedule[editExerciseModal.dayIndex].exercises[
+                        editExerciseModal.exerciseIndex
+                      ].exerciseName
+                    }
+                  </span>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-white/[0.05] text-zinc-300 border border-white/[0.08]">
+                    {
+                      editablePlan?.schedule[editExerciseModal.dayIndex].exercises[
+                        editExerciseModal.exerciseIndex
+                      ].muscleGroup
+                    }
+                  </span>
                 </h3>
               </div>
 
@@ -1937,146 +1946,287 @@ export function TrainerCustomerAiPlan() {
               </div>
 
               {/* Set-by-Set detail table */}
-              <div className="space-y-2 pt-2 border-t border-white/[0.08]">
-                <div className="flex items-center justify-between">
+              <div className="space-y-2.5 pt-2 border-t border-white/[0.08]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-white flex items-center gap-1.5">
                     <Layers className="size-3.5 text-emerald-400" />
                     Chi tiết từng hiệp (Tăng tải Progressive Overload)
                   </span>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setEditExerciseModal((prev) => {
-                        if (!prev) return null;
-                        const sets = [...prev.form.setDetails];
-                        sets.push({
-                          setNumber: sets.length + 1,
-                          reps: prev.form.targetReps || "10",
-                          weightKg: prev.form.targetWeightKg || 0,
-                          note: "Hiệp chính",
+
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {/* Sync weight button */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditExerciseModal((prev) => {
+                          if (!prev) return null;
+                          const targetWeight = prev.form.targetWeightKg || 0;
+                          const sets = prev.form.setDetails.map((s) => ({
+                            ...s,
+                            weightKg: targetWeight,
+                          }));
+                          return {
+                            ...prev,
+                            form: { ...prev.form, setDetails: sets },
+                          };
                         });
-                        return {
-                          ...prev,
-                          form: {
-                            ...prev.form,
-                            targetSets: sets.length,
-                            setDetails: sets,
-                          },
-                        };
-                      });
-                    }}
-                    className="h-7 text-[11px] border-white/[0.08] bg-[#090d14] text-emerald-400 hover:bg-white/[0.06]"
-                  >
-                    <Plus className="size-3 mr-1" />
-                    Thêm 1 hiệp
-                  </Button>
+                      }}
+                      className="px-2 py-1 rounded text-[11px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition cursor-pointer"
+                      title="Gán mức tạ đề xuất ở trên cho tất cả các hiệp"
+                    >
+                      Đồng bộ tạ ({editExerciseModal.form.targetWeightKg || 0}kg)
+                    </button>
+
+                    {/* Auto-Pyramid Weight Distribution */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditExerciseModal((prev) => {
+                          if (!prev) return null;
+                          const base = prev.form.targetWeightKg || 30;
+                          const count = prev.form.setDetails.length;
+                          const sets = prev.form.setDetails.map((s, idx) => {
+                            let ratio = 1;
+                            let roleNote = "Hiệp chính";
+                            if (count === 1) {
+                              ratio = 1;
+                            } else if (idx === 0) {
+                              ratio = 0.55;
+                              roleNote = "Khởi động làm quen biên độ";
+                            } else if (idx === 1 && count > 2) {
+                              ratio = 0.75;
+                              roleNote = "Tăng tải làm nóng khớp";
+                            } else if (idx === count - 1) {
+                              ratio = 1.0;
+                              roleNote = "Hiệp nặng nhất (Top Working Set)";
+                            } else {
+                              ratio = 0.85 + (idx / count) * 0.1;
+                              roleNote = `Hiệp tải trọng chính ${idx}`;
+                            }
+                            const computedWeight = Math.round((base * ratio) / 2.5) * 2.5;
+                            return {
+                              ...s,
+                              weightKg: computedWeight,
+                              note: roleNote,
+                            };
+                          });
+                          return {
+                            ...prev,
+                            form: { ...prev.form, setDetails: sets },
+                          };
+                        });
+                      }}
+                      className="px-2 py-1 rounded text-[11px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition cursor-pointer"
+                      title="Tự động tính tạ khởi động và tăng tải theo tỷ lệ phần trăm"
+                    >
+                      Tự động tính Pyramid
+                    </button>
+
+                    {/* Add Set Button */}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setEditExerciseModal((prev) => {
+                          if (!prev) return null;
+                          const sets = [...prev.form.setDetails];
+                          sets.push({
+                            setNumber: sets.length + 1,
+                            reps: prev.form.targetReps || "10",
+                            weightKg: prev.form.targetWeightKg || 0,
+                            note: "Hiệp chính",
+                          });
+                          return {
+                            ...prev,
+                            form: {
+                              ...prev.form,
+                              targetSets: sets.length,
+                              setDetails: sets,
+                            },
+                          };
+                        });
+                      }}
+                      className="h-7 text-[11px] border-white/[0.08] bg-[#090d14] text-emerald-400 hover:bg-white/[0.06] cursor-pointer"
+                    >
+                      <Plus className="size-3 mr-1" />
+                      Thêm 1 hiệp
+                    </Button>
+                  </div>
                 </div>
 
-                <div className="space-y-2">
-                  {editExerciseModal.form.setDetails.map((set, sIdx) => (
-                    <div
-                      key={sIdx}
-                      className="p-2.5 rounded-lg bg-[#090d14] border border-white/[0.06] flex items-center gap-2 text-xs flex-wrap sm:flex-nowrap"
-                    >
-                      <span className="size-6 rounded bg-[#111622] text-zinc-300 font-mono font-bold flex items-center justify-center text-[11px] shrink-0 border border-white/[0.08]">
-                        {set.setNumber}
-                      </span>
+                {/* Structured Table for Sets */}
+                <div className="rounded-xl border border-white/[0.08] bg-[#090d14] overflow-hidden">
+                  <div className="overflow-x-auto scrollbar-thin">
+                    <table className="w-full text-xs text-left min-w-[640px]">
+                      <thead>
+                        <tr className="border-b border-white/[0.08] bg-white/[0.02] text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+                          <th className="py-2.5 px-3 text-center w-14">Hiệp</th>
+                          <th className="py-2.5 px-3 text-center w-28">Số reps</th>
+                          <th className="py-2.5 px-3 text-center w-32">Mức tạ (kg)</th>
+                          <th className="py-2.5 px-3 min-w-[280px]">Mục tiêu &amp; Dặn dò hiệp</th>
+                          <th className="py-2.5 px-3 text-center w-14">Xóa</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/[0.04]">
+                        {editExerciseModal.form.setDetails.map((set, sIdx) => (
+                          <tr
+                            key={sIdx}
+                            className="hover:bg-white/[0.02] transition-colors"
+                          >
+                            <td className="py-2.5 px-3 text-center">
+                              <span className="inline-flex size-6 items-center justify-center rounded-md bg-[#111622] border border-white/[0.08] text-xs font-mono font-bold text-zinc-300">
+                                {set.setNumber}
+                              </span>
+                            </td>
 
-                      <div className="flex items-center gap-1 shrink-0">
-                        <span className="text-[11px] text-zinc-500">Reps:</span>
-                        <Input
-                          value={set.reps}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setEditExerciseModal((prev) => {
-                              if (!prev) return null;
-                              const sets = [...prev.form.setDetails];
-                              sets[sIdx] = { ...sets[sIdx], reps: val };
-                              return {
-                                ...prev,
-                                form: { ...prev.form, setDetails: sets },
-                              };
-                            });
-                          }}
-                          className="w-16 h-7 text-xs font-mono text-center bg-[#111622] border-white/[0.08] text-white"
-                        />
-                      </div>
+                            <td className="py-2.5 px-3 text-center">
+                              <Input
+                                value={set.reps}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  setEditExerciseModal((prev) => {
+                                    if (!prev) return null;
+                                    const sets = [...prev.form.setDetails];
+                                    sets[sIdx] = { ...sets[sIdx], reps: val };
+                                    return {
+                                      ...prev,
+                                      form: { ...prev.form, setDetails: sets },
+                                    };
+                                  });
+                                }}
+                                className="h-8 w-20 mx-auto text-xs font-mono font-bold text-center bg-[#111622] border-white/[0.08] text-white focus:border-emerald-500/50"
+                                placeholder="10"
+                              />
+                            </td>
 
-                      <div className="flex items-center gap-1 shrink-0">
-                        <span className="text-[11px] text-zinc-500">Tạ (kg):</span>
-                        <Input
-                          type="number"
-                          step={2.5}
-                          value={set.weightKg}
-                          onChange={(e) => {
-                            const val = Number(e.target.value);
-                            setEditExerciseModal((prev) => {
-                              if (!prev) return null;
-                              const sets = [...prev.form.setDetails];
-                              sets[sIdx] = { ...sets[sIdx], weightKg: val };
-                              return {
-                                ...prev,
-                                form: { ...prev.form, setDetails: sets },
-                              };
-                            });
-                          }}
-                          className="w-18 h-7 text-xs font-mono text-center bg-[#111622] border-white/[0.08] text-amber-400 font-bold"
-                        />
-                      </div>
+                            <td className="py-2.5 px-3 text-center">
+                              <Input
+                                type="number"
+                                step={2.5}
+                                min={0}
+                                value={set.weightKg}
+                                onChange={(e) => {
+                                  const val = Number(e.target.value);
+                                  setEditExerciseModal((prev) => {
+                                    if (!prev) return null;
+                                    const sets = [...prev.form.setDetails];
+                                    sets[sIdx] = { ...sets[sIdx], weightKg: val };
+                                    return {
+                                      ...prev,
+                                      form: { ...prev.form, setDetails: sets },
+                                    };
+                                  });
+                                }}
+                                className="h-8 w-24 mx-auto text-xs font-mono font-bold text-center bg-[#111622] border-white/[0.08] text-amber-400 focus:border-amber-500/50"
+                                placeholder="0"
+                              />
+                            </td>
 
-                      <div className="flex-1 min-w-[140px]">
-                        <Input
-                          placeholder="Mục tiêu hiệp (Khởi động, Hiệp chính...)"
-                          value={set.note || ""}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setEditExerciseModal((prev) => {
-                              if (!prev) return null;
-                              const sets = [...prev.form.setDetails];
-                              sets[sIdx] = { ...sets[sIdx], note: val };
-                              return {
-                                ...prev,
-                                form: { ...prev.form, setDetails: sets },
-                              };
-                            });
-                          }}
-                          className="h-7 text-[11px] bg-[#111622] border-white/[0.08] text-zinc-300"
-                        />
-                      </div>
+                            <td className="py-2.5 px-3">
+                              <div className="flex items-center gap-1.5">
+                                <Input
+                                  placeholder="VD: Khởi động khớp, Tăng tải, Hiệp chính siết cơ..."
+                                  value={set.note || ""}
+                                  onChange={(e) => {
+                                    const val = e.target.value;
+                                    setEditExerciseModal((prev) => {
+                                      if (!prev) return null;
+                                      const sets = [...prev.form.setDetails];
+                                      sets[sIdx] = { ...sets[sIdx], note: val };
+                                      return {
+                                        ...prev,
+                                        form: { ...prev.form, setDetails: sets },
+                                      };
+                                    });
+                                  }}
+                                  className="h-8 text-xs bg-[#111622] border-white/[0.08] text-zinc-200 focus:border-emerald-500/50 flex-1 min-w-[120px]"
+                                />
 
-                      {editExerciseModal.form.setDetails.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditExerciseModal((prev) => {
-                              if (!prev) return null;
-                              const sets = prev.form.setDetails.filter(
-                                (_, idx) => idx !== sIdx
-                              );
-                              const renumbered = sets.map((item, idx) => ({
-                                ...item,
-                                setNumber: idx + 1,
-                              }));
-                              return {
-                                ...prev,
-                                form: {
-                                  ...prev.form,
-                                  targetSets: renumbered.length,
-                                  setDetails: renumbered,
-                                },
-                              };
-                            });
-                          }}
-                          className="p-1 rounded text-rose-400 hover:bg-rose-500/10 cursor-pointer shrink-0"
-                          title="Xóa hiệp này"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  ))}
+                                {/* Quick Role Tags */}
+                                <div className="hidden md:flex items-center gap-1 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditExerciseModal((prev) => {
+                                        if (!prev) return null;
+                                        const sets = [...prev.form.setDetails];
+                                        sets[sIdx] = {
+                                          ...sets[sIdx],
+                                          note: "Khởi động làm quen biên độ khớp",
+                                        };
+                                        return {
+                                          ...prev,
+                                          form: { ...prev.form, setDetails: sets },
+                                        };
+                                      });
+                                    }}
+                                    className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 hover:bg-blue-500/20 transition cursor-pointer"
+                                  >
+                                    Khởi động
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditExerciseModal((prev) => {
+                                        if (!prev) return null;
+                                        const sets = [...prev.form.setDetails];
+                                        sets[sIdx] = {
+                                          ...sets[sIdx],
+                                          note: "Hiệp chính - Tập trung siết cơ",
+                                        };
+                                        return {
+                                          ...prev,
+                                          form: { ...prev.form, setDetails: sets },
+                                        };
+                                      });
+                                    }}
+                                    className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition cursor-pointer"
+                                  >
+                                    Hiệp chính
+                                  </button>
+                                </div>
+                              </div>
+                            </td>
+
+                            <td className="py-2.5 px-3 text-center">
+                              {editExerciseModal.form.setDetails.length > 1 ? (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditExerciseModal((prev) => {
+                                      if (!prev) return null;
+                                      const sets = prev.form.setDetails.filter(
+                                        (_, idx) => idx !== sIdx
+                                      );
+                                      const renumbered = sets.map((item, idx) => ({
+                                        ...item,
+                                        setNumber: idx + 1,
+                                      }));
+                                      return {
+                                        ...prev,
+                                        form: {
+                                          ...prev.form,
+                                          targetSets: renumbered.length,
+                                          setDetails: renumbered,
+                                        },
+                                      };
+                                    });
+                                  }}
+                                  className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 transition cursor-pointer inline-flex items-center justify-center"
+                                  title="Xóa hiệp này"
+                                >
+                                  <Trash2 className="size-4" />
+                                </button>
+                              ) : (
+                                <span className="text-zinc-600 text-xs">—</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
 
@@ -2119,7 +2269,7 @@ export function TrainerCustomerAiPlan() {
                 type="button"
                 size="sm"
                 onClick={handleSaveExerciseParameters}
-                className="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold"
+                className="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold cursor-pointer active:scale-[0.98]"
               >
                 Lưu thay đổi bài tập
               </Button>
