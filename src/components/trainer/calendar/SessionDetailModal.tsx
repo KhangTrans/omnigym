@@ -73,7 +73,7 @@ export function SessionDetailModal({
       const msg =
         err?.message ||
         err?.data?.message ||
-        "Không thể bắt đầu ca tập trực tiếp lúc này. Vui lòng thử lại.";
+        "Unable to start live session at this time. Please try again.";
       toast.error(msg);
       setIsStartingLive(false);
     }
@@ -297,10 +297,10 @@ export function SessionDetailModal({
               )}
               title={
                 isRescheduleLimitReached
-                  ? "Buổi tập đã đạt giới hạn dời lịch tối đa (2 lần) theo quy định"
+                  ? "This session has reached the maximum reschedule limit (2 times)"
                   : isUnder4HoursOrPast
-                  ? "Không thể dời lịch ca dạy đã qua hoặc cách giờ dạy dưới 4 tiếng"
-                  : "Đề xuất dời lịch ca dạy"
+                  ? "Cannot reschedule a past session or within 4 hours of start time"
+                  : "Request session reschedule"
               }
             >
               <Clock className={cn("size-3.5 shrink-0", isRescheduleDisabled ? "text-zinc-500" : "text-amber-400")} />

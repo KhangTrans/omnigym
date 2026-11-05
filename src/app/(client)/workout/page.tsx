@@ -594,19 +594,19 @@ export default function ClientWorkoutsPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                      Phiên tập trực tiếp đang diễn ra
+                      Live Workout Session In Progress
                     </span>
                     {activeLiveSession.isPaused && (
                       <span className="text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">
-                        Tạm dừng
+                        Paused
                       </span>
                     )}
                   </div>
                   <p className="text-sm sm:text-base font-bold text-white mt-0.5">
-                    Buổi tập trực tiếp cùng HLV {activeLiveSession.trainerName} đang diễn ra. Bắt đầu lúc {formatTime(activeLiveSession.startedAt)}!
+                    1:1 Live training session with Coach {activeLiveSession.trainerName} is in progress. Started at {formatTime(activeLiveSession.startedAt)}!
                   </p>
                   <p className="text-xs text-zinc-300 mt-0.5">
-                    Thời gian đã tập: <span className="font-mono font-bold text-emerald-300">{liveMm}:{liveSs}</span>
+                    Elapsed time: <span className="font-mono font-bold text-emerald-300">{liveMm}:{liveSs}</span>
                     {activeLiveSession.planName && (
                       <span className="ml-2 text-zinc-400">• {activeLiveSession.planName}</span>
                     )}
