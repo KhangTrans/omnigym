@@ -347,6 +347,17 @@ export function SessionDetailModal({
               );
             }
             if (modalTimeStatus === "ended") {
+              const hasFeedback = Boolean(session.trainerFeedback || session.isReviewed);
+              if (!hasFeedback) {
+                return (
+                  <ButtonLink
+                    to={`/trainer/sessions/${session.sessionId}/verify`}
+                    className="w-full h-10 bg-emerald-500 font-bold text-zinc-950 hover:bg-emerald-400 shadow-md text-xs px-2 truncate text-center flex items-center justify-center gap-1.5"
+                  >
+                    <span className="truncate">Evaluate & Verify Attendance</span>
+                  </ButtonLink>
+                );
+              }
               return (
                 <ButtonLink
                   to={`/trainer/sessions/${session.sessionId}/verify`}
