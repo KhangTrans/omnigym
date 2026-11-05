@@ -16,6 +16,7 @@ import {
   RefreshCw,
   ExternalLink,
   ArrowLeft,
+  Lock,
 } from "lucide-react";
 import { chatService, ConversationItem, ChatMessageItem, ChatPartner } from "@/services/chat.service";
 import { getChatSocket } from "@/lib/socket";
@@ -40,6 +41,15 @@ function ChatContent() {
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [previewModalImg, setPreviewModalImg] = useState<string | null>(null);
+  const [canChat, setCanChat] = useState<boolean>(true);
+  const [isReadOnly, setIsReadOnly] = useState<boolean>(false);
+  const [packageInfo, setPackageInfo] = useState<{
+    id?: string;
+    endDate?: string | null;
+    remainingSessions?: number;
+    status?: string | null;
+    reason?: 'ACTIVE' | 'EXPIRED' | 'NO_PACKAGE' | 'NO_REMAINING_SESSIONS';
+  } | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
@@ -79,6 +89,9 @@ function ChatContent() {
       setIsLoadingMessages(true);
       const data = await chatService.getMessages(partnerId);
       setActivePartner(data.partner);
+      setCanChat(data.canChat ?? true);
+      setIsReadOnly(data.isReadOnly ?? false);
+      setPackageInfo(data.packageInfo ?? null);
       const uniqueMessages = (data.messages || []).filter(
         (m, index, self) => index === self.findIndex((t) => t.id === m.id)
       );
@@ -438,6 +451,12 @@ function ChatContent() {
                     >
                       {c.lastMessage || "Click to start conversation..."}
                     </p>
+                    {c.isReadOnly && (
+                      <span className="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium mt-1">
+                        <Lock className="w-2.5 h-2.5" />
+                        Read-only
+                      </span>
+                    )}
                   </div>
 
                   {c.unreadCount > 0 && (
@@ -500,6 +519,12 @@ function ChatContent() {
                     <span className="text-[9px] bg-emerald-500/10 text-emerald-400 font-medium px-1.5 py-0.5 rounded-full border border-emerald-500/20">
                       Personal Trainer
                     </span>
+                    {isReadOnly && (
+                      <span className="text-[9px] bg-amber-500/15 text-amber-300 font-medium px-2 py-0.5 rounded-full border border-amber-500/30 flex items-center gap-1">
+                        <Lock className="w-2.5 h-2.5" />
+                        Read-Only Mode
+                      </span>
+                    )}
                     <ExternalLink className="w-3 h-3 text-zinc-500 group-hover:text-emerald-400 transition-colors ml-0.5" />
                   </h3>
                   <p className="text-[10px] text-zinc-400 font-medium flex items-center gap-1 mt-0.5">
@@ -652,47 +677,78 @@ function ChatContent() {
               </div>
             )}
 
-            {/* Input Bar */}
-            <form
-              onSubmit={handleSendMessage}
-              className="p-3 border-t border-white/[0.08] bg-[#111622] flex items-center gap-2 shrink-0 z-10"
-            >
-              <input
-                type="file"
-                ref={fileInputRef}
-                accept="image/png,image/jpeg,image/webp"
-                onChange={handleFileChange}
-                className="hidden"
-              />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                title="Attach image (max 5MB)"
-                className="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer"
+            {/* Input Bar or Read-Only Banner (BR-114, BR-115) */}
+            {isReadOnly ? (
+              <div className="p-4 border-t border-white/[0.08] bg-[#111622]/95 backdrop-blur-xs flex flex-col sm:flex-row items-center justify-between gap-3 text-xs shrink-0 z-10">
+                <div className="flex items-center gap-3 text-zinc-300">
+                  <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+                    <Lock className="w-4 h-4 text-amber-400" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-zinc-200">
+                      {packageInfo?.reason === "NO_PACKAGE"
+                        ? "Active Personal Training Package Required"
+                        : packageInfo?.reason === "NO_REMAINING_SESSIONS"
+                        ? "Package Sessions Exhausted (Read-Only Mode)"
+                        : "Package Expired (Read-Only Mode)"}
+                    </p>
+                    <p className="text-[11px] text-zinc-400 mt-0.5 leading-relaxed">
+                      {packageInfo?.reason === "NO_PACKAGE"
+                        ? "Members can only send messages when holding an active Personal Training package with this trainer (BR-114)."
+                        : "Conversation transitioned to Read-Only mode to preserve history (BR-115). Please renew your package to continue messaging."}
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href={activePartner?.id ? `/trainers/${activePartner.id}` : "/memberships"}
+                  className="shrink-0 px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold rounded-lg text-xs transition-all flex items-center gap-1.5 shadow-sm active:scale-[0.98]"
+                >
+                  <span>{packageInfo?.reason === "NO_PACKAGE" ? "Book PT Package" : "Renew Package"}</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            ) : (
+              <form
+                onSubmit={handleSendMessage}
+                className="p-3 border-t border-white/[0.08] bg-[#111622] flex items-center gap-2 shrink-0 z-10"
               >
-                <Paperclip className="w-4 h-4" />
-              </button>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  title="Attach image (max 5MB)"
+                  className="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer"
+                >
+                  <Paperclip className="w-4 h-4" />
+                </button>
 
-              <input
-                type="text"
-                placeholder={`Type a message to ${activePartner.name}...`}
-                value={inputText}
-                onChange={handleInputChange}
-                className="flex-1 px-3.5 py-2 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none transition-colors"
-              />
+                <input
+                  type="text"
+                  placeholder={`Type a message to ${activePartner.name}...`}
+                  value={inputText}
+                  onChange={handleInputChange}
+                  className="flex-1 px-3.5 py-2 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none transition-colors"
+                />
 
-              <button
-                type="submit"
-                disabled={(!inputText.trim() && !filePreview) || isSending}
-                className="p-2.5 bg-zinc-100 hover:bg-white disabled:opacity-40 text-zinc-950 rounded-lg font-medium transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
-              >
-                {isSending ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Send className="w-4 h-4 shrink-0" />
-                )}
-              </button>
-            </form>
+                <button
+                  type="submit"
+                  disabled={(!inputText.trim() && !filePreview) || isSending}
+                  className="p-2.5 bg-zinc-100 hover:bg-white disabled:opacity-40 text-zinc-950 rounded-lg font-medium transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+                >
+                  {isSending ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4 shrink-0" />
+                  )}
+                </button>
+              </form>
+            )}
           </>
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-zinc-500 p-8 text-center">
