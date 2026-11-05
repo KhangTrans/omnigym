@@ -169,6 +169,100 @@ export function getEnrichedSetNote(
   return "Feeder set: preparing nervous system for heavy working loads";
 }
 
+/**
+ * Normalizes day titles to clean, professional English
+ * e.g., "Monday (Buổi 1): Thân Trên Cường Độ Cao (Upper Body Power)" -> "Monday (Session 1): Upper Body Power"
+ */
+export function formatDayTitle(title: string, fallbackIndex = 0): string {
+  if (!title) return `Session ${fallbackIndex + 1}`;
+
+  let cleaned = title.trim();
+
+  // 1. Replace Vietnamese day prefix
+  const dayMap: Record<string, string> = {
+    "thứ 2": "Monday",
+    "thứ 3": "Tuesday",
+    "thứ 4": "Wednesday",
+    "thứ 5": "Thursday",
+    "thứ 6": "Friday",
+    "thứ 7": "Saturday",
+    "chủ nhật": "Sunday",
+    "t2": "Monday",
+    "t3": "Tuesday",
+    "t4": "Wednesday",
+    "t5": "Thursday",
+    "t6": "Friday",
+    "t7": "Saturday",
+    "cn": "Sunday",
+  };
+
+  for (const [vi, en] of Object.entries(dayMap)) {
+    const reg = new RegExp(`^${vi}\\b`, "i");
+    if (reg.test(cleaned)) {
+      cleaned = cleaned.replace(reg, en);
+      break;
+    }
+  }
+
+  // 2. Normalize "(Buổi X)" or "Buổi X" -> "(Session X)"
+  cleaned = cleaned.replace(/\(buổi\s+(\d+)\)/gi, "(Session $1)");
+  cleaned = cleaned.replace(/^buổi\s+(\d+):?/gi, "Session $1:");
+
+  // 3. Handle focus portion after colon
+  if (cleaned.includes(":")) {
+    const [prefix, ...rest] = cleaned.split(":");
+    const focusPart = rest.join(":").trim();
+
+    // Check if focus part contains English inside parentheses, e.g. "Thân Trên Cường Độ Cao (Upper Body Power)"
+    const matchEnglishInParens = focusPart.match(/\(([^)]+)\)$/);
+    if (matchEnglishInParens && /[a-zA-Z]{3,}/.test(matchEnglishInParens[1])) {
+      let extracted = matchEnglishInParens[1].trim();
+      extracted = extracted
+        .replace(/Ngực\s*&\s*Vai\s*&\s*Tay sau/i, "Chest, Shoulders & Triceps")
+        .replace(/Lưng\s*&\s*Tay trước/i, "Back & Biceps");
+      return `${prefix.trim()}: ${extracted}`;
+    }
+
+    // Direct translations for common focus terms if no parenthesized English
+    const focusTranslations: [RegExp, string][] = [
+      [/Toàn Thân Sức Mạnh/i, "Full Body Strength"],
+      [/Toàn Thân Sức Bền/i, "Full Body Endurance"],
+      [/Toàn Thân/i, "Full Body"],
+      [/Đẩy Thân Trên/i, "Upper Body Push"],
+      [/Kéo Thân Trên/i, "Upper Body Pull"],
+      [/Thân Trên Cường Độ Cao/i, "Upper Body Power"],
+      [/Thân Trên Phì Đại Cơ/i, "Upper Body Hypertrophy"],
+      [/Thân Trên/i, "Upper Body"],
+      [/Thân Dưới & Cơ Đùi/i, "Lower Body Focus"],
+      [/Thân Dưới & Sức Bền Cơ Lõi/i, "Lower Body & Core Endurance"],
+      [/Thân Dưới & Cơ Lõi/i, "Lower Body & Core"],
+      [/Thân Dưới/i, "Lower Body"],
+      [/Cơ Lõi & Bụng|Cơ Lõi/i, "Core & Abs"],
+      [/Bổ Trợ & Thể Lực Chức Năng/i, "Functional Conditioning"],
+      [/Kéo Giãn Phục Hồi & Cơ Lõi/i, "Active Recovery & Mobility"],
+      [/Kéo Giãn & Phục Hồi/i, "Active Recovery & Mobility"],
+    ];
+
+    let translatedFocus = focusPart;
+    for (const [reg, en] of focusTranslations) {
+      translatedFocus = translatedFocus.replace(reg, en);
+    }
+
+    return `${prefix.trim()}: ${translatedFocus}`;
+  }
+
+  return cleaned;
+}
+
+/**
+ * Short tab label for Day navigation tabs
+ * e.g., "Monday (Session 1): Upper Body Power" -> "Monday (Session 1)"
+ */
+export function formatDayTabLabel(title: string, fallbackIndex = 0): string {
+  const full = formatDayTitle(title, fallbackIndex);
+  return full.split(":")[0]?.trim() || `Session ${fallbackIndex + 1}`;
+}
+
 export const getApiUrl = (path: string) => {
   const base =
     process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";

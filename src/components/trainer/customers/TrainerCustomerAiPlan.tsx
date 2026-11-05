@@ -40,6 +40,7 @@ import {
   EditDayTitleModalState,
   ExerciseVideoModal,
   SavePlanFooter,
+  formatDayTitle,
 } from "./ai-plan";
 
 // Re-export types for backward compatibility
@@ -193,8 +194,13 @@ export function TrainerCustomerAiPlan() {
       const clonedPlan: PlanStructure = JSON.parse(
         JSON.stringify(data.suggestedPlan)
       );
+      // Normalize all session titles to standard English
+      clonedPlan.schedule = clonedPlan.schedule.map((day, idx) => ({
+        ...day,
+        dayTitle: formatDayTitle(day.dayTitle, idx),
+      }));
       setEditablePlan(clonedPlan);
-      setOriginalAiPlan(JSON.parse(JSON.stringify(data.suggestedPlan)));
+      setOriginalAiPlan(JSON.parse(JSON.stringify(clonedPlan)));
       setActiveDayIndex(0);
       setMobileViewTab("plan");
       toast.success(
@@ -660,7 +666,7 @@ export function TrainerCustomerAiPlan() {
               />
 
               {/* DETAILED DAILY SCHEDULE WITH EDITING CONTROLS */}
-              <div className="card-surface p-5 bg-[#111622] border border-white/[0.08] rounded-xl flex flex-col gap-4">
+              <div className="card-surface p-3.5 sm:p-5 bg-[#111622] border border-white/[0.08] rounded-xl flex flex-col gap-4 min-w-0 overflow-hidden">
                 <DailyScheduleTabs
                   plan={editablePlan}
                   activeDayIndex={activeDayIndex}
@@ -669,7 +675,7 @@ export function TrainerCustomerAiPlan() {
                     setEditDayTitleModal({
                       isOpen: true,
                       dayIndex: dayIdx,
-                      dayTitle: currentTitle,
+                      dayTitle: formatDayTitle(currentTitle, dayIdx),
                     })
                   }
                   onOpenAddExercisePicker={(dayIdx) =>

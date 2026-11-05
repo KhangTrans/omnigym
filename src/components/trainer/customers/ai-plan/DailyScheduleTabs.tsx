@@ -4,7 +4,7 @@ import React from "react";
 import { Calendar, Clock, Dumbbell, Pencil, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { PlanStructure } from "./types";
+import { PlanStructure, formatDayTitle, formatDayTabLabel } from "./types";
 
 interface DailyScheduleTabsProps {
   plan: PlanStructure;
@@ -42,11 +42,9 @@ export function DailyScheduleTabs({
       </div>
 
       {/* Day Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1.5 sm:flex-wrap sm:pb-0 scrollbar-none snap-x">
+      <div className="flex gap-2 overflow-x-auto pb-1.5 sm:flex-wrap sm:pb-0 scrollbar-none snap-x w-full min-w-0">
         {plan.schedule.map((day, idx) => {
-          const cleanDayTitle = day.dayTitle
-            .replace(/^buổi\s+/i, "Session ")
-            .replace(/^ngày\s+/i, "Day ");
+          const tabLabel = formatDayTabLabel(day.dayTitle, idx);
           return (
             <button
               key={idx}
@@ -59,7 +57,7 @@ export function DailyScheduleTabs({
                   : "bg-[#090d14] text-zinc-400 hover:text-white border border-white/[0.08]"
               )}
             >
-              <span>{cleanDayTitle.split(":")[0] || `Session ${idx + 1}`}</span>
+              <span>{tabLabel}</span>
               <span
                 className={cn(
                   "px-1.5 py-0.2 rounded-full text-[10px] font-mono",
@@ -77,34 +75,41 @@ export function DailyScheduleTabs({
 
       {/* Active Day Title Bar */}
       {activeDay && (
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 bg-[#090d14] p-3 rounded-xl border border-white/[0.06]">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="text-xs sm:text-sm font-semibold text-emerald-400 flex items-center gap-1.5 truncate">
-              <Dumbbell className="size-3.5 shrink-0" />
-              <span className="truncate">
-                {activeDay.dayTitle
-                  .replace(/^buổi\s+/i, "Session ")
-                  .replace(/^ngày\s+/i, "Day ")}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 bg-[#090d14] p-3 sm:p-3.5 rounded-xl border border-white/[0.06] w-full min-w-0">
+          {/* Left: Day Title and Edit Button */}
+          <div className="flex items-center justify-between gap-2 min-w-0 w-full sm:w-auto flex-1">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              <Dumbbell className="size-4 text-emerald-400 shrink-0" />
+              <span className="text-xs sm:text-sm font-semibold text-emerald-400 truncate">
+                {formatDayTitle(activeDay.dayTitle, activeDayIndex)}
               </span>
             </div>
             <button
               type="button"
-              onClick={() => onOpenEditDayTitle(activeDayIndex, activeDay.dayTitle)}
-              className="size-7 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.04] transition cursor-pointer flex items-center justify-center shrink-0 active:scale-95"
+              onClick={() =>
+                onOpenEditDayTitle(
+                  activeDayIndex,
+                  formatDayTitle(activeDay.dayTitle, activeDayIndex)
+                )
+              }
+              className="size-7 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] transition cursor-pointer flex items-center justify-center shrink-0 active:scale-95 border border-transparent hover:border-white/[0.08]"
               title="Edit session title"
+              aria-label="Edit session title"
             >
               <Pencil className="size-3.5" />
             </button>
           </div>
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+
+          {/* Right: Add Exercise Button */}
+          <div className="w-full sm:w-auto flex items-center shrink-0">
             <Button
               type="button"
               size="sm"
               variant="outline"
               onClick={() => onOpenAddExercisePicker(activeDayIndex)}
-              className="h-8 sm:h-7 text-xs sm:text-[11px] border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 active:scale-95 cursor-pointer w-full sm:w-auto"
+              className="h-8.5 sm:h-7 text-xs sm:text-[11px] font-medium border-emerald-500/30 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 active:scale-95 cursor-pointer w-full sm:w-auto"
             >
-              <Plus className="size-3 mr-1" />
+              <Plus className="size-3.5 sm:size-3 mr-1" />
               Add Exercise
             </Button>
           </div>
