@@ -159,7 +159,6 @@ export default function TrainerProfileDetail({
         message: "Only customer accounts can submit reviews for personal trainers.",
         type: "error",
       });
-      setTimeout(() => setReviewToast(null), 4000);
       return;
     }
 
@@ -173,7 +172,6 @@ export default function TrainerProfileDetail({
           message: "You must complete at least 1 workout session with this trainer before submitting a review.",
           type: "error",
         });
-        setTimeout(() => setReviewToast(null), 5000);
         return;
       }
 
@@ -182,7 +180,6 @@ export default function TrainerProfileDetail({
           message: "You have already reviewed this trainer.",
           type: "error",
         });
-        setTimeout(() => setReviewToast(null), 5000);
         return;
       }
 
@@ -192,7 +189,6 @@ export default function TrainerProfileDetail({
         message: err?.message || "Unable to check review eligibility. Please try again later.",
         type: "error",
       });
-      setTimeout(() => setReviewToast(null), 4000);
     } finally {
       setReviewEligibilityLoading(false);
     }

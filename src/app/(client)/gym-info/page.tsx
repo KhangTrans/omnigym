@@ -24,6 +24,8 @@ export default function GymInformationPage() {
   const [selectedCoach, setSelectedCoach] = useState<any | null>(null);
   const [isBookingTrialOpen, setIsBookingTrialOpen] = useState(false);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [reviewToEdit, setReviewToEdit] = useState<any | null>(null);
+  const [reviewModalMode, setReviewModalMode] = useState<"create" | "edit">("create");
 
   // Dynamic Gym Data fetched from database via API
   const [gymInfo, setGymInfo] = useState({
@@ -113,9 +115,6 @@ export default function GymInformationPage() {
             if (Array.isArray(d.gallery)) setGallery(d.gallery);
             if (Array.isArray(d.rules)) setRules(d.rules);
             if (Array.isArray(d.trainers)) setCoaches(d.trainers);
-            if (Array.isArray(d.reviews) && reviewsList.length === 0) {
-              setReviewsList(d.reviews);
-            }
           }
         }
       } catch (err) {
@@ -124,7 +123,54 @@ export default function GymInformationPage() {
     };
     fetchGym();
     fetchReviews();
-  }, [fetchReviews, reviewsList.length]);
+  }, [fetchReviews]);
+
+  const userExistingReview = user
+    ? reviewsList.find(
+        (r) =>
+          (user.id && (
+            r.customerId === user.id ||
+            r.cusId === user.id ||
+            r.userId === user.id ||
+            r.accId === user.id ||
+            String(r.customerId || "").toLowerCase() === String(user.id).toLowerCase()
+          )) ||
+          (user.fullName && r.user === user.fullName) ||
+          (user.customerCode && r.customerCode === user.customerCode)
+      )
+    : null;
+
+  const handleOpenCreateReview = () => {
+    if (userExistingReview) {
+      handleOpenEditReview(userExistingReview);
+      return;
+    }
+    setReviewToEdit(null);
+    setReviewModalMode("create");
+    setIsReviewModalOpen(true);
+  };
+
+  const handleHeroBannerReviewClick = () => {
+    setActiveTab("reviews");
+    setTimeout(() => {
+      const el = document.getElementById("gym-reviews-section");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+      }
+    }, 50);
+
+    if (userExistingReview) {
+      handleOpenEditReview(userExistingReview);
+    } else {
+      handleOpenCreateReview();
+    }
+  };
+
+  const handleOpenEditReview = (review: any) => {
+    setReviewToEdit(review);
+    setReviewModalMode("edit");
+    setIsReviewModalOpen(true);
+  };
 
   const handleSubmitReview = async (reviewData: { rating: number; comment?: string }) => {
     if (!isSignedIn) {
@@ -137,7 +183,7 @@ export default function GymInformationPage() {
     if (user?.role !== "CUSTOMER") {
       return {
         success: false,
-        error: "Gym review submission is exclusively available to Member (Customer) accounts.",
+        error: "Gym review feature is exclusively available to Member (Customer) accounts.",
       };
     }
 
@@ -150,8 +196,14 @@ export default function GymInformationPage() {
     }
 
     try {
-      const res = await fetch("/api/gym-info/reviews", {
-        method: "POST",
+      const url =
+        reviewModalMode === "edit" && reviewToEdit?.id
+          ? `/api/gym-info/reviews/${reviewToEdit.id}`
+          : "/api/gym-info/reviews";
+      const method = reviewModalMode === "edit" ? "PUT" : "POST";
+
+      const res = await fetch(url, {
+        method,
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
@@ -164,17 +216,17 @@ export default function GymInformationPage() {
       if (!res.ok) {
         return {
           success: false,
-          error: data?.message || "Ineligible to submit review or system error.",
+          error: data?.message || "Ineligible to review or system error occurred.",
         };
       }
 
-      // Reload latest reviews after submission
+      // Tải lại danh sách đánh giá và thông tin điểm trung bình mới nhất
       await fetchReviews();
       return { success: true };
     } catch (err: any) {
       return {
         success: false,
-        error: err?.message || "Server connection error.",
+        error: err?.message || "Server connection error. Please try again.",
       };
     }
   };
@@ -185,7 +237,8 @@ export default function GymInformationPage() {
       <GymHeroBanner
         gymInfo={gymInfo}
         onOpenBooking={() => setIsBookingTrialOpen(true)}
-        onOpenReview={() => setIsReviewModalOpen(true)}
+        onOpenReview={handleHeroBannerReviewClick}
+        hasReviewed={Boolean(userExistingReview)}
       />
 
       {/* 2. NAVIGATION TABS */}
@@ -238,7 +291,10 @@ export default function GymInformationPage() {
           rating={gymInfo.rating}
           totalReviews={reviewsList.length}
           reviews={reviewsList}
-          onOpenReviewModal={() => setIsReviewModalOpen(true)}
+          onOpenReviewModal={handleOpenCreateReview}
+          onOpenEditModal={handleOpenEditReview}
+          currentUserId={user?.id}
+          currentUser={user}
           starDistribution={starDistribution}
         />
       )}
@@ -251,8 +307,23 @@ export default function GymInformationPage() {
 
       <ReviewModal
         isOpen={isReviewModalOpen}
-        onClose={() => setIsReviewModalOpen(false)}
+        onClose={() => {
+          setIsReviewModalOpen(false);
+          setReviewToEdit(null);
+        }}
         onSubmitReview={handleSubmitReview}
+        initialData={
+          reviewToEdit
+            ? {
+                id: reviewToEdit.id,
+                rating: reviewToEdit.rating,
+                comment: reviewToEdit.comment,
+                editCount: reviewToEdit.editCount || 0,
+                remainingEdits: Math.max(0, 2 - (reviewToEdit.editCount || 0)),
+              }
+            : null
+        }
+        mode={reviewModalMode}
       />
 
       <ZoneDetailDrawer
