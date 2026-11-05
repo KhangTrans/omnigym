@@ -63,6 +63,7 @@ export interface CustomerScheduleSession {
   verifyMethod?: string | null;
   isReviewed?: boolean;
   rpeScore?: number | null;
+  trainerFeedback?: string | null;
 }
 
 export interface CustomerAvailabilitySlot {
@@ -111,6 +112,16 @@ const STANDARD_SLOTS = [
 
 function checkHasTrainerFeedback(session: CustomerScheduleSession): boolean {
   if (session.isReviewed) return true;
+  if (session.trainerFeedback) {
+    try {
+      const parsed = JSON.parse(session.trainerFeedback);
+      if (parsed && typeof parsed === "object" && (parsed.strengths || parsed.techniqueScore)) {
+        return true;
+      }
+    } catch {
+      // ignore
+    }
+  }
   if (session.rpeScore !== null && session.rpeScore !== undefined) return true;
   if (!session.sessionNotes) return false;
   try {

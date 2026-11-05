@@ -229,7 +229,15 @@ export function SessionDetailModal({
                 {session.workoutPlanTitle || "Open workout / Customized plan"}
               </p>
               <p className="mt-0.5 text-[11px] text-zinc-400">
-                RPE: {session.rpeScore ?? "Not rated"}
+                RPE: {session.rpeScore ?? (() => {
+                  if (!session.trainerFeedback) return "Not rated";
+                  try {
+                    const p = JSON.parse(session.trainerFeedback);
+                    return typeof p.rpeScore === "number" ? p.rpeScore : "Not rated";
+                  } catch {
+                    return "Not rated";
+                  }
+                })()}
               </p>
             </div>
           </div>
