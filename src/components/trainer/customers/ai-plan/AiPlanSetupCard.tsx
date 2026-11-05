@@ -29,6 +29,24 @@ interface AiPlanSetupCardProps {
   onGeneratePlan: () => void;
 }
 
+const DAY_LABELS_EN: Record<number, string> = {
+  1: "Mon",
+  2: "Tue",
+  3: "Wed",
+  4: "Thu",
+  5: "Fri",
+  6: "Sat",
+  7: "Sun",
+  0: "Sun",
+};
+
+const GOAL_ENGLISH_LABELS: Record<string, string> = {
+  FAT_LOSS: "Fat Loss & Body Recomposition",
+  MUSCLE_GAIN: "Hypertrophy & Muscle Building",
+  STRENGTH: "Maximum Strength & Power",
+  GENERAL_FITNESS: "General Fitness & Endurance",
+};
+
 export function AiPlanSetupCard({
   customerProfile,
   goal,
@@ -44,6 +62,9 @@ export function AiPlanSetupCard({
   loading,
   onGeneratePlan,
 }: AiPlanSetupCardProps) {
+  const currentGoalKey = customerProfile?.customerGoal || goal || "FAT_LOSS";
+  const displayGoalLabel =
+    GOAL_ENGLISH_LABELS[currentGoalKey] || "Fat Loss & Body Recomposition";
   return (
     <div className="card-surface p-5 bg-[#111622] border border-white/[0.08] rounded-xl flex flex-col gap-4">
       {/* Card Header */}
@@ -66,7 +87,7 @@ export function AiPlanSetupCard({
         </div>
 
         <div className="text-sm font-bold text-white">
-          {customerProfile?.customerGoalLabel || "Fat Loss & Toning"}
+          {displayGoalLabel}
         </div>
 
         {customerProfile?.rawGoalText ? (
@@ -169,7 +190,7 @@ export function AiPlanSetupCard({
             {customerProfile?.availableDays && customerProfile.availableDays.length > 0 ? (
               <>
                 <option value={customerProfile.availableDays.length}>
-                  {customerProfile.availableDays.length} days/week (Matches 100% availability: {customerProfile.availableDays.map(d => d.dayLabel).join(', ')})
+                  {customerProfile.availableDays.length} days/week (Matches 100% availability: {customerProfile.availableDays.map(d => DAY_LABELS_EN[d.dayOfWeek] || d.dayLabel).join(', ')})
                 </option>
                 {[2, 3, 4, 5, 6].filter(n => n !== customerProfile.availableDays.length).map(n => (
                   <option key={n} value={n}>

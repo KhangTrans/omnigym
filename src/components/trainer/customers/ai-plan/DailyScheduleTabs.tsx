@@ -43,31 +43,36 @@ export function DailyScheduleTabs({
 
       {/* Day Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-1.5 sm:flex-wrap sm:pb-0 scrollbar-none snap-x">
-        {plan.schedule.map((day, idx) => (
-          <button
-            key={idx}
-            type="button"
-            onClick={() => setActiveDayIndex(idx)}
-            className={cn(
-              "px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer shrink-0 snap-start flex items-center gap-1.5",
-              activeDayIndex === idx
-                ? "bg-emerald-500 text-zinc-950 font-semibold shadow-xs"
-                : "bg-[#090d14] text-zinc-400 hover:text-white border border-white/[0.08]"
-            )}
-          >
-            <span>{day.dayTitle.split(":")[0] || `Session ${idx + 1}`}</span>
-            <span
+        {plan.schedule.map((day, idx) => {
+          const cleanDayTitle = day.dayTitle
+            .replace(/^buổi\s+/i, "Session ")
+            .replace(/^ngày\s+/i, "Day ");
+          return (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => setActiveDayIndex(idx)}
               className={cn(
-                "px-1.5 py-0.2 rounded-full text-[10px] font-mono",
+                "px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer shrink-0 snap-start flex items-center gap-1.5",
                 activeDayIndex === idx
-                  ? "bg-zinc-950/20 text-zinc-950 font-bold"
-                  : "bg-white/[0.08] text-zinc-400"
+                  ? "bg-emerald-500 text-zinc-950 font-semibold shadow-xs"
+                  : "bg-[#090d14] text-zinc-400 hover:text-white border border-white/[0.08]"
               )}
             >
-              {day.exercises.length}
-            </span>
-          </button>
-        ))}
+              <span>{cleanDayTitle.split(":")[0] || `Session ${idx + 1}`}</span>
+              <span
+                className={cn(
+                  "px-1.5 py-0.2 rounded-full text-[10px] font-mono",
+                  activeDayIndex === idx
+                    ? "bg-zinc-950/20 text-zinc-950 font-bold"
+                    : "bg-white/[0.08] text-zinc-400"
+                )}
+              >
+                {day.exercises.length}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Active Day Title Bar */}
@@ -76,7 +81,9 @@ export function DailyScheduleTabs({
           <div className="flex items-center gap-2">
             <div className="text-xs font-semibold text-emerald-400 flex items-center gap-1.5">
               <Dumbbell className="size-3.5" />
-              {activeDay.dayTitle}
+              {activeDay.dayTitle
+                .replace(/^buổi\s+/i, "Session ")
+                .replace(/^ngày\s+/i, "Day ")}
             </div>
             <button
               type="button"

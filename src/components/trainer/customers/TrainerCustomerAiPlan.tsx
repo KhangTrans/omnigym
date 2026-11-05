@@ -670,7 +670,10 @@ export function TrainerCustomerAiPlan() {
                       <Plus className="size-4" />
                       <span>
                         Add supplementary exercise to{" "}
-                        {editablePlan.schedule[activeDayIndex].dayTitle.split(":")[0]}
+                        {editablePlan.schedule[activeDayIndex].dayTitle
+                          .replace(/^buổi\s+/i, "Session ")
+                          .replace(/^ngày\s+/i, "Day ")
+                          .split(":")[0]}
                       </span>
                     </button>
                   </div>
