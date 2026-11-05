@@ -19,6 +19,9 @@ export interface ConversationItem {
   lastMessage: string | null;
   lastMessageTime: string | null;
   unreadCount: number;
+  canChat?: boolean;
+  isReadOnly?: boolean;
+  packageStatus?: "ACTIVE" | "EXPIRED" | "NO_PACKAGE" | "NO_REMAINING_SESSIONS";
 }
 
 export interface ChatMessageItem {
@@ -38,6 +41,15 @@ export interface ChatMessageItem {
 export interface ChatHistoryResponse {
   partner: ChatPartner;
   messages: ChatMessageItem[];
+  canChat?: boolean;
+  isReadOnly?: boolean;
+  packageInfo?: {
+    id?: string;
+    endDate?: string | null;
+    remainingSessions?: number;
+    status?: string | null;
+    reason?: "ACTIVE" | "EXPIRED" | "NO_PACKAGE" | "NO_REMAINING_SESSIONS";
+  };
 }
 
 export const chatService = {
