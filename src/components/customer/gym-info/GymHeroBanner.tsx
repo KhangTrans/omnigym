@@ -3,6 +3,7 @@
 import React from "react";
 import {
   Star,
+  Edit3,
   MapPin,
   Phone,
   Sparkles,
@@ -28,12 +29,14 @@ interface GymHeroBannerProps {
   };
   onOpenBooking: () => void;
   onOpenReview: () => void;
+  hasReviewed?: boolean;
 }
 
 export default function GymHeroBanner({
   gymInfo,
   onOpenBooking,
   onOpenReview,
+  hasReviewed = false,
 }: GymHeroBannerProps) {
   return (
     <div className="relative rounded-2xl overflow-hidden border border-white/[0.08] bg-[#111622] shadow-xl p-4 sm:p-6 lg:p-8">
@@ -114,7 +117,15 @@ export default function GymHeroBanner({
               onClick={onOpenReview}
               className="w-full sm:w-auto justify-center px-4 py-2.5 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 hover:text-white font-medium text-xs rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
             >
-              <Star className="w-4 h-4 text-amber-400" /> Write a Review
+              {hasReviewed ? (
+                <>
+                  <Edit3 className="w-4 h-4 text-emerald-400" /> Edit Your Review
+                </>
+              ) : (
+                <>
+                  <Star className="w-4 h-4 text-amber-400" /> Write a Review
+                </>
+              )}
             </button>
           </div>
 

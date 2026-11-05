@@ -1,18 +1,31 @@
 "use client";
 
-import React, { useState } from "react";
-import { Star, CheckCircle2, X, AlertCircle } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Star, CheckCircle2, X, AlertCircle, Edit3 } from "lucide-react";
+
+export interface ReviewInitialData {
+  id?: string;
+  rating?: number;
+  comment?: string;
+  editCount?: number;
+  maxEditsAllowed?: number;
+  remainingEdits?: number;
+}
 
 interface ReviewModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmitReview: (reviewData: { rating: number; comment?: string }) => Promise<{ success: boolean; error?: string }>;
+  initialData?: ReviewInitialData | null;
+  mode?: "create" | "edit";
 }
 
 export default function ReviewModal({
   isOpen,
   onClose,
   onSubmitReview,
+  initialData,
+  mode = "create",
 }: ReviewModalProps) {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
@@ -20,7 +33,20 @@ export default function ReviewModal({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    if (isOpen) {
+      setRating(initialData?.rating || 5);
+      setComment(initialData?.comment || "");
+      setErrorMessage(null);
+      setIsSuccess(false);
+    }
+  }, [isOpen, initialData]);
+
   if (!isOpen) return null;
+
+  const isEditMode = mode === "edit";
+  const currentEditCount = initialData?.editCount ?? 0;
+  const remaining = initialData?.remainingEdits ?? Math.max(0, 2 - currentEditCount);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,11 +80,20 @@ export default function ReviewModal({
         <div className="p-5 md:p-6 border-b border-white/[0.08] flex justify-between items-center bg-[#111622]">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center font-semibold">
-              <Star className="w-4 h-4 fill-amber-400" />
+              {isEditMode ? <Edit3 className="w-4 h-4 text-emerald-400" /> : <Star className="w-4 h-4 fill-amber-400" />}
             </div>
             <div>
-              <h3 className="font-semibold text-base text-white">Write a Gym Review</h3>
-              <p className="text-xs text-zinc-400">Share your training experience at OmniGym</p>
+              <div className="flex items-center gap-2">
+                <h3 className="font-semibold text-base text-white">
+                  {isEditMode ? "Edit Gym Review" : "Write a Gym Review"}
+                </h3>
+
+              </div>
+              <p className="text-xs text-zinc-400">
+                {isEditMode
+                  ? "Update your feedback on facility quality and services"
+                  : "Share your training experience at OmniGym"}
+              </p>
             </div>
           </div>
           <button
@@ -75,11 +110,19 @@ export default function ReviewModal({
               <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
-              <h4 className="text-base font-semibold text-white">Thank You for Your Review!</h4>
-              <p className="text-xs text-zinc-400">Your review has been successfully submitted.</p>
+              <h4 className="text-base font-semibold text-white">
+                {isEditMode ? "Review Updated Successfully!" : "Thank You for Your Review!"}
+              </h4>
+              <p className="text-xs text-zinc-400">
+                {isEditMode
+                  ? "Your updated review has been saved and applied to the facility rating."
+                  : "Your review has been successfully submitted."}
+              </p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+
+
               {errorMessage && (
                 <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg text-rose-400 flex items-center gap-2 text-xs">
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -109,11 +152,15 @@ export default function ReviewModal({
                 <label className="font-medium text-zinc-400">Detailed Feedback</label>
                 <textarea
                   rows={4}
-                  placeholder="Share your workout experience, facility quality, or coaching feedback..."
+                  placeholder="Share your workout experience, facility quality, or service feedback..."
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
+                  maxLength={1000}
                   className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg px-3.5 py-2.5 text-white focus:outline-none focus:border-white/25"
                 />
+                <div className="flex justify-end text-[10px] text-zinc-500">
+                  {comment.length}/1000 characters
+                </div>
               </div>
 
               <div className="flex justify-end gap-3 pt-3 border-t border-white/[0.08]">
@@ -128,9 +175,15 @@ export default function ReviewModal({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-lg shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold rounded-lg shadow-xs transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  {isSubmitting ? "Submitting..." : "Submit Review"}
+                  {isSubmitting
+                    ? isEditMode
+                      ? "Saving..."
+                      : "Submitting..."
+                    : isEditMode
+                    ? "Save Changes"
+                    : "Submit Review"}
                 </button>
               </div>
             </form>
