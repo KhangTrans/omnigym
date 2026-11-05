@@ -16,11 +16,10 @@ export function RoadmapEmptyState() {
         {/* Title & Message */}
         <div className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-            Chưa có lộ trình rèn luyện cá nhân
+            No Active Training Roadmap
           </h2>
           <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
-            Bạn chưa có lộ trình rèn luyện cá nhân nào được kích hoạt. Vui lòng liên hệ
-            Huấn luyện viên phụ trách hoặc hoàn thành bài khảo sát thể trạng ban đầu.
+            You do not have an active personalized training roadmap yet. Please reach out to your assigned Personal Trainer or complete your initial health assessment.
           </p>
         </div>
 
@@ -31,7 +30,7 @@ export function RoadmapEmptyState() {
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
           >
             <ClipboardCheck className="w-4 h-4" />
-            <span>Khảo sát thể trạng ban đầu</span>
+            <span>Initial Health Assessment</span>
             <ArrowRight className="w-4 h-4 ml-0.5" />
           </Link>
 
@@ -40,7 +39,7 @@ export function RoadmapEmptyState() {
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700/60 transition-all cursor-pointer"
           >
             <MessageSquare className="w-4 h-4 text-emerald-400" />
-            <span>Nhắn tin với Huấn luyện viên</span>
+            <span>Message Your Trainer</span>
           </Link>
         </div>
       </div>

@@ -20,7 +20,7 @@ interface RoadmapHeaderProps {
 export function RoadmapHeader({ roadmap }: RoadmapHeaderProps) {
   const { planName, goal, durationWeeks, version, isAiGenerated, trainer, progress } = roadmap;
 
-  // Chống chia cho 0 và NaN%
+  // Protect against division by zero and NaN%
   const total = progress.totalSessions || 0;
   const completed = progress.completedSessions || 0;
   const percentage = total > 0 ? Math.min(100, Math.round((completed / total) * 100)) : 0;
@@ -39,7 +39,7 @@ export function RoadmapHeader({ roadmap }: RoadmapHeaderProps) {
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <Dumbbell className="w-3.5 h-3.5 shrink-0" />
-                Lộ trình đang kích hoạt
+                Active Roadmap
               </span>
               <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700/60">
                 {version || "v1.0"}
@@ -47,7 +47,7 @@ export function RoadmapHeader({ roadmap }: RoadmapHeaderProps) {
               {isAiGenerated && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-purple-500/10 text-purple-300 border border-purple-500/20">
                   <Sparkles className="w-3 h-3 shrink-0" />
-                  Gợi ý thể trạng
+                  AI Recommendation
                 </span>
               )}
             </div>
@@ -63,7 +63,7 @@ export function RoadmapHeader({ roadmap }: RoadmapHeaderProps) {
             <div className="flex flex-wrap items-center gap-3 text-sm text-zinc-300">
               <div className="flex items-center gap-1.5 min-w-0">
                 <Target className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="text-zinc-400">Mục tiêu:</span>
+                <span className="text-zinc-400">Goal:</span>
                 <span className="font-medium text-zinc-100 truncate max-w-[280px]" title={goal}>
                   {goal}
                 </span>
@@ -71,14 +71,18 @@ export function RoadmapHeader({ roadmap }: RoadmapHeaderProps) {
               <span className="text-zinc-600 hidden sm:inline">•</span>
               <div className="flex items-center gap-1.5 shrink-0">
                 <Calendar className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="text-zinc-400">Thời lượng:</span>
-                <span className="font-medium text-zinc-100">{durationWeeks} tuần</span>
+                <span className="text-zinc-400">Duration:</span>
+                <span className="font-medium text-zinc-100">
+                  {durationWeeks} {durationWeeks > 1 ? "weeks" : "week"}
+                </span>
               </div>
               <span className="text-zinc-600 hidden sm:inline">•</span>
               <div className="flex items-center gap-1.5 shrink-0">
                 <Clock className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="text-zinc-400">Mật độ:</span>
-                <span className="font-medium text-zinc-100">{roadmap.daysPerWeek} buổi / tuần</span>
+                <span className="text-zinc-400">Frequency:</span>
+                <span className="font-medium text-zinc-100">
+                  {roadmap.daysPerWeek} {roadmap.daysPerWeek > 1 ? "sessions" : "session"} / week
+                </span>
               </div>
             </div>
           </div>
@@ -108,7 +112,7 @@ export function RoadmapHeader({ roadmap }: RoadmapHeaderProps) {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
                 <p className="text-xs font-medium text-emerald-400 tracking-wide uppercase">
-                  HLV Phụ trách
+                  Assigned Coach
                 </p>
                 {trainer.trainerTier && (
                   <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-300">
@@ -136,9 +140,12 @@ export function RoadmapHeader({ roadmap }: RoadmapHeaderProps) {
           <div className="flex items-center justify-between text-xs sm:text-sm">
             <div className="flex items-center gap-2 min-w-0">
               <Award className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span className="font-semibold text-zinc-200 shrink-0">Tiến độ rèn luyện</span>
+              <span className="font-semibold text-zinc-200 shrink-0">Training Progress</span>
               {progress.packageName && (
-                <span className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full truncate max-w-[160px] sm:max-w-[220px]" title={progress.packageName}>
+                <span
+                  className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full truncate max-w-[160px] sm:max-w-[220px]"
+                  title={progress.packageName}
+                >
                   {progress.packageName}
                 </span>
               )}
@@ -147,10 +154,10 @@ export function RoadmapHeader({ roadmap }: RoadmapHeaderProps) {
               <span className="text-xs text-zinc-400">
                 <span className="font-bold text-emerald-400">{completed}</span>
                 <span className="mx-1">/</span>
-                <span>{total} buổi đã hoàn thành</span>
+                <span>{total} sessions completed</span>
                 {remaining > 0 && (
                   <span className="hidden sm:inline text-zinc-400 ml-1.5">
-                    (còn {remaining} buổi trong gói)
+                    ({remaining} remaining in package)
                   </span>
                 )}
               </span>
@@ -172,7 +179,7 @@ export function RoadmapHeader({ roadmap }: RoadmapHeaderProps) {
 
           {total === 0 && (
             <p className="text-[11px] text-zinc-400 italic">
-              Lộ trình đang được đồng bộ với thời khóa biểu ca tập cùng Huấn luyện viên.
+              Roadmap is currently synchronizing with your scheduled training sessions.
             </p>
           )}
         </div>

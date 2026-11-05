@@ -532,16 +532,16 @@ export default function ClientWorkoutsPage() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full">
-              Rèn luyện & Thể lực
+              Workouts & Fitness
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            {activeTab === "calendar" ? "Lịch tập của tôi" : "Lộ trình rèn luyện"}
+            {activeTab === "calendar" ? "My Training Schedule" : "Training Roadmap"}
           </h1>
           <p className="text-xs sm:text-sm text-zinc-400">
             {activeTab === "calendar"
-              ? "Theo dõi lịch hẹn tập cùng HLV, buổi tập tự luyện và xác thực hoàn thành ca tập"
-              : "Lộ trình rèn luyện cá nhân hóa theo từng giai đoạn được thiết kế bởi Huấn luyện viên"}
+              ? "Track sessions with your trainer, independent workouts, and verify session completions"
+              : "Personalized training roadmap structured across weekly sessions designed by your trainer"}
           </p>
         </div>
       </div>
@@ -559,7 +559,7 @@ export default function ClientWorkoutsPage() {
           )}
         >
           <Clock className="w-4 h-4" />
-          <span>Lịch tập của tôi</span>
+          <span>My Training Schedule</span>
         </button>
 
         <button
@@ -573,7 +573,7 @@ export default function ClientWorkoutsPage() {
           )}
         >
           <Dumbbell className="w-4 h-4" />
-          <span>Lộ trình rèn luyện</span>
+          <span>Training Roadmap</span>
         </button>
       </div>
 

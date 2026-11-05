@@ -18,7 +18,7 @@ export function RoadmapTab({ onSelectExercise }: RoadmapTabProps) {
     RoadmapApiResponse | WorkoutRoadmap
   >("/api/workout-plans/my-roadmap", (url: string) => api.get(url));
 
-  // An toàn bóc tách dữ liệu API: (res?.data ?? res)
+  // Safe API data unpacking: (res?.data ?? res)
   const roadmap: WorkoutRoadmap | null = React.useMemo(() => {
     if (!rawData) return null;
     if ("data" in rawData) {
@@ -31,12 +31,12 @@ export function RoadmapTab({ onSelectExercise }: RoadmapTabProps) {
     return (
       <div className="w-full py-16 flex flex-col items-center justify-center gap-3 text-zinc-400">
         <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-        <p className="text-sm font-medium">Đang tải lộ trình rèn luyện cá nhân...</p>
+        <p className="text-sm font-medium">Loading your training roadmap...</p>
       </div>
     );
   }
 
-  // EX-01: Nếu học viên chưa có giáo án ACTIVE -> Hiển thị Empty State
+  // EX-01: When customer has no ACTIVE roadmap -> Render Empty State
   if (error || !roadmap) {
     return <RoadmapEmptyState />;
   }
