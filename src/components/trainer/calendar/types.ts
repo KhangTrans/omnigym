@@ -66,6 +66,7 @@ export interface PersonalSessionItem {
   rescheduleReason: string | null;
   rescheduleCount?: number;
   sessionNotes: string | null;
+  trainerFeedback?: string | null;
   rpeScore: number | null;
   customer: PersonalCustomerInfo;
   package: PersonalPackageInfo;

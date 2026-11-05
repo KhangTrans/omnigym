@@ -228,6 +228,20 @@ export function findSessionInSlot(
 // Check if a completed session has trainer evaluation review
 export function isSessionReviewed(session: PersonalSessionItem): boolean {
   if (session.isReviewed) return true;
+  if (session.trainerFeedback) {
+    try {
+      const p = JSON.parse(session.trainerFeedback);
+      if (
+        p &&
+        typeof p === "object" &&
+        (p.strengths || p.techniqueScore || p.rpeScore)
+      ) {
+        return true;
+      }
+    } catch {
+      // ignore
+    }
+  }
   if (session.rpeScore !== null && session.rpeScore !== undefined) return true;
   if (!session.sessionNotes) return false;
   try {

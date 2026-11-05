@@ -181,11 +181,6 @@ export function TrainerSessionFeedback() {
       return;
     }
 
-    if (!recoveryAdvice.trim()) {
-      toast.error("Please provide Additional Notes.");
-      return;
-    }
-
     startTransition(async () => {
       try {
         const payload = {
@@ -547,7 +542,7 @@ export function TrainerSessionFeedback() {
               <label className="text-xs font-semibold text-zinc-200 flex items-center gap-1.5">
                 <Sparkles className="size-3.5 text-zinc-400" />
                 <span>Additional Notes</span>
-                <span className="text-red-400 text-xs">*</span>
+                <span className="text-zinc-500 text-[11px] font-normal">(Optional)</span>
               </label>
               <Textarea
                 rows={2}
