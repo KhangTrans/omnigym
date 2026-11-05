@@ -33,8 +33,35 @@ export interface LiveSessionData {
 }
 
 export interface SetRow {
+  pldId: string;
+  setNumber: number;
   reps: number;
   weight: number;
   rpe: number;
   done: boolean;
+}
+
+export interface SavedWorkoutLogItem {
+  wlogId: string;
+  sessionId: string;
+  pldId: string;
+  exerciseId?: string;
+  exerciseName?: string;
+  muscleGroup?: string;
+  setNumber: number;
+  actualWeightKg: number;
+  actualReps: number;
+  isCompleted: boolean;
+}
+
+export interface WorkoutSessionLogsResponse {
+  sessionId: string;
+  status: string;
+  totalVolumeKg: number;
+  estimatedCalories: number;
+  rpeScore?: number | null;
+  sessionNotes?: string | null;
+  completedSetsCount: number;
+  totalSetsCount: number;
+  logs: SavedWorkoutLogItem[];
 }
