@@ -565,13 +565,22 @@ export function TrainerSessionFeedback() {
             Evaluations will be immediately saved to the member&apos;s workout profile.
           </p>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto order-1 sm:order-2">
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto order-1 sm:order-2">
             <Link
               href="/trainer/calendar"
               className="w-full sm:w-auto h-11 px-5 rounded-xl border border-white/[0.08] hover:bg-white/[0.04] text-zinc-400 hover:text-white text-xs font-semibold flex items-center justify-center transition-colors"
             >
               Back to Schedule
             </Link>
+
+            {sessionData.feedback && sessionData.status !== "COMPLETED" && (
+              <Link
+                href={`/trainer/sessions/${sessionId}/verify`}
+                className="w-full sm:w-auto h-11 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-amber-500/20 transition-all"
+              >
+                <span>Proceed to Verify Attendance →</span>
+              </Link>
+            )}
 
             <Button
               type="submit"
