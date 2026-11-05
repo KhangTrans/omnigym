@@ -71,7 +71,6 @@ export function TrainerLiveSession() {
   const [activeExerciseIndex, setActiveExerciseIndex] = useState(0);
   const [setsMap, setSetsMap] = useState<Record<string, SetRow[]>>({});
   const [sessionNotes, setSessionNotes] = useState<string>("");
-  const [rpeScore, setRpeScore] = useState<number>(7);
   const [isTogglingTimer, setIsTogglingTimer] = useState(false);
   const [isStartingLive, setIsStartingLive] = useState(false);
   const [isSavingLogs, setIsSavingLogs] = useState(false);
@@ -89,15 +88,10 @@ export function TrainerLiveSession() {
   const activeExercise: LiveExerciseItem | null =
     exercises[activeExerciseIndex] || exercises[0] || null;
 
-  // Sync existing notes and RPE from logs when loaded
+  // Sync existing notes from logs when loaded
   useEffect(() => {
-    if (existingLogs) {
-      if (existingLogs.sessionNotes) {
-        setSessionNotes(existingLogs.sessionNotes);
-      }
-      if (existingLogs.rpeScore) {
-        setRpeScore(existingLogs.rpeScore);
-      }
+    if (existingLogs?.sessionNotes) {
+      setSessionNotes(existingLogs.sessionNotes);
     }
   }, [existingLogs]);
 
@@ -123,7 +117,6 @@ export function TrainerLiveSession() {
               setNumber: l.setNumber,
               reps: l.actualReps,
               weight: l.actualWeightKg,
-              rpe: 7,
               done: l.isCompleted,
             }));
           } else {
@@ -136,7 +129,6 @@ export function TrainerLiveSession() {
               setNumber: idx + 1,
               reps: parsedReps,
               weight: ex.targetWeightKg > 0 ? ex.targetWeightKg : 20,
-              rpe: 7,
               done: false,
             }));
           }
@@ -285,10 +277,9 @@ export function TrainerLiveSession() {
 
     return {
       sets: payloadSets,
-      rpeScore,
       sessionNotes: sessionNotes.trim() || undefined,
     };
-  }, [setsMap, rpeScore, sessionNotes]);
+  }, [setsMap, sessionNotes]);
 
   // Save workout logs mid-session (UC-47.2)
   const handleSaveLogs = async () => {
@@ -626,44 +617,19 @@ export function TrainerLiveSession() {
               }}
             />
 
-            {/* Session Notes and RPE Assessment */}
-            <div className="mt-6 pt-5 border-t border-white/[0.08] space-y-4">
-              <div>
-                <label className="text-xs font-bold text-white mb-1.5 block">
-                  Session Exertion Rating (RPE 1-10)
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {Array.from({ length: 10 }, (_, i) => i + 1).map((score) => (
-                    <button
-                      key={score}
-                      type="button"
-                      onClick={() => setRpeScore(score)}
-                      className={cn(
-                        "size-8 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer border",
-                        rpeScore === score
-                          ? "bg-emerald-500 text-zinc-950 border-emerald-400 shadow-sm"
-                          : "border-white/10 bg-white/[0.03] text-zinc-300 hover:bg-white/[0.08]"
-                      )}
-                    >
-                      {score}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-white mb-1.5 block">
-                  Trainer Notes & Observations
-                </label>
-                <Textarea
-                  placeholder="Record customer posture adjustments, technical notes, or fatigue indicators..."
-                  rows={2}
-                  maxLength={500}
-                  value={sessionNotes}
-                  onChange={(e) => setSessionNotes(e.target.value)}
-                  className="text-xs bg-[#090d14] border-white/10 text-white placeholder:text-zinc-600 focus-visible:border-emerald-500/50"
-                />
-              </div>
+            {/* Session Notes */}
+            <div className="mt-6 pt-5 border-t border-white/[0.08]">
+              <label className="text-xs font-bold text-white mb-1.5 block">
+                Trainer Notes & Observations
+              </label>
+              <Textarea
+                placeholder="Record customer posture adjustments, technical notes, or fatigue indicators..."
+                rows={2}
+                maxLength={500}
+                value={sessionNotes}
+                onChange={(e) => setSessionNotes(e.target.value)}
+                className="text-xs bg-[#090d14] border-white/10 text-white placeholder:text-zinc-600 focus-visible:border-emerald-500/50"
+              />
             </div>
           </Panel>
         </div>
