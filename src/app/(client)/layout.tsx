@@ -26,6 +26,7 @@ import {
   ShieldCheck,
   Video,
   Utensils,
+  TrendingUp,
 } from "lucide-react";
 import CheckInQrModal from "@/components/customer/CheckInQrModal";
 import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
@@ -61,6 +62,7 @@ export default function ClientLayout({
     "/messages",
     "/profile",
     "/check-in-history",
+    "/body-metrics",
   ];
   const isCustomerOnlyRoute = CUSTOMER_ONLY_PATHS.some(
     (p) => pathname === p || pathname.startsWith(p + "/")
@@ -127,6 +129,11 @@ export default function ClientLayout({
           name: "Workouts & PT Schedule",
           href: "/workout",
           icon: <Dumbbell className="w-4 h-4" />,
+        },
+        {
+          name: "Body Metrics & Progress",
+          href: "/body-metrics",
+          icon: <TrendingUp className="w-4 h-4" />,
         },
         {
           name: "Diet & Nutrition Plan",

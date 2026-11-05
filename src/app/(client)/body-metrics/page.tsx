@@ -1,47 +1,111 @@
+"use client";
+
 import React from "react";
+import useSWR from "swr";
+import { api } from "@/lib/api-client";
+import {
+  CustomerBodyMetricsResponse,
+  BodyMetricsOverview,
+  BodyMetricsCharts,
+  BodyMetricsHistoryTable,
+  AssignedTrainerCard,
+} from "@/components/customer/body-metrics";
+import { RotateCw, Activity } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ClientBodyTrackerPage() {
+  const { data: res, error, isLoading, isValidating, mutate } = useSWR<
+    { data: CustomerBodyMetricsResponse } | CustomerBodyMetricsResponse
+  >("/api/customers/me/metrics", (url: string) => api.get(url), {
+    revalidateOnFocus: true,
+  });
+
+  const metricsData: CustomerBodyMetricsResponse | null =
+    res && "data" in res && res.data ? res.data : (res as CustomerBodyMetricsResponse) || null;
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-50">Body Tracker</h1>
-        <p className="text-zinc-500 dark:text-zinc-400">Track your weight, body fat percentage, and physique transformation progress</p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-zinc-900 p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
-          <h2 className="text-xl font-semibold mb-4 text-zinc-900 dark:text-zinc-50">Record New Body Metrics</h2>
-          <form className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Weight (kg)</label>
-              <input type="number" step="0.1" className="mt-1 block w-full px-3 py-2 border border-zinc-300 dark:border-zinc-700 rounded-md bg-transparent" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Body Fat (%)</label>
-              <input type="number" step="0.1" className="mt-1 block w-full px-3 py-2 border border-zinc-300 dark:border-zinc-700 rounded-md bg-transparent" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">Muscle Mass (%)</label>
-              <input type="number" step="0.1" className="mt-1 block w-full px-3 py-2 border border-zinc-300 dark:border-zinc-700 rounded-md bg-transparent" />
-            </div>
-            <button type="submit" className="w-full bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200 py-2 rounded-md font-medium">
-              Update Metrics
-            </button>
-          </form>
+    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-white/[0.06]">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="grid size-8 place-items-center rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <Activity className="size-4" />
+            </span>
+            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+              Body Metrics & Progress
+            </h1>
+          </div>
+          <p className="text-xs sm:text-sm text-zinc-400 mt-1">
+            Track your physical transformation, InBody scans, and certified coaching milestones
+          </p>
         </div>
 
-        <div className="bg-white dark:bg-zinc-900 p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm flex flex-col justify-between">
-          <div>
-            <h2 className="text-xl font-semibold mb-2 text-zinc-900 dark:text-zinc-50">Progress Photos</h2>
-            <p className="text-sm text-zinc-500 mb-4">Upload periodic photos to visualize your transformation over time.</p>
-          </div>
-          <div className="border-2 border-dashed border-zinc-300 dark:border-zinc-700 rounded-lg p-8 text-center flex flex-col items-center justify-center cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
-            <span className="text-3xl mb-2">📸</span>
-            <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Upload Photos (Front / Side / Back)</span>
-            <span className="text-xs text-zinc-400 mt-1">JPG, PNG formats up to 5MB</span>
-          </div>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => mutate()}
+            disabled={isValidating}
+            className="h-8 px-3 text-xs bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 gap-1.5"
+          >
+            <RotateCw className={`size-3.5 ${isValidating ? "animate-spin text-emerald-400" : ""}`} />
+            <span>{isValidating ? "Syncing..." : "Refresh"}</span>
+          </Button>
         </div>
       </div>
+
+      {/* Loading Skeleton State */}
+      {isLoading && (
+        <div className="space-y-6">
+          <Skeleton className="h-24 w-full rounded-xl bg-zinc-900" />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Skeleton className="h-28 rounded-xl bg-zinc-900" />
+            <Skeleton className="h-28 rounded-xl bg-zinc-900" />
+            <Skeleton className="h-28 rounded-xl bg-zinc-900" />
+            <Skeleton className="h-28 rounded-xl bg-zinc-900" />
+          </div>
+          <Skeleton className="h-80 w-full rounded-xl bg-zinc-900" />
+          <Skeleton className="h-64 w-full rounded-xl bg-zinc-900" />
+        </div>
+      )}
+
+      {/* Error State */}
+      {error && !isLoading && (
+        <div className="bg-rose-500/10 border border-rose-500/20 rounded-xl p-6 text-center space-y-3">
+          <p className="text-sm font-semibold text-rose-300">
+            Failed to load body metric records
+          </p>
+          <p className="text-xs text-zinc-400 max-w-md mx-auto">
+            {error?.message || "An unexpected error occurred while fetching your InBody data."}
+          </p>
+          <Button
+            size="sm"
+            onClick={() => mutate()}
+            className="bg-zinc-800 hover:bg-zinc-700 text-white text-xs"
+          >
+            Try Again
+          </Button>
+        </div>
+      )}
+
+      {/* Loaded Content */}
+      {!isLoading && !error && (
+        <div className="space-y-6 animate-in fade-in duration-300">
+          {/* Assigned Trainer Banner */}
+          <AssignedTrainerCard trainer={metricsData?.assignedTrainer || null} />
+
+          {/* 4 Core KPI Stat Cards + Session Progress */}
+          <BodyMetricsOverview summary={metricsData?.summary || null} />
+
+          {/* Trend Line Chart */}
+          <BodyMetricsCharts history={metricsData?.history || []} />
+
+          {/* Full Historical Measurement Table */}
+          <BodyMetricsHistoryTable history={metricsData?.history || []} />
+        </div>
+      )}
     </div>
   );
 }
