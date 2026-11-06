@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import {
   X,
   Award,
+  Star,
+  Heart,
   CheckCircle,
   Clock,
   AlertTriangle,
@@ -49,6 +51,15 @@ export interface SessionFeedbackResponse {
     nextSessionAdjustments?: string[];
     submittedAt?: string;
   } | null;
+  customerFeedback?: {
+    satisfactionScore: number;
+    fatigueLevel: number;
+    sorenessLevel: number;
+    completionRate: number;
+    physicalNotes?: string;
+    submittedAt?: string;
+    updatedAt?: string;
+  } | null;
   canEdit: boolean;
   remainingEditHours: number;
   isLocked: boolean;
@@ -58,12 +69,14 @@ interface CustomerSessionFeedbackModalProps {
   isOpen: boolean;
   onClose: () => void;
   session: CustomerScheduleSession | null;
+  onOpenCustomerFeedback?: (session: CustomerScheduleSession) => void;
 }
 
 export function CustomerSessionFeedbackModal({
   isOpen,
   onClose,
   session,
+  onOpenCustomerFeedback,
 }: CustomerSessionFeedbackModalProps) {
   const [loading, setLoading] = useState<boolean>(true);
   const [data, setData] = useState<SessionFeedbackResponse | null>(null);
@@ -454,10 +467,127 @@ export function CustomerSessionFeedbackModal({
               </div>
             </div>
           )}
+
+          {/* SECTION: CUSTOMER RECOVERY & BODILY SENSATION (UC-31) */}
+          {!loading && (
+            <div className="p-5 rounded-2xl bg-zinc-900/50 border border-white/[0.08] space-y-4">
+              <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
+                <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                  <Heart className="size-4 text-emerald-400" />
+                  <span>Your Recovery & Bodily Feedback</span>
+                </h3>
+                {data?.customerFeedback ? (
+                  <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md uppercase">
+                    Member Feedback Sent ✓
+                  </span>
+                ) : (
+                  <span className="text-[10px] font-mono font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md uppercase">
+                    Not Submitted Yet
+                  </span>
+                )}
+              </div>
+
+              {data?.customerFeedback ? (
+                <div className="space-y-4">
+                  {/* Rating & Metric chips */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div className="p-3 rounded-xl bg-zinc-950/40 border border-white/[0.06] space-y-1">
+                      <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
+                        Satisfaction
+                      </span>
+                      <div className="flex items-center gap-1 text-amber-400 font-bold text-sm">
+                        <Star className="size-4 fill-amber-400" />
+                        <span>{data.customerFeedback.satisfactionScore} / 5</span>
+                      </div>
+                    </div>
+
+                    <div className="p-3 rounded-xl bg-zinc-950/40 border border-white/[0.06] space-y-1">
+                      <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
+                        Fatigue Level
+                      </span>
+                      <span className="text-cyan-400 font-mono font-bold text-sm block">
+                        {data.customerFeedback.fatigueLevel} / 10
+                      </span>
+                    </div>
+
+                    <div className="p-3 rounded-xl bg-zinc-950/40 border border-white/[0.06] space-y-1">
+                      <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
+                        Muscle Soreness
+                      </span>
+                      <span className="text-emerald-400 font-mono font-bold text-sm block">
+                        {data.customerFeedback.sorenessLevel} / 10
+                      </span>
+                    </div>
+
+                    <div className="p-3 rounded-xl bg-zinc-950/40 border border-white/[0.06] space-y-1">
+                      <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
+                        Completion Rate
+                      </span>
+                      <span className="text-purple-400 font-mono font-bold text-sm block">
+                        {data.customerFeedback.completionRate} / 10
+                      </span>
+                    </div>
+                  </div>
+
+
+
+                  {/* Physical notes */}
+                  {data.customerFeedback.physicalNotes && (
+                    <div className="p-3.5 rounded-xl bg-zinc-950/40 border border-white/[0.06] space-y-1">
+                      <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
+                        Your notes for Coach:
+                      </span>
+                      <p className="text-xs text-zinc-200 leading-relaxed whitespace-pre-line">
+                        {data.customerFeedback.physicalNotes}
+                      </p>
+                    </div>
+                  )}
+
+
+                </div>
+              ) : (
+                <div className="p-4 rounded-xl bg-zinc-950/40 border border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+                  <div>
+                    <h4 className="text-xs font-bold text-white">How did your body feel after this workout?</h4>
+                    <p className="text-[11px] text-zinc-400 mt-0.5">
+                      Share your energy level, muscle soreness, and any discomfort to help Coach adjust next session.
+                    </p>
+                  </div>
+                  {onOpenCustomerFeedback && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenCustomerFeedback(session);
+                      }}
+                      className="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-black transition cursor-pointer shadow-md shadow-emerald-500/20 whitespace-nowrap shrink-0"
+                    >
+                      Feedback →
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 sm:p-5 border-t border-white/[0.07] bg-[#111622] flex items-center justify-end">
+        <div className="p-4 sm:p-5 border-t border-white/[0.07] bg-[#111622] flex items-center justify-between gap-3">
+          {onOpenCustomerFeedback && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenCustomerFeedback(session);
+              }}
+              className="px-4 py-2.5 rounded-xl font-bold text-xs bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 hover:text-emerald-200 transition-all cursor-pointer flex items-center gap-1.5"
+            >
+              <Heart className="size-3.5" />
+              <span>{data?.customerFeedback ? "Edit Your Feedback" : "Feedback"}</span>
+            </button>
+          )}
+          <div className="flex-1" />
           <button
             type="button"
             onClick={onClose}

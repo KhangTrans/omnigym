@@ -15,6 +15,7 @@ import {
   Sparkles,
   Info,
   Coffee,
+  Heart,
 } from "lucide-react";
 import { Avatar } from "@/components/ops/kit";
 import { cn } from "@/lib/utils";
@@ -64,6 +65,8 @@ export interface CustomerScheduleSession {
   isReviewed?: boolean;
   rpeScore?: number | null;
   trainerFeedback?: string | null;
+  customerFeedback?: string | null;
+  hasCustomerFeedback?: boolean;
 }
 
 export interface CustomerAvailabilitySlot {
@@ -87,6 +90,7 @@ interface CustomerScheduleCalendarProps {
   onChangeViewMode: (mode: "1week" | "2weeks" | "4weeks") => void;
   onSelectSession?: (session: CustomerScheduleSession) => void;
   onViewFeedback?: (session: CustomerScheduleSession) => void;
+  onGiveFeedback?: (session: CustomerScheduleSession) => void;
   selectedSessionId?: string | null;
 }
 
@@ -147,6 +151,7 @@ export function CustomerScheduleCalendar({
   onChangeViewMode,
   onSelectSession,
   onViewFeedback,
+  onGiveFeedback,
   selectedSessionId,
 }: CustomerScheduleCalendarProps) {
   // Tạo danh sách các ngày cần hiển thị dựa trên startDate và viewMode
@@ -474,7 +479,7 @@ const hasFeedback = checkHasTrainerFeedback(session);
 
                             {/* 5. Action Button: View Feedback (UC-62) or Confirm Session (UC-32) */}
                             {isCompleted ? (
-                              <div className="pt-2 border-t border-zinc-800/80 mt-1">
+                              <div className="pt-2 border-t border-zinc-800/80 mt-1 flex flex-col gap-1.5">
                                 <button
                                   type="button"
                                   onClick={(e) => {
@@ -494,8 +499,33 @@ const hasFeedback = checkHasTrainerFeedback(session);
                                   title={hasFeedback ? "View feedback from Coach" : "Awaiting feedback from Coach"}
                                 >
                                   <Award className={cn("size-3 shrink-0", hasFeedback ? "text-emerald-400" : "text-zinc-400")} />
-                                  <span className="truncate">{hasFeedback ? "Reviewed ✓" : "Review →"}</span>
+                                  <span className="truncate">{hasFeedback ? "Evaluated ✓" : "Review →"}</span>
                                 </button>
+
+                                {onGiveFeedback && (
+                                  session.hasCustomerFeedback || session.customerFeedback ? (
+                                    <div
+                                      className="w-full flex items-center justify-center gap-1.5 py-1 px-1.5 rounded-lg text-[10px] font-bold border bg-zinc-800/40 border-zinc-700/60 text-emerald-400 select-none cursor-default"
+                                      title="Feedback already submitted for this session"
+                                    >
+                                      <Heart className="size-3 shrink-0 text-emerald-400 fill-emerald-400" />
+                                      <span className="truncate">Feedback Sent ✓</span>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        onGiveFeedback(session);
+                                      }}
+                                      className="w-full flex items-center justify-center gap-1.5 py-1 px-1.5 rounded-lg text-[10px] font-bold transition-all shadow-xs cursor-pointer text-center whitespace-nowrap overflow-hidden border bg-emerald-500 hover:bg-emerald-400 text-black border-emerald-400 shadow-emerald-500/15"
+                                      title="Submit feedback on fatigue and soreness to Coach"
+                                    >
+                                      <Heart className="size-3 shrink-0 text-black" />
+                                      <span className="truncate">Feedback</span>
+                                    </button>
+                                  )
+                                )}
                               </div>
                             ) : session.status === "SCHEDULED" && session.completionRequestedAt ? (
                               <div className="pt-2 border-t border-zinc-800/80 mt-1">
