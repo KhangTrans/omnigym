@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { Star, X, Loader2, AlertCircle, CheckCircle2, MessageSquare } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Star, X, Loader2, AlertCircle, CheckCircle2, MessageSquare, Edit3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api-client";
 
@@ -10,7 +10,13 @@ interface TrainerReviewModalProps {
   onClose: () => void;
   trainerId: string;
   trainerName: string;
-  onSuccess: (newReview: any) => void;
+  onSuccess: (updatedOrNewReview: any) => void;
+  mode?: "create" | "edit";
+  reviewId?: string;
+  initialData?: {
+    rating?: number;
+    comment?: string | null;
+  } | null;
 }
 
 export default function TrainerReviewModal({
@@ -19,12 +25,26 @@ export default function TrainerReviewModal({
   trainerId,
   trainerName,
   onSuccess,
+  mode = "create",
+  reviewId,
+  initialData,
 }: TrainerReviewModalProps) {
   const [rating, setRating] = useState<number>(5);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [comment, setComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const isEditMode = mode === "edit";
+
+  useEffect(() => {
+    if (isOpen) {
+      setRating(initialData?.rating || 5);
+      setComment(initialData?.comment || "");
+      setErrorMessage(null);
+      setHoverRating(null);
+    }
+  }, [isOpen, initialData]);
 
   if (!isOpen) return null;
 
@@ -39,17 +59,28 @@ export default function TrainerReviewModal({
       setIsSubmitting(true);
       setErrorMessage(null);
 
-      const res = await api.post<any>(`/api/trainers/${trainerId}/reviews`, {
-        rating,
-        comment: comment.trim() || undefined,
-      });
+      let res: any;
+      if (isEditMode && reviewId) {
+        res = await api.put<any>(`/api/trainers/${trainerId}/reviews/${reviewId}`, {
+          rating,
+          comment: comment.trim() || undefined,
+        });
+      } else {
+        res = await api.post<any>(`/api/trainers/${trainerId}/reviews`, {
+          rating,
+          comment: comment.trim() || undefined,
+        });
+      }
 
       const data = res && "data" in res && res.data ? res.data : res;
       onSuccess(data);
       onClose();
     } catch (err: any) {
       setErrorMessage(
-        err?.message || "Unable to submit review. Please try again later."
+        err?.message ||
+          (isEditMode
+            ? "Unable to update review. Please try again later."
+            : "Unable to submit review. Please try again later.")
       );
     } finally {
       setIsSubmitting(false);
@@ -82,14 +113,20 @@ export default function TrainerReviewModal({
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-              <Star className="w-5 h-5 fill-amber-400/20" />
+              {isEditMode ? (
+                <Edit3 className="w-5 h-5 text-emerald-400" />
+              ) : (
+                <Star className="w-5 h-5 fill-amber-400/20" />
+              )}
             </div>
             <div>
               <h3 className="text-base font-bold text-white">
-                Review Personal Trainer
+                {isEditMode ? "Edit Trainer Review" : "Review Personal Trainer"}
               </h3>
               <p className="text-xs text-zinc-400">
-                Share your training experience with Coach {trainerName}
+                {isEditMode
+                  ? `Update your training feedback for Coach ${trainerName}`
+                  : `Share your training experience with Coach ${trainerName}`}
               </p>
             </div>
           </div>
@@ -189,12 +226,12 @@ export default function TrainerReviewModal({
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Submitting...</span>
+                  <span>{isEditMode ? "Saving..." : "Submitting..."}</span>
                 </>
               ) : (
                 <>
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Submit Review</span>
+                  <span>{isEditMode ? "Save Changes" : "Submit Review"}</span>
                 </>
               )}
             </button>
