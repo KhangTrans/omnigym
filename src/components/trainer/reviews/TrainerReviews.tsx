@@ -1,10 +1,20 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { OPage, Panel, Stars, TextLink } from "@/components/ops/kit";
+import { OPage, Panel, Stars } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { api } from "@/lib/api-client";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/lib/toast";
 
 interface ReviewItem {
   id: string;
@@ -46,6 +56,44 @@ export function TrainerReviews() {
     })),
   });
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [selectedReview, setSelectedReview] = useState<ReviewItem | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleReplySubmit = async () => {
+    if (!selectedReview) return;
+    const trimmed = replyText.trim();
+    if (trimmed.length < 5) {
+      toast.error("Response must be at least 5 characters.");
+      return;
+    }
+    if (trimmed.length > 1000) {
+      toast.error("Response cannot exceed 1000 characters.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await api.post(`/api/trainers/me/reviews/${selectedReview.id}/reply`, {
+        replyComment: trimmed,
+      });
+      toast.success("Response sent successfully.");
+      setReviews((prev) =>
+        prev.map((r) =>
+          r.id === selectedReview.id
+            ? { ...r, hasReply: true, replyComment: trimmed }
+            : r
+        )
+      );
+      setSelectedReview(null);
+      setReplyText("");
+      fetchReviews();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to send response.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const fetchReviews = useCallback(async () => {
     setLoading(true);
@@ -165,11 +213,31 @@ export function TrainerReviews() {
     },
     {
       key: "a",
-      header: "",
+      header: "Action",
       cell: (r) => (
-        <TextLink to="/trainer/reviews/$id" params={{ id: r.id }}>
-          Details
-        </TextLink>
+        <div className="flex items-center gap-2">
+          {!r.hasReply && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 px-2.5 text-xs border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300 font-medium"
+              onClick={() => {
+                setSelectedReview(r);
+                setReplyText("");
+              }}
+            >
+              Reply
+            </Button>
+          )}
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-2.5 text-xs text-zinc-400 hover:text-white font-medium"
+            onClick={() => {}}
+          >
+            Details
+          </Button>
+        </div>
       ),
     },
   ];
@@ -243,6 +311,93 @@ export function TrainerReviews() {
           ]}
         />
       </div>
+
+      <Dialog
+        open={Boolean(selectedReview)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelectedReview(null);
+            setReplyText("");
+          }
+        }}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Reply to Client Review</DialogTitle>
+          </DialogHeader>
+
+          {selectedReview && (
+            <div className="space-y-4 pt-1">
+              <div className="rounded-lg bg-zinc-900/80 border border-white/[0.08] p-3.5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-white text-xs">
+                      {selectedReview.clientName}
+                    </span>
+                    <span className="text-[10px] text-zinc-400 font-mono">
+                      {selectedReview.clientCode}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Stars value={selectedReview.rating} size={14} />
+                    <span className="text-xs font-bold text-zinc-400">
+                      ({selectedReview.rating}/5)
+                    </span>
+                  </div>
+                </div>
+                <p className="text-xs text-zinc-300 italic leading-relaxed">
+                  “{selectedReview.comment || "(No written feedback provided)"}”
+                </p>
+                {selectedReview.packageName && (
+                  <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-medium bg-white/[0.04] text-zinc-400 border border-white/[0.06]">
+                    {selectedReview.packageName}
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-zinc-300">
+                  Your Response
+                </label>
+                <Textarea
+                  rows={4}
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  placeholder="Write a courteous response, thank the client, and address any feedback..."
+                  className="text-xs resize-none"
+                  maxLength={1000}
+                />
+                <div className="flex justify-between items-center text-[10px] text-zinc-500">
+                  <span>Minimum 5 characters</span>
+                  <span>{replyText.length} / 1000 characters</span>
+                </div>
+              </div>
+
+              <DialogFooter className="pt-2 gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setSelectedReview(null);
+                    setReplyText("");
+                  }}
+                  disabled={submitting}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={handleReplySubmit}
+                  disabled={submitting || replyText.trim().length < 5}
+                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium"
+                >
+                  {submitting ? "Sending..." : "Send Response"}
+                </Button>
+              </DialogFooter>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </OPage>
   );
 }
