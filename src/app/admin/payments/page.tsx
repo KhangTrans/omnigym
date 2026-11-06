@@ -15,6 +15,7 @@ import {
   ChevronLeft,
   Eye,
   TrendingUp,
+  ShieldAlert,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import { useAuth } from "@/app/AuthProvider";
@@ -30,6 +31,7 @@ import {
 } from "@/components/admin/payments/PaymentFilterBar";
 import { PaymentDetailModal } from "@/components/admin/payments/PaymentDetailModal";
 import PaymentStatisticsTab from "@/components/admin/payments/PaymentStatisticsTab";
+import { RefundsTab } from "@/components/admin/refunds";
 import { formatCurrency, formatDateTime } from "@/lib/format";
 
 export interface PaymentTransactionItem {
@@ -69,21 +71,25 @@ function AdminPaymentContent() {
     allRoles.includes("SYSTEM_ADMIN") ||
     allRoles.includes("MANAGER");
 
-  // Tab State: "statistics" (Revenue & Cash Flow Reports) | "transactions" (Transactions List)
-  // Với Manager/Admin, mặc định vào tab Báo cáo doanh thu ("statistics")
-  // Với Staff (hoặc khi có query param ?tab=transactions), vào tab Transactions List ("transactions")
+  // Tab State: "statistics" (Revenue & Cash Flow Reports) | "transactions" (Transactions List) | "refunds" (Refund Requests)
   const defaultTab = canViewStatistics
     ? tabParam === "transactions"
       ? "transactions"
-      : "statistics"
-    : "transactions";
+      : tabParam === "refunds"
+        ? "refunds"
+        : "statistics"
+    : tabParam === "refunds"
+      ? "refunds"
+      : "transactions";
 
-  const [activeTab, setActiveTab] = useState<"transactions" | "statistics">(defaultTab);
+  const [activeTab, setActiveTab] = useState<"transactions" | "statistics" | "refunds">(defaultTab);
 
   // Đồng bộ tab từ URL query param nếu có
   useEffect(() => {
     if (tabParam === "transactions") {
       setActiveTab("transactions");
+    } else if (tabParam === "refunds") {
+      setActiveTab("refunds");
     } else if (tabParam === "statistics" && canViewStatistics) {
       setActiveTab("statistics");
     } else if (!tabParam) {
@@ -91,14 +97,16 @@ function AdminPaymentContent() {
     }
   }, [tabParam, canViewStatistics]);
 
-  const handleTabChange = (tab: "transactions" | "statistics") => {
+  const handleTabChange = (tab: "transactions" | "statistics" | "refunds") => {
     if (tab === "statistics" && !canViewStatistics) return;
     setActiveTab(tab);
     if (typeof window !== "undefined") {
       const url =
         tab === "statistics"
           ? "/admin/payments"
-          : "/admin/payments?tab=transactions";
+          : tab === "refunds"
+            ? "/admin/payments?tab=refunds"
+            : "/admin/payments?tab=transactions";
       window.history.replaceState(null, "", url);
     }
   };
@@ -410,7 +418,9 @@ function AdminPaymentContent() {
           <span className="text-white font-medium">
             {activeTab === "statistics"
               ? "Revenue & Cash Flow Reports"
-              : "Payment Transactions"}
+              : activeTab === "refunds"
+                ? "Refund Requests"
+                : "Payment Transactions"}
           </span>
         </nav>
 
@@ -420,6 +430,8 @@ function AdminPaymentContent() {
               <span className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-300 flex items-center justify-center">
                 {activeTab === "statistics" ? (
                   <TrendingUp className="w-4.5 h-4.5 text-emerald-400" />
+                ) : activeTab === "refunds" ? (
+                  <ShieldAlert className="w-4.5 h-4.5 text-amber-400" />
                 ) : (
                   <Receipt className="w-4.5 h-4.5" />
                 )}
@@ -427,13 +439,17 @@ function AdminPaymentContent() {
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                 {activeTab === "statistics"
                   ? "Gym Revenue & Cash Flow Reports"
-                  : "Payment Transactions"}
+                  : activeTab === "refunds"
+                    ? "Refund Requests Management"
+                    : "Payment Transactions"}
               </h1>
             </div>
             <p className="max-w-3xl text-xs text-zinc-400 pl-0 sm:pl-11">
               {activeTab === "statistics"
                 ? "Monitor total revenue by reporting period, breakdown of Membership & PT Coaching income, cash flow movements, and financial data export."
-                : "Track and reconcile all membership card and PT coaching package purchase transactions by shift and transaction date."}
+                : activeTab === "refunds"
+                  ? "Audit, review, and process customer package refund requests in accordance with contract rules and administrative fee policies."
+                  : "Track and reconcile all membership card and PT coaching package purchase transactions by shift and transaction date."}
             </p>
           </div>
 
@@ -453,7 +469,7 @@ function AdminPaymentContent() {
         </div>
       </div>
 
-      {/* Tab Navigation Switcher between Statistics and Payment List */}
+      {/* Tab Navigation Switcher between Statistics, Transactions, and Refunds */}
       {canViewStatistics && (
         <div className="flex items-center gap-2 border-b border-white/[0.07] overflow-x-auto no-scrollbar">
           <button
@@ -480,11 +496,29 @@ function AdminPaymentContent() {
             <Receipt className="w-4 h-4" />
             Transactions List
           </button>
+          <button
+            type="button"
+            onClick={() => handleTabChange("refunds")}
+            className={`pb-2.5 px-3 text-xs font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              activeTab === "refunds"
+                ? "border-emerald-500 text-emerald-400"
+                : "border-transparent text-zinc-400 hover:text-white"
+            }`}
+          >
+            <ShieldAlert className="w-4 h-4" />
+            Refund Requests
+          </button>
         </div>
       )}
 
       {/* Tab Content */}
-      {activeTab === "transactions" ? (
+      {activeTab === "refunds" ? (
+        <RefundsTab
+          onSelectRefund={(refundId) => {
+            // Callback for UC-58.2/58.3
+          }}
+        />
+      ) : activeTab === "transactions" ? (
         <>
           {/* Thẻ thống kê tóm tắt nhanh */}
           <PaymentSummaryCards summary={summary} loading={loading} />
