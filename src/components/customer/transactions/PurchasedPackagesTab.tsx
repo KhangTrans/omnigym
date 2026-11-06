@@ -25,6 +25,7 @@ import { api } from "@/lib/api-client";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { PurchasedPackageItem } from "./types";
 import { SubmitRefundModal } from "./SubmitRefundModal";
+import { ViewRefundModal } from "./ViewRefundModal";
 
 interface PurchasedPackagesTabProps {
   packages: PurchasedPackageItem[];
@@ -46,6 +47,7 @@ export default function PurchasedPackagesTab({
   const router = useRouter();
   const [loadingOrderCode, setLoadingOrderCode] = useState<number | null>(null);
   const [refundPackage, setRefundPackage] = useState<PurchasedPackageItem | null>(null);
+  const [viewRefundPackage, setViewRefundPackage] = useState<PurchasedPackageItem | null>(null);
 
   const handlePayNow = async (item: PurchasedPackageItem) => {
     const invoice = item.latestInvoice;
@@ -144,26 +146,41 @@ export default function PurchasedPackagesTab({
       const rf = item.refundRequest;
       if (rf.status === "PENDING") {
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-500/15 text-purple-300 border border-purple-500/30 shrink-0">
+          <button
+            type="button"
+            onClick={() => setViewRefundPackage(item)}
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 shrink-0 cursor-pointer transition-colors"
+            title="Click to view refund progress"
+          >
             <Clock className="w-3 h-3 shrink-0" />
             <span>Refund Pending</span>
-          </span>
+          </button>
         );
       }
       if (rf.status === "APPROVED" || rf.status === "PROCESSED") {
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0">
+          <button
+            type="button"
+            onClick={() => setViewRefundPackage(item)}
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 shrink-0 cursor-pointer transition-colors"
+            title="Click to view refund details"
+          >
             <CheckCircle2 className="w-3 h-3 shrink-0" />
             <span>Refunded</span>
-          </span>
+          </button>
         );
       }
       if (rf.status === "REJECTED") {
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+          <button
+            type="button"
+            onClick={() => setViewRefundPackage(item)}
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 shrink-0 cursor-pointer transition-colors"
+            title="Click to view rejection reason"
+          >
             <AlertCircle className="w-3 h-3 shrink-0" />
             <span>Refund Rejected</span>
-          </span>
+          </button>
         );
       }
     }
@@ -265,6 +282,33 @@ export default function PurchasedPackagesTab({
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Re-order</span>
         </Link>
+      );
+    }
+
+    if (item.refundRequest) {
+      return (
+        <div className="flex items-center justify-center gap-1.5 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={() => setViewRefundPackage(item)}
+            className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-semibold border border-zinc-700 transition-colors w-full sm:w-auto cursor-pointer"
+            title="View refund details and review timeline"
+          >
+            <Receipt className="w-3.5 h-3.5 text-zinc-400" />
+            <span>Refund Info</span>
+          </button>
+          {item.refundRequest.status === "REJECTED" && isEligibleForRefund(item) && (
+            <button
+              type="button"
+              onClick={() => setRefundPackage(item)}
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 text-xs font-semibold border border-rose-500/30 transition-colors w-full sm:w-auto cursor-pointer"
+              title="Resubmit refund request"
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-rose-400" />
+              <span>Resubmit</span>
+            </button>
+          )}
+        </div>
       );
     }
 
@@ -601,6 +645,17 @@ export default function PurchasedPackagesTab({
         packageItem={refundPackage}
         onSuccess={() => {
           if (onRefresh) onRefresh();
+        }}
+      />
+
+      {/* Refund Details & Status Modal (UC-38.2) */}
+      <ViewRefundModal
+        isOpen={!!viewRefundPackage}
+        onClose={() => setViewRefundPackage(null)}
+        packageItem={viewRefundPackage}
+        onResubmit={(item) => {
+          setViewRefundPackage(null);
+          setRefundPackage(item);
         }}
       />
     </div>

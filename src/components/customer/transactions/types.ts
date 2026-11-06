@@ -1,3 +1,24 @@
+export interface RefundRequestInfo {
+  id: string;
+  refundCode: string;
+  status: "PENDING" | "APPROVED" | "REJECTED" | "PROCESSED";
+  originalAmount?: number;
+  adminFeeAmount?: number;
+  refundAmount: number;
+  reason: string;
+  proofUrl?: string | null;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankAccountHolder?: string;
+  managerNote?: string | null;
+  rejectionReason?: string | null;
+  reviewedAt?: string | null;
+  bankRef?: string | null;
+  processedAt?: string | null;
+  createdAt: string;
+  isResubmittable?: boolean;
+}
+
 export interface TrainerInfo {
   id: string;
   fullName: string;
@@ -45,16 +66,7 @@ export interface PurchasedPackageItem {
   trainer: TrainerInfo | null;
   latestInvoice: LatestInvoiceInfo | null;
   workoutSessionsCount: number;
-  refundRequest?: {
-    id: string;
-    refundCode: string;
-    status: "PENDING" | "APPROVED" | "REJECTED" | "PROCESSED";
-    refundAmount: number;
-    reason: string;
-    proofUrl?: string | null;
-    rejectionReason?: string | null;
-    createdAt: string;
-  } | null;
+  refundRequest?: RefundRequestInfo | null;
 }
 
 export interface PurchasedPackageSummary {
