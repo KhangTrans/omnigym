@@ -32,6 +32,7 @@ import { api } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import ConfirmPTPackageModal from "@/components/customer/packages/ConfirmPTPackageModal";
 import TrainerReviewModal from "./TrainerReviewModal";
+import { ExpandableText } from "@/components/ui/expandable-text";
 import { formatCurrency, formatVND } from "@/lib/format";
 
 interface Certificate {
@@ -1002,16 +1003,28 @@ export default function TrainerProfileDetail({
                         </div>
                       </div>
 
-                      <p className="text-xs text-zinc-300 leading-relaxed pl-9">
-                        {rev.comment}
-                      </p>
+                      <div className="pl-9">
+                        <ExpandableText
+                          text={rev.comment}
+                          maxLength={180}
+                          maxLines={3}
+                          className="text-xs text-zinc-300 leading-relaxed"
+                          buttonClassName="text-emerald-400 hover:text-emerald-300"
+                        />
+                      </div>
 
                       {rev.replyComment && (
                         <div className="ml-9 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/10 text-xs text-emerald-300/90 space-y-1">
                           <div className="font-semibold text-[10px] uppercase text-emerald-400">
                             Trainer Reply:
                           </div>
-                          <p>{rev.replyComment}</p>
+                          <ExpandableText
+                            text={rev.replyComment}
+                            maxLength={160}
+                            maxLines={3}
+                            className="text-xs text-emerald-300/90 leading-relaxed"
+                            buttonClassName="text-emerald-400 hover:text-emerald-300"
+                          />
                         </div>
                       )}
 

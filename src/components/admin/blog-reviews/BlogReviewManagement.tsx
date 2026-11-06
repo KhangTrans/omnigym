@@ -16,6 +16,7 @@ import {
   Mail,
   Package,
   Image as ImageIcon,
+  Pencil,
 } from "lucide-react";
 import { api } from "@/lib/api-client";
 
@@ -232,11 +233,21 @@ export default function AdminBlogReviewsPage() {
     const trimmed = replyInput.trim();
     if (!trimmed || !selectedReview) return;
 
+    const isEditing = Boolean(
+      selectedReview.replyText || selectedReview.status === "Replied"
+    );
+
     setIsSubmittingReply(true);
     try {
-      await api.post(`/api/gym-info/reviews/staff/${selectedReview.id}/reply`, {
-        replyComment: trimmed,
-      });
+      if (isEditing) {
+        await api.put(`/api/gym-info/reviews/staff/${selectedReview.id}/reply`, {
+          replyComment: trimmed,
+        });
+      } else {
+        await api.post(`/api/gym-info/reviews/staff/${selectedReview.id}/reply`, {
+          replyComment: trimmed,
+        });
+      }
 
       setReviews((prev) =>
         prev.map((r) => {
@@ -260,10 +271,14 @@ export default function AdminBlogReviewsPage() {
 
       setSelectedReview(null);
       setReplyInput("");
-      triggerToast(`Đã gửi phản hồi thành công cho hội viên ${selectedReview.memberName}!`);
+      triggerToast(
+        isEditing
+          ? `Đã cập nhật phản hồi thành công cho hội viên ${selectedReview.memberName}!`
+          : `Đã gửi phản hồi thành công cho hội viên ${selectedReview.memberName}!`
+      );
     } catch (err: unknown) {
       const error = err as Error;
-      console.error("Failed to post gym review reply:", err);
+      console.error("Failed to submit gym review reply:", err);
       triggerToast(error?.message || "Không thể gửi phản hồi. Vui lòng thử lại!");
     } finally {
       setIsSubmittingReply(false);
@@ -584,9 +599,12 @@ export default function AdminBlogReviewsPage() {
                           </div>
                         </td>
                         <td className="p-4 text-zinc-300 max-w-md leading-relaxed">
-                          <p className="line-clamp-2">{r.comment}</p>
+                          <p className="line-clamp-2" title={r.comment}>{r.comment}</p>
                           {r.replyText && (
-                            <p className="text-[11px] text-emerald-400 mt-1 pl-2 border-l-2 border-emerald-500/40">
+                            <p
+                              className="text-[11px] text-emerald-400 mt-1 pl-2 border-l-2 border-emerald-500/40 line-clamp-2"
+                              title={r.replyText}
+                            >
                               Response: {r.replyText}
                             </p>
                           )}
@@ -611,16 +629,29 @@ export default function AdminBlogReviewsPage() {
                             >
                               <Eye className="w-3.5 h-3.5 text-zinc-400" /> Details
                             </button>
-                            <button
-                              onClick={() => {
-                                setSelectedReview(r);
-                                setReplyInput(r.replyText || "");
-                              }}
-                              className="px-2.5 py-1.5 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
-                              title="Reply to review"
-                            >
-                              <MessageSquare className="w-3.5 h-3.5" /> Reply
-                            </button>
+                            {r.status === "Replied" || r.replyText ? (
+                              <button
+                                onClick={() => {
+                                  setSelectedReview(r);
+                                  setReplyInput(r.replyText || "");
+                                }}
+                                className="px-2.5 py-1.5 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+                                title="Edit response"
+                              >
+                                <Pencil className="w-3.5 h-3.5" /> Edit Reply
+                              </button>
+                            ) : (
+                              <button
+                                onClick={() => {
+                                  setSelectedReview(r);
+                                  setReplyInput("");
+                                }}
+                                className="px-2.5 py-1.5 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+                                title="Reply to review"
+                              >
+                                <MessageSquare className="w-3.5 h-3.5" /> Reply
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -729,8 +760,17 @@ export default function AdminBlogReviewsPage() {
           <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-[440px] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
             <div className="p-5 border-b border-white/[0.06] flex items-center justify-between">
               <h3 className="text-xs font-semibold uppercase text-white tracking-wider flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-emerald-400" />
-                Reply to Review
+                {selectedReview.replyText || selectedReview.status === "Replied" ? (
+                  <>
+                    <Pencil className="w-4 h-4 text-emerald-400" />
+                    Edit Customer Service Response
+                  </>
+                ) : (
+                  <>
+                    <MessageSquare className="w-4 h-4 text-emerald-400" />
+                    Reply to Review
+                  </>
+                )}
               </h3>
               <button
                 onClick={() => setSelectedReview(null)}
@@ -799,11 +839,21 @@ export default function AdminBlogReviewsPage() {
                 >
                   {isSubmittingReply ? (
                     <>
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Sending...
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />{" "}
+                      {selectedReview.replyText || selectedReview.status === "Replied"
+                        ? "Updating..."
+                        : "Sending..."}
                     </>
                   ) : (
                     <>
-                      <Send className="w-3.5 h-3.5" /> Send Response
+                      {selectedReview.replyText || selectedReview.status === "Replied" ? (
+                        <Pencil className="w-3.5 h-3.5" />
+                      ) : (
+                        <Send className="w-3.5 h-3.5" />
+                      )}{" "}
+                      {selectedReview.replyText || selectedReview.status === "Replied"
+                        ? "Update Response"
+                        : "Send Response"}
                     </>
                   )}
                 </button>
@@ -990,7 +1040,15 @@ export default function AdminBlogReviewsPage() {
                 }}
                 className="px-4 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
               >
-                <MessageSquare className="w-3.5 h-3.5" /> Compose Reply
+                {selectedReviewDetail.replyComment ? (
+                  <>
+                    <Pencil className="w-3.5 h-3.5" /> Edit Reply
+                  </>
+                ) : (
+                  <>
+                    <MessageSquare className="w-3.5 h-3.5" /> Compose Reply
+                  </>
+                )}
               </button>
             </div>
           </div>

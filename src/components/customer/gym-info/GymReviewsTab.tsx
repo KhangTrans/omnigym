@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Star, MessageSquare, Edit3 } from "lucide-react";
+import { ExpandableText } from "@/components/ui/expandable-text";
 
 interface GymReviewsTabProps {
   rating: string | number;
@@ -237,12 +238,24 @@ export default function GymReviewsTab({
                     </div>
                   </div>
 
-                  <p className="text-zinc-300 leading-relaxed">{rev.comment || "(No written feedback provided)"}</p>
+                  <ExpandableText
+                    text={rev.comment || "(No written feedback provided)"}
+                    maxLength={180}
+                    maxLines={3}
+                    className="text-zinc-300 leading-relaxed text-xs"
+                    buttonClassName="text-emerald-400 hover:text-emerald-300"
+                  />
 
                   {rev.reply && (
                     <div className="p-3 bg-[#111622] rounded-lg border border-white/[0.07] text-zinc-400 text-[11px] space-y-1">
                       <strong className="text-emerald-400 font-semibold block">OmniGym Customer Support Staff:</strong>
-                      <p>{rev.reply}</p>
+                      <ExpandableText
+                        text={rev.reply}
+                        maxLength={160}
+                        maxLines={3}
+                        className="text-zinc-300 leading-relaxed text-[11px]"
+                        buttonClassName="text-emerald-400 hover:text-emerald-300"
+                      />
                     </div>
                   )}
 
