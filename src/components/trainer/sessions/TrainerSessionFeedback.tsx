@@ -16,6 +16,8 @@ import {
   User,
   Calendar,
   Sparkles,
+  Star,
+  Heart,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { api, ApiError } from "@/lib/api-client";
@@ -55,6 +57,15 @@ interface SessionFeedbackData {
     recoveryAdvice?: string;
     nextSessionAdjustments?: string[];
     submittedAt?: string;
+  } | null;
+  customerFeedback?: {
+    satisfactionScore: number;
+    fatigueLevel: number;
+    sorenessLevel: number;
+    completionRate: number;
+    physicalNotes?: string;
+    submittedAt?: string;
+    updatedAt?: string;
   } | null;
   canEdit: boolean;
   remainingEditHours: number;

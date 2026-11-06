@@ -33,6 +33,7 @@ import {
   CustomerSessionVerifyModal,
   CustomerRescheduleModal,
   CustomerSessionFeedbackModal,
+  CustomerWorkoutFeedbackModal,
 } from "@/components/customer/schedule";
 import { RoadmapTab, RoadmapExercise } from "@/components/customer/roadmap";
 
@@ -152,6 +153,10 @@ export default function ClientWorkoutsPage() {
   // Post-Session Feedback modal (UC-62)
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
   const [feedbackSession, setFeedbackSession] = useState<CustomerScheduleSession | null>(null);
+
+  // Customer Post-Session Feedback modal (UC-31)
+  const [customerFeedbackModalOpen, setCustomerFeedbackModalOpen] = useState(false);
+  const [customerFeedbackSession, setCustomerFeedbackSession] = useState<CustomerScheduleSession | null>(null);
 
   // Reschedule eligibility check (BR-042: At least 4 hours advance notice, not in past, not pending)
   const isRescheduleDisabled = useMemo(() => {
@@ -731,6 +736,11 @@ export default function ClientWorkoutsPage() {
                     setFeedbackSession(session);
                     setFeedbackModalOpen(true);
                   }}
+                  onGiveFeedback={(session) => {
+                    setSelectedSessionId(session.id);
+                    setCustomerFeedbackSession(session);
+                    setCustomerFeedbackModalOpen(true);
+                  }}
                 />
               )}
             </div>
@@ -1259,6 +1269,28 @@ export default function ClientWorkoutsPage() {
               setFeedbackSession(null);
             }}
             session={feedbackSession}
+            onOpenCustomerFeedback={(sess) => {
+              setCustomerFeedbackSession(sess);
+              setCustomerFeedbackModalOpen(true);
+            }}
+          />,
+          document.body
+        )}
+
+      {/* UC-31: CUSTOMER WORKOUT FEEDBACK MODAL */}
+      {customerFeedbackModalOpen && customerFeedbackSession && isClient &&
+        createPortal(
+          <CustomerWorkoutFeedbackModal
+            isOpen={customerFeedbackModalOpen}
+            onClose={() => {
+              setCustomerFeedbackModalOpen(false);
+              setCustomerFeedbackSession(null);
+            }}
+            session={customerFeedbackSession}
+            onSuccess={() => {
+              mutate();
+              showToast("Feedback sent to your Coach successfully!");
+            }}
           />,
           document.body
         )}
