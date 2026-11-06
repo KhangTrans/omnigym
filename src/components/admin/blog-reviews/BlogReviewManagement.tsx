@@ -45,7 +45,7 @@ interface ReviewFeed {
   rating: number;
   comment: string;
   replyText?: string | null;
-  status: "Unanswered" | "Replied";
+  status: "Pending Reply" | "Replied" | "Unanswered";
   createdAt?: string;
   formattedDate: string;
 }
@@ -1031,7 +1031,7 @@ export default function AdminBlogReviewsPage() {
                     replyText: selectedReviewDetail.replyComment || null,
                     status: selectedReviewDetail.replyComment
                       ? "Replied"
-                      : "Unanswered",
+                      : "Pending Reply",
                     formattedDate: selectedReviewDetail.formattedDate,
                   };
                   setSelectedReviewDetail(null);

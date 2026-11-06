@@ -60,7 +60,6 @@ export { TrainerCertificateDetail } from "./certificates/TrainerCertificateDetai
 
 // 9. Đánh giá & Phản hồi (Reviews)
 export { TrainerReviews } from "./reviews/TrainerReviews";
-export { TrainerReviewDetail } from "./reviews/TrainerReviewDetail";
 
 // 10. Trò chuyện & Thông báo (Communication)
 export { TrainerChat } from "./chat/TrainerChat";
