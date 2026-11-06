@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import {
   BookOpen,
   Star,
@@ -17,6 +18,7 @@ import {
   Package,
   Image as ImageIcon,
   Pencil,
+  Plus,
 } from "lucide-react";
 import { api } from "@/lib/api-client";
 
@@ -298,14 +300,23 @@ export default function AdminBlogReviewsPage() {
       )}
 
       {/* HEADER SECTION */}
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-          <BookOpen className="w-6 h-6 text-emerald-400" />
-          Blog Moderation & Reviews
-        </h1>
-        <p className="text-xs text-zinc-400 mt-1">
-          Review community knowledge articles and manage member gym feedback and ratings
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+            <BookOpen className="w-6 h-6 text-emerald-400" />
+            Blog Moderation & Reviews
+          </h1>
+          <p className="text-xs text-zinc-400 mt-1">
+            Review community knowledge articles and manage member gym feedback and ratings
+          </p>
+        </div>
+        <Link
+          href="/admin/blogs/create"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500 text-zinc-950 hover:bg-emerald-400 shadow-md shadow-emerald-950/20 transition cursor-pointer self-start sm:self-auto shrink-0"
+        >
+          <Plus className="w-4 h-4" />
+          Create New Article
+        </Link>
       </div>
 
       {/* STATS OVERVIEW CARDS */}
