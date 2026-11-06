@@ -45,6 +45,16 @@ export interface PurchasedPackageItem {
   trainer: TrainerInfo | null;
   latestInvoice: LatestInvoiceInfo | null;
   workoutSessionsCount: number;
+  refundRequest?: {
+    id: string;
+    refundCode: string;
+    status: "PENDING" | "APPROVED" | "REJECTED" | "PROCESSED";
+    refundAmount: number;
+    reason: string;
+    proofUrl?: string | null;
+    rejectionReason?: string | null;
+    createdAt: string;
+  } | null;
 }
 
 export interface PurchasedPackageSummary {
