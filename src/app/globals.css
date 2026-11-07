@@ -101,6 +101,11 @@ html, main {
   background: rgba(156, 163, 175, 0.45);
 }
 
+/* Mobile Safe Area Padding */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+}
+
 /* ==========================================================================
    Page & Tab Transitions (Smooth 60fps Native Feel)
    ========================================================================== */
