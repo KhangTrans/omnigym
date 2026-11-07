@@ -21,6 +21,7 @@ import { formatCurrency, formatDateTime } from "@/lib/format";
 import { RefundListItem, RefundStats, RefundFilters, RefundStatus } from "./types";
 import { RefundSummaryCards } from "./RefundSummaryCards";
 import { RefundFilterBar } from "./RefundFilterBar";
+import { RefundDetailModal } from "./RefundDetailModal";
 
 interface PaginationState {
   page: number;
@@ -38,6 +39,7 @@ export function RefundsTab({ onSelectRefund }: RefundsTabProps) {
   const [stats, setStats] = useState<RefundStats | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [activeDetailRefundId, setActiveDetailRefundId] = useState<string | null>(null);
 
   const [pagination, setPagination] = useState<PaginationState>({
     page: 1,
@@ -137,7 +139,7 @@ export function RefundsTab({ onSelectRefund }: RefundsTabProps) {
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/30">
             <Clock size={12} className="animate-pulse" />
-            <span>Pending Review</span>
+            <span>Pending</span>
           </span>
         );
       case "APPROVED":
@@ -286,7 +288,10 @@ export function RefundsTab({ onSelectRefund }: RefundsTabProps) {
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => onSelectRefund?.(row.id)}
+            onClick={() => {
+              setActiveDetailRefundId(row.id);
+              onSelectRefund?.(row.id);
+            }}
             className={`h-7 px-2.5 text-xs gap-1.5 border rounded-lg transition-colors cursor-pointer ${
               row.status === "PENDING"
                 ? "bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border-amber-500/30"
@@ -397,6 +402,13 @@ export function RefundsTab({ onSelectRefund }: RefundsTabProps) {
           </div>
         )}
       </div>
+
+      {/* Audit & Detail Modal (UC-58.2) */}
+      <RefundDetailModal
+        isOpen={Boolean(activeDetailRefundId)}
+        refundId={activeDetailRefundId}
+        onClose={() => setActiveDetailRefundId(null)}
+      />
     </div>
   );
 }

@@ -27,6 +27,19 @@ export interface RefundListItem {
   createdAt: string;
 }
 
+export interface RefundDetail extends RefundListItem {
+  customerCode: string;
+  purchaseDate: string | null;
+  daysSincePurchase: number;
+  usedSessions: number;
+  totalSessions: number;
+  workoutSessionsCount: number;
+  isWithin30Days: boolean;
+  isUnused: boolean;
+  isAuditPassed: boolean;
+  isResubmittable: boolean;
+}
+
 export interface RefundStats {
   total: number;
   pending: number;
