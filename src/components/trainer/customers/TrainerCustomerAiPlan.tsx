@@ -112,7 +112,9 @@ export function TrainerCustomerAiPlan() {
             } else if (data.recommendedDurationWeeks) {
               setDurationWeeks(data.recommendedDurationWeeks);
             }
-            if (data.availableDays && data.availableDays.length > 0) {
+            if (data.recommendedDaysPerWeek) {
+              setDaysPerWeek(data.recommendedDaysPerWeek);
+            } else if (data.availableDays && data.availableDays.length > 0) {
               setDaysPerWeek(Math.min(Math.max(data.availableDays.length, 2), 6));
             }
           }

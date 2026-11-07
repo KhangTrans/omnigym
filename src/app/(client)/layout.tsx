@@ -631,7 +631,7 @@ export default function ClientLayout({
           className={`flex-1 w-full ${
             isMessagesPage
               ? "p-2 sm:p-3 lg:p-4 overflow-hidden flex flex-col justify-start"
-              : "p-3.5 sm:p-5 lg:p-8 overflow-y-auto pb-24 lg:pb-8"
+              : "p-3.5 pb-32 sm:p-5 sm:pb-32 md:pb-32 lg:p-8 lg:pb-10 overflow-y-auto"
           }`}
         >
           <div className="max-w-7xl mx-auto w-full">

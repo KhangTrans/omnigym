@@ -68,6 +68,7 @@ export interface CustomerProfile {
   activePackage?: ActivePackageItem;
   recommendedDurationWeeks?: number;
   recommendedDurationReason?: string;
+  recommendedDaysPerWeek?: number;
 }
 
 export interface PlanStructure {
@@ -96,6 +97,7 @@ export interface AiResponseData {
     activePackage?: ActivePackageItem;
     recommendedDurationWeeks?: number;
     recommendedDurationReason?: string;
+    recommendedDaysPerWeek?: number;
   };
   aiInsights: {
     strategy: string;

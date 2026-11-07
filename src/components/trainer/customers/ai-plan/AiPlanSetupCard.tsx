@@ -7,6 +7,8 @@ import {
   PackageCheck,
   Sparkles,
   Loader2,
+  AlertTriangle,
+  CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,6 +67,26 @@ export function AiPlanSetupCard({
   const currentGoalKey = customerProfile?.customerGoal || goal || "FAT_LOSS";
   const displayGoalLabel =
     GOAL_ENGLISH_LABELS[currentGoalKey] || "Fat Loss & Body Recomposition";
+
+  const remainingPtSessions = customerProfile?.activePackage?.remainingSessions;
+  const optimalDaysPerWeek =
+    remainingPtSessions !== undefined && remainingPtSessions > 0
+      ? Math.max(
+          1,
+          Math.min(
+            customerProfile?.availableDays?.length || 3,
+            Math.ceil(remainingPtSessions / durationWeeks),
+          ),
+        )
+      : customerProfile?.availableDays?.length
+        ? Math.min(Math.max(customerProfile.availableDays.length, 2), 6)
+        : 3;
+
+  const totalPlannedSessions = daysPerWeek * durationWeeks;
+  const isExceedingPackageQuota =
+    remainingPtSessions !== undefined &&
+    remainingPtSessions > 0 &&
+    totalPlannedSessions > remainingPtSessions;
   return (
     <div className="card-surface p-4 sm:p-5 bg-[#111622] border border-white/[0.08] rounded-xl flex flex-col gap-3.5 sm:gap-4">
       {/* Card Header */}
@@ -164,9 +186,23 @@ export function AiPlanSetupCard({
           <span className="text-[10px] text-zinc-400 shrink-0">Plan duration:</span>
           <select
             value={durationWeeks}
-            onChange={(e) => setDurationWeeks(Number(e.target.value))}
+            onChange={(e) => {
+              const newWeeks = Number(e.target.value);
+              setDurationWeeks(newWeeks);
+              if (remainingPtSessions && remainingPtSessions > 0) {
+                const newOptimal = Math.max(
+                  1,
+                  Math.min(
+                    customerProfile?.availableDays?.length || 3,
+                    Math.ceil(remainingPtSessions / newWeeks),
+                  ),
+                );
+                setDaysPerWeek(newOptimal);
+              }
+            }}
             className="w-full rounded-lg border border-white/[0.08] bg-[#111622] px-2.5 py-1 text-xs text-white focus:border-white/20 focus:outline-none"
           >
+            <option value={1}>1 week (Short Intensive / Trial)</option>
             <option value={2}>2 weeks (Introductory Cycle)</option>
             <option value={4}>4 weeks (Standard 1 Month)</option>
             <option value={8}>8 weeks (2-Month Mesocycle)</option>
@@ -187,28 +223,43 @@ export function AiPlanSetupCard({
             onChange={(e) => setDaysPerWeek(Number(e.target.value))}
             className="w-full rounded-lg border border-white/[0.08] bg-[#090d14] px-2.5 py-1.5 text-xs text-white focus:border-white/20 focus:outline-none"
           >
-            {customerProfile?.availableDays && customerProfile.availableDays.length > 0 ? (
-              <>
-                <option value={customerProfile.availableDays.length}>
-                  {customerProfile.availableDays.length} days/week (Matches 100% availability: {customerProfile.availableDays.map(d => DAY_LABELS_EN[d.dayOfWeek] || d.dayLabel).join(', ')})
+            {[1, 2, 3, 4, 5, 6].map((n) => {
+              let label = `${n} days/week`;
+              if (remainingPtSessions && remainingPtSessions > 0 && n === optimalDaysPerWeek) {
+                label += ` (Recommended for PT package: ${remainingPtSessions} sessions / ${durationWeeks} weeks)`;
+              } else if (
+                customerProfile?.availableDays &&
+                n === customerProfile.availableDays.length
+              ) {
+                label += ` (Matches 100% availability: ${customerProfile.availableDays
+                  .map((d) => DAY_LABELS_EN[d.dayOfWeek] || d.dayLabel)
+                  .join(", ")})`;
+              }
+              return (
+                <option key={n} value={n}>
+                  {label}
                 </option>
-                {[2, 3, 4, 5, 6].filter(n => n !== customerProfile.availableDays.length).map(n => (
-                  <option key={n} value={n}>
-                    {n} days/week
-                  </option>
-                ))}
-              </>
-            ) : (
-              <>
-                <option value={2}>2 days/week</option>
-                <option value={3}>3 days/week (Essential)</option>
-                <option value={4}>4 days/week (Recommended)</option>
-                <option value={5}>5 days/week</option>
-                <option value={6}>6 days/week</option>
-              </>
-            )}
+              );
+            })}
           </select>
         </div>
+
+        {/* Quota feedback indicator */}
+        {isExceedingPackageQuota ? (
+          <div className="mt-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-300 flex items-start gap-2">
+            <AlertTriangle className="size-3.5 shrink-0 mt-0.5 text-amber-400" />
+            <span>
+              Lưu ý gói PT: Gói còn <strong>{remainingPtSessions} buổi</strong>. Tần suất <strong>{daysPerWeek} buổi/tuần × {durationWeeks} tuần = {totalPlannedSessions} buổi</strong>. Khi xếp lịch, hệ thống sẽ dừng ngay khi đủ {remainingPtSessions} buổi.
+            </span>
+          </div>
+        ) : remainingPtSessions !== undefined && remainingPtSessions > 0 ? (
+          <div className="mt-2 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-300 flex items-center gap-1.5">
+            <CheckCircle2 className="size-3.5 shrink-0 text-emerald-400" />
+            <span>
+              Khung tập <strong>{daysPerWeek} buổi/tuần</strong> vừa vặn với <strong>{remainingPtSessions} buổi</strong> còn lại trong {durationWeeks} tuần.
+            </span>
+          </div>
+        ) : null}
       </div>
 
       {/* Muscle Focus */}
