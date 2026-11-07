@@ -89,10 +89,10 @@ export function CustomerBiometricsInsights({
             <span>Biometrics: {customerSummary.fullName}</span>
           </h3>
           <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 mt-2 text-[11px] text-zinc-400 tabular-nums">
-            <span className="bg-[#090d14] sm:bg-transparent px-2 py-1 sm:p-0 rounded-lg border border-white/[0.04] sm:border-0">Age: <strong className="text-zinc-200">{customerSummary.age || 25}</strong></span>
-            <span className="bg-[#090d14] sm:bg-transparent px-2 py-1 sm:p-0 rounded-lg border border-white/[0.04] sm:border-0">Height: <strong className="text-zinc-200">{customerSummary.heightCm || 170} cm</strong></span>
-            <span className="bg-[#090d14] sm:bg-transparent px-2 py-1 sm:p-0 rounded-lg border border-white/[0.04] sm:border-0">Weight: <strong className="text-zinc-200">{customerSummary.weightKg || 70} kg</strong></span>
-            <span className="bg-[#090d14] sm:bg-transparent px-2 py-1 sm:p-0 rounded-lg border border-white/[0.04] sm:border-0">BMI: <strong className="text-emerald-400">{customerSummary.bmi || 24.2}</strong></span>
+            <span className="bg-[#090d14] sm:bg-transparent px-2 py-1 sm:p-0 rounded-lg border border-white/[0.04] sm:border-0">Age: <strong className="text-zinc-200">{customerSummary.age || "N/A"}</strong></span>
+            <span className="bg-[#090d14] sm:bg-transparent px-2 py-1 sm:p-0 rounded-lg border border-white/[0.04] sm:border-0">Height: <strong className="text-zinc-200">{customerSummary.heightCm ?? "N/A"} cm</strong></span>
+            <span className="bg-[#090d14] sm:bg-transparent px-2 py-1 sm:p-0 rounded-lg border border-white/[0.04] sm:border-0">Weight: <strong className="text-zinc-200">{customerSummary.weightKg ?? "N/A"} kg</strong></span>
+            <span className="bg-[#090d14] sm:bg-transparent px-2 py-1 sm:p-0 rounded-lg border border-white/[0.04] sm:border-0">BMI: <strong className="text-emerald-400">{customerSummary.bmi ?? "N/A"}</strong></span>
             {customerSummary.bodyFatPercentage && (
               <span className="bg-[#090d14] sm:bg-transparent px-2 py-1 sm:p-0 rounded-lg border border-white/[0.04] sm:border-0 col-span-2 sm:col-span-1">Body Fat: <strong className="text-emerald-400">{customerSummary.bodyFatPercentage}%</strong></span>
             )}
