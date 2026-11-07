@@ -9,6 +9,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Clock,
   CheckCircle2,
@@ -34,22 +35,30 @@ interface RefundDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
   refundId: string | null;
+  onReviewed?: () => void;
 }
 
 export function RefundDetailModal({
   isOpen,
   onClose,
   refundId,
+  onReviewed,
 }: RefundDetailModalProps) {
   const [detail, setDetail] = useState<RefundDetail | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [showImagePreview, setShowImagePreview] = useState<boolean>(false);
 
+  // Note/Reason ở cuối form xét duyệt
+  const [reviewNote, setReviewNote] = useState<string>("");
+  const [submittingAction, setSubmittingAction] = useState<"APPROVE" | "REJECT" | null>(null);
+
   useEffect(() => {
     if (!isOpen || !refundId) {
       setDetail(null);
       setError(null);
+      setReviewNote("");
+      setSubmittingAction(null);
       return;
     }
 
@@ -79,6 +88,52 @@ export function RefundDetailModal({
     toast.success(`Copied ${label}: ${text}`);
   };
 
+  const handleReview = async (action: "APPROVE" | "REJECT") => {
+    if (!detail || !refundId) return;
+
+    const trimmed = reviewNote.trim();
+    if (action === "REJECT" && trimmed.length < 10) {
+      toast.error("Please enter a rejection reason (minimum 10 characters).");
+      return;
+    }
+
+    setSubmittingAction(action);
+    try {
+      const payload = {
+        action,
+        managerNote: action === "APPROVE" ? (trimmed || undefined) : undefined,
+        rejectionReason: action === "REJECT" ? trimmed : undefined,
+      };
+
+      const res = await api.patch<RefundDetail | { data: RefundDetail }>(
+        `/api/payments/refund-requests/${refundId}/review`,
+        payload,
+      );
+      const updated = res && "data" in res && res.data ? res.data : (res as RefundDetail);
+
+      setDetail(updated);
+      setReviewNote("");
+
+      if (action === "APPROVE") {
+        toast.success("Refund request approved successfully.");
+      } else {
+        toast.warning("Refund request rejected. Customer has been notified.");
+      }
+
+      onReviewed?.();
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : "Failed to process review. Please try again.";
+      toast.error(msg);
+    } finally {
+      setSubmittingAction(null);
+    }
+  };
+
+  const isPending = detail?.status === "PENDING";
+
   return (
     <>
       <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -97,9 +152,9 @@ export function RefundDetailModal({
                         detail.status === "PENDING"
                           ? "bg-amber-500/15 text-amber-400 border border-amber-500/30"
                           : detail.status === "APPROVED"
-                            ? "bg-sky-500/15 text-sky-400 border border-sky-500/30"
+                            ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
                             : detail.status === "PROCESSED"
-                              ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                              ? "bg-teal-500/15 text-teal-300 border border-teal-500/30"
                               : "bg-rose-500/15 text-rose-400 border border-rose-500/30"
                       }`}
                     >
@@ -321,7 +376,7 @@ export function RefundDetailModal({
                   )}
                 </div>
 
-                {/* 6. Review & Payout History */}
+                {/* 6. Review & Payout History (Nếu đã qua xử lý) */}
                 {(detail.rejectionReason || detail.bankRef || detail.managerNote) && (
                   <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5 space-y-1.5">
                     <h4 className="font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">
@@ -337,6 +392,11 @@ export function RefundDetailModal({
                         Manager note: <span className="text-zinc-200">{detail.managerNote}</span>
                       </p>
                     )}
+                    {detail.reviewedAt && (
+                      <p className="text-[11px] text-zinc-500">
+                        Reviewed at: {formatDateTime(detail.reviewedAt)}
+                      </p>
+                    )}
                     {detail.bankRef && (
                       <p className="text-emerald-400">
                         Bank reference: <span className="font-mono text-white">{detail.bankRef}</span>
@@ -344,21 +404,67 @@ export function RefundDetailModal({
                     )}
                   </div>
                 )}
+
+                {/* 7. Ô Note xét duyệt đặt tự nhiên ở cuối cùng (khi đơn PENDING) */}
+                {isPending && (
+                  <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="font-semibold text-zinc-300 text-[11px] uppercase tracking-wider block">
+                        Review Note / Rejection Reason
+                      </label>
+                      <span className="text-[10px] text-zinc-500">
+                        {reviewNote.length > 0 && `${reviewNote.length} characters`}
+                      </span>
+                    </div>
+                    <Textarea
+                      value={reviewNote}
+                      onChange={(e) => setReviewNote(e.target.value)}
+                      placeholder="Enter review note (optional if Approve, required min 10 chars if Reject)..."
+                      className="h-20 bg-zinc-950/80 border-zinc-700/80 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 rounded-lg"
+                    />
+                    <p className="text-[10px] text-zinc-400 leading-tight">
+                      * If you <strong className="text-rose-400">Reject</strong>, this text will be saved as the official rejection reason and shown to the member.
+                    </p>
+                  </div>
+                )}
               </>
             ) : null}
           </div>
 
-          {/* Footer */}
-          <div className="p-4 border-t border-zinc-800/80 bg-zinc-900/40 flex items-center justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              className="border-zinc-700 bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs cursor-pointer"
-            >
-              Close
-            </Button>
-          </div>
+          {/* Footer Actions */}
+          {isPending && (
+            <div className="p-4 border-t border-zinc-800/80 bg-zinc-900/40 flex items-center justify-end gap-2.5">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={Boolean(submittingAction)}
+                onClick={() => handleReview("REJECT")}
+                className="h-8.5 px-3.5 text-xs font-semibold border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 gap-1.5 cursor-pointer rounded-lg"
+              >
+                {submittingAction === "REJECT" ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <XCircle className="w-3.5 h-3.5" />
+                )}
+                <span>Reject</span>
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={Boolean(submittingAction)}
+                onClick={() => handleReview("APPROVE")}
+                className="h-8.5 px-4 text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold gap-1.5 cursor-pointer rounded-lg shadow-sm shadow-emerald-950"
+              >
+                {submittingAction === "APPROVE" ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                )}
+                <span>Approve</span>
+              </Button>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 

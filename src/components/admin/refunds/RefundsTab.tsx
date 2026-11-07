@@ -144,9 +144,9 @@ export function RefundsTab({ onSelectRefund }: RefundsTabProps) {
         );
       case "APPROVED":
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/30">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
             <CheckCircle2 size={12} />
-            <span>Pre-Approved</span>
+            <span>Approved</span>
           </span>
         );
       case "PROCESSED":
@@ -160,7 +160,7 @@ export function RefundsTab({ onSelectRefund }: RefundsTabProps) {
         return (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/30">
             <XCircle size={12} />
-            <span>Declined</span>
+            <span>Rejected</span>
           </span>
         );
       default:
@@ -403,11 +403,14 @@ export function RefundsTab({ onSelectRefund }: RefundsTabProps) {
         )}
       </div>
 
-      {/* Audit & Detail Modal (UC-58.2) */}
+      {/* Audit & Detail Modal (UC-58.2 & UC-58.3) */}
       <RefundDetailModal
         isOpen={Boolean(activeDetailRefundId)}
         refundId={activeDetailRefundId}
         onClose={() => setActiveDetailRefundId(null)}
+        onReviewed={() => {
+          fetchRefundRequests(pagination.page, filters);
+        }}
       />
     </div>
   );
