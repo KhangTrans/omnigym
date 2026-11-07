@@ -7,6 +7,7 @@ import {
   PackageCheck,
   Sparkles,
   Loader2,
+  Activity,
   AlertTriangle,
   CheckCircle2,
 } from "lucide-react";
@@ -23,6 +24,10 @@ interface AiPlanSetupCardProps {
   setDurationWeeks: (w: number) => void;
   daysPerWeek: number;
   setDaysPerWeek: (d: number) => void;
+  weightKg: number | string;
+  setWeightKg: (w: number | string) => void;
+  heightCm: number | string;
+  setHeightCm: (h: number | string) => void;
   focusMuscleGroup: string;
   setFocusMuscleGroup: (f: string) => void;
   customNotes: string;
@@ -57,6 +62,10 @@ export function AiPlanSetupCard({
   setDurationWeeks,
   daysPerWeek,
   setDaysPerWeek,
+  weightKg,
+  setWeightKg,
+  heightCm,
+  setHeightCm,
   focusMuscleGroup,
   setFocusMuscleGroup,
   customNotes,
@@ -67,6 +76,13 @@ export function AiPlanSetupCard({
   const currentGoalKey = customerProfile?.customerGoal || goal || "FAT_LOSS";
   const displayGoalLabel =
     GOAL_ENGLISH_LABELS[currentGoalKey] || "Fat Loss & Body Recomposition";
+
+  const numWeight = Number(weightKg);
+  const numHeight = Number(heightCm);
+  const liveBmi =
+    numWeight > 0 && numHeight > 0
+      ? (numWeight / Math.pow(numHeight / 100, 2)).toFixed(1)
+      : null;
 
   const remainingPtSessions = customerProfile?.activePackage?.remainingSessions;
   const optimalDaysPerWeek =
@@ -87,6 +103,7 @@ export function AiPlanSetupCard({
     remainingPtSessions !== undefined &&
     remainingPtSessions > 0 &&
     totalPlannedSessions > remainingPtSessions;
+
   return (
     <div className="card-surface p-4 sm:p-5 bg-[#111622] border border-white/[0.08] rounded-xl flex flex-col gap-3.5 sm:gap-4">
       {/* Card Header */}
@@ -95,6 +112,75 @@ export function AiPlanSetupCard({
         <h3 className="font-semibold text-white text-xs sm:text-sm">
           AI Parameter Configuration
         </h3>
+      </div>
+
+      {/* 0. Client Physical Biometrics (Height & Weight) */}
+      <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.08] flex flex-col gap-2.5">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-semibold text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
+            <Activity className="size-3.5" /> Client Biometrics
+          </span>
+          {customerProfile?.weightKg && customerProfile?.heightCm ? (
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">
+              InBody Verified
+            </span>
+          ) : (
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20 font-medium">
+              Manual Input Required
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <div>
+            <label className="text-[11px] font-medium text-zinc-300 block mb-1">
+              Height (cm) <span className="text-rose-400">*</span>
+            </label>
+            <Input
+              type="number"
+              placeholder="e.g. 172"
+              value={heightCm}
+              onChange={(e) => setHeightCm(e.target.value)}
+              className="bg-[#111622] text-xs border-white/[0.08] rounded-lg text-white placeholder:text-zinc-600 h-9"
+              min={100}
+              max={250}
+            />
+          </div>
+          <div>
+            <label className="text-[11px] font-medium text-zinc-300 block mb-1">
+              Weight (kg) <span className="text-rose-400">*</span>
+            </label>
+            <Input
+              type="number"
+              placeholder="e.g. 70"
+              value={weightKg}
+              onChange={(e) => setWeightKg(e.target.value)}
+              className="bg-[#111622] text-xs border-white/[0.08] rounded-lg text-white placeholder:text-zinc-600 h-9"
+              min={20}
+              max={300}
+              step="0.5"
+            />
+          </div>
+        </div>
+
+        {/* Live BMI Preview */}
+        {liveBmi && (
+          <div className="pt-1.5 border-t border-white/[0.06] flex items-center justify-between text-[11px]">
+            <span className="text-zinc-400">Calculated BMI:</span>
+            <span className="font-semibold text-emerald-400">
+              {liveBmi}{" "}
+              <span className="text-zinc-400 font-normal">
+                {(() => {
+                  const b = Number(liveBmi);
+                  if (b < 18.5) return "(Underweight)";
+                  if (b < 25.0) return "(Normal)";
+                  if (b < 30.0) return "(Overweight)";
+                  return "(Obese)";
+                })()}
+              </span>
+            </span>
+          </div>
+        )}
       </div>
 
       {/* 1. Fitness Goal */}
