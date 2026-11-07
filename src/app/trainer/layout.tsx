@@ -335,7 +335,7 @@ export default function TrainerLayout({
           className={`flex-1 w-full ${
             isChatPage
               ? "p-2 sm:p-3 lg:p-4 overflow-hidden flex flex-col justify-start"
-              : "p-4 pb-20 md:p-6 lg:p-8 lg:pb-10 overflow-y-auto"
+              : "p-4 pb-28 sm:p-5 sm:pb-28 md:p-6 md:pb-28 lg:p-8 lg:pb-10 overflow-y-auto"
           }`}
         >
           <div
@@ -443,7 +443,7 @@ export default function TrainerLayout({
       </aside>
 
       {/* Mobile Sticky Bottom Bar */}
-      <nav className="fixed right-0 bottom-0 left-0 z-30 flex h-14 items-center justify-around border-t border-white/[0.08] bg-[#0c1017]/95 backdrop-blur-md lg:hidden">
+      <nav className="fixed right-0 bottom-0 left-0 z-30 flex h-14 items-center justify-around border-t border-white/[0.08] bg-[#0c1017]/95 backdrop-blur-md pb-safe lg:hidden">
         {mobileBottomNav.map((item) => {
           const active = isItemActive(item.to);
           const Icon = item.icon;

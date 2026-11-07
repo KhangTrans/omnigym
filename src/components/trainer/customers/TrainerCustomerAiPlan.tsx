@@ -64,6 +64,8 @@ export function TrainerCustomerAiPlan() {
   const [goal, setGoal] = useState<string>("FAT_LOSS");
   const [durationWeeks, setDurationWeeks] = useState<number>(4);
   const [daysPerWeek, setDaysPerWeek] = useState<number>(4);
+  const [weightKg, setWeightKg] = useState<number | string>("");
+  const [heightCm, setHeightCm] = useState<number | string>("");
   const [focusMuscleGroup, setFocusMuscleGroup] = useState<string>("");
   const [customNotes, setCustomNotes] = useState<string>("");
 
@@ -104,6 +106,12 @@ export function TrainerCustomerAiPlan() {
           const data: CustomerProfile = await res.json();
           if (isMounted) {
             setCustomerProfile(data);
+            if (data.weightKg) {
+              setWeightKg(data.weightKg);
+            }
+            if (data.heightCm) {
+              setHeightCm(data.heightCm);
+            }
             if (data.customerGoal) {
               setGoal(data.customerGoal);
             }
@@ -112,7 +120,9 @@ export function TrainerCustomerAiPlan() {
             } else if (data.recommendedDurationWeeks) {
               setDurationWeeks(data.recommendedDurationWeeks);
             }
-            if (data.availableDays && data.availableDays.length > 0) {
+            if (data.recommendedDaysPerWeek) {
+              setDaysPerWeek(data.recommendedDaysPerWeek);
+            } else if (data.availableDays && data.availableDays.length > 0) {
               setDaysPerWeek(Math.min(Math.max(data.availableDays.length, 2), 6));
             }
           }
@@ -162,6 +172,14 @@ export function TrainerCustomerAiPlan() {
       return;
     }
 
+    const numWeight = Number(weightKg);
+    const numHeight = Number(heightCm);
+
+    if (!numWeight || numWeight <= 0 || !numHeight || numHeight <= 0) {
+      toast.error("Vui lòng nhập chiều cao và cân nặng hợp lệ của học viên trước khi tạo giáo án.");
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await authFetch(
@@ -175,6 +193,8 @@ export function TrainerCustomerAiPlan() {
             goal,
             durationWeeks: Number(durationWeeks),
             daysPerWeek: Number(daysPerWeek),
+            weightKg: numWeight,
+            heightCm: numHeight,
             focusMuscleGroup: focusMuscleGroup || undefined,
             customNotes: customNotes || undefined,
           }),
@@ -600,6 +620,10 @@ export function TrainerCustomerAiPlan() {
             setDurationWeeks={setDurationWeeks}
             daysPerWeek={daysPerWeek}
             setDaysPerWeek={setDaysPerWeek}
+            weightKg={weightKg}
+            setWeightKg={setWeightKg}
+            heightCm={heightCm}
+            setHeightCm={setHeightCm}
             focusMuscleGroup={focusMuscleGroup}
             setFocusMuscleGroup={setFocusMuscleGroup}
             customNotes={customNotes}
