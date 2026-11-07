@@ -310,7 +310,12 @@ export function RefundsTab({ onSelectRefund }: RefundsTabProps) {
   return (
     <div className="space-y-4">
       {/* 1. Summary Metric Cards */}
-      <RefundSummaryCards stats={stats} loading={loading} />
+      <RefundSummaryCards
+        stats={stats}
+        loading={loading}
+        activeStatus={filters.status}
+        onSelectStatus={(status) => handleFilterChange({ status })}
+      />
 
       {/* 2. Filter & Search Bar */}
       <RefundFilterBar

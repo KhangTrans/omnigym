@@ -9,6 +9,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Clock,
@@ -17,7 +18,6 @@ import {
   AlertCircle,
   Building2,
   Copy,
-  Calendar,
   User,
   Dumbbell,
   FileText,
@@ -25,11 +25,14 @@ import {
   ShieldCheck,
   ShieldAlert,
   Loader2,
+  QrCode,
 } from "lucide-react";
+import { useAuth } from "@/app/AuthProvider";
 import { api, ApiError } from "@/lib/api-client";
 import { toast } from "@/lib/toast";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { RefundDetail } from "./types";
+import { VietQrModal } from "./VietQrModal";
 
 interface RefundDetailModalProps {
   isOpen: boolean;
@@ -44,21 +47,33 @@ export function RefundDetailModal({
   refundId,
   onReviewed,
 }: RefundDetailModalProps) {
+  const { user } = useAuth();
+  const role = (user?.role || "").toUpperCase();
+  const roles = (user?.roles || []).map((r) => r.toUpperCase());
+  const allRoles = Array.from(new Set([role, ...roles]));
+  const isAdmin = allRoles.includes("ADMIN") || allRoles.includes("SYSTEM_ADMIN");
+
   const [detail, setDetail] = useState<RefundDetail | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [showImagePreview, setShowImagePreview] = useState<boolean>(false);
+  const [showVietQrModal, setShowVietQrModal] = useState<boolean>(false);
 
-  // Note/Reason ở cuối form xét duyệt
-  const [reviewNote, setReviewNote] = useState<string>("");
+  // Inputs
+  const [bankRef, setBankRef] = useState<string>("");
+  const [noteText, setNoteText] = useState<string>("");
   const [submittingAction, setSubmittingAction] = useState<"APPROVE" | "REJECT" | null>(null);
+  const [submittingDisbursement, setSubmittingDisbursement] = useState<"PROCESS" | "REJECT" | null>(null);
 
   useEffect(() => {
     if (!isOpen || !refundId) {
       setDetail(null);
       setError(null);
-      setReviewNote("");
+      setBankRef("");
+      setNoteText("");
       setSubmittingAction(null);
+      setSubmittingDisbursement(null);
+      setShowVietQrModal(false);
       return;
     }
 
@@ -88,10 +103,11 @@ export function RefundDetailModal({
     toast.success(`Copied ${label}: ${text}`);
   };
 
+  // UC-58.3: Pre-Approve (Dành riêng cho Quản lý sơ duyệt PENDING)
   const handleReview = async (action: "APPROVE" | "REJECT") => {
     if (!detail || !refundId) return;
 
-    const trimmed = reviewNote.trim();
+    const trimmed = noteText.trim();
     if (action === "REJECT" && trimmed.length < 10) {
       toast.error("Please enter a rejection reason (minimum 10 characters).");
       return;
@@ -112,10 +128,10 @@ export function RefundDetailModal({
       const updated = res && "data" in res && res.data ? res.data : (res as RefundDetail);
 
       setDetail(updated);
-      setReviewNote("");
+      setNoteText("");
 
       if (action === "APPROVE") {
-        toast.success("Refund request approved successfully.");
+        toast.success("Refund request pre-approved successfully.");
       } else {
         toast.warning("Refund request rejected. Customer has been notified.");
       }
@@ -132,7 +148,65 @@ export function RefundDetailModal({
     }
   };
 
+  // UC-58.4: Disbursement (Dành cho Admin: giải ngân hoặc từ chối)
+  const handleDisburse = async (action: "PROCESS" | "REJECT") => {
+    if (!detail || !refundId) return;
+
+    const cleanBankRef = bankRef.trim();
+    const cleanNote = noteText.trim();
+
+    if (action === "PROCESS") {
+      if (cleanBankRef.length < 3) {
+        toast.error("Please enter a valid bank transaction reference code (minimum 3 characters).");
+        return;
+      }
+    } else {
+      if (cleanNote.length < 10) {
+        toast.error("Please enter a rejection reason (minimum 10 characters).");
+        return;
+      }
+    }
+
+    setSubmittingDisbursement(action);
+    try {
+      const payload = {
+        action,
+        bankRef: action === "PROCESS" ? cleanBankRef : undefined,
+        rejectionReason: action === "REJECT" ? cleanNote : undefined,
+        adminNote: action === "PROCESS" ? (cleanNote || undefined) : undefined,
+      };
+
+      const res = await api.post<RefundDetail | { data: RefundDetail }>(
+        `/api/payments/refund-requests/${refundId}/process`,
+        payload,
+      );
+      const updated = res && "data" in res && res.data ? res.data : (res as RefundDetail);
+
+      setDetail(updated);
+      setBankRef("");
+      setNoteText("");
+
+      if (action === "PROCESS") {
+        toast.success("Refund payout disbursed successfully. Member contract cancelled.");
+      } else {
+        toast.warning("Refund payout rejected.");
+      }
+
+      onReviewed?.();
+    } catch (err) {
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : "Failed to process payout. Please try again.";
+      toast.error(msg);
+    } finally {
+      setSubmittingDisbursement(null);
+    }
+  };
+
   const isPending = detail?.status === "PENDING";
+  const isApproved = detail?.status === "APPROVED";
+  const isBusy = Boolean(submittingAction || submittingDisbursement);
 
   return (
     <>
@@ -176,13 +250,13 @@ export function RefundDetailModal({
                 Refund Request Audit & Details
               </DialogTitle>
               <DialogDescription className="text-xs text-zinc-400">
-                Audit member contract, usage log, financial settlement, and supporting evidence.
+                Audit member contract, usage log, financial settlement, and execute disbursement.
               </DialogDescription>
             </DialogHeader>
           </div>
 
           {/* Body */}
-          <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
+          <div className="p-5 space-y-3 max-h-[75vh] overflow-y-auto text-xs">
             {loading ? (
               <div className="py-16 flex flex-col items-center justify-center gap-2 text-zinc-400">
                 <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
@@ -284,10 +358,10 @@ export function RefundDetailModal({
                   </div>
                 </div>
 
-                {/* 3. Financial Settlement Breakdown (BR-064) */}
+                {/* 3. Financial Settlement Breakdown */}
                 <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5 space-y-2">
                   <h4 className="font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">
-                    Financial Settlement (15% Administrative Fee)
+                    Financial Settlement
                   </h4>
                   <div className="flex justify-between text-zinc-300">
                     <span>Original Package Price:</span>
@@ -303,11 +377,25 @@ export function RefundDetailModal({
                   </div>
                 </div>
 
-                {/* 4. Beneficiary Bank Account */}
-                <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5 space-y-2">
-                  <h4 className="font-semibold text-zinc-400 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-                    <Building2 className="w-3.5 h-3.5 text-zinc-400" /> Beneficiary Bank Account
-                  </h4>
+                {/* 4. Beneficiary Bank Account & VietQR Action */}
+                <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-semibold text-zinc-400 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                      <Building2 className="w-3.5 h-3.5 text-zinc-400" /> Beneficiary Bank Account
+                    </h4>
+                    {isAdmin && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setShowVietQrModal(true)}
+                        className="h-6 px-2.5 text-[10px] font-semibold border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 gap-1.5 cursor-pointer rounded-md"
+                      >
+                        <QrCode className="w-3 h-3 text-emerald-400" />
+                        <span>VietQR Payout</span>
+                      </Button>
+                    )}
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
                       <span className="text-zinc-400 block text-[10px]">Bank Name</span>
@@ -376,8 +464,8 @@ export function RefundDetailModal({
                   )}
                 </div>
 
-                {/* 6. Review & Payout History (Nếu đã qua xử lý) */}
-                {(detail.rejectionReason || detail.bankRef || detail.managerNote) && (
+                {/* 6. Review & Payout History (Chỉ hiện khi đơn đã qua xử lý) */}
+                {!isPending && (detail.rejectionReason || detail.bankRef || detail.managerNote) && (
                   <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5 space-y-1.5">
                     <h4 className="font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">
                       Review & Audit History
@@ -389,7 +477,7 @@ export function RefundDetailModal({
                     )}
                     {detail.managerNote && (
                       <p className="text-zinc-400">
-                        Manager note: <span className="text-zinc-200">{detail.managerNote}</span>
+                        Audit note: <span className="text-zinc-200 whitespace-pre-wrap">{detail.managerNote}</span>
                       </p>
                     )}
                     {detail.reviewedAt && (
@@ -402,29 +490,70 @@ export function RefundDetailModal({
                         Bank reference: <span className="font-mono text-white">{detail.bankRef}</span>
                       </p>
                     )}
+                    {detail.processedAt && (
+                      <p className="text-[11px] text-zinc-500">
+                        Disbursed at: {formatDateTime(detail.processedAt)}
+                      </p>
+                    )}
                   </div>
                 )}
 
-                {/* 7. Ô Note xét duyệt đặt tự nhiên ở cuối cùng (khi đơn PENDING) */}
-                {isPending && (
+                {/* 7A. Tier 1 Review Note for MANAGER when PENDING */}
+                {isPending && !isAdmin && (
                   <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <label className="font-semibold text-zinc-300 text-[11px] uppercase tracking-wider block">
-                        Review Note / Rejection Reason
-                      </label>
-                      <span className="text-[10px] text-zinc-500">
-                        {reviewNote.length > 0 && `${reviewNote.length} characters`}
-                      </span>
-                    </div>
+                    <label className="font-semibold text-zinc-300 text-[11px] uppercase tracking-wider block">
+                      Review Note / Rejection Reason
+                    </label>
                     <Textarea
-                      value={reviewNote}
-                      onChange={(e) => setReviewNote(e.target.value)}
+                      value={noteText}
+                      onChange={(e) => setNoteText(e.target.value)}
                       placeholder="Enter review note (optional if Approve, required min 10 chars if Reject)..."
-                      className="h-20 bg-zinc-950/80 border-zinc-700/80 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 rounded-lg"
+                      className="h-16 bg-zinc-950/80 border-zinc-700/80 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 rounded-lg resize-none"
                     />
-                    <p className="text-[10px] text-zinc-400 leading-tight">
-                      * If you <strong className="text-rose-400">Reject</strong>, this text will be saved as the official rejection reason and shown to the member.
-                    </p>
+                  </div>
+                )}
+
+                {/* 7B. Streamlined Admin Inputs (Khi ADMIN xem đơn PENDING hoặc APPROVED) */}
+                {(isPending || isApproved) && isAdmin && (
+                  <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5 space-y-2.5">
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-semibold text-zinc-300">
+                        Bank Reference Code <span className="text-rose-400">*</span>
+                      </label>
+                      <Input
+                        value={bankRef}
+                        onChange={(e) => setBankRef(e.target.value)}
+                        placeholder="Enter bank transaction code (e.g. FT241108...)"
+                        className="h-8.5 bg-zinc-950/80 border-zinc-700/80 text-xs text-zinc-100 placeholder:text-zinc-500 focus-visible:ring-emerald-500 rounded-lg font-mono"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-semibold text-zinc-300">
+                          Note / Rejection Reason
+                        </label>
+                        <span className="text-[10px] text-zinc-500">
+                          {noteText.length > 0 && `${noteText.length} chars`}
+                        </span>
+                      </div>
+                      <Textarea
+                        value={noteText}
+                        onChange={(e) => setNoteText(e.target.value)}
+                        placeholder="Optional note for payout, or reason if rejecting (min 10 chars)..."
+                        className="h-16 bg-zinc-950/80 border-zinc-700/80 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 rounded-lg resize-none"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* Notice for Manager if already APPROVED */}
+                {isApproved && !isAdmin && (
+                  <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-amber-300 text-xs flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>
+                      This refund request has been pre-approved and is awaiting Admin disbursement (Tier 2 payout).
+                    </span>
                   </div>
                 )}
               </>
@@ -432,13 +561,14 @@ export function RefundDetailModal({
           </div>
 
           {/* Footer Actions */}
-          {isPending && (
+          {/* Footer for Manager when PENDING */}
+          {isPending && !isAdmin && (
             <div className="p-4 border-t border-zinc-800/80 bg-zinc-900/40 flex items-center justify-end gap-2.5">
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                disabled={Boolean(submittingAction)}
+                disabled={isBusy}
                 onClick={() => handleReview("REJECT")}
                 className="h-8.5 px-3.5 text-xs font-semibold border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 gap-1.5 cursor-pointer rounded-lg"
               >
@@ -452,7 +582,7 @@ export function RefundDetailModal({
               <Button
                 type="button"
                 size="sm"
-                disabled={Boolean(submittingAction)}
+                disabled={isBusy}
                 onClick={() => handleReview("APPROVE")}
                 className="h-8.5 px-4 text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold gap-1.5 cursor-pointer rounded-lg shadow-sm shadow-emerald-950"
               >
@@ -465,8 +595,50 @@ export function RefundDetailModal({
               </Button>
             </div>
           )}
+
+          {/* Footer for Admin (Cả khi PENDING hoặc APPROVED): Tối giản chỉ có Reject và Disburse Payout */}
+          {(isPending || isApproved) && isAdmin && (
+            <div className="p-4 border-t border-zinc-800/80 bg-zinc-900/40 flex items-center justify-end gap-2.5">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={isBusy}
+                onClick={() => handleDisburse("REJECT")}
+                className="h-8.5 px-3.5 text-xs font-semibold border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 gap-1.5 cursor-pointer rounded-lg"
+              >
+                {submittingDisbursement === "REJECT" ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <XCircle className="w-3.5 h-3.5" />
+                )}
+                <span>Reject</span>
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={isBusy}
+                onClick={() => handleDisburse("PROCESS")}
+                className="h-8.5 px-4 text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold gap-1.5 cursor-pointer rounded-lg shadow-sm shadow-emerald-950"
+              >
+                {submittingDisbursement === "PROCESS" ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                )}
+                <span>Disburse Payout</span>
+              </Button>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
+
+      {/* VietQR Quick Payout Modal */}
+      <VietQrModal
+        isOpen={showVietQrModal}
+        onClose={() => setShowVietQrModal(false)}
+        detail={detail}
+      />
 
       {/* Lightbox Modal */}
       {showImagePreview && detail?.proofUrl && (

@@ -157,16 +157,29 @@ export default function PurchasedPackagesTab({
           </button>
         );
       }
-      if (rf.status === "APPROVED" || rf.status === "PROCESSED") {
+      if (rf.status === "APPROVED") {
         return (
           <button
             type="button"
             onClick={() => setViewRefundPackage(item)}
-            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 shrink-0 cursor-pointer transition-colors"
-            title="Click to view refund details"
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 shrink-0 cursor-pointer transition-colors"
+            title="Click to view refund progress: Pre-approved, awaiting payout"
+          >
+            <Clock className="w-3 h-3 shrink-0" />
+            <span>Refund Approved</span>
+          </button>
+        );
+      }
+      if (rf.status === "PROCESSED") {
+        return (
+          <button
+            type="button"
+            onClick={() => setViewRefundPackage(item)}
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 shrink-0 cursor-pointer transition-colors"
+            title="Click to view refund payout details"
           >
             <CheckCircle2 className="w-3 h-3 shrink-0" />
-            <span>Refunded</span>
+            <span>Refund Disbursed</span>
           </button>
         );
       }

@@ -3,14 +3,21 @@
 import { Clock, CheckCircle2, XCircle, Banknote, ShieldAlert } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency, formatNumber } from "@/lib/format";
-import { RefundStats } from "./types";
+import { RefundStats, RefundStatus } from "./types";
 
 interface RefundSummaryCardsProps {
   stats: RefundStats | null;
   loading: boolean;
+  activeStatus?: RefundStatus | "ALL";
+  onSelectStatus?: (status: RefundStatus | "ALL") => void;
 }
 
-export function RefundSummaryCards({ stats, loading }: RefundSummaryCardsProps) {
+export function RefundSummaryCards({
+  stats,
+  loading,
+  activeStatus,
+  onSelectStatus,
+}: RefundSummaryCardsProps) {
   if (loading) {
     return (
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
@@ -33,9 +40,21 @@ export function RefundSummaryCards({ stats, loading }: RefundSummaryCardsProps) 
     );
   }
 
-  const cards = [
+  const cards: Array<{
+    title: string;
+    status: RefundStatus | "ALL";
+    value: string;
+    description: string;
+    icon: typeof ShieldAlert;
+    badge: string | null;
+    color: string;
+    bgColor: string;
+    borderColor: string;
+    activeBorderColor: string;
+  }> = [
     {
       title: "Total Requests",
+      status: "ALL",
       value: stats ? formatNumber(stats.total) : "0",
       description: "All refund tickets submitted",
       icon: ShieldAlert,
@@ -43,9 +62,11 @@ export function RefundSummaryCards({ stats, loading }: RefundSummaryCardsProps) 
       color: "text-zinc-200",
       bgColor: "bg-white/[0.04]",
       borderColor: "border-white/[0.08]",
+      activeBorderColor: "border-zinc-400 ring-1 ring-zinc-400/50",
     },
     {
       title: "Pending Review",
+      status: "PENDING",
       value: stats ? formatNumber(stats.pending) : "0",
       description: "Requires Manager audit",
       icon: Clock,
@@ -53,9 +74,11 @@ export function RefundSummaryCards({ stats, loading }: RefundSummaryCardsProps) 
       color: "text-amber-400",
       bgColor: "bg-amber-500/10",
       borderColor: "border-amber-500/30",
+      activeBorderColor: "border-amber-500 ring-1 ring-amber-500/50",
     },
     {
       title: "Approved",
+      status: "APPROVED",
       value: stats ? formatNumber(stats.approved) : "0",
       description: "Awaiting Admin payout",
       icon: CheckCircle2,
@@ -63,9 +86,11 @@ export function RefundSummaryCards({ stats, loading }: RefundSummaryCardsProps) 
       color: "text-emerald-400",
       bgColor: "bg-emerald-500/10",
       borderColor: "border-emerald-500/30",
+      activeBorderColor: "border-emerald-500 ring-1 ring-emerald-500/50",
     },
     {
       title: "Disbursed",
+      status: "PROCESSED",
       value: stats ? formatNumber(stats.processed) : "0",
       description: stats ? `${formatCurrency(stats.totalRefundAmount)} paid` : "Completed payouts",
       icon: Banknote,
@@ -73,9 +98,11 @@ export function RefundSummaryCards({ stats, loading }: RefundSummaryCardsProps) 
       color: "text-teal-400",
       bgColor: "bg-teal-500/10",
       borderColor: "border-teal-500/30",
+      activeBorderColor: "border-teal-500 ring-1 ring-teal-500/50",
     },
     {
       title: "Rejected",
+      status: "REJECTED",
       value: stats ? formatNumber(stats.rejected) : "0",
       description: "Rejected requests",
       icon: XCircle,
@@ -83,6 +110,7 @@ export function RefundSummaryCards({ stats, loading }: RefundSummaryCardsProps) 
       color: "text-rose-400",
       bgColor: "bg-rose-500/10",
       borderColor: "border-rose-500/30",
+      activeBorderColor: "border-rose-500 ring-1 ring-rose-500/50",
     },
   ];
 
@@ -90,12 +118,18 @@ export function RefundSummaryCards({ stats, loading }: RefundSummaryCardsProps) 
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
       {cards.map((card, idx) => {
         const Icon = card.icon;
+        const isActive = activeStatus === card.status;
         return (
-          <div
+          <button
+            type="button"
             key={idx}
-            className={`p-3.5 sm:p-4 rounded-xl border bg-[#111622] ${card.borderColor} shadow-xs flex flex-col justify-between space-y-2`}
+            onClick={() => onSelectStatus?.(card.status)}
+            className={`p-3.5 sm:p-4 rounded-xl border bg-[#111622] text-left transition-all cursor-pointer shadow-xs flex flex-col justify-between space-y-2 hover:bg-[#151c2c] ${
+              isActive ? card.activeBorderColor : card.borderColor
+            }`}
+            title={`Click to filter: ${card.title}`}
           >
-            <div className="flex items-center justify-between gap-1.5">
+            <div className="flex items-center justify-between gap-1.5 w-full">
               <span className="text-[11px] font-semibold text-zinc-400 truncate uppercase tracking-wider">
                 {card.title}
               </span>
@@ -104,7 +138,7 @@ export function RefundSummaryCards({ stats, loading }: RefundSummaryCardsProps) 
               </span>
             </div>
 
-            <div>
+            <div className="w-full">
               <div className="flex items-baseline gap-2">
                 <span className={`text-xl sm:text-2xl font-black tabular-nums tracking-tight ${card.color}`}>
                   {card.value}
@@ -119,7 +153,7 @@ export function RefundSummaryCards({ stats, loading }: RefundSummaryCardsProps) 
                 {card.description}
               </p>
             </div>
-          </div>
+          </button>
         );
       })}
     </div>

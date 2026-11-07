@@ -58,10 +58,10 @@ export function RefundFilterBar({
             </SelectTrigger>
             <SelectContent className="bg-[#111622] border-white/[0.08] text-zinc-200 text-xs shadow-xl">
               <SelectItem value="ALL">All Statuses</SelectItem>
-              <SelectItem value="PENDING">Pending Review (Chờ duyệt)</SelectItem>
-              <SelectItem value="APPROVED">Approved (Đã duyệt)</SelectItem>
-              <SelectItem value="PROCESSED">Disbursed (Đã giải ngân)</SelectItem>
-              <SelectItem value="REJECTED">Rejected (Bị từ chối)</SelectItem>
+              <SelectItem value="PENDING">Pending</SelectItem>
+              <SelectItem value="APPROVED">Approved</SelectItem>
+              <SelectItem value="PROCESSED">Disbursed</SelectItem>
+              <SelectItem value="REJECTED">Rejected</SelectItem>
             </SelectContent>
           </Select>
         </div>
