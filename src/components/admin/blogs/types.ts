@@ -8,6 +8,16 @@ export interface CategoryOption {
   description: string;
 }
 
+export interface StatusOption {
+  value: BlogStatus | 'ALL';
+  label: string;
+}
+
+export interface CategoryFilterOption {
+  value: BlogCategory | 'ALL';
+  label: string;
+}
+
 export interface CreateBlogPayload {
   title: string;
   category: BlogCategory;
@@ -27,10 +37,13 @@ export interface BlogFormErrors {
 }
 
 export interface BlogAuthorInfo {
-  id: string;
-  email: string;
+  id?: string;
+  email?: string;
   avatarUrl?: string | null;
   fullName?: string | null;
+  staff?: { fullName: string } | null;
+  managers?: { fullName: string } | null;
+  system_admins?: { fullName: string } | null;
 }
 
 export interface BlogDetail {
@@ -46,5 +59,23 @@ export interface BlogDetail {
   isDeleted: boolean;
   createdAt: string;
   updatedAt: string;
-  author?: BlogAuthorInfo;
+  author?: BlogAuthorInfo | null;
+}
+
+export type BlogListItem = BlogDetail;
+
+export interface BlogListResponse {
+  data: BlogListItem[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface BlogQueryFilters {
+  search: string;
+  status: BlogStatus | 'ALL';
+  category: BlogCategory | 'ALL';
+  page: number;
+  limit: number;
 }

@@ -1,5 +1,7 @@
-import { redirect } from "next/navigation";
+"use client";
+
+import { BlogManagement } from "@/components/admin/blogs";
 
 export default function AdminBlogsPage() {
-  redirect("/admin/blog-reviews");
+  return <BlogManagement />;
 }
