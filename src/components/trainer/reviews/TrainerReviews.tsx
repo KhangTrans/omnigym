@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import React, { useState, useEffect, useCallback } from "react";
 import { OPage, Panel, Stars } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
@@ -84,6 +85,7 @@ export function TrainerReviews() {
   const [selectedReview, setSelectedReview] = useState<ReviewItem | null>(null);
   const [replyText, setReplyText] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [isEditingReply, setIsEditingReply] = useState(false);
   const [selectedDetail, setSelectedDetail] = useState<ReviewDetailData | null>(null);
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
 
@@ -119,10 +121,17 @@ export function TrainerReviews() {
 
     setSubmitting(true);
     try {
-      await api.post(`/api/trainers/me/reviews/${selectedReview.id}/reply`, {
-        replyComment: trimmed,
-      });
-      toast.success("Response sent successfully.");
+      if (isEditingReply) {
+        await api.put(`/api/trainers/me/reviews/${selectedReview.id}/reply`, {
+          replyComment: trimmed,
+        });
+        toast.success("Response updated successfully.");
+      } else {
+        await api.post(`/api/trainers/me/reviews/${selectedReview.id}/reply`, {
+          replyComment: trimmed,
+        });
+        toast.success("Response sent successfully.");
+      }
       setReviews((prev) =>
         prev.map((r) =>
           r.id === selectedReview.id
@@ -132,9 +141,10 @@ export function TrainerReviews() {
       );
       setSelectedReview(null);
       setReplyText("");
+      setIsEditingReply(false);
       fetchReviews();
     } catch (err: any) {
-      toast.error(err?.message || "Failed to send response.");
+      toast.error(err?.message || (isEditingReply ? "Failed to update response." : "Failed to send response."));
     } finally {
       setSubmitting(false);
     }
@@ -261,7 +271,7 @@ export function TrainerReviews() {
       header: "Action",
       cell: (r) => (
         <div className="flex items-center gap-2">
-          {!r.hasReply && (
+          {!r.hasReply ? (
             <Button
               size="sm"
               variant="outline"
@@ -269,9 +279,25 @@ export function TrainerReviews() {
               onClick={() => {
                 setSelectedReview(r);
                 setReplyText("");
+                setIsEditingReply(false);
               }}
             >
               Reply
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 px-2.5 text-xs border-zinc-700 text-zinc-300 hover:bg-white/[0.06] hover:text-white font-medium flex items-center gap-1"
+              title="Edit Response"
+              onClick={() => {
+                setSelectedReview(r);
+                setReplyText(r.replyComment || "");
+                setIsEditingReply(true);
+              }}
+            >
+              <Pencil className="w-3 h-3 text-emerald-400" />
+              Edit Reply
             </Button>
           )}
           <Button
@@ -368,7 +394,7 @@ export function TrainerReviews() {
       >
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Reply to Client Review</DialogTitle>
+            <DialogTitle>{isEditingReply ? "Edit Your Response" : "Reply to Client Review"}</DialogTitle>
           </DialogHeader>
 
           {selectedReview && (
@@ -425,6 +451,7 @@ export function TrainerReviews() {
                   onClick={() => {
                     setSelectedReview(null);
                     setReplyText("");
+                    setIsEditingReply(false);
                   }}
                   disabled={submitting}
                 >
@@ -436,7 +463,7 @@ export function TrainerReviews() {
                   disabled={submitting || replyText.trim().length < 5}
                   className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium"
                 >
-                  {submitting ? "Sending..." : "Send Response"}
+                  {submitting ? (isEditingReply ? "Updating..." : "Sending...") : (isEditingReply ? "Update Response" : "Send Response")}
                 </Button>
               </DialogFooter>
             </div>
