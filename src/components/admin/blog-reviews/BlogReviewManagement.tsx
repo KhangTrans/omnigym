@@ -141,8 +141,6 @@ export default function AdminBlogReviewsPage() {
   const [selectedTrainerId, setSelectedTrainerId] = useState<string>("ALL");
   const [trainerRatingFilter, setTrainerRatingFilter] = useState<number | null>(null);
   const [trainerReplyStatusFilter, setTrainerReplyStatusFilter] = useState<string>("ALL");
-  const [selectedTrainerReviewDetail, setSelectedTrainerReviewDetail] =
-    useState<StaffTrainerReviewItem | null>(null);
   const [trainerReviewStats, setTrainerReviewStats] = useState({
     totalReviews: 0,
     averageSystemRating: 5.0,
@@ -1096,11 +1094,12 @@ export default function AdminBlogReviewsPage() {
                         </td>
                         <td className="p-4 text-right">
                           <button
-                            onClick={() => setSelectedTrainerReviewDetail(r)}
-                            className="px-2.5 py-1.5 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 hover:text-white text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1 ml-auto"
-                            title="View details"
+                            type="button"
+                            className="px-2.5 py-1.5 border border-zinc-800/60 bg-zinc-900/40 text-zinc-500 text-[10px] font-bold rounded-lg cursor-not-allowed flex items-center gap-1 ml-auto"
+                            title="Details view"
+                            onClick={(e) => e.preventDefault()}
                           >
-                            <Eye className="w-3.5 h-3.5 text-zinc-400" /> Details
+                            <Eye className="w-3.5 h-3.5 text-zinc-500" /> Details
                           </button>
                         </td>
                       </tr>
@@ -1489,181 +1488,6 @@ export default function AdminBlogReviewsPage() {
                     <MessageSquare className="w-3.5 h-3.5" /> Compose Reply
                   </>
                 )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL 4: VIEW TRAINER REVIEW DETAILS (UC-52.4) */}
-      {selectedTrainerReviewDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
-            {/* Header */}
-            <div className="p-5 border-b border-white/[0.06] flex items-center justify-between bg-[#111622]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                  <Star className="w-4 h-4" />
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <h3 className="text-sm font-semibold text-white">
-                    Trainer Review Details
-                  </h3>
-                  <span
-                    className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${
-                      selectedTrainerReviewDetail.status === "Replied"
-                        ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                        : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
-                    }`}
-                  >
-                    {selectedTrainerReviewDetail.status}
-                  </span>
-                </div>
-              </div>
-              <button
-                onClick={() => setSelectedTrainerReviewDetail(null)}
-                className="w-8 h-8 rounded-lg hover:bg-white/[0.06] text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-              {/* Trainer Card */}
-              <div className="bg-[#090d14] border border-white/[0.08] rounded-xl p-3.5 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden">
-                    {selectedTrainerReviewDetail.trainer.avatarUrl ? (
-                      <img
-                        src={selectedTrainerReviewDetail.trainer.avatarUrl}
-                        alt={selectedTrainerReviewDetail.trainer.fullName}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      selectedTrainerReviewDetail.trainer.fullName[0].toUpperCase()
-                    )}
-                  </div>
-                  <div>
-                    <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-bold">
-                      Personal Trainer
-                    </span>
-                    <h4 className="font-semibold text-sm text-white">
-                      {selectedTrainerReviewDetail.trainer.fullName}
-                    </h4>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className="text-amber-400 font-bold text-sm">
-                    ★ {selectedTrainerReviewDetail.trainer.ratingAvg.toFixed(1)}
-                  </span>
-                  <span className="text-zinc-500 text-[10px] block">
-                    Quality Score (BR-056)
-                  </span>
-                </div>
-              </div>
-
-              {/* Student Card */}
-              <div className="bg-[#090d14] border border-white/[0.08] rounded-xl p-3.5 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-300 flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden">
-                    {selectedTrainerReviewDetail.client.avatarUrl ? (
-                      <img
-                        src={selectedTrainerReviewDetail.client.avatarUrl}
-                        alt={selectedTrainerReviewDetail.client.fullName}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      selectedTrainerReviewDetail.client.fullName[0].toUpperCase()
-                    )}
-                  </div>
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-white text-xs">
-                        {selectedTrainerReviewDetail.client.fullName}
-                      </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 bg-white/[0.06] text-zinc-300 rounded border border-white/[0.08]">
-                        {selectedTrainerReviewDetail.client.customerCode}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 text-[11px] text-zinc-400">
-                      {selectedTrainerReviewDetail.client.phone && (
-                        <span>{selectedTrainerReviewDetail.client.phone}</span>
-                      )}
-                      {selectedTrainerReviewDetail.client.phone &&
-                        selectedTrainerReviewDetail.client.email && (
-                          <span className="text-zinc-600">·</span>
-                        )}
-                      {selectedTrainerReviewDetail.client.email && (
-                        <span>{selectedTrainerReviewDetail.client.email}</span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {selectedTrainerReviewDetail.packageName && (
-                  <span className="px-2.5 py-1 rounded-lg text-[10px] font-medium bg-white/[0.04] text-zinc-300 border border-white/[0.08] text-right">
-                    {selectedTrainerReviewDetail.packageName}
-                  </span>
-                )}
-              </div>
-
-              {/* Review Score & Time */}
-              <div className="flex items-center justify-between bg-white/[0.02] border border-white/[0.06] px-4 py-3 rounded-xl text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="font-medium text-zinc-400">Rating Score:</span>
-                  <div className="flex items-center gap-1.5 text-amber-400">
-                    {Array.from({ length: selectedTrainerReviewDetail.rating }).map(
-                      (_, i) => (
-                        <Star
-                          key={i}
-                          className="w-4 h-4 fill-amber-400 stroke-none"
-                        />
-                      ),
-                    )}
-                    <span className="font-bold text-xs text-white ml-1 tabular-nums">
-                      {selectedTrainerReviewDetail.rating}.0 / 5.0
-                    </span>
-                  </div>
-                </div>
-
-                <span className="text-zinc-500 text-[11px] flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-zinc-500" />
-                  {selectedTrainerReviewDetail.formattedDate}
-                </span>
-              </div>
-
-              {/* Student Feedback Comment */}
-              <div className="space-y-1.5 text-xs text-left">
-                <label className="font-medium text-zinc-400 text-[11px]">
-                  Student Feedback Comment
-                </label>
-                <div className="p-4 bg-[#090d14] border border-white/[0.08] rounded-xl text-zinc-200 leading-relaxed italic text-xs">
-                  “{selectedTrainerReviewDetail.comment}”
-                </div>
-              </div>
-
-              {/* Official Trainer Response */}
-              {selectedTrainerReviewDetail.replyComment && (
-                <div className="space-y-1.5 text-xs text-left">
-                  <label className="font-medium text-emerald-400 text-[11px]">
-                    Trainer Official Response
-                  </label>
-                  <div className="p-3.5 bg-emerald-500/5 border border-emerald-500/20 rounded-xl text-zinc-200 leading-relaxed text-xs">
-                    {selectedTrainerReviewDetail.replyComment}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Modal Footer */}
-            <div className="p-4 bg-[#111622] border-t border-white/[0.06] flex justify-end">
-              <button
-                type="button"
-                onClick={() => setSelectedTrainerReviewDetail(null)}
-                className="px-4 py-2 border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.05] text-zinc-300 font-medium text-xs rounded-xl cursor-pointer"
-              >
-                Close
               </button>
             </div>
           </div>
