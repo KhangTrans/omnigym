@@ -18,11 +18,14 @@ import {
   Calendar,
   Receipt,
   User,
+  ShieldAlert,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { api } from "@/lib/api-client";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { PurchasedPackageItem } from "./types";
+import { SubmitRefundModal } from "./SubmitRefundModal";
+import { ViewRefundModal } from "./ViewRefundModal";
 
 interface PurchasedPackagesTabProps {
   packages: PurchasedPackageItem[];
@@ -43,6 +46,8 @@ export default function PurchasedPackagesTab({
 }: PurchasedPackagesTabProps) {
   const router = useRouter();
   const [loadingOrderCode, setLoadingOrderCode] = useState<number | null>(null);
+  const [refundPackage, setRefundPackage] = useState<PurchasedPackageItem | null>(null);
+  const [viewRefundPackage, setViewRefundPackage] = useState<PurchasedPackageItem | null>(null);
 
   const handlePayNow = async (item: PurchasedPackageItem) => {
     const invoice = item.latestInvoice;
@@ -137,6 +142,62 @@ export default function PurchasedPackagesTab({
     const isPaid = !isCancelled && (invoice?.paymentStatus === "PAID" || item.status === "ACTIVE");
     const isPending = !isCancelled && !isPaid && (item.status === "PENDING" || invoice?.paymentStatus === "PENDING");
 
+    if (item.refundRequest) {
+      const rf = item.refundRequest;
+      if (rf.status === "PENDING") {
+        return (
+          <button
+            type="button"
+            onClick={() => setViewRefundPackage(item)}
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 shrink-0 cursor-pointer transition-colors"
+            title="Click to view refund progress"
+          >
+            <Clock className="w-3 h-3 shrink-0" />
+            <span>Refund Pending</span>
+          </button>
+        );
+      }
+      if (rf.status === "APPROVED") {
+        return (
+          <button
+            type="button"
+            onClick={() => setViewRefundPackage(item)}
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 shrink-0 cursor-pointer transition-colors"
+            title="Click to view refund progress: Pre-approved, awaiting payout"
+          >
+            <Clock className="w-3 h-3 shrink-0" />
+            <span>Refund Approved</span>
+          </button>
+        );
+      }
+      if (rf.status === "PROCESSED") {
+        return (
+          <button
+            type="button"
+            onClick={() => setViewRefundPackage(item)}
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 shrink-0 cursor-pointer transition-colors"
+            title="Click to view refund payout details"
+          >
+            <CheckCircle2 className="w-3 h-3 shrink-0" />
+            <span>Refund Disbursed</span>
+          </button>
+        );
+      }
+      if (rf.status === "REJECTED") {
+        return (
+          <button
+            type="button"
+            onClick={() => setViewRefundPackage(item)}
+            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 shrink-0 cursor-pointer transition-colors"
+            title="Click to view rejection reason"
+          >
+            <AlertCircle className="w-3 h-3 shrink-0" />
+            <span>Refund Rejected</span>
+          </button>
+        );
+      }
+    }
+
     if (isPaid) {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
@@ -167,6 +228,36 @@ export default function PurchasedPackagesTab({
         <span>Expired</span>
       </span>
     );
+  };
+
+  const isEligibleForRefund = (item: PurchasedPackageItem) => {
+    const invoice = item.latestInvoice;
+    const isCancelled = item.status === "CANCELLED" || invoice?.paymentStatus === "CANCELLED";
+    const isExpired = !isCancelled && (item.isExpired || item.status === "EXPIRED");
+    const isPaid = !isCancelled && !isExpired && (invoice?.paymentStatus === "PAID" || item.status === "ACTIVE");
+
+    // Gói đã hết hạn, đã hủy hoặc chưa thanh toán thì tuyệt đối không được hoàn tiền
+    if (!isPaid) return false;
+
+    // Không thể hoàn tiền nếu đã có yêu cầu PENDING hoặc APPROVED/PROCESSED
+    if (item.refundRequest && item.refundRequest.status !== "REJECTED") {
+      return false;
+    }
+
+    // Kiểm tra gói chưa dùng: PT usedSessions === 0, Membership workoutSessionsCount === 0
+    const isUnused =
+      item.packageType === "PT"
+        ? item.usedSessions === 0
+        : (item.workoutSessionsCount || 0) === 0;
+
+    if (!isUnused) return false;
+
+    // Kiểm tra trong vòng 30 ngày (BR-063)
+    const purchaseDate = new Date(invoice?.paymentTime || item.startDate);
+    const now = new Date();
+    const diffDays = (now.getTime() - purchaseDate.getTime()) / (1000 * 60 * 60 * 24);
+
+    return diffDays <= 30;
   };
 
   const renderActionButton = (item: PurchasedPackageItem) => {
@@ -204,6 +295,47 @@ export default function PurchasedPackagesTab({
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Re-order</span>
         </Link>
+      );
+    }
+
+    if (item.refundRequest) {
+      return (
+        <div className="flex items-center justify-center gap-1.5 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={() => setViewRefundPackage(item)}
+            className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-semibold border border-zinc-700 transition-colors w-full sm:w-auto cursor-pointer"
+            title="View refund details and review timeline"
+          >
+            <Receipt className="w-3.5 h-3.5 text-zinc-400" />
+            <span>Refund Info</span>
+          </button>
+          {item.refundRequest.status === "REJECTED" && isEligibleForRefund(item) && (
+            <button
+              type="button"
+              onClick={() => setRefundPackage(item)}
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 text-xs font-semibold border border-rose-500/30 transition-colors w-full sm:w-auto cursor-pointer"
+              title="Resubmit refund request"
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-rose-400" />
+              <span>Resubmit</span>
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    if (isEligibleForRefund(item)) {
+      return (
+        <button
+          type="button"
+          onClick={() => setRefundPackage(item)}
+          className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 text-xs font-semibold border border-rose-500/30 transition-colors w-full sm:w-auto"
+          title="Submit refund request for unused package"
+        >
+          <ShieldAlert className="w-3.5 h-3.5 text-rose-400" />
+          <span>Refund</span>
+        </button>
       );
     }
 
@@ -518,6 +650,27 @@ export default function PurchasedPackagesTab({
           </table>
         </div>
       </div>
+
+      {/* Refund Submission Modal (UC-38.1) */}
+      <SubmitRefundModal
+        isOpen={!!refundPackage}
+        onClose={() => setRefundPackage(null)}
+        packageItem={refundPackage}
+        onSuccess={() => {
+          if (onRefresh) onRefresh();
+        }}
+      />
+
+      {/* Refund Details & Status Modal (UC-38.2) */}
+      <ViewRefundModal
+        isOpen={!!viewRefundPackage}
+        onClose={() => setViewRefundPackage(null)}
+        packageItem={viewRefundPackage}
+        onResubmit={(item) => {
+          setViewRefundPackage(null);
+          setRefundPackage(item);
+        }}
+      />
     </div>
   );
 }

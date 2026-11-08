@@ -229,7 +229,7 @@ export default function TransactionHistoryTab({
             <option value="ACTIVE">Active</option>
             <option value="PENDING">Pending Payment</option>
             <option value="EXPIRED">Expired</option>
-            <option value="CANCELLED">Cancelled</option>
+            <option value="CANCELLED">Cancelled / Refunded</option>
           </select>
         </div>
       </div>
