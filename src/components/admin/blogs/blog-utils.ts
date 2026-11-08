@@ -1,4 +1,11 @@
-import { BlogCategory, CategoryOption, BlogFormErrors, CreateBlogPayload } from './types';
+import {
+  BlogCategory,
+  CategoryOption,
+  BlogFormErrors,
+  BlogStatus,
+  StatusOption,
+  CategoryFilterOption,
+} from './types';
 
 export const BLOG_CATEGORIES: CategoryOption[] = [
   {
@@ -22,6 +29,74 @@ export const BLOG_CATEGORIES: CategoryOption[] = [
     description: 'Goal setting, motivation, mental toughness, and consistency',
   },
 ];
+
+export const BLOG_STATUS_FILTER_OPTIONS: StatusOption[] = [
+  { value: 'ALL', label: 'All Statuses' },
+  { value: 'PUBLISHED', label: 'Published' },
+  { value: 'PENDING_REVIEW', label: 'Pending Review' },
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'ARCHIVED', label: 'Archived' },
+];
+
+export const BLOG_CATEGORY_FILTER_OPTIONS: CategoryFilterOption[] = [
+  { value: 'ALL', label: 'All Categories' },
+  { value: 'NUTRITION', label: 'Nutrition & Diet' },
+  { value: 'WORKOUT', label: 'Workout & Training' },
+  { value: 'RECOVERY', label: 'Recovery & Mobility' },
+  { value: 'MINDSET', label: 'Mindset & Habits' },
+];
+
+export function getBlogStatusBadgeClass(status: BlogStatus): string {
+  switch (status) {
+    case 'PUBLISHED':
+      return 'bg-emerald-950/50 text-emerald-400 border-emerald-800/60';
+    case 'PENDING_REVIEW':
+      return 'bg-amber-950/50 text-amber-300 border-amber-800/60';
+    case 'DRAFT':
+      return 'bg-zinc-800/80 text-zinc-300 border-zinc-700/60';
+    case 'ARCHIVED':
+      return 'bg-purple-950/50 text-purple-300 border-purple-800/60';
+    default:
+      return 'bg-zinc-800 text-zinc-400 border-zinc-700';
+  }
+}
+
+export function getBlogStatusLabel(status: BlogStatus): string {
+  switch (status) {
+    case 'PUBLISHED':
+      return 'Published';
+    case 'PENDING_REVIEW':
+      return 'Pending Review';
+    case 'DRAFT':
+      return 'Draft';
+    case 'ARCHIVED':
+      return 'Archived';
+    default:
+      return status;
+  }
+}
+
+export function getBlogCategoryBadgeClass(category: BlogCategory | string): string {
+  const cat = (category || '').toUpperCase();
+  switch (cat) {
+    case 'NUTRITION':
+      return 'bg-emerald-950/30 text-emerald-300 border-emerald-800/50';
+    case 'WORKOUT':
+      return 'bg-teal-950/30 text-teal-300 border-teal-800/50';
+    case 'RECOVERY':
+      return 'bg-cyan-950/30 text-cyan-300 border-cyan-800/50';
+    case 'MINDSET':
+      return 'bg-violet-950/30 text-violet-300 border-violet-800/50';
+    default:
+      return 'bg-zinc-800/60 text-zinc-300 border-zinc-700/50';
+  }
+}
+
+export function getBlogCategoryLabel(category: BlogCategory | string): string {
+  const cat = (category || '').toUpperCase();
+  const match = BLOG_CATEGORIES.find((c) => c.value === cat);
+  return match ? match.label : category;
+}
 
 export function validateBlogForm(data: {
   title: string;

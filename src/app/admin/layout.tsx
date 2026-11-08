@@ -35,6 +35,7 @@ import {
   TrendingUp,
   MapPin,
   ShieldAlert,
+  MessageSquare,
 } from "lucide-react";
 
 export default function AdminLayout({
@@ -220,9 +221,16 @@ export default function AdminLayout({
           icon: <Dumbbell className="w-4 h-4" />,
         },
         {
-          name: "Blog & Review Moderation",
-          href: "/admin/blog-reviews",
+          name: "Blog Management",
+          href: "/admin/blogs",
           icon: <BookOpen className="w-4 h-4" />,
+          roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
+        },
+        {
+          name: "Review Moderation",
+          href: "/admin/blog-reviews",
+          icon: <MessageSquare className="w-4 h-4" />,
+          roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
       ],
     },
