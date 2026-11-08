@@ -27,6 +27,15 @@ export interface CreateBlogPayload {
   status: BlogStatus;
 }
 
+export interface UpdateBlogPayload {
+  title?: string;
+  category?: BlogCategory;
+  summary?: string;
+  content?: string;
+  thumbnailUrl?: string;
+  status?: BlogStatus;
+}
+
 export interface BlogFormErrors {
   title?: string;
   category?: string;

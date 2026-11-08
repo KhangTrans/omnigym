@@ -8,6 +8,7 @@ export { BlogEmptyState } from './BlogEmptyState';
 export { BlogDetailModal } from './BlogDetailModal';
 export { BlogDeleteModal } from './BlogDeleteModal';
 export { BlogCreateForm } from './BlogCreateForm';
+export { BlogEditForm } from './BlogEditForm';
 export { BlogContentEditor } from './BlogContentEditor';
 export { BlogImagePreview } from './BlogImagePreview';
 export { BlogImageUploader } from './BlogImageUploader';

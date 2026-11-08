@@ -104,7 +104,7 @@ export function BlogCreateForm() {
       await api.post("/api/blogs", payload);
 
       toast.success("Blog created successfully!");
-      router.push("/admin/blog-reviews");
+      router.push("/admin/blogs");
     } catch (err: any) {
       console.error("Failed to create blog:", err);
       const message =
@@ -130,11 +130,11 @@ export function BlogCreateForm() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800/80 pb-5">
         <div className="space-y-1">
           <Link
-            href="/admin/blog-reviews"
+            href="/admin/blogs"
             className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-emerald-400 transition mb-2"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Back to Blog Moderation & Reviews
+            Back to Blog Management
           </Link>
           <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
             <BookOpen className="w-6 h-6 text-emerald-400" />

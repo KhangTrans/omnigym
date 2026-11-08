@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   Calendar,
   User,
-  ExternalLink,
   BookOpen,
   Image as ImageIcon,
 } from "lucide-react";
@@ -24,22 +24,46 @@ interface BlogDetailModalProps {
   onClose: () => void;
 }
 
+const emptySubscribe = () => () => {};
+
 export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps) {
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  // Lock background scrolling completely on window, document, and layout main container
   useEffect(() => {
+    if (!isOpen) return;
+
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalHtmlOverflow = document.documentElement.style.overflow;
+    const mainEl = document.querySelector("main");
+    const originalMainOverflow = mainEl ? mainEl.style.overflow : "";
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    if (mainEl) {
+      mainEl.style.overflow = "hidden";
+    }
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      window.addEventListener("keydown", handleKeyDown);
-    }
+    window.addEventListener("keydown", handleKeyDown);
+
     return () => {
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = originalBodyOverflow;
+      document.documentElement.style.overflow = originalHtmlOverflow;
+      if (mainEl) {
+        mainEl.style.overflow = originalMainOverflow;
+      }
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen || !blog) return null;
+  if (!isOpen || !blog || !isClient) return null;
 
   const authorName =
     blog.author?.fullName ||
@@ -49,20 +73,24 @@ export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps)
     blog.author?.email ||
     "Staff Member";
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
+  const modalContent = (
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm animate-fade-in overscroll-contain cursor-pointer"
+      style={{ isolation: "isolate" }}
+      onClick={onClose}
+    >
       <div
-        className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-zinc-900 border border-zinc-800 shadow-2xl overflow-hidden"
+        className="relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl bg-[#111622] border border-white/[0.08] shadow-2xl overflow-hidden cursor-default my-auto text-zinc-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800 bg-zinc-950/40">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07] bg-[#111622] shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-zinc-100">
+              <h2 className="text-base font-semibold text-white">
                 Article Quick View
               </h2>
               <p className="text-xs text-zinc-400">Editorial details and publication metadata</p>
@@ -72,7 +100,7 @@ export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps)
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -117,7 +145,7 @@ export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps)
 
           {/* Title and Slug */}
           <div>
-            <h1 className="text-xl font-bold text-zinc-100 leading-snug mb-1">
+            <h1 className="text-xl font-bold text-white leading-snug mb-1">
               {blog.title}
             </h1>
             <p className="text-xs text-emerald-400 font-mono break-all">
@@ -126,7 +154,7 @@ export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps)
           </div>
 
           {/* Author & Date metadata */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80 text-xs text-zinc-400">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-xs text-zinc-400">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-300 font-semibold text-xs border border-zinc-700 overflow-hidden flex-shrink-0">
                 {blog.author?.avatarUrl ? (
@@ -161,8 +189,8 @@ export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps)
               <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
                 Executive Summary
               </h3>
-              <p className="text-sm text-zinc-300 italic bg-zinc-950/40 p-3.5 rounded-xl border border-zinc-800/60 leading-relaxed">
-                "{blog.summary}"
+              <p className="text-sm text-zinc-300 italic bg-[#090d14] p-3.5 rounded-xl border border-white/[0.07] leading-relaxed">
+                &ldquo;{blog.summary}&rdquo;
               </p>
             </div>
           )}
@@ -173,7 +201,7 @@ export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps)
               <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
                 Content Body Excerpt
               </h3>
-              <div className="text-xs text-zinc-300 bg-zinc-950/60 p-4 rounded-xl border border-zinc-800/80 max-h-48 overflow-y-auto whitespace-pre-line leading-relaxed font-sans">
+              <div className="text-xs text-zinc-300 bg-[#090d14] p-4 rounded-xl border border-white/[0.07] max-h-48 overflow-y-auto whitespace-pre-line leading-relaxed font-sans">
                 {blog.content}
               </div>
             </div>
@@ -181,11 +209,11 @@ export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps)
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-3.5 border-t border-zinc-800 bg-zinc-950/40">
+        <div className="flex items-center justify-end gap-3 px-6 py-3.5 border-t border-white/[0.07] bg-[#111622] shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-sm font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors"
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors cursor-pointer"
           >
             Close
           </button>
@@ -193,4 +221,6 @@ export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps)
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }
