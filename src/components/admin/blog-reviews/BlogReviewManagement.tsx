@@ -19,6 +19,7 @@ import {
   Image as ImageIcon,
   Pencil,
   Plus,
+  X,
 } from "lucide-react";
 import { api } from "@/lib/api-client";
 
@@ -52,6 +53,44 @@ interface ReviewFeed {
   formattedDate: string;
 }
 
+
+interface TrainerSummaryItem {
+  trainerId: string;
+  trainerName: string;
+  trainerAvatar: string | null;
+  specialty: string | null;
+  ratingAvg: number;
+  totalReviews: number;
+  twelveMonthsReviewsCount: number;
+  unrepliedCount: number;
+}
+
+interface StaffTrainerReviewItem {
+  id: string;
+  trainer: {
+    id: string;
+    fullName: string;
+    avatarUrl: string | null;
+    ratingAvg: number;
+  };
+  client: {
+    id: string;
+    fullName: string;
+    customerCode: string;
+    avatarUrl: string | null;
+    phone?: string | null;
+    email?: string | null;
+  };
+  packageName: string | null;
+  rating: number;
+  comment: string;
+  replyComment: string | null;
+  hasReply: boolean;
+  status: string;
+  createdAt: string;
+  formattedDate: string;
+}
+
 interface ReviewDetailData {
   id: string;
   rating: number;
@@ -77,7 +116,7 @@ interface ReviewDetailData {
 }
 
 export default function AdminBlogReviewsPage() {
-  const [activeTab, setActiveTab] = useState<"blog" | "review">("blog");
+  const [activeTab, setActiveTab] = useState<"blog" | "review" | "trainer_review">("blog");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Modals state
@@ -94,6 +133,77 @@ export default function AdminBlogReviewsPage() {
   const [isLoadingReviews, setIsLoadingReviews] = useState(false);
   const [reviewSearch, setReviewSearch] = useState("");
   const [ratingFilter, setRatingFilter] = useState<number | null>(null);
+    // Trainer reviews state (UC-52.4)
+  const [trainerReviews, setTrainerReviews] = useState<StaffTrainerReviewItem[]>([]);
+  const [trainersSummary, setTrainersSummary] = useState<TrainerSummaryItem[]>([]);
+  const [isLoadingTrainerReviews, setIsLoadingTrainerReviews] = useState(false);
+  const [trainerSearch, setTrainerSearch] = useState("");
+  const [selectedTrainerId, setSelectedTrainerId] = useState<string>("ALL");
+  const [trainerRatingFilter, setTrainerRatingFilter] = useState<number | null>(null);
+  const [trainerReplyStatusFilter, setTrainerReplyStatusFilter] = useState<string>("ALL");
+  const [selectedTrainerReviewDetail, setSelectedTrainerReviewDetail] =
+    useState<StaffTrainerReviewItem | null>(null);
+  const [trainerReviewStats, setTrainerReviewStats] = useState({
+    totalReviews: 0,
+    averageSystemRating: 5.0,
+    totalTrainers: 0,
+    unrepliedCount: 0,
+  });
+
+  const fetchTrainerReviews = useCallback(async () => {
+    setIsLoadingTrainerReviews(true);
+    try {
+      const params: Record<string, any> = { limit: 50 };
+      if (selectedTrainerId && selectedTrainerId !== "ALL") {
+        params.trainerId = selectedTrainerId;
+      }
+      if (trainerRatingFilter) {
+        params.rating = trainerRatingFilter;
+      }
+      if (trainerReplyStatusFilter && trainerReplyStatusFilter !== "ALL") {
+        params.replyStatus = trainerReplyStatusFilter;
+      }
+      if (trainerSearch.trim()) {
+        params.search = trainerSearch.trim();
+      }
+
+      const res = await api.get<{
+        statusCode: number;
+        message: string;
+        data: {
+          summary: {
+            totalReviews: number;
+            averageSystemRating: number;
+            totalTrainers: number;
+            unrepliedCount: number;
+            trainersSummary: TrainerSummaryItem[];
+          };
+          reviews: StaffTrainerReviewItem[];
+          pagination: any;
+        };
+      }>("/api/gym-info/reviews/staff/trainers", { params });
+
+      if (res?.data?.reviews) {
+        setTrainerReviews(res.data.reviews);
+      }
+      if (res?.data?.summary) {
+        setTrainerReviewStats({
+          totalReviews: res.data.summary.totalReviews,
+          averageSystemRating: res.data.summary.averageSystemRating,
+          totalTrainers: res.data.summary.totalTrainers,
+          unrepliedCount: res.data.summary.unrepliedCount,
+        });
+        if (res.data.summary.trainersSummary) {
+          setTrainersSummary(res.data.summary.trainersSummary);
+        }
+      }
+    } catch (err) {
+      console.error("Failed to load trainer reviews for staff:", err);
+    } finally {
+      setIsLoadingTrainerReviews(false);
+    }
+  }, [selectedTrainerId, trainerRatingFilter, trainerReplyStatusFilter, trainerSearch]);
+
   const [reviewStats, setReviewStats] = useState({
     totalReviews: 0,
     averageRating: 5.0,
@@ -212,6 +322,9 @@ export default function AdminBlogReviewsPage() {
   useEffect(() => {
     if (activeTab === "review") {
       fetchGymReviews();
+    }
+    if (activeTab === "trainer_review") {
+      fetchTrainerReviews();
     }
   }, [activeTab, fetchGymReviews]);
 
@@ -384,6 +497,16 @@ export default function AdminBlogReviewsPage() {
           }`}
         >
           Gym Reviews ({reviews.length})
+        </button>
+        <button
+          onClick={() => setActiveTab("trainer_review")}
+          className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+            activeTab === "trainer_review"
+              ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
+              : "bg-zinc-900 border-zinc-800/40 text-zinc-400 hover:text-zinc-200"
+          }`}
+        >
+          Trainer Reviews ({trainerReviewStats.totalReviews})
         </button>
       </div>
 
@@ -676,6 +799,312 @@ export default function AdminBlogReviewsPage() {
                         No reviews match the current filter.
                       </td>
                     </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      
+      {/* TAB 3: TRAINER REVIEWS & PERFORMANCE (UC-52.4 - BR-054, BR-056) */}
+      {activeTab === "trainer_review" && (
+        <div className="space-y-6">
+          {/* Trainer Performance Cards Carousel / Grid (BR-056) */}
+          <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-semibold text-white">
+                  Trainer Coaching Quality & Rating Summary
+                </h3>
+                <p className="text-[11px] text-zinc-400">
+                  Rolling 12-month average performance scores computed per BR-056
+                </p>
+              </div>
+              <div className="text-right">
+                <span className="text-xs font-bold text-white">
+                  {trainerReviewStats.averageSystemRating.toFixed(1)} / 5.0
+                </span>
+                <span className="text-[10px] text-zinc-500 ml-1.5 font-medium">
+                  (System Avg)
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {trainersSummary.map((t) => (
+                <div
+                  key={t.trainerId}
+                  onClick={() =>
+                    setSelectedTrainerId((prev) =>
+                      prev === t.trainerId ? "ALL" : t.trainerId
+                    )
+                  }
+                  className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
+                    selectedTrainerId === t.trainerId
+                      ? "bg-emerald-500/10 border-emerald-500/40 ring-1 ring-emerald-500/30"
+                      : "bg-[#090d14] border-white/[0.06] hover:border-white/[0.15]"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden">
+                      {t.trainerAvatar ? (
+                        <img
+                          src={t.trainerAvatar}
+                          alt={t.trainerName}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        t.trainerName[0].toUpperCase()
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-xs text-white truncate">
+                        {t.trainerName}
+                      </p>
+                      <p className="text-[10px] text-zinc-400 truncate">
+                        {t.specialty || "Personal Trainer"}
+                      </p>
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <span className="text-[11px] font-bold text-amber-400">
+                          ★ {t.ratingAvg.toFixed(1)}
+                        </span>
+                        <span className="text-[10px] text-zinc-500">
+                          ({t.totalReviews} reviews)
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Search & Filter Toolbar */}
+          <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div className="relative w-full sm:w-80">
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
+              <input
+                type="text"
+                value={trainerSearch}
+                onChange={(e) => setTrainerSearch(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && fetchTrainerReviews()}
+                placeholder="Search by trainer, student, feedback..."
+                className="w-full pl-10 pr-4 py-2 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-hidden focus:border-emerald-500/50"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+              {/* Filter by Trainer */}
+              <select
+                value={selectedTrainerId}
+                onChange={(e) => setSelectedTrainerId(e.target.value)}
+                className="px-3 py-2 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-zinc-300 focus:outline-hidden focus:border-emerald-500/50 cursor-pointer"
+              >
+                <option value="ALL">All Trainers</option>
+                {trainersSummary.map((t) => (
+                  <option key={t.trainerId} value={t.trainerId}>
+                    {t.trainerName} ({t.ratingAvg.toFixed(1)}★)
+                  </option>
+                ))}
+              </select>
+
+              {/* Filter by Star Rating */}
+              <select
+                value={trainerRatingFilter ? String(trainerRatingFilter) : "ALL"}
+                onChange={(e) =>
+                  setTrainerRatingFilter(
+                    e.target.value === "ALL" ? null : Number(e.target.value)
+                  )
+                }
+                className="px-3 py-2 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-zinc-300 focus:outline-hidden focus:border-emerald-500/50 cursor-pointer"
+              >
+                <option value="ALL">All Ratings</option>
+                <option value="5">5 Stars</option>
+                <option value="4">4 Stars</option>
+                <option value="3">3 Stars</option>
+                <option value="2">2 Stars</option>
+                <option value="1">1 Star</option>
+              </select>
+
+              {/* Filter by Reply Status */}
+              <select
+                value={trainerReplyStatusFilter}
+                onChange={(e) => setTrainerReplyStatusFilter(e.target.value)}
+                className="px-3 py-2 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-zinc-300 focus:outline-hidden focus:border-emerald-500/50 cursor-pointer"
+              >
+                <option value="ALL">All Status</option>
+                <option value="REPLIED">Replied</option>
+                <option value="UNREPLIED">Pending Reply</option>
+              </select>
+
+              <button
+                onClick={fetchTrainerReviews}
+                className="px-3.5 py-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20 text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${
+                    isLoadingTrainerReviews ? "animate-spin" : ""
+                  }`}
+                />
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          {/* Trainer Reviews Data Table */}
+          <div className="bg-[#111622] border border-white/[0.08] rounded-xl overflow-hidden shadow-xs">
+            <div className="overflow-x-auto w-full">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-white/[0.07] bg-[#090d14]">
+                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                      Trainer
+                    </th>
+                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                      Student
+                    </th>
+                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                      Rating
+                    </th>
+                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                      Feedback Content
+                    </th>
+                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                      Date
+                    </th>
+                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                      Status
+                    </th>
+                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider text-right">
+                      Action
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.05]">
+                  {isLoadingTrainerReviews ? (
+                    <tr>
+                      <td colSpan={7} className="p-8 text-center text-zinc-500">
+                        <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-emerald-400" />
+                        Loading trainer reviews...
+                      </td>
+                    </tr>
+                  ) : trainerReviews.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="p-8 text-center text-zinc-500">
+                        No trainer reviews found matching your filter criteria.
+                      </td>
+                    </tr>
+                  ) : (
+                    trainerReviews.map((r) => (
+                      <tr
+                        key={r.id}
+                        className="hover:bg-white/[0.02] transition-colors"
+                      >
+                        <td className="p-4">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden">
+                              {r.trainer.avatarUrl ? (
+                                <img
+                                  src={r.trainer.avatarUrl}
+                                  alt={r.trainer.fullName}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                r.trainer.fullName[0].toUpperCase()
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="font-semibold text-white text-xs truncate">
+                                {r.trainer.fullName}
+                              </p>
+                              <span className="text-[10px] text-amber-400 font-bold">
+                                ★ {r.trainer.ratingAvg.toFixed(1)}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="p-4">
+                          <div className="flex items-center gap-2">
+                            <div className="w-7 h-7 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-300 flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden">
+                              {r.client.avatarUrl ? (
+                                <img
+                                  src={r.client.avatarUrl}
+                                  alt={r.client.fullName}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                r.client.fullName[0].toUpperCase()
+                              )}
+                            </div>
+                            <div>
+                              <p className="font-medium text-white text-xs">
+                                {r.client.fullName}
+                              </p>
+                              <p className="text-[10px] text-zinc-500 font-mono">
+                                {r.client.customerCode}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="p-4">
+                          <div className="flex items-center gap-1 text-amber-400">
+                            {Array.from({ length: r.rating }).map((_, i) => (
+                              <Star
+                                key={i}
+                                className="w-3.5 h-3.5 fill-amber-400 stroke-none"
+                              />
+                            ))}
+                            <span className="text-zinc-400 font-bold text-[11px] ml-1">
+                              ({r.rating}/5)
+                            </span>
+                          </div>
+                        </td>
+                        <td className="p-4 text-zinc-300 max-w-md leading-relaxed">
+                          <p className="line-clamp-2" title={r.comment}>
+                            {r.comment}
+                          </p>
+                          {r.replyComment && (
+                            <p
+                              className="text-[11px] text-emerald-400 mt-1 pl-2 border-l-2 border-emerald-500/40 line-clamp-1"
+                              title={`PT Response: ${r.replyComment}`}
+                            >
+                              <span className="font-semibold">PT Response:</span>{" "}
+                              {r.replyComment}
+                            </p>
+                          )}
+                          {r.packageName && (
+                            <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-white/[0.04] text-zinc-400 border border-white/[0.06]">
+                              {r.packageName}
+                            </span>
+                          )}
+                        </td>
+                        <td className="p-4 text-zinc-400 whitespace-nowrap">
+                          {r.formattedDate}
+                        </td>
+                        <td className="p-4">
+                          <span
+                            className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${
+                              r.status === "Replied"
+                                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                                : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                            }`}
+                          >
+                            {r.status}
+                          </span>
+                        </td>
+                        <td className="p-4 text-right">
+                          <button
+                            onClick={() => setSelectedTrainerReviewDetail(r)}
+                            className="px-2.5 py-1.5 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 hover:text-white text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1 ml-auto"
+                            title="View details"
+                          >
+                            <Eye className="w-3.5 h-3.5 text-zinc-400" /> Details
+                          </button>
+                        </td>
+                      </tr>
+                    ))
                   )}
                 </tbody>
               </table>
@@ -1065,6 +1494,182 @@ export default function AdminBlogReviewsPage() {
           </div>
         </div>
       )}
+
+      {/* MODAL 4: VIEW TRAINER REVIEW DETAILS (UC-52.4) */}
+      {selectedTrainerReviewDetail && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+          <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
+            {/* Header */}
+            <div className="p-5 border-b border-white/[0.06] flex items-center justify-between bg-[#111622]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                  <Star className="w-4 h-4" />
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <h3 className="text-sm font-semibold text-white">
+                    Trainer Review Details
+                  </h3>
+                  <span
+                    className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${
+                      selectedTrainerReviewDetail.status === "Replied"
+                        ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                        : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                    }`}
+                  >
+                    {selectedTrainerReviewDetail.status}
+                  </span>
+                </div>
+              </div>
+              <button
+                onClick={() => setSelectedTrainerReviewDetail(null)}
+                className="w-8 h-8 rounded-lg hover:bg-white/[0.06] text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+              {/* Trainer Card */}
+              <div className="bg-[#090d14] border border-white/[0.08] rounded-xl p-3.5 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden">
+                    {selectedTrainerReviewDetail.trainer.avatarUrl ? (
+                      <img
+                        src={selectedTrainerReviewDetail.trainer.avatarUrl}
+                        alt={selectedTrainerReviewDetail.trainer.fullName}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      selectedTrainerReviewDetail.trainer.fullName[0].toUpperCase()
+                    )}
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-zinc-500 uppercase tracking-wider font-bold">
+                      Personal Trainer
+                    </span>
+                    <h4 className="font-semibold text-sm text-white">
+                      {selectedTrainerReviewDetail.trainer.fullName}
+                    </h4>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <span className="text-amber-400 font-bold text-sm">
+                    ★ {selectedTrainerReviewDetail.trainer.ratingAvg.toFixed(1)}
+                  </span>
+                  <span className="text-zinc-500 text-[10px] block">
+                    Quality Score (BR-056)
+                  </span>
+                </div>
+              </div>
+
+              {/* Student Card */}
+              <div className="bg-[#090d14] border border-white/[0.08] rounded-xl p-3.5 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-300 flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden">
+                    {selectedTrainerReviewDetail.client.avatarUrl ? (
+                      <img
+                        src={selectedTrainerReviewDetail.client.avatarUrl}
+                        alt={selectedTrainerReviewDetail.client.fullName}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      selectedTrainerReviewDetail.client.fullName[0].toUpperCase()
+                    )}
+                  </div>
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-white text-xs">
+                        {selectedTrainerReviewDetail.client.fullName}
+                      </span>
+                      <span className="text-[10px] font-mono px-2 py-0.5 bg-white/[0.06] text-zinc-300 rounded border border-white/[0.08]">
+                        {selectedTrainerReviewDetail.client.customerCode}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 text-[11px] text-zinc-400">
+                      {selectedTrainerReviewDetail.client.phone && (
+                        <span>{selectedTrainerReviewDetail.client.phone}</span>
+                      )}
+                      {selectedTrainerReviewDetail.client.phone &&
+                        selectedTrainerReviewDetail.client.email && (
+                          <span className="text-zinc-600">·</span>
+                        )}
+                      {selectedTrainerReviewDetail.client.email && (
+                        <span>{selectedTrainerReviewDetail.client.email}</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {selectedTrainerReviewDetail.packageName && (
+                  <span className="px-2.5 py-1 rounded-lg text-[10px] font-medium bg-white/[0.04] text-zinc-300 border border-white/[0.08] text-right">
+                    {selectedTrainerReviewDetail.packageName}
+                  </span>
+                )}
+              </div>
+
+              {/* Review Score & Time */}
+              <div className="flex items-center justify-between bg-white/[0.02] border border-white/[0.06] px-4 py-3 rounded-xl text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-zinc-400">Rating Score:</span>
+                  <div className="flex items-center gap-1.5 text-amber-400">
+                    {Array.from({ length: selectedTrainerReviewDetail.rating }).map(
+                      (_, i) => (
+                        <Star
+                          key={i}
+                          className="w-4 h-4 fill-amber-400 stroke-none"
+                        />
+                      ),
+                    )}
+                    <span className="font-bold text-xs text-white ml-1 tabular-nums">
+                      {selectedTrainerReviewDetail.rating}.0 / 5.0
+                    </span>
+                  </div>
+                </div>
+
+                <span className="text-zinc-500 text-[11px] flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-zinc-500" />
+                  {selectedTrainerReviewDetail.formattedDate}
+                </span>
+              </div>
+
+              {/* Student Feedback Comment */}
+              <div className="space-y-1.5 text-xs text-left">
+                <label className="font-medium text-zinc-400 text-[11px]">
+                  Student Feedback Comment
+                </label>
+                <div className="p-4 bg-[#090d14] border border-white/[0.08] rounded-xl text-zinc-200 leading-relaxed italic text-xs">
+                  “{selectedTrainerReviewDetail.comment}”
+                </div>
+              </div>
+
+              {/* Official Trainer Response */}
+              {selectedTrainerReviewDetail.replyComment && (
+                <div className="space-y-1.5 text-xs text-left">
+                  <label className="font-medium text-emerald-400 text-[11px]">
+                    Trainer Official Response
+                  </label>
+                  <div className="p-3.5 bg-emerald-500/5 border border-emerald-500/20 rounded-xl text-zinc-200 leading-relaxed text-xs">
+                    {selectedTrainerReviewDetail.replyComment}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-4 bg-[#111622] border-t border-white/[0.06] flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSelectedTrainerReviewDetail(null)}
+                className="px-4 py-2 border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.05] text-zinc-300 font-medium text-xs rounded-xl cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
