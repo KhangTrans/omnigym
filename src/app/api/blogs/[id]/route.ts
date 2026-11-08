@@ -15,3 +15,11 @@ export async function PUT(
   const { id } = await params;
   return proxyToBackend(`/api/blogs/${id}`, request, "PUT");
 }
+
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  return proxyToBackend(`/api/blogs/${id}`, request, "DELETE");
+}

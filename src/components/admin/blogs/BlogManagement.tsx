@@ -10,7 +10,6 @@ import {
   CheckCircle,
   Archive,
 } from "lucide-react";
-import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
 import { BlogListItem, BlogListResponse, BlogStatus, BlogCategory } from "./types";
 import { BlogFilters } from "./BlogFilters";
@@ -34,8 +33,6 @@ const fetcher = async (url: string): Promise<BlogListResponse> => {
 };
 
 export function BlogManagement() {
-  const { toast } = useToast();
-
   // Filters State
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -47,7 +44,6 @@ export function BlogManagement() {
   // Modals State
   const [previewBlog, setPreviewBlog] = useState<BlogListItem | null>(null);
   const [deleteBlog, setDeleteBlog] = useState<BlogListItem | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   // Debounce search input
   useEffect(() => {
@@ -103,27 +99,6 @@ export function BlogManagement() {
   const total = data?.total || 0;
   const totalPages = data?.totalPages || 0;
   const hasFilters = search.trim() !== "" || status !== "ALL" || category !== "ALL";
-
-  // Handle Delete Blog
-  const handleConfirmDelete = async (targetBlog: BlogListItem) => {
-    setIsDeleting(true);
-    try {
-      await api.delete(`/api/blogs/${targetBlog.id}`);
-      toast.success(
-        "Article Deleted",
-        `"${targetBlog.title}" has been moved to trash.`
-      );
-      setDeleteBlog(null);
-      mutate();
-    } catch (err: any) {
-      toast.error(
-        "Failed to Delete",
-        err?.message || "Could not delete article. Please try again."
-      );
-    } finally {
-      setIsDeleting(false);
-    }
-  };
 
   return (
     <div className="space-y-6 animate-fadeIn pb-12">
@@ -256,6 +231,7 @@ export function BlogManagement() {
         blog={previewBlog}
         isOpen={!!previewBlog}
         onClose={() => setPreviewBlog(null)}
+        onSuccess={() => mutate()}
       />
 
       {/* Delete Confirmation Modal */}
@@ -263,8 +239,7 @@ export function BlogManagement() {
         blog={deleteBlog}
         isOpen={!!deleteBlog}
         onClose={() => setDeleteBlog(null)}
-        onConfirm={handleConfirmDelete}
-        isDeleting={isDeleting}
+        onSuccess={() => mutate()}
       />
     </div>
   );

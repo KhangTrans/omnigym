@@ -137,6 +137,34 @@ export function BlogEditForm({ id }: BlogEditFormProps) {
     };
   }, [id, toast]);
 
+  // Browser leave/reload guard when article has unsaved revisions
+  useEffect(() => {
+    const isDirty =
+      Boolean(currentBlog) &&
+      (title !== (currentBlog?.title || "") ||
+        category !== (currentBlog?.category || "NUTRITION") ||
+        summary !== (currentBlog?.summary || "") ||
+        content !== (currentBlog?.content || "") ||
+        thumbnailUrl !== (currentBlog?.thumbnailUrl || ""));
+
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty && !isSubmitting) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [
+    currentBlog,
+    title,
+    category,
+    summary,
+    content,
+    thumbnailUrl,
+    isSubmitting,
+  ]);
+
   // Submit Handler
   const handleAction = async (targetStatus?: BlogStatus) => {
     const { isValid, errors } = validateBlogForm({
