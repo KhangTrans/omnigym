@@ -312,12 +312,12 @@ export function AiPlanSetupCard({
             {[1, 2, 3, 4, 5, 6].map((n) => {
               let label = `${n} days/week`;
               if (remainingPtSessions && remainingPtSessions > 0 && n === optimalDaysPerWeek) {
-                label += ` (Tối ưu cho gói PT: ${remainingPtSessions} buổi / ${durationWeeks} tuần)`;
+                label += ` (Recommended for PT package: ${remainingPtSessions} sessions / ${durationWeeks} weeks)`;
               } else if (
                 customerProfile?.availableDays &&
                 n === customerProfile.availableDays.length
               ) {
-                label += ` (Khớp 100% lịch rảnh: ${customerProfile.availableDays
+                label += ` (Matches 100% availability: ${customerProfile.availableDays
                   .map((d) => DAY_LABELS_EN[d.dayOfWeek] || d.dayLabel)
                   .join(", ")})`;
               }

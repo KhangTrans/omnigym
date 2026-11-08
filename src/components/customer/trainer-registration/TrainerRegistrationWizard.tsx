@@ -85,11 +85,15 @@ export default function TrainerRegistrationWizard() {
   const goToStep = (step: number) => {
     if (step > 1) {
       if (!fullName.trim() || !email.trim() || !phone.trim()) {
-        toast.warning("Please complete personal information and verify email in Step 1 first.");
+        toast.warning(
+          "Please complete personal information and verify email in Step 1 first.",
+        );
         return;
       }
       if (!isEmailVerified) {
-        toast.warning("Please complete personal information and verify email in Step 1 first.");
+        toast.warning(
+          "Please complete personal information and verify email in Step 1 first.",
+        );
         return;
       }
     }
@@ -100,7 +104,7 @@ export default function TrainerRegistrationWizard() {
   const uploadImage = async (file: File, folder: string): Promise<string> => {
     if (!file.type.startsWith("image/") && file.type !== "application/pdf") {
       throw new Error(
-        "Only image files (JPG, PNG, WEBP) or PDF documents are accepted."
+        "Only image files (JPG, PNG, WEBP) or PDF documents are accepted.",
       );
     }
     if (file.size > 5 * 1024 * 1024) {
@@ -193,20 +197,22 @@ export default function TrainerRegistrationWizard() {
 
   const handleCertFile = async (
     id: string,
-    e: React.ChangeEvent<HTMLInputElement>
+    e: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     if (!isEmailVerified) {
-      toast.warning("Please complete personal information and verify email in Step 1 first.");
+      toast.warning(
+        "Please complete personal information and verify email in Step 1 first.",
+      );
       if (e.target) e.target.value = "";
       return;
     }
 
     if (!file.type.startsWith("image/") && file.type !== "application/pdf") {
       toast.error(
-        "Only image files (JPG, PNG, WEBP) or PDF documents are accepted."
+        "Only image files (JPG, PNG, WEBP) or PDF documents are accepted.",
       );
       return;
     }
@@ -216,7 +222,7 @@ export default function TrainerRegistrationWizard() {
     }
 
     setCertificates((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, isUploading: true } : c))
+      prev.map((c) => (c.id === id ? { ...c, isUploading: true } : c)),
     );
     setErrorMsg("");
 
@@ -239,8 +245,13 @@ export default function TrainerRegistrationWizard() {
       if (!checkRes.ok || checkData.valid === false) {
         let reason = checkData.reason;
         if (!reason) {
-          const rawMsg = typeof checkData.message === "string" ? checkData.message : "";
-          if (rawMsg && !rawMsg.includes("Cannot ") && !rawMsg.includes("POST /")) {
+          const rawMsg =
+            typeof checkData.message === "string" ? checkData.message : "";
+          if (
+            rawMsg &&
+            !rawMsg.includes("Cannot ") &&
+            !rawMsg.includes("POST /")
+          ) {
             reason = rawMsg;
           } else {
             reason = "Certificate document does not meet validation standards.";
@@ -249,7 +260,7 @@ export default function TrainerRegistrationWizard() {
         setErrorMsg(reason);
         toast.error(reason);
         setCertificates((prev) =>
-          prev.map((c) => (c.id === id ? { ...c, isUploading: false } : c))
+          prev.map((c) => (c.id === id ? { ...c, isUploading: false } : c)),
         );
         if (e.target) e.target.value = "";
         return;
@@ -260,8 +271,8 @@ export default function TrainerRegistrationWizard() {
       const url = await uploadImage(file, "omnigym/trainers/certificates");
       setCertificates((prev) =>
         prev.map((c) =>
-          c.id === id ? { ...c, certificate_url: url, isUploading: false } : c
-        )
+          c.id === id ? { ...c, certificate_url: url, isUploading: false } : c,
+        ),
       );
       toast.success("Certificate uploaded successfully!");
     } catch (err: unknown) {
@@ -269,12 +280,13 @@ export default function TrainerRegistrationWizard() {
         (err instanceof Error ? err.message : String(err)) ||
         "Failed to verify or upload certificate.";
       if (msg.includes("fetch failed") || msg.includes("Cannot ")) {
-        msg = "Server connection error while uploading certificate. Please try again.";
+        msg =
+          "Server connection error while uploading certificate. Please try again.";
       }
       setErrorMsg(msg);
       toast.error(msg);
       setCertificates((prev) =>
-        prev.map((c) => (c.id === id ? { ...c, isUploading: false } : c))
+        prev.map((c) => (c.id === id ? { ...c, isUploading: false } : c)),
       );
     }
   };
@@ -314,7 +326,7 @@ export default function TrainerRegistrationWizard() {
 
   const handleKeyDown = (
     index: number,
-    e: React.KeyboardEvent<HTMLInputElement>
+    e: React.KeyboardEvent<HTMLInputElement>,
   ) => {
     if (e.key === "Backspace" && !otp[index] && index > 0) {
       const prevInput = document.getElementById(`trainer-otp-${index - 1}`);
@@ -326,7 +338,9 @@ export default function TrainerRegistrationWizard() {
     const trimmedEmail = email.trim().toLowerCase();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
-      setErrorMsg("Please enter a valid email address before requesting an OTP code.");
+      setErrorMsg(
+        "Please enter a valid email address before requesting an OTP code.",
+      );
       toast.error("Please enter a valid email address.");
       return;
     }
@@ -425,10 +439,10 @@ export default function TrainerRegistrationWizard() {
   const handleCertChange = (
     id: string,
     field: keyof Omit<CertificateItem, "id" | "isUploading">,
-    value: string
+    value: string,
   ) => {
     setCertificates((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, [field]: value } : c))
+      prev.map((c) => (c.id === id ? { ...c, [field]: value } : c)),
     );
   };
 
@@ -474,7 +488,9 @@ export default function TrainerRegistrationWizard() {
     }
 
     if (certificates.length === 0) {
-      setErrorMsg("Trainer candidates must upload at least one valid fitness certificate.");
+      setErrorMsg(
+        "Trainer candidates must upload at least one valid fitness certificate.",
+      );
       return;
     }
 
@@ -487,7 +503,9 @@ export default function TrainerRegistrationWizard() {
         return;
       }
       if (!c.issuingOrg.trim()) {
-        setErrorMsg(`Please enter issuing organization for certificate #${i + 1}.`);
+        setErrorMsg(
+          `Please enter issuing organization for certificate #${i + 1}.`,
+        );
         return;
       }
       if (!c.issueDate) {
@@ -505,7 +523,9 @@ export default function TrainerRegistrationWizard() {
     }
 
     if (!agreeTerms) {
-      setErrorMsg("You must certify that all provided information and credentials are true and accurate.");
+      setErrorMsg(
+        "You must certify that all provided information and credentials are true and accurate.",
+      );
       return;
     }
 
@@ -551,7 +571,8 @@ export default function TrainerRegistrationWizard() {
             ? data.message.join(", ")
             : data.message;
         throw new Error(
-          errorDetail || "Trainer application submission failed. Please try again."
+          errorDetail ||
+            "Trainer application submission failed. Please try again.",
         );
       }
 
@@ -599,13 +620,16 @@ export default function TrainerRegistrationWizard() {
         <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-8 mb-6 sm:mb-8 relative overflow-hidden">
           <div className="relative z-10">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2.5 sm:mb-3">
-              <Sparkles className="w-3.5 h-3.5 shrink-0" /> Personal Trainer (PT) Recruitment
+              <Sparkles className="w-3.5 h-3.5 shrink-0" /> Personal Trainer
+              (PT) Recruitment
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2 sm:mb-3 leading-tight">
               Join the OmniGym Coaching Team
             </h1>
             <p className="text-zinc-400 text-xs sm:text-sm max-w-2xl leading-relaxed">
-              Become a certified personal trainer partner with the OmniGym fitness network. Complete eKYC identity verification, upload your headshot, and submit certified credentials.
+              Become a certified personal trainer partner with the OmniGym
+              fitness network. Complete eKYC identity verification, upload your
+              headshot, and submit certified credentials.
             </p>
           </div>
         </div>
@@ -626,8 +650,8 @@ export default function TrainerRegistrationWizard() {
                     activeStep > 1
                       ? "bg-emerald-500 text-white shadow-emerald-500/30 ring-4 ring-emerald-500/20"
                       : activeStep === 1
-                      ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/40 ring-4 ring-emerald-500/30 scale-105"
-                      : "bg-zinc-800 text-zinc-500 border border-zinc-700/60"
+                        ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/40 ring-4 ring-emerald-500/30 scale-105"
+                        : "bg-zinc-800 text-zinc-500 border border-zinc-700/60"
                   }`}
                 >
                   {activeStep > 1 ? (
@@ -680,8 +704,8 @@ export default function TrainerRegistrationWizard() {
                     activeStep > 2
                       ? "bg-emerald-500 text-white shadow-emerald-500/30 ring-4 ring-emerald-500/20"
                       : activeStep === 2
-                      ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/40 ring-4 ring-emerald-500/30 scale-105"
-                      : "bg-zinc-800 text-zinc-500 border border-zinc-700/60"
+                        ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/40 ring-4 ring-emerald-500/30 scale-105"
+                        : "bg-zinc-800 text-zinc-500 border border-zinc-700/60"
                   }`}
                 >
                   {activeStep > 2 ? (
@@ -734,8 +758,8 @@ export default function TrainerRegistrationWizard() {
                     activeStep > 3
                       ? "bg-emerald-500 text-white shadow-emerald-500/30 ring-4 ring-emerald-500/20"
                       : activeStep === 3
-                      ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/40 ring-4 ring-emerald-500/30 scale-105"
-                      : "bg-zinc-800 text-zinc-500 border border-zinc-700/60"
+                        ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/40 ring-4 ring-emerald-500/30 scale-105"
+                        : "bg-zinc-800 text-zinc-500 border border-zinc-700/60"
                   }`}
                 >
                   {activeStep > 3 ? (
@@ -822,7 +846,9 @@ export default function TrainerRegistrationWizard() {
           <div className="mb-5 sm:mb-6 p-3.5 sm:p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm flex items-start gap-3 animate-in fade-in">
             <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-red-200">Unable to submit application:</p>
+              <p className="font-semibold text-red-200">
+                Unable to submit application:
+              </p>
               <p className="text-xs sm:text-sm mt-0.5 text-red-300/90">
                 {errorMsg}
               </p>
@@ -876,7 +902,8 @@ export default function TrainerRegistrationWizard() {
                     onClick={() => goToStep(2)}
                     className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 transition shadow-md shadow-emerald-600/20 cursor-pointer"
                   >
-                    Proceed to Step 2: National ID <ArrowRight className="w-4 h-4" />
+                    Proceed to Step 2: National ID{" "}
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -915,7 +942,8 @@ export default function TrainerRegistrationWizard() {
                     onClick={() => goToStep(3)}
                     className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 transition shadow-md shadow-emerald-600/20 cursor-pointer"
                   >
-                    Proceed to Step 3: Specialization <ArrowRight className="w-4 h-4" />
+                    Proceed to Step 3: Specialization{" "}
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -943,7 +971,8 @@ export default function TrainerRegistrationWizard() {
                     onClick={() => goToStep(4)}
                     className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 transition shadow-md shadow-emerald-600/20 cursor-pointer"
                   >
-                    Proceed to Step 4: Certifications <ArrowRight className="w-4 h-4" />
+                    Proceed to Step 4: Certifications{" "}
+                    <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -969,14 +998,19 @@ export default function TrainerRegistrationWizard() {
                         className="mt-1 w-4 h-4 shrink-0 rounded border-zinc-700 bg-zinc-950 text-emerald-600 focus:ring-emerald-500 focus:ring-offset-zinc-900"
                       />
                       <span className="text-xs text-zinc-300 leading-relaxed select-none">
-                        I certify that all personal information, ID documents, and fitness certifications provided above are accurate and truthful. I agree to allow OmniGym Management to verify these credentials and contact me via registered email/phone.
+                        I certify that all personal information, ID documents,
+                        and fitness certifications provided above are accurate
+                        and truthful. I agree to allow OmniGym Management to
+                        verify these credentials and contact me via registered
+                        email/phone.
                       </span>
                     </label>
 
                     <p className="text-[11px] text-zinc-400 flex items-center gap-2 mt-3 pt-3 border-t border-zinc-800/80">
                       <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
                       <span>
-                        Your personal information and identity documents are strictly confidential under OmniGym recruitment policy.
+                        Your personal information and identity documents are
+                        strictly confidential under OmniGym recruitment policy.
                       </span>
                     </p>
                   </div>
