@@ -22,6 +22,7 @@ import {
   X,
 } from "lucide-react";
 import { api } from "@/lib/api-client";
+import { TrainerReviewDetailModal, TrainerReviewDetail } from "./TrainerReviewDetailModal";
 
 // Data structures
 interface BlogPost {
@@ -147,6 +148,10 @@ export default function AdminBlogReviewsPage() {
     totalTrainers: 0,
     unrepliedCount: 0,
   });
+  // UC-52.5: View Trainer Reviews Detail Modal state
+  const [selectedTrainerReviewDetail, setSelectedTrainerReviewDetail] = useState<TrainerReviewDetail | null>(null);
+  const [isOpenTrainerReviewDetailModal, setIsOpenTrainerReviewDetailModal] = useState(false);
+  const [isLoadingTrainerReviewDetail, setIsLoadingTrainerReviewDetail] = useState(false);
 
   const fetchTrainerReviews = useCallback(async () => {
     setIsLoadingTrainerReviews(true);
@@ -295,6 +300,30 @@ export default function AdminBlogReviewsPage() {
       setIsLoadingReviews(false);
     }
   }, [ratingFilter, reviewSearch]);
+
+  // Load single trainer review details (UC-52.5)
+  const handleOpenTrainerReviewDetail = async (reviewId: string) => {
+    setIsLoadingTrainerReviewDetail(true);
+    setIsOpenTrainerReviewDetailModal(true);
+    try {
+      const res = await api.get<{
+        statusCode: number;
+        message: string;
+        data: TrainerReviewDetail;
+      }>(`/api/gym-info/reviews/staff/trainers/${reviewId}`);
+
+      if (res?.data) {
+        setSelectedTrainerReviewDetail(res.data);
+      }
+    } catch (err: any) {
+      console.error("Failed to load trainer review detail:", err);
+      setToastMessage(err?.message || "Could not retrieve trainer review details.");
+      setTimeout(() => setToastMessage(null), 3000);
+      setIsOpenTrainerReviewDetailModal(false);
+    } finally {
+      setIsLoadingTrainerReviewDetail(false);
+    }
+  };
 
   // Load single review details (UC-52.2)
   const handleOpenReviewDetail = async (reviewId: string) => {
@@ -817,7 +846,7 @@ export default function AdminBlogReviewsPage() {
                   Trainer Coaching Quality & Rating Summary
                 </h3>
                 <p className="text-[11px] text-zinc-400">
-                  Rolling 12-month average performance scores computed per BR-056
+                  Rolling 12-month average performance scores
                 </p>
               </div>
               <div className="text-right">
@@ -1095,11 +1124,11 @@ export default function AdminBlogReviewsPage() {
                         <td className="p-4 text-right">
                           <button
                             type="button"
-                            className="px-2.5 py-1.5 border border-zinc-800/60 bg-zinc-900/40 text-zinc-500 text-[10px] font-bold rounded-lg cursor-not-allowed flex items-center gap-1 ml-auto"
-                            title="Details view"
-                            onClick={(e) => e.preventDefault()}
+                            className="px-2.5 py-1.5 border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1 ml-auto"
+                            title="View Review Details"
+                            onClick={() => handleOpenTrainerReviewDetail(r.id)}
                           >
-                            <Eye className="w-3.5 h-3.5 text-zinc-500" /> Details
+                            <Eye className="w-3.5 h-3.5 text-emerald-400" /> Details
                           </button>
                         </td>
                       </tr>
@@ -1301,6 +1330,17 @@ export default function AdminBlogReviewsPage() {
           </div>
         </div>
       )}
+
+      {/* MODAL 4: VIEW TRAINER REVIEW DETAILS (UC-52.5) */}
+      <TrainerReviewDetailModal
+        isOpen={isOpenTrainerReviewDetailModal}
+        isLoading={isLoadingTrainerReviewDetail}
+        reviewDetail={selectedTrainerReviewDetail}
+        onClose={() => {
+          setIsOpenTrainerReviewDetailModal(false);
+          setSelectedTrainerReviewDetail(null);
+        }}
+      />
 
       {/* MODAL 3: VIEW REVIEW DETAILS  */}
       {selectedReviewDetail && (
