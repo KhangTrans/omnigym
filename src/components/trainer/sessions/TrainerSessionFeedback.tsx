@@ -27,6 +27,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useId } from "../useId";
 import { findCustomer, findSession } from "@/lib/mock/trainer";
+import { WorkoutPerformanceSummary } from "./WorkoutPerformanceSummary";
+import { WorkoutSessionLogsResponse } from "./live-session-types";
 
 interface SessionFeedbackData {
   sessionId: string;
@@ -81,6 +83,7 @@ export function TrainerSessionFeedback() {
 
   const [loading, setLoading] = useState(true);
   const [sessionData, setSessionData] = useState<SessionFeedbackData | null>(null);
+  const [workoutLogsData, setWorkoutLogsData] = useState<WorkoutSessionLogsResponse | null>(null);
 
   // Form states
   const [techniqueScore, setTechniqueScore] = useState<number>(8);
@@ -169,6 +172,19 @@ export function TrainerSessionFeedback() {
       })
       .finally(() => {
         if (isMounted) setLoading(false);
+      });
+
+    // Query workout logs & prescribed lesson plan targets for performance comparison
+    api
+      .get<WorkoutSessionLogsResponse>(`/api/workout-plans/sessions/${sessionId}/logs`)
+      .then((res) => {
+        if (!isMounted) return;
+        const data = res && "data" in res && (res as any).data ? (res as any).data : res;
+        setWorkoutLogsData(data);
+      })
+      .catch((err) => {
+        // Non-blocking warning: session might have no logs or be mock
+        console.warn("Could not fetch workout logs for session:", err);
       });
 
     return () => {
@@ -367,6 +383,14 @@ export function TrainerSessionFeedback() {
           </div>
         </div>
       </div>
+
+      {/* Workout Performance Summary: Prescribed Target vs Actual Performance */}
+      <WorkoutPerformanceSummary
+        logs={workoutLogsData?.logs || []}
+        prescribedExercises={workoutLogsData?.prescribedExercises || []}
+        totalVolumeKg={workoutLogsData?.totalVolumeKg || 0}
+        estimatedCalories={workoutLogsData?.estimatedCalories || 0}
+      />
 
       {/* Main Feedback Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
