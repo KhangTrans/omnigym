@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { EditScheduledSessionModal } from "./EditScheduledSessionModal";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { authFetch } from "@/app/AuthProvider";
 import { toast } from "@/lib/toast";
 
@@ -28,6 +29,16 @@ const getApiUrl = (path: string) => {
 };
 
 const emptySubscribe = () => () => {};
+
+export interface TrainerDayOffItem {
+  id: string;
+  dayOfWeek?: number | null;
+  dayName?: string | null;
+  offDate?: string | null;
+  reason?: string | null;
+  status: string;
+  effectiveDate?: string | null;
+}
 
 export type CalendarViewMode = "1week" | "2weeks" | "4weeks";
 
@@ -180,6 +191,40 @@ export function TrainerCustomerTrainingTab({
   const [sessionToDelete, setSessionToDelete] =
     useState<WorkoutSessionItem | null>(null);
   const [deletingSession, setDeletingSession] = useState<boolean>(false);
+
+  const [trainerWeeklyDayOff, setTrainerWeeklyDayOff] =
+    useState<TrainerDayOffItem | null>(null);
+  const [trainerDaysOffList, setTrainerDaysOffList] = useState<
+    TrainerDayOffItem[]
+  >([]);
+
+  useEffect(() => {
+    async function loadTrainerDaysOff() {
+      try {
+        const res = await authFetch(getApiUrl("/trainers/me/days-off"));
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.data) {
+            const list = json.data.daysOffHistory || json.data.upcomingDayOffs || [];
+            setTrainerDaysOffList(list);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load trainer day offs:", err);
+      }
+    }
+    loadTrainerDaysOff();
+  }, [refreshKey]);
+
+  const isDateTrainerDayOff = useCallback(
+    (cellDate: Date, cellDateStr: string): boolean => {
+      return trainerDaysOffList.some((d) => {
+        if (d.status && d.status !== "APPROVED") return false;
+        return d.offDate ? d.offDate.startsWith(cellDateStr) : false;
+      });
+    },
+    [trainerDaysOffList]
+  );
 
   const isClient = useSyncExternalStore(
     emptySubscribe,
@@ -542,14 +587,19 @@ export function TrainerCustomerTrainingTab({
       <div className="bg-zinc-950 border border-zinc-800/90 rounded-2xl overflow-hidden shadow-xl">
         {/* 7 DAY COLUMN HEADERS */}
         <div className="grid grid-cols-7 border-b border-zinc-800 bg-zinc-900/90 text-center text-xs font-bold uppercase tracking-wider text-zinc-400 py-2.5">
-          {DAY_HEADERS.map((h) => (
-            <div key={h.key} className="flex flex-col items-center justify-center">
-              <span className="text-[11px]">{h.label}</span>
-              <span className="text-[10px] text-zinc-400 font-normal">
-                {h.viLabel}
-              </span>
-            </div>
-          ))}
+          {DAY_HEADERS.map((h) => {
+            return (
+              <div
+                key={h.key}
+                className="flex flex-col items-center justify-center transition-colors"
+              >
+                <span className="text-[11px]">{h.label}</span>
+                <span className="text-[10px] text-zinc-400 font-normal">
+                  {h.viLabel}
+                </span>
+              </div>
+            );
+          })}
         </div>
 
         {/* WEEKS ROWS */}
@@ -572,36 +622,50 @@ export function TrainerCustomerTrainingTab({
                   );
 
                   const isHovered = hoveredDate === cell.dateStr;
+                  const isDayOff = isDateTrainerDayOff(cell.date, cell.dateStr);
 
                   return (
                     <div
                       key={cell.dateStr}
                       onMouseEnter={() => setHoveredDate(cell.dateStr)}
                       onMouseLeave={() => setHoveredDate(null)}
-                      className={`relative p-2.5 flex flex-col justify-between transition-colors group ${
-                        cell.isToday
+                      className={cn(
+                        "relative p-2.5 flex flex-col justify-between transition-colors group",
+                        isDayOff
+                          ? "bg-zinc-950/90 opacity-60 border-zinc-900"
+                          : cell.isToday
                           ? "bg-zinc-900/40"
                           : "hover:bg-zinc-900/20"
-                      }`}
+                      )}
                     >
                       {/* Cell Top Bar */}
                       <div>
                         <div className="flex items-center justify-between mb-2">
-                          <span
-                            className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
-                              cell.isToday
-                                ? "bg-emerald-500 text-zinc-950 font-extrabold shadow-md shadow-emerald-500/20"
-                                : "text-zinc-400 group-hover:text-zinc-200"
-                            }`}
-                          >
-                            {cell.dayNumber}
-                          </span>
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span
+                              className={cn(
+                                "inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold shrink-0",
+                                isDayOff
+                                  ? "bg-zinc-800 text-zinc-500 font-semibold"
+                                  : cell.isToday
+                                  ? "bg-emerald-500 text-zinc-950 font-extrabold shadow-md shadow-emerald-500/20"
+                                  : "text-zinc-400 group-hover:text-zinc-200"
+                              )}
+                            >
+                              {cell.dayNumber}
+                            </span>
+                            {isDayOff && (
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-zinc-800/90 text-zinc-400 border border-zinc-700/60 truncate">
+                                Trainer Day Off
+                              </span>
+                            )}
+                          </div>
 
-                          {onOpenAddSession && !cell.isPast && (
+                          {onOpenAddSession && !cell.isPast && !isDayOff && (
                             <button
                               type="button"
                               onClick={() => onOpenAddSession(cell.dateStr, daySessions)}
-                              className={`w-5 h-5 rounded-full flex items-center justify-center bg-zinc-800/90 hover:bg-emerald-500 hover:text-zinc-950 text-zinc-300 transition-all shadow-sm ${
+                              className={`w-5 h-5 rounded-full flex items-center justify-center bg-zinc-800/90 hover:bg-emerald-500 hover:text-zinc-950 text-zinc-300 transition-all shadow-sm cursor-pointer ${
                                 isHovered ? "opacity-100 scale-100" : "opacity-0 scale-90"
                               }`}
                               title={`Add workout session for ${cell.dateStr}`}
@@ -612,7 +676,7 @@ export function TrainerCustomerTrainingTab({
                         </div>
 
                         {/* Free slots indicator */}
-                        {freeSlots.length > 0 && (
+                        {!isDayOff && freeSlots.length > 0 && (
                           <div className="mb-2">
                             <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded leading-none truncate max-w-full">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
@@ -676,12 +740,12 @@ export function TrainerCustomerTrainingTab({
                         </div>
                       </div>
 
-                      {daySessions.length === 0 && onOpenAddSession && !cell.isPast && (
+                      {daySessions.length === 0 && onOpenAddSession && !cell.isPast && !isDayOff && (
                         <div className="pt-2 text-center opacity-0 group-hover:opacity-100 transition-opacity">
                           <button
                             type="button"
                             onClick={() => onOpenAddSession(cell.dateStr, daySessions)}
-                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-400 hover:text-emerald-400 transition-colors"
+                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-400 hover:text-emerald-400 transition-colors cursor-pointer"
                           >
                             <Plus className="w-3 h-3" />
                             <span>Add session</span>

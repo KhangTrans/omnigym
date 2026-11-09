@@ -1,125 +1,259 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { toast } from "@/lib/toast";
-
-import { Field, OPage, Panel } from "@/components/ops/kit";
+import { api } from "@/lib/api-client";
+import { OPage, Panel, Field } from "@/components/ops/kit";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
+import {
+  Calendar,
+  AlertTriangle,
+  Clock,
+  ShieldCheck,
+  Loader2,
+  PlusCircle,
+} from "lucide-react";
+
+interface DayOffItem {
+  id: string;
+  offDate: string;
+  dayName?: string | null;
+  dayOfWeek?: number | null;
+  reason?: string | null;
+  status: string;
+  isUpcoming?: boolean;
+}
 
 export function TrainerDaysOff() {
-  const week = [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday",
-  ];
-  const [off, setOff] = useState<string[]>(["Sunday"]);
+  const getMinDate = () => {
+    const d = new Date();
+    d.setDate(d.getDate() + 7);
+    return d.toISOString().split("T")[0];
+  };
 
-  // Mock data (replace with API: /api/trainer/days-off)
-  const history = [
-    {
-      date: "10/02/2026",
-      reason: "Attending sports nutrition workshop",
-      status: "pending",
-    },
-    { date: "08/15/2026", reason: "Family matter", status: "approved" },
-    { date: "07/01/2026", reason: "Annual medical check-up", status: "approved" },
-  ];
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [upcomingDayOffs, setUpcomingDayOffs] = useState<DayOffItem[]>([]);
+  const [history, setHistory] = useState<DayOffItem[]>([]);
+
+  // Form states
+  const [offDate, setOffDate] = useState<string>(getMinDate());
+  const [reason, setReason] = useState<string>("Personal leave and recovery");
+
+  const fetchDaysOff = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await api.get<{
+        statusCode: number;
+        data: {
+          upcomingDayOffs: DayOffItem[];
+          daysOffHistory: DayOffItem[];
+        };
+      }>("/api/trainers/me/days-off");
+
+      if (res?.data) {
+        setUpcomingDayOffs(res.data.upcomingDayOffs || []);
+        setHistory(res.data.daysOffHistory || []);
+      }
+    } catch (err: any) {
+      console.error("Failed to load trainer days off:", err);
+      toast.error(err?.message || "Could not retrieve days-off information.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchDaysOff();
+  }, [fetchDaysOff]);
+
+  const handleRegisterDayOff = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!offDate) {
+      toast.error("Please select a date for your day off.");
+      return;
+    }
+
+    // Verify 7-day rule on client
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(offDate);
+    target.setHours(0, 0, 0, 0);
+    const diffDays = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
+    if (diffDays < 7) {
+      toast.error("Day off registration must be submitted at least 7 days in advance.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await api.post<{
+        statusCode: number;
+        message: string;
+        data: any;
+      }>("/api/trainers/me/days-off", {
+        offDate,
+        reason: reason.trim() || undefined,
+      });
+
+      toast.success(res?.message || "Day off registered successfully.");
+      setOffDate(getMinDate());
+      setReason("Personal leave and recovery");
+      await fetchDaysOff();
+    } catch (err: any) {
+      console.error("Failed to register day off:", err);
+      toast.error(err?.message || "Could not register day off. Please check for conflicting sessions.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <OPage
       area="trainer"
       title="Day-off Registration"
-      description="Set recurring weekly days off or submit leave requests for specific dates."
+      description="Register individual days off in advance according to gym operational policies."
     >
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Recurring Weekly Days Off">
-          <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
-            {week.map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() =>
-                  setOff((x) =>
-                    x.includes(d) ? x.filter((y) => y !== d) : [...x, d]
-                  )
-                }
-                className={cn(
-                  "rounded-xl border px-2 py-4 text-xs font-bold transition-all cursor-pointer",
-                  off.includes(d)
-                    ? "border-emerald-500 bg-emerald-500/15 text-emerald-400"
-                    : "border-zinc-800 text-zinc-400 hover:border-zinc-700"
-                )}
-              >
-                {d}
-              </button>
-            ))}
+      <div className="space-y-6">
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* Panel 1: Register Single Day Off */}
+          <Panel title="Register Day Off">
+            {loading ? (
+              <div className="py-12 flex flex-col items-center justify-center gap-2 text-zinc-400">
+                <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
+                <p className="text-xs">Loading day off data...</p>
+              </div>
+            ) : (
+              <form onSubmit={handleRegisterDayOff} className="space-y-5">
+                <div className="space-y-4">
+                  <Field label="Select Day Off Date (At least 7 days in advance)">
+                    <Input
+                      type="date"
+                      value={offDate}
+                      min={getMinDate()}
+                      onChange={(e) => setOffDate(e.target.value)}
+                      className="bg-[#090d14] border-zinc-800 text-zinc-200 text-xs"
+                      required
+                    />
+                  </Field>
+
+                  <Field label="Reason (Optional)">
+                    <Textarea
+                      rows={3}
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      placeholder="e.g., Personal rest and recovery, family event..."
+                      className="bg-[#090d14] border-zinc-800 text-zinc-200 text-xs"
+                      maxLength={255}
+                    />
+                  </Field>
+                </div>
+
+                <div className="rounded-xl border border-white/[0.08] bg-zinc-900/60 p-3.5 space-y-1.5 text-xs text-zinc-400">
+                  <div className="flex items-center gap-1.5 text-emerald-400 font-semibold">
+                    <ShieldCheck className="w-4 h-4 shrink-0" />
+                    <span>Schedule Governance Policy</span>
+                  </div>
+                  <ul className="list-disc list-inside space-y-1 text-[11px] text-zinc-400 leading-relaxed">
+                    <li>Submission must occur at least 7 days prior to the requested day off.</li>
+                    <li>If you have confirmed member sessions already scheduled on this date, registration will be blocked until those sessions are rescheduled.</li>
+                    <li>Once approved, only this specific date will be locked across your working calendar.</li>
+                  </ul>
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs py-2.5 cursor-pointer flex items-center justify-center gap-2"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Registering...</span>
+                    </>
+                  ) : (
+                    <>
+                      <PlusCircle className="w-3.5 h-3.5" />
+                      <span>Register Day Off</span>
+                    </>
+                  )}
+                </Button>
+              </form>
+            )}
+          </Panel>
+
+          {/* Panel 2: Upcoming Days Off & Protection Guidelines */}
+          <div className="space-y-6">
+            <Panel title="Upcoming Registered Days Off">
+              {loading ? (
+                <div className="py-6 text-center text-zinc-500 text-xs">Loading...</div>
+              ) : upcomingDayOffs.length === 0 ? (
+                <div className="py-6 text-center text-zinc-500 text-xs">
+                  No upcoming days off registered.
+                </div>
+              ) : (
+                <ul className="divide-y divide-zinc-800/40">
+                  {upcomingDayOffs.map((d) => (
+                    <li
+                      key={d.id}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 text-xs"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-white text-xs">
+                            {d.offDate}
+                          </span>
+                          {d.dayName && (
+                            <span className="text-[11px] text-emerald-400 font-semibold">
+                              ({d.dayName})
+                            </span>
+                          )}
+                          <StatusBadge
+                            tone={d.status === "APPROVED" ? "success" : "warning"}
+                            label={d.status}
+                          />
+                        </div>
+                        <p className="text-[11px] text-zinc-400 line-clamp-1">
+                          {d.reason || "Personal day off"}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+
+            <Panel title="Schedule Protection Guidelines">
+              <div className="space-y-3 text-xs text-zinc-300">
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
+                  <div className="space-y-1">
+                    <p className="font-semibold text-white text-xs">Session Conflict Notice</p>
+                    <p className="text-[11px] leading-relaxed text-amber-200/90">
+                      Existing client appointments on your chosen day will prevent day-off registration. Please negotiate and reschedule conflicting sessions before registering.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-zinc-900/70 border border-white/[0.06] text-zinc-400">
+                  <Calendar className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" />
+                  <div className="space-y-1">
+                    <p className="font-semibold text-white text-xs">Calendar Auto-Lock</p>
+                    <p className="text-[11px] leading-relaxed">
+                      Once registered, the designated date is automatically locked across your working calendar and lesson planning tools to prevent double-booking.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </Panel>
           </div>
-          <p className="mt-3 text-xs text-zinc-400">
-            Selected:{" "}
-            <span className="text-white font-semibold">
-              {off.join(", ") || "None"}
-            </span>
-            . Clients will not be able to book sessions on these days.
-          </p>
-          <Button
-            className="mt-4"
-            onClick={() => toast.success("Recurring days off saved.")}
-          >
-            Save Weekly Schedule
-          </Button>
-        </Panel>
-
-        <Panel title="Submit Leave Request">
-          <form
-            className="space-y-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              toast.success(
-                "Leave request submitted. Affected sessions will be prompted for rescheduling."
-              );
-            }}
-          >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="From Date">
-                <Input type="date" defaultValue="2026-10-02" />
-              </Field>
-              <Field label="To Date">
-                <Input type="date" defaultValue="2026-10-02" />
-              </Field>
-            </div>
-            <Field label="Reason">
-              <Textarea rows={3} placeholder="e.g., attending certification course" />
-            </Field>
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-300">
-              There are 3 sessions scheduled on 10/02. The system will send reschedule requests to clients.
-            </div>
-            <Button type="submit">Submit Request</Button>
-          </form>
-        </Panel>
+        </div>
       </div>
-
-      <Panel title="Leave Request History">
-        <ul className="divide-y divide-zinc-800/40">
-          {history.map((h) => (
-            <li
-              key={h.date}
-              className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs"
-            >
-              <span className="font-semibold text-white">{h.date}</span>
-              <span className="flex-1 text-zinc-400 sm:px-4">{h.reason}</span>
-              <StatusBadge status={h.status} />
-            </li>
-          ))}
-        </ul>
-      </Panel>
     </OPage>
   );
 }

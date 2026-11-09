@@ -188,11 +188,28 @@ export function useScheduleSession({
           const dayOffs = Array.isArray(calJson?.data?.dayOffs)
             ? calJson.data.dayOffs
             : [];
-          const isOff = dayOffs.some((d: any) => {
+          let isOff = dayOffs.some((d: any) => {
             if (d.status && d.status !== "APPROVED") return false;
             const offDateStr = d.offDate ? String(d.offDate).slice(0, 10) : "";
             return offDateStr === selectedDate;
           });
+
+          if (!isOff) {
+            try {
+              const resDaysOff = await authFetch(getApiUrl("/trainers/me/days-off"));
+              if (resDaysOff.ok) {
+                const daysOffData = await resDaysOff.json();
+                const history = daysOffData?.data?.daysOffHistory || daysOffData?.data?.upcomingDayOffs || [];
+                isOff = history.some((d: any) => {
+                  if (d.status && d.status !== "APPROVED") return false;
+                  const offDateStr = d.offDate ? String(d.offDate).slice(0, 10) : "";
+                  return offDateStr === selectedDate;
+                });
+              }
+            } catch {
+              // fallback ignore
+            }
+          }
           setTrainerHasDayOff(isOff);
         }
       } catch (err) {
