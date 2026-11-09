@@ -47,6 +47,8 @@ export interface SavedWorkoutLogItem {
   exerciseId?: string;
   exerciseName?: string;
   muscleGroup?: string;
+  targetWeightKg?: number;
+  targetReps?: string;
   setNumber: number;
   actualWeightKg: number;
   actualReps: number;
@@ -62,4 +64,5 @@ export interface WorkoutSessionLogsResponse {
   completedSetsCount: number;
   totalSetsCount: number;
   logs: SavedWorkoutLogItem[];
+  prescribedExercises?: LiveExerciseItem[];
 }
