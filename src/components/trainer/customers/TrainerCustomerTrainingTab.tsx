@@ -220,7 +220,8 @@ export function TrainerCustomerTrainingTab({
     (cellDate: Date, cellDateStr: string): boolean => {
       return trainerDaysOffList.some((d) => {
         if (d.status && d.status !== "APPROVED") return false;
-        return d.offDate ? d.offDate.startsWith(cellDateStr) : false;
+        if (!d.offDate) return false;
+        return String(d.offDate).slice(0, 10) === cellDateStr;
       });
     },
     [trainerDaysOffList]

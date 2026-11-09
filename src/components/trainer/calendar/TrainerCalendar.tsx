@@ -200,11 +200,12 @@ export function TrainerCalendar() {
           (s) => getSessionLocalDateStr(s.startTime) === dateStr
         ) || [];
 
-      // Check trainer days off (specific date only)
+      // Check trainer days off (specific date only - safe from timezone drift)
       const isDayOff =
         data?.dayOffs.some((off) => {
-          const offDateStr = off.offDate ? getSessionLocalDateStr(off.offDate) : null;
-          return offDateStr ? offDateStr === dateStr : false;
+          if (!off.offDate) return false;
+          const offDateStr = String(off.offDate).slice(0, 10);
+          return offDateStr === dateStr;
         }) || false;
 
       days.push({

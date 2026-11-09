@@ -9,12 +9,21 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
   Calendar,
   AlertTriangle,
   Clock,
   ShieldCheck,
   Loader2,
   PlusCircle,
+  Trash2,
 } from "lucide-react";
 
 interface DayOffItem {
@@ -36,6 +45,8 @@ export function TrainerDaysOff() {
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmTarget, setConfirmTarget] = useState<{ id: string; date: string } | null>(null);
   const [upcomingDayOffs, setUpcomingDayOffs] = useState<DayOffItem[]>([]);
   const [history, setHistory] = useState<DayOffItem[]>([]);
 
@@ -110,6 +121,44 @@ export function TrainerDaysOff() {
       toast.error(err?.message || "Could not register day off. Please check for conflicting sessions.");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const isCancellable = (offDateStr: string): boolean => {
+    try {
+      const dayOffStart = new Date(offDateStr + "T00:00:00");
+      const hoursRemaining =
+        (dayOffStart.getTime() - Date.now()) / (1000 * 60 * 60);
+      return hoursRemaining >= 12;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleOpenCancelConfirm = (id: string, dateStr: string) => {
+    if (!isCancellable(dateStr)) {
+      toast.error(
+        "Cannot cancel a day off within 12 hours of the scheduled date or after it has started."
+      );
+      return;
+    }
+    setConfirmTarget({ id, date: dateStr });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!confirmTarget) return;
+
+    setDeletingId(confirmTarget.id);
+    try {
+      await api.delete(`/api/trainers/me/days-off/${confirmTarget.id}`);
+      toast.success("Day off canceled successfully. Working schedule reopened.");
+      setConfirmTarget(null);
+      await fetchDaysOff();
+    } catch (err: any) {
+      console.error("Failed to delete day off:", err);
+      toast.error(err?.message || "Could not cancel day off.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -222,6 +271,26 @@ export function TrainerDaysOff() {
                           {d.reason || "Personal day off"}
                         </p>
                       </div>
+
+                      {isCancellable(d.offDate) ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={deletingId === d.id}
+                          onClick={() => handleOpenCancelConfirm(d.id, d.offDate)}
+                          className="border-red-500/30 text-red-400 hover:bg-red-500/10 hover:text-red-300 text-xs shrink-0 flex items-center gap-1.5 cursor-pointer self-end sm:self-auto"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          {deletingId === d.id ? "Cancelling..." : "Cancel"}
+                        </Button>
+                      ) : (
+                        <span
+                          className="text-[10px] text-zinc-500 font-medium px-2 py-1 rounded bg-zinc-800/80 border border-zinc-700/50 select-none self-end sm:self-auto"
+                          title="Cancellations are locked within 12 hours of the scheduled day off"
+                        >
+                          Locked (&lt; 12h)
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -249,10 +318,71 @@ export function TrainerDaysOff() {
                     </p>
                   </div>
                 </div>
+
+                <div className="flex items-start gap-3 p-3 rounded-xl bg-zinc-900/70 border border-white/[0.06] text-zinc-400">
+                  <Clock className="w-4 h-4 shrink-0 mt-0.5 text-blue-400" />
+                  <div className="space-y-1">
+                    <p className="font-semibold text-white text-xs">Day-off Cancellation Policy</p>
+                    <p className="text-[11px] leading-relaxed">
+                      You can cancel an upcoming registered day off at least 12 hours before the date begins to reopen client booking availability. Cancellations within 12 hours are restricted to preserve operational stability.
+                    </p>
+                  </div>
+                </div>
               </div>
             </Panel>
           </div>
         </div>
+
+        {/* Confirmation Modal */}
+        <Dialog open={!!confirmTarget} onOpenChange={(open) => !open && setConfirmTarget(null)}>
+          <DialogContent className="max-w-md bg-[#0e131f] border-zinc-800 text-zinc-100 p-6 rounded-2xl">
+            <DialogHeader className="space-y-2.5 text-left">
+              <div className="w-10 h-10 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <DialogTitle className="text-base font-bold text-white">
+                Cancel Day Off Confirmation
+              </DialogTitle>
+              <DialogDescription className="text-xs text-zinc-400 leading-relaxed">
+                Are you sure you want to cancel your registered day off on{" "}
+                <span className="font-semibold text-emerald-400">{confirmTarget?.date}</span>?
+                Your working calendar and client booking availability will be reopened immediately.
+              </DialogDescription>
+            </DialogHeader>
+
+            <DialogFooter className="mt-6 flex flex-row justify-end gap-2.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={deletingId !== null}
+                onClick={() => setConfirmTarget(null)}
+                className="border-zinc-700 bg-zinc-800/60 hover:bg-zinc-800 text-zinc-300 text-xs px-4 py-2 cursor-pointer"
+              >
+                Keep Day Off
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                disabled={deletingId !== null}
+                onClick={handleConfirmDelete}
+                className="bg-red-600 hover:bg-red-500 text-white font-medium text-xs px-4 py-2 cursor-pointer flex items-center gap-1.5"
+              >
+                {deletingId ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Cancelling...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Confirm Cancel</span>
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </OPage>
   );
