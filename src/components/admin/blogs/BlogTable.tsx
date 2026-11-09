@@ -18,6 +18,7 @@ import {
   getBlogCategoryLabel,
 } from "./blog-utils";
 import { formatDate } from "@/lib/format";
+import { useAuth } from "@/app/AuthProvider";
 import { BlogEmptyState } from "./BlogEmptyState";
 
 interface BlogTableProps {
@@ -37,6 +38,17 @@ export function BlogTable({
   onViewBlog,
   onDeleteBlog,
 }: BlogTableProps) {
+  const { user } = useAuth();
+  const currentUserId = user?.id ? String(user.id) : null;
+  const userRole = (user?.role || "").toUpperCase();
+  const userRoles = (user?.roles || []).map((r) => r.toUpperCase());
+  const allRoles = Array.from(new Set([userRole, ...userRoles]));
+
+  const isAdmin =
+    allRoles.includes("ADMIN") || allRoles.includes("SYSTEM_ADMIN");
+  const isManager = allRoles.includes("MANAGER");
+  const isStaff = allRoles.includes("STAFF") && !isManager && !isAdmin;
+
   if (isLoading) {
     return (
       <div className="w-full overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-900/40">
@@ -118,6 +130,33 @@ export function BlogTable({
               blog.author?.system_admins?.fullName ||
               blog.author?.email ||
               "Editorial Staff";
+
+            const isAuthorManager = Boolean(blog.author?.managers);
+            const isAuthorAdmin = Boolean(blog.author?.system_admins);
+            const isOwnBlog =
+              currentUserId !== null && String(blog.authorId) === currentUserId;
+
+            let canDelete = true;
+            let deleteDisabledReason: string | null = null;
+
+            if (isAdmin) {
+              canDelete = true;
+            } else if (isManager) {
+              if (isAuthorManager && !isOwnBlog) {
+                canDelete = false;
+                deleteDisabledReason = "Cannot delete post from another manager";
+              } else if (isAuthorAdmin && !isOwnBlog) {
+                canDelete = false;
+                deleteDisabledReason =
+                  "Cannot delete post authored by an administrator";
+              }
+            } else if (isStaff) {
+              if (!isOwnBlog) {
+                canDelete = false;
+                deleteDisabledReason =
+                  "You can only request deletion for your own articles";
+              }
+            }
 
             return (
               <tr
@@ -223,14 +262,25 @@ export function BlogTable({
                       <Pencil className="w-4 h-4" />
                     </Link>
 
-                    <button
-                      type="button"
-                      onClick={() => onDeleteBlog(blog)}
-                      title="Delete Article"
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800 transition-colors"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    {canDelete ? (
+                      <button
+                        type="button"
+                        onClick={() => onDeleteBlog(blog)}
+                        title={isStaff ? "Request Deletion" : "Delete Article"}
+                        className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-zinc-800 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        title={deleteDisabledReason || "Deletion not permitted"}
+                        className="p-1.5 rounded-lg text-zinc-600 cursor-not-allowed opacity-40"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useSyncExternalStore } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import {
   X,
@@ -8,6 +8,9 @@ import {
   User,
   BookOpen,
   Image as ImageIcon,
+  CheckCircle2,
+  RotateCcw,
+  Loader2,
 } from "lucide-react";
 import { BlogListItem } from "./types";
 import {
@@ -17,21 +20,46 @@ import {
   getBlogCategoryLabel,
 } from "./blog-utils";
 import { formatDate, formatTime } from "@/lib/format";
+import { useAuth } from "@/app/AuthProvider";
+import { useToast } from "@/components/ToastProvider";
+import { api } from "@/lib/api-client";
 
 interface BlogDetailModalProps {
   blog: BlogListItem | null;
   isOpen: boolean;
   onClose: () => void;
+  onSuccess?: () => void;
 }
 
 const emptySubscribe = () => () => {};
 
-export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps) {
+export function BlogDetailModal({
+  blog,
+  isOpen,
+  onClose,
+  onSuccess,
+}: BlogDetailModalProps) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [actionLoading, setActionLoading] = useState<"APPROVE" | "REJECT" | null>(null);
+
   const isClient = useSyncExternalStore(
     emptySubscribe,
     () => true,
     () => false
   );
+
+  // Role detection for reviewing permissions
+  const userRole = (user?.role || "").toUpperCase();
+  const userRoles = (user?.roles || []).map((r) => r.toUpperCase());
+  const allRoles = Array.from(new Set([userRole, ...userRoles]));
+
+  const isManagerOrAdmin =
+    allRoles.includes("MANAGER") ||
+    allRoles.includes("ADMIN") ||
+    allRoles.includes("SYSTEM_ADMIN");
+
+  const canReview = isManagerOrAdmin && blog?.status === "PENDING_REVIEW";
 
   // Lock background scrolling completely on window, document, and layout main container
   useEffect(() => {
@@ -49,7 +77,7 @@ export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps)
     }
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !actionLoading) onClose();
     };
     window.addEventListener("keydown", handleKeyDown);
 
@@ -61,9 +89,38 @@ export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps)
       }
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, actionLoading]);
 
   if (!isOpen || !blog || !isClient) return null;
+
+  const handleUpdateStatus = async (targetStatus: "PUBLISHED" | "DRAFT") => {
+    if (!blog || actionLoading) return;
+    const isApproving = targetStatus === "PUBLISHED";
+    setActionLoading(isApproving ? "APPROVE" : "REJECT");
+    try {
+      await api.put(`/api/blogs/${blog.id}`, { status: targetStatus });
+      if (isApproving) {
+        toast.success(
+          "Article Published",
+          `"${blog.title}" has been approved and is now live.`
+        );
+      } else {
+        toast.success(
+          "Returned to Draft",
+          `"${blog.title}" has been returned to draft for revision.`
+        );
+      }
+      onSuccess?.();
+      onClose();
+    } catch (err: any) {
+      toast.error(
+        "Action Failed",
+        err?.message || "Could not update blog status. Please try again."
+      );
+    } finally {
+      setActionLoading(null);
+    }
+  };
 
   const authorName =
     blog.author?.fullName ||
@@ -77,7 +134,9 @@ export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps)
     <div
       className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm animate-fade-in overscroll-contain cursor-pointer"
       style={{ isolation: "isolate" }}
-      onClick={onClose}
+      onClick={() => {
+        if (!actionLoading) onClose();
+      }}
     >
       <div
         className="relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl bg-[#111622] border border-white/[0.08] shadow-2xl overflow-hidden cursor-default my-auto text-zinc-100"
@@ -99,8 +158,9 @@ export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps)
           <button
             type="button"
             onClick={onClose}
+            disabled={actionLoading !== null}
             aria-label="Close"
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-50"
           >
             <X className="w-5 h-5" />
           </button>
@@ -201,9 +261,16 @@ export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps)
               <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
                 Content Body Excerpt
               </h3>
-              <div className="text-xs text-zinc-300 bg-[#090d14] p-4 rounded-xl border border-white/[0.07] max-h-48 overflow-y-auto whitespace-pre-line leading-relaxed font-sans">
-                {blog.content}
-              </div>
+              {blog.content.includes("<") ? (
+                <div
+                  className="text-xs text-zinc-300 bg-[#090d14] p-4 rounded-xl border border-white/[0.07] max-h-60 overflow-y-auto leading-relaxed font-sans space-y-2 [&_img]:rounded-lg [&_img]:max-h-48 [&_img]:mx-auto [&_img]:my-2 [&_h2]:text-sm [&_h2]:font-bold [&_h2]:text-white [&_h3]:text-xs [&_h3]:font-semibold [&_h3]:text-emerald-400 [&_p]:mb-1.5"
+                  dangerouslySetInnerHTML={{ __html: blog.content }}
+                />
+              ) : (
+                <div className="text-xs text-zinc-300 bg-[#090d14] p-4 rounded-xl border border-white/[0.07] max-h-60 overflow-y-auto whitespace-pre-line leading-relaxed font-sans">
+                  {blog.content}
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -213,10 +280,53 @@ export function BlogDetailModal({ blog, isOpen, onClose }: BlogDetailModalProps)
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors cursor-pointer"
+            disabled={actionLoading !== null}
+            className="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors cursor-pointer disabled:opacity-50"
           >
             Close
           </button>
+
+          {canReview && (
+            <>
+              <button
+                type="button"
+                onClick={() => handleUpdateStatus("DRAFT")}
+                disabled={actionLoading !== null}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white shadow-lg shadow-amber-600/20 transition-all cursor-pointer disabled:opacity-50"
+              >
+                {actionLoading === "REJECT" ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Returning...</span>
+                  </>
+                ) : (
+                  <>
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Return Draft</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleUpdateStatus("PUBLISHED")}
+                disabled={actionLoading !== null}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition-all cursor-pointer disabled:opacity-50"
+              >
+                {actionLoading === "APPROVE" ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Publishing...</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Approve Post</span>
+                  </>
+                )}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

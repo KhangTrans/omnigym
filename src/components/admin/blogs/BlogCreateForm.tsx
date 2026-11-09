@@ -64,10 +64,74 @@ export function BlogCreateForm() {
   const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [summary, setSummary] = useState("");
   const [content, setContent] = useState("");
+  const [hasRestoredDraft, setHasRestoredDraft] = useState(false);
+
+  // Restore unsaved draft on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("omnigym_blog_create_draft");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.title || parsed.content || parsed.summary) {
+          if (parsed.title) setTitle(parsed.title);
+          if (parsed.category) setCategory(parsed.category);
+          if (parsed.thumbnailUrl) setThumbnailUrl(parsed.thumbnailUrl);
+          if (parsed.summary) setSummary(parsed.summary);
+          if (parsed.content) setContent(parsed.content);
+          setHasRestoredDraft(true);
+        }
+      }
+    } catch {}
+  }, []);
+
+  // Auto-save draft changes to localStorage
+  useEffect(() => {
+    if (title || summary || content || thumbnailUrl) {
+      try {
+        localStorage.setItem(
+          "omnigym_blog_create_draft",
+          JSON.stringify({
+            title,
+            category,
+            thumbnailUrl,
+            summary,
+            content,
+            updatedAt: Date.now(),
+          })
+        );
+      } catch {}
+    }
+  }, [title, category, thumbnailUrl, summary, content]);
 
   // Submission State
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<BlogFormErrors>({});
+
+  // Browser leave/reload guard
+  useEffect(() => {
+    const hasUnsaved = Boolean(title.trim() || content.trim() || summary.trim());
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (hasUnsaved && !isSubmitting) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [title, content, summary, isSubmitting]);
+
+  const handleClearDraft = () => {
+    try {
+      localStorage.removeItem("omnigym_blog_create_draft");
+    } catch {}
+    setTitle("");
+    setCategory("NUTRITION");
+    setThumbnailUrl("");
+    setSummary("");
+    setContent("");
+    setHasRestoredDraft(false);
+    toast.success("Draft Discarded", "Unsaved draft has been cleared.");
+  };
 
   const handleAction = async (targetStatus: BlogStatus) => {
     const { isValid, errors } = validateBlogForm({
@@ -102,6 +166,10 @@ export function BlogCreateForm() {
     try {
       // Calls API through proxy endpoint
       await api.post("/api/blogs", payload);
+
+      try {
+        localStorage.removeItem("omnigym_blog_create_draft");
+      } catch {}
 
       toast.success("Blog created successfully!");
       router.push("/admin/blogs");
@@ -192,6 +260,23 @@ export function BlogCreateForm() {
           )}
         </div>
       </div>
+
+      {/* Draft Auto-Restored Notification */}
+      {hasRestoredDraft && (
+        <div className="flex items-center justify-between p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-300">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>Auto-restored your unsaved draft so you do not lose your progress.</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleClearDraft}
+            className="text-[11px] font-semibold text-emerald-400 hover:text-emerald-200 underline cursor-pointer ml-3 shrink-0"
+          >
+            Discard Draft
+          </button>
+        </div>
+      )}
 
       {/* General Form Error Alert */}
       {fieldErrors.general && (

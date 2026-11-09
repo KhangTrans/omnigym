@@ -1,16 +1,18 @@
 "use client";
 
-import React, { useEffect, useSyncExternalStore } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, X, Trash2 } from "lucide-react";
+import { AlertTriangle, X, Trash2, Loader2, Send } from "lucide-react";
 import { BlogListItem } from "./types";
+import { useAuth } from "@/app/AuthProvider";
+import { useToast } from "@/components/ToastProvider";
+import { api } from "@/lib/api-client";
 
 interface BlogDeleteModalProps {
   blog: BlogListItem | null;
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: (blog: BlogListItem) => void;
-  isDeleting?: boolean;
+  onSuccess: () => void;
 }
 
 const emptySubscribe = () => () => {};
@@ -19,14 +21,29 @@ export function BlogDeleteModal({
   blog,
   isOpen,
   onClose,
-  onConfirm,
-  isDeleting = false,
+  onSuccess,
 }: BlogDeleteModalProps) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [isDeleting, setIsDeleting] = useState(false);
+
   const isClient = useSyncExternalStore(
     emptySubscribe,
     () => true,
     () => false
   );
+
+  // Role detection for tailored modal content
+  const userRole = (user?.role || "").toUpperCase();
+  const userRoles = (user?.roles || []).map((r) => r.toUpperCase());
+  const allRoles = Array.from(new Set([userRole, ...userRoles]));
+
+  const isManagerOrAdmin =
+    allRoles.includes("MANAGER") ||
+    allRoles.includes("ADMIN") ||
+    allRoles.includes("SYSTEM_ADMIN");
+
+  const isStaff = allRoles.includes("STAFF") && !isManagerOrAdmin;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -59,6 +76,34 @@ export function BlogDeleteModal({
 
   if (!isOpen || !blog || !isClient) return null;
 
+  const handleDelete = async () => {
+    if (!blog) return;
+    setIsDeleting(true);
+    try {
+      const res = await api.delete<{ message?: string }>(`/api/blogs/${blog.id}`);
+      if (isStaff) {
+        toast.success(
+          "Deletion Request Submitted",
+          res?.message || "Deletion request submitted for managerial approval."
+        );
+      } else {
+        toast.success(
+          "Blog Post Deleted",
+          res?.message || "Blog post deleted successfully."
+        );
+      }
+      onSuccess();
+      onClose();
+    } catch (err: any) {
+      toast.error(
+        "Action Failed",
+        err?.message || "You do not have permission to delete this post."
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   const modalContent = (
     <div
       className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm animate-fade-in overscroll-contain cursor-pointer"
@@ -86,16 +131,29 @@ export function BlogDeleteModal({
           </button>
         </div>
 
-        <h2 className="text-lg font-bold text-white mb-2">Delete Blog Article</h2>
-        <p className="text-sm text-zinc-400 mb-4 leading-relaxed">
-          Are you sure you want to remove{" "}
-          <span className="font-semibold text-zinc-200 break-words">
-            &ldquo;{blog.title}&rdquo;
-          </span>
-          ? The article will be soft-deleted and removed from active staff listings.
+        <h2 className="text-lg font-bold text-white mb-2">Delete Blog Post</h2>
+
+        <p className="text-sm text-zinc-400 mb-6 leading-relaxed">
+          {isStaff ? (
+            <>
+              Are you sure you want to request deletion for{" "}
+              <span className="font-semibold text-zinc-200 break-words">
+                &ldquo;{blog.title}&rdquo;
+              </span>
+              ? This will send a deletion request to the Manager for approval.
+            </>
+          ) : (
+            <>
+              Are you sure you want to delete{" "}
+              <span className="font-semibold text-zinc-200 break-words">
+                &ldquo;{blog.title}&rdquo;
+              </span>
+              ? This will immediately remove the post from public view.
+            </>
+          )}
         </p>
 
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex items-center justify-end gap-3 pt-2 border-t border-zinc-800/80">
           <button
             type="button"
             onClick={onClose}
@@ -104,14 +162,29 @@ export function BlogDeleteModal({
           >
             Cancel
           </button>
+
           <button
             type="button"
-            onClick={() => onConfirm(blog)}
+            onClick={handleDelete}
             disabled={isDeleting}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/20 transition-all disabled:opacity-50 cursor-pointer"
           >
-            <Trash2 className="w-4 h-4" />
-            <span>{isDeleting ? "Deleting..." : "Delete Post"}</span>
+            {isDeleting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>{isStaff ? "Submitting..." : "Deleting..."}</span>
+              </>
+            ) : isStaff ? (
+              <>
+                <Send className="w-4 h-4" />
+                <span>Request Deletion</span>
+              </>
+            ) : (
+              <>
+                <Trash2 className="w-4 h-4" />
+                <span>Confirm Delete</span>
+              </>
+            )}
           </button>
         </div>
       </div>

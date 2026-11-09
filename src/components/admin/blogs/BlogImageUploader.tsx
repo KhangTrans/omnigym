@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { Upload, Link as LinkIcon, X, Loader2, Image as ImageIcon } from "lucide-react";
+import { Upload, X, Loader2, RefreshCw } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -20,7 +20,6 @@ export function BlogImageUploader({
 }: BlogImageUploaderProps) {
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [mode, setMode] = useState<"upload" | "url">("upload");
   const [isUploading, setIsUploading] = useState(false);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -71,7 +70,7 @@ export function BlogImageUploader({
       console.error("Cover image upload failed:", err);
       toast.error(
         "Upload Failed",
-        err?.message || "Failed to upload image. Please try again or use an image URL."
+        err?.message || "Failed to upload image. Please try again."
       );
     } finally {
       setIsUploading(false);
@@ -81,105 +80,96 @@ export function BlogImageUploader({
 
   return (
     <div className="space-y-3">
-      {/* Mode Switcher */}
-      <div className="flex items-center gap-1 bg-zinc-900/90 border border-zinc-800 p-1 rounded-xl">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={handleFileChange}
+        className="hidden"
+      />
+
+      {!value ? (
         <button
           type="button"
-          onClick={() => setMode("upload")}
+          disabled={isUploading}
+          onClick={() => fileInputRef.current?.click()}
           className={cn(
-            "flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition cursor-pointer",
-            mode === "upload"
-              ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-              : "text-zinc-400 hover:text-white"
+            "w-full py-8 px-4 border border-dashed rounded-2xl flex flex-col items-center justify-center gap-2.5 transition cursor-pointer text-center group",
+            error
+              ? "border-rose-500/60 bg-rose-950/10 hover:bg-rose-950/20"
+              : "border-zinc-700 bg-zinc-900/40 hover:bg-zinc-900/80 hover:border-emerald-500"
           )}
         >
-          <Upload className="w-3.5 h-3.5" />
-          Upload Image
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode("url")}
-          className={cn(
-            "flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs font-semibold transition cursor-pointer",
-            mode === "url"
-              ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-              : "text-zinc-400 hover:text-white"
+          {isUploading ? (
+            <>
+              <div className="p-3 rounded-full bg-emerald-500/10 text-emerald-400">
+                <Loader2 className="w-6 h-6 animate-spin" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-emerald-400">
+                  Uploading to Cloud CDN...
+                </p>
+                <p className="text-[11px] text-zinc-500">
+                  Optimizing and securing image asset
+                </p>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="p-3 rounded-full bg-zinc-800 text-zinc-400 group-hover:bg-emerald-500/10 group-hover:text-emerald-400 transition-colors">
+                <Upload className="w-6 h-6" />
+              </div>
+              <div className="space-y-0.5">
+                <p className="text-xs font-semibold text-zinc-200 group-hover:text-emerald-400 transition-colors">
+                  Upload Cover Image from Device
+                </p>
+                <p className="text-[11px] text-zinc-500">
+                  JPG, PNG, or WEBP (Max 5MB)
+                </p>
+              </div>
+            </>
           )}
-        >
-          <LinkIcon className="w-3.5 h-3.5" />
-          Image URL
         </button>
-      </div>
-
-      {/* Upload Mode */}
-      {mode === "upload" ? (
-        <div className="space-y-2">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={handleFileChange}
-            className="hidden"
-          />
-
-          <button
-            type="button"
-            disabled={isUploading}
-            onClick={() => fileInputRef.current?.click()}
-            className={cn(
-              "w-full py-3 px-4 border border-dashed rounded-xl flex items-center justify-center gap-2 text-xs font-semibold transition cursor-pointer",
-              isUploading
-                ? "bg-zinc-900/50 border-zinc-700 text-zinc-400"
-                : "bg-zinc-900/60 border-zinc-700 hover:border-emerald-500 text-zinc-300 hover:text-emerald-400"
-            )}
-          >
-            {isUploading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
-                <span>Uploading to Cloud CDN...</span>
-              </>
-            ) : (
-              <>
-                <Upload className="w-4 h-4 text-emerald-400" />
-                <span>Choose Image from Device (Max 5MB)</span>
-              </>
-            )}
-          </button>
-        </div>
       ) : (
-        /* URL Input Mode */
-        <div>
-          <input
-            type="url"
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder="https://images.unsplash.com/photo-..."
-            className={cn(
-              "w-full bg-zinc-900/80 text-white rounded-xl px-3.5 py-2 text-xs border focus:outline-hidden transition",
-              error
-                ? "border-rose-500/60 focus:border-rose-500"
-                : "border-zinc-800 focus:border-emerald-500"
-            )}
-          />
+        <div className="space-y-2">
+          {/* Visual Preview */}
+          <div className="relative rounded-xl overflow-hidden border border-zinc-800 bg-zinc-950">
+            <BlogImagePreview url={value} />
+            <button
+              type="button"
+              onClick={() => onChange("")}
+              title="Remove cover image"
+              className="absolute top-2 right-2 p-1.5 rounded-lg bg-zinc-950/80 hover:bg-rose-600 text-zinc-300 hover:text-white transition cursor-pointer backdrop-blur-xs"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Action button to replace image */}
+          <div className="flex items-center justify-end">
+            <button
+              type="button"
+              disabled={isUploading}
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-emerald-400 hover:bg-zinc-800 transition cursor-pointer disabled:opacity-50"
+            >
+              {isUploading ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
+                  <span>Uploading replacement...</span>
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <span>Change Image</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       )}
 
       {error && <p className="text-xs text-rose-400">{error}</p>}
-
-      {/* Visual Preview Card */}
-      <div className="relative">
-        <BlogImagePreview url={value} />
-        {value && (
-          <button
-            type="button"
-            onClick={() => onChange("")}
-            title="Remove cover image"
-            className="absolute top-2 right-2 p-1.5 rounded-lg bg-zinc-950/80 hover:bg-rose-500/80 text-zinc-300 hover:text-white transition cursor-pointer backdrop-blur-xs"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        )}
-      </div>
     </div>
   );
 }
