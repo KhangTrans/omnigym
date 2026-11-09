@@ -102,11 +102,10 @@ export default function AdminLayout({
 
   // Kiểm tra phân quyền truy cập Admin & Staff
   useEffect(() => {
-    if (pathname === "/admin/login") return;
     if (!loading) {
       if (!isSignedIn) {
-        if (typeof window !== "undefined" && !window.location.pathname.startsWith("/admin/login")) {
-          router.push("/admin/login");
+        if (typeof window !== "undefined" && !window.location.pathname.startsWith("/portal/login")) {
+          router.push("/portal/login");
         }
       } else {
         const isAllowed = isManagerOrAdmin || isStaffOnly;
@@ -329,11 +328,6 @@ export default function AdminLayout({
     setCheckinInput("");
     setCheckinResult(null);
   };
-
-  // Trang đăng nhập nội bộ chuyên biệt không sử dụng khung Admin Shell
-  if (pathname === "/admin/login") {
-    return <>{children}</>;
-  }
 
   if (loading || !isSignedIn) {
     return (
