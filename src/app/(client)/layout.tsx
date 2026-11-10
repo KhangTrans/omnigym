@@ -191,7 +191,7 @@ export default function ClientLayout({
           icon: <Activity className="w-4 h-4" />,
         },
         {
-          name: "Knowledge Hub",
+          name: "Fitness Blog",
           href: "/knowledge",
           icon: <BookOpen className="w-4 h-4" />,
         },
@@ -231,7 +231,7 @@ export default function ClientLayout({
           icon: <Activity className="w-4 h-4" />,
         },
         {
-          name: "Knowledge Hub",
+          name: "Fitness Blog",
           href: "/knowledge",
           icon: <BookOpen className="w-4 h-4" />,
         },
