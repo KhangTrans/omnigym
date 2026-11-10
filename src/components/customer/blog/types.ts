@@ -28,6 +28,20 @@ export interface PublicBlogListResponse {
   totalPages: number;
 }
 
+export interface RelatedArticle {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  summary?: string | null;
+  thumbnailUrl?: string | null;
+  createdAt: string;
+}
+
+export interface PublicBlogDetailResponse extends PublicBlogArticle {
+  relatedArticles: RelatedArticle[];
+}
+
 export type CategoryTab = 'ALL' | 'NUTRITION' | 'WORKOUT' | 'RECOVERY' | 'MINDSET';
 
 export interface CategoryOption {

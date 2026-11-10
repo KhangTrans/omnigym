@@ -2,41 +2,12 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Clock, BookOpen, Calendar, ArrowUpRight } from "lucide-react";
-import { PublicBlogArticle, estimateReadTime } from "./types";
+import { BookOpen, ArrowUpRight, Calendar } from "lucide-react";
+import { PublicBlogArticle } from "./types";
 import { formatDate } from "@/lib/format";
 
 interface ArticleGridProps {
   articles: PublicBlogArticle[];
-  title?: string;
-}
-
-export function ArticleGrid({
-  articles,
-  title = "Latest Articles",
-}: ArticleGridProps) {
-  if (!articles || articles.length === 0) {
-    return null;
-  }
-
-  return (
-    <section className="space-y-4">
-      <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-        <h2 className="text-xs font-semibold text-white tracking-wider uppercase">
-          {title}
-        </h2>
-        <span className="text-[11px] text-zinc-500 font-medium tabular-nums">
-          {articles.length} {articles.length === 1 ? "article" : "articles"}
-        </span>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {articles.map((article) => (
-          <ArticleCard key={article.id} article={article} />
-        ))}
-      </div>
-    </section>
-  );
 }
 
 interface ArticleCardProps {
@@ -45,12 +16,11 @@ interface ArticleCardProps {
 
 function ArticleCard({ article }: ArticleCardProps) {
   const [imageError, setImageError] = useState(false);
-  const readTime = estimateReadTime(article.content);
   const formattedDate = formatDate(article.createdAt);
 
   return (
     <Link
-      href={`/knowledge/${article.slug}`}
+      href={`/blog/${article.slug}`}
       className="group flex flex-col justify-between rounded-xl overflow-hidden border border-white/[0.08] bg-[#111622] hover:border-emerald-500/30 transition-all duration-300 w-full cursor-pointer shadow-sm hover:shadow-md hover:-translate-y-0.5"
     >
       <div className="space-y-3">
@@ -84,11 +54,6 @@ function ArticleCard({ article }: ArticleCardProps) {
               <Calendar className="w-3 h-3" />
               {formattedDate}
             </span>
-            <span>•</span>
-            <span className="flex items-center gap-1">
-              <Clock className="w-3 h-3" />
-              {readTime} read
-            </span>
           </div>
 
           <h3
@@ -117,5 +82,30 @@ function ArticleCard({ article }: ArticleCardProps) {
         </span>
       </div>
     </Link>
+  );
+}
+
+export function ArticleGrid({ articles }: ArticleGridProps) {
+  if (!articles || articles.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xs font-semibold text-zinc-400 tracking-wider uppercase">
+          Latest Fitness Articles
+        </h2>
+        <span className="text-[11px] text-zinc-500 font-medium">
+          {articles.length} article{articles.length > 1 ? "s" : ""}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {articles.map((article) => (
+          <ArticleCard key={article.id} article={article} />
+        ))}
+      </div>
+    </div>
   );
 }

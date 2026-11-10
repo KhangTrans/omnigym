@@ -7,16 +7,16 @@ import { AlertCircle } from "lucide-react";
 import {
   CategoryTab,
   PublicBlogListResponse,
-  KnowledgeHeader,
+  BlogHeader,
   CategoryFilterTabs,
   FeaturedArticleCard,
   ArticleGrid,
-  KnowledgeEmptyState,
-  KnowledgePagination,
-  KnowledgeSkeleton,
-} from "@/components/client/knowledge";
+  BlogEmptyState,
+  BlogPagination,
+  BlogSkeleton,
+} from "@/components/customer/blog";
 
-export default function KnowledgePage() {
+export default function BlogCatalogPage() {
   const [activeCategory, setActiveCategory] = useState<CategoryTab>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -75,7 +75,7 @@ export default function KnowledgePage() {
   return (
     <div className="space-y-8 animate-fade-in text-zinc-300 max-w-5xl mx-auto pb-16">
       {/* Header and Live Search */}
-      <KnowledgeHeader
+      <BlogHeader
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
       />
@@ -104,34 +104,30 @@ export default function KnowledgePage() {
       )}
 
       {/* Loading Skeleton */}
-      {isLoading && !res && <KnowledgeSkeleton />}
-
-      {/* Content Rendering */}
-      {!isLoading && articles.length === 0 && (
-        <KnowledgeEmptyState
-          hasFilters={Boolean(searchQuery || activeCategory !== "ALL")}
+      {isLoading ? (
+        <BlogSkeleton />
+      ) : articles.length === 0 ? (
+        /* Empty State */
+        <BlogEmptyState
+          hasFilters={activeCategory !== "ALL" || debouncedSearch !== ""}
           onResetFilters={handleResetFilters}
         />
-      )}
+      ) : (
+        /* Content Presentation */
+        <div className="space-y-10">
+          {/* Featured Article Card */}
+          {featuredArticle && <FeaturedArticleCard article={featuredArticle} />}
 
-      {/* Featured Article Banner */}
-      {featuredArticle && <FeaturedArticleCard article={featuredArticle} />}
+          {/* Standard 3-Column Grid */}
+          <ArticleGrid articles={gridArticles} />
 
-      {/* Grid Articles */}
-      {gridArticles.length > 0 && (
-        <ArticleGrid
-          articles={gridArticles}
-          title={featuredArticle ? "More Fitness Articles" : "Published Articles"}
-        />
-      )}
-
-      {/* Pagination Controls */}
-      {totalPages > 1 && (
-        <KnowledgePagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
+          {/* Pagination */}
+          <BlogPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
+        </div>
       )}
     </div>
   );
