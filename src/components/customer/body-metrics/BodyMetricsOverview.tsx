@@ -15,19 +15,13 @@ export function BodyMetricsOverview({ summary }: BodyMetricsOverviewProps) {
     return (
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4">
         <StatCard
-          label="Weight"
+          label="Current Weight"
           value="Not measured"
           hint="No InBody test recorded"
           icon={Scale}
         />
         <StatCard
-          label="BMI Index"
-          value="--"
-          hint="Calculated from InBody"
-          icon={HeartPulse}
-        />
-        <StatCard
-          label="Body Fat"
+          label="Body Fat %"
           value="--"
           hint="No test recorded"
           icon={Flame}
@@ -37,6 +31,12 @@ export function BodyMetricsOverview({ summary }: BodyMetricsOverviewProps) {
           value="--"
           hint="No test recorded"
           icon={Activity}
+        />
+        <StatCard
+          label="Completed Sessions"
+          value="0/0"
+          hint="No active package"
+          icon={Dumbbell}
         />
       </div>
     );
@@ -84,23 +84,7 @@ export function BodyMetricsOverview({ summary }: BodyMetricsOverviewProps) {
           icon={Scale}
         />
 
-        {/* Card 2: BMI */}
-        <StatCard
-          label="BMI (Body Mass Index)"
-          value={bmi ? Number(bmi).toFixed(1) : "--"}
-          badge={
-            <span
-              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border ${bmiInfo.badgeClass}`}
-            >
-              <span className={`size-1.5 rounded-full ${bmiInfo.dotColor}`} />
-              {bmiInfo.label}
-            </span>
-          }
-          hint="Standard WHO classification"
-          icon={HeartPulse}
-        />
-
-        {/* Card 3: Body Fat */}
+        {/* Card 2: Body Fat */}
         <StatCard
           label="Body Fat %"
           value={bodyFat !== null && bodyFat !== undefined ? pct(bodyFat) : "Not measured"}
@@ -116,7 +100,7 @@ export function BodyMetricsOverview({ summary }: BodyMetricsOverviewProps) {
           icon={Flame}
         />
 
-        {/* Card 4: Skeletal Muscle Mass */}
+        {/* Card 3: Skeletal Muscle Mass */}
         <StatCard
           label="Muscle Mass"
           value={muscleMass !== null && muscleMass !== undefined ? kg(muscleMass) : "Not measured"}
@@ -130,6 +114,14 @@ export function BodyMetricsOverview({ summary }: BodyMetricsOverviewProps) {
           }
           hint={muscleMassTrend !== null ? "Total change vs initial" : "Measured by InBody"}
           icon={Activity}
+        />
+
+        {/* Card 4: Completed Sessions */}
+        <StatCard
+          label="Completed Sessions"
+          value={`${completedSessions}/${totalSessions}`}
+          hint={totalSessions > 0 ? `${sessionProgressPct}% Package Completed` : "Active PT Sessions"}
+          icon={Dumbbell}
         />
       </div>
 

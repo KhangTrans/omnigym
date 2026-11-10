@@ -10,6 +10,7 @@ import {
   BodyMetricsHistoryTable,
   AssignedTrainerCard,
 } from "@/components/customer/body-metrics";
+import { StudentProgressDashboard } from "@/components/trainer/customers/StudentProgressDashboard";
 import { RotateCw, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -104,6 +105,11 @@ export default function ClientBodyTrackerPage() {
 
           {/* Full Historical Measurement Table */}
           <BodyMetricsHistoryTable history={metricsData?.history || []} />
+
+          {/* SECTION 2: Scientific Training Progress & Performance Metrics (UC-34) */}
+          <div className="pt-4 border-t border-white/[0.08]">
+            <StudentProgressDashboard isCustomerSelf={true} />
+          </div>
         </div>
       )}
     </div>

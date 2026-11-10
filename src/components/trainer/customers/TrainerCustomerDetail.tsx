@@ -43,6 +43,8 @@ import { ScheduleSingleSessionModal } from "./ScheduleSingleSessionModal";
 import { AssignWorkoutPlanModal } from "./AssignWorkoutPlanModal";
 import { TrainerAssessmentDetailModal } from "./TrainerAssessmentDetailModal";
 import { RecordBodyMetricModal } from "./RecordBodyMetricModal";
+import { StudentProgressDashboard } from "./StudentProgressDashboard";
+import { TrendingUp } from "lucide-react";
 import type { MyTrainerCustomer } from "./types";
 
 // Data Source: Real data from API /api/trainers/me/customers/:id
@@ -134,8 +136,8 @@ export function TrainerCustomerDetail() {
   const tabParam = searchParams.get("tab");
 
   // Tab state: "overview" | "training" | "metrics"
-  const [activeTab, setActiveTab] = useState<"overview" | "training" | "metrics">(
-    tabParam === "overview" || tabParam === "metrics" ? tabParam : "training"
+  const [activeTab, setActiveTab] = useState<"overview" | "training" | "metrics" | "progress">(
+    tabParam === "overview" || tabParam === "metrics" || tabParam === "progress" ? tabParam : "training"
   );
 
   const [showAssessmentModal, setShowAssessmentModal] = useState(false);
@@ -343,7 +345,7 @@ export function TrainerCustomerDetail() {
           }`}
         >
           <Activity className="w-3.5 h-3.5" />
-          <span>Body Metrics</span>
+          <span>Body Metrics & Progress</span>
         </button>
       </div>
 
@@ -578,7 +580,8 @@ export function TrainerCustomerDetail() {
                   </div>
                 )}
               </Panel>
-            </div>
+            
+</div>
           </div>
 
           {/* Applied lesson plans */}
@@ -687,7 +690,16 @@ export function TrainerCustomerDetail() {
               </div>
             )}
           </Panel>
-        </div>
+        
+          {/* SECTION 2: Scientific Training Progress & Progressive Overload Analytics (UC-47.4) */}
+          <div className="pt-2">
+            <StudentProgressDashboard
+              customerId={customerId}
+              customerName={customerName}
+              compactHeader
+            />
+          </div>
+</div>
       )}
 
       {/* MODAL: Add single session */}
