@@ -30,7 +30,6 @@ export { PlanBuilder } from "./lesson-plans/TrainerLessonPlanBuilder";
 export { TrainerLessonPlanCreate } from "./lesson-plans/TrainerLessonPlanCreate";
 export { TrainerLessonPlanEdit } from "./lesson-plans/TrainerLessonPlanEdit";
 export { TrainerPlanPublish } from "./lesson-plans/TrainerPlanPublish";
-export { TrainerMilestones } from "./lesson-plans/TrainerMilestones";
 export { TrainerPlanVersions } from "./lesson-plans/TrainerPlanVersions";
 
 // 5. Thư viện bài tập (Exercises)
