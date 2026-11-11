@@ -36,6 +36,7 @@ import {
   CustomerWorkoutFeedbackModal,
 } from "@/components/customer/schedule";
 import { RoadmapTab, RoadmapExercise } from "@/components/customer/roadmap";
+import { CustomerPlateauBanner } from "@/components/customer/plateau";
 
 interface PTPackageSummary {
   cpkgId: string;
@@ -583,6 +584,9 @@ export default function ClientWorkoutsPage() {
       </div>
 
       {/* TAB CONTENT: CALENDAR OR ROADMAP */}
+      {/* UC-61: Training Plateau Alert & Coach Guidance Banner */}
+      <CustomerPlateauBanner />
+
       {activeTab === "calendar" ? (
         <>
           {/* LIVE WORKOUT ACTIVITY BANNER (UC-47.1 / AF-2) */}

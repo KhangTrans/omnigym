@@ -11,6 +11,7 @@ import {
   AssignedTrainerCard,
 } from "@/components/customer/body-metrics";
 import { StudentProgressDashboard } from "@/components/trainer/customers/StudentProgressDashboard";
+import { CustomerPlateauBanner } from "@/components/customer/plateau";
 import { RotateCw, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -94,6 +95,9 @@ export default function ClientBodyTrackerPage() {
       {/* Loaded Content */}
       {!isLoading && !error && (
         <div className="space-y-6 animate-in fade-in duration-300">
+          {/* UC-61: Training Plateau Alert Banner */}
+          <CustomerPlateauBanner />
+
           {/* Assigned Trainer Banner */}
           <AssignedTrainerCard trainer={metricsData?.assignedTrainer || null} />
 

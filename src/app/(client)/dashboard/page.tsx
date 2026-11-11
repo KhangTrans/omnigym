@@ -21,6 +21,7 @@ import {
   Building2,
 } from "lucide-react";
 import CheckInQrCard from "@/components/customer/CheckInQrCard";
+import { CustomerPlateauBanner } from "@/components/customer/plateau";
 import { useAuth } from "@/app/AuthProvider";
 
 export default function ClientDashboardPage() {
@@ -140,6 +141,9 @@ export default function ClientDashboardPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-fade-in text-zinc-300 w-full">
+      {/* UC-61: Training Plateau Alert & Coach Guidance for Member */}
+      {isSignedIn && <CustomerPlateauBanner />}
+
       {/* Top section: Check-in QR & Gym Center Info */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch w-full">
         {/* Left Column: CHECK-IN QR CARD (Customer) or GUEST WELCOME HERO (Guest) */}
