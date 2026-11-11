@@ -10,11 +10,8 @@ import {
   BodyMetricsHistoryTable,
   AssignedTrainerCard,
 } from "@/components/customer/body-metrics";
-<<<<<<< Updated upstream
 import { StudentProgressDashboard } from "@/components/trainer/customers/StudentProgressDashboard";
-=======
 import { CustomerPlateauBanner } from "@/components/customer/plateau";
->>>>>>> Stashed changes
 import { RotateCw, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
