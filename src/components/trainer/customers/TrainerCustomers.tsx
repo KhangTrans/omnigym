@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import type { MyTrainerCustomer } from "./types";
 import { CustomerProgressCell } from "./CustomerProgressCell";
 import { CustomerStatusBadge } from "./CustomerStatusBadge";
+import { TrainerPlateauAlertsSection } from "./TrainerPlateauAlertsSection";
 
 export function TrainerCustomers() {
   const {
@@ -197,27 +198,30 @@ export function TrainerCustomers() {
           onRetry={() => mutate()}
         />
       ) : (
-        <DataTable
-          data={customers}
-          columns={cols}
-          loading={isLoading}
-          searchPlaceholder="Search by name or client code..."
-          emptyTitle="No clients assigned"
-          emptyDescription="You currently do not have any active personal training contracts assigned."
-          filters={[
-            {
-              key: "st",
-              label: "Status",
-              options: [
-                { label: "Active", value: "ACTIVE" },
-                { label: "Expired", value: "EXPIRED" },
-                { label: "Pending Activation", value: "PENDING" },
-                { label: "Cancelled", value: "CANCELLED" },
-              ],
-              match: (c, v) => c.status === v,
-            },
-          ]}
-        />
+        <div className="space-y-4">
+          <TrainerPlateauAlertsSection />
+          <DataTable
+            data={customers}
+            columns={cols}
+            loading={isLoading}
+            searchPlaceholder="Search by name or client code..."
+            emptyTitle="No clients assigned"
+            emptyDescription="You currently do not have any active personal training contracts assigned."
+            filters={[
+              {
+                key: "st",
+                label: "Status",
+                options: [
+                  { label: "Active", value: "ACTIVE" },
+                  { label: "Expired", value: "EXPIRED" },
+                  { label: "Pending Activation", value: "PENDING" },
+                  { label: "Cancelled", value: "CANCELLED" },
+                ],
+                match: (c, v) => c.status === v,
+              },
+            ]}
+          />
+        </div>
       )}
     </OPage>
   );

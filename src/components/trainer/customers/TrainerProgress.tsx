@@ -7,6 +7,7 @@ import { Avatar, Grid, OPage, Panel, TextLink } from "@/components/ops/kit";
 import { ProgressBar } from "@/components/customer/common";
 import { SimpleBarChart } from "@/components/shared/charts";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { TrainerPlateauAlertsSection } from "./TrainerPlateauAlertsSection";
 import type { MyTrainerCustomer } from "./types";
 
 const kg = (n: number | null | undefined) =>
@@ -38,6 +39,9 @@ export function TrainerProgress() {
         </div>
       ) : (
         <>
+          {/* UC-61: Training Plateau Alerts Section for Trainer */}
+          <TrainerPlateauAlertsSection />
+
           <Grid cols={3}>
             {customers.map((c) => {
               const pct = c.progressPercentage ?? (c.totalSessions > 0 ? (c.completedSessions / c.totalSessions) * 100 : 0);
