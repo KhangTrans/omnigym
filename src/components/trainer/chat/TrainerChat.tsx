@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
-import { OPage } from "@/components/ops/kit";
 import {
   Send,
   Paperclip,
@@ -16,6 +15,8 @@ import {
   MessageSquare,
   Sparkles,
   ExternalLink,
+  ArrowLeft,
+  Lock,
 } from "lucide-react";
 import {
   chatService,
@@ -42,12 +43,22 @@ export function TrainerChat() {
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [previewModalImg, setPreviewModalImg] = useState<string | null>(null);
+  const [canChat, setCanChat] = useState<boolean>(true);
+  const [isReadOnly, setIsReadOnly] = useState<boolean>(false);
+  const [packageInfo, setPackageInfo] = useState<{
+    id?: string;
+    endDate?: string | null;
+    remainingSessions?: number;
+    status?: string | null;
+    reason?: 'ACTIVE' | 'EXPIRED' | 'NO_PACKAGE' | 'NO_REMAINING_SESSIONS';
+  } | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // 1. Tải danh sách các cuộc trò chuyện của Huấn luyện viên
+  // 1. Load trainer conversations list
   const loadConversations = useCallback(async () => {
     try {
       setIsLoadingConversations(true);
@@ -55,10 +66,13 @@ export function TrainerChat() {
       setConversations(list);
       setActivePartnerId((current) => {
         if (current) return current;
-        return list.length > 0 ? list[0].partnerId : "";
+        if (typeof window !== "undefined" && window.innerWidth >= 640) {
+          return list.length > 0 ? list[0].partnerId : "";
+        }
+        return "";
       });
     } catch (err) {
-      console.error("Lỗi khi tải danh sách hội thoại học viên:", err);
+      console.error("Error loading client conversations:", err);
     } finally {
       setIsLoadingConversations(false);
     }
@@ -68,26 +82,29 @@ export function TrainerChat() {
     loadConversations();
   }, [loadConversations]);
 
-  // 2. Tải lịch sử tin nhắn khi activePartnerId thay đổi
+  // 2. Load message history when activePartnerId changes
   const loadMessages = useCallback(async (partnerId: string) => {
     if (!partnerId) return;
     try {
       setIsLoadingMessages(true);
       const data = await chatService.getMessages(partnerId);
       setActivePartner(data.partner);
+      setCanChat(data.canChat ?? true);
+      setIsReadOnly(data.isReadOnly ?? false);
+      setPackageInfo(data.packageInfo ?? null);
       const uniqueMessages = (data.messages || []).filter(
         (m, index, self) => index === self.findIndex((t) => t.id === m.id)
       );
       setMessages(uniqueMessages);
 
-      // Cập nhật lại số unreadCount trong danh sách về 0
+      // Reset unread count for this partner in local state
       setConversations((prev) =>
         prev.map((c) =>
           c.partnerId === partnerId ? { ...c, unreadCount: 0 } : c
         )
       );
     } catch (err) {
-      console.error(`Lỗi khi tải tin nhắn với học viên ${partnerId}:`, err);
+      console.error(`Error loading messages with partner ${partnerId}:`, err);
     } finally {
       setIsLoadingMessages(false);
     }
@@ -99,20 +116,21 @@ export function TrainerChat() {
     }
   }, [activePartnerId, loadMessages]);
 
-  // 3. Tự động cuộn xuống cuối khi có tin nhắn mới
+  // 3. Auto-scroll on new messages inside message container
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTop =
+        messagesContainerRef.current.scrollHeight;
+    }
   }, [messages, isPartnerTyping]);
 
-  // 4. Kết nối WebSocket / Socket.IO 100% Real-time Event-Driven (Không cần polling định kỳ)
+  // 4. WebSocket connection
   useEffect(() => {
     const socket = getChatSocket();
     if (!socket || !activePartnerId) return;
 
-    // Tham gia phòng chat của hội thoại hiện tại
     socket.emit("join_room", { partnerId: activePartnerId });
 
-    // Khi socket kết nối lại sau khi mất mạng -> đồng bộ lại 1 lần duy nhất
     const handleConnect = () => {
       loadMessages(activePartnerId);
     };
@@ -138,7 +156,7 @@ export function TrainerChat() {
           c.partnerId === msg.cusId || c.partnerId === msg.trnId
             ? {
                 ...c,
-                lastMessage: msg.content || "Đã gửi một tệp đính kèm",
+                lastMessage: msg.content || "Sent an attachment",
                 lastMessageTime: msg.sentAt,
                 unreadCount:
                   c.partnerId === activePartnerId
@@ -178,13 +196,12 @@ export function TrainerChat() {
     };
   }, [activePartnerId, user?.id, loadMessages]);
 
-  // Xử lý đính kèm file/ảnh
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("Dung lượng tệp vượt quá giới hạn 5MB cho phép.");
+      alert("File size exceeds the 5MB allowed limit.");
       return;
     }
 
@@ -261,15 +278,15 @@ export function TrainerChat() {
           c.partnerId === activePartnerId
             ? {
                 ...c,
-                lastMessage: textToSend || "Đã gửi một tệp đính kèm",
+                lastMessage: textToSend || "Sent an attachment",
                 lastMessageTime: new Date().toISOString(),
               }
             : c
         )
       );
     } catch (err: any) {
-      console.error("Gửi tin nhắn thất bại:", err);
-      alert(err.message || "Không thể gửi tin nhắn. Vui lòng thử lại.");
+      console.error("Failed to send message:", err);
+      alert(err.message || "Unable to send message. Please try again.");
     } finally {
       setIsSending(false);
       setIsUploading(false);
@@ -285,17 +302,20 @@ export function TrainerChat() {
     0
   );
 
-  // Đồng bộ tổng số tin nhắn chưa đọc ra toàn hệ thống (Sidebar navigation badge)
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("chat:unread_updated", { detail: totalUnread }));
   }, [totalUnread]);
 
   return (
-    <OPage area="trainer" title="Trò chuyện với hội viên (Chat Real-time)">
-      <div className="card-surface min-h-[640px] rounded-2xl border border-white/[0.08] bg-[#111622] shadow-xs overflow-hidden flex flex-col md:flex-row">
-        {/* Cột Danh sách Hội thoại (Sidebar Trái) */}
-        <div className="w-full md:w-80 lg:w-96 border-b md:border-b-0 md:border-r border-white/[0.08] flex flex-col bg-[#090d14]">
-          {/* Header Danh sách */}
+    <>
+      <div className="card-surface h-[calc(100dvh-8.5rem)] lg:h-[calc(100dvh-6rem)] rounded-2xl border border-white/[0.08] bg-[#111622] shadow-xs overflow-hidden flex flex-col sm:flex-row">
+        {/* Left Conversations Sidebar */}
+        <div
+          className={`w-full sm:w-80 md:w-88 lg:w-96 border-b sm:border-b-0 sm:border-r border-white/[0.08] flex flex-col bg-[#090d14] shrink-0 h-full min-h-0 ${
+            activePartnerId ? "hidden sm:flex" : "flex"
+          }`}
+        >
+          {/* Header */}
           <div className="p-4 border-b border-white/[0.07] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
@@ -304,7 +324,7 @@ export function TrainerChat() {
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-xs font-semibold uppercase tracking-wider text-white">
-                    Học viên của tôi
+                    My Clients
                   </h2>
                   {totalUnread > 0 && (
                     <span className="min-w-[20px] h-5 px-1.5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
@@ -316,20 +336,20 @@ export function TrainerChat() {
             </div>
             <button
               onClick={loadConversations}
-              title="Làm mới danh sách"
+              title="Refresh list"
               className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          {/* Ô tìm kiếm đối tác */}
+          {/* Search box */}
           <div className="p-3 border-b border-zinc-800/60">
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
               <input
                 type="text"
-                placeholder="Tìm theo tên học viên..."
+                placeholder="Search by client name..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 bg-[#172033] border border-zinc-800 focus:border-emerald-500/50 rounded-xl text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none transition-colors"
@@ -337,16 +357,16 @@ export function TrainerChat() {
             </div>
           </div>
 
-          {/* Danh sách các cuộc trò chuyện */}
+          {/* Conversations list */}
           <div className="flex-1 overflow-y-auto p-2 space-y-1">
             {isLoadingConversations ? (
               <div className="flex flex-col items-center justify-center h-40 gap-2 text-zinc-400 text-xs">
                 <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
-                <span>Đang tải danh sách học viên...</span>
+                <span>Loading clients list...</span>
               </div>
             ) : filteredConversations.length === 0 ? (
               <div className="text-center py-10 px-4 text-zinc-500 text-xs">
-                Không tìm thấy học viên nào.
+                No clients found.
               </div>
             ) : (
               filteredConversations.map((c) => {
@@ -358,7 +378,7 @@ export function TrainerChat() {
                     .slice(-2)
                     .map((n) => n[0])
                     .join("")
-                    .toUpperCase() || "HV";
+                    .toUpperCase() || "CL";
 
                 return (
                   <button
@@ -404,7 +424,7 @@ export function TrainerChat() {
                                 : "text-zinc-500"
                             }`}
                           >
-                            {new Date(c.lastMessageTime).toLocaleTimeString("vi-VN", {
+                            {new Date(c.lastMessageTime).toLocaleTimeString("en-US", {
                               hour: "2-digit",
                               minute: "2-digit",
                             })}
@@ -423,13 +443,19 @@ export function TrainerChat() {
                             : "text-zinc-400"
                         }`}
                       >
-                        {c.lastMessage || "Nhấn để bắt đầu cuộc trò chuyện..."}
+                        {c.lastMessage || "Click to start conversation..."}
                       </p>
+                      {c.isReadOnly && (
+                        <span className="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium mt-1">
+                          <Lock className="w-2.5 h-2.5" />
+                          Read-only
+                        </span>
+                      )}
                     </div>
 
                     {c.unreadCount > 0 && (
                       <span
-                        title={`${c.unreadCount} tin nhắn chưa đọc`}
+                        title={`${c.unreadCount} unread messages`}
                         className="min-w-[20px] h-5 px-1.5 bg-red-500 text-white font-bold text-[10px] rounded-full flex items-center justify-center shrink-0 shadow-md shadow-red-500/40 animate-pulse"
                       >
                         {c.unreadCount > 5 ? "5+" : c.unreadCount}
@@ -442,17 +468,30 @@ export function TrainerChat() {
           </div>
         </div>
 
-        {/* Cột Chi tiết cuộc trò chuyện (Chat Main Screen) */}
-        <div className="flex-1 flex flex-col bg-[#090d14] relative">
+        {/* Chat Main Screen */}
+        <div
+          className={`flex-1 flex flex-col bg-[#090d14] relative min-w-0 h-full min-h-0 ${
+            !activePartnerId ? "hidden sm:flex" : "flex"
+          }`}
+        >
           {activePartner ? (
             <>
-              {/* Header phòng chat */}
-              <div className="p-3.5 px-4 md:px-5 border-b border-white/[0.08] bg-[#111622] flex items-center justify-between">
-                <Link
-                  href={`/trainer/customers/${activePartner.id}`}
-                  className="flex items-center gap-3 group select-none hover:opacity-95 transition-all p-1 -m-1 rounded-lg hover:bg-white/[0.04]"
-                  title="Bấm để xem hồ sơ sức khỏe và chỉ số học viên"
-                >
+              {/* Header */}
+              <div className="p-3.5 px-3 md:px-5 border-b border-white/[0.08] bg-[#111622] flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setActivePartnerId("")}
+                    className="sm:hidden p-1.5 -ml-1 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
+                    title="Back to clients list"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
+                  <Link
+                    href={`/trainer/customers/${activePartner.id}`}
+                    className="flex items-center gap-3 group select-none hover:opacity-95 transition-all p-1 -m-1 rounded-lg hover:bg-white/[0.04] min-w-0"
+                    title="Click to view client health profile and metrics"
+                  >
                   <div className="relative">
                     {activePartner.avatar ? (
                       <img
@@ -471,34 +510,43 @@ export function TrainerChat() {
                     <h3 className="text-xs font-bold text-white flex items-center gap-1.5 group-hover:text-emerald-400 transition-colors">
                       {activePartner.name}
                       <span className="text-[10px] bg-emerald-500/10 text-emerald-400 font-medium px-1.5 py-0.5 rounded border border-emerald-500/20">
-                        {activePartner.code || "HỌC VIÊN"}
+                        {activePartner.code || "CLIENT"}
                       </span>
+                      {isReadOnly && (
+                        <span className="text-[9px] bg-amber-500/15 text-amber-300 font-medium px-2 py-0.5 rounded-full border border-amber-500/30 flex items-center gap-1">
+                          <Lock className="w-2.5 h-2.5" />
+                          Read-Only Mode
+                        </span>
+                      )}
                       <ExternalLink className="w-3 h-3 text-zinc-500 group-hover:text-emerald-400 transition-colors ml-0.5" />
                     </h3>
                     <p className="text-[10px] text-emerald-400/90 font-medium flex items-center gap-1.5 mt-0.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      Đang trực tuyến • Sẵn sàng hỗ trợ
+                      Online • Ready to assist
                     </p>
                   </div>
                 </Link>
+              </div>
 
-                {/* Nút xem nhanh hồ sơ học viên */}
-                <Link
+              <Link
                   href={`/trainer/customers/${activePartner.id}`}
                   className="px-3 py-1.5 bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white rounded-lg border border-white/[0.08] transition-all flex items-center gap-1.5 text-xs font-medium"
-                  title="Xem hồ sơ sức khỏe và chỉ số học viên"
+                  title="View client health profile and metrics"
                 >
                   <User className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="hidden sm:inline text-[11px]">Hồ sơ học viên</span>
+                  <span className="hidden sm:inline text-[11px]">Client Profile</span>
                 </Link>
               </div>
 
-              {/* Stream tin nhắn */}
-              <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 max-h-[500px] bg-[#090d14]">
+              {/* Messages Stream */}
+              <div
+                ref={messagesContainerRef}
+                className="flex-1 overflow-y-auto min-h-0 p-4 md:p-6 space-y-4 bg-[#090d14]"
+              >
                 {isLoadingMessages ? (
                   <div className="flex flex-col items-center justify-center h-48 gap-2 text-zinc-400 text-xs">
                     <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
-                    <span>Đang tải tin nhắn...</span>
+                    <span>Loading messages...</span>
                   </div>
                 ) : messages.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-48 text-center text-zinc-500 text-xs space-y-2">
@@ -506,10 +554,10 @@ export function TrainerChat() {
                       <Sparkles className="w-5 h-5" />
                     </div>
                     <p className="font-semibold text-zinc-300">
-                      Chưa có trao đổi nào với học viên {activePartner.name}.
+                      No conversation history with {activePartner.name} yet.
                     </p>
                     <p className="text-xs max-w-sm text-zinc-500 leading-relaxed">
-                      Bạn có thể gửi tin nhắn chào đón, hướng dẫn lịch tập luyện hoặc tư vấn chế độ dinh dưỡng cho học viên.
+                      You can send a welcome message, coordinate training schedules, or advise on nutrition plans.
                     </p>
                   </div>
                 ) : (
@@ -536,12 +584,11 @@ export function TrainerChat() {
                                 : "bg-[#111622] text-zinc-200 border border-white/[0.08] rounded-tl-none"
                             }`}
                           >
-                            {/* Hiển thị hình ảnh đính kèm nếu có */}
                             {m.attachmentUrl && (
                               <div className="mb-2">
                                 <img
                                   src={m.attachmentUrl}
-                                  alt="Ảnh đính kèm"
+                                  alt="Attachment"
                                   onClick={() => setPreviewModalImg(m.attachmentUrl)}
                                   className="max-h-60 rounded-lg object-cover cursor-pointer hover:opacity-90 transition-opacity border border-white/[0.08]"
                                 />
@@ -556,13 +603,13 @@ export function TrainerChat() {
                             }`}
                           >
                             <span>
-                              {new Date(m.sentAt).toLocaleTimeString("vi-VN", {
+                              {new Date(m.sentAt).toLocaleTimeString("en-US", {
                                 hour: "2-digit",
                                 minute: "2-digit",
                               })}
                             </span>
                             {isMe && (
-                              <span title={m.isRead ? "Đã xem" : "Đã chuyển"}>
+                              <span title={m.isRead ? "Read" : "Delivered"}>
                                 {m.isRead ? (
                                   <CheckCheck className="w-3.5 h-3.5 text-emerald-400" />
                                 ) : (
@@ -577,18 +624,18 @@ export function TrainerChat() {
                   })
                 )}
 
-                {/* Chỉ báo đối phương đang soạn tin nhắn */}
+                {/* Typing indicator */}
                 {isPartnerTyping && (
                   <div className="flex gap-2.5 max-w-[75%] mr-auto items-center">
                     <div className="w-7 h-7 rounded-full bg-zinc-800 border border-white/[0.08] flex items-center justify-center text-white text-[10px] font-semibold shrink-0">
                       {activePartner.name.slice(0, 2).toUpperCase()}
                     </div>
                     <div className="bg-[#111622] border border-white/[0.08] px-4 py-3 rounded-2xl rounded-tl-none flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" style={{ animationDelay: "0ms" }} />
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" style={{ animationDelay: "150ms" }} />
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" style={{ animationDelay: "300ms" }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" style={{ animationDelay: "0ms" }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" style={{ animationDelay: "200ms" }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" style={{ animationDelay: "400ms" }} />
                       <span className="text-[10px] text-zinc-400 ml-1 font-medium">
-                        {activePartner.name} đang soạn tin...
+                        {activePartner.name} is typing...
                       </span>
                     </div>
                   </div>
@@ -597,7 +644,7 @@ export function TrainerChat() {
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Khung xem trước tệp/ảnh trước khi gửi */}
+              {/* Attachment Preview */}
               {filePreview && (
                 <div className="px-4 py-2 border-t border-white/[0.08] bg-[#111622] flex items-center gap-3">
                   <div className="relative">
@@ -616,60 +663,76 @@ export function TrainerChat() {
                   <div className="text-xs text-zinc-300">
                     <p className="font-semibold truncate max-w-xs">{selectedFile?.name}</p>
                     <p className="text-[10px] text-zinc-500 tabular-nums">
-                      {selectedFile && (selectedFile.size / 1024).toFixed(1)} KB • Sẵn sàng gửi
+                      {selectedFile && (selectedFile.size / 1024).toFixed(1)} KB • Ready to send
                     </p>
                   </div>
                 </div>
               )}
 
-              {/* Thanh nhập liệu tin nhắn (Input Bar) */}
-              <form
-                onSubmit={handleSendMessage}
-                className="p-3 border-t border-white/[0.08] bg-[#111622] flex items-center gap-2"
-              >
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={handleFileChange}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  title="Đính kèm hình ảnh (tối đa 5MB)"
-                  className="p-2.5 text-zinc-400 hover:text-emerald-400 rounded-lg hover:bg-white/[0.04] transition-colors"
+              {/* Input Bar or Read-Only Notice (BR-115) */}
+              {isReadOnly ? (
+                <div className="p-4 border-t border-white/[0.08] bg-[#111622]/95 backdrop-blur-xs flex items-center gap-3 text-xs shrink-0 z-10 text-zinc-300">
+                  <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+                    <Lock className="w-4 h-4 text-amber-400" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-zinc-200">
+                      Member package has expired or exhausted all sessions (Read-Only Mode - BR-115)
+                    </p>
+                    <p className="text-[11px] text-zinc-400 mt-0.5 leading-relaxed">
+                      Conversation history is securely preserved for review. Messaging is locked until the member renews or activates a new package.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleSendMessage}
+                  className="p-3 border-t border-white/[0.08] bg-[#111622] flex items-center gap-2 shrink-0 z-10"
                 >
-                  <Paperclip className="w-4 h-4" />
-                </button>
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    title="Attach image (max 5MB)"
+                    className="p-2.5 text-zinc-400 hover:text-emerald-400 rounded-lg hover:bg-white/[0.04] transition-colors"
+                  >
+                    <Paperclip className="w-4 h-4" />
+                  </button>
 
-                <input
-                  type="text"
-                  placeholder={`Nhập tin nhắn gửi đến ${activePartner.name}...`}
-                  value={inputText}
-                  onChange={handleInputChange}
-                  className="flex-1 px-4 py-2 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none transition-colors"
-                />
+                  <input
+                    type="text"
+                    placeholder={`Type a message to ${activePartner.name}...`}
+                    value={inputText}
+                    onChange={handleInputChange}
+                    className="flex-1 px-4 py-2 bg-[#090d14] border border-white/[0.08] focus:border-white/20 rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none transition-colors"
+                  />
 
-                <button
-                  type="submit"
-                  disabled={(!inputText.trim() && !filePreview) || isSending}
-                  className="p-2.5 bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 rounded-lg font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
-                >
-                  {isSending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Send className="w-4 h-4 shrink-0" />
-                  )}
-                </button>
-              </form>
+                  <button
+                    type="submit"
+                    disabled={(!inputText.trim() && !filePreview) || isSending}
+                    className="p-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 disabled:opacity-40 disabled:pointer-events-none rounded-lg font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+                  >
+                    {isSending ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Send className="w-4 h-4 shrink-0" />
+                    )}
+                  </button>
+                </form>
+              )}
             </>
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-zinc-500 p-8 text-center bg-[#090d14]">
               <User className="w-12 h-12 text-zinc-600 mb-3" />
-              <h3 className="text-sm font-semibold text-zinc-300">Chưa chọn cuộc trò chuyện</h3>
+              <h3 className="text-sm font-semibold text-zinc-300">No Conversation Selected</h3>
               <p className="text-xs text-zinc-500 mt-1 max-w-sm">
-                Vui lòng chọn một học viên ở danh sách bên trái để bắt đầu trao đổi lịch tập và thực đơn.
+                Please select a client from the list on the left to start discussing training and nutrition plans.
               </p>
             </div>
           )}
@@ -684,7 +747,7 @@ export function TrainerChat() {
           <div className="relative max-w-3xl max-h-[90vh]">
             <img
               src={previewModalImg}
-              alt="Phóng to ảnh"
+              alt="Preview image"
               className="rounded-xl max-h-[85vh] object-contain border border-white/[0.08] shadow-2xl"
             />
             <button
@@ -696,6 +759,6 @@ export function TrainerChat() {
           </div>
         </div>
       )}
-    </OPage>
+    </>
   );
 }

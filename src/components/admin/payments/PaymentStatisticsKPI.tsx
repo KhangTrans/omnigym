@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatCurrency } from "@/lib/format";
 
 export interface PaymentStatisticsSummary {
   grossRevenue: number;
@@ -35,14 +36,6 @@ export function PaymentStatisticsKPI({
   summary,
   loading,
 }: PaymentStatisticsKPIProps) {
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  };
-
   if (loading) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -81,7 +74,7 @@ export function PaymentStatisticsKPI({
       <div className="p-4 sm:p-5 bg-[#111622] border border-white/[0.07] rounded-xl hover:border-white/20 transition-colors">
         <div className="flex items-start justify-between">
           <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-zinc-400">
-            Doanh Thu Gộp (Gross)
+            Gross Revenue
           </span>
           <div className="p-2 sm:p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
             <DollarSign className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -92,7 +85,7 @@ export function PaymentStatisticsKPI({
             {formatCurrency(grossRevenue)}
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-xs text-zinc-400">
-            <span className="tabular-nums">{paidCount.toLocaleString("vi-VN")} đơn thanh toán</span>
+            <span className="tabular-nums">{paidCount.toLocaleString("en-US")} paid orders</span>
             {hasGrowthRate && (
               <span
                 className={`inline-flex items-center gap-1 font-semibold tabular-nums ${
@@ -104,7 +97,7 @@ export function PaymentStatisticsKPI({
                 ) : (
                   <TrendingDown className="w-3.5 h-3.5" />
                 )}
-                {growthRate > 0 ? `+${growthRate}%` : `${growthRate}%`} kỳ trước
+                {growthRate > 0 ? `+${growthRate}%` : `${growthRate}%`} vs prev period
               </span>
             )}
           </div>
@@ -115,7 +108,7 @@ export function PaymentStatisticsKPI({
       <div className="p-4 sm:p-5 bg-[#111622] border border-white/[0.07] rounded-xl hover:border-white/20 transition-colors">
         <div className="flex items-start justify-between">
           <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-zinc-400">
-            Dòng Tiền Ròng (Net Cash)
+            Net Cash Flow
           </span>
           <div className="p-2 sm:p-2.5 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
             <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -126,14 +119,14 @@ export function PaymentStatisticsKPI({
             {formatCurrency(netCashFlow)}
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-xs text-zinc-400">
-            <span>Thực thu sau hoàn</span>
+            <span>Net collected after refunds</span>
             {totalRefunded > 0 ? (
               <span className="text-amber-400 font-medium flex items-center gap-1 tabular-nums">
                 <RotateCcw className="w-3 h-3" />
-                Đã hoàn: {formatCurrency(totalRefunded)}
+                Refunded: {formatCurrency(totalRefunded)}
               </span>
             ) : (
-              <span className="text-zinc-500">Hoàn tiền: 0 ₫</span>
+              <span className="text-zinc-500">Refunded: 0 VND</span>
             )}
           </div>
         </div>
@@ -143,7 +136,7 @@ export function PaymentStatisticsKPI({
       <div className="p-4 sm:p-5 bg-[#111622] border border-white/[0.07] rounded-xl hover:border-white/20 transition-colors">
         <div className="flex items-start justify-between">
           <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-zinc-400">
-            Giá Trị Đơn Trung Bình (AOV)
+            Average Order Value (AOV)
           </span>
           <div className="p-2 sm:p-2.5 rounded-lg bg-violet-500/10 border border-violet-500/20 text-violet-400">
             <Receipt className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -154,9 +147,9 @@ export function PaymentStatisticsKPI({
             {formatCurrency(aov)}
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-xs text-zinc-400">
-            <span>Doanh thu / Giao dịch</span>
+            <span>Revenue / Transaction</span>
             <span className="text-violet-300 font-medium tabular-nums">
-              Chờ duyệt: {summary?.pendingTransactions ?? 0}
+              Pending: {summary?.pendingTransactions ?? 0}
             </span>
           </div>
         </div>
@@ -166,7 +159,7 @@ export function PaymentStatisticsKPI({
       <div className="p-4 sm:p-5 bg-[#111622] border border-white/[0.07] rounded-xl hover:border-white/20 transition-colors">
         <div className="flex items-start justify-between">
           <span className="text-[11px] sm:text-xs font-medium uppercase tracking-wider text-zinc-400">
-            Tỷ Lệ Không Tiền Mặt
+            Cashless Ratio
           </span>
           <div className="p-2 sm:p-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
             <CreditCard className="w-4 h-4 sm:w-5 sm:h-5" />

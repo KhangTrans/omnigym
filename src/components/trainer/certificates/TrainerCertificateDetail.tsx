@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Award } from "lucide-react";
+import useSWR from "swr";
+import { Award, Loader2 } from "lucide-react";
 
 import {
   FormDrawer,
@@ -15,66 +16,109 @@ import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
 import { useId } from "../useId";
 
-// Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/trainer/certificates/[id])
-import { findCert } from "@/lib/mock/trainer";
+export interface TrainerCertificateDetailData {
+  id: string;
+  name: string;
+  issuer: string;
+  code?: string;
+  certificateUrl?: string;
+  issueDate: string;
+  expiryDate?: string;
+  status: "APPROVED" | "PENDING" | "REJECTED" | "EXPIRED" | string;
+  verificationNotes?: string;
+}
 
 const certFields = [
   {
     name: "name",
-    label: "Tên chứng chỉ",
-    placeholder: "VD: NASM Certified Personal Trainer",
+    label: "Certificate Name",
+    placeholder: "e.g. NASM Certified Personal Trainer",
   },
-  { name: "issuer", label: "Đơn vị cấp" },
-  { name: "code", label: "Mã chứng chỉ" },
-  { name: "issued", label: "Ngày cấp", type: "date" as const },
-  { name: "expires", label: "Ngày hết hạn", type: "date" as const },
-  { name: "file", label: "Tệp chứng chỉ", type: "file" as const },
+  { name: "issuer", label: "Issuing Organization" },
+  { name: "code", label: "Certificate Code" },
+  { name: "issued", label: "Issue Date", type: "date" as const },
+  { name: "expires", label: "Expiry Date", type: "date" as const },
+  { name: "file", label: "Certificate File", type: "file" as const },
 ];
 
 export function TrainerCertificateDetail() {
   const id = useId();
-  const c = findCert(id);
+  const { data: cert, isLoading } = useSWR<TrainerCertificateDetailData>(
+    id ? `/api/trainers/certificates/${id}` : null
+  );
+
+  if (isLoading) {
+    return (
+      <OPage
+        area="trainer"
+        title="Certificate Details"
+        parent={{ label: "Certificates", to: "/trainer/certificates" }}
+      >
+        <div className="flex flex-col items-center justify-center py-24 gap-3 text-zinc-400 text-sm">
+          <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
+          <span>Loading certificate details...</span>
+        </div>
+      </OPage>
+    );
+  }
+
+  if (!cert) {
+    return (
+      <OPage
+        area="trainer"
+        title="Certificate Not Found"
+        parent={{ label: "Certificates", to: "/trainer/certificates" }}
+      >
+        <div className="flex flex-col items-center justify-center py-16 gap-3 rounded-2xl border border-white/[0.08] bg-[#111622] text-zinc-400 text-sm text-center px-4">
+          <Award className="w-10 h-10 text-zinc-600" />
+          <p className="font-semibold text-white">Certificate does not exist or was removed</p>
+        </div>
+      </OPage>
+    );
+  }
+
+  const normalizedStatus = (cert.status || "PENDING").toLowerCase();
 
   const steps = [
     {
-      title: "Đã tải lên",
-      time: formatDate(c.issued),
+      title: "Uploaded to system",
+      time: cert.issueDate ? formatDate(cert.issueDate) : "—",
       tone: "info" as const,
-      description: "Tệp chứng chỉ-" + c.code + ".pdf (1,2 MB)",
+      description: cert.certificateUrl ? "Digital certificate file attached" : undefined,
     },
-    ...(c.status === "pending"
+    ...(normalizedStatus === "pending"
       ? [
           {
-            title: "Đang chờ quản lý xác minh",
-            time: "Dự kiến 1–3 ngày",
+            title: "Pending manager verification",
+            time: "Estimated 1–3 business days",
             tone: "warning" as const,
           },
         ]
       : []),
-    ...(c.status === "approved" || c.status === "expired"
+    ...(normalizedStatus === "approved"
       ? [
           {
-            title: "Quản lý Nguyễn Hoàng Nam đã duyệt",
-            time: formatDate(c.issued),
+            title: "Verified and approved",
+            time: cert.issueDate ? formatDate(cert.issueDate) : "—",
             tone: "success" as const,
           },
         ]
       : []),
-    ...(c.status === "rejected"
+    ...(normalizedStatus === "rejected"
       ? [
           {
-            title: "Bị từ chối",
-            time: "22/08/2026",
+            title: "Verification rejected",
+            time: "—",
             tone: "danger" as const,
-            description: c.note,
+            description: cert.verificationNotes || "Does not meet OmniGym accreditation standards.",
           },
         ]
       : []),
-    ...(c.status === "expired"
+    ...(normalizedStatus === "expired"
       ? [
           {
-            title: "Đã hết hạn",
-            time: formatDate(c.expires),
+            title: "Expired",
+            time: cert.expiryDate ? formatDate(cert.expiryDate) : "—",
             tone: "neutral" as const,
           },
         ]
@@ -84,48 +128,59 @@ export function TrainerCertificateDetail() {
   return (
     <OPage
       area="trainer"
-      title={c.name}
-      parent={{ label: "Chứng chỉ", to: "/trainer/certificates" }}
-      actions={<StatusBadge status={c.status} />}
+      title={cert.name}
+      parent={{ label: "Certificates", to: "/trainer/certificates" }}
+      actions={<StatusBadge status={normalizedStatus} />}
     >
       <div className="grid gap-6 lg:grid-cols-3">
-        <Panel title="Thông tin chứng chỉ" className="lg:col-span-2">
+        <Panel title="Certificate Information" className="lg:col-span-2">
           <InfoList
             items={[
-              { label: "Đơn vị cấp", value: c.issuer },
-              { label: "Mã chứng chỉ", value: c.code },
-              { label: "Ngày cấp", value: formatDate(c.issued) },
-              { label: "Ngày hết hạn", value: formatDate(c.expires) },
+              { label: "Issuing Organization", value: cert.issuer },
+              { label: "Certificate Code", value: cert.code || "—" },
+              { label: "Issue Date", value: cert.issueDate ? formatDate(cert.issueDate) : "—" },
+              { label: "Expiry Date", value: cert.expiryDate ? formatDate(cert.expiryDate) : "No Expiry" },
             ]}
           />
           <div className="mt-4 grid aspect-[16/9] place-items-center rounded-xl border border-dashed border-zinc-700 bg-zinc-900/40 text-sm text-zinc-400">
             <div className="text-center">
               <Award className="mx-auto mb-2 size-10 text-emerald-400" />
-              Bản xem trước chứng chỉ-{c.code}.pdf
+              {cert.certificateUrl ? (
+                <a
+                  href={cert.certificateUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-emerald-400 hover:underline"
+                >
+                  View attached certificate file
+                </a>
+              ) : (
+                <span>No attachment</span>
+              )}
             </div>
           </div>
-          {c.status === "rejected" || c.status === "expired" ? (
+          {normalizedStatus === "rejected" || normalizedStatus === "expired" ? (
             <div className="mt-4">
               <FormDrawer
-                trigger={<Button>Tải lại chứng chỉ</Button>}
-                title="Tải lại chứng chỉ"
+                trigger={<Button>Re-upload Certificate</Button>}
+                title="Re-upload Certificate"
                 fields={certFields.map((f) => ({
                   ...f,
                   defaultValue:
                     f.name === "name"
-                      ? c.name
+                      ? cert.name
                       : f.name === "issuer"
-                      ? c.issuer
+                      ? cert.issuer
                       : f.name === "code"
-                      ? c.code
+                      ? cert.code
                       : undefined,
                 }))}
-                submitLabel="Gửi duyệt lại"
+                submitLabel="Resubmit for Review"
               />
             </div>
           ) : null}
         </Panel>
-        <Panel title="Trạng thái xác minh">
+        <Panel title="Verification Timeline">
           <Timeline items={steps} />
         </Panel>
       </div>

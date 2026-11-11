@@ -16,15 +16,16 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
+import { formatDate } from "@/lib/format";
 import {
   Customer,
   AccountStatus,
   CustomerStats,
   ACCOUNT_STATUS_CONFIG,
   GENDER_CONFIG,
-} from "./types";
-import CustomerStatusModal from "./components/CustomerStatusModal";
-import ViewLockReasonModal from "./components/ViewLockReasonModal";
+} from "@/components/admin/customers/types";
+import CustomerStatusModal from "@/components/admin/customers/CustomerStatusModal";
+import ViewLockReasonModal from "@/components/admin/customers/ViewLockReasonModal";
 
 export default function AdminCustomersPage() {
   const { toast } = useToast();
@@ -36,7 +37,7 @@ export default function AdminCustomersPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const limit = 8;
 
-  // Modal Khóa / Mở khóa tài khoản (UC-60.2)
+  // Modal Khóa / Mở khóa tài khoản 
   const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
   const [customerToToggle, setCustomerToToggle] = useState<Customer | null>(null);
 
@@ -75,18 +76,7 @@ export default function AdminCustomersPage() {
     locked: 0,
   };
 
-  // Helpers
-  const formatDate = (dateStr?: string | Date | null) => {
-    if (!dateStr) return "-";
-    try {
-      const d = new Date(dateStr);
-      return isNaN(d.getTime()) ? String(dateStr) : d.toLocaleDateString("vi-VN");
-    } catch {
-      return String(dateStr);
-    }
-  };
-
-  // Handlers mở modal khóa/mở khóa (UC-60.2)
+  // Handlers mở modal khóa/mở khóa 
   const handleOpenToggleStatus = (customer: Customer) => {
     setCustomerToToggle(customer);
     setIsStatusModalOpen(true);
@@ -112,34 +102,34 @@ export default function AdminCustomersPage() {
 
       toast.success(
         newStatus === "LOCKED"
-          ? `Đã khóa tài khoản khách hàng ${targetCustomer.fullName}.`
-          : `Đã mở khóa tài khoản khách hàng ${targetCustomer.fullName}.`
+          ? `Locked customer account for ${targetCustomer.fullName}.`
+          : `Unlocked customer account for ${targetCustomer.fullName}.`
       );
 
       // Đồng bộ lại danh sách từ máy chủ
       await mutate();
     } catch (err: any) {
-      toast.error("Thao tác thất bại", err.message);
+      toast.error("Action failed", err.message);
     }
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 text-zinc-100">
+    <div className="w-full space-y-6 text-zinc-100">
       {/* Header & Breadcrumb */}
       <div className="flex flex-col gap-3">
-        <nav aria-label="Đường dẫn" className="flex items-center gap-1.5 text-sm text-zinc-400">
-          <span className="hover:text-zinc-200 transition-colors">Quản trị hệ thống</span>
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-zinc-400">
+          <span className="hover:text-zinc-200 transition-colors">System Admin</span>
           <ChevronRight size={14} className="text-zinc-600" />
-          <span className="text-white font-medium">Danh sách khách hàng</span>
+          <span className="text-white font-medium">Customer Directory</span>
         </nav>
 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <h1 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
-              Danh sách khách hàng
+              Customer Directory
             </h1>
             <p className="max-w-2xl text-sm text-zinc-400">
-              Tra cứu hồ sơ khách hàng trên hệ thống, quản lý và kiểm soát trạng thái hoạt động tài khoản.
+              Search customer profiles across the system, manage records and control account activity status.
             </p>
           </div>
         </div>
@@ -149,7 +139,7 @@ export default function AdminCustomersPage() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-4 flex items-center justify-between shadow-xs">
           <div>
-            <p className="text-xs font-medium text-zinc-400">Tổng số khách hàng</p>
+            <p className="text-xs font-medium text-zinc-400">Total Customers</p>
             <h3 className="text-2xl font-bold text-white mt-1 tabular-nums">{summaryStats.total}</h3>
           </div>
           <div className="w-9 h-9 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-300 flex items-center justify-center">
@@ -159,7 +149,7 @@ export default function AdminCustomersPage() {
 
         <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-4 flex items-center justify-between shadow-xs">
           <div>
-            <p className="text-xs font-medium text-zinc-400">Đang hoạt động</p>
+            <p className="text-xs font-medium text-zinc-400">Active</p>
             <h3 className="text-2xl font-bold text-emerald-400 mt-1 tabular-nums">{summaryStats.active}</h3>
           </div>
           <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
@@ -169,7 +159,7 @@ export default function AdminCustomersPage() {
 
         <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-4 flex items-center justify-between shadow-xs">
           <div>
-            <p className="text-xs font-medium text-zinc-400">Đã bị khóa</p>
+            <p className="text-xs font-medium text-zinc-400">Locked</p>
             <h3 className="text-2xl font-bold text-rose-400 mt-1 tabular-nums">{summaryStats.locked}</h3>
           </div>
           <div className="w-9 h-9 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center">
@@ -190,7 +180,7 @@ export default function AdminCustomersPage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm theo mã, họ tên, email, SĐT..."
+            placeholder="Search by code, full name, email, phone..."
             className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg pl-9 pr-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
           />
         </div>
@@ -205,9 +195,9 @@ export default function AdminCustomersPage() {
             }}
             className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-white/25 transition-colors cursor-pointer"
           >
-            <option value="ALL">Trạng thái: Tất cả</option>
-            <option value="ACTIVE">Đang hoạt động</option>
-            <option value="LOCKED">Đã khóa</option>
+            <option value="ALL">Status: All</option>
+            <option value="ACTIVE">Active</option>
+            <option value="LOCKED">Locked</option>
           </select>
         </div>
       </div>
@@ -220,7 +210,7 @@ export default function AdminCustomersPage() {
           <div className="p-16 text-center flex flex-col items-center justify-center gap-3">
             <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
             <p className="text-xs text-zinc-400 font-medium">
-              Đang tải danh sách khách hàng...
+              Loading customer directory...
             </p>
           </div>
         ) : customerList.length === 0 ? (
@@ -228,9 +218,9 @@ export default function AdminCustomersPage() {
             <div className="w-10 h-10 rounded-lg bg-white/[0.04] border border-white/[0.08] mx-auto flex items-center justify-center text-zinc-400 mb-3">
               <Users className="w-5 h-5" />
             </div>
-            <h3 className="text-sm font-semibold text-white">Không tìm thấy khách hàng nào</h3>
+            <h3 className="text-sm font-semibold text-white">No customers found</h3>
             <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
-              Không có dữ liệu phù hợp với bộ lọc hoặc từ khoá tìm kiếm của bạn.
+              No records match your filter criteria or search keyword.
             </p>
             <button
               onClick={() => {
@@ -239,7 +229,7 @@ export default function AdminCustomersPage() {
               }}
               className="mt-4 px-3.5 py-1.5 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-zinc-200 rounded-lg border border-white/[0.08] transition-colors"
             >
-              Đặt lại bộ lọc
+              Reset filters
             </button>
           </div>
         ) : (
@@ -247,12 +237,12 @@ export default function AdminCustomersPage() {
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-white/[0.07] bg-white/[0.02] text-zinc-400 text-[11px] font-semibold">
-                  <th className="py-3 px-4 whitespace-nowrap min-w-[240px]">Khách hàng</th>
-                  <th className="py-3 px-4 whitespace-nowrap min-w-[140px]">Giới tính & ngày sinh</th>
-                  <th className="py-3 px-4 whitespace-nowrap min-w-[180px]">Địa chỉ</th>
-                  <th className="py-3 px-4 whitespace-nowrap min-w-[130px]">Ngày tham gia</th>
-                  <th className="py-3 px-4 whitespace-nowrap min-w-[160px]">Trạng thái</th>
-                  <th className="py-3 px-4 whitespace-nowrap text-right min-w-[100px]">Thao tác</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[240px]">Customer</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[140px]">Gender & DOB</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[180px]">Address</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[130px]">Joined Date</th>
+                  <th className="py-3 px-4 whitespace-nowrap min-w-[160px]">Status</th>
+                  <th className="py-3 px-4 whitespace-nowrap text-right min-w-[100px]">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.04]">
@@ -315,7 +305,7 @@ export default function AdminCustomersPage() {
                             {GENDER_CONFIG[customer.gender]?.label || customer.gender}
                           </span>
                           <div className="text-[11px] text-zinc-500">
-                            {customer.dob ? formatDate(customer.dob) : "Chưa cập nhật"}
+                            {customer.dob ? formatDate(customer.dob) : "Not updated"}
                           </div>
                         </div>
                       </td>
@@ -349,10 +339,10 @@ export default function AdminCustomersPage() {
                                 setIsReasonModalOpen(true);
                               }}
                               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-500/10 hover:bg-rose-500/20 text-[10px] font-medium text-rose-400 border border-rose-500/20 transition-colors cursor-pointer"
-                              title="Bấm để xem lý do chi tiết"
+                              title="Click to view lock reason details"
                             >
                               <AlertCircle className="w-3 h-3 text-rose-400" />
-                              <span>Lý do</span>
+                              <span>Reason</span>
                             </button>
                           )}
                         </div>
@@ -371,8 +361,8 @@ export default function AdminCustomersPage() {
                             }`}
                             title={
                               customer.status === "ACTIVE"
-                                ? "Khóa tài khoản"
-                                : "Mở khóa tài khoản"
+                                ? "Lock Account"
+                                : "Unlock Account"
                             }
                           >
                             {customer.status === "ACTIVE" ? (
@@ -394,7 +384,7 @@ export default function AdminCustomersPage() {
         {/* Footer Phân trang */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] p-3.5 text-xs text-zinc-400 bg-white/[0.01]">
           <p>
-            Hiển thị {customerList.length} / {totalCount} bản ghi
+            Showing {customerList.length} of {totalCount} records
           </p>
 
           <div className="flex items-center gap-2">
@@ -403,23 +393,23 @@ export default function AdminCustomersPage() {
               disabled={currentPage <= 1 || isFetching}
               className="px-3 py-1 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              Trước
+              Previous
             </button>
             <span className="px-1 text-zinc-400 tabular-nums">
-              Trang {currentPage} / {totalPages}
+              Page {currentPage} of {totalPages}
             </span>
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage >= totalPages || isFetching}
               className="px-3 py-1 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              Sau
+              Next
             </button>
           </div>
         </div>
       </div>
 
-      {/* Modal xác nhận Khóa / Mở khóa tài khoản (UC-60.2) */}
+      {/* Modal xác nhận Khóa / Mở khóa tài khoản  */}
       <CustomerStatusModal
         customer={customerToToggle}
         isOpen={isStatusModalOpen}

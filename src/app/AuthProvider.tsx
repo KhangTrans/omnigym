@@ -25,19 +25,20 @@ export function getRedirectPathByRole(user: User | null | undefined): string {
   if (!user) return "/login";
   const role = (user.role || "").toUpperCase();
   const roles = (user.roles || []).map((r) => r.toUpperCase());
+  const allRoles = Array.from(new Set([role, ...roles]));
 
-  if (
-    role === "ADMIN" ||
-    role === "SYSTEM_ADMIN" ||
-    role === "MANAGER" ||
-    role === "STAFF" ||
-    roles.includes("ADMIN") ||
-    roles.includes("SYSTEM_ADMIN") ||
-    roles.includes("MANAGER") ||
-    roles.includes("STAFF")
-  ) {
+  const isAdminOrManager =
+    allRoles.includes("ADMIN") ||
+    allRoles.includes("SYSTEM_ADMIN") ||
+    allRoles.includes("MANAGER");
+
+  const isStaff = allRoles.includes("STAFF");
+
+  // Quan tri vien, Quan ly hoac Nhan vien le tan (STAFF) deu chuyen vao Dashboard tuong ung
+  if (isAdminOrManager || isStaff) {
     return "/admin/dashboard";
   }
+
   if (role === "TRAINER" || roles.includes("TRAINER")) {
     // Nếu hồ sơ HLV đang chờ duyệt (PENDING) hoặc chưa kích hoạt, điều hướng tới xem hồ sơ cá nhân thay vì Dashboard
     const approvalStatus = (user.approvalStatus || "").toUpperCase();
@@ -228,6 +229,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     router.push(isExpired ? "/login?session_expired=true" : "/login");
     router.refresh();
   }, [router]);
+
+  // Lắng nghe sự kiện storage để đồng bộ trạng thái đăng nhập giữa các Tab
+  useEffect(() => {
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === "omnigym_user" && e.newValue) {
+        try {
+          const updatedUser = JSON.parse(e.newValue);
+          setUser(updatedUser);
+          setIsSignedIn(true);
+        } catch {
+          // ignore
+        }
+      } else if (e.key === "omnigym_token" && !e.newValue) {
+        setUser(null);
+        setIsSignedIn(false);
+      }
+    };
+    window.addEventListener("storage", handleStorageChange);
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+    };
+  }, []);
 
   // Lắng nghe sự kiện phiên đăng nhập hết hạn từ api-client hoặc refreshTokens
   useEffect(() => {

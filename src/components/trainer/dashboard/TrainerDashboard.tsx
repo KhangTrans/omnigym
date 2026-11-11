@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
+import useSWR from "swr";
 import {
-  AlertTriangle,
   Award,
   CalendarCheck,
   CalendarDays,
@@ -15,7 +15,6 @@ import {
 
 import { useAuth } from "@/app/AuthProvider";
 import {
-  ActivityList,
   Avatar,
   ButtonLink,
   Grid,
@@ -23,191 +22,185 @@ import {
   Panel,
   TextLink,
 } from "@/components/ops/kit";
-import { SimpleBarChart } from "@/components/shared/charts";
 import { StatCard } from "@/components/shared/StatCard";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { formatDate } from "@/lib/format";
+import type { MyTrainerCustomer } from "../customers/types";
+import type { TrainerCertificateItem } from "../certificates/TrainerCertificates";
 
-// Data Source: Dữ liệu mẫu (sau này thay bằng API: /api/trainer/dashboard)
-import {
-  ACTIVITY,
-  CERTIFICATES,
-  CUSTOMERS,
-  ME,
-  RESCHEDULES,
-  SESSIONS,
-  WEEKLY_COMPLETED,
-  findCustomer,
-} from "@/lib/mock/trainer";
+interface TrainerPersonalScheduleResponse {
+  totalSessions: number;
+  scheduledSessions: number;
+  completedSessions: number;
+  rescheduledSessions: number;
+  cancelledSessions: number;
+  sessions: Array<{
+    sessionId: string;
+    customerName: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    status: string;
+    focusArea?: string;
+  }>;
+}
 
 export function TrainerDashboard() {
   const { user } = useAuth();
-  const trainerName = user?.fullName || ME.name;
+  const trainerName = user?.fullName || "Personal Trainer";
 
-  // Lấy danh sách buổi tập hôm nay (thay bằng query theo ngày thực tế khi gắn API)
-  const today = SESSIONS.filter((s) => s.date === "2026-09-25");
-  const stalled = CUSTOMERS.filter((c) => c.status === "warning");
+  // 1. Fetch real customer list
+  const { data: customers = [] } = useSWR<MyTrainerCustomer[]>(
+    "/api/trainers/me/customers"
+  );
+
+  // 2. Fetch real certificate list
+  const { data: certificates = [] } = useSWR<TrainerCertificateItem[]>(
+    "/api/trainers/certificates"
+  );
+
+  // 3. Fetch real schedule
+  const { data: scheduleData } = useSWR<TrainerPersonalScheduleResponse>(
+    "/api/trainers/me/schedules"
+  );
+
+  // Today's sessions
+  const todayStr = useMemo(() => new Date().toISOString().split("T")[0], []);
+  const todaySessions = useMemo(() => {
+    if (!scheduleData?.sessions) return [];
+    return scheduleData.sessions.filter((s) => s.date === todayStr);
+  }, [scheduleData, todayStr]);
+
+  // Certificates pending review
+  const pendingCerts = useMemo(() => {
+    return certificates.filter((c) => (c.status || "").toUpperCase() === "PENDING");
+  }, [certificates]);
+
+  const activeCustomersCount = customers.filter(
+    (c) => (c.status || "").toUpperCase() === "ACTIVE"
+  ).length;
 
   return (
     <OPage
       area="trainer"
-      title="Tổng quan huấn luyện viên"
-      description={`Chào ${trainerName}, hôm nay thứ Sáu 25/09/2026 bạn có ${today.length} buổi hướng dẫn.`}
+      title="Personal Trainer Dashboard"
+      description={`Hello ${trainerName}, you have ${todaySessions.length} training session${todaySessions.length === 1 ? "" : "s"} scheduled today.`}
       actions={
         <ButtonLink to="/trainer/calendar">
-          <CalendarDays className="size-4" /> Xem lịch
+          <CalendarDays className="size-4" /> View Schedule
         </ButtonLink>
       }
     >
       <Grid cols={4}>
         <StatCard
-          label="Tổng số học viên"
-          value={String(CUSTOMERS.length)}
-          hint="5 đang hoạt động"
+          label="Total Clients"
+          value={String(customers.length)}
+          hint={`${activeCustomersCount} active`}
           icon={Users}
         />
         <StatCard
-          label="Buổi đã hoàn thành"
-          value="164"
-          hint="Tháng 9: 83 buổi"
-          trend={{ value: "+8%", direction: "up" }}
+          label="Completed Sessions"
+          value={String(scheduleData?.completedSessions ?? 0)}
+          hint="Total completed sessions"
           icon={CheckCircle2}
         />
         <StatCard
-          label="Yêu cầu đổi lịch chờ"
-          value={String(RESCHEDULES.filter((r) => r.status === "pending").length)}
-          hint="Cần phản hồi trong 24 giờ"
+          label="Reschedule Requests"
+          value={String(scheduleData?.rescheduledSessions ?? 0)}
+          hint="Sessions rescheduled"
           icon={CalendarCheck}
         />
         <StatCard
-          label="Đánh giá trung bình"
-          value={`${ME.rating}/5`}
-          hint={`${ME.reviewCount} lượt đánh giá`}
+          label="Certifications"
+          value={String(certificates.length)}
+          hint={`${pendingCerts.length} pending review`}
           icon={Star}
         />
       </Grid>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Panel
-          title="Lịch huấn luyện hôm nay"
+          title="Today's Training Schedule"
           className="lg:col-span-2"
-          action={<TextLink to="/trainer/calendar">Toàn bộ lịch</TextLink>}
+          action={<TextLink to="/trainer/calendar">Full Schedule</TextLink>}
         >
-          <ul className="divide-y divide-zinc-800/40">
-            {today.map((s) => {
-              const c = findCustomer(s.customerId);
-              return (
-                <li key={s.id} className="flex flex-wrap items-center gap-3 py-3">
+          {todaySessions.length === 0 ? (
+            <div className="py-8 text-center text-xs text-zinc-500">
+              You have no training sessions scheduled today.
+            </div>
+          ) : (
+            <ul className="divide-y divide-zinc-800/40">
+              {todaySessions.map((s) => (
+                <li key={s.sessionId} className="flex flex-wrap items-center gap-3 py-3">
                   <div className="w-24 text-sm font-semibold text-emerald-400 font-mono">
-                    {s.start}–{s.end}
+                    {s.startTime}–{s.endTime}
                   </div>
-                  <Avatar name={c.name} />
+                  <Avatar name={s.customerName} />
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-white text-sm">{c.name}</p>
+                    <p className="font-semibold text-white text-sm">{s.customerName}</p>
                     <p className="text-xs text-zinc-400">
-                      {s.focus} · {s.room}
+                      {s.focusArea || "1-on-1 Personal Training"}
                     </p>
                   </div>
-                  <StatusBadge status={s.status} />
-                  {s.status === "scheduled" ? (
+                  <StatusBadge status={s.status.toLowerCase()} />
+                  {s.status.toUpperCase() === "SCHEDULED" ? (
                     <ButtonLink
                       variant="outline"
-                      to="/trainer/live-sessions/$id"
-                      params={{ id: s.id }}
+                      to="/trainer/calendar"
                     >
-                      Bắt đầu
+                      Details
                     </ButtonLink>
                   ) : null}
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          )}
         </Panel>
 
-        <Panel title="Chứng chỉ đang chờ duyệt">
-          {CERTIFICATES.filter((c) => c.status === "pending").map((c) => (
-            <div
-              key={c.id}
-              className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 space-y-1"
-            >
-              <p className="font-semibold text-white text-sm">{c.name}</p>
-              <p className="text-xs text-zinc-400">
-                Gửi ngày {formatDate(c.issued)} · {c.issuer}
-              </p>
-              <div className="mt-2">
-                <TextLink to="/trainer/certificates/$id" params={{ id: c.id }}>
-                  Xem chi tiết
-                </TextLink>
-              </div>
+        <Panel title="Certifications Pending Review">
+          {pendingCerts.length === 0 ? (
+            <div className="py-8 text-center text-xs text-zinc-500">
+              No certifications pending review.
             </div>
-          ))}
-          <p className="mt-3 text-xs text-zinc-400">
-            1 chứng chỉ hết hạn, 1 bị từ chối cần tải lại.
-          </p>
-        </Panel>
-      </div>
-
-      <Panel title="Cảnh báo chững tiến độ">
-        <div className="grid gap-3 md:grid-cols-2">
-          {stalled.map((c) => (
-            <div
-              key={c.id}
-              className="flex gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4"
-            >
-              <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-400" />
-              <div className="flex-1 text-xs space-y-1">
-                <p className="font-bold text-white text-sm">{c.name}</p>
-                <p className="text-zinc-300">
-                  Cân nặng chỉ thay đổi{" "}
-                  {Math.abs(c.weight - c.startWeight).toFixed(1).replace(".", ",")}{" "}
-                  kg sau {c.sessionsDone} buổi. Mục tiêu: {c.goal.toLowerCase()}.
+          ) : (
+            pendingCerts.map((c) => (
+              <div
+                key={c.id}
+                className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 space-y-1 mb-2"
+              >
+                <p className="font-semibold text-white text-sm">{c.name}</p>
+                <p className="text-xs text-zinc-400">
+                  {c.issueDate ? `Issued: ${formatDate(c.issueDate)} · ` : ""}{c.issuer}
                 </p>
-                <div className="mt-2 flex gap-4 pt-1">
-                  <TextLink to="/trainer/customers/$id" params={{ id: c.id }}>
-                    Xem chỉ số
-                  </TextLink>
-                  <TextLink to="/trainer/customers/$id/ai-plan" params={{ id: c.id }}>
-                    Gợi ý điều chỉnh
+                <div className="mt-2">
+                  <TextLink to="/trainer/certificates/$id" params={{ id: c.id }}>
+                    View Details
                   </TextLink>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </Panel>
+            ))
+          )}
+        </Panel>
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Panel title="Buổi hoàn thành theo tuần" className="lg:col-span-2">
-          <SimpleBarChart
-            data={WEEKLY_COMPLETED}
-            xKey="week"
-            series={[{ key: "sessions", name: "Buổi tập" }]}
-          />
-        </Panel>
-        <Panel title="Thao tác nhanh">
-          <div className="grid gap-2">
+        <Panel title="Quick Actions" className="lg:col-span-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <ButtonLink variant="outline" to="/trainer/lesson-plans/create">
-              <ClipboardList className="size-4 text-zinc-400" /> Tạo giáo án
+              <ClipboardList className="size-4 text-zinc-400" /> Create Lesson Plan
             </ButtonLink>
-            <ButtonLink variant="outline" to="/trainer/reschedule/requests">
-              <CalendarCheck className="size-4 text-zinc-400" /> Xử lý đổi lịch
+            <ButtonLink variant="outline" to="/trainer/calendar">
+              <CalendarCheck className="size-4 text-zinc-400" /> View Schedule
             </ButtonLink>
             <ButtonLink variant="outline" to="/trainer/days-off">
-              <CalendarDays className="size-4 text-zinc-400" /> Đăng ký ngày nghỉ
+              <CalendarDays className="size-4 text-zinc-400" /> Request Time Off
             </ButtonLink>
             <ButtonLink variant="outline" to="/trainer/certificates">
-              <Award className="size-4 text-zinc-400" /> Tải chứng chỉ
-            </ButtonLink>
-            <ButtonLink variant="outline" to="/trainer/chat">
-              <MessageSquare className="size-4 text-emerald-400" /> Nhắn học viên
+              <Award className="size-4 text-zinc-400" /> Upload Certificate
             </ButtonLink>
           </div>
         </Panel>
       </div>
-
-      <Panel title="Hoạt động gần đây">
-        <ActivityList items={ACTIVITY} />
-      </Panel>
     </OPage>
   );
 }

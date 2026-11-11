@@ -17,10 +17,39 @@ interface MedicalHistoryStepProps {
   onChange: (data: MedicalHistoryData) => void;
 }
 
+const COMMON_DIGESTIVE_OPTIONS = [
+  { id: "No digestive conditions", label: "No digestive conditions (Normal)" },
+  { id: "Acid Reflux / GERD", label: "Stomach ache / Acid reflux (GERD)" },
+  { id: "Irritable Bowel Syndrome (IBS)", label: "Irritable Bowel Syndrome (IBS)" },
+  { id: "Colitis / Poor Digestion", label: "Colitis / Poor digestion" },
+  { id: "Chronic Bloating / Indigestion", label: "Chronic bloating / Indigestion" },
+  { id: "Other", label: "Other condition" },
+];
+
 export default function MedicalHistoryStep({
   data,
   onChange,
 }: MedicalHistoryStepProps) {
+  const handleToggleDigestive = (optionId: string) => {
+    let current = Array.isArray(data.digestiveConditions) ? [...data.digestiveConditions] : [];
+    if (optionId === "No digestive conditions") {
+      updateField("digestiveConditions", ["No digestive conditions"]);
+      return;
+    }
+
+    current = current.filter((id) => id !== "No digestive conditions");
+    if (current.includes(optionId)) {
+      current = current.filter((id) => id !== optionId);
+    } else {
+      current.push(optionId);
+    }
+
+    if (current.length === 0) {
+      current = ["No digestive conditions"];
+    }
+    updateField("digestiveConditions", current);
+  };
+
   const updateField = <K extends keyof MedicalHistoryData>(
     field: K,
     value: MedicalHistoryData[K]
@@ -33,22 +62,21 @@ export default function MedicalHistoryStep({
 
   return (
     <div className="space-y-6">
-      {/* Header hướng dẫn */}
+      {/* Header guidance */}
       <div className="rounded-xl border border-blue-500/20 bg-blue-500/10 p-4 text-blue-200">
         <div className="flex items-start gap-3">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-blue-400" />
           <div className="text-sm leading-relaxed">
             <span className="font-semibold text-blue-300">
-              Lưu ý quan trọng vì sự an toàn của bạn:
+              Important note for your safety:
             </span>{" "}
-            Thông tin sức khỏe giúp huấn luyện viên và hệ thống nắm bắt tình trạng
-            thể chất hiện tại, từ đó thiết kế giáo án phù hợp và chủ động loại bỏ
-            các bài tập có thể gây nguy hiểm cho bạn.
+            Health information helps personal trainers and our system assess your physical baseline,
+            customize training plans appropriately, and proactively filter out potentially unsafe exercises.
           </div>
         </div>
       </div>
 
-      {/* 1. Tiền sử tim mạch */}
+      {/* 1. Cardiovascular history */}
       <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm transition hover:border-white/20">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -57,11 +85,10 @@ export default function MedicalHistoryStep({
             </div>
             <div>
               <h3 className="text-sm font-semibold text-zinc-100">
-                1. Tiền sử tim mạch & tuần hoàn
+                1. Cardiovascular & Circulatory History
               </h3>
               <p className="text-xs text-zinc-400">
-                Bạn có từng được chẩn đoán bệnh tim, đau thắt ngực, rối loạn nhịp
-                tim hoặc gia đình có tiền sử tim mạch?
+                Have you been diagnosed with heart conditions, angina, arrhythmia, or have a family history of heart disease?
               </p>
             </div>
           </div>
@@ -77,10 +104,7 @@ export default function MedicalHistoryStep({
                 : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
-            {!data.hasCardiovascularIssues && (
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-            )}
-            Không có tiền sử
+{!data.hasCardiovascularIssues && <CheckCircle2 className="h-4 w-4 text-emerald-400" />} No history
           </button>
           <button
             type="button"
@@ -91,15 +115,12 @@ export default function MedicalHistoryStep({
                 : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
-            {data.hasCardiovascularIssues && (
-              <AlertTriangle className="h-4 w-4 text-rose-400" />
-            )}
-            Có tiền sử bệnh tim
+{data.hasCardiovascularIssues && <AlertTriangle className="h-4 w-4 text-rose-400" />} Has heart condition history
           </button>
         </div>
       </div>
 
-      {/* 2. Tiền sử hô hấp & hen suyễn */}
+      {/* 2. Respiratory & Asthma */}
       <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm transition hover:border-white/20">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -108,10 +129,10 @@ export default function MedicalHistoryStep({
             </div>
             <div>
               <h3 className="text-sm font-semibold text-zinc-100">
-                2. Hô hấp & Hen suyễn
+                2. Respiratory & Asthma
               </h3>
               <p className="text-xs text-zinc-400">
-                Bạn có tiền sử hen suyễn, khó thở khi gắng sức hoặc các vấn đề hô hấp mãn tính?
+                Do you have a history of asthma, shortness of breath during exertion, or chronic respiratory conditions?
               </p>
             </div>
           </div>
@@ -127,10 +148,7 @@ export default function MedicalHistoryStep({
                 : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
-            {!data.hasAsthmaOrRespiratory && (
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-            )}
-            Không có vấn đề hô hấp
+{!data.hasAsthmaOrRespiratory && <CheckCircle2 className="h-4 w-4 text-emerald-400" />} No respiratory issues
           </button>
           <button
             type="button"
@@ -141,15 +159,12 @@ export default function MedicalHistoryStep({
                 : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
-            {data.hasAsthmaOrRespiratory && (
-              <AlertTriangle className="h-4 w-4 text-amber-400" />
-            )}
-            Có hen suyễn / khó thở
+{data.hasAsthmaOrRespiratory && <AlertTriangle className="h-4 w-4 text-amber-400" />} Has asthma / shortness of breath
           </button>
         </div>
       </div>
 
-      {/* 3. Chỉ số huyết áp */}
+      {/* 3. Blood Pressure */}
       <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm transition hover:border-white/20">
         <div className="mb-3 flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-indigo-400">
@@ -157,10 +172,10 @@ export default function MedicalHistoryStep({
           </div>
           <div>
             <h3 className="text-sm font-semibold text-zinc-100">
-              3. Tình trạng huyết áp thường ngày
+              3. Blood Pressure Status
             </h3>
             <p className="text-xs text-zinc-400">
-              Chọn mức huyết áp phổ biến khi đo định kỳ của bạn
+              Select your typical blood pressure reading
             </p>
           </div>
         </div>
@@ -170,20 +185,20 @@ export default function MedicalHistoryStep({
             [
               {
                 id: "NORMAL",
-                label: "Bình thường",
-                desc: "Khoảng 110-120/70-80 mmHg",
+                label: "Normal",
+                desc: "Around 110-120/70-80 mmHg",
                 color: "emerald",
               },
               {
                 id: "HIGH",
-                label: "Huyết áp cao",
-                desc: "Trên 140/90 mmHg hoặc đang uống thuốc",
+                label: "High Blood Pressure",
+                desc: "Above 140/90 mmHg or taking medication",
                 color: "rose",
               },
               {
                 id: "LOW",
-                label: "Huyết áp thấp",
-                desc: "Dưới 90/60 mmHg, dễ hoa mắt khi đổi tư thế",
+                label: "Low Blood Pressure",
+                desc: "Below 90/60 mmHg, prone to dizziness on sudden position change",
                 color: "amber",
               },
             ] as const
@@ -231,7 +246,7 @@ export default function MedicalHistoryStep({
         </div>
       </div>
 
-      {/* 4. Chấn thương xương khớp & Cột sống */}
+      {/* 4. Bone & Joint / Spinal Injuries */}
       <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm transition hover:border-white/20">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -240,10 +255,10 @@ export default function MedicalHistoryStep({
             </div>
             <div>
               <h3 className="text-sm font-semibold text-zinc-100">
-                4. Tiền sử chấn thương xương khớp & Cột sống
+                4. Joint & Spinal Injury History
               </h3>
               <p className="text-xs text-zinc-400">
-                Bạn có từng bị chấn thương ở lưng, cột sống, vai, đầu gối, cổ chân?
+                Have you ever suffered injuries to your back, spine, shoulders, knees, or ankles?
               </p>
             </div>
           </div>
@@ -266,10 +281,7 @@ export default function MedicalHistoryStep({
                 : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
-            {!data.hasSpineOrJointInjuries && (
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-            )}
-            Xương khớp khỏe mạnh
+{!data.hasSpineOrJointInjuries && <CheckCircle2 className="h-4 w-4 text-emerald-400" />} Healthy joints & spine
           </button>
           <button
             type="button"
@@ -280,29 +292,26 @@ export default function MedicalHistoryStep({
                 : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
             }`}
           >
-            {data.hasSpineOrJointInjuries && (
-              <AlertTriangle className="h-4 w-4 text-amber-400" />
-            )}
-            Có tiền sử chấn thương
+{data.hasSpineOrJointInjuries && <AlertTriangle className="h-4 w-4 text-amber-400" />} Has injury history
           </button>
         </div>
 
-        {/* Khối nhập chi tiết chấn thương nếu chọn Có */}
+        {/* Injury details if yes */}
         {data.hasSpineOrJointInjuries && (
           <div className="mt-4 space-y-3 rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
             <label className="block text-xs font-medium text-amber-300">
-              Chi tiết chấn thương hoặc các vị trí đau nhức cần lưu ý: <span className="text-rose-400">*</span>
+              Injury details or specific painful areas to note: <span className="text-rose-400">*</span>
             </label>
             <textarea
               id="injuryDetailsInput"
               rows={3}
               value={data.injuryDetails || ""}
               onChange={(e) => updateField("injuryDetails", e.target.value)}
-              placeholder="Ví dụ: Đau mỏi thắt lưng L4-L5 khi ngồi lâu, khớp gối phải từng đứt dây chằng chéo trước năm 2023..."
+              placeholder="e.g. Lower back pain at L4-L5 when sitting for long periods, right knee ACL tear in 2023..."
               className="w-full rounded-xl border border-amber-500/30 bg-[#090d14] px-3.5 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-amber-400"
             />
 
-            {/* Cờ cảnh báo chấn thương nặng */}
+            {/* Severe injury flag */}
             <div className="mt-3 flex items-start gap-3 rounded-xl border border-rose-500/30 bg-rose-950/20 p-3">
               <input
                 id="severeInjuryFlag"
@@ -318,15 +327,77 @@ export default function MedicalHistoryStep({
                 className="cursor-pointer text-xs leading-relaxed text-zinc-200"
               >
                 <span className="font-semibold text-rose-400">
-                  Cảnh báo chấn thương nặng / Thoát vị đĩa đệm:
+                  Severe Injury / Disc Herniation Warning:
                 </span>{" "}
-                Tích chọn nếu bạn có chấn thương nghiêm trọng hoặc từng phẫu thuật
-                xương khớp cần hạn chế tối đa các bài tập dồn lực trực tiếp lên
-                cột sống (Squat tạ nặng, Deadlift).
+                Check this if you have severe injuries or orthopedic surgeries requiring strict avoidance of spinal axial loading (heavy squats, deadlifts).
               </label>
             </div>
           </div>
         )}
+      </div>
+      {/* 5. Digestive & Gastrointestinal Conditions */}
+      <div className="rounded-2xl border border-white/[0.07] bg-[#111622] p-5 shadow-sm transition hover:border-white/20">
+        <div className="mb-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-amber-400">
+              <Stethoscope className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-zinc-100 flex items-center gap-1.5">
+                5. Gastrointestinal & Digestive Conditions
+                <span className="text-rose-400 text-xs">*</span>
+              </h3>
+              <p className="text-xs text-zinc-400">
+                Select any digestive issues (Required - helps tailor meal timing and avoid discomfort)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+          {COMMON_DIGESTIVE_OPTIONS.map((item) => {
+            const isSelected = data.digestiveConditions?.includes(item.id);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleToggleDigestive(item.id)}
+                className={`flex items-center justify-between rounded-xl border p-3 text-left transition cursor-pointer text-xs font-medium ${
+                  isSelected
+                    ? item.id === "No digestive conditions"
+                      ? "border-emerald-400 bg-white/[0.05] text-white"
+                      : "border-amber-500 bg-amber-500/10 text-amber-200"
+                    : "border-white/[0.08] bg-[#090d14] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
+                }`}
+              >
+                <span>{item.label}</span>
+                {isSelected && (
+                  <CheckCircle2
+                    className={`h-4 w-4 shrink-0 ${
+                      item.id === "No digestive conditions"
+                        ? "text-emerald-400"
+                        : "text-amber-400"
+                    }`}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Additional input for digestive conditions */}
+        <div className="mt-3.5 space-y-1.5">
+          <label className="block text-[11px] font-medium text-zinc-300">
+            Additional notes or specify other digestive symptoms:
+          </label>
+          <input
+            type="text"
+            value={data.digestiveDetails || ""}
+            onChange={(e) => updateField("digestiveDetails", e.target.value)}
+            placeholder="e.g. Mild bloating after meals, past history of stomach ulcers..."
+            className="w-full rounded-xl border border-white/[0.08] bg-[#090d14] px-3.5 py-2 text-xs text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-amber-400"
+          />
+        </div>
       </div>
     </div>
   );

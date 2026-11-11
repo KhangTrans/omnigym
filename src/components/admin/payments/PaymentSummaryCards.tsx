@@ -2,6 +2,7 @@
 
 import { Receipt, DollarSign, Clock } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatCurrency } from "@/lib/format";
 
 export interface PaymentSummaryData {
   totalTransactions: number;
@@ -19,13 +20,6 @@ interface PaymentSummaryCardsProps {
 }
 
 export function PaymentSummaryCards({ summary, loading }: PaymentSummaryCardsProps) {
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-    }).format(amount);
-  };
-
   if (loading) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
@@ -50,25 +44,25 @@ export function PaymentSummaryCards({ summary, loading }: PaymentSummaryCardsPro
 
   const cards = [
     {
-      title: "Tổng số giao dịch",
+      title: "Total Transactions",
       value: summary ? summary.totalTransactions.toLocaleString("vi-VN") : "0",
       description: summary
-        ? `${summary.paidCount} thành công, ${summary.pendingCount} đang chờ`
-        : "Đang tải dữ liệu",
+        ? `${summary.paidCount} successful, ${summary.pendingCount} pending`
+        : "Loading data...",
       icon: Receipt,
       highlight: false,
     },
     {
-      title: "Doanh thu thực thu",
+      title: "Realized Revenue",
       value: summary ? formatCurrency(summary.totalRevenue) : "0 ₫",
-      description: "Tổng tiền thu từ các giao dịch thành công",
+      description: "Total amount collected from successful transactions",
       icon: DollarSign,
       highlight: true,
     },
     {
-      title: "Chờ thanh toán",
-      value: summary ? `${summary.pendingCount.toLocaleString("vi-VN")} đơn` : "0 đơn",
-      description: "Đang chờ hội viên thanh toán PayOS",
+      title: "Pending Payments",
+      value: summary ? `${summary.pendingCount.toLocaleString("en-US")} orders` : "0 orders",
+      description: "Awaiting member payment completion via PayOS",
       icon: Clock,
       highlight: false,
     },

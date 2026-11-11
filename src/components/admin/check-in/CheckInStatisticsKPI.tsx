@@ -67,10 +67,10 @@ export function CheckInStatisticsKPI({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[11px] sm:text-xs font-medium text-zinc-400 uppercase tracking-wider truncate">
-              Tổng Lượt Check-in
+              Total Check-ins
             </p>
             <p className="text-2xl sm:text-3xl font-bold text-white mt-1 tracking-tight tabular-nums">
-              {totalCheckIns.toLocaleString("vi-VN")}
+              {totalCheckIns.toLocaleString("en-US")}
             </p>
           </div>
           <div className="p-2 sm:p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400 shrink-0">
@@ -79,7 +79,7 @@ export function CheckInStatisticsKPI({
         </div>
 
         <div className="mt-4 pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs gap-1">
-          <span className="text-zinc-400 truncate">vs Kỳ trước:</span>
+          <span className="text-zinc-400 truncate">vs Previous Period:</span>
           {periodGrowthRate !== null ? (
             <div
               className={`flex items-center gap-1 font-semibold px-2 py-0.5 rounded-full text-[11px] whitespace-nowrap shrink-0 tabular-nums ${
@@ -102,7 +102,7 @@ export function CheckInStatisticsKPI({
               </span>
             </div>
           ) : (
-            <span className="text-zinc-500 text-[11px] whitespace-nowrap">Mới bắt đầu</span>
+            <span className="text-zinc-500 text-[11px] whitespace-nowrap">New baseline</span>
           )}
         </div>
       </div>
@@ -113,7 +113,7 @@ export function CheckInStatisticsKPI({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <p className="text-[11px] sm:text-xs font-medium text-zinc-400 uppercase tracking-wider truncate">
-                Khung Giờ Cao Điểm
+                Peak Traffic Hour
               </p>
               <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
                 Peak
@@ -129,9 +129,9 @@ export function CheckInStatisticsKPI({
         </div>
 
         <div className="mt-4 pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs gap-1">
-          <span className="text-zinc-400 truncate">Lưu lượng giờ đỉnh:</span>
+          <span className="text-zinc-400 truncate">Peak hour volume:</span>
           <div className="flex items-center gap-1 font-medium text-zinc-200 whitespace-nowrap shrink-0 tabular-nums">
-            <span className="text-amber-400">{peakHourCheckIns} lượt</span>
+            <span className="text-amber-400">{peakHourCheckIns} visits</span>
             <span className="text-zinc-500 text-[11px]">({peakHourPercentage}%)</span>
           </div>
         </div>
@@ -142,10 +142,10 @@ export function CheckInStatisticsKPI({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[11px] sm:text-xs font-medium text-zinc-400 uppercase tracking-wider truncate">
-              Hội Viên Điểm Danh
+              Unique Members
             </p>
             <p className="text-2xl sm:text-3xl font-bold text-white mt-1 tracking-tight tabular-nums">
-              {uniqueMembers.toLocaleString("vi-VN")}
+              {uniqueMembers.toLocaleString("en-US")}
             </p>
           </div>
           <div className="p-2 sm:p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shrink-0">
@@ -154,9 +154,9 @@ export function CheckInStatisticsKPI({
         </div>
 
         <div className="mt-4 pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs gap-1">
-          <span className="text-zinc-400 truncate">TB mỗi ngày:</span>
+          <span className="text-zinc-400 truncate">Daily Average:</span>
           <span className="font-medium text-zinc-200 bg-[#090d14] px-2 py-0.5 rounded border border-white/[0.08] whitespace-nowrap shrink-0 tabular-nums">
-            {averageDailyCheckIns} lượt
+            {averageDailyCheckIns} visits
           </span>
         </div>
       </div>
@@ -166,7 +166,7 @@ export function CheckInStatisticsKPI({
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[11px] sm:text-xs font-medium text-zinc-400 uppercase tracking-wider truncate">
-              Tỷ Lệ Hợp Lệ
+              Pass Validation Rate
             </p>
             <p className="text-2xl sm:text-3xl font-bold text-white mt-1 tracking-tight tabular-nums">
               {successRate}%
@@ -178,11 +178,11 @@ export function CheckInStatisticsKPI({
         </div>
 
         <div className="mt-4 pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs gap-1">
-          <span className="text-zinc-400 truncate">Thời lượng TB:</span>
+          <span className="text-zinc-400 truncate">Avg Session Duration:</span>
           <div className="flex items-center gap-1 font-medium text-zinc-200 whitespace-nowrap shrink-0 tabular-nums">
             <Timer className="w-3.5 h-3.5 text-purple-400 shrink-0" />
             <span>
-              {averageDurationMinutes ? `${averageDurationMinutes} phút` : "Đang ghi nhận"}
+              {averageDurationMinutes ? `${averageDurationMinutes} mins` : "Recording"}
             </span>
           </div>
         </div>

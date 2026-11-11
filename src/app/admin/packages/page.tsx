@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import useSWR from "swr";
 import {
   Search,
@@ -17,14 +17,14 @@ import {
 import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
-import { MembershipPackage } from "./types";
-import CreateMembershipPackageModal from "./components/CreateMembershipPackageModal";
-import MembershipPackageDetailModal from "./components/MembershipPackageDetailModal";
-import EditMembershipPackageModal from "./components/EditMembershipPackageModal";
-import CreateTrainerPackageModal from "./components/CreateTrainerPackageModal";
-import TrainerPackageDetailModal from "./components/TrainerPackageDetailModal";
-import EditTrainerPackageModal from "./components/EditTrainerPackageModal";
-import TrainerPackageListTab from "./components/TrainerPackageListTab";
+import { MembershipPackage } from "@/components/admin/packages/types";
+import CreateMembershipPackageModal from "@/components/admin/packages/CreateMembershipPackageModal";
+import MembershipPackageDetailModal from "@/components/admin/packages/MembershipPackageDetailModal";
+import EditMembershipPackageModal from "@/components/admin/packages/EditMembershipPackageModal";
+import CreateTrainerPackageModal from "@/components/admin/packages/CreateTrainerPackageModal";
+import TrainerPackageDetailModal from "@/components/admin/packages/TrainerPackageDetailModal";
+import EditTrainerPackageModal from "@/components/admin/packages/EditTrainerPackageModal";
+import TrainerPackageListTab from "@/components/admin/packages/TrainerPackageListTab";
 
 export default function AdminPackagesPage() {
   const { getAccessToken } = useAuth();
@@ -70,17 +70,15 @@ export default function AdminPackagesPage() {
   }, [search]);
 
   // SWR Cache cho danh sách gói tập hội viên
-  const swrKey = activeTab === "membership"
-    ? [
-        "/api/packages/membership",
-        {
-          search: debouncedSearch.trim() || undefined,
-          isActive: statusFilter !== "ALL" ? statusFilter : undefined,
-          page: currentPage,
-          limit,
-        },
-      ]
-    : null;
+  const swrKey = useMemo(() => {
+    if (activeTab !== "membership") return null;
+    const params = new URLSearchParams();
+    if (debouncedSearch.trim()) params.set("search", debouncedSearch.trim());
+    if (statusFilter !== "ALL") params.set("isActive", statusFilter);
+    params.set("page", String(currentPage));
+    params.set("limit", String(limit));
+    return `/api/packages/membership?${params.toString()}`;
+  }, [activeTab, debouncedSearch, statusFilter, currentPage, limit]);
 
   const { data: result, isLoading, mutate: mutateMembership } = useSWR(swrKey);
 
@@ -98,28 +96,28 @@ export default function AdminPackagesPage() {
   // Convert durationDays to clean month / day display
   const formatDuration = (days: number) => {
     if (!days) return "—";
-    if (days === 365) return "12 tháng";
-    if (days % 30 === 0) return `${days / 30} tháng`;
-    return `${days} ngày`;
+    if (days === 365) return "12 months";
+    if (days % 30 === 0) return `${days / 30} months`;
+    return `${days} days`;
   };
 
   return (
-    <div className="space-y-5 text-zinc-100 font-sans max-w-[1400px] mx-auto pb-12">
+    <div className="space-y-5 text-zinc-100 font-sans w-full pb-12">
       {/* 1. Breadcrumbs */}
       <div className="flex items-center gap-1.5 text-xs text-zinc-400">
-        <span className="hover:text-zinc-300 transition-colors">Quản trị hệ thống</span>
+        <span className="hover:text-zinc-300 transition-colors">Administration</span>
         <span className="text-zinc-600 font-bold">›</span>
-        <span className="text-white font-medium">Gói tập & Dịch vụ</span>
+        <span className="text-white font-medium">Packages & Services</span>
       </div>
 
       {/* 2. Top Header Title & Action Button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-            Quản lý gói tập & dịch vụ
+            Packages & Services Management
           </h1>
           <p className="text-xs text-zinc-400 mt-1">
-            Quản lý bảng giá niêm yết, thời hạn và phân loại gói thẻ hội viên & gói tập huấn luyện viên cá nhân (PT).
+            Manage standard pricing, duration, and classification for membership packages & personal trainer (PT) packages.
           </p>
         </div>
 
@@ -130,7 +128,7 @@ export default function AdminPackagesPage() {
             className="flex items-center gap-1.5 px-3.5 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl transition-colors shadow-xs cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            <span>Tạo gói hội viên</span>
+            <span>Create Membership Package</span>
           </button>
         ) : (
           <button
@@ -139,7 +137,7 @@ export default function AdminPackagesPage() {
             className="flex items-center gap-1.5 px-3.5 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl transition-colors shadow-xs cursor-pointer self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
-            <span>Tạo gói huấn luyện viên</span>
+            <span>Create Trainer Package</span>
           </button>
         )}
       </div>
@@ -156,7 +154,7 @@ export default function AdminPackagesPage() {
           }`}
         >
           <CreditCard className="w-4 h-4 text-zinc-400" />
-          <span>Gói thẻ hội viên</span>
+          <span>Membership Packages</span>
         </button>
 
         <button
@@ -169,7 +167,7 @@ export default function AdminPackagesPage() {
           }`}
         >
           <UserCheck className="w-4 h-4 text-zinc-400" />
-          <span>Gói huấn luyện viên</span>
+          <span>Trainer Packages</span>
         </button>
       </div>
 
@@ -185,7 +183,7 @@ export default function AdminPackagesPage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Tìm kiếm gói hội viên..."
+                placeholder="Search membership packages..."
                 className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg pl-9 pr-3.5 py-2 text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-white/25 transition-colors"
               />
             </div>
@@ -200,9 +198,9 @@ export default function AdminPackagesPage() {
                 }}
                 className="appearance-none w-full bg-[#090d14] border border-white/[0.08] rounded-lg pl-3 pr-8 py-2 text-xs text-zinc-200 focus:outline-none focus:border-white/25 cursor-pointer"
               >
-                <option value="ALL">Trạng thái: Tất cả</option>
-                <option value="true">Đang bán</option>
-                <option value="false">Ngừng bán</option>
+                <option value="ALL">Status: All</option>
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
               </select>
               <ChevronDown className="w-4 h-4 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
@@ -216,38 +214,38 @@ export default function AdminPackagesPage() {
                   <tr>
                     <th className="py-3 px-4 min-w-[200px] whitespace-nowrap">
                       <div className="flex items-center gap-1 cursor-pointer select-none hover:text-white">
-                        <span>Tên gói</span>
+                        <span>Package Name</span>
                         <ArrowUpDown className="w-3 h-3 text-zinc-500" />
                       </div>
                     </th>
-                    <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">Loại</th>
+                    <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">Type</th>
                     <th className="py-3 px-4 min-w-[140px] whitespace-nowrap">
                       <div className="flex items-center gap-1 cursor-pointer select-none hover:text-white">
-                        <span>Giá</span>
+                        <span>Price</span>
                         <ArrowUpDown className="w-3 h-3 text-zinc-500" />
                       </div>
                     </th>
                     <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">
                       <div className="flex items-center gap-1 cursor-pointer select-none hover:text-white">
-                        <span>Thời hạn</span>
+                        <span>Duration</span>
                         <ArrowUpDown className="w-3 h-3 text-zinc-500" />
                       </div>
                     </th>
-                    <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">Số buổi</th>
+                    <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">Sessions</th>
                     <th className="py-3 px-4 min-w-[100px] whitespace-nowrap">
                       <div className="flex items-center gap-1 cursor-pointer select-none hover:text-white">
-                        <span>Đã bán</span>
+                        <span>Sold</span>
                         <ArrowUpDown className="w-3 h-3 text-zinc-500" />
                       </div>
                     </th>
                     <th className="py-3 px-4 min-w-[120px] whitespace-nowrap">
                       <div className="flex items-center gap-1 cursor-pointer select-none hover:text-white">
-                        <span>Đang hiệu lực</span>
+                        <span>Active</span>
                         <ArrowUpDown className="w-3 h-3 text-zinc-500" />
                       </div>
                     </th>
-                    <th className="py-3 px-4 min-w-[130px] whitespace-nowrap text-center">Trạng thái</th>
-                    <th className="py-3 px-4 min-w-[100px] whitespace-nowrap text-center">Thao tác</th>
+                    <th className="py-3 px-4 min-w-[130px] whitespace-nowrap text-center">Status</th>
+                    <th className="py-3 px-4 min-w-[100px] whitespace-nowrap text-center">Actions</th>
                   </tr>
                 </thead>
 
@@ -257,7 +255,7 @@ export default function AdminPackagesPage() {
                       <td colSpan={9} className="py-12 text-center text-zinc-400">
                         <div className="flex flex-col items-center justify-center gap-2">
                           <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
-                          <span className="text-xs">Đang tải danh sách gói hội viên...</span>
+                          <span className="text-xs">Loading membership packages...</span>
                         </div>
                       </td>
                     </tr>
@@ -266,7 +264,7 @@ export default function AdminPackagesPage() {
                       <td colSpan={9} className="py-12 text-center text-zinc-400">
                         <div className="flex flex-col items-center justify-center gap-2">
                           <Inbox className="w-8 h-8 text-zinc-500" />
-                          <span className="text-xs font-medium">Không tìm thấy gói hội viên nào phù hợp</span>
+                          <span className="text-xs font-medium">No matching membership packages found</span>
                         </div>
                       </td>
                     </tr>
@@ -283,7 +281,7 @@ export default function AdminPackagesPage() {
                             setIsDetailModalOpen(true);
                           }}
                           className="py-3 px-4 font-semibold text-white hover:text-emerald-400 cursor-pointer transition-colors whitespace-nowrap"
-                          title="Bấm để xem chi tiết gói"
+                          title="Click to view package details"
                         >
                           {pkg.name}
                         </td>
@@ -292,13 +290,13 @@ export default function AdminPackagesPage() {
                         <td className="py-3 px-4 whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-zinc-300 text-xs font-medium">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                            <span>Gói hội viên</span>
+                            <span>Membership</span>
                           </div>
                         </td>
 
                         {/* Giá */}
                         <td className="py-3 px-4 font-semibold text-white leading-tight whitespace-nowrap tabular-nums">
-                          <div>{formatPrice(pkg.price)} <span className="text-[11px] font-normal text-zinc-400">VNĐ</span></div>
+                          <div>{formatPrice(pkg.price)} <span className="text-[11px] font-normal text-zinc-400">VND</span></div>
                         </td>
 
                         {/* Thời hạn */}
@@ -309,8 +307,8 @@ export default function AdminPackagesPage() {
                         {/* Số buổi */}
                         <td className="py-3 px-4 font-medium text-zinc-300 whitespace-nowrap tabular-nums">
                           {pkg.totalSessions && pkg.totalSessions > 0
-                            ? `${pkg.totalSessions} buổi`
-                            : "Không giới hạn"}
+                            ? `${pkg.totalSessions} sessions`
+                            : "Unlimited"}
                         </td>
 
                         {/* Đã bán */}
@@ -328,12 +326,12 @@ export default function AdminPackagesPage() {
                           {pkg.isActive ? (
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                              <span>Đang bán</span>
+                              <span>Active</span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-white/[0.05] text-zinc-400 border border-white/[0.08] whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-zinc-500 shrink-0" />
-                              <span>Ngừng bán</span>
+                              <span>Inactive</span>
                             </span>
                           )}
                         </td>
@@ -348,7 +346,7 @@ export default function AdminPackagesPage() {
                                 setIsDetailModalOpen(true);
                               }}
                               className="p-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
-                              title="Xem chi tiết gói"
+                              title="View package details"
                             >
                               <Eye className="w-4 h-4" />
                             </button>
@@ -360,7 +358,7 @@ export default function AdminPackagesPage() {
                                 setIsEditModalOpen(true);
                               }}
                               className="p-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white hover:bg-white/[0.08] transition-colors cursor-pointer"
-                              title="Chỉnh sửa gói"
+                              title="Edit package"
                             >
                               <Edit className="w-4 h-4" />
                             </button>
@@ -376,7 +374,7 @@ export default function AdminPackagesPage() {
             {/* Pagination Footer */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] p-3.5 text-xs text-zinc-400 bg-white/[0.01]">
               <div>
-                Hiển thị <span className="tabular-nums font-medium text-white">{packages.length}</span> / <span className="tabular-nums font-medium text-white">{totalCount}</span> bản ghi
+                Showing <span className="tabular-nums font-medium text-white">{packages.length}</span> of <span className="tabular-nums font-medium text-white">{totalCount}</span> records
               </div>
 
               <div className="flex items-center gap-3">
@@ -385,17 +383,17 @@ export default function AdminPackagesPage() {
                   disabled={currentPage <= 1 || isLoading}
                   className="px-3 py-1 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white disabled:opacity-40 transition-colors"
                 >
-                  Trước
+                  Previous
                 </button>
                 <span className="text-zinc-400 font-medium tabular-nums">
-                  Trang {currentPage} / {totalPages || 1}
+                  Page {currentPage} of {totalPages || 1}
                 </span>
                 <button
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={currentPage >= totalPages || isLoading}
                   className="px-3 py-1 rounded-lg border border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:text-white disabled:opacity-40 transition-colors"
                 >
-                  Sau
+                  Next
                 </button>
               </div>
             </div>
@@ -417,7 +415,7 @@ export default function AdminPackagesPage() {
         />
       )}
 
-      {/* Modal Xem Chi Tiết Gói Huấn Luyện Viên (UC-49.2) */}
+      {/* Modal Xem Chi Tiết Gói Huấn Luyện Viên  */}
       <TrainerPackageDetailModal
         packageId={selectedTrainerPackageId}
         isOpen={isTrainerDetailModalOpen}
@@ -428,7 +426,7 @@ export default function AdminPackagesPage() {
         getAccessToken={getAccessToken}
       />
 
-      {/* Modal Tạo Gói Huấn Luyện Viên Mới (UC-49.3) */}
+      {/* Modal Tạo Gói Huấn Luyện Viên Mới  */}
       <CreateTrainerPackageModal
         isOpen={isCreateTrainerModalOpen}
         onClose={() => setIsCreateTrainerModalOpen(false)}
@@ -439,7 +437,7 @@ export default function AdminPackagesPage() {
         showToast={toast}
       />
 
-      {/* Modal Chỉnh Sửa Gói Huấn Luyện Viên (UC-49.4) */}
+      {/* Modal Chỉnh Sửa Gói Huấn Luyện Viên  */}
       <EditTrainerPackageModal
         packageId={editTrainerPackageId}
         isOpen={isEditTrainerModalOpen}
@@ -454,7 +452,7 @@ export default function AdminPackagesPage() {
         showToast={toast}
       />
 
-      {/* Modal Tạo Gói Hội Viên Mới (UC-53.3) */}
+      {/* Modal Tạo Gói Hội Viên Mới  */}
       <CreateMembershipPackageModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
@@ -465,7 +463,7 @@ export default function AdminPackagesPage() {
         showToast={toast}
       />
 
-      {/* Modal Xem Chi Tiết Gói Hội Viên (UC-53.2) */}
+      {/* Modal Xem Chi Tiết Gói Hội Viên  */}
       <MembershipPackageDetailModal
         packageId={selectedPackageId}
         isOpen={isDetailModalOpen}
@@ -476,7 +474,7 @@ export default function AdminPackagesPage() {
         getAccessToken={getAccessToken}
       />
 
-      {/* Modal Chỉnh Sửa Gói Hội Viên (UC-53.4) */}
+      {/* Modal Chỉnh Sửa Gói Hội Viên  */}
       <EditMembershipPackageModal
         packageId={editPackageId}
         isOpen={isEditModalOpen}

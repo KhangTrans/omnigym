@@ -30,7 +30,6 @@ export { PlanBuilder } from "./lesson-plans/TrainerLessonPlanBuilder";
 export { TrainerLessonPlanCreate } from "./lesson-plans/TrainerLessonPlanCreate";
 export { TrainerLessonPlanEdit } from "./lesson-plans/TrainerLessonPlanEdit";
 export { TrainerPlanPublish } from "./lesson-plans/TrainerPlanPublish";
-export { TrainerMilestones } from "./lesson-plans/TrainerMilestones";
 export { TrainerPlanVersions } from "./lesson-plans/TrainerPlanVersions";
 
 // 5. Thư viện bài tập (Exercises)
@@ -60,7 +59,6 @@ export { TrainerCertificateDetail } from "./certificates/TrainerCertificateDetai
 
 // 9. Đánh giá & Phản hồi (Reviews)
 export { TrainerReviews } from "./reviews/TrainerReviews";
-export { TrainerReviewDetail } from "./reviews/TrainerReviewDetail";
 
 // 10. Trò chuyện & Thông báo (Communication)
 export { TrainerChat } from "./chat/TrainerChat";

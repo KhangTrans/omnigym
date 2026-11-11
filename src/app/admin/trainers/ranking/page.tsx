@@ -21,7 +21,7 @@ import { TopTrainersKPI } from "@/components/admin/trainers/ranking/TopTrainersK
 import { TopTrainersPodium } from "@/components/admin/trainers/ranking/TopTrainersPodium";
 import TrainerDetailModal, {
   TrainerDetailData,
-} from "../components/TrainerDetailModal";
+} from "@/components/admin/trainers/TrainerDetailModal";
 
 export default function AdminTopTrainersPage() {
   const { toast } = useToast();
@@ -36,7 +36,7 @@ export default function AdminTopTrainersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Modal Chi Tiết HLV (UC-55.4)
+  // Modal Chi Tiết HLV 
   const [selectedTrainer, setSelectedTrainer] =
     useState<TrainerDetailData | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -80,7 +80,7 @@ export default function AdminTopTrainersPage() {
         }
       } catch (err: unknown) {
         console.error("Lỗi khi tải bảng xếp hạng HLV:", err);
-        let msg = "Không thể tải dữ liệu bảng xếp hạng huấn luyện viên.";
+        let msg = "Unable to load trainer leaderboard data.";
         if (err instanceof ApiError) {
           msg = err.message;
         } else if (err instanceof Error) {
@@ -108,7 +108,7 @@ export default function AdminTopTrainersPage() {
         setSelectedTrainer(res);
       }
     } catch (err: any) {
-      toast.error("Lỗi", err.message || "Không thể tải hồ sơ chi tiết HLV");
+      toast.error("Error", err.message || "Unable to load trainer details");
       setIsDetailModalOpen(false);
     } finally {
       setIsDetailLoading(false);
@@ -120,19 +120,19 @@ export default function AdminTopTrainersPage() {
     if (!data || !data.rankings || data.rankings.length === 0) return;
 
     const headers = [
-      "Thứ hạng",
-      "Mã HLV",
-      "Họ và tên",
-      "Cấp bậc",
-      "Chuyên môn",
-      "Điểm OPS",
-      "Giờ dạy hoàn thành",
-      "Số ca hoàn thành",
-      "Doanh thu PT (VND)",
-      "Số gói PT đã bán",
-      "Đánh giá sao TB",
-      "Số lượt review",
-      "Số học viên active",
+      "Rank",
+      "Trainer ID",
+      "Full Name",
+      "Tier",
+      "Specialization",
+      "OPS Score",
+      "Teaching Hours Completed",
+      "Sessions Completed",
+      "PT Revenue (VND)",
+      "PT Packages Sold",
+      "Average Star Rating",
+      "Review Count",
+      "Active Members",
     ];
 
     const rows = data.rankings.map((t) => [
@@ -177,14 +177,14 @@ export default function AdminTopTrainersPage() {
             className="flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold text-zinc-400 hover:text-zinc-200 border-b-2 border-transparent transition-colors shrink-0"
           >
             <Award className="w-4 h-4 text-zinc-400" />
-            <span>Quản Lý Huấn Luyện Viên</span>
+            <span>Trainer Management</span>
           </Link>
           <div className="flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold text-white border-b-2 border-emerald-500 bg-emerald-500/5 shrink-0">
             <Trophy className="w-4 h-4 text-amber-400" />
-            <span>Bảng Xếp Hạng PT Xuất Sắc</span>
+            <span>Top PT Leaderboard</span>
             {data && (
               <span className="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300">
-                {data.summary.totalTrainers} HLV
+                {data.summary.totalTrainers} Trainers
               </span>
             )}
           </div>
@@ -193,7 +193,7 @@ export default function AdminTopTrainersPage() {
             className="flex items-center gap-2 px-4 sm:px-5 py-3 text-xs sm:text-sm font-semibold text-zinc-400 hover:text-zinc-200 border-b-2 border-transparent transition-colors shrink-0"
           >
             <CalendarRange className="w-4 h-4 text-zinc-400" />
-            <span>Lịch Dạy & Mật Độ Ca Tập</span>
+            <span>Teaching Schedule & Density</span>
           </Link>
         </div>
 
@@ -204,19 +204,19 @@ export default function AdminTopTrainersPage() {
             onClick={handleExportCSV}
             disabled={!data || loading}
             className="px-3 py-1.5 rounded-xl text-xs font-bold border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            title="Xuất file CSV báo cáo xếp hạng"
+            title="Export leaderboard CSV"
           >
             <Download className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Xuất CSV</span>
+            <span>Export CSV</span>
           </button>
           <button
             type="button"
             onClick={() => window.print()}
             className="px-3 py-1.5 rounded-xl text-xs font-bold border border-zinc-800 bg-zinc-900 text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors flex items-center gap-1.5 cursor-pointer"
-            title="In bảng vinh danh"
+            title="Print honor roll"
           >
             <Printer className="w-3.5 h-3.5 text-blue-400" />
-            <span>In báo cáo</span>
+            <span>Print Report</span>
           </button>
         </div>
       </div>
@@ -241,23 +241,26 @@ export default function AdminTopTrainersPage() {
             onClick={() => fetchData(filters)}
             className="font-bold underline cursor-pointer"
           >
-            Thử lại
+            Try Again
           </button>
         </div>
       )}
 
       {/* Summary KPI Cards */}
-      {data && <TopTrainersKPI summary={data.summary} loading={loading} />}
+      {(loading || data) && (
+        <TopTrainersKPI summary={data?.summary as any} loading={loading} />
+      )}
 
       {/* Top 3 Podium Honor Roll */}
-      {data && data.rankings.length > 0 && (
+      {(loading || (data && data.rankings.length > 0)) && (
         <TopTrainersPodium
-          rankings={data.rankings}
+          rankings={data?.rankings || []}
+          isLoading={loading}
           onSelectTrainer={handleOpenTrainerDetail}
         />
       )}
 
-      {/* Modal Chi Tiết HLV (UC-55.4) */}
+      {/* Modal Chi Tiết HLV  */}
       <TrainerDetailModal
         isOpen={isDetailModalOpen}
         onClose={() => setIsDetailModalOpen(false)}

@@ -10,7 +10,7 @@ import { api } from "@/lib/api-client";
 import {
   EditExerciseForm,
   type ExerciseDetailResponse,
-} from "../../components/EditExerciseForm";
+} from "@/components/admin/exercises/EditExerciseForm";
 
 export default function AdminExerciseEditPage() {
   const router = useRouter();
@@ -21,7 +21,7 @@ export default function AdminExerciseEditPage() {
 
   const { toast } = useToast();
 
-  // Kiểm tra quyền cập nhật bài tập
+  // Role check: Staff cannot edit exercises
   useEffect(() => {
     if (!authLoading && user) {
       const role = (user.role || "").toUpperCase();
@@ -33,7 +33,7 @@ export default function AdminExerciseEditPage() {
         allRoles.includes("SYSTEM_ADMIN");
 
       if (!isAllowed) {
-        toast.error("Từ chối truy cập", "Bạn không có quyền chỉnh sửa bài tập.");
+        toast.error("Access Denied", "You do not have permission to edit exercises.");
         router.replace("/admin/dashboard");
       }
     }
@@ -58,9 +58,9 @@ export default function AdminExerciseEditPage() {
           const message =
             err instanceof Error
               ? err.message
-              : "Không tìm thấy thông tin bài tập cần cập nhật.";
+              : "Unable to find exercise details to update.";
           setLoadError(message);
-          toast.error("Lỗi tải dữ liệu", message);
+          toast.error("Data Loading Error", message);
         }
       } finally {
         if (!ignore) {
@@ -81,14 +81,14 @@ export default function AdminExerciseEditPage() {
       <div className="space-y-6 pb-12 max-w-5xl mx-auto">
         <div className="flex items-center gap-2 text-xs text-zinc-400">
           <Link href="/admin/exercises" className="hover:text-zinc-200 transition">
-            Kho bài tập chuẩn
+            Standard Exercise Library
           </Link>
           <span>/</span>
-          <span className="text-zinc-200">Chỉnh sửa bài tập</span>
+          <span className="text-zinc-200">Edit Exercise</span>
         </div>
         <div className="p-20 flex flex-col items-center justify-center space-y-3 text-center">
           <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-          <p className="text-sm text-zinc-400">Đang truy xuất thông tin bài tập từ hệ thống...</p>
+          <p className="text-sm text-zinc-400">Loading exercise details from system...</p>
         </div>
       </div>
     );
@@ -99,10 +99,10 @@ export default function AdminExerciseEditPage() {
       <div className="space-y-6 pb-12 max-w-5xl mx-auto">
         <div className="flex items-center gap-2 text-xs text-zinc-400">
           <Link href="/admin/exercises" className="hover:text-zinc-200 transition">
-            Kho bài tập chuẩn
+            Standard Exercise Library
           </Link>
           <span>/</span>
-          <span className="text-zinc-200">Không tìm thấy bài tập</span>
+          <span className="text-zinc-200">Exercise Not Found</span>
         </div>
         <div className="p-16 rounded-xl border border-zinc-800 bg-zinc-900/30 text-center space-y-4">
           <div className="inline-flex p-3 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-500">
@@ -110,10 +110,10 @@ export default function AdminExerciseEditPage() {
           </div>
           <div>
             <h3 className="text-base font-semibold text-white">
-              Không tìm thấy thông tin bài tập cần cập nhật.
+              Unable to find exercise details to update.
             </h3>
             <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
-              Bài tập này có thể đã bị xóa hoặc đường dẫn liên kết không chính xác.
+              This exercise may have been deleted or the link is invalid.
             </p>
           </div>
           <Link
@@ -121,7 +121,7 @@ export default function AdminExerciseEditPage() {
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-300 bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 rounded-lg transition"
           >
             <ArrowLeft className="w-4 h-4" />
-            Quay lại kho bài tập
+            Back to Exercise Library
           </Link>
         </div>
       </div>

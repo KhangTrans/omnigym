@@ -193,7 +193,7 @@ export default function BranchMap({
               }
               <div style="display: flex; gap: 6px; margin-top: 8px;">
                 <a href="https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}" target="_blank" rel="noopener noreferrer" style="flex: 1; text-align: center; background: #10b981; color: #022c22; font-size: 11px; font-weight: 700; padding: 7px 10px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;">
-                  <span>Chỉ đường</span>
+                  <span>Directions</span>
                   <span style="font-size: 12px;">↗</span>
                 </a>
               </div>
@@ -241,7 +241,7 @@ export default function BranchMap({
   // Handle GPS location to find nearest branch
   const handleLocateMe = () => {
     if (!navigator.geolocation) {
-      alert("Trình duyệt của bạn không hỗ trợ định vị GPS.");
+      alert("Your browser does not support GPS geolocation.");
       return;
     }
 
@@ -280,7 +280,7 @@ export default function BranchMap({
           userMarkerRef.current = L.marker([userLat, userLng], { icon: userIcon })
             .addTo(map)
             .bindPopup(
-              `<div style="background: #111622; color: #fff; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); font-size: 11px; font-weight: 600;">Vị trí hiện tại của bạn</div>`,
+              `<div style="background: #111622; color: #fff; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); font-size: 11px; font-weight: 600;">Your Current Location</div>`,
               { closeButton: false }
             );
 
@@ -313,7 +313,7 @@ export default function BranchMap({
       },
       (err) => {
         console.warn("Geolocation error:", err);
-        alert("Không thể lấy vị trí hiện tại của bạn. Vui lòng cho phép quyền định vị vị trí trên trình duyệt.");
+        alert("Unable to get your current location. Please grant geolocation permissions in your browser.");
         setIsLocating(false);
       },
       { enableHighAccuracy: true, timeout: 8000 }
@@ -326,7 +326,7 @@ export default function BranchMap({
       {isLoading && (
         <div className="absolute inset-0 z-20 bg-[#090d14]/80 backdrop-blur-xs flex items-center justify-center gap-2 text-xs font-medium text-zinc-400">
           <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
-          <span>Đang tải bản đồ OmniGym...</span>
+          <span>Loading OmniGym map...</span>
         </div>
       )}
 
@@ -338,7 +338,7 @@ export default function BranchMap({
             <div className="pointer-events-auto bg-[#111622]/95 backdrop-blur-md border border-emerald-500/30 px-3.5 py-2 rounded-lg text-xs shadow-md flex items-center gap-2.5">
               <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <div>
-                <span className="text-[10px] text-zinc-400 block font-normal">Chi nhánh gần bạn nhất:</span>
+                <span className="text-[10px] text-zinc-400 block font-normal">Nearest branch to you:</span>
                 <span className="font-semibold text-white text-[12px]">{nearestBranch.branch.name}</span>
                 <span className="ml-2 px-1.5 py-0.5 bg-emerald-500/10 text-emerald-400 font-medium rounded text-[10px] tabular-nums">
                   ~{nearestBranch.distance} km
@@ -349,7 +349,7 @@ export default function BranchMap({
                 target="_blank"
                 rel="noopener noreferrer"
                 className="ml-1 p-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold rounded-md transition-colors"
-                title="Chỉ đường Google Maps"
+                title="Google Maps Directions"
               >
                 <Navigation className="w-3.5 h-3.5" />
               </a>
@@ -357,7 +357,7 @@ export default function BranchMap({
           ) : (
             <div className="pointer-events-auto bg-[#111622]/90 backdrop-blur-md border border-white/[0.08] px-3 py-1.5 rounded-lg text-[11px] font-medium text-zinc-300 shadow-sm flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span>{branches.length} chi nhánh đạt chuẩn quốc tế</span>
+              <span>{branches.length} international standard branches</span>
             </div>
           )}
 
@@ -372,7 +372,7 @@ export default function BranchMap({
             ) : (
               <Locate className="w-3.5 h-3.5 text-emerald-400" />
             )}
-            <span>{isLocating ? "Đang định vị..." : "Chi nhánh gần tôi"}</span>
+            <span>{isLocating ? "Locating..." : "Find Nearest Branch"}</span>
           </button>
         </div>
       )}

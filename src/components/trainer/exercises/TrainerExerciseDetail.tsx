@@ -40,7 +40,7 @@ export interface ExerciseDetailData {
   } | null;
 }
 
-const EX = { label: "Danh sách bài tập", to: "/trainer/exercises" };
+const EX = { label: "Exercise Library", to: "/trainer/exercises" };
 
 export function TrainerExerciseDetail() {
   const id = useId();
@@ -57,8 +57,8 @@ export function TrainerExerciseDetail() {
       setExercise(data);
     } catch (err: unknown) {
       const message =
-        err instanceof Error ? err.message : "Đã xảy ra lỗi khi tải dữ liệu bài tập.";
-      toast.error("Lỗi truy xuất", message);
+        err instanceof Error ? err.message : "An error occurred while loading exercise details.";
+      toast.error("Query Error", message);
     } finally {
       setIsLoading(false);
     }
@@ -70,10 +70,10 @@ export function TrainerExerciseDetail() {
 
   if (isLoading) {
     return (
-      <OPage area="trainer" title="Chi tiết bài tập" parent={EX}>
+      <OPage area="trainer" title="Exercise Details" parent={EX}>
         <div className="p-16 flex flex-col items-center justify-center space-y-3 text-center">
           <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-          <p className="text-xs text-zinc-400">Đang tải thông tin kỹ thuật bài tập...</p>
+          <p className="text-xs text-zinc-400">Loading exercise technical specifications...</p>
         </div>
       </OPage>
     );
@@ -81,18 +81,18 @@ export function TrainerExerciseDetail() {
 
   if (!exercise) {
     return (
-      <OPage area="trainer" title="Không tìm thấy bài tập" parent={EX}>
+      <OPage area="trainer" title="Exercise Not Found" parent={EX}>
         <div className="p-16 rounded-xl border border-white/[0.08] bg-[#111622] text-center space-y-4">
           <p className="text-sm text-zinc-300">
-            Không tìm thấy thông tin bài tập trong kho dữ liệu hệ thống.
+            Exercise details could not be found in the system library.
           </p>
           <p className="text-xs text-zinc-500">
-            Bài tập có thể đã bị xóa hoặc đường dẫn truy cập không chính xác.
+            The exercise may have been deleted or the link is invalid.
           </p>
           <div className="pt-2">
             <ButtonLink variant="outline" to="/trainer/exercises" className="border-white/[0.08] bg-[#090d14] text-zinc-300 rounded-lg">
               <ArrowLeft className="w-4 h-4 mr-1.5" />
-              Quay lại danh sách bài tập
+              Back to Exercise Library
             </ButtonLink>
           </div>
         </div>
@@ -100,7 +100,7 @@ export function TrainerExerciseDetail() {
     );
   }
 
-  const exerciseLevel = exercise.level?.trim() || "Mới bắt đầu";
+  const exerciseLevel = exercise.level?.trim() || "Beginner";
 
   return (
     <OPage
@@ -111,14 +111,13 @@ export function TrainerExerciseDetail() {
         <div className="flex items-center gap-2">
           <ButtonLink variant="outline" to="/trainer/exercises" className="border-white/[0.08] bg-[#090d14] text-zinc-300 rounded-lg">
             <ArrowLeft className="w-4 h-4 mr-1" />
-            Quay lại danh sách
+            Back to List
           </ButtonLink>
         </div>
       }
     >
-      {/* Khối hiển thị Video CDN và Thông tin nhanh */}
+      {/* Video CDN and Quick Specs */}
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* 1. Trình phát Video CDN Cloudinary / YouTube với xử lý lỗi EX-02 */}
         <div className="lg:col-span-2">
           <ExerciseVideoPlayer
             videoUrl={exercise.videoUrl}
@@ -126,13 +125,13 @@ export function TrainerExerciseDetail() {
           />
         </div>
 
-        {/* 2. Bảng thông tin kỹ thuật cơ bản (Quick Specs) */}
+        {/* Quick Specs */}
         <div className="space-y-4">
-          <Panel title="Thông tin tổng quan">
+          <Panel title="Overview">
             <div className="space-y-3.5">
               <div className="p-3.5 rounded-lg bg-[#090d14] border border-white/[0.08]">
                 <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider block">
-                  Nhóm cơ tác động chính
+                  Primary Muscle Group
                 </span>
                 <div className="mt-1 flex items-center gap-1.5">
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
@@ -143,33 +142,32 @@ export function TrainerExerciseDetail() {
 
               <div className="p-3.5 rounded-lg bg-[#090d14] border border-white/[0.08]">
                 <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider block">
-                  Thiết bị / Dụng cụ yêu cầu
+                  Required Equipment
                 </span>
                 <span className="mt-1 text-sm font-semibold text-zinc-200 block">
-                  {exercise.equipment || "Không yêu cầu dụng cụ (Trọng lượng cơ thể)"}
+                  {exercise.equipment || "No equipment required (Bodyweight)"}
                 </span>
               </div>
 
-              {/* Mức độ vận động với 3 màu Xanh lá / Vàng / Đỏ */}
               <div className="p-3.5 rounded-lg bg-[#090d14] border border-white/[0.08]">
                 <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider block">
-                  Mức độ
+                  Difficulty Level
                 </span>
                 <div className="mt-1.5">
-                  {exerciseLevel.toLowerCase().includes("mới") || exerciseLevel.toLowerCase().includes("bắt đầu") ? (
+                  {exerciseLevel.toLowerCase().includes("mới") || exerciseLevel.toLowerCase().includes("bắt đầu") || exerciseLevel.toLowerCase().includes("begin") ? (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                      Mới bắt đầu
+                      Beginner
                     </span>
-                  ) : exerciseLevel.toLowerCase().includes("nâng cao") || exerciseLevel.toLowerCase().includes("khó") ? (
+                  ) : exerciseLevel.toLowerCase().includes("nâng cao") || exerciseLevel.toLowerCase().includes("khó") || exerciseLevel.toLowerCase().includes("advanc") ? (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">
                       <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-                      Nâng cao
+                      Advanced
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
                       <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                      Trung bình
+                      Intermediate
                     </span>
                   )}
                 </div>
@@ -179,8 +177,8 @@ export function TrainerExerciseDetail() {
         </div>
       </div>
 
-      {/* Khối hướng dẫn kỹ thuật chuyên sâu (Setup, Nhịp thở, Lỗi sai thường gặp) */}
-      <Panel title="Hướng dẫn kỹ thuật chuyên sâu & An toàn tập luyện">
+      {/* Technical Guidance */}
+      <Panel title="Detailed Technical Guidance & Exercise Safety">
         <ExerciseTechnicalGuidance instruction={exercise.instruction} />
       </Panel>
     </OPage>

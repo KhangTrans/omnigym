@@ -129,18 +129,17 @@ export default function StaffAdminProfilePage() {
             setSelectedAvatarPreview(p.avatarUrl);
           }
         } else {
-          setErrorMessage("Không thể tải thông tin hồ sơ nhân viên.");
+          setErrorMessage("Unable to load staff profile details.");
         }
       } catch (err: unknown) {
         if (err instanceof ApiError && err.status === 401) {
-          // Phiên đăng nhập đã hết hạn, api-client đã phát event omnigym:auth_expired
-          setErrorMessage("Phiên đăng nhập đã hết hạn. Đang chuyển hướng về trang đăng nhập...");
+          setErrorMessage("Session expired. Redirecting to login...");
           return;
         }
         setErrorMessage(
           err instanceof Error
             ? err.message
-            : "Lỗi kết nối khi tải dữ liệu hồ sơ."
+            : "Connection error while loading profile data."
         );
       } finally {
         setIsLoading(false);
@@ -163,17 +162,17 @@ export default function StaffAdminProfilePage() {
         phone: profile.phone.trim(),
       });
 
-      setSuccessMessage("Đã cập nhật thông tin hồ sơ nhân viên thành công!");
-      toast.success("Thành công", "Thông tin hồ sơ nhân viên đã được cập nhật.");
+      setSuccessMessage("Staff profile updated successfully!");
+      toast.success("Success", "Staff profile information updated.");
       setSavedProfile({ fullName: profile.fullName.trim(), phone: profile.phone.trim() });
       updateUser({ fullName: profile.fullName.trim(), phone: profile.phone.trim() });
     } catch (err: unknown) {
       const msg =
         err instanceof Error
           ? err.message
-          : "Lỗi kết nối khi gửi yêu cầu cập nhật hồ sơ.";
+          : "Connection error while submitting profile update.";
       setErrorMessage(msg);
-      toast.error("Lỗi", msg);
+      toast.error("Error", msg);
     } finally {
       setIsSaving(false);
     }
@@ -185,12 +184,12 @@ export default function StaffAdminProfilePage() {
     if (!file) return;
 
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      alert("Định dạng ảnh không hợp lệ. Vui lòng chọn tệp JPG, PNG hoặc WEBP.");
+      alert("Invalid image format. Please select a JPG, PNG, or WEBP file.");
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("Dung lượng tệp vượt quá 5 MB cho phép.");
+      alert("File size exceeds 5 MB limit.");
       return;
     }
 
@@ -218,12 +217,12 @@ export default function StaffAdminProfilePage() {
       setProfile((prev) => ({ ...prev, avatarUrl: newUrl }));
       updateUser({ avatarUrl: newUrl });
       setShowAvatarModal(false);
-      toast.success("Thành công", "Ảnh đại diện nhân viên đã được cập nhật!");
+      toast.success("Success", "Staff avatar has been updated!");
     } catch (err: unknown) {
       alert(
         err instanceof Error
           ? err.message
-          : "Lỗi kết nối khi tải ảnh đại diện lên máy chủ."
+          : "Connection error while uploading avatar."
       );
     } finally {
       setIsUploadingAvatar(false);
@@ -237,12 +236,12 @@ export default function StaffAdminProfilePage() {
     setPasswordSuccess("");
 
     if (newPassword.length < 8) {
-      setPasswordError("Mật khẩu mới phải có độ dài tối thiểu từ 8 ký tự.");
+      setPasswordError("New password must be at least 8 characters long.");
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setPasswordError("Mật khẩu xác nhận không khớp với mật khẩu mới.");
+      setPasswordError("Confirmation password does not match the new password.");
       return;
     }
 
@@ -253,8 +252,8 @@ export default function StaffAdminProfilePage() {
         newPassword,
       });
 
-      setPasswordSuccess("Đổi mật khẩu tài khoản thành công!");
-      toast.success("Thành công", "Mật khẩu đã được thay đổi an toàn.");
+      setPasswordSuccess("Account password changed successfully!");
+      toast.success("Success", "Password updated securely.");
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
@@ -262,7 +261,7 @@ export default function StaffAdminProfilePage() {
       setPasswordError(
         err instanceof Error
           ? err.message
-          : "Lỗi kết nối khi gửi yêu cầu đổi mật khẩu."
+          : "Connection error while changing password."
       );
     } finally {
       setIsChangingPassword(false);
@@ -274,19 +273,19 @@ export default function StaffAdminProfilePage() {
   const isManagerRole =
     profile.role === "MANAGER" || user?.role === "MANAGER" || user?.roles?.includes("MANAGER");
   const roleDisplay = isStaffRole
-    ? "Nhân Viên Lễ Tân"
+    ? "Reception Staff"
     : isManagerRole
-    ? "Quản Lý Cơ Sở"
-    : "Quản Trị Viên (Admin)";
+    ? "Branch Manager"
+    : "Administrator (Admin)";
 
-  const codeDisplay = profile.staffCode || profile.managerCode || "NV-2026-CHINH";
+  const codeDisplay = profile.staffCode || profile.managerCode || "STF-2026-PRIMARY";
 
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[500px] text-zinc-400">
         <Loader2 className="w-8 h-8 text-emerald-500 animate-spin mb-3" />
         <p className="text-xs font-semibold uppercase tracking-wider">
-          Đang tải thông tin hồ sơ nhân viên...
+          Loading staff profile details...
         </p>
       </div>
     );
@@ -324,7 +323,7 @@ export default function StaffAdminProfilePage() {
               type="button"
               onClick={() => setShowAvatarModal(true)}
               className="absolute inset-0 bg-black/60 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer text-white"
-              title="Cập nhật ảnh đại diện"
+              title="Update avatar"
             >
               <Camera className="w-6 h-6" />
             </button>
@@ -334,7 +333,7 @@ export default function StaffAdminProfilePage() {
           <div className="flex-1 text-center sm:text-left space-y-2">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
               <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                {savedProfile.fullName || profile.fullName || "Nhân viên OmniGym"}
+                {savedProfile.fullName || profile.fullName || "OmniGym Staff"}
               </h1>
               <span className="inline-flex items-center px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold uppercase tracking-widest rounded-full w-fit mx-auto sm:mx-0">
                 {roleDisplay}
@@ -344,7 +343,7 @@ export default function StaffAdminProfilePage() {
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-zinc-400">
               <span className="flex items-center gap-1.5 text-zinc-300">
                 <IdCard className="w-4 h-4 text-emerald-400" />
-                Mã NV: <span className="font-bold text-white">{codeDisplay}</span>
+                Staff ID: <span className="font-bold text-white">{codeDisplay}</span>
               </span>
               <span className="flex items-center gap-1.5 text-zinc-300">
                 <Mail className="w-4 h-4 text-zinc-400" />
@@ -352,7 +351,7 @@ export default function StaffAdminProfilePage() {
               </span>
               <span className="flex items-center gap-1.5 text-zinc-300">
                 <Phone className="w-4 h-4 text-zinc-400" />
-                {savedProfile.phone || profile.phone || "Chưa cập nhật SĐT"}
+                {savedProfile.phone || profile.phone || "No phone updated"}
               </span>
               <span className="flex items-center gap-1.5 text-zinc-400">
                 <Building2 className="w-4 h-4 text-zinc-400" />
@@ -374,7 +373,7 @@ export default function StaffAdminProfilePage() {
           }`}
         >
           <User className="w-4 h-4" />
-          Thông Tin Nhân Viên
+          Staff Information
         </button>
 
         <button
@@ -386,7 +385,7 @@ export default function StaffAdminProfilePage() {
           }`}
         >
           <Shield className="w-4 h-4" />
-          Bảo Mật & Mật Khẩu
+          Security & Password
         </button>
       </div>
 
@@ -396,10 +395,10 @@ export default function StaffAdminProfilePage() {
           <div className="mb-5">
             <h2 className="text-base font-semibold text-white flex items-center gap-2">
               <User className="w-5 h-5 text-emerald-400" />
-              Cập nhật thông tin cá nhân
+              Update Personal Information
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Quản lý và điều chỉnh thông tin liên lạc phục vụ công tác tại quầy và ca trực.
+              Manage and update contact details for reception desk operations and shifts.
             </p>
           </div>
 
@@ -422,7 +421,7 @@ export default function StaffAdminProfilePage() {
               {/* Họ và tên */}
               <div className="space-y-1.5">
                 <label className="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
-                  Họ và tên nhân viên *
+                  Staff Full Name *
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -435,7 +434,7 @@ export default function StaffAdminProfilePage() {
                       const val = e.target.value;
                       setProfile((prev) => ({ ...prev, fullName: val }));
                     }}
-                    placeholder="Nhập họ và tên đầy đủ"
+                    placeholder="Enter full name"
                     className="w-full pl-10 pr-4 py-2 bg-[#090d14] border border-white/[0.08] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30 transition-colors"
                   />
                 </div>
@@ -444,7 +443,7 @@ export default function StaffAdminProfilePage() {
               {/* Số điện thoại */}
               <div className="space-y-1.5">
                 <label className="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
-                  Số điện thoại liên lạc *
+                  Contact Phone Number *
                 </label>
                 <div className="relative">
                   <Phone className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -461,16 +460,16 @@ export default function StaffAdminProfilePage() {
                   />
                 </div>
                 <p className="text-[10px] text-zinc-500">
-                  Số điện thoại là duy nhất và dùng để xác thực liên hệ ca trực.
+                  Phone number is unique and used for shift communications.
                 </p>
               </div>
 
               {/* Email (Read-only) */}
               <div className="space-y-1.5">
                 <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider flex items-center justify-between">
-                  <span>Email đăng nhập (Cố định)</span>
+                  <span>Login Email (Fixed)</span>
                   <span className="px-1.5 py-0.5 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[8px] font-bold tracking-wider rounded-md uppercase">
-                    Đã xác thực
+                    Verified
                   </span>
                 </label>
                 <div className="relative">
@@ -487,7 +486,7 @@ export default function StaffAdminProfilePage() {
               {/* Mã Nhân Viên (Read-only) */}
               <div className="space-y-1.5">
                 <label className="block text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
-                  Mã định danh nội bộ
+                  Internal Identifier Code
                 </label>
                 <div className="relative">
                   <IdCard className="w-4 h-4 text-zinc-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -510,12 +509,12 @@ export default function StaffAdminProfilePage() {
                 {isSaving ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Đang lưu thay đổi...
+                    Saving changes...
                   </>
                 ) : (
                   <>
                     <Save className="w-4 h-4" />
-                    Lưu Thông Tin Hồ Sơ
+                    Save Profile Information
                   </>
                 )}
               </button>
@@ -529,10 +528,10 @@ export default function StaffAdminProfilePage() {
           <div className="mb-5">
             <h2 className="text-base font-semibold text-white flex items-center gap-2">
               <KeyRound className="w-5 h-5 text-emerald-400" />
-              Đổi mật khẩu tài khoản
+              Change Account Password
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Định kỳ thay đổi mật khẩu giúp bảo vệ tài khoản nhân viên và dữ liệu hệ thống phòng gym.
+              Regularly changing passwords helps protect staff accounts and gym management data.
             </p>
           </div>
 
@@ -554,7 +553,7 @@ export default function StaffAdminProfilePage() {
             {/* Mật khẩu hiện tại */}
             <div className="space-y-1.5">
               <label className="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
-                Mật khẩu hiện tại *
+                Current Password *
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -563,7 +562,7 @@ export default function StaffAdminProfilePage() {
                   required
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  placeholder="Nhập mật khẩu đang dùng"
+                  placeholder="Enter current password"
                   className="w-full pl-10 pr-10 py-2 bg-[#090d14] border border-white/[0.08] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <button
@@ -583,7 +582,7 @@ export default function StaffAdminProfilePage() {
             {/* Mật khẩu mới */}
             <div className="space-y-1.5">
               <label className="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
-                Mật khẩu mới *
+                New Password *
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -592,7 +591,7 @@ export default function StaffAdminProfilePage() {
                   required
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Tối thiểu 8 ký tự"
+                  placeholder="At least 8 characters"
                   className="w-full pl-10 pr-10 py-2 bg-[#090d14] border border-white/[0.08] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <button
@@ -612,7 +611,7 @@ export default function StaffAdminProfilePage() {
             {/* Xác nhận mật khẩu mới */}
             <div className="space-y-1.5">
               <label className="block text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
-                Xác nhận mật khẩu mới *
+                Confirm New Password *
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -621,7 +620,7 @@ export default function StaffAdminProfilePage() {
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Nhập lại mật khẩu mới"
+                  placeholder="Re-enter new password"
                   className="w-full pl-10 pr-10 py-2 bg-[#090d14] border border-white/[0.08] rounded-lg text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/30"
                 />
                 <button
@@ -647,12 +646,12 @@ export default function StaffAdminProfilePage() {
                 {isChangingPassword ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Đang đổi mật khẩu...
+                    Updating password...
                   </>
                 ) : (
                   <>
                     <KeyRound className="w-4 h-4" />
-                    Cập nhật mật khẩu
+                    Update Password
                   </>
                 )}
               </button>
@@ -668,7 +667,7 @@ export default function StaffAdminProfilePage() {
             <div className="flex items-center justify-between pb-3 border-b border-white/[0.07]">
               <h3 className="text-xs font-semibold uppercase text-white tracking-wider flex items-center gap-2">
                 <Camera className="w-4 h-4 text-emerald-400" />
-                Đổi ảnh đại diện nhân viên
+                Change Staff Avatar
               </h3>
               <button
                 type="button"
@@ -689,14 +688,14 @@ export default function StaffAdminProfilePage() {
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-zinc-600 text-xs">
-                    Chưa có ảnh
+                    No image
                   </div>
                 )}
               </div>
 
               <div className="text-center space-y-1">
                 <label className="inline-block px-4 py-2 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] rounded-lg text-xs font-medium text-emerald-400 cursor-pointer transition-colors">
-                  Chọn tệp ảnh từ thiết bị
+                  Choose image file from device
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -705,7 +704,7 @@ export default function StaffAdminProfilePage() {
                   />
                 </label>
                 <p className="text-[10px] text-zinc-400">
-                  Hỗ trợ định dạng JPG, PNG, WEBP (Tối đa 5 MB)
+                  Supports JPG, PNG, WEBP (Max 5 MB)
                 </p>
               </div>
             </div>
@@ -716,7 +715,7 @@ export default function StaffAdminProfilePage() {
                 onClick={() => setShowAvatarModal(false)}
                 className="px-3.5 py-1.5 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 font-medium text-xs rounded-lg cursor-pointer"
               >
-                Hủy bỏ
+                Cancel
               </button>
               <button
                 type="button"
@@ -727,12 +726,12 @@ export default function StaffAdminProfilePage() {
                 {isUploadingAvatar ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Đang tải lên...
+                    Uploading...
                   </>
                 ) : (
                   <>
                     <Save className="w-4 h-4" />
-                    Lưu Ảnh Mới
+                    Save New Photo
                   </>
                 )}
               </button>

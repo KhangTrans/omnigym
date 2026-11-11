@@ -7,8 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 export function EmptyState({
-  title = "Chưa có dữ liệu",
-  description = "Dữ liệu sẽ xuất hiện tại đây khi có bản ghi mới.",
+  title = "No data available",
+  description = "New records will appear here once added.",
   icon: Icon = Inbox,
   action,
   className,
@@ -35,7 +35,7 @@ export function EmptyState({
 
 export function LoadingState({ rows = 4, className }: { rows?: number; className?: string }) {
   return (
-    <div className={cn("space-y-3 p-5", className)} aria-label="Đang tải dữ liệu">
+    <div className={cn("space-y-3 p-5", className)} aria-label="Loading data">
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="flex items-center gap-4">
           <Skeleton className="size-10 rounded-lg" />
@@ -43,14 +43,14 @@ export function LoadingState({ rows = 4, className }: { rows?: number; className
           <Skeleton className="h-4 w-24" />
         </div>
       ))}
-      <p className="pt-1 text-center text-xs text-zinc-400">Đang tải dữ liệu…</p>
+      <p className="pt-1 text-center text-xs text-zinc-400">Loading data...</p>
     </div>
   );
 }
 
 export function ErrorState({
-  title = "Không tải được dữ liệu",
-  description = "Đã xảy ra lỗi khi tải nội dung. Vui lòng thử lại.",
+  title = "Failed to load data",
+  description = "An error occurred while loading content. Please try again.",
   onRetry,
   className,
 }: {
@@ -70,7 +70,7 @@ export function ErrorState({
       </div>
       {onRetry ? (
         <Button variant="outline" onClick={onRetry}>
-          <RefreshCw size={14} /> Thử lại
+          <RefreshCw size={14} /> Retry
         </Button>
       ) : null}
     </div>

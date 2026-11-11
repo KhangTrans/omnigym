@@ -8,6 +8,7 @@ import {
   Star,
 } from "lucide-react";
 import { TopTrainersSummary } from "./types";
+import { formatCurrency } from "@/lib/format";
 
 interface TopTrainersKPIProps {
   summary: TopTrainersSummary;
@@ -15,13 +16,30 @@ interface TopTrainersKPIProps {
 }
 
 export function TopTrainersKPI({ summary, loading }: TopTrainersKPIProps) {
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(val || 0);
-  };
+  if (loading || !summary) {
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {[1, 2, 3, 4].map((i) => (
+          <div
+            key={i}
+            className="rounded-xl bg-[#111622] border border-white/[0.07] p-4 sm:p-5 shadow-xs flex flex-col justify-between animate-pulse min-h-[130px]"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="h-3.5 w-28 rounded bg-zinc-800" />
+                <div className="w-7 h-7 rounded-md bg-zinc-800/80" />
+              </div>
+              <div className="h-7 w-32 rounded bg-zinc-800 my-1" />
+            </div>
+            <div className="mt-3 pt-2.5 border-t border-white/[0.07] flex items-center justify-between">
+              <div className="h-3 w-20 rounded bg-zinc-800/60" />
+              <div className="h-3 w-16 rounded bg-zinc-800/60" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
 
   const top = summary.topPerformer;
 
@@ -33,7 +51,7 @@ export function TopTrainersKPI({ summary, loading }: TopTrainersKPIProps) {
           <div className="flex items-center justify-between gap-2 mb-3">
             <span className="text-[11px] font-medium text-amber-300 flex items-center gap-1.5">
               <Trophy className="w-3.5 h-3.5 text-amber-400" />
-              HLV xuất sắc nhất (MVP)
+              Top Performer (MVP)
             </span>
             {top && (
               <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 tabular-nums">
@@ -67,13 +85,13 @@ export function TopTrainersKPI({ summary, loading }: TopTrainersKPIProps) {
             </div>
           ) : (
             <p className="text-xs text-zinc-500 italic py-2">
-              Đang tổng hợp dữ liệu...
+              Aggregating data...
             </p>
           )}
         </div>
         <div className="mt-3 pt-2.5 border-t border-white/[0.07] flex items-center justify-between text-[11px] text-zinc-400">
-          <span>Cấp bậc: <strong className="text-zinc-200 font-medium">{top?.trainerTier || "N/A"}</strong></span>
-          <span className="tabular-nums">{top?.activeMembersCount || 0} học viên</span>
+          <span>Tier: <strong className="text-zinc-200 font-medium">{top?.trainerTier || "N/A"}</strong></span>
+          <span className="tabular-nums">{top?.activeMembersCount || 0} clients</span>
         </div>
       </div>
 
@@ -82,7 +100,7 @@ export function TopTrainersKPI({ summary, loading }: TopTrainersKPIProps) {
         <div>
           <div className="flex items-center justify-between gap-2 mb-2">
             <span className="text-[11px] font-medium text-zinc-400">
-              Tổng doanh thu gói PT
+              Total PT Package Revenue
             </span>
             <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-300 flex items-center justify-center shrink-0">
               <DollarSign className="w-4 h-4" />
@@ -93,7 +111,7 @@ export function TopTrainersKPI({ summary, loading }: TopTrainersKPIProps) {
           </div>
         </div>
         <div className="mt-3 pt-2.5 border-t border-white/[0.07] flex items-center justify-between text-[11px] text-zinc-400">
-          <span>Gói dịch vụ đã thanh toán</span>
+          <span>Paid service packages</span>
           <span className="text-zinc-300 font-medium tabular-nums">{summary.totalTrainers} HLV</span>
         </div>
       </div>
@@ -103,18 +121,18 @@ export function TopTrainersKPI({ summary, loading }: TopTrainersKPIProps) {
         <div>
           <div className="flex items-center justify-between gap-2 mb-2">
             <span className="text-[11px] font-medium text-zinc-400">
-              Tổng giờ dạy hoàn thành
+              Completed Teaching Hours
             </span>
             <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-300 flex items-center justify-center shrink-0">
               <Clock className="w-4 h-4" />
             </div>
           </div>
           <div className="text-xl sm:text-2xl font-bold text-white whitespace-nowrap truncate tracking-tight tabular-nums">
-            {summary.totalTeachingHours} <span className="text-sm font-normal text-zinc-400">giờ</span>
+            {summary.totalTeachingHours} <span className="text-sm font-normal text-zinc-400">hrs</span>
           </div>
         </div>
         <div className="mt-3 pt-2.5 border-t border-white/[0.07] flex items-center justify-between text-[11px] text-zinc-400">
-          <span>Tổng số ca đứng lớp</span>
+          <span>Total coaching sessions</span>
           <span className="text-zinc-300 font-medium tabular-nums">{summary.totalCompletedSessions} ca</span>
         </div>
       </div>
@@ -124,7 +142,7 @@ export function TopTrainersKPI({ summary, loading }: TopTrainersKPIProps) {
         <div>
           <div className="flex items-center justify-between gap-2 mb-2">
             <span className="text-[11px] font-medium text-zinc-400">
-              Điểm đánh giá trung bình
+              Average Client Rating
             </span>
             <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] text-amber-400 flex items-center justify-center shrink-0">
               <Star className="w-4 h-4 fill-amber-400" />
@@ -138,7 +156,7 @@ export function TopTrainersKPI({ summary, loading }: TopTrainersKPIProps) {
           </div>
         </div>
         <div className="mt-3 pt-2.5 border-t border-white/[0.07] flex items-center justify-between text-[11px] text-zinc-400">
-          <span>Hài lòng tích cực</span>
+          <span>Positive satisfaction</span>
           <span className="text-emerald-400 font-medium tabular-nums">98%</span>
         </div>
       </div>

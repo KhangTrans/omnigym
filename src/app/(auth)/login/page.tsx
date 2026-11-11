@@ -3,8 +3,14 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, AlertCircle, Loader2, Dumbbell } from "lucide-react";
+import { Eye, EyeOff, AlertCircle, Loader2, Dumbbell, Mail, Lock, Sparkles, ArrowRight } from "lucide-react";
 import { useAuth, getRedirectPathByRole } from "../../AuthProvider";
+
+function isSafeRedirect(url: string | null): boolean {
+  if (!url || typeof url !== "string") return false;
+  // Must be an internal relative path starting with a single '/' and not protocol-relative
+  return url.startsWith("/") && !url.startsWith("//") && !url.startsWith("/\\");
+}
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -19,7 +25,7 @@ export default function LoginPage() {
       if (typeof window !== "undefined") {
         const params = new URLSearchParams(window.location.search);
         const redirectUrl = params.get("redirect");
-        if (defaultPath === "/" && redirectUrl) {
+        if (defaultPath === "/" && redirectUrl && isSafeRedirect(redirectUrl)) {
           router.push(redirectUrl);
           return;
         }
@@ -38,12 +44,12 @@ export default function LoginPage() {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       if (params.get("session_expired") === "true") {
-        setErrorMsg("Phiên đăng nhập của bạn đã hết hạn. Vui lòng đăng nhập lại để tiếp tục làm việc.");
+        setErrorMsg("Your session has expired. Please sign in again to continue.");
       }
     }
   }, []);
 
-  // Xu ly xac thuc Token Google
+  // Handle Google Token authentication
   const handleGoogleAuthToken = async (idOrAccessToken: string) => {
     if (!idOrAccessToken) return;
 
@@ -62,26 +68,25 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message || "Đăng nhập bằng Google thất bại.");
+        throw new Error(data.message || "Google sign-in failed.");
       }
 
-      // Luu thong tin dang nhap va token JWT RSA
+      // Save user login info & tokens
       login(data.user, data.accessToken, data.refreshToken);
 
-      // Chuyen huong theo vai tro (Admin/Staff -> /admin/dashboard, Trainer -> /trainer/dashboard, Khach -> redirect hoặc /)
       const defaultPath = getRedirectPathByRole(data.user);
       let targetPath = defaultPath;
       if (typeof window !== "undefined") {
         const params = new URLSearchParams(window.location.search);
         const redirectUrl = params.get("redirect");
-        if (defaultPath === "/" && redirectUrl) {
+        if (defaultPath === "/" && redirectUrl && isSafeRedirect(redirectUrl)) {
           targetPath = redirectUrl;
         }
       }
       router.push(targetPath);
       router.refresh();
     } catch (err: any) {
-      setErrorMsg(err.message || "Đã xảy ra lỗi khi đăng nhập bằng tài khoản Google.");
+      setErrorMsg(err.message || "An error occurred while signing in with Google.");
     } finally {
       setGoogleLoading(false);
     }
@@ -158,7 +163,7 @@ export default function LoginPage() {
     } else if (typeof window !== "undefined" && (window as any).google?.accounts?.id) {
       (window as any).google.accounts.id.prompt();
     } else {
-      setErrorMsg("Dịch vụ Google đang được tải, vui lòng thử lại sau vài giây.");
+      setErrorMsg("Google services are loading, please try again in a few seconds.");
     }
   };
 
@@ -176,32 +181,32 @@ export default function LoginPage() {
         body: JSON.stringify({
           email,
           password,
+          portal: "CLIENT",
         }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Đăng nhập thất bại. Vui lòng kiểm tra lại email và mật khẩu.");
+        throw new Error(data.message || "Sign-in failed. Please verify your email and password.");
       }
 
-      // Luu thong tin dang nhap va token JWT RSA
+      // Save user session and JWT tokens
       login(data.user, data.accessToken, data.refreshToken);
 
-      // Chuyen huong theo vai tro (Admin/Staff -> /admin/dashboard, Trainer -> /trainer/dashboard, Khach -> redirect hoặc /)
       const defaultPath = getRedirectPathByRole(data.user);
       let targetPath = defaultPath;
       if (typeof window !== "undefined") {
         const params = new URLSearchParams(window.location.search);
         const redirectUrl = params.get("redirect");
-        if (defaultPath === "/" && redirectUrl) {
+        if (defaultPath === "/" && redirectUrl && isSafeRedirect(redirectUrl)) {
           targetPath = redirectUrl;
         }
       }
       router.push(targetPath);
       router.refresh();
     } catch (err: any) {
-      setErrorMsg(err.message || "Đã xảy ra lỗi kết nối tới máy chủ.");
+      setErrorMsg(err.message || "Unable to connect to the server.");
     } finally {
       setLoading(false);
     }
@@ -209,33 +214,40 @@ export default function LoginPage() {
 
   return (
     <div className="space-y-6 text-zinc-300">
-      {/* Title */}
-      <div className="text-center lg:text-left space-y-1.5">
-        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-          Chào mừng trở lại
+      {/* Title & Badge */}
+      <div className="text-center lg:text-left space-y-2">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>System Portal</span>
+        </div>
+        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          Welcome Back!
         </h2>
         <p className="text-xs sm:text-sm text-zinc-400">
-          Đăng nhập để tiếp tục hành trình tập luyện của bạn
+          Sign in to continue your training journey & achieve your fitness goals
         </p>
       </div>
 
-      {/* Auth Tabs */}
-      <div className="p-1 bg-[#111622] rounded-lg flex gap-1 border border-white/[0.08]">
-        <button className="flex-1 py-1.5 text-xs font-semibold rounded-md bg-zinc-800 text-white shadow-xs">
-          Đăng nhập
+      {/* Segmented Auth Tabs */}
+      <div className="p-1 bg-[#10131c] rounded-xl flex gap-1 border border-white/[0.08] shadow-inner">
+        <button className="flex-1 py-2 text-xs font-semibold rounded-lg bg-zinc-800 text-white shadow-sm border border-white/[0.08] transition-all">
+          Sign In
         </button>
-        <Link href="/register" className="flex-1 py-1.5 text-xs font-medium rounded-md text-zinc-400 hover:text-zinc-200 text-center transition-colors">
-          Đăng ký
+        <Link
+          href="/register"
+          className="flex-1 py-2 text-xs font-medium rounded-lg text-zinc-400 hover:text-zinc-100 text-center transition-colors"
+        >
+          Sign Up
         </Link>
       </div>
 
-      {/* Social Login Buttons */}
-      <div className="grid grid-cols-2 gap-3">
+      {/* Social Login Button (Google Only - Facebook Removed) */}
+      <div>
         <button
           type="button"
           onClick={handleGoogleClick}
           disabled={loading || googleLoading}
-          className="py-2.5 px-4 border border-zinc-800 hover:border-zinc-700 bg-[#090d14] hover:bg-zinc-900/60 text-white text-xs font-medium rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+          className="w-full h-11 px-4 border border-white/[0.1] hover:border-emerald-500/40 bg-[#111522] hover:bg-[#161c2d] text-white text-xs sm:text-sm font-medium rounded-xl flex items-center justify-center gap-3 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:shadow-emerald-500/5 active:scale-[0.99] disabled:opacity-50"
         >
           {googleLoading ? (
             <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
@@ -259,125 +271,152 @@ export default function LoginPage() {
               />
             </svg>
           )}
-          <span>{googleLoading ? "Đang xử lý..." : "Google"}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => alert("Đăng nhập bằng Facebook đang được hoàn thiện.")}
-          className="py-2.5 px-4 border border-zinc-800 bg-[#090d14] opacity-50 cursor-not-allowed text-white text-xs font-medium rounded-lg flex items-center justify-center gap-2"
-        >
-          <svg className="w-4 h-4 fill-current text-[#1877F2]" viewBox="0 0 24 24">
-            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-          </svg>
-          Facebook
+          <span>{googleLoading ? "Authenticating with Google..." : "Continue with Google"}</span>
         </button>
       </div>
 
       {/* Divider */}
-      <div className="relative flex items-center justify-center my-5">
+      <div className="relative flex items-center justify-center my-6">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-white/[0.08]"></div>
         </div>
-        <span className="relative px-3 text-[11px] font-medium text-zinc-500 bg-[#090d14]">
-          Hoặc đăng nhập bằng email
+        <span className="relative px-3 text-[11px] font-medium text-zinc-500 bg-[#07090e]">
+          or sign in with email
         </span>
       </div>
 
       {/* Alerts */}
       {errorMsg && (
-        <div className="p-3 bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs font-medium rounded-lg flex items-center gap-2 animate-fade-in">
-          <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
-          <span>{errorMsg}</span>
+        <div
+          className={`p-3.5 text-xs font-medium rounded-xl flex items-start gap-2.5 animate-in fade-in slide-in-from-top-1 duration-200 ${
+            errorMsg.toLowerCase().includes("operations portal") ||
+            errorMsg.toLowerCase().includes("staff") ||
+            errorMsg.toLowerCase().includes("trainer")
+              ? "bg-amber-500/10 border border-amber-500/30 text-amber-300"
+              : "bg-rose-500/10 border border-rose-500/25 text-rose-300"
+          }`}
+        >
+          <AlertCircle
+            className={`w-4 h-4 shrink-0 mt-0.5 ${
+              errorMsg.toLowerCase().includes("operations portal") ||
+              errorMsg.toLowerCase().includes("staff") ||
+              errorMsg.toLowerCase().includes("trainer")
+                ? "text-amber-400"
+                : "text-rose-400"
+            }`}
+          />
+          <div className="flex-1">
+            <span className="leading-relaxed block">{errorMsg}</span>
+          </div>
         </div>
       )}
 
       {/* Form */}
       <form onSubmit={handleLoginSubmit} className="space-y-4">
+        {/* Email Field */}
         <div>
           <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-            Địa chỉ email
+            Email address
           </label>
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-3.5 py-2.5 bg-[#090d14] border border-zinc-800 focus:border-emerald-500/50 rounded-lg text-xs text-white focus:outline-none transition-colors"
-            placeholder="email@gmail.com"
-            disabled={loading || googleLoading}
-          />
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+              <Mail className="w-4 h-4" />
+            </div>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full h-11 pl-10 pr-3.5 bg-[#0e121b] border border-white/[0.09] hover:border-white/[0.18] focus:border-emerald-500/70 focus:ring-4 focus:ring-emerald-500/10 rounded-xl text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-all duration-200"
+              placeholder="name@example.com"
+              disabled={loading || googleLoading}
+            />
+          </div>
         </div>
 
+        {/* Password Field */}
         <div>
           <div className="flex justify-between items-center mb-1.5">
             <label className="block text-xs font-medium text-zinc-300">
-              Mật khẩu
+              Password
             </label>
           </div>
           <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-500">
+              <Lock className="w-4 h-4" />
+            </div>
             <input
               type={showPassword ? "text" : "password"}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-[#090d14] border border-zinc-800 focus:border-emerald-500/50 rounded-lg text-xs text-white focus:outline-none pr-10 transition-colors"
-              placeholder="••••••••"
+              className="w-full h-11 pl-10 pr-10 bg-[#0e121b] border border-white/[0.09] hover:border-white/[0.18] focus:border-emerald-500/70 focus:ring-4 focus:ring-emerald-500/10 rounded-xl text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-all duration-200"
+              placeholder="Enter your password"
               disabled={loading || googleLoading}
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 p-1 flex items-center justify-center cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 p-1 flex items-center justify-center cursor-pointer transition-colors"
               disabled={loading || googleLoading}
+              title={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
-        {/* Checkbox and Forgot Password */}
-        <div className="flex justify-between items-center text-xs">
-          <label className="flex items-center gap-2 cursor-pointer select-none">
+        {/* Remember me & Forgot Password */}
+        <div className="flex justify-between items-center text-xs pt-0.5">
+          <label className="flex items-center gap-2 cursor-pointer select-none group">
             <input
               type="checkbox"
-              className="w-3.5 h-3.5 border border-zinc-800 bg-[#090d14] rounded text-emerald-500 focus:ring-0"
+              className="w-4 h-4 border border-zinc-700 rounded bg-[#0e121b] text-emerald-500 focus:ring-emerald-500/20 focus:ring-offset-0 transition-colors accent-emerald-500"
               disabled={loading || googleLoading}
             />
-            <span className="text-zinc-400 font-normal">Ghi nhớ đăng nhập</span>
+            <span className="text-zinc-400 group-hover:text-zinc-300 transition-colors">
+              Remember me
+            </span>
           </label>
-          <Link href="/forgot-password" className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors">
-            Quên mật khẩu?
+          <Link
+            href="/forgot-password"
+            className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors hover:underline"
+          >
+            Forgot password?
           </Link>
         </div>
 
-        {/* Submit */}
+        {/* Primary Submit Button */}
         <button
           type="submit"
-          className="w-full py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer shadow-xs"
+          className="w-full h-11 bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black font-bold text-xs sm:text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 active:scale-[0.99] disabled:opacity-50 cursor-pointer mt-2"
           disabled={loading || googleLoading}
         >
-          {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-          <span>Đăng nhập</span>
+          {loading ? (
+            <Loader2 className="w-4 h-4 animate-spin text-black" />
+          ) : (
+            <ArrowRight className="w-4 h-4 text-black" />
+          )}
+          <span>{loading ? "Signing in..." : "Sign In"}</span>
         </button>
       </form>
 
-      {/* Banner đăng ký Huấn luyện viên */}
-      <div className="p-3.5 bg-[#111622] border border-white/[0.07] rounded-xl flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="size-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+      {/* Personal Trainer Recruitment Banner */}
+      <div className="p-3.5 bg-gradient-to-r from-[#101420] to-[#121827] border border-emerald-500/20 rounded-xl flex items-center justify-between gap-3 shadow-sm hover:border-emerald-500/30 transition-all">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="size-9 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center shrink-0 shadow-sm">
             <Dumbbell className="size-4 text-emerald-400" />
           </div>
           <div className="text-left min-w-0">
-            <p className="text-xs font-semibold text-white truncate">Bạn là Huấn luyện viên?</p>
-            <p className="text-[10px] text-zinc-400 truncate">Ứng tuyển gia nhập đội ngũ PT OmniGym</p>
+            <p className="text-xs font-semibold text-white truncate">Are you a Personal Trainer?</p>
+            <p className="text-[11px] text-zinc-400 truncate">Join the professional OmniGym coaching team</p>
           </div>
         </div>
         <Link
-          href="/dang-ky-pt"
-          className="px-3 py-1.5 bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 text-zinc-200 hover:text-white text-xs font-medium rounded-lg transition-colors shrink-0 cursor-pointer"
+          href="/trainer-registration"
+          className="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 hover:border-emerald-500/50 text-emerald-300 hover:text-emerald-200 text-xs font-semibold rounded-lg transition-all shrink-0 cursor-pointer"
         >
-          Đăng ký
+          Apply Now →
         </Link>
       </div>
     </div>

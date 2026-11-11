@@ -61,30 +61,34 @@ export interface ExerciseItem {
 }
 
 const MUSCLE_GROUPS = [
-  "Tất cả",
-  "Ngực",
-  "Lưng",
-  "Bụng",
-  "Chân",
-  "Vai",
-  "Tay trước",
-  "Tay sau",
+  "All",
+  "Chest",
+  "Back",
+  "Abs / Core",
+  "Legs",
+  "Shoulders",
+  "Biceps",
+  "Triceps",
+  "Full Body",
 ];
 
 const EQUIPMENTS = [
-  "Tất cả",
-  "Tạ đơn",
-  "Tạ đòn",
-  "Máy khối",
-  "Dây cáp",
-  "Trọng lượng cơ thể",
+  "All",
+  "Dumbbells",
+  "Barbell",
+  "Weight Machine",
+  "Cable Machine",
+  "Bodyweight",
+  "Workout Bench",
+  "Resistance Band",
+  "Other",
 ];
 
 const LEVEL_OPTIONS = [
-  "Tất cả",
-  "Mới bắt đầu",
-  "Trung bình",
-  "Nâng cao",
+  "All",
+  "Beginner",
+  "Intermediate",
+  "Advanced",
 ];
 
 type ExerciseTabScope = "all" | "system" | "custom";
@@ -98,18 +102,15 @@ export function TrainerExercises() {
   const [totalCount, setTotalCount] = useState(0);
   const [standardCount, setStandardCount] = useState(0);
 
-  // Tabs phân loại phạm vi: 'all' | 'system' | 'custom'
   const [activeTab, setActiveTab] = useState<ExerciseTabScope>("all");
 
-  // Filters & Search
   const [search, setSearch] = useState("");
-  const [selectedMuscle, setSelectedMuscle] = useState("Tất cả");
-  const [selectedEquipment, setSelectedEquipment] = useState("Tất cả");
-  const [selectedLevel, setSelectedLevel] = useState("Tất cả");
+  const [selectedMuscle, setSelectedMuscle] = useState("All");
+  const [selectedEquipment, setSelectedEquipment] = useState("All");
+  const [selectedLevel, setSelectedLevel] = useState("All");
 
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // Quản lý trạng thái xóa bài tập tùy chỉnh (UC-45.5)
   const [deletingExercise, setDeletingExercise] = useState<ExerciseItem | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -118,15 +119,15 @@ export function TrainerExercises() {
     setIsDeleting(true);
     try {
       await api.delete(`/api/exercises/custom/${deletingExercise.id}`);
-      toast.success("Thành công", "Xóa bài tập tùy chỉnh thành công.");
+      toast.success("Success", "Custom exercise deleted successfully.");
       setDeletingExercise(null);
       fetchExercises();
     } catch (err: unknown) {
       const message =
         err instanceof Error
           ? err.message
-          : "Đã xảy ra lỗi khi xóa bài tập tùy chỉnh.";
-      toast.error("Lỗi khi xóa bài tập", message);
+          : "An error occurred while deleting custom exercise.";
+      toast.error("Error deleting exercise", message);
     } finally {
       setIsDeleting(false);
     }
@@ -142,12 +143,34 @@ export function TrainerExercises() {
     async function loadData() {
       setIsLoading(true);
       try {
+        const params: Record<string, string | number> = {
+          limit: 100,
+        };
+
+        if (search.trim()) {
+          params.search = search.trim();
+        }
+        if (activeTab === "system") {
+          params.isCustom = "false";
+        } else if (activeTab === "custom") {
+          params.isCustom = "true";
+        }
+        if (selectedMuscle !== "All" && selectedMuscle !== "Tất cả") {
+          params.muscle_group = selectedMuscle;
+        }
+        if (selectedEquipment !== "All" && selectedEquipment !== "Tất cả") {
+          params.equipment = selectedEquipment;
+        }
+        if (selectedLevel !== "All" && selectedLevel !== "Tất cả") {
+          params.level = selectedLevel;
+        }
+
         const json = await api.get<{
           data: ExerciseItem[];
           total: number;
           standardCount?: number;
           withVideoCount?: number;
-        }>("/api/exercises", { params: { limit: 100 } });
+        }>("/api/exercises", { params });
 
         if (!ignore) {
           setExercises(json.data || []);
@@ -161,8 +184,8 @@ export function TrainerExercises() {
       } catch (err: unknown) {
         if (!ignore) {
           const message =
-            err instanceof Error ? err.message : "Đã xảy ra lỗi khi tải danh sách bài tập.";
-          toast.error("Lỗi kết nối", message);
+            err instanceof Error ? err.message : "Failed to load exercise list.";
+          toast.error("Connection Error", message);
         }
       } finally {
         if (!ignore) {
@@ -176,20 +199,17 @@ export function TrainerExercises() {
     return () => {
       ignore = true;
     };
-  }, [refreshKey, toast]);
+  }, [refreshKey, search, activeTab, selectedMuscle, selectedEquipment, selectedLevel, toast]);
 
-  // Đếm số lượng theo từng Tab
   const customCount = useMemo(() => {
     return exercises.filter((e) => e.isCustom).length;
   }, [exercises]);
 
   const filteredExercises = useMemo(() => {
     return exercises.filter((e) => {
-      // 0. Scope Tab Filter
       if (activeTab === "system" && e.isCustom) return false;
       if (activeTab === "custom" && !e.isCustom) return false;
 
-      // 1. Search name or instruction
       if (search.trim()) {
         const q = search.trim().toLowerCase();
         const matchesName = e.name.toLowerCase().includes(q);
@@ -197,25 +217,22 @@ export function TrainerExercises() {
         if (!matchesName && !matchesInstruction) return false;
       }
 
-      // 2. Muscle group
-      if (selectedMuscle !== "Tất cả") {
+      if (selectedMuscle !== "All") {
         if (!e.muscle_group.toLowerCase().includes(selectedMuscle.toLowerCase())) {
           return false;
         }
       }
 
-      // 3. Equipment
-      if (selectedEquipment !== "Tất cả") {
+      if (selectedEquipment !== "All") {
         const eq = (e.equipment || "").toLowerCase();
-        const target = selectedEquipment === "Dây cáp" ? "cáp" : selectedEquipment.toLowerCase();
-        if (!eq.includes(target)) {
+        const target = selectedEquipment === "Cable Machine" ? "cáp" : selectedEquipment.toLowerCase();
+        if (!eq.includes(target) && !eq.includes(selectedEquipment.toLowerCase())) {
           return false;
         }
       }
 
-      // 4. Level
-      if (selectedLevel !== "Tất cả") {
-        const itemLevel = (e.level || "Mới bắt đầu").trim().toLowerCase();
+      if (selectedLevel !== "All") {
+        const itemLevel = (e.level || "Beginner").trim().toLowerCase();
         if (!itemLevel.includes(selectedLevel.toLowerCase())) {
           return false;
         }
@@ -228,7 +245,7 @@ export function TrainerExercises() {
   const cols: Column<ExerciseItem>[] = [
     {
       key: "name",
-      header: "Tên bài tập",
+      header: "Exercise Name",
       sortable: true,
       value: (e) => e.name,
       cell: (e) => {
@@ -242,16 +259,15 @@ export function TrainerExercises() {
                 {e.name}
               </Link>
 
-              {/* Badge phân loại bài tập */}
               {e.isCustom ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20 whitespace-nowrap">
                   <UserCheck className="w-3 h-3" />
-                  Của tôi
+                  Custom
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 whitespace-nowrap">
                   <CheckCircle2 className="w-3 h-3" />
-                  Hệ thống
+                  System
                 </span>
               )}
             </div>
@@ -267,7 +283,7 @@ export function TrainerExercises() {
     },
     {
       key: "muscle_group",
-      header: "Nhóm cơ chính",
+      header: "Primary Muscle",
       sortable: true,
       className: "w-36 whitespace-nowrap text-center",
       value: (e) => e.muscle_group,
@@ -279,61 +295,61 @@ export function TrainerExercises() {
     },
     {
       key: "equipment",
-      header: "Dụng cụ",
+      header: "Equipment",
       sortable: true,
       className: "w-36 whitespace-nowrap text-center",
-      value: (e) => e.equipment || "Không yêu cầu",
+      value: (e) => e.equipment || "Bodyweight / None",
       cell: (e) => (
         <span className="text-zinc-300 text-xs whitespace-nowrap">
-          {e.equipment || <span className="text-zinc-600">Không yêu cầu</span>}
+          {e.equipment || <span className="text-zinc-600">None required</span>}
         </span>
       ),
     },
     {
       key: "videoUrl",
-      header: "Video thị phạm",
+      header: "Video Demo",
       className: "w-36 whitespace-nowrap text-center",
       cell: (e) =>
         e.videoUrl ? (
           <span className="inline-flex items-center justify-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20 whitespace-nowrap">
             <Video className="w-3.5 h-3.5" />
-            Có video
+            Has Video
           </span>
         ) : (
-          <span className="text-zinc-600 text-xs whitespace-nowrap">Chưa có</span>
+          <span className="text-zinc-600 text-xs whitespace-nowrap">None</span>
         ),
     },
     {
       key: "level",
-      header: "Mức độ",
+      header: "Difficulty",
       sortable: true,
       className: "w-36 whitespace-nowrap text-center",
-      value: (e) => e.level || "Mới bắt đầu",
+      value: (e) => e.level || "Beginner",
       cell: (e) => {
-        const lvl = (e.level || "Mới bắt đầu").trim();
-        const isBeg = lvl.toLowerCase().includes("mới") || lvl.toLowerCase().includes("bắt đầu");
-        const isAdv = lvl.toLowerCase().includes("nâng cao") || lvl.toLowerCase().includes("khó");
+        const lvl = (e.level || "Beginner").trim().toLowerCase();
+        const isBeg = lvl.includes("mới") || lvl.includes("begin");
+        const isAdv = lvl.includes("nâng cao") || lvl.includes("adv");
         return isBeg ? (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            Mới bắt đầu
+            Beginner
           </span>
         ) : isAdv ? (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20 whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-            Nâng cao
+            Advanced
           </span>
         ) : (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap">
             <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-            Trung bình
+            Intermediate
           </span>
         );
       },
     },
     {
       key: "actions",
-      header: "Thao tác",
+      header: "Actions",
       className: "w-32 whitespace-nowrap text-right",
       cell: (e) => {
         const canEdit =
@@ -341,33 +357,30 @@ export function TrainerExercises() {
 
         return (
           <div className="flex items-center justify-end gap-1.5">
-            {/* Icon Xem Chi Tiết */}
             <Link
               href={`/trainer/exercises/${e.id}`}
               className="p-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition"
-              title="Xem chi tiết bài tập"
+              title="View details"
             >
               <Eye className="w-4 h-4" />
             </Link>
 
-            {/* Icon Chỉnh Sửa (Chỉ hiển thị nếu là bài tùy chỉnh của HLV) */}
             {canEdit && (
               <Link
                 href={`/trainer/exercises/${e.id}/edit`}
                 className="p-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition"
-                title="Chỉnh sửa bài tập"
+                title="Edit exercise"
               >
                 <Pencil className="w-4 h-4" />
               </Link>
             )}
 
-            {/* Icon Xóa Bài Tập (Chỉ hiển thị nếu là bài tùy chỉnh của HLV - UC-45.5) */}
             {canEdit && (
               <button
                 type="button"
                 onClick={() => setDeletingExercise(e)}
                 className="p-1.5 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-rose-500/10 hover:border-rose-500/30 text-zinc-400 hover:text-rose-400 transition"
-                title="Xóa bài tập tùy chỉnh"
+                title="Delete custom exercise"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -381,41 +394,41 @@ export function TrainerExercises() {
   return (
     <OPage
       area="trainer"
-      title="Danh sách bài tập"
+      title="Exercise Library"
       actions={
         <div className="flex items-center gap-2">
           <button
             onClick={() => fetchExercises()}
             disabled={isLoading}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:bg-zinc-800 transition disabled:opacity-50"
-            title="Làm mới danh sách"
+            title="Refresh list"
           >
             <RefreshCw className={`size-3.5 ${isLoading ? "animate-spin" : ""}`} />
-            Làm mới
+            Refresh
           </button>
           <ButtonLink to="/trainer/exercises/create">
-            <Plus className="size-4" /> Tạo bài tập tùy chỉnh
+            <Plus className="size-4" /> Create Custom Exercise
           </ButtonLink>
         </div>
       }
     >
       <div className="space-y-4">
-        {/* Summary KPI Cards */}
+        {/* KPI Summary Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="p-4 rounded-xl border border-white/[0.08] bg-[#111622]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-zinc-400">Tổng số bài tập</span>
+              <span className="text-xs font-medium text-zinc-400">Total Exercises</span>
               <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <Layers className="w-4 h-4" />
               </span>
             </div>
             <div className="mt-2 text-2xl font-bold text-white tabular-nums">{totalCount}</div>
-            <p className="mt-1 text-xs text-zinc-500">Bài tập đang hoạt động trong kho dữ liệu</p>
+            <p className="mt-1 text-xs text-zinc-500">Active exercises in database</p>
           </div>
 
           <div className="p-4 rounded-xl border border-white/[0.08] bg-[#111622]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-zinc-400">Bài tập chuẩn hệ thống</span>
+              <span className="text-xs font-medium text-zinc-400">System Standard Library</span>
               <span className="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20">
                 <CheckCircle2 className="w-4 h-4" />
               </span>
@@ -423,24 +436,24 @@ export function TrainerExercises() {
             <div className="mt-2 text-2xl font-bold text-blue-400 tabular-nums">
               {standardCount}
             </div>
-            <p className="mt-1 text-xs text-zinc-500">Thư viện bài tập chuẩn dùng chung</p>
+            <p className="mt-1 text-xs text-zinc-500">Shared verified standard exercises</p>
           </div>
 
           <div className="p-4 rounded-xl border border-white/[0.08] bg-[#111622]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-zinc-400">Bài tập của tôi</span>
-              <span className="p-1.5 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20">
+              <span className="text-xs font-medium text-zinc-400">My Custom Exercises</span>
+              <span className="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
                 <UserCheck className="w-4 h-4" />
               </span>
             </div>
-            <div className="mt-2 text-2xl font-bold text-purple-400 tabular-nums">
+            <div className="mt-2 text-2xl font-bold text-cyan-400 tabular-nums">
               {customCount}
             </div>
-            <p className="mt-1 text-xs text-zinc-500">Bài tập tùy chỉnh do bạn tự tạo</p>
+            <p className="mt-1 text-xs text-zinc-500">Custom exercises authored by you</p>
           </div>
         </div>
 
-        {/* Thanh Tabs phân loại phạm vi (Scope Tabs) */}
+        {/* Scope Tabs */}
         <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[#111622] border border-white/[0.08] w-fit">
           <button
             type="button"
@@ -451,7 +464,7 @@ export function TrainerExercises() {
                 : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04]"
             }`}
           >
-            <span>Tất cả bài tập</span>
+            <span>All Exercises</span>
             <span
               className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${
                 activeTab === "all"
@@ -473,7 +486,7 @@ export function TrainerExercises() {
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>Thư viện hệ thống</span>
+            <span>System Library</span>
             <span
               className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${
                 activeTab === "system"
@@ -495,7 +508,7 @@ export function TrainerExercises() {
             }`}
           >
             <UserCheck className="w-3.5 h-3.5" />
-            <span>Bài tập của tôi</span>
+            <span>My Custom Exercises</span>
             <span
               className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${
                 activeTab === "custom"
@@ -517,7 +530,7 @@ export function TrainerExercises() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Tìm bài tập theo tên hoặc hướng dẫn..."
+                placeholder="Search exercises by name or instructions..."
                 className="w-full pl-10 pr-4 py-2 text-xs bg-[#090d14] border border-white/[0.08] rounded-lg text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-white/20 transition"
               />
             </div>
@@ -529,11 +542,11 @@ export function TrainerExercises() {
                   onValueChange={(val) => setSelectedMuscle(val)}
                 >
                   <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
-                    <SelectValue placeholder="Nhóm cơ" />
+                    <SelectValue placeholder="Muscle Group" />
                   </SelectTrigger>
                   <SelectContent className="max-h-80 overflow-y-auto">
-                    <SelectItem value="Tất cả">Nhóm cơ: Tất cả</SelectItem>
-                    {MUSCLE_GROUPS.filter((mg) => mg !== "Tất cả").map((mg) => (
+                    <SelectItem value="All">Muscle: All</SelectItem>
+                    {MUSCLE_GROUPS.filter((mg) => mg !== "All").map((mg) => (
                       <SelectItem key={mg} value={mg}>
                         {mg}
                       </SelectItem>
@@ -548,11 +561,11 @@ export function TrainerExercises() {
                   onValueChange={(val) => setSelectedEquipment(val)}
                 >
                   <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
-                    <SelectValue placeholder="Dụng cụ" />
+                    <SelectValue placeholder="Equipment" />
                   </SelectTrigger>
                   <SelectContent className="max-h-80 overflow-y-auto">
-                    <SelectItem value="Tất cả">Dụng cụ: Tất cả</SelectItem>
-                    {EQUIPMENTS.filter((eq) => eq !== "Tất cả").map((eq) => (
+                    <SelectItem value="All">Equipment: All</SelectItem>
+                    {EQUIPMENTS.filter((eq) => eq !== "All").map((eq) => (
                       <SelectItem key={eq} value={eq}>
                         {eq}
                       </SelectItem>
@@ -567,11 +580,11 @@ export function TrainerExercises() {
                   onValueChange={(val) => setSelectedLevel(val)}
                 >
                   <SelectTrigger className="bg-[#090d14] border-white/[0.08] hover:border-white/20 text-xs text-zinc-200 rounded-lg">
-                    <SelectValue placeholder="Mức độ" />
+                    <SelectValue placeholder="Difficulty" />
                   </SelectTrigger>
                   <SelectContent className="max-h-80 overflow-y-auto">
-                    <SelectItem value="Tất cả">Mức độ: Tất cả</SelectItem>
-                    {LEVEL_OPTIONS.filter((lvl) => lvl !== "Tất cả").map((lvl) => (
+                    <SelectItem value="All">Difficulty: All</SelectItem>
+                    {LEVEL_OPTIONS.filter((lvl) => lvl !== "All").map((lvl) => (
                       <SelectItem key={lvl} value={lvl}>
                         {lvl}
                       </SelectItem>
@@ -589,12 +602,12 @@ export function TrainerExercises() {
           columns={cols}
           loading={isLoading}
           hideToolbar={true}
-          emptyTitle="Chưa có bài tập nào"
-          emptyDescription="Không tìm thấy bài tập nào phù hợp với điều kiện tìm kiếm. Vui lòng thử lại với từ khóa hoặc bộ lọc khác."
+          emptyTitle="No exercises found"
+          emptyDescription="No exercises match your search filters. Try adjusting keywords or filter options."
         />
       </div>
 
-      {/* Modal Xác nhận xóa bài tập tùy chỉnh (UC-45.5) */}
+      {/* Delete Confirmation Modal */}
       <Dialog
         open={!!deletingExercise}
         onOpenChange={(open) => {
@@ -609,14 +622,14 @@ export function TrainerExercises() {
               <AlertTriangle className="h-6 w-6" />
             </div>
             <DialogTitle className="text-base font-semibold text-zinc-100">
-              Xác nhận xóa bài tập tùy chỉnh
+              Confirm Delete Custom Exercise
             </DialogTitle>
             <DialogDescription className="text-xs text-zinc-400 mt-1 leading-relaxed">
-              Bạn có chắc chắn muốn xóa bài tập{" "}
+              Are you sure you want to delete{" "}
               <span className="font-semibold text-zinc-200">
                 &ldquo;{deletingExercise?.name}&rdquo;
               </span>{" "}
-              khỏi danh mục cá nhân không? Hành động này không thể hoàn tác.
+              from your personal catalog? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
 
@@ -628,7 +641,7 @@ export function TrainerExercises() {
               onClick={() => setDeletingExercise(null)}
               className="text-xs"
             >
-              Hủy
+              Cancel
             </Button>
             <Button
               type="button"
@@ -640,12 +653,12 @@ export function TrainerExercises() {
               {isDeleting ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  Đang xóa...
+                  Deleting...
                 </>
               ) : (
                 <>
                   <Trash2 className="h-3.5 w-3.5" />
-                  Xác nhận xóa
+                  Confirm Delete
                 </>
               )}
             </Button>

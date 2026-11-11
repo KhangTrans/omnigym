@@ -173,7 +173,7 @@ export function ExerciseVideoPlayer({
     };
   };
 
-  // Trường hợp không có video đính kèm
+  // When no video is attached
   if (!videoUrl || !videoUrl.trim()) {
     return (
       <div className="rounded-xl border border-white/[0.08] bg-[#111622] aspect-video flex flex-col items-center justify-center p-6 text-center space-y-3">
@@ -182,17 +182,17 @@ export function ExerciseVideoPlayer({
         </div>
         <div className="space-y-1">
           <h4 className="text-sm font-semibold text-zinc-300">
-            Bài tập này chưa được đính kèm video thị phạm.
+            No demo video attached for this exercise.
           </h4>
           <p className="text-xs text-zinc-500 max-w-md">
-            Bạn vẫn có thể tham khảo đầy đủ tư thế chuẩn, các bước chuyển động và kỹ thuật hít thở chuyên sâu bằng văn bản bên dưới.
+            You can still refer to the form setup, movement steps, and breathing technique described below.
           </p>
         </div>
       </div>
     );
   }
 
-  // Trường hợp video gặp lỗi stream / tải mạng
+  // When video encounters network or streaming error
   if (hasError) {
     return (
       <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 aspect-video flex flex-col items-center justify-center p-6 text-center space-y-3">
@@ -201,10 +201,10 @@ export function ExerciseVideoPlayer({
         </div>
         <div className="space-y-1">
           <h4 className="text-sm font-semibold text-zinc-200">
-            Không thể tải video thị phạm lúc này.
+            Unable to load demo video at this time.
           </h4>
           <p className="text-xs text-zinc-400 max-w-md">
-            Đường link video không phản hồi hoặc gặp sự cố đường truyền mạng. Bạn vẫn có thể xem hướng dẫn kỹ thuật bằng văn bản bên dưới.
+            The video source is unavailable or having connectivity issues. You can still view the written guide below.
           </p>
         </div>
         <button
@@ -213,7 +213,7 @@ export function ExerciseVideoPlayer({
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 transition"
         >
           <RefreshCw className="w-3.5 h-3.5" />
-          Thử tải lại video
+          Retry loading video
         </button>
       </div>
     );
@@ -226,7 +226,7 @@ export function ExerciseVideoPlayer({
       {embedInfo.isYouTube ? (
         <iframe
           src={embedInfo.src}
-          title={`Video thị phạm ${exerciseName}`}
+          title={`Demo video for ${exerciseName}`}
           className="w-full h-full border-0"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
@@ -240,7 +240,7 @@ export function ExerciseVideoPlayer({
           className="w-full h-full object-contain"
           onError={() => setHasError(true)}
         >
-          Trình duyệt của bạn không hỗ trợ thẻ phát video.
+          Your browser does not support video playback.
         </video>
       )}
     </div>
@@ -273,10 +273,10 @@ export function ExerciseTechnicalGuidance({
         </span>
         <div>
           <h3 className="text-sm font-semibold text-white">
-            Tư thế chuẩn & Các bước thực hiện
+            Proper Form & Step-by-Step Execution
           </h3>
           <p className="text-[11px] text-zinc-400">
-            Trình tự chuyển động và căn chỉnh khớp chuẩn sinh cơ học
+            Movement sequence and biomechanical joint alignment
           </p>
         </div>
       </div>
@@ -299,7 +299,7 @@ export function ExerciseTechnicalGuidance({
         </div>
       ) : (
         <p className="text-xs text-zinc-500 italic p-3">
-          Chưa có thông tin các bước thực hiện chi tiết cho bài tập này.
+          Detailed step-by-step instructions are not yet available for this exercise.
         </p>
       )}
     </div>
@@ -318,10 +318,10 @@ export function ExerciseTechnicalGuidance({
         </span>
         <div>
           <h3 className="text-sm font-semibold text-white">
-            Kỹ thuật thở chuẩn khi vận động
+            Breathing Technique
           </h3>
           <p className="text-[11px] text-cyan-300/80">
-            Nhịp hít thở đồng bộ với từng pha chuyển động cơ bắp
+            Synchronize your breath with concentric and eccentric movement phases
           </p>
         </div>
       </div>
@@ -335,18 +335,18 @@ export function ExerciseTechnicalGuidance({
           <div className="grid sm:grid-cols-2 gap-2.5">
             <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80 space-y-1">
               <span className="text-[11px] font-semibold text-emerald-400 uppercase tracking-wider block">
-                Hít vào (Pha Âm - Eccentric)
+                Inhale (Eccentric Phase)
               </span>
               <p className="text-xs text-zinc-300 leading-relaxed">
-                Hít sâu bằng mũi khi hạ tạ, giãn cơ hoặc chuẩn bị phát lực. Giúp nạp oxy và tăng áp lực khoang bụng ổn định cột sống.
+                Inhale deeply through your nose as you lower the weight or stretch the muscle. Helps oxygenate and brace the intra-abdominal cavity.
               </p>
             </div>
             <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80 space-y-1">
               <span className="text-[11px] font-semibold text-cyan-400 uppercase tracking-wider block">
-                Thở ra (Pha Dương - Concentric)
+                Exhale (Concentric Phase)
               </span>
               <p className="text-xs text-zinc-300 leading-relaxed">
-                Thở đều dứt khoát bằng miệng khi dùng lực đẩy/kéo tạ lên đỉnh chuyển động. Tuyệt đối không nín thở gây tăng huyết áp.
+                Exhale smoothly and forcefully through your mouth as you exert force or lift the weight. Do not hold your breath.
               </p>
             </div>
           </div>
@@ -368,10 +368,10 @@ export function ExerciseTechnicalGuidance({
         </span>
         <div>
           <h3 className="text-sm font-semibold text-white">
-            Lưu ý an toàn & Lỗi sai thường gặp
+            Safety Guidelines & Common Pitfalls
           </h3>
           <p className="text-[11px] text-amber-300/80">
-            Nhận diện và phòng tránh các lỗi kỹ thuật dễ dẫn đến chấn thương
+            Identify and prevent technical mistakes to avoid injury
           </p>
         </div>
       </div>
@@ -394,19 +394,19 @@ export function ExerciseTechnicalGuidance({
             <div className="flex items-start gap-2 p-2.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
               <span className="text-amber-400 font-bold shrink-0">•</span>
               <span>
-                <strong>Khởi động kỹ lưỡng:</strong> Làm nóng các khớp và thực hiện 1-2 hiệp tạ nhẹ trước khi vào hiệp chính.
+                <strong>Proper Warm-up:</strong> Warm up your joints and perform 1-2 light feeder sets before heavier working sets.
               </span>
             </div>
             <div className="flex items-start gap-2 p-2.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
               <span className="text-amber-400 font-bold shrink-0">•</span>
               <span>
-                <strong>Giữ cột sống trung tính:</strong> Không ưỡn hông quá mức hay gù lưng gây áp lực tiêu cực lên đĩa đệm.
+                <strong>Maintain Neutral Spine:</strong> Avoid hyper-extending or rounding your back to protect your spinal discs.
               </span>
             </div>
             <div className="flex items-start gap-2 p-2.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
               <span className="text-amber-400 font-bold shrink-0">•</span>
               <span>
-                <strong>Kiểm soát quán tính:</strong> Tránh vung vẩy hay giật tạ đột ngột; duy trì tốc độ hạ tạ có kiểm soát.
+                <strong>Control Momentum:</strong> Avoid swinging or jerking the weight; maintain controlled tempo throughout the negative phase.
               </span>
             </div>
           </div>
@@ -418,7 +418,7 @@ export function ExerciseTechnicalGuidance({
   if (variant === "tabs") {
     return (
       <div className="space-y-3">
-        {/* Thanh chuyển đổi Tab gọn gàng */}
+        {/* Tab switcher */}
         <div className="flex items-center gap-1.5 p-1 rounded-xl bg-zinc-900 border border-zinc-800">
           <button
             type="button"
@@ -431,7 +431,7 @@ export function ExerciseTechnicalGuidance({
             )}
           >
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-            <span>Tư thế & Bước</span>
+            <span>Form & Steps</span>
             {parsed.steps.length > 0 && (
               <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">
                 {parsed.steps.length}
@@ -449,7 +449,7 @@ export function ExerciseTechnicalGuidance({
             )}
           >
             <Wind className="w-3.5 h-3.5 shrink-0" />
-            <span>Kỹ thuật thở</span>
+            <span>Breathing</span>
           </button>
           <button
             type="button"
@@ -462,7 +462,7 @@ export function ExerciseTechnicalGuidance({
             )}
           >
             <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
-            <span>Lưu ý & Lỗi sai</span>
+            <span>Safety & Mistakes</span>
             {parsed.mistakes.length > 0 && (
               <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 font-bold">
                 {parsed.mistakes.length}

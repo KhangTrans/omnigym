@@ -24,8 +24,9 @@ import {
   X,
   ChevronRight,
   ShieldCheck,
-  Receipt,
   Video,
+  Utensils,
+  TrendingUp,
 } from "lucide-react";
 import CheckInQrModal from "@/components/customer/CheckInQrModal";
 import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
@@ -45,29 +46,30 @@ export default function ClientLayout({
 
   const role = (user?.role || "").toUpperCase();
   const roles = (user?.roles || []).map((r) => r.toUpperCase());
-  const isAdminOrStaff =
-    role === "ADMIN" ||
-    role === "SYSTEM_ADMIN" ||
-    role === "MANAGER" ||
-    role === "STAFF" ||
-    roles.includes("ADMIN") ||
-    roles.includes("SYSTEM_ADMIN") ||
-    roles.includes("MANAGER") ||
-    roles.includes("STAFF");
+  const allRoles = Array.from(new Set([role, ...roles]));
+  const isAdminOrManager =
+    allRoles.includes("ADMIN") ||
+    allRoles.includes("SYSTEM_ADMIN") ||
+    allRoles.includes("MANAGER");
+  const isStaffOnly = allRoles.includes("STAFF") && !isAdminOrManager;
+  const isAdminOrStaff = isAdminOrManager || isStaffOnly;
   const isTrainer = role === "TRAINER" || roles.includes("TRAINER");
 
   // Danh sách các trang yêu cầu đăng nhập tài khoản Hội viên (Customer-only)
   const CUSTOMER_ONLY_PATHS = [
-    "/luyen-tap",
-    "/lich-su-giao-dich",
-    "/tro-ly-ai",
-    "/tin-nhan",
+    "/workout",
+    "/transaction-history",
+    "/ai-assistant",
+    "/messages",
     "/profile",
     "/check-in-history",
+    "/body-metrics",
   ];
   const isCustomerOnlyRoute = CUSTOMER_ONLY_PATHS.some(
     (p) => pathname === p || pathname.startsWith(p + "/")
   );
+  const isMessagesPage =
+    pathname === "/messages" || pathname.startsWith("/messages/");
 
   // Đóng mobile menu khi chuyển trang
   useEffect(() => {
@@ -92,7 +94,7 @@ export default function ClientLayout({
     } else if (!loading && !isSignedIn && isCustomerOnlyRoute) {
       router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
     }
-  }, [loading, isSignedIn, user, isTrainer, isAdminOrStaff, isCustomerOnlyRoute, pathname, router]);
+  }, [loading, isSignedIn, user, isTrainer, isAdminOrStaff, isStaffOnly, isCustomerOnlyRoute, pathname, router]);
 
   // Ngăn chặn hiển thị nhầm giao diện Học viên cho Huấn luyện viên hoặc Quản trị, hoặc khách chưa đăng nhập truy cập trang hội viên
   if (loading || (isSignedIn && (isTrainer || isAdminOrStaff)) || (!isSignedIn && isCustomerOnlyRoute)) {
@@ -102,201 +104,206 @@ export default function ClientLayout({
           <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
           <p className="text-xs font-semibold tracking-wider uppercase text-zinc-400">
             {isTrainer
-              ? "Đang chuyển hướng tới Không gian Huấn luyện viên..."
+              ? "Redirecting to Trainer Workspace..."
+              : isStaffOnly
+              ? "Redirecting to Front Desk Dashboard..."
               : isAdminOrStaff
-              ? "Đang chuyển hướng tới Không gian Quản trị..."
+              ? "Redirecting to Admin Portal..."
               : !isSignedIn && isCustomerOnlyRoute
-              ? "Đang chuyển hướng tới trang Đăng nhập..."
-              : "Đang tải dữ liệu..."}
+              ? "Redirecting to Sign In..."
+              : "Loading data..."}
           </p>
         </div>
       </div>
     );
   }
 
-  const roleLabel = "Hội viên OmniGym";
+  const roleLabel = "OmniGym Member";
 
-  // Menu dành riêng cho Hội viên (đã đăng nhập)
+  // Customer Menu (signed in)
   const customerMenuGroups = [
     {
-      title: "Hội Viên & Tập Luyện",
+      title: "Member & Training",
       items: [
-        { name: "Trang chủ", href: "/", icon: <Home className="w-4 h-4" /> },
+        { name: "Home", href: "/", icon: <Home className="w-4 h-4" /> },
         {
-          name: "Luyện tập & Lịch PT",
-          href: "/luyen-tap",
+          name: "Workouts & PT Schedule",
+          href: "/workout",
           icon: <Dumbbell className="w-4 h-4" />,
         },
         {
-          name: "Gói đã mua & Giao dịch",
-          href: "/lich-su-giao-dich",
-          icon: <Receipt className="w-4 h-4" />,
+          name: "Body Metrics & Progress",
+          href: "/body-metrics",
+          icon: <TrendingUp className="w-4 h-4" />,
         },
         {
-          name: "Trò chuyện HLV",
-          href: "/tin-nhan",
+          name: "Diet & Nutrition Plan",
+          href: "/nutrition-plan",
+          icon: <Utensils className="w-4 h-4" />,
+        },
+        {
+          name: "Trainer Chat",
+          href: "/messages",
           icon: <MessageSquare className="w-4 h-4" />,
         },
         {
           name: "Omni AI Assistant",
-          href: "/tro-ly-ai",
+          href: "/ai-assistant",
           icon: <Bot className="w-4 h-4" />,
         },
         {
-          name: "Khảo sát thể trạng",
-          href: "/khao-sat-suc-khoe",
+          name: "Health Assessment",
+          href: "/health-assessment",
           icon: <Activity className="w-4 h-4" />,
         },
         {
-          name: "Hồ sơ & Cài đặt",
+          name: "Profile & Settings",
           href: "/profile",
           icon: <User className="w-4 h-4" />,
         },
       ],
     },
     {
-      title: "Khám Phá & Tiện Ích",
+      title: "Explore & Services",
       items: [
         {
-          name: "Kho bài tập",
-          href: "/bai-tap",
+          name: "Exercise Library",
+          href: "/exercises",
           icon: <Video className="w-4 h-4" />,
         },
         {
-          name: "Thông tin phòng gym",
-          href: "/phong-gym",
+          name: "Gym Info & Locations",
+          href: "/gym-info",
           icon: <MapPin className="w-4 h-4" />,
         },
         {
-          name: "Huấn luyện viên",
-          href: "/huan-luyen-vien",
+          name: "Personal Trainers",
+          href: "/trainers",
           icon: <Users className="w-4 h-4" />,
         },
         {
-          name: "Gói tập",
-          href: "/goi-tap",
+          name: "Packages & Pricing",
+          href: "/packages",
           icon: <ShoppingBag className="w-4 h-4" />,
         },
         {
-          name: "Tính chỉ số thể lực",
-          href: "/tinh-chi-so",
+          name: "Fitness Calculator",
+          href: "/fitness-calculator",
           icon: <Activity className="w-4 h-4" />,
         },
         {
-          name: "Kiến thức",
-          href: "/kien-thuc",
+          name: "Fitness Blog",
+          href: "/knowledge",
           icon: <BookOpen className="w-4 h-4" />,
-        },
-        {
-          name: "Lịch sử Check-in",
-          href: "/check-in-history",
-          icon: <QrCode className="w-4 h-4" />,
         },
       ],
     },
   ];
 
-  // Menu dành cho Khách vãng lai (Guest - chưa đăng nhập)
+  // Guest Menu (not signed in)
   const guestMenuGroups = [
     {
-      title: "Khám Phá Dịch Vụ",
+      title: "Explore Services",
       items: [
-        { name: "Trang chủ", href: "/", icon: <Home className="w-4 h-4" /> },
+        { name: "Home", href: "/", icon: <Home className="w-4 h-4" /> },
         {
-          name: "Thông tin phòng gym",
-          href: "/phong-gym",
+          name: "Gym Info & Locations",
+          href: "/gym-info",
           icon: <MapPin className="w-4 h-4" />,
         },
         {
-          name: "Huấn luyện viên",
-          href: "/huan-luyen-vien",
+          name: "Personal Trainers",
+          href: "/trainers",
           icon: <Users className="w-4 h-4" />,
         },
         {
-          name: "Gói tập & Bảng giá",
-          href: "/goi-tap",
+          name: "Packages & Pricing",
+          href: "/packages",
           icon: <ShoppingBag className="w-4 h-4" />,
         },
         {
-          name: "Kho bài tập mẫu",
-          href: "/bai-tap",
+          name: "Exercise Library",
+          href: "/exercises",
           icon: <Video className="w-4 h-4" />,
         },
         {
-          name: "Tính chỉ số thể lực",
-          href: "/tinh-chi-so",
+          name: "Fitness Calculator",
+          href: "/fitness-calculator",
           icon: <Activity className="w-4 h-4" />,
         },
         {
-          name: "Kiến thức thể hình",
-          href: "/kien-thuc",
+          name: "Fitness Blog",
+          href: "/knowledge",
           icon: <BookOpen className="w-4 h-4" />,
         },
         {
-          name: "Đăng ký làm HLV",
-          href: "/dang-ky-pt",
+          name: "Become a Trainer",
+          href: "/trainer-registration",
           icon: <ShieldCheck className="w-4 h-4" />,
         },
       ],
     },
   ];
 
-  // Phân quyền hiển thị Menu: Guest vs Customer
   const menuGroups = isSignedIn ? customerMenuGroups : guestMenuGroups;
 
-  // Thanh điều hướng đáy di động (phân tách theo trạng thái đăng nhập)
+  // Mobile bottom navigation
   const bottomNavItems = isSignedIn
     ? [
-        { name: "Trang chủ", href: "/", icon: <Home className="w-4.5 h-4.5" /> },
+        { name: "Home", href: "/", icon: <Home className="w-4.5 h-4.5" /> },
         {
-          name: "Luyện tập",
-          href: "/luyen-tap",
+          name: "Workouts",
+          href: "/workout",
           icon: <Dumbbell className="w-4.5 h-4.5" />,
         },
         {
-          name: "Mã Check-in",
+          name: "QR Check-in",
           href: "#checkin-modal",
           icon: <QrCode className="w-5.5 h-5.5 text-zinc-950" />,
           isSpecial: true,
           onClick: () => setIsQrModalOpen(true),
         },
         {
-          name: "Gói tập",
-          href: "/goi-tap",
+          name: "Packages",
+          href: "/packages",
           icon: <ShoppingBag className="w-4.5 h-4.5" />,
         },
         {
-          name: "Hồ sơ",
+          name: "Profile",
           href: "/profile",
           icon: <User className="w-4.5 h-4.5" />,
         },
       ]
     : [
-        { name: "Trang chủ", href: "/", icon: <Home className="w-4.5 h-4.5" /> },
+        { name: "Home", href: "/", icon: <Home className="w-4.5 h-4.5" /> },
         {
-          name: "Phòng gym",
-          href: "/phong-gym",
+          name: "Gym Info",
+          href: "/gym-info",
           icon: <MapPin className="w-4.5 h-4.5" />,
         },
         {
-          name: "HLV",
-          href: "/huan-luyen-vien",
+          name: "Trainers",
+          href: "/trainers",
           icon: <Users className="w-4.5 h-4.5" />,
         },
         {
-          name: "Gói tập",
-          href: "/goi-tap",
+          name: "Packages",
+          href: "/packages",
           icon: <ShoppingBag className="w-4.5 h-4.5" />,
         },
         {
-          name: "Đăng nhập",
+          name: "Sign In",
           href: "/login",
           icon: <User className="w-4.5 h-4.5" />,
         },
       ];
 
   return (
-    <div className="flex min-h-screen bg-[#0b0d11] text-zinc-100 font-sans transition-colors duration-200">
+    <div
+      className={`flex bg-[#0b0d11] text-zinc-100 font-sans transition-colors duration-200 ${
+        isMessagesPage ? "h-screen max-h-screen overflow-hidden" : "min-h-screen"
+      }`}
+    >
       {/* Sidebar - Desktop (>= 1024px) */}
       <aside className="w-64 border-r border-[#1f232b] bg-[#0e1015] hidden lg:flex flex-col z-40 sticky top-0 h-screen">
         <div className="h-16 flex items-center px-6 border-b border-[#1f232b] gap-3">
@@ -337,9 +344,9 @@ export default function ClientLayout({
                       {item.icon}
                     </span>
                     <span className="flex-1 truncate">{item.name}</span>
-                    {item.href === "/tin-nhan" && unreadChatCount > 0 && (
+                    {item.href === "/messages" && unreadChatCount > 0 && (
                       <span
-                        title={`${unreadChatCount} tin nhắn chưa đọc`}
+                        title={`${unreadChatCount} unread messages`}
                         className="min-w-[18px] h-4.5 px-1 bg-rose-500 text-white font-semibold text-[10px] rounded-full flex items-center justify-center shrink-0 ml-auto"
                       >
                         {unreadChatCount > 5 ? "5+" : unreadChatCount}
@@ -361,8 +368,8 @@ export default function ClientLayout({
                   {user?.fullName?.slice(0, 2).toUpperCase() || "OG"}
                 </div>
                 <div className="text-left overflow-hidden">
-                  <p className="text-xs font-medium text-zinc-200 truncate group-hover:text-emerald-400 transition-colors">
-                    {user?.fullName || "Hội viên"}
+                  <p className="text-xs font-medium text-zinc-200 group-hover:text-emerald-400 transition-colors truncate">
+                    {user?.fullName || "Member"}
                   </p>
                   <p className="text-[10px] text-zinc-500 font-medium truncate">
                     {roleLabel}
@@ -373,7 +380,7 @@ export default function ClientLayout({
               <button
                 onClick={logout}
                 className="p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors shrink-0 cursor-pointer"
-                title="Đăng xuất"
+                title="Log Out"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -382,10 +389,10 @@ export default function ClientLayout({
         ) : (
           <div className="p-3.5 border-t border-[#1f232b] flex flex-col gap-2 bg-[#12151b]/40">
             <Link href="/login" className="w-full py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-all text-center">
-              Đăng nhập
+              Sign In
             </Link>
             <Link href="/register" className="w-full py-1.5 border border-[#2a2f3a] hover:border-zinc-500 bg-[#151820] hover:bg-[#1a1e28] text-zinc-300 hover:text-white font-medium text-xs rounded-lg transition-all text-center">
-              Đăng ký hội viên
+              Sign Up
             </Link>
           </div>
         )}
@@ -442,9 +449,9 @@ export default function ClientLayout({
                           <span className="truncate">{item.name}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          {item.href === "/tin-nhan" && unreadChatCount > 0 && (
+                          {item.href === "/messages" && unreadChatCount > 0 && (
                             <span
-                              title={`${unreadChatCount} tin nhắn chưa đọc`}
+                              title={`${unreadChatCount} unread messages`}
                               className="min-w-[18px] h-4.5 px-1 bg-rose-500 text-white font-semibold text-[9px] rounded-full flex items-center justify-center"
                             >
                               {unreadChatCount > 5 ? "5+" : unreadChatCount}
@@ -478,7 +485,7 @@ export default function ClientLayout({
                 <button
                   onClick={logout}
                   className="p-2 text-zinc-400 hover:text-rose-400 cursor-pointer"
-                  title="Đăng xuất"
+                  title="Log Out"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
@@ -490,14 +497,14 @@ export default function ClientLayout({
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="w-full py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg text-center transition-all"
                 >
-                  Đăng nhập
+                  Sign In
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="w-full py-2 bg-[#151820] border border-[#2a2f3a] text-zinc-300 font-medium text-xs rounded-lg text-center transition-all"
                 >
-                  Đăng ký hội viên
+                  Sign Up
                 </Link>
               </div>
             )}
@@ -506,14 +513,18 @@ export default function ClientLayout({
       )}
 
       {/* Main Content Container */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 border-b border-[#1f232b] bg-[#0e1015]/90 backdrop-blur-md flex items-center justify-between px-3 sm:px-6 sticky top-0 z-30">
+      <div
+        className={`flex-1 flex flex-col min-w-0 ${
+          isMessagesPage ? "h-screen max-h-screen overflow-hidden" : ""
+        }`}
+      >
+        <header className="h-16 shrink-0 border-b border-[#1f232b] bg-[#0e1015]/90 backdrop-blur-md flex items-center justify-between px-3 sm:px-6 sticky top-0 z-30">
           <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
             {/* Hamburger Button for Mobile & Tablet */}
             <button
               onClick={() => setIsMobileMenuOpen(true)}
               className="lg:hidden p-2 text-zinc-400 hover:text-white bg-[#151820] border border-[#1f232b] rounded-lg flex items-center justify-center shrink-0 cursor-pointer"
-              title="Menu điều hướng"
+              title="Navigation Menu"
             >
               <Menu className="w-4 h-4 sm:w-5 sm:h-5 text-zinc-300" />
             </button>
@@ -522,19 +533,19 @@ export default function ClientLayout({
               {isSignedIn ? (
                 <>
                   <h2 className="text-xs sm:text-sm font-semibold text-white flex items-center gap-1 truncate">
-                    <span>Chào {user?.fullName?.split(" ").slice(-1)[0] || "Hội viên"}</span>
+                    <span>Hi {user?.fullName?.split(" ").slice(-1)[0] || "Member"}</span>
                   </h2>
                   <p className="text-[11px] text-zinc-400 mt-0.5 hidden sm:block truncate">
-                    Hôm nay là ngày tập Chân & Mông. Sẵn sàng chưa?
+                    Today is Leg & Glutes day. Ready to crush it?
                   </p>
                 </>
               ) : (
                 <>
                   <h2 className="text-xs sm:text-sm font-semibold text-white flex items-center gap-1 truncate">
-                    <span>Trung tâm thể hình OmniGym</span>
+                    <span>OmniGym Fitness Center</span>
                   </h2>
                   <p className="text-[11px] text-zinc-400 mt-0.5 hidden sm:block truncate">
-                    Không gian tập luyện hiện đại & HLV cá nhân 1-1
+                    Modern workout facilities & 1-on-1 personal coaching
                   </p>
                 </>
               )}
@@ -545,39 +556,39 @@ export default function ClientLayout({
             {/* Search Box - Desktop only */}
             <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 border border-[#1f232b] rounded-lg bg-[#14171e] text-xs text-zinc-400 w-44">
               <Search className="w-3.5 h-3.5" />
-              <span>Tìm kiếm...</span>
+              <span>Search...</span>
             </div>
 
-            {/* Notification Bell - chỉ hiện khi đã đăng nhập */}
+{/* Notification Bell - chỉ hiện khi đã đăng nhập */}
             {isSignedIn && <NotificationPopover />}
 
-            {/* Dynamic QR Check-in button - Responsive (chỉ hiện khi đã đăng nhập) */}
+            {/* Dynamic QR Check-in button */}
             {isSignedIn && (
               <button
                 onClick={() => setIsQrModalOpen(true)}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg active:scale-[0.98] transition-all cursor-pointer"
-                title="Mở mã QR Check-in vào phòng tập"
+                title="Open QR check-in"
               >
                 <QrCode className="w-3.5 h-3.5 text-zinc-950 shrink-0" />
-                <span className="text-[11px] sm:text-xs">Mã QR</span>
+                <span className="text-[11px] sm:text-xs">QR Code</span>
               </button>
             )}
 
             {/* Quick Action Button - Tablet & Desktop */}
             {isSignedIn ? (
               <Link
-                href="/luyen-tap"
+                href="/workout"
                 className="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 bg-[#171b22] hover:bg-[#1f242e] text-zinc-200 border border-[#2e3440] font-medium text-xs rounded-lg transition-colors shrink-0"
               >
-                <span>Đặt lịch tập</span>
+                <span>Book Session</span>
               </Link>
             ) : (
               <Link
-                href="/goi-tap"
+                href="/packages"
                 className="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 bg-[#171b22] hover:bg-[#1f242e] text-zinc-200 border border-[#2e3440] font-medium text-xs rounded-lg transition-colors shrink-0"
               >
                 <ShoppingBag className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="hidden lg:inline">Khám phá gói tập</span><span className="lg:hidden">Gói tập</span>
+                <span className="hidden lg:inline">Explore Packages</span><span className="lg:hidden">Packages</span>
               </Link>
             )}
 
@@ -586,10 +597,10 @@ export default function ClientLayout({
               {!isSignedIn ? (
                 <div className="flex items-center gap-1.5 sm:gap-2">
                   <Link href="/login" className="px-2.5 py-1.5 bg-[#171b22] hover:bg-[#202530] border border-[#2a2f3a] text-zinc-200 font-medium text-xs rounded-lg transition-colors">
-                    Đăng nhập
+                    Sign In
                   </Link>
                   <Link href="/register" className="hidden sm:inline-block px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-colors">
-                    Đăng ký
+                    Sign Up
                   </Link>
                 </div>
               ) : (
@@ -599,7 +610,7 @@ export default function ClientLayout({
                   </div>
                   <div className="hidden lg:block text-left">
                     <p className="text-xs font-medium text-zinc-200 group-hover:text-emerald-400 transition-colors truncate max-w-[100px]">
-                      {user?.fullName || "Khách"}
+                      {user?.fullName || "Guest"}
                     </p>
                     <p className="text-[10px] text-zinc-500 font-medium truncate">
                       {roleLabel}
@@ -611,13 +622,21 @@ export default function ClientLayout({
           </div>
         </header>
 
-        {/* Main Content Area - Thích ứng padding cho Mobile, Tablet & Desktop */}
-        <main className="flex-1 p-3.5 sm:p-5 lg:p-8 overflow-y-auto pb-24 lg:pb-8 max-w-full">
-          {children}
+        {/* Main Content Area */}
+        <main
+          className={`flex-1 w-full ${
+            isMessagesPage
+              ? "p-2 sm:p-3 lg:p-4 overflow-hidden flex flex-col justify-start"
+              : "p-3.5 pb-32 sm:p-5 sm:pb-32 md:pb-32 lg:p-8 lg:pb-10 overflow-y-auto"
+          }`}
+        >
+          <div className="max-w-7xl mx-auto w-full">
+            {children}
+          </div>
         </main>
       </div>
 
-      {/* Sticky Bottom Tab Bar - Mobile only (Công thái học, QR ở chính giữa) */}
+      {/* Sticky Bottom Tab Bar */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#0e1015]/95 backdrop-blur-md border-t border-[#1f232b] z-30 flex justify-around items-center px-1 pb-safe shadow-lg">
         {bottomNavItems.map((item, idx) => {
           const isActive = pathname === item.href;
@@ -627,7 +646,7 @@ export default function ClientLayout({
                 key={idx}
                 onClick={item.onClick}
                 className="flex flex-col items-center justify-center flex-1 h-full py-1 text-center relative -top-3 cursor-pointer"
-                title="Mở mã QR check-in"
+                title="Open QR check-in"
               >
                 <div className="w-12 h-12 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center shadow-md active:scale-95 transition-transform border-4 border-[#0b0d11]">
                   {item.icon}
@@ -666,7 +685,7 @@ export default function ClientLayout({
       <CheckInQrModal
         isOpen={isQrModalOpen}
         onClose={() => setIsQrModalOpen(false)}
-        onOpenHistory={() => router.push("/check-in-history")}
+        onOpenHistory={() => router.push("/profile?tab=check-in-history")}
       />
     </div>
   );

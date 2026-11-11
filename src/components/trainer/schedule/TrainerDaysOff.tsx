@@ -12,35 +12,35 @@ import { cn } from "@/lib/utils";
 
 export function TrainerDaysOff() {
   const week = [
-    "Thứ 2",
-    "Thứ 3",
-    "Thứ 4",
-    "Thứ 5",
-    "Thứ 6",
-    "Thứ 7",
-    "Chủ nhật",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
   ];
-  const [off, setOff] = useState<string[]>(["Chủ nhật"]);
+  const [off, setOff] = useState<string[]>(["Sunday"]);
 
-  // Dữ liệu mẫu (sau này thay bằng API: /api/trainer/days-off)
+  // Mock data (replace with API: /api/trainer/days-off)
   const history = [
     {
-      date: "02/10/2026",
-      reason: "Tham gia khoá đào tạo dinh dưỡng",
+      date: "10/02/2026",
+      reason: "Attending sports nutrition workshop",
       status: "pending",
     },
-    { date: "15/08/2026", reason: "Việc gia đình", status: "approved" },
-    { date: "01/07/2026", reason: "Khám sức khoẻ định kỳ", status: "approved" },
+    { date: "08/15/2026", reason: "Family matter", status: "approved" },
+    { date: "07/01/2026", reason: "Annual medical check-up", status: "approved" },
   ];
 
   return (
     <OPage
       area="trainer"
-      title="Đăng ký ngày nghỉ"
-      description="Chọn ngày nghỉ cố định hằng tuần hoặc gửi đơn nghỉ theo ngày cụ thể."
+      title="Day-off Registration"
+      description="Set recurring weekly days off or submit leave requests for specific dates."
     >
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title="Ngày nghỉ cố định trong tuần">
+        <Panel title="Recurring Weekly Days Off">
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
             {week.map((d) => (
               <button
@@ -63,50 +63,50 @@ export function TrainerDaysOff() {
             ))}
           </div>
           <p className="mt-3 text-xs text-zinc-400">
-            Đã chọn:{" "}
+            Selected:{" "}
             <span className="text-white font-semibold">
-              {off.join(", ") || "Không có"}
+              {off.join(", ") || "None"}
             </span>
-            . Học viên sẽ không đặt được lịch vào các ngày này.
+            . Clients will not be able to book sessions on these days.
           </p>
           <Button
             className="mt-4"
-            onClick={() => toast.success("Đã lưu ngày nghỉ cố định.")}
+            onClick={() => toast.success("Recurring days off saved.")}
           >
-            Lưu lịch nghỉ tuần
+            Save Weekly Schedule
           </Button>
         </Panel>
 
-        <Panel title="Gửi đơn nghỉ theo ngày">
+        <Panel title="Submit Leave Request">
           <form
             className="space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
               toast.success(
-                "Đã gửi đơn nghỉ. Các buổi bị ảnh hưởng sẽ được đề xuất đổi lịch."
+                "Leave request submitted. Affected sessions will be prompted for rescheduling."
               );
             }}
           >
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Từ ngày">
+              <Field label="From Date">
                 <Input type="date" defaultValue="2026-10-02" />
               </Field>
-              <Field label="Đến ngày">
+              <Field label="To Date">
                 <Input type="date" defaultValue="2026-10-02" />
               </Field>
             </div>
-            <Field label="Lý do">
-              <Textarea rows={3} placeholder="VD: tham gia khoá đào tạo" />
+            <Field label="Reason">
+              <Textarea rows={3} placeholder="e.g., attending certification course" />
             </Field>
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-300">
-              Ngày 02/10 có 3 buổi đã đặt, hệ thống sẽ gửi yêu cầu đổi lịch cho học viên.
+              There are 3 sessions scheduled on 10/02. The system will send reschedule requests to clients.
             </div>
-            <Button type="submit">Gửi đơn</Button>
+            <Button type="submit">Submit Request</Button>
           </form>
         </Panel>
       </div>
 
-      <Panel title="Lịch sử đơn nghỉ">
+      <Panel title="Leave Request History">
         <ul className="divide-y divide-zinc-800/40">
           {history.map((h) => (
             <li

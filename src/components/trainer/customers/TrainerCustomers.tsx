@@ -26,14 +26,15 @@ export function TrainerCustomers() {
   const cols: Column<MyTrainerCustomer>[] = [
     {
       key: "customer",
-      header: "Học viên",
+      header: "Client",
+      className: "min-w-[190px]",
       sortable: true,
       value: (c) => c.fullName,
       cell: (c) => (
         <div className="flex items-center gap-3">
           <Avatar name={c.fullName} className="size-8 text-xs shrink-0" />
-          <div className="flex flex-col">
-            <TextLink to="/trainer/customers/$id" params={{ id: c.customerId }}>
+          <div className="flex flex-col min-w-0">
+            <TextLink to="/trainer/customers/$id" params={{ id: c.customerId }} className="truncate font-semibold">
               {c.fullName}
             </TextLink>
             <span className="text-[11px] font-mono text-zinc-400">
@@ -45,7 +46,8 @@ export function TrainerCustomers() {
     },
     {
       key: "package",
-      header: "Gói tập",
+      header: "Package",
+      className: "min-w-[220px]",
       value: (c) => c.packageName,
       cell: (c) => {
         const hasExtra =
@@ -54,24 +56,22 @@ export function TrainerCustomers() {
           ? c.additionalPackages!
               .map(
                 (p) =>
-                  `• ${p.packageName} (Còn ${p.remainingSessions}/${p.totalSessions} buổi - Hạn ${formatDate(p.endDate)})`
+                  `• ${p.packageName} (${p.remainingSessions}/${p.totalSessions} sessions left - Exp: ${formatDate(p.endDate)})`
               )
               .join("\n")
           : "";
 
         return (
-          <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="font-medium text-zinc-200">{c.packageName}</span>
             {hasExtra && (
-              <div className="flex items-center gap-1">
-                <span
-                  title={extraTooltip}
-                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-500/15 text-blue-300 border border-blue-500/30 cursor-help"
-                >
-                  <PackagePlus className="w-2.5 h-2.5" />
-                  <span>+{c.additionalPackages!.length} gói khác</span>
-                </span>
-              </div>
+              <span
+                title={extraTooltip}
+                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 cursor-help shrink-0"
+              >
+                <PackagePlus className="w-2.5 h-2.5" />
+                <span>+{c.additionalPackages!.length} more</span>
+              </span>
             )}
           </div>
         );
@@ -79,7 +79,7 @@ export function TrainerCustomers() {
     },
     {
       key: "progress",
-      header: "Tiến độ",
+      header: "Progress",
       sortable: true,
       value: (c) => c.progressPercentage,
       cell: (c) => (
@@ -92,11 +92,12 @@ export function TrainerCustomers() {
     },
     {
       key: "duration",
-      header: "Thời hạn",
+      header: "Duration",
+      className: "whitespace-nowrap min-w-[190px]",
       sortable: true,
       value: (c) => c.startDate,
       cell: (c) => (
-        <div className="text-xs text-zinc-300">
+        <div className="text-xs text-zinc-300 whitespace-nowrap">
           <span>{formatDate(c.startDate)}</span>
           <span className="mx-1 text-zinc-500">➔</span>
           <span>{formatDate(c.endDate)}</span>
@@ -105,31 +106,34 @@ export function TrainerCustomers() {
     },
     {
       key: "weight",
-      header: "Cân nặng",
+      header: "Weight",
+      className: "whitespace-nowrap",
       sortable: true,
       value: (c) => c.latestWeight ?? 0,
       cell: (c) => (
-        <span className="text-xs text-zinc-300">
+        <span className="text-xs text-zinc-300 whitespace-nowrap">
           {c.latestWeight != null
-            ? `${c.latestWeight.toFixed(1).replace(".", ",")} kg`
-            : "Chưa ghi nhận"}
+            ? `${c.latestWeight.toFixed(1)} kg`
+            : "Not recorded"}
         </span>
       ),
     },
     {
       key: "lastSession",
-      header: "Buổi gần nhất",
+      header: "Last Session",
+      className: "whitespace-nowrap",
       sortable: true,
       value: (c) => c.lastSessionDate || "",
       cell: (c) => (
-        <span className="text-xs text-zinc-300">
-          {c.lastSessionDate ? formatDate(c.lastSessionDate) : "Chưa có buổi tập"}
+        <span className="text-xs text-zinc-300 whitespace-nowrap">
+          {c.lastSessionDate ? formatDate(c.lastSessionDate) : "No sessions yet"}
         </span>
       ),
     },
     {
       key: "status",
-      header: "Trạng thái",
+      header: "Status",
+      className: "whitespace-nowrap",
       cell: (c) => (
         <CustomerStatusBadge
           status={c.status}
@@ -139,23 +143,24 @@ export function TrainerCustomers() {
     },
     {
       key: "actions",
-      header: "Thao tác",
+      header: "Actions",
+      className: "whitespace-nowrap min-w-[170px]",
       cell: (c) => (
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 whitespace-nowrap">
           <ButtonLink
             to="/trainer/customers/$id"
             params={{ id: c.customerId }}
             variant="outline"
-            className="h-7 px-2 border-emerald-500/30 bg-emerald-950/20 text-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200 text-xs flex items-center gap-1"
+            className="h-7 px-2 border-emerald-500/30 bg-emerald-950/20 text-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200 text-xs flex items-center gap-1 shrink-0"
           >
             <Calendar className="size-3 text-emerald-400" />
-            <span>Lịch tập</span>
+            <span>Schedule</span>
           </ButtonLink>
           <ButtonLink
             to="/trainer/customers/$id/ai-plan"
             params={{ id: c.customerId }}
             variant="outline"
-            className="h-7 px-2 border-cyan-500/30 bg-cyan-950/20 text-cyan-300 hover:bg-cyan-500/20 hover:text-cyan-200 text-xs flex items-center gap-1"
+            className="h-7 px-2 border-cyan-500/30 bg-cyan-950/20 text-cyan-300 hover:bg-cyan-500/20 hover:text-cyan-200 text-xs flex items-center gap-1 shrink-0"
           >
             <Sparkles className="size-3 text-cyan-400" />
             <span>AI Plan</span>
@@ -168,8 +173,8 @@ export function TrainerCustomers() {
   return (
     <OPage
       area="trainer"
-      title="Danh sách học viên"
-      description={`${customers.length} học viên đang được bạn hướng dẫn.`}
+      title="Client Directory"
+      description={`${customers.length} clients under your guidance.`}
       actions={
         <Button
           variant="outline"
@@ -181,14 +186,14 @@ export function TrainerCustomers() {
           <RefreshCw
             className={`mr-1.5 size-3.5 ${isValidating ? "animate-spin" : ""}`}
           />
-          Làm mới
+          Refresh
         </Button>
       }
     >
       {error ? (
         <ErrorState
-          title="Không thể tải danh sách học viên"
-          description="Đã xảy ra lỗi khi kết nối tới máy chủ. Vui lòng kiểm tra lại kết nối mạng và thử lại."
+          title="Failed to load client list"
+          description="An error occurred while connecting to the server. Please check your connection and try again."
           onRetry={() => mutate()}
         />
       ) : (
@@ -196,18 +201,18 @@ export function TrainerCustomers() {
           data={customers}
           columns={cols}
           loading={isLoading}
-          searchPlaceholder="Tìm kiếm theo tên hoặc mã học viên..."
-          emptyTitle="Chưa có học viên nào được phân công"
-          emptyDescription="Hiện tại bạn chưa có hợp đồng huấn luyện viên cá nhân nào đang phụ trách."
+          searchPlaceholder="Search by name or client code..."
+          emptyTitle="No clients assigned"
+          emptyDescription="You currently do not have any active personal training contracts assigned."
           filters={[
             {
               key: "st",
-              label: "Trạng thái",
+              label: "Status",
               options: [
-                { label: "Đang hoạt động", value: "ACTIVE" },
-                { label: "Hết hạn", value: "EXPIRED" },
-                { label: "Chờ kích hoạt", value: "PENDING" },
-                { label: "Đã hủy", value: "CANCELLED" },
+                { label: "Active", value: "ACTIVE" },
+                { label: "Expired", value: "EXPIRED" },
+                { label: "Pending Activation", value: "PENDING" },
+                { label: "Cancelled", value: "CANCELLED" },
               ],
               match: (c, v) => c.status === v,
             },

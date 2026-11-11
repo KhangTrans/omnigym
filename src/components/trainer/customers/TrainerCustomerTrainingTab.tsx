@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import {
   ChevronLeft,
   ChevronRight,
@@ -26,7 +27,15 @@ const getApiUrl = (path: string) => {
   return `${cleanBase}/api${path.startsWith("/") ? path : `/${path}`}`;
 };
 
+const emptySubscribe = () => () => {};
+
 export type CalendarViewMode = "1week" | "2weeks" | "4weeks";
+
+export interface SetDetailItem {
+  set: number;
+  reps: string;
+  weight?: number;
+}
 
 export interface ExerciseItem {
   id: string;
@@ -36,6 +45,7 @@ export interface ExerciseItem {
   reps: string;
   weightKg: number | null;
   restSeconds?: number | null;
+  setDetails?: SetDetailItem[] | null;
 }
 
 export interface WorkoutSessionItem {
@@ -128,13 +138,13 @@ interface Props {
 }
 
 const DAY_HEADERS = [
-  { key: 2, label: "MON", viLabel: "Thứ 2" },
-  { key: 3, label: "TUE", viLabel: "Thứ 3" },
-  { key: 4, label: "WED", viLabel: "Thứ 4" },
-  { key: 5, label: "THU", viLabel: "Thứ 5" },
-  { key: 6, label: "FRI", viLabel: "Thứ 6" },
-  { key: 7, label: "SAT", viLabel: "Thứ 7" },
-  { key: 8, label: "SUN", viLabel: "Chủ nhật" },
+  { key: 2, label: "MON", viLabel: "Monday" },
+  { key: 3, label: "TUE", viLabel: "Tuesday" },
+  { key: 4, label: "WED", viLabel: "Wednesday" },
+  { key: 5, label: "THU", viLabel: "Thursday" },
+  { key: 6, label: "FRI", viLabel: "Friday" },
+  { key: 7, label: "SAT", viLabel: "Saturday" },
+  { key: 8, label: "SUN", viLabel: "Sunday" },
 ];
 
 export function TrainerCustomerTrainingTab({
@@ -171,6 +181,21 @@ export function TrainerCustomerTrainingTab({
     useState<WorkoutSessionItem | null>(null);
   const [deletingSession, setDeletingSession] = useState<boolean>(false);
 
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  useEffect(() => {
+    if (selectedSessionForDetails || sessionToDelete) {
+      const originalStyle = window.getComputedStyle(document.body).overflow;
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
+    }
+  }, [selectedSessionForDetails, sessionToDelete]);
 
   const handleDeleteSession = async () => {
     if (!sessionToDelete) return;
@@ -184,13 +209,13 @@ export function TrainerCustomerTrainingTab({
       );
       const json = await res.json();
       if (!res.ok) {
-        throw new Error(json?.message || "Không thể hủy ca tập này.");
+        throw new Error(json?.message || "Unable to cancel this session.");
       }
-      toast.success(json?.message || "Đã xóa ca tập khỏi lịch thành công!");
+      toast.success(json?.message || "Session removed from schedule successfully!");
       setSessionToDelete(null);
       fetchCalendarData();
     } catch (err: any) {
-      toast.error(err.message || "Lỗi khi hủy ca tập.");
+      toast.error(err.message || "Error cancelling session.");
     } finally {
       setDeletingSession(false);
     }
@@ -222,7 +247,7 @@ export function TrainerCustomerTrainingTab({
     return `${y}-${m}-${day}`;
   };
 
-  // Helper tính ngày Thứ 2 đầu tuần của baseDate
+  // Helper for Monday baseDate
   const getMonday = (date: Date): Date => {
     const d = new Date(date);
     const day = d.getDay();
@@ -232,15 +257,15 @@ export function TrainerCustomerTrainingTab({
     return m;
   };
 
-  // Tính số ngày hiển thị theo viewMode
   const totalDays =
     viewMode === "1week" ? 7 : viewMode === "4weeks" ? 28 : 14;
 
   const startDate = getMonday(currentBaseDate);
+  const startTime = startDate.getTime();
   const endDate = new Date(startDate);
   endDate.setDate(startDate.getDate() + totalDays - 1);
 
-  // Tải dữ liệu lịch từ API UC-48.9
+  // Fetch calendar from API
   const fetchCalendarData = useCallback(async () => {
     if (!customerId) return;
     try {
@@ -254,7 +279,7 @@ export function TrainerCustomerTrainingTab({
 
       const res = await authFetch(url);
       if (!res.ok) {
-        throw new Error("Không thể tải dữ liệu lịch tập học viên.");
+        throw new Error("Unable to load client training schedule.");
       }
       const json = await res.json();
       if (json?.data) {
@@ -264,18 +289,17 @@ export function TrainerCustomerTrainingTab({
         }
       }
     } catch (err: any) {
-      console.error("Lỗi khi tải lịch học viên:", err);
-      toast.error(err.message || "Lỗi khi tải dữ liệu lịch tập.");
+      console.error("Error loading client schedule:", err);
+      toast.error(err.message || "Error loading schedule data.");
     } finally {
       setLoading(false);
     }
-  }, [customerId, startDate.getTime(), viewMode, refreshKey, selectedCpkgId]);
+  }, [customerId, startTime, viewMode, refreshKey, selectedCpkgId]);
 
   useEffect(() => {
     fetchCalendarData();
   }, [fetchCalendarData]);
 
-  // Điều hướng thời gian
   const handleToday = () => {
     const now = new Date();
     setCurrentBaseDate(getMonday(now));
@@ -293,7 +317,6 @@ export function TrainerCustomerTrainingTab({
     setCurrentBaseDate(nextDate);
   };
 
-  // Tạo mảng danh sách ngày hiển thị trên Bàn cờ lịch
   const calendarDays: Array<{
     date: Date;
     dateStr: string;
@@ -324,15 +347,14 @@ export function TrainerCustomerTrainingTab({
     });
   }
 
-  // Định dạng chuỗi hiển thị khoảng ngày (ví dụ: "12 Thg 10 - 25 Thg 10, 2026")
   const formatHeaderRange = (): string => {
-    const startM = startDate.getMonth() + 1;
-    const endM = endDate.getMonth() + 1;
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const startM = months[startDate.getMonth()];
+    const endM = months[endDate.getMonth()];
     const y = endDate.getFullYear();
-    return `${startDate.getDate()} Thg ${startM} - ${endDate.getDate()} Thg ${endM}, ${y}`;
+    return `${startM} ${startDate.getDate()} - ${endM} ${endDate.getDate()}, ${y}`;
   };
 
-  // Chia danh sách ngày thành từng hàng tuần (mỗi hàng 7 ngày)
   const weeks: (typeof calendarDays)[] = [];
   for (let i = 0; i < calendarDays.length; i += 7) {
     weeks.push(calendarDays.slice(i, i + 7));
@@ -340,9 +362,9 @@ export function TrainerCustomerTrainingTab({
 
   return (
     <div className="space-y-4">
-      {/* 1. THANH CÔNG CỤ TRÊN CÙNG (TOOLBAR CHUẨN ẢNH 7) */}
+      {/* 1. TOP TOOLBAR */}
       <div className="flex flex-wrap items-center justify-between gap-4 bg-zinc-950/80 border border-zinc-800/80 p-3 sm:p-4 rounded-2xl shadow-sm">
-        {/* Bên trái: Nút Hôm nay, Điều hướng tuần & Filter Mode */}
+        {/* Left: Today, Week Nav & Filter Mode */}
         <div className="flex flex-wrap items-center gap-2.5">
           <Button
             type="button"
@@ -351,7 +373,7 @@ export function TrainerCustomerTrainingTab({
             onClick={handleToday}
             className="h-8 px-3 text-xs font-semibold bg-zinc-900 border-zinc-700/80 hover:bg-zinc-800 text-zinc-100 rounded-lg"
           >
-            Hôm nay
+            Today
           </Button>
 
           <div className="flex items-center gap-1 bg-zinc-900/90 border border-zinc-800 rounded-lg p-0.5">
@@ -359,7 +381,7 @@ export function TrainerCustomerTrainingTab({
               type="button"
               onClick={handlePrev}
               className="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-md transition-colors"
-              title="Tuần trước"
+              title="Previous period"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -370,7 +392,7 @@ export function TrainerCustomerTrainingTab({
               type="button"
               onClick={handleNext}
               className="p-1.5 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-md transition-colors"
-              title="Tuần kế tiếp"
+              title="Next period"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -383,36 +405,36 @@ export function TrainerCustomerTrainingTab({
               onClick={() => setFilterMode("assignment")}
               className={`px-3 py-1 font-semibold rounded-md transition-all ${
                 filterMode === "assignment"
-                  ? "bg-blue-600 text-white shadow-sm"
+                  ? "bg-emerald-500 text-zinc-950 font-bold shadow-sm"
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
-              Lịch tập
+              Schedule
             </button>
             <button
               type="button"
               onClick={() => setFilterMode("history")}
               className={`px-3 py-1 font-semibold rounded-md transition-all ${
                 filterMode === "history"
-                  ? "bg-blue-600 text-white shadow-sm"
+                  ? "bg-emerald-500 text-zinc-950 font-bold shadow-sm"
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
-              Lịch sử
+              History
             </button>
           </div>
         </div>
 
-        {/* Bên phải: Nút Gán giáo án & Bộ chuyển View 1/2/4 tuần */}
+        {/* Right: Assign plan & View Switcher */}
         <div className="flex flex-wrap items-center gap-2.5">
           {onOpenAssignPlan && (
             <Button
               type="button"
               onClick={() => onOpenAssignPlan(calendarData?.ptPackage?.cpkgId, calendarData?.ptPackage ? { packageName: calendarData.ptPackage.packageName, remainingSessions: calendarData.ptPackage.remainingSessions } : undefined)}
-              className="h-8 px-4 text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white rounded-lg flex items-center gap-1.5 shadow-sm shadow-blue-500/20 border transition-colors"
+              className="h-8 px-4 text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 rounded-lg flex items-center gap-1.5 shadow-sm shadow-emerald-500/20 border-0 transition-colors"
             >
-              <FolderPlus className="w-3.5 h-3.5 text-white" />
-              <span>Gán giáo án AI</span>
+              <FolderPlus className="w-3.5 h-3.5 text-zinc-950" />
+              <span>Assign AI Plan</span>
             </Button>
           )}
 
@@ -427,7 +449,7 @@ export function TrainerCustomerTrainingTab({
                   : "hover:text-zinc-200"
               }`}
             >
-              1 Tuần
+              1 Week
             </button>
             <button
               type="button"
@@ -438,7 +460,7 @@ export function TrainerCustomerTrainingTab({
                   : "hover:text-zinc-200"
               }`}
             >
-              2 Tuần
+              2 Weeks
             </button>
             <button
               type="button"
@@ -449,28 +471,28 @@ export function TrainerCustomerTrainingTab({
                   : "hover:text-zinc-200"
               }`}
             >
-              4 Tuần
+              4 Weeks
             </button>
           </div>
         </div>
       </div>
 
-      {/* 2. THÔNG TIN TIẾN ĐỘ GÓI PT & MẬT ĐỘ CA TẬP */}
+      {/* 2. PT PACKAGE PROGRESS & SESSIONS OVERVIEW */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        {/* Card 1: Gói PT - Hỗ trợ cộng dồn gói cùng loại hoặc chuyển Tab nếu có nhiều gói khác loại */}
+        {/* Card 1: PT Package */}
         <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3 flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between">
             <div>
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
-                Gói huấn luyện PT 1:1
+                1:1 PT Package
                 {calendarData?.ptPackage?.isMerged && (
                   <span className="text-[9px] font-bold px-1.5 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded">
-                    Tích lũy {calendarData.ptPackage.mergedCount} hợp đồng
+                    Merged {calendarData.ptPackage.mergedCount} contracts
                   </span>
                 )}
               </span>
               <p className="text-xs font-bold text-white mt-0.5">
-                {calendarData?.ptPackage?.packageName || "Chưa có hợp đồng PT"}
+                {calendarData?.ptPackage?.packageName || "No PT contract"}
                 {calendarData?.ptPackage?.trainerTier && (
                   <span className="text-[10px] text-zinc-400 font-normal ml-1.5">
                     ({calendarData.ptPackage.trainerTier})
@@ -480,71 +502,45 @@ export function TrainerCustomerTrainingTab({
             </div>
             {calendarData?.ptPackage ? (
               <div className="text-right">
-                <span className="text-[10px] text-zinc-400 block">Số buổi còn lại</span>
+                <span className="text-[10px] text-zinc-400 block">Remaining Sessions</span>
                 <span className="text-sm font-extrabold text-emerald-400">
                   {calendarData.ptPackage.remainingSessions}/
-                  {calendarData.ptPackage.totalSessions} buổi
+                  {calendarData.ptPackage.totalSessions} sessions
                 </span>
               </div>
             ) : (
               <span className="text-xs text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded">
-                Hết hạn / Chưa mua
+                Expired / Not purchased
               </span>
             )}
           </div>
-
-          {/* Bộ chọn Tab gói PT nếu học viên có từ 2 loại gói khác nhau trở lên */}
-          {calendarData?.availablePackages && calendarData.availablePackages.length > 1 && (
-            <div className="pt-2 border-t border-zinc-800/80 flex items-center gap-1.5 overflow-x-auto">
-              <span className="text-[10px] text-zinc-400 shrink-0">Chọn gói áp dụng:</span>
-              {calendarData.availablePackages.map((pkg) => {
-                const isSelected = pkg.isSelected || pkg.cpkgId === (selectedCpkgId || calendarData?.ptPackage?.cpkgId);
-                return (
-                  <button
-                    key={pkg.cpkgId}
-                    type="button"
-                    onClick={() => {
-                      if (onSelectPackage) onSelectPackage(pkg.cpkgId);
-                    }}
-                    className={`text-[11px] px-2.5 py-1 rounded-lg border font-medium transition-all whitespace-nowrap ${
-                      isSelected
-                        ? "bg-blue-600/20 border-blue-500 text-blue-300 font-bold"
-                        : "bg-zinc-800/70 border-zinc-700/60 text-zinc-400 hover:text-zinc-200"
-                    }`}
-                  >
-                    {pkg.packageName} ({pkg.remainingSessions}/{pkg.totalSessions} buổi)
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
 
-        {/* Card 2: Thống kê số ca tập trong khung nhìn */}
+        {/* Card 2: Sessions overview in view */}
         <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3 flex items-center justify-between">
           <div>
             <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
-              Ca tập trong khoảng xem
+              Sessions in View
             </span>
             <p className="text-xs font-bold text-white mt-0.5">
-              {calendarData?.sessions?.length || 0} buổi tập
+              {calendarData?.sessions?.length || 0} sessions
               {calendarData?.sessions && calendarData.sessions.length > 0 && (
                 <span className="text-zinc-400 font-normal ml-2">
-                  ({calendarData.sessions.filter((s) => s.status === "COMPLETED").length} đã tập ·{" "}
-                  {calendarData.sessions.filter((s) => s.status === "SCHEDULED" || s.status === "RESCHEDULED").length} sắp tới)
+                  ({calendarData.sessions.filter((s) => s.status === "COMPLETED").length} completed ·{" "}
+                  {calendarData.sessions.filter((s) => s.status === "SCHEDULED" || s.status === "RESCHEDULED").length} upcoming)
                 </span>
               )}
             </p>
           </div>
           <span className="text-[11px] text-zinc-400 bg-zinc-800 border border-zinc-700/60 px-2.5 py-1 rounded-lg">
-            {viewMode === "1week" ? "7 ngày" : viewMode === "4weeks" ? "28 ngày" : "14 ngày"}
+            {viewMode === "1week" ? "7 days" : viewMode === "4weeks" ? "28 days" : "14 days"}
           </span>
         </div>
       </div>
 
-      {/* 3. BÀN CỜ LỊCH CALENDAR GRID (ĐÚNG 100% THEO ẢNH 7) */}
+      {/* 3. CALENDAR GRID */}
       <div className="bg-zinc-950 border border-zinc-800/90 rounded-2xl overflow-hidden shadow-xl">
-        {/* HEADER 7 CỘT THỨ TRONG TUẦN */}
+        {/* 7 DAY COLUMN HEADERS */}
         <div className="grid grid-cols-7 border-b border-zinc-800 bg-zinc-900/90 text-center text-xs font-bold uppercase tracking-wider text-zinc-400 py-2.5">
           {DAY_HEADERS.map((h) => (
             <div key={h.key} className="flex flex-col items-center justify-center">
@@ -556,23 +552,21 @@ export function TrainerCustomerTrainingTab({
           ))}
         </div>
 
-        {/* CÁC HÀNG TUẦN (EACH ROW REPRESENTS 1 WEEK OF 7 DAYS) */}
+        {/* WEEKS ROWS */}
         {loading ? (
           <div className="py-24 flex flex-col items-center justify-center gap-3 text-zinc-400">
-            <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-            <span className="text-xs">Đang tải bàn cờ lịch tập...</span>
+            <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
+            <span className="text-xs">Loading training calendar grid...</span>
           </div>
         ) : (
           <div className="divide-y divide-zinc-800/80">
             {weeks.map((week, wIdx) => (
               <div key={wIdx} className="grid grid-cols-7 divide-x divide-zinc-800/80 min-h-[170px]">
                 {week.map((cell) => {
-                  // Lọc các ca tập rơi vào ngày này
                   const daySessions = (calendarData?.sessions || []).filter(
                     (s) => s.date === cell.dateStr
                   );
 
-                  // Lọc các khung giờ rảnh của học viên trong thứ này
                   const freeSlots = (calendarData?.availabilities || []).filter(
                     (a) => a.dayOfWeek === cell.dayOfWeek
                   );
@@ -590,57 +584,55 @@ export function TrainerCustomerTrainingTab({
                           : "hover:bg-zinc-900/20"
                       }`}
                     >
-                      {/* Top Bar của ô ngày: Số ngày + Giờ rảnh gợi ý + Nút Thêm (+) */}
+                      {/* Cell Top Bar */}
                       <div>
                         <div className="flex items-center justify-between mb-2">
                           <span
                             className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
                               cell.isToday
-                                ? "bg-blue-600 text-white shadow-md shadow-blue-500/20"
+                                ? "bg-emerald-500 text-zinc-950 font-extrabold shadow-md shadow-emerald-500/20"
                                 : "text-zinc-400 group-hover:text-zinc-200"
                             }`}
                           >
                             {cell.dayNumber}
                           </span>
 
-                          {/* Nút Thêm (+) hiển thị khi hover hoặc bấm để gán buổi tập lẻ (chỉ cho ngày hôm nay trở đi) */}
                           {onOpenAddSession && !cell.isPast && (
                             <button
                               type="button"
                               onClick={() => onOpenAddSession(cell.dateStr, daySessions)}
-                              className={`w-5 h-5 rounded-full flex items-center justify-center bg-zinc-800/90 hover:bg-blue-600 text-zinc-300 hover:text-white transition-all shadow-sm ${
+                              className={`w-5 h-5 rounded-full flex items-center justify-center bg-zinc-800/90 hover:bg-emerald-500 hover:text-zinc-950 text-zinc-300 transition-all shadow-sm ${
                                 isHovered ? "opacity-100 scale-100" : "opacity-0 scale-90"
                               }`}
-                              title={`Thêm buổi tập cho ngày ${cell.dateStr}`}
+                              title={`Add workout session for ${cell.dateStr}`}
                             >
                               <Plus className="w-3 h-3" />
                             </button>
                           )}
                         </div>
 
-                        {/* Gợi ý khung giờ rảnh của học viên (nếu có) */}
+                        {/* Free slots indicator */}
                         {freeSlots.length > 0 && (
                           <div className="mb-2">
                             <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded leading-none truncate max-w-full">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-                              <span>Rảnh: {freeSlots[0]?.startTime.substring(0, 5)}</span>
+                              <span>Free: {freeSlots[0]?.startTime.substring(0, 5)}</span>
                               {freeSlots.length > 1 && ` (+${freeSlots.length - 1})`}
                             </span>
                           </div>
                         )}
 
-                        {/* DANH SÁCH CÁC THẺ BUỔI TẬP (SESSION CARDS NHƯ ẢNH 7) */}
+                        {/* SESSION CARDS */}
                         <div className="space-y-1.5">
                           {daySessions.map((sess) => (
                             <div
                               key={sess.id}
                               onClick={() => setSelectedSessionForDetails(sess)}
-                              className="rounded-xl border border-zinc-700/80 bg-zinc-900/90 p-2.5 text-left shadow-sm hover:border-blue-500/60 hover:bg-zinc-850 transition-all cursor-pointer group/card relative"
+                              className="rounded-xl border border-zinc-700/80 bg-zinc-900/90 p-2.5 text-left shadow-sm hover:border-emerald-500/60 hover:bg-zinc-850 transition-all cursor-pointer group/card relative"
                             >
-                              {/* Header Card: Tên buổi tập in hoa + Icon menu */}
                               <div className="flex items-start justify-between gap-1 mb-1">
                                 <h4
-                                  className="text-[11px] font-black uppercase text-blue-400 group-hover/card:text-blue-300 leading-snug line-clamp-1"
+                                  className="text-[11px] font-black uppercase text-emerald-400 group-hover/card:text-emerald-300 leading-snug line-clamp-1"
                                   title={sess.planName}
                                 >
                                   {sess.planName}
@@ -648,18 +640,16 @@ export function TrainerCustomerTrainingTab({
                                 <MoreVertical className="w-3 h-3 text-zinc-400 group-hover/card:text-zinc-200 shrink-0 opacity-70" />
                               </div>
 
-                              {/* Tên bài tập đại diện hoặc ghi chú */}
                               {sess.exercisesCount > 0 ? (
                                 <p className="text-[11px] font-bold text-zinc-200 line-clamp-1">
                                   {sess.exercises[0]?.name}
                                 </p>
                               ) : (
                                 <p className="text-[10px] text-zinc-400 italic line-clamp-1">
-                                  {sess.sessionNotes || "Buổi tập chuyên đề"}
+                                  {sess.sessionNotes || "Specialized session"}
                                 </p>
                               )}
 
-                              {/* Khung giờ tập */}
                               <div className="flex items-center gap-1 text-[10px] text-zinc-400 mt-1.5">
                                 <Clock className="w-3 h-3 text-zinc-400 shrink-0" />
                                 <span>
@@ -667,19 +657,18 @@ export function TrainerCustomerTrainingTab({
                                 </span>
                               </div>
 
-                              {/* Footer Card: Badge trạng thái + Số bài tập */}
                               <div className="flex items-center justify-between gap-1 mt-2 pt-1.5 border-t border-zinc-800/80 text-[10px]">
                                 <span className="font-semibold text-zinc-400">
-                                  + {sess.exercisesCount} bài tập
+                                  + {sess.exercisesCount} exercises
                                 </span>
                                 <span
                                   className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
                                     sess.status === "COMPLETED"
-                                      ? "bg-emerald-500/10 text-emerald-400"
-                                      : "bg-blue-500/10 text-blue-400"
+                                      ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                                      : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                                   }`}
                                 >
-                                  {sess.status === "COMPLETED" ? "Đã tập" : "Lịch hẹn"}
+                                  {sess.status === "COMPLETED" ? "Done" : "Scheduled"}
                                 </span>
                               </div>
                             </div>
@@ -687,16 +676,15 @@ export function TrainerCustomerTrainingTab({
                         </div>
                       </div>
 
-                      {/* Nút cộng chìm ở dưới đáy ô khi chưa có lịch (chỉ cho ngày hôm nay trở đi) */}
                       {daySessions.length === 0 && onOpenAddSession && !cell.isPast && (
                         <div className="pt-2 text-center opacity-0 group-hover:opacity-100 transition-opacity">
                           <button
                             type="button"
                             onClick={() => onOpenAddSession(cell.dateStr, daySessions)}
-                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-400 hover:text-blue-400 transition-colors"
+                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-400 hover:text-emerald-400 transition-colors"
                           >
                             <Plus className="w-3 h-3" />
-                            <span>Thêm ca</span>
+                            <span>Add session</span>
                           </button>
                         </div>
                       )}
@@ -709,142 +697,151 @@ export function TrainerCustomerTrainingTab({
         )}
       </div>
 
-      {/* 4. MODAL XEM CHI TIẾT CA TẬP KHI CLICK VÀO CARD BUỔI TẬP */}
-      {selectedSessionForDetails && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-[10px] font-bold text-blue-400 uppercase tracking-wider block">
-                  Chi tiết ca tập cá nhân
-                </span>
-                <h3 className="text-base font-extrabold text-white mt-0.5">
-                  {selectedSessionForDetails.planName}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedSessionForDetails(null)}
-                className="w-7 h-7 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center text-sm"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="bg-zinc-950/60 rounded-xl p-3 border border-zinc-800/80 space-y-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Thời gian:</span>
-                <span className="font-semibold text-white">
-                  {selectedSessionForDetails.dayLabel},{" "}
-                  {selectedSessionForDetails.date} ({selectedSessionForDetails.startTime} -{" "}
-                  {selectedSessionForDetails.endTime})
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Huấn luyện viên:</span>
-                <span className="font-semibold text-white">
-                  {selectedSessionForDetails.trainerName}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Trạng thái:</span>
-                <span className="font-bold text-blue-400">
-                  {selectedSessionForDetails.status}
-                </span>
-              </div>
-              {selectedSessionForDetails.sessionNotes && (
-                <div className="pt-2 border-t border-zinc-800/80">
-                  <span className="text-zinc-400 block mb-1">Ghi chú ca tập:</span>
-                  <p className="text-zinc-200 italic">
-                    {selectedSessionForDetails.sessionNotes}
-                  </p>
+      {/* 4. SESSION DETAILS MODAL */}
+      {selectedSessionForDetails && isClient &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+            style={{ isolation: "isolate" }}
+            onClick={() => setSelectedSessionForDetails(null)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 text-left text-zinc-100 max-h-[88vh] flex flex-col my-auto"
+            >
+              <div className="flex items-start justify-between shrink-0">
+                <div>
+                  <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider block">
+                    Session Details
+                  </span>
+                  <h3 className="text-base font-extrabold text-white mt-0.5">
+                    {selectedSessionForDetails.planName}
+                  </h3>
                 </div>
-              )}
-            </div>
-
-            {/* Danh sách bài tập trong ca */}
-            <div>
-              <span className="text-xs font-bold text-zinc-300 block mb-2">
-                Danh sách bài tập ({selectedSessionForDetails.exercises.length}):
-              </span>
-              <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
-                {selectedSessionForDetails.exercises.map((ex, idx) => (
-                  <div
-                    key={ex.id || idx}
-                    className="flex items-center justify-between bg-zinc-800/60 p-2 rounded-lg text-xs"
-                  >
-                    <div>
-                      <span className="font-semibold text-white">
-                        {idx + 1}. {ex.name}
-                      </span>
-                      <span className="text-[10px] text-zinc-400 block">
-                        {ex.muscleGroup}
-                      </span>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-[11px] text-emerald-400 font-medium block">
-                        {ex.sets} hiệp × {ex.reps}
-                      </span>
-                      <span className="text-[10px] text-zinc-400">
-                        {ex.weightKg != null ? `${ex.weightKg}kg · ` : ""}{!ex.restSeconds || ex.restSeconds === 60 ? "1 phút nghỉ" : ex.restSeconds % 60 === 0 ? `${ex.restSeconds / 60} phút nghỉ` : ex.restSeconds < 60 ? `${ex.restSeconds}s nghỉ` : `${(ex.restSeconds / 60).toFixed(1)} phút nghỉ`}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+                <button
+                  type="button"
+                  onClick={() => setSelectedSessionForDetails(null)}
+                  className="w-7 h-7 rounded-lg bg-[#090d14] text-zinc-400 hover:text-white hover:bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-sm cursor-pointer transition-colors"
+                >
+                  ✕
+                </button>
               </div>
-            </div>
 
-            <div className="pt-2 flex justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setSelectedSessionForDetails(null)}
-                className="text-xs"
-              >
-                Đóng
-              </Button>
+              <div className="bg-[#090d14] rounded-xl p-3.5 border border-white/[0.07] space-y-2 text-xs shrink-0">
+                <div className="flex justify-between">
+                  <span className="text-zinc-400">Time:</span>
+                  <span className="font-semibold text-white">
+                    {selectedSessionForDetails.dayLabel},{" "}
+                    {selectedSessionForDetails.date} ({selectedSessionForDetails.startTime} -{" "}
+                    {selectedSessionForDetails.endTime})
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-zinc-400">Trainer:</span>
+                  <span className="font-semibold text-white">
+                    {selectedSessionForDetails.trainerName}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-zinc-400">Status:</span>
+                  <span className="font-bold text-emerald-400">
+                    {selectedSessionForDetails.status}
+                  </span>
+                </div>
+                {selectedSessionForDetails.sessionNotes && (
+                  <div className="pt-2 border-t border-white/[0.07]">
+                    <span className="text-zinc-400 block mb-1">Session Notes:</span>
+                    <p className="text-zinc-200 italic">
+                      {selectedSessionForDetails.sessionNotes}
+                    </p>
+                  </div>
+                )}
+              </div>
 
-              {/* Nút hủy ca tập (UC-48.11) */}
-              {selectedSessionForDetails.status !== "COMPLETED" && (
+              {/* Exercises list in session */}
+              <div className="flex-1 overflow-y-auto min-h-0 overscroll-contain custom-scrollbar space-y-2">
+                <span className="text-xs font-bold text-zinc-300 block">
+                  Exercise List ({selectedSessionForDetails.exercises.length}):
+                </span>
+                <div className="space-y-1.5 pr-1">
+                  {selectedSessionForDetails.exercises.map((ex, idx) => (
+                    <div
+                      key={ex.id || idx}
+                      className="flex items-center justify-between bg-[#090d14] p-2.5 rounded-xl border border-white/[0.06] text-xs"
+                    >
+                      <div>
+                        <span className="font-semibold text-white">
+                          {idx + 1}. {ex.name}
+                        </span>
+                        <span className="text-[10px] text-zinc-400 block">
+                          {ex.muscleGroup}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[11px] text-emerald-400 font-medium block">
+                          {ex.sets} sets × {ex.reps}
+                        </span>
+                        <span className="text-[10px] text-zinc-400">
+                          {ex.weightKg != null ? `${ex.weightKg}kg · ` : ""}{!ex.restSeconds || ex.restSeconds === 60 ? "1 min rest" : ex.restSeconds % 60 === 0 ? `${ex.restSeconds / 60} mins rest` : ex.restSeconds < 60 ? `${ex.restSeconds}s rest` : `${(ex.restSeconds / 60).toFixed(1)} mins rest`}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-white/[0.07] flex justify-end gap-2 shrink-0">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => {
-                    const sess = selectedSessionForDetails;
-                    setSelectedSessionForDetails(null);
-                    setSessionToDelete(sess);
-                  }}
-                  className="text-xs border-rose-500/30 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 flex items-center gap-1"
+                  onClick={() => setSelectedSessionForDetails(null)}
+                  className="text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-200"
                 >
-                  <Trash2 className="w-3 h-3" />
-                  <span>Hủy ca tập</span>
+                  Close
                 </Button>
-              )}
 
-              {/* Nút chỉnh sửa bài tập / giáo án cho ca tập (UC-48.10) */}
-              {selectedSessionForDetails.status !== "COMPLETED" && (
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => {
-                    const sess = selectedSessionForDetails;
-                    setSelectedSessionForDetails(null);
-                    setSessionToEdit(sess);
-                  }}
-                  className="text-xs bg-blue-600 hover:bg-blue-500 text-white flex items-center gap-1"
-                >
-                  <Edit className="w-3 h-3" />
-                  <span>Chỉnh sửa ca tập</span>
-                </Button>
-              )}
+                {/* Cancel session button */}
+                {selectedSessionForDetails.status !== "COMPLETED" && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const sess = selectedSessionForDetails;
+                      setSelectedSessionForDetails(null);
+                      setSessionToDelete(sess);
+                    }}
+                    className="text-xs border-rose-500/30 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 flex items-center gap-1 cursor-pointer"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>Cancel Session</span>
+                  </Button>
+                )}
+
+                {/* Edit session button */}
+                {selectedSessionForDetails.status !== "COMPLETED" && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      const sess = selectedSessionForDetails;
+                      setSelectedSessionForDetails(null);
+                      setSessionToEdit(sess);
+                    }}
+                    className="text-xs bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold flex items-center gap-1 cursor-pointer"
+                  >
+                    <Edit className="w-3 h-3" />
+                    <span>Edit Session</span>
+                  </Button>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
-      {/* MODAL UC-48.10: Chỉnh sửa bài tập / giáo án cho ca tập */}
+      {/* MODAL: Edit scheduled session */}
       <EditScheduledSessionModal
         open={Boolean(sessionToEdit)}
         onOpenChange={(open) => {
@@ -863,113 +860,122 @@ export function TrainerCustomerTrainingTab({
         }}
       />
 
-      {/* MODAL UC-48.11: Xác nhận hủy / xóa ca tập */}
-      {sessionToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2">
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
-                  isCancellable ? "bg-rose-500/10 text-rose-400 border border-rose-500/20" : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
-                }`}>
-                  {isCancellable ? <Trash2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+      {/* MODAL: Confirm delete/cancel session */}
+      {sessionToDelete && isClient &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+            style={{ isolation: "isolate" }}
+            onClick={() => setSessionToDelete(null)}
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-[#111622] border border-white/[0.08] rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 text-left text-zinc-100 my-auto"
+            >
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                    isCancellable ? "bg-rose-500/10 text-rose-400 border border-rose-500/20" : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                  }`}>
+                    {isCancellable ? <Trash2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+                  </div>
+                  <div>
+                    <h3 className="text-base font-extrabold text-white">
+                      {isCancellable ? "Confirm Session Cancellation" : "Cannot Cancel Session"}
+                    </h3>
+                    <span className="text-[11px] text-zinc-400">12-Hour Cancellation Rule</span>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-base font-extrabold text-white">
-                    {isCancellable ? "Xác nhận hủy ca tập" : "Không thể hủy ca tập"}
-                  </h3>
-                  <span className="text-[11px] text-zinc-400">UC-48.11 · Quy định BR-107</span>
+                <button
+                  type="button"
+                  onClick={() => setSessionToDelete(null)}
+                  className="w-7 h-7 rounded-lg bg-[#090d14] text-zinc-400 hover:text-white hover:bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-sm cursor-pointer transition-colors"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* Session info */}
+              <div className="bg-[#090d14] rounded-xl p-3.5 border border-white/[0.07] space-y-2 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-zinc-400">Workout:</span>
+                  <span className="font-semibold text-white">{sessionToDelete.planName}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-zinc-400">Time:</span>
+                  <span className="font-semibold text-white">
+                    {sessionToDelete.dayLabel}, {sessionToDelete.date} ({sessionToDelete.startTime} - {sessionToDelete.endTime})
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-zinc-400">Client:</span>
+                  <span className="font-semibold text-white">{calendarData?.customer?.fullName || "Client"}</span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setSessionToDelete(null)}
-                className="w-7 h-7 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center text-sm"
-              >
-                ✕
-              </button>
-            </div>
 
-            {/* Thông tin ca tập chuẩn bị hủy */}
-            <div className="bg-zinc-950/60 rounded-xl p-3 border border-zinc-800/80 space-y-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Buổi tập:</span>
-                <span className="font-semibold text-white">{sessionToDelete.planName}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Thời gian:</span>
-                <span className="font-semibold text-white">
-                  {sessionToDelete.dayLabel}, {sessionToDelete.date} ({sessionToDelete.startTime} - {sessionToDelete.endTime})
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-zinc-400">Học viên:</span>
-                <span className="font-semibold text-white">{calendarData?.customer?.fullName || "Học viên"}</span>
-              </div>
-            </div>
-
-            {/* Thông báo điều kiện 12 tiếng */}
-            {isCancellable ? (
-              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 space-y-1">
-                <div className="flex items-center gap-1.5 font-semibold text-emerald-400">
-                  <span>✓ Đủ điều kiện hủy ca</span>
+              {/* 12-hour rule message */}
+              {isCancellable ? (
+                <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 space-y-1">
+                  <div className="flex items-center gap-1.5 font-semibold text-emerald-400">
+                    <span>✓ Eligible for Cancellation</span>
+                  </div>
+                  <p className="text-[11px] text-emerald-200/80 leading-relaxed">
+                    The session will be removed from the schedule. Your client's package session credit will be preserved for rescheduling.
+                  </p>
                 </div>
-                <p className="text-[11px] text-emerald-200/80 leading-relaxed">
-                  Ca tập sẽ bị xóa khỏi lịch. Số buổi của gói tập PT sẽ được bảo toàn để bạn có thể sắp xếp bù vào thời gian khác.
-                </p>
-              </div>
-            ) : (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 space-y-1.5">
-                <div className="flex items-center gap-1.5 font-bold text-rose-400">
-                  <ShieldAlert className="w-4 h-4 shrink-0" />
-                  <span>Vi phạm quy tắc 12 tiếng (BR-107)</span>
+              ) : (
+                <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 space-y-1.5">
+                  <div className="flex items-center gap-1.5 font-bold text-rose-400">
+                    <ShieldAlert className="w-4 h-4 shrink-0" />
+                    <span>12-Hour Rule Violation</span>
+                  </div>
+                  <p className="text-[11px] text-rose-200/90 leading-relaxed">
+                    This session is scheduled to start in <strong className="text-white">{Math.max(0, hoursRemainingForDelete).toFixed(1)} hours</strong>. Per gym policy, trainers may only cancel sessions at least 12 hours prior to start time to prevent last-minute schedule disruption for clients.
+                  </p>
+                  <p className="text-[10px] text-rose-300/70 italic">
+                    * For unavoidable emergencies or client-requested cancellations, please contact gym management for special assistance.
+                  </p>
                 </div>
-                <p className="text-[11px] text-rose-200/90 leading-relaxed">
-                  Ca tập này chỉ còn <strong className="text-white">{Math.max(0, hoursRemainingForDelete).toFixed(1)} tiếng</strong> nữa sẽ diễn ra. Theo quy định của phòng gym, Huấn luyện viên chỉ được hủy ca trước giờ bắt đầu tối thiểu 12 tiếng để tránh lỡ dở lịch của học viên.
-                </p>
-                <p className="text-[10px] text-rose-300/70 italic">
-                  * Nếu có trường hợp bất khả kháng hoặc học viên xin nghỉ đột xuất, vui lòng liên hệ Ban Quản Lý phòng gym để được hỗ trợ hủy ca đặc biệt.
-                </p>
-              </div>
-            )}
+              )}
 
-            {/* Nút thao tác */}
-            <div className="pt-2 flex justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setSessionToDelete(null)}
-                className="text-xs"
-              >
-                {isCancellable ? "Hủy bỏ" : "Đã hiểu & Đóng"}
-              </Button>
-
-              {isCancellable && (
+              {/* Actions */}
+              <div className="pt-3 border-t border-white/[0.07] flex justify-end gap-2">
                 <Button
                   type="button"
+                  variant="outline"
                   size="sm"
-                  disabled={deletingSession}
-                  onClick={handleDeleteSession}
-                  className="text-xs bg-rose-600 hover:bg-rose-500 text-white flex items-center gap-1 font-semibold"
+                  onClick={() => setSessionToDelete(null)}
+                  className="text-xs border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-200 cursor-pointer"
                 >
-                  {deletingSession ? (
-                    <>
-                      <Loader2 className="w-3 h-3 animate-spin" />
-                      <span>Đang xóa ca...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Trash2 className="w-3 h-3" />
-                      <span>Xác nhận xóa ca</span>
-                    </>
-                  )}
+                  {isCancellable ? "Dismiss" : "Understood & Close"}
                 </Button>
-              )}
+
+                {isCancellable && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={deletingSession}
+                    onClick={handleDeleteSession}
+                    className="text-xs bg-rose-600 hover:bg-rose-500 text-white flex items-center gap-1 font-semibold cursor-pointer"
+                  >
+                    {deletingSession ? (
+                      <>
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                        <span>Deleting session...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Trash2 className="w-3 h-3" />
+                        <span>Confirm Cancellation</span>
+                      </>
+                    )}
+                  </Button>
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { OPage, Panel, StatusBadge } from "@/components/ops/kit";
+import { OPage, Panel } from "@/components/ops/kit";
 import { Button } from "@/components/ui/button";
 import { Bell, Loader2, CheckCheck, ExternalLink, Calendar, Clock, CreditCard, AlertTriangle, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -95,7 +95,7 @@ export function TrainerNotifications() {
   };
 
   return (
-    <OPage area="trainer" title="Hòm thư thông báo">
+<OPage area="trainer" title="Hòm thư thông báo">
       <Panel
         title={`Thông báo (${unreadCount} chưa đọc)`}
         action={
