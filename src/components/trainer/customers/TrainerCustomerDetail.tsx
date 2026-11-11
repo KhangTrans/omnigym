@@ -7,32 +7,20 @@ import {
   Sparkles,
   Loader2,
   AlertCircle,
-  HeartPulse,
   Calendar,
   Activity,
-  Target,
-  ShieldAlert,
-  User,
-  Phone,
-  Dumbbell,
-  CheckCircle2,
   Plus,
 } from "lucide-react";
 
 import {
-  Avatar,
   ButtonLink,
   Grid,
-  InfoList,
   OPage,
   Panel,
-  TextLink,
 } from "@/components/ops/kit";
 import { Button } from "@/components/ui/button";
 import { SimpleLineChart } from "@/components/shared/charts";
 import { StatCard } from "@/components/shared/StatCard";
-import { StatusBadge } from "@/components/shared/StatusBadge";
-import { formatDate } from "@/lib/format";
 import { useId } from "../useId";
 import {
   TrainerCustomerTrainingTab,
@@ -43,8 +31,8 @@ import { ScheduleSingleSessionModal } from "./ScheduleSingleSessionModal";
 import { AssignWorkoutPlanModal } from "./AssignWorkoutPlanModal";
 import { TrainerAssessmentDetailModal } from "./TrainerAssessmentDetailModal";
 import { RecordBodyMetricModal } from "./RecordBodyMetricModal";
+import { ConductMilestoneReviewModal } from "./ConductMilestoneReviewModal";
 import { StudentProgressDashboard } from "./StudentProgressDashboard";
-import { TrendingUp } from "lucide-react";
 import type { MyTrainerCustomer } from "./types";
 
 // Data Source: Real data from API /api/trainers/me/customers/:id
@@ -105,39 +93,14 @@ export interface CustomerMetricsApiResponse {
 const CUS = { label: "Clients", to: "/trainer/customers" };
 const kg = (n: number) => `${Number(n).toFixed(1)} kg`;
 
-/**
- * Frontend guard: Prevent raw JSON strings from leaking into UI
- */
-function sanitizeText(value: string | undefined | null, fallback: string = "None"): string {
-  if (!value) return fallback;
-  const str = String(value).trim();
-  if (str.startsWith("{") && str.endsWith("}")) {
-    try {
-      const parsed = JSON.parse(str);
-      const med = parsed.medicalHistory || parsed.medical || {};
-      const injuryParts: string[] = [];
-      if (med.hasSevereInjury || med.hasSpineOrJointInjuries) {
-        injuryParts.push(med.injuryDetails?.trim() || "Musculoskeletal Injury");
-      }
-      if (med.hasCardiovascularIssues) injuryParts.push("Cardiovascular");
-      if (med.hasAsthmaOrRespiratory || med.hasAsthmaOrBreathingIssues) injuryParts.push("Respiratory / Asthma");
-      if (injuryParts.length > 0) return injuryParts.join(", ");
-      return "No injuries";
-    } catch {
-      return fallback;
-    }
-  }
-  return str;
-}
-
 export function TrainerCustomerDetail() {
   const id = useId();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
 
-  // Tab state: "overview" | "training" | "metrics"
-  const [activeTab, setActiveTab] = useState<"overview" | "training" | "metrics" | "progress">(
-    tabParam === "overview" || tabParam === "metrics" || tabParam === "progress" ? tabParam : "training"
+  // Tab state: "training" | "metrics"
+  const [activeTab, setActiveTab] = useState<"training" | "metrics">(
+    tabParam === "training" ? "training" : "metrics"
   );
 
   const [showAssessmentModal, setShowAssessmentModal] = useState(false);
@@ -185,6 +148,7 @@ export function TrainerCustomerDetail() {
   const [assignPlanModalOpen, setAssignPlanModalOpen] = useState(false);
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
   const [recordMetricModalOpen, setRecordMetricModalOpen] = useState(false);
+  const [milestoneModalOpen, setMilestoneModalOpen] = useState(false);
 
   if (isLoading && isUuid) {
     return (
@@ -205,33 +169,6 @@ export function TrainerCustomerDetail() {
          calendarCustomer?.fullName ||
          (id ? `Client (${id.slice(0, 8)})` : "Client"));
   const customerId = hasRealData ? apiData!.profile.id : (id || "");
-
-  // Goals & target weight
-  let primaryGoal = hasRealData ? (apiData?.profile?.goal || "Fitness & Conditioning") : (matchedCustomer?.packageName || "Fitness & Conditioning");
-  let targetWeight: string | null = null;
-
-  if (hasRealData && apiData?.profile?.assessment?.fitnessGoals) {
-    const fg = apiData.profile.assessment.fitnessGoals;
-    if (fg.primaryGoal) primaryGoal = fg.primaryGoal;
-    if (fg.targetWeightKg) targetWeight = `${fg.targetWeightKg} kg`;
-  } else if (hasRealData && apiData?.profile?.assessment?.goals) {
-    const g = apiData.profile.assessment.goals;
-    if (g.primaryGoal) primaryGoal = g.primaryGoal;
-    if (g.targetWeightKg) targetWeight = `${g.targetWeightKg} kg`;
-  } else if (primaryGoal && primaryGoal.includes("(Mục tiêu:")) {
-    const parts = primaryGoal.split("(Mục tiêu:");
-    primaryGoal = parts[0].trim();
-    targetWeight = parts[1].replace(")", "").trim();
-  }
-
-  // Injury history
-  const rawInjuries = hasRealData ? apiData?.profile?.injuries : "";
-  const sanitizedInjuries = sanitizeText(rawInjuries, "No injuries");
-  const isInjuryFree =
-    !sanitizedInjuries ||
-    sanitizedInjuries.toLowerCase().includes("không có") ||
-    sanitizedInjuries.toLowerCase().includes("none") ||
-    sanitizedInjuries.toLowerCase() === "không";
 
   // 4 metrics cards
   const weightVal = hasRealData
@@ -273,7 +210,6 @@ export function TrainerCustomerDetail() {
     ...(hasAnyMuscle ? [{ key: "muscle", name: "Muscle Mass (kg)", color: "#f59e0b" }] : []),
   ];
 
-  const lessonPlans = hasRealData && apiData!.lessonPlans ? apiData!.lessonPlans : [];
   const hasMeaningfulTrend = weightVal > 0 && Math.abs(trendVal) >= 0.1;
   const assessment = hasRealData ? apiData?.profile?.assessment : null;
 
@@ -284,6 +220,14 @@ export function TrainerCustomerDetail() {
       parent={CUS}
       actions={
         <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            onClick={() => setMilestoneModalOpen(true)}
+            className="shrink-0 text-xs px-3 py-2"
+          >
+            <span className="sm:hidden">Milestone</span>
+            <span className="hidden sm:inline">Milestone Review</span>
+          </Button>
 
           <ButtonLink
             variant="outline"
@@ -310,15 +254,15 @@ export function TrainerCustomerDetail() {
       <div className="flex items-center gap-1.5 border-b border-zinc-800 pb-2 mb-6 text-xs font-semibold">
         <button
           type="button"
-          onClick={() => setActiveTab("overview")}
+          onClick={() => setActiveTab("metrics")}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all ${
-            activeTab === "overview"
-              ? "bg-zinc-800 text-white shadow-sm"
+            activeTab === "metrics"
+              ? "bg-zinc-800 text-white font-bold shadow-sm"
               : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60"
           }`}
         >
-          <User className="w-3.5 h-3.5" />
-          <span>Overview</span>
+          <Activity className="w-3.5 h-3.5 text-cyan-400" />
+          <span>Body Metrics & Progress</span>
         </button>
 
         <button
@@ -333,19 +277,6 @@ export function TrainerCustomerDetail() {
           <Calendar className="w-3.5 h-3.5" />
           <span>Training Schedule</span>
           <span className="w-2 h-2 rounded-full bg-zinc-950 animate-pulse"></span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("metrics")}
-          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl transition-all ${
-            activeTab === "metrics"
-              ? "bg-zinc-800 text-white shadow-sm"
-              : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900/60"
-          }`}
-        >
-          <Activity className="w-3.5 h-3.5" />
-          <span>Body Metrics & Progress</span>
         </button>
       </div>
 
@@ -383,138 +314,8 @@ export function TrainerCustomerDetail() {
         />
       )}
 
-      {activeTab === "overview" && (
+      {activeTab === "metrics" && (
         <div className="space-y-6">
-          <div className="grid gap-6 lg:grid-cols-3">
-            {/* Client Profile Card */}
-            <div className="min-w-0">
-              <Panel title="Profile">
-                {/* Header Avatar & Name */}
-                <div className="mb-4 flex items-center gap-3.5 border-b border-zinc-800/80 pb-4">
-                  <Avatar
-                    name={customerName}
-                    src={hasRealData ? apiData?.profile?.avatarUrl : undefined}
-                    className="size-14 text-lg border border-emerald-500/30 bg-emerald-500/10 shadow-md shadow-emerald-500/10 shrink-0"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-base font-bold text-white truncate">{customerName}</h3>
-                      <span className="inline-flex shrink-0 items-center rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/30">
-                        Client
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs text-zinc-400 truncate">
-                      {hasRealData && apiData?.profile?.phone ? apiData.profile.phone : (matchedCustomer?.phone || "Not updated")}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-zinc-500 truncate">
-                      {hasRealData && apiData?.profile?.package ? apiData.profile.package : (matchedCustomer?.packageName || "Not enrolled")}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Profile attributes */}
-                <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/30 divide-y divide-zinc-800/60 overflow-hidden">
-                  {/* Age / Gender */}
-                  <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
-                    <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
-                      <User className="size-3.5 text-zinc-500" />
-                      <span>Age / Gender</span>
-                    </div>
-                    <span className="text-xs font-medium text-zinc-200">
-                      {hasRealData
-                        ? `${apiData!.profile.age ? `${apiData!.profile.age} yrs` : "Not updated"} · ${apiData!.profile.gender || "—"}`
-                        : "Not updated"}
-                    </span>
-                  </div>
-
-                  {/* Phone */}
-                  <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
-                    <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
-                      <Phone className="size-3.5 text-zinc-500" />
-                      <span>Phone</span>
-                    </div>
-                    <span className="font-mono text-xs font-medium text-zinc-200">
-                      {hasRealData && apiData?.profile?.phone ? apiData.profile.phone : (matchedCustomer?.phone || "Not updated")}
-                    </span>
-                  </div>
-
-                  {/* Goal */}
-                  <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
-                    <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
-                      <Target className="size-3.5 text-emerald-400" />
-                      <span>Goal</span>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-end gap-1.5 text-right">
-                      <span className="inline-flex items-center rounded-md bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 text-xs font-semibold text-emerald-400">
-                        {primaryGoal}
-                      </span>
-                      {targetWeight && (
-                        <span className="inline-flex items-center rounded-md bg-zinc-800/80 border border-zinc-700/60 px-1.5 py-0.5 text-[11px] font-medium text-zinc-300">
-                          Target: {targetWeight}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Injuries */}
-                  <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
-                    <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
-                      <ShieldAlert className="size-3.5 text-amber-400" />
-                      <span>Injuries</span>
-                    </div>
-                    {isInjuryFree ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-xs font-medium text-emerald-400">
-                        <CheckCircle2 className="size-3" />
-                        None
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 border border-rose-500/25 px-2 py-0.5 text-xs font-medium text-rose-300">
-                        <AlertCircle className="size-3 text-rose-400" />
-                        {sanitizedInjuries}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Package */}
-                  <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
-                    <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
-                      <Dumbbell className="size-3.5 text-indigo-400" />
-                      <span>Package</span>
-                    </div>
-                    <span className="inline-flex items-center rounded-md bg-indigo-500/10 border border-indigo-500/25 px-2 py-0.5 text-xs font-semibold text-indigo-300">
-                      {hasRealData ? apiData?.profile?.package : (matchedCustomer?.packageName || "Not enrolled")}
-                    </span>
-                  </div>
-
-                  {/* Last Session */}
-                  <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
-                    <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
-                      <Calendar className="size-3.5 text-zinc-500" />
-                      <span>Last Session</span>
-                    </div>
-                    <span className="text-xs text-zinc-400">
-                      {hasRealData
-                        ? (apiData!.profile.lastSession ? formatDate(apiData!.profile.lastSession) : "No sessions yet")
-                        : (matchedCustomer?.lastSessionDate ? formatDate(matchedCustomer.lastSessionDate) : "No sessions yet")}
-                    </span>
-                  </div>
-                </div>
-
-                {assessment && (
-                  <button
-                    type="button"
-                    onClick={() => setShowAssessmentModal(true)}
-                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] py-2 text-xs font-medium text-zinc-300 hover:text-white transition cursor-pointer"
-                  >
-                    <HeartPulse className="size-4 text-emerald-400" />
-                    <span>View Health Assessment Details</span>
-                  </button>
-                )}
-              </Panel>
-            </div>
-
-            {/* 4 Metrics Cards & Chart */}
-            <div className="space-y-6 lg:col-span-2 min-w-0">
               <Grid cols={4}>
                 <StatCard
                   label="Weight"
@@ -542,19 +343,19 @@ export function TrainerCustomerDetail() {
                 />
               </Grid>
 
-              <Panel
-                title="Metric History"
-                action={
-                  <Button
-                    size="sm"
-                    onClick={() => setRecordMetricModalOpen(true)}
-                    className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs h-7 sm:h-8 px-2.5 sm:px-3 gap-1.5 shadow-sm shadow-emerald-600/20"
-                  >
-                    <Plus className="size-3.5" />
-                    <span>Record InBody</span>
-                  </Button>
-                }
+          <Panel
+            title="Progress Tracking (InBody Tracking)"
+            action={
+              <Button
+                size="sm"
+                onClick={() => setRecordMetricModalOpen(true)}
+                className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs h-7 sm:h-8 px-2.5 sm:px-3 gap-1.5 shadow-sm shadow-emerald-600/20"
               >
+                <Plus className="size-3.5" />
+                <span>Record InBody</span>
+              </Button>
+            }
+          >
                 {chartData.length > 0 ? (
                   <>
                     {chartData.length === 1 && (
@@ -580,117 +381,7 @@ export function TrainerCustomerDetail() {
                   </div>
                 )}
               </Panel>
-            
-</div>
-          </div>
 
-          {/* Applied lesson plans */}
-          <Panel title="Client Workout Plans">
-            {lessonPlans.length > 0 ? (
-              <ul className="divide-y divide-zinc-800/40">
-                {lessonPlans.map((p) => (
-                  <li
-                    key={p.id}
-                    className="flex items-center justify-between gap-3 py-3 text-xs"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <TextLink
-                        to="/trainer/lesson-plans/$id"
-                        params={{ id: p.id }}
-                        className="font-medium text-emerald-400 hover:text-emerald-300 block truncate"
-                      >
-                        {p.name}
-                      </TextLink>
-                      <p className="mt-0.5 text-[11px] text-zinc-400 sm:hidden">
-                        v{p.version} · {p.weeks} weeks
-                      </p>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-3">
-                      <span className="hidden text-zinc-400 sm:inline text-xs">
-                        v{p.version} · {p.weeks} weeks
-                      </span>
-                      <StatusBadge status={p.status} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-xs text-zinc-400">
-                No workout plan currently assigned to this client.
-              </p>
-            )}
-          </Panel>
-        </div>
-      )}
-
-      {activeTab === "metrics" && (
-        <div className="space-y-6">
-          <Grid cols={4}>
-            <StatCard
-              label="Weight"
-              value={weightVal > 0 ? kg(weightVal) : "Not measured"}
-              trend={
-                hasMeaningfulTrend
-                  ? {
-                      value: `${trendVal > 0 ? "+" : ""}${kg(trendVal)}`,
-                      direction: trendVal < 0 ? "down" : "up",
-                    }
-                  : undefined
-              }
-            />
-            <StatCard
-              label="Body Fat"
-              value={bodyFatVal && bodyFatVal > 0 ? `${String(bodyFatVal)}%` : "Not measured"}
-            />
-            <StatCard
-              label="Muscle Mass"
-              value={muscleVal && muscleVal > 0 ? kg(muscleVal) : "Not measured"}
-            />
-            <StatCard
-              label="Completed Sessions"
-              value={`${sessionsDone}/${sessionsTotal}`}
-            />
-          </Grid>
-          <Panel
-            title="Progress Tracking (InBody Tracking)"
-            action={
-              <Button
-                size="sm"
-                onClick={() => setRecordMetricModalOpen(true)}
-                className="bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs h-7 sm:h-8 px-2.5 sm:px-3 gap-1.5 shadow-sm shadow-emerald-600/20"
-              >
-                <Plus className="size-3.5" />
-                <span>Record InBody</span>
-              </Button>
-            }
-          >
-            {chartData.length > 0 ? (
-              <>
-                {chartData.length === 1 && (
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800/80 bg-zinc-900/40 px-3.5 py-2 text-xs">
-                    <span className="text-zinc-300">
-                      Initial Benchmark: <strong className="text-emerald-400">{kg(weightVal)}</strong> (Recorded on {chartData[0].date})
-                    </span>
-                    <span className="text-[11px] text-zinc-400">
-                      Subsequent follow-up tests are needed to plot trend charts.
-                    </span>
-                  </div>
-                )}
-                <SimpleLineChart
-                  data={chartData}
-                  xKey="date"
-                  series={chartSeries}
-                />
-              </>
-            ) : (
-              <div className="flex flex-col items-center justify-center py-12 text-zinc-500 text-xs space-y-1">
-                <p className="font-semibold text-zinc-400">No periodic InBody measurement data yet</p>
-                <p>Conduct body metric tests at the gym to begin tracking your progress chart.</p>
-              </div>
-            )}
-          </Panel>
-        
           {/* SECTION 2: Scientific Training Progress & Progressive Overload Analytics (UC-47.4) */}
           <div className="pt-2">
             <StudentProgressDashboard
@@ -699,7 +390,7 @@ export function TrainerCustomerDetail() {
               compactHeader
             />
           </div>
-</div>
+        </div>
       )}
 
       {/* MODAL: Add single session */}
@@ -747,6 +438,17 @@ export function TrainerCustomerDetail() {
         customerId={customerId}
         customerName={customerName}
         initialHeight={initialHeight}
+        onSuccess={() => {
+          mutateMetrics();
+        }}
+      />
+
+      {/* Modal: Conduct Plan Milestone Review (UC-48.6) */}
+      <ConductMilestoneReviewModal
+        open={milestoneModalOpen}
+        onOpenChange={setMilestoneModalOpen}
+        customerId={customerId}
+        customerName={customerName}
         onSuccess={() => {
           mutateMetrics();
         }}
