@@ -24,7 +24,8 @@ import {
   ChatMessageItem,
   ChatPartner,
 } from "@/services/chat.service";
-import { getChatSocket } from "@/lib/socket";
+import { getChatSocket, getNotificationSocket } from "@/lib/socket";
+import { updateGlobalUnreadChatCount } from "@/hooks/useUnreadChatCount";
 import { useAuth } from "@/app/AuthProvider";
 
 export function TrainerChat() {
@@ -32,6 +33,24 @@ export function TrainerChat() {
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [activePartnerId, setActivePartnerId] = useState<string>("");
   const [activePartner, setActivePartner] = useState<ChatPartner | null>(null);
+  const activePartnerIdRef = useRef<string>("");
+  const activePartnerRef = useRef<ChatPartner | null>(null);
+
+  useEffect(() => {
+    activePartnerIdRef.current = activePartnerId;
+    if (typeof window !== "undefined") {
+      (window as any).__omnigym_active_partner_id = activePartnerId || null;
+    }
+    return () => {
+      if (typeof window !== "undefined") {
+        (window as any).__omnigym_active_partner_id = null;
+      }
+    };
+  }, [activePartnerId]);
+
+  useEffect(() => {
+    activePartnerRef.current = activePartner;
+  }, [activePartner]);
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [inputText, setInputText] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -97,12 +116,16 @@ export function TrainerChat() {
       );
       setMessages(uniqueMessages);
 
-      // Reset unread count for this partner in local state
-      setConversations((prev) =>
-        prev.map((c) =>
+      // Reset unread count for this partner in local state and emit global sync event
+      setConversations((prev) => {
+        const next = prev.map((c) =>
           c.partnerId === partnerId ? { ...c, unreadCount: 0 } : c
-        )
-      );
+        );
+        const total = next.reduce((acc, c) => acc + (c.unreadCount || 0), 0);
+        updateGlobalUnreadChatCount(total);
+        return next;
+      });
+      chatService.markAsRead(partnerId).catch(() => {});
     } catch (err) {
       console.error(`Error loading messages with partner ${partnerId}:`, err);
     } finally {
@@ -116,7 +139,18 @@ export function TrainerChat() {
     }
   }, [activePartnerId, loadMessages]);
 
-  // 3. Auto-scroll on new messages inside message container
+  // 3. Auto-sync on window focus
+  useEffect(() => {
+    const handleFocusAutoReload = () => {
+      if (activePartnerIdRef.current) {
+        loadMessages(activePartnerIdRef.current);
+      }
+    };
+    window.addEventListener("focus", handleFocusAutoReload);
+    return () => window.removeEventListener("focus", handleFocusAutoReload);
+  }, [loadMessages]);
+
+  // Auto-scroll on new messages inside message container
   useEffect(() => {
     if (messagesContainerRef.current) {
       messagesContainerRef.current.scrollTop =
@@ -132,14 +166,18 @@ export function TrainerChat() {
     socket.emit("join_room", { partnerId: activePartnerId });
 
     const handleConnect = () => {
-      loadMessages(activePartnerId);
+      socket.emit("join_room", { partnerId: activePartnerIdRef.current });
+      if (activePartnerIdRef.current) {
+        loadMessages(activePartnerIdRef.current);
+      }
     };
 
     const handleNewMessage = (msg: ChatMessageItem) => {
+      const currentPartnerId = activePartnerIdRef.current;
       const isRelated =
-        msg.cusId === activePartnerId ||
-        msg.trnId === activePartnerId ||
-        (activePartner && (msg.cusId === activePartner.id || msg.trnId === activePartner.id));
+        msg.cusId === currentPartnerId ||
+        msg.trnId === currentPartnerId ||
+        (activePartnerRef.current && (msg.cusId === activePartnerRef.current.id || msg.trnId === activePartnerRef.current.id));
 
       if (isRelated) {
         setMessages((prev) => {
@@ -148,23 +186,29 @@ export function TrainerChat() {
           return [...prev, { ...msg, isMe }];
         });
 
-        socket.emit("mark_read", { partnerId: activePartnerId });
+        if (msg.senderType === "CUSTOMER") {
+          socket.emit("mark_read", { partnerId: currentPartnerId });
+          chatService.markAsRead(currentPartnerId).catch(() => {});
+        }
       }
 
       setConversations((prev) => {
-        return prev.map((c) =>
+        const next = prev.map((c) =>
           c.partnerId === msg.cusId || c.partnerId === msg.trnId
             ? {
                 ...c,
                 lastMessage: msg.content || "Sent an attachment",
                 lastMessageTime: msg.sentAt,
                 unreadCount:
-                  c.partnerId === activePartnerId
+                  c.partnerId === currentPartnerId
                     ? 0
                     : c.unreadCount + (msg.senderType === "TRAINER" ? 0 : 1),
               }
             : c
         );
+        const total = next.reduce((acc, c) => acc + (c.unreadCount || 0), 0);
+        updateGlobalUnreadChatCount(total);
+        return next;
       });
     };
 
@@ -194,7 +238,7 @@ export function TrainerChat() {
       socket.off("user_typing", handleUserTyping);
       socket.off("messages_read", handleMessagesRead);
     };
-  }, [activePartnerId, user?.id, loadMessages]);
+  }, [activePartnerId, loadMessages]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

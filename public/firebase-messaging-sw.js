@@ -40,8 +40,8 @@ if (messaging) {
   messaging.onBackgroundMessage((payload) => {
     console.log("[firebase-messaging-sw.js] Received background push notification:", payload);
 
-    const title = payload.notification?.title || payload.data?.title || "OmniGym Fitness";
-    const body = payload.notification?.body || payload.data?.body || payload.data?.content || "You have a new update.";
+    const title = payload.data?.title || payload.notification?.title || "OmniGym Fitness";
+    const body = payload.data?.body || payload.data?.content || payload.notification?.body || "You have a new update.";
     const linkUrl = payload.data?.linkUrl || "/notifications";
 
     const notifTag = payload.data?.id || payload.data?.tag || "omnigym_notification";
@@ -50,7 +50,7 @@ if (messaging) {
       icon: "/logo.png",
       badge: "/logo.png",
       tag: notifTag,
-      renotify: false,
+      renotify: true,
       vibrate: [200, 100, 200],
       data: {
         linkUrl,
@@ -79,9 +79,15 @@ if (messaging) {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
-  // Xác định Bảng thông báo của actor tương ứng dựa trên payload hoặc role
+  // Xác định trang đích:
+  // - Đối với Tin nhắn Chat (UC-29): Mở trực tiếp khung chat với đối tác (partnerId)
+  // - Đối với các thông báo hệ thống khác: Luôn mở Bảng thông báo của Actor tương ứng
   let targetPath = event.notification.data?.linkUrl || "/notifications";
-  if (targetPath.includes("/trainer")) {
+  const notifType = event.notification.data?.type || "";
+
+  if (notifType === "CHAT_MESSAGE" || targetPath.includes("/chat") || targetPath.includes("/messages")) {
+    // Giữ nguyên targetPath kèm query parameter partnerId
+  } else if (targetPath.includes("/trainer")) {
     targetPath = "/trainer/notifications";
   } else if (targetPath.includes("/admin")) {
     targetPath = "/admin/notifications";
