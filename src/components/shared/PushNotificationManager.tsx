@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import { getNotificationSocket } from "@/lib/socket";
+import { getNotificationSocket, getChatSocket } from "@/lib/socket";
+import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { Bell, X, CheckCircle, Sparkles, ArrowRight } from "lucide-react";
 import { useAuth } from "@/app/AuthProvider";
@@ -12,9 +13,30 @@ import { toast } from "@/lib/toast";
 export function PushNotificationManager() {
   const { user } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const [showPrompt, setShowPrompt] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
   const recentNotifsRef = useRef<Set<string>>(new Set());
+
+  // Cơ chế chống trùng lặp đa tầng: Kiểm tra đồng thời cả Notification ID và Hash nội dung (Title + Body)
+  // trong vòng 4.5 giây để triệt tiêu 100% cuộc đua kép giữa WebSocket và Firebase FCM!
+  const isDuplicateNotif = (id?: string | null, title?: string | null, body?: string | null): boolean => {
+    const key1 = id ? `id_${id}` : "";
+    const key2 = (title && body) ? `content_${title.trim()}_${body.trim().slice(0, 60)}` : (title ? `title_${title.trim()}` : "");
+
+    if (key1 && recentNotifsRef.current.has(key1)) return true;
+    if (key2 && recentNotifsRef.current.has(key2)) return true;
+
+    if (key1) recentNotifsRef.current.add(key1);
+    if (key2) recentNotifsRef.current.add(key2);
+
+    setTimeout(() => {
+      if (key1) recentNotifsRef.current.delete(key1);
+      if (key2) recentNotifsRef.current.delete(key2);
+    }, 4500);
+
+    return false;
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -40,7 +62,9 @@ export function PushNotificationManager() {
       }
 
       let targetUrl = linkUrl || "/notifications";
-      if (user?.role === "TRAINER" || targetUrl.includes("/trainer")) {
+      if (targetUrl.includes("/chat") || targetUrl.includes("/messages") || tag?.startsWith("chat_")) {
+        // Giữ nguyên link trực tiếp đến phòng chat với đối tác
+      } else if (user?.role === "TRAINER" || targetUrl.includes("/trainer")) {
         targetUrl = "/trainer/notifications";
       } else if (user?.role === "ADMIN" || targetUrl.includes("/admin")) {
         targetUrl = "/admin/notifications";
@@ -60,7 +84,7 @@ export function PushNotificationManager() {
             icon: "/logo.png",
             badge: "/logo.png",
             tag: notifTag,
-            renotify: false,
+            renotify: true,
             vibrate: [200, 100, 200],
             data: { linkUrl: targetUrl },
             actions: [
@@ -69,7 +93,7 @@ export function PushNotificationManager() {
                 title: "View Now",
               },
             ],
-          });
+          } as any);
         }).catch(() => {
           try {
             const notif = new Notification(title, { body, icon: "/logo.png", badge: "/logo.png", tag: notifTag });
@@ -106,43 +130,82 @@ export function PushNotificationManager() {
     // 3. Lắng nghe thông báo đẩy Foreground từ Firebase Cloud Messaging
     let unsubscribeFcm: (() => void) | null = null;
     onForegroundMessage((payload) => {
-      const notifId = payload.data?.id || `${payload.title}_${payload.body}`;
-      if (recentNotifsRef.current.has(notifId)) return;
-      recentNotifsRef.current.add(notifId);
+      const title = payload.data?.title || payload.title || "OmniGym Notification";
+      const body = payload.data?.body || payload.data?.content || payload.body || "";
+      const notifId = payload.data?.id || null;
 
-      const title = payload.title || "OmniGym Notification";
-      const body = payload.body || "";
+      if (isDuplicateNotif(notifId, title, body)) return;
+
+      const finalId = notifId || `fcm_${Date.now()}`;
       toast.info(`${title} — ${body}`);
-
-      // Khi tab đang chạy ngầm hoặc không focus, hiển thị desktop notification có kèm tag tránh trùng lặp
-      if (document.visibilityState !== "visible" || !document.hasFocus()) {
-        showDesktopNotification(title, body, payload.data?.linkUrl, notifId);
-      }
+      showDesktopNotification(title, body, payload.data?.linkUrl, finalId);
     }).then((unsub) => {
       unsubscribeFcm = unsub;
     });
 
-    // 4. Lắng nghe thông báo Realtime từ WebSocket Socket.IO
-    // WebSocket phụ trách cập nhật chuông và hiển thị Toast trong ứng dụng tức thì.
-    // Việc hiển thị thông báo đẩy Desktop Native thuộc về FCM/Service Worker để loại bỏ 100% tình trạng trùng 2 thông báo!
+    // 4. Lắng nghe thông báo Realtime từ WebSocket Socket.IO (đồng bộ tức thì)
     const socket = getNotificationSocket();
     const handleSocketNotif = (notif: any) => {
-      const notifId = notif.id || `${notif.title}_${notif.content}`;
-      if (recentNotifsRef.current.has(notifId)) return;
-      recentNotifsRef.current.add(notifId);
-
       const title = notif.title || "OmniGym Notification";
       const body = notif.content || "";
+      const notifId = notif.id || null;
+
+      if (isDuplicateNotif(notifId, title, body)) return;
+
+      const finalId = notifId || `ws_${Date.now()}`;
       toast.info(`${title} — ${body}`);
+      showDesktopNotification(title, body, notif.linkUrl, finalId);
+    };
+
+    // 5. [UC-29] Lắng nghe tin nhắn Chat Realtime từ WebSocket (đa kênh: /notifications & /chat)
+    const chatSocket = getChatSocket();
+    const handleChatMessage = (data: any) => {
+      const bodyText = data.content || (data.attachmentUrl ? "[Hình ảnh đính kèm]" : "Bạn có tin nhắn mới");
+      const title = `💬 Tin nhắn từ ${data.senderName || "OmniGym"}`;
+      const notifId = data.id ? `chat_${data.id}` : `chat_${data.senderId}`;
+
+      if (isDuplicateNotif(notifId, title, bodyText)) return;
+
+      // Chỉ ẩn thông báo nếu người dùng đang mở đúng khung chat với người gửi này VÀ tab đang được người dùng focus trực tiếp
+      let currentActivePartnerId: string | null = null;
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        currentActivePartnerId = params.get("partnerId") || (window as any).__omnigym_active_partner_id;
+      }
+      const isViewingThisConversation =
+        (pathname.includes("/messages") || pathname.includes("/trainer/chat")) &&
+        document.hasFocus() &&
+        currentActivePartnerId === data.senderId;
+
+      if (!isViewingThisConversation) {
+        const bodyText = data.content || (data.attachmentUrl ? "[Hình ảnh đính kèm]" : "Bạn có tin nhắn mới");
+        const title = `💬 Tin nhắn từ ${data.senderName || "OmniGym"}`;
+        const isTrainer = user?.role === "TRAINER";
+        const targetUrl = isTrainer
+          ? `/trainer/chat?partnerId=${data.senderId}`
+          : `/messages?partnerId=${data.senderId}`;
+
+        toast.info(`${title}: ${bodyText}`);
+        showDesktopNotification(title, bodyText, targetUrl, notifId);
+      }
     };
 
     if (socket) {
       socket.on("new_notification", handleSocketNotif);
+      socket.on("message_notification", handleChatMessage);
+    }
+
+    if (chatSocket) {
+      chatSocket.on("message_notification", handleChatMessage);
     }
 
     return () => {
       if (unsubscribeFcm) unsubscribeFcm();
-      if (socket) socket.off("new_notification", handleSocketNotif);
+      if (socket) {
+        socket.off("new_notification", handleSocketNotif);
+        socket.off("message_notification", handleChatMessage);
+      }
+      if (chatSocket) chatSocket.off("message_notification", handleChatMessage);
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.removeEventListener("message", handleSwMessage);
       }

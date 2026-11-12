@@ -40,19 +40,14 @@ export function getChatSocket(): Socket | null {
   const backendUrl =
     process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
 
+  const bearerToken = token.startsWith("Bearer ") ? token : `Bearer ${token}`;
   chatSocket = io(`${backendUrl}/chat`, {
-    auth: (cb) => {
-      const latestToken =
-        typeof window !== "undefined"
-          ? localStorage.getItem("omnigym_token") ||
-            localStorage.getItem("accessToken") ||
-            localStorage.getItem("token")
-          : null;
-      cb({ token: latestToken ? `Bearer ${latestToken}` : "" });
-    },
+    auth: { token: bearerToken },
+    query: { token: bearerToken },
+    extraHeaders: { Authorization: bearerToken },
     transports: ["websocket", "polling"],
     reconnection: true,
-    reconnectionAttempts: 15,
+    reconnectionAttempts: 25,
     reconnectionDelay: 1000,
   });
 
@@ -121,19 +116,14 @@ export function getNotificationSocket(): Socket | null {
   const backendUrl =
     process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
 
+  const bearerNotifToken = token.startsWith("Bearer ") ? token : `Bearer ${token}`;
   notifSocket = io(`${backendUrl}/notifications`, {
-    auth: (cb) => {
-      const latestToken =
-        typeof window !== "undefined"
-          ? localStorage.getItem("omnigym_token") ||
-            localStorage.getItem("accessToken") ||
-            localStorage.getItem("token")
-          : null;
-      cb({ token: latestToken ? `Bearer ${latestToken}` : "" });
-    },
+    auth: { token: bearerNotifToken },
+    query: { token: bearerNotifToken },
+    extraHeaders: { Authorization: bearerNotifToken },
     transports: ["websocket", "polling"],
     reconnection: true,
-    reconnectionAttempts: 15,
+    reconnectionAttempts: 25,
     reconnectionDelay: 1000,
   });
 

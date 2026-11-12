@@ -79,6 +79,9 @@ export function NotificationDetailModal({
       if (type === "PLATEAU_ALERT" || titleLower.includes("chững") || titleLower.includes("plateau")) {
         return "/body-metrics?highlight=plateau";
       }
+      if (titleLower.includes("dinh dưỡng") || titleLower.includes("nutrition")) {
+        return "/nutrition-plan";
+      }
       if (titleLower.includes("cột mốc") || titleLower.includes("đánh giá") || titleLower.includes("milestone")) {
         return "/body-metrics?highlight=milestone";
       }
