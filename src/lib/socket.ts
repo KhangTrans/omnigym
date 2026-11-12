@@ -78,3 +78,81 @@ export function disconnectChatSocket() {
     currentToken = null;
   }
 }
+
+// ==========================================
+// NOTIFICATIONS WEBSOCKET CLIENT
+// ==========================================
+let notifSocket: Socket | null = null;
+let currentNotifToken: string | null = null;
+
+export function getNotificationSocket(): Socket | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
+  const token =
+    localStorage.getItem("omnigym_token") ||
+    localStorage.getItem("accessToken") ||
+    localStorage.getItem("token");
+
+  if (!token) {
+    if (notifSocket) {
+      notifSocket.disconnect();
+      notifSocket = null;
+      currentNotifToken = null;
+    }
+    return null;
+  }
+
+  if (notifSocket && currentNotifToken === token) {
+    if (!notifSocket.connected && !notifSocket.active) {
+      notifSocket.auth = { token: `Bearer ${token}` };
+      notifSocket.connect();
+    }
+    return notifSocket;
+  }
+
+  if (notifSocket) {
+    notifSocket.disconnect();
+    notifSocket = null;
+  }
+
+  currentNotifToken = token;
+  const backendUrl =
+    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
+
+  notifSocket = io(`${backendUrl}/notifications`, {
+    auth: (cb) => {
+      const latestToken =
+        typeof window !== "undefined"
+          ? localStorage.getItem("omnigym_token") ||
+            localStorage.getItem("accessToken") ||
+            localStorage.getItem("token")
+          : null;
+      cb({ token: latestToken ? `Bearer ${latestToken}` : "" });
+    },
+    transports: ["websocket", "polling"],
+    reconnection: true,
+    reconnectionAttempts: 15,
+    reconnectionDelay: 1000,
+  });
+
+  notifSocket.on("connect", () => {
+    console.log("[Notification Socket] ✅ Đã kết nối WebSocket /notifications thành công.");
+  });
+
+  notifSocket.on("connect_error", (err) => {
+    console.warn("[Notification Socket] ⚠️ Lỗi kết nối WebSocket:", err.message);
+  });
+
+  return notifSocket;
+}
+
+export function disconnectNotificationSocket() {
+  if (notifSocket) {
+    notifSocket.disconnect();
+    notifSocket = null;
+    currentNotifToken = null;
+  }
+}
+

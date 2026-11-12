@@ -18,7 +18,14 @@ export async function proxyToBackend(
     const isBodyAllowed = !["GET", "HEAD"].includes(method.toUpperCase());
     const body = isBodyAllowed ? await request.json().catch(() => ({})) : undefined;
 
-    const authHeader = request.headers.get("authorization");
+    let authHeader = request.headers.get("authorization");
+    if (!authHeader && request.headers.get("cookie")) {
+      const cookies = request.headers.get("cookie") || "";
+      const match = cookies.match(/(?:^|;\s*)(?:omnigym_token|token|accessToken)=([^;]+)/);
+      if (match) {
+        authHeader = `Bearer ${decodeURIComponent(match[1])}`;
+      }
+    }
     const { search } = new URL(request.url);
     const targetUrl = search && !endpoint.includes("?") ? `${endpoint}${search}` : endpoint;
 

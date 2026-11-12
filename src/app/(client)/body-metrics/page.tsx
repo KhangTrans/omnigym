@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { Suspense, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import { api } from "@/lib/api-client";
 import {
@@ -16,7 +17,10 @@ import { RotateCw, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function ClientBodyTrackerPage() {
+function BodyTrackerContent() {
+  const searchParams = useSearchParams();
+  const highlight = searchParams?.get("highlight") || "";
+
   const { data: res, error, isLoading, isValidating, mutate } = useSWR<
     { data: CustomerBodyMetricsResponse } | CustomerBodyMetricsResponse
   >("/api/customers/me/metrics", (url: string) => api.get(url), {
@@ -25,6 +29,19 @@ export default function ClientBodyTrackerPage() {
 
   const metricsData: CustomerBodyMetricsResponse | null =
     res && "data" in res && res.data ? res.data : (res as CustomerBodyMetricsResponse) || null;
+
+  // Cuộn tới cảnh báo chững tạ nếu có cờ highlight=plateau
+  useEffect(() => {
+    if (highlight === "plateau") {
+      const timer = setTimeout(() => {
+        const plateauEl = document.getElementById("plateau-banner");
+        if (plateauEl) {
+          plateauEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 350);
+      return () => clearTimeout(timer);
+    }
+  }, [highlight]);
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
@@ -50,7 +67,7 @@ export default function ClientBodyTrackerPage() {
             variant="outline"
             onClick={() => mutate()}
             disabled={isValidating}
-            className="h-8 px-3 text-xs bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 gap-1.5"
+            className="h-8 px-3 text-xs bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 gap-1.5 cursor-pointer"
           >
             <RotateCw className={`size-3.5 ${isValidating ? "animate-spin text-emerald-400" : ""}`} />
             <span>{isValidating ? "Syncing..." : "Refresh"}</span>
@@ -85,7 +102,7 @@ export default function ClientBodyTrackerPage() {
           <Button
             size="sm"
             onClick={() => mutate()}
-            className="bg-zinc-800 hover:bg-zinc-700 text-white text-xs"
+            className="bg-zinc-800 hover:bg-zinc-700 text-white text-xs cursor-pointer"
           >
             Try Again
           </Button>
@@ -96,7 +113,9 @@ export default function ClientBodyTrackerPage() {
       {!isLoading && !error && (
         <div className="space-y-6 animate-in fade-in duration-300">
           {/* UC-61: Training Plateau Alert Banner */}
-          <CustomerPlateauBanner />
+          <div id="plateau-banner" className={highlight === "plateau" ? "ring-2 ring-rose-500/80 rounded-2xl shadow-xl shadow-rose-500/20" : ""}>
+            <CustomerPlateauBanner />
+          </div>
 
           {/* Assigned Trainer Banner */}
           <AssignedTrainerCard trainer={metricsData?.assignedTrainer || null} />
@@ -107,8 +126,11 @@ export default function ClientBodyTrackerPage() {
           {/* Trend Line Chart */}
           <BodyMetricsCharts history={metricsData?.history || []} />
 
-          {/* Full Historical Measurement Table */}
-          <BodyMetricsHistoryTable history={metricsData?.history || []} />
+          {/* Full Historical Measurement Table - Highlight rõ ràng khi chuyển tới từ thông báo */}
+          <BodyMetricsHistoryTable
+            history={metricsData?.history || []}
+            highlightMilestone={highlight === "milestone"}
+          />
 
           {/* SECTION 2: Scientific Training Progress & Performance Metrics (UC-34) */}
           <div className="pt-4 border-t border-white/[0.08]">
@@ -117,5 +139,20 @@ export default function ClientBodyTrackerPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function ClientBodyTrackerPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-6 max-w-7xl mx-auto pb-12">
+          <Skeleton className="h-20 w-full rounded-xl bg-zinc-900" />
+          <Skeleton className="h-64 w-full rounded-xl bg-zinc-900" />
+        </div>
+      }
+    >
+      <BodyTrackerContent />
+    </Suspense>
   );
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../AuthProvider";
 import { api, ApiError } from "@/lib/api-client";
+import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
 import {
   LayoutDashboard,
   Users2,
@@ -46,6 +47,7 @@ export default function AdminLayout({
   const pathname = usePathname();
   const router = useRouter();
   const { user, isSignedIn, loading, logout } = useAuth();
+  const unreadNotificationCount = useUnreadNotificationCount();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // Sidebar Collapse state (Desktop)
@@ -153,6 +155,12 @@ export default function AdminLayout({
           name: isStaffOnly ? "Reception Overview" : "Admin Dashboard",
           href: "/admin/dashboard",
           icon: <LayoutDashboard className="w-4 h-4" />,
+          roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
+        },
+        {
+          name: "Notifications",
+          href: "/admin/notifications",
+          icon: <Bell className="w-4 h-4" />,
           roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
@@ -447,6 +455,14 @@ export default function AdminLayout({
                       {item.icon}
                     </span>
                     {!isCollapsed && <span className="truncate">{item.name}</span>}
+                    {item.href === "/admin/notifications" && unreadNotificationCount > 0 && !isCollapsed && (
+                      <span
+                        title={`${unreadNotificationCount} unread notifications`}
+                        className="min-w-[18px] h-4.5 px-1.5 bg-rose-500 text-white font-bold text-[9px] rounded-full flex items-center justify-center shrink-0 ml-auto shadow-sm"
+                      >
+                        {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
@@ -553,6 +569,14 @@ export default function AdminLayout({
                       {item.icon}
                     </span>
                     <span className="truncate">{item.name}</span>
+                    {item.href === "/admin/notifications" && unreadNotificationCount > 0 && (
+                      <span
+                        title={`${unreadNotificationCount} unread notifications`}
+                        className="min-w-[18px] h-4.5 px-1.5 bg-rose-500 text-white font-bold text-[9px] rounded-full flex items-center justify-center shrink-0 ml-auto shadow-sm"
+                      >
+                        {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
+                      </span>
+                    )}
                   </Link>
                 );
               })}
@@ -622,10 +646,18 @@ export default function AdminLayout({
               </button>
 
               {/* Notifications Trigger */}
-              <button className="p-1.5 text-zinc-400 hover:text-zinc-200 rounded-lg hover:bg-zinc-800/50 transition-colors relative">
+              <Link
+                href="/admin/notifications"
+                className="relative p-1.5 text-zinc-400 hover:text-zinc-200 rounded-lg hover:bg-zinc-800/50 transition-colors cursor-pointer"
+                title="Notifications"
+              >
                 <Bell className="w-4 h-4" />
-                <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500" />
-              </button>
+                {unreadNotificationCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white font-mono text-[9px] font-bold flex items-center justify-center shadow-md animate-pulse">
+                    {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
+                  </span>
+                )}
+              </Link>
 
               {/* User Profile Avatar Details */}
               <Link href="/admin/profile" className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-white/[0.08] hover:opacity-90 transition-opacity">

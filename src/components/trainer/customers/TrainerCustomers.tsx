@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import { RefreshCw, Sparkles, Calendar, PackagePlus } from "lucide-react";
 
@@ -16,6 +17,16 @@ import { CustomerStatusBadge } from "./CustomerStatusBadge";
 import { TrainerPlateauAlertsSection } from "./TrainerPlateauAlertsSection";
 
 export function TrainerCustomers() {
+  const searchParams = useSearchParams();
+  const highlightParam = searchParams?.get("highlight");
+
+  const [highlightId, setHighlightId] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return new URLSearchParams(window.location.search).get("highlight");
+    }
+    return null;
+  });
+
   const {
     data: customers = [],
     error,
@@ -23,6 +34,57 @@ export function TrainerCustomers() {
     isValidating,
     mutate,
   } = useSWR<MyTrainerCustomer[]>("/api/trainers/me/customers");
+
+  // Sync highlight parameter from URL
+  useEffect(() => {
+    if (highlightParam) {
+      setHighlightId(highlightParam);
+    }
+  }, [highlightParam]);
+
+  const clearHighlight = () => {
+    setHighlightId(null);
+    setTimeout(() => {
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has("highlight")) {
+          url.searchParams.delete("highlight");
+          window.history.replaceState({}, "", url.pathname + (url.search ? url.search : ""));
+        }
+      } catch {}
+    }, 400);
+  };
+
+  // Auto-scroll to highlighted customer row when loaded
+  useEffect(() => {
+    if (highlightId && customers.length > 0) {
+      const matched = customers.find(
+        (c) =>
+          c.customerCode?.toLowerCase() === highlightId.toLowerCase() ||
+          c.customerId?.toLowerCase() === highlightId.toLowerCase() ||
+          c.fullName?.toLowerCase().includes(highlightId.toLowerCase())
+      );
+      if (matched) {
+        const timer = setTimeout(() => {
+          const el = document.getElementById(`customer-row-${matched.customerCode || matched.customerId}`);
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }, 300);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [highlightId, customers]);
+
+  // Auto-dismiss highlight after 8 seconds
+  useEffect(() => {
+    if (highlightId) {
+      const timer = setTimeout(() => {
+        setHighlightId(null);
+      }, 8000);
+      return () => clearTimeout(timer);
+    }
+  }, [highlightId]);
 
   const cols: Column<MyTrainerCustomer>[] = [
     {
@@ -35,7 +97,7 @@ export function TrainerCustomers() {
         <div className="flex items-center gap-3">
           <Avatar name={c.fullName} className="size-8 text-xs shrink-0" />
           <div className="flex flex-col min-w-0">
-            <TextLink to="/trainer/customers/$id" params={{ id: c.customerId }} className="truncate font-semibold">
+            <TextLink to="/trainer/customers/$id" params={{ id: c.customerId || c.id }} className="truncate font-semibold">
               {c.fullName}
             </TextLink>
             <span className="text-[11px] font-mono text-zinc-400">
@@ -146,28 +208,31 @@ export function TrainerCustomers() {
       key: "actions",
       header: "Actions",
       className: "whitespace-nowrap min-w-[170px]",
-      cell: (c) => (
-        <div className="flex items-center gap-1.5 whitespace-nowrap">
-          <ButtonLink
-            to="/trainer/customers/$id"
-            params={{ id: c.customerId }}
-            variant="outline"
-            className="h-7 px-2 border-emerald-500/30 bg-emerald-950/20 text-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200 text-xs flex items-center gap-1 shrink-0"
-          >
-            <Calendar className="size-3 text-emerald-400" />
-            <span>Schedule</span>
-          </ButtonLink>
-          <ButtonLink
-            to="/trainer/customers/$id/ai-plan"
-            params={{ id: c.customerId }}
-            variant="outline"
-            className="h-7 px-2 border-cyan-500/30 bg-cyan-950/20 text-cyan-300 hover:bg-cyan-500/20 hover:text-cyan-200 text-xs flex items-center gap-1 shrink-0"
-          >
-            <Sparkles className="size-3 text-cyan-400" />
-            <span>AI Plan</span>
-          </ButtonLink>
-        </div>
-      ),
+      cell: (c) => {
+        const customerId = c.customerId || c.id;
+        return (
+          <div className="flex items-center gap-1.5 whitespace-nowrap">
+            <ButtonLink
+              to="/trainer/customers/$id?tab=training"
+              params={{ id: customerId }}
+              variant="outline"
+              className="h-7 px-2 border-emerald-500/30 bg-emerald-950/20 text-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200 text-xs flex items-center gap-1 shrink-0 cursor-pointer"
+            >
+              <Calendar className="size-3 text-emerald-400" />
+              <span>Schedule</span>
+            </ButtonLink>
+            <ButtonLink
+              to="/trainer/customers/$id/ai-plan"
+              params={{ id: customerId }}
+              variant="outline"
+              className="h-7 px-2 border-cyan-500/30 bg-cyan-950/20 text-cyan-300 hover:bg-cyan-500/20 hover:text-cyan-200 text-xs flex items-center gap-1 shrink-0 cursor-pointer"
+            >
+              <Sparkles className="size-3 text-cyan-400" />
+              <span>AI Plan</span>
+            </ButtonLink>
+          </div>
+        );
+      },
     },
   ];
 
@@ -220,6 +285,17 @@ export function TrainerCustomers() {
                 match: (c, v) => c.status === v,
               },
             ]}
+            rowId={(c) => `customer-row-${c.customerCode || c.customerId}`}
+            rowClassName={(c) => {
+              const isMatch = highlightId && (
+                c.customerCode?.toLowerCase() === highlightId.toLowerCase() ||
+                c.customerId?.toLowerCase() === highlightId.toLowerCase() ||
+                c.fullName?.toLowerCase().includes(highlightId.toLowerCase())
+              );
+              return isMatch
+                ? "bg-emerald-500/15 ring-2 ring-emerald-500/80 transition-all duration-500"
+                : undefined;
+            }}
           />
         </div>
       )}

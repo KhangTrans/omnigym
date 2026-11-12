@@ -1,6 +1,7 @@
 ﻿"use client";
 
-import React, { useState, useMemo, useEffect, useSyncExternalStore } from "react";
+import React, { useState, useMemo, useEffect, useSyncExternalStore, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { createPortal } from "react-dom";
 import useSWR from "swr";
 import {
@@ -114,13 +115,30 @@ function parseTrainerFeedback(rawNotes?: string | null): ParsedTrainerFeedback |
   }
   return rawNotes;
 }
-export default function ClientWorkoutsPage() {
+function ClientWorkoutsPageContent() {
+  const searchParams = useSearchParams();
+  const dateParam = searchParams?.get("date");
+  const highlightParam = searchParams?.get("highlight");
+
   // Tab chuyển đổi giữa Lịch tập tuần và Lộ trình rèn luyện
   const [activeTab, setActiveTab] = useState<"calendar" | "roadmap">("calendar");
 
   // Calendar range management
   const [viewMode, setViewMode] = useState<"1week" | "2weeks" | "4weeks">("1week");
   const [startDate, setStartDate] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      const urlDate = new URLSearchParams(window.location.search).get("date");
+      if (urlDate) {
+        const targetDate = new Date(`${urlDate}T00:00:00`);
+        if (!isNaN(targetDate.getTime())) {
+          const day = targetDate.getDay();
+          const diff = (day === 0 ? -6 : 1) - day;
+          const targetMonday = new Date(targetDate);
+          targetMonday.setDate(targetDate.getDate() + diff);
+          return formatLocalDate(targetMonday);
+        }
+      }
+    }
     const now = new Date();
     const day = now.getDay();
     const diff = (day === 0 ? -6 : 1) - day;
@@ -128,6 +146,47 @@ export default function ClientWorkoutsPage() {
     monday.setDate(now.getDate() + diff);
     return formatLocalDate(monday);
   });
+
+  const [highlightDate, setHighlightDate] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return new URLSearchParams(window.location.search).get("date");
+    }
+    return null;
+  });
+
+  const clearHighlight = () => {
+    setHighlightDate(null);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("highlight");
+      window.history.replaceState({}, "", url.pathname + (url.searchParams.has("date") ? `?date=${url.searchParams.get("date")}` : ""));
+    } catch {}
+  };
+
+  // Jump to specific date when navigating from notifications
+  useEffect(() => {
+    if (dateParam) {
+      const targetDate = new Date(`${dateParam}T00:00:00`);
+      if (!isNaN(targetDate.getTime())) {
+        const day = targetDate.getDay();
+        const diff = (day === 0 ? -6 : 1) - day;
+        const targetMonday = new Date(targetDate);
+        targetMonday.setDate(targetDate.getDate() + diff);
+        setStartDate(formatLocalDate(targetMonday));
+        setHighlightDate(dateParam);
+      }
+    }
+  }, [dateParam]);
+
+  // Auto-dismiss highlight after 8 seconds
+  useEffect(() => {
+    if (highlightDate) {
+      const timer = setTimeout(() => {
+        setHighlightDate(null);
+      }, 8000);
+      return () => clearTimeout(timer);
+    }
+  }, [highlightDate]);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -725,7 +784,9 @@ export default function ClientWorkoutsPage() {
                   viewMode={viewMode}
                   onChangeViewMode={handleViewModeChange}
                   selectedSessionId={selectedSessionId}
+                  targetDate={highlightDate}
                   onSelectSession={(session) => {
+                    clearHighlight();
                     setSelectedSessionId(session.id);
                     if (session.status === "COMPLETED") {
                       setFeedbackSession(session);
@@ -736,11 +797,13 @@ export default function ClientWorkoutsPage() {
                     }
                   }}
                   onViewFeedback={(session) => {
+                    clearHighlight();
                     setSelectedSessionId(session.id);
                     setFeedbackSession(session);
                     setFeedbackModalOpen(true);
                   }}
                   onGiveFeedback={(session) => {
+                    clearHighlight();
                     setSelectedSessionId(session.id);
                     setCustomerFeedbackSession(session);
                     setCustomerFeedbackModalOpen(true);
@@ -1306,5 +1369,13 @@ export default function ClientWorkoutsPage() {
         onClose={() => setIsGuideOpen(false)}
       />
     </div>
+  );
+}
+
+export default function ClientWorkoutsPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-zinc-400">Loading workout schedule...</div>}>
+      <ClientWorkoutsPageContent />
+    </Suspense>
   );
 }

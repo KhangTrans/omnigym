@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../AuthProvider";
 import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
+import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
 import {
   Activity,
   BadgeCheck,
@@ -76,6 +77,7 @@ export default function TrainerLayout({
   const router = useRouter();
   const { user, isSignedIn, loading, logout } = useAuth();
   const unreadChatCount = useUnreadChatCount();
+  const unreadNotificationCount = useUnreadNotificationCount();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Authorization check for Trainer portal: Only allow TRAINER or MANAGER/ADMIN
@@ -250,9 +252,17 @@ export default function TrainerLayout({
                           {item.to === "/trainer/chat" && unreadChatCount > 0 && (
                             <span
                               title={`${unreadChatCount} unread messages`}
-                              className="min-w-[18px] h-4.5 px-1 bg-rose-500 text-white font-bold text-[9px] rounded-full flex items-center justify-center shrink-0 ml-auto"
+                              className="min-w-[18px] h-4.5 px-1 bg-rose-500 text-white font-bold text-[9px] rounded-full flex items-center justify-center"
                             >
                               {unreadChatCount > 5 ? "5+" : unreadChatCount}
+                            </span>
+                          )}
+                          {item.to === "/trainer/notifications" && unreadNotificationCount > 0 && (
+                            <span
+                              title={`${unreadNotificationCount} unread notifications`}
+                              className="min-w-[18px] h-4.5 px-1.5 bg-rose-500 text-white font-bold text-[9px] rounded-full flex items-center justify-center shrink-0 ml-auto shadow-sm"
+                            >
+                              {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
                             </span>
                           )}
                         </Link>
@@ -291,14 +301,19 @@ export default function TrainerLayout({
             {/* Spacer */}
             <div className="ml-auto" />
 
-            {/* Notification Icon */}
+            {/* Notification Icon - Chỉ hiện badge khi có thông báo chưa đọc */}
             <Link
               href="/trainer/notifications"
-              className="relative p-1.5 text-zinc-400 hover:text-zinc-200 rounded-lg hover:bg-zinc-800/50 transition-colors"
+              className="relative p-1.5 text-zinc-400 hover:text-zinc-200 rounded-lg hover:bg-zinc-800/50 transition-colors cursor-pointer"
               aria-label="Notifications"
+              title="Notifications"
             >
               <Bell size={16} />
-              <span className="absolute top-1 right-1 size-1.5 rounded-full bg-emerald-500" />
+              {unreadNotificationCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white font-mono text-[9px] font-bold flex items-center justify-center shadow-md animate-pulse">
+                  {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
+                </span>
+              )}
             </Link>
 
             {/* User profile dropdown */}

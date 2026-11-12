@@ -694,8 +694,8 @@ function ChatContent() {
                     </p>
                     <p className="text-[11px] text-zinc-400 mt-0.5 leading-relaxed">
                       {packageInfo?.reason === "NO_PACKAGE"
-                        ? "Members can only send messages when holding an active Personal Training package with this trainer (BR-114)."
-                        : "Conversation transitioned to Read-Only mode to preserve history (BR-115). Please renew your package to continue messaging."}
+                        ? "Members can only send messages when holding an active Personal Training package with this trainer."
+                        : "Conversation transitioned to Read-Only mode to preserve history. Please renew your package to continue messaging."}
                     </p>
                   </div>
                 </div>

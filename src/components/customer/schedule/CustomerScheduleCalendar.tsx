@@ -92,6 +92,7 @@ interface CustomerScheduleCalendarProps {
   onViewFeedback?: (session: CustomerScheduleSession) => void;
   onGiveFeedback?: (session: CustomerScheduleSession) => void;
   selectedSessionId?: string | null;
+  targetDate?: string | null;
 }
 
 function formatLocalDate(d: Date): string {
@@ -153,7 +154,20 @@ export function CustomerScheduleCalendar({
   onViewFeedback,
   onGiveFeedback,
   selectedSessionId,
+  targetDate,
 }: CustomerScheduleCalendarProps) {
+  // Smooth scroll to target day if specified
+  React.useEffect(() => {
+    if (targetDate) {
+      const timer = setTimeout(() => {
+        const el = document.getElementById(`customer-day-${targetDate}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        }
+      }, 350);
+      return () => clearTimeout(timer);
+    }
+  }, [targetDate, sessions]);
   // Tạo danh sách các ngày cần hiển thị dựa trên startDate và viewMode
   const numDays = viewMode === "1week" ? 7 : viewMode === "4weeks" ? 28 : 14;
 
@@ -332,9 +346,11 @@ export function CustomerScheduleCalendar({
               return (
                 <div
                   key={day.dateStr}
+                  id={`customer-day-${day.dateStr}`}
                   className={cn(
                     "min-h-[190px] p-2 flex flex-col gap-1.5 transition-colors border-b border-r border-zinc-800/60 [&:nth-child(7n)]:border-r-0",
-                    day.isToday ? "bg-emerald-950/10" : "hover:bg-zinc-900/20"
+                    day.isToday ? "bg-emerald-950/10" : "hover:bg-zinc-900/20",
+                    targetDate === day.dateStr && "bg-emerald-500/15 ring-2 ring-emerald-500/80"
                   )}
                 >
                   {/* Day label & High session badge */}
@@ -345,11 +361,18 @@ export function CustomerScheduleCalendar({
                           "inline-flex items-center justify-center size-6 rounded-full text-xs font-bold font-mono",
                           day.isToday
                             ? "bg-emerald-500 text-slate-950 font-black shadow-sm shadow-emerald-500/30"
+                            : targetDate === day.dateStr
+                            ? "bg-emerald-400 text-slate-950 font-black shadow-sm shadow-emerald-400/30"
                             : "text-zinc-300"
                         )}
                       >
                         {day.dayNum}
                       </span>
+                      {targetDate === day.dateStr && (
+                        <span className="text-[9px] font-bold text-emerald-300 bg-emerald-500/25 px-1.5 py-0.5 rounded border border-emerald-400/40 font-mono animate-pulse">
+                          Target
+                        </span>
+                      )}
                       {daySessions.length > 1 && (
                         <span
                           className="text-[9px] font-bold text-amber-400 bg-amber-500/15 px-1.5 py-0.5 rounded border border-amber-500/30 font-mono"
