@@ -4,40 +4,49 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { OPage, Panel } from "@/components/ops/kit";
 import { Button } from "@/components/ui/button";
-import { Bell, Loader2, CheckCheck, ExternalLink, Calendar, Clock, CreditCard, AlertTriangle, Info } from "lucide-react";
+import {
+  Bell,
+  Loader2,
+  CheckCheck,
+  Calendar,
+  Clock,
+  CreditCard,
+  AlertTriangle,
+  Info,
+  Trash2,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
-
-interface NotificationItem {
-  id: string;
-  title: string;
-  content: string;
-  type: string;
-  linkUrl?: string | null;
-  isRead: boolean;
-  readAt?: string | null;
-  createdAt: string;
-  timeAgo: string;
-}
+import {
+  NotificationDetailModal,
+  NotificationDetailItem,
+} from "@/components/shared/NotificationDetailModal";
+import { toast } from "@/lib/toast";
+import { getNotificationSocket } from "@/lib/socket";
+import { api } from "@/lib/api-client";
+import { updateGlobalUnreadCount } from "@/hooks/useUnreadNotificationCount";
 
 export function TrainerNotifications() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [notifications, setNotifications] = useState<NotificationDetailItem[]>([]);
   const [tab, setTab] = useState<"all" | "unread">("all");
   const [unreadCount, setUnreadCount] = useState(0);
+
+  // State cho Modal chi tiết thông báo (UC-35.2)
+  const [selectedNotif, setSelectedNotif] = useState<NotificationDetailItem | null>(null);
+  const [detailModalOpen, setDetailModalOpen] = useState(false);
 
   const fetchNotifications = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/notifications?limit=50");
-      if (res.ok) {
-        const json = await res.json();
-        const items: NotificationItem[] = json.data || [];
-        setNotifications(items);
-        setUnreadCount(json.unreadCount ?? items.filter((n) => !n.isRead).length);
-      }
+      const json: any = await api.get("/api/notifications?limit=50");
+      const items: NotificationDetailItem[] = json.data || [];
+      setNotifications(items);
+      const count = json.unreadCount ?? items.filter((n) => !n.isRead).length;
+      setUnreadCount(count);
+      updateGlobalUnreadCount(count);
     } catch (err) {
-      console.error("Lỗi khi tải thông báo HLV:", err);
+      console.error("Error loading trainer notifications:", err);
     } finally {
       setLoading(false);
     }
@@ -45,33 +54,86 @@ export function TrainerNotifications() {
 
   useEffect(() => {
     fetchNotifications();
+
+    // Listen to real-time notifications via WebSocket
+    const socket = getNotificationSocket();
+    if (socket) {
+      const handleNewNotification = (newNotif: NotificationDetailItem) => {
+        setNotifications((prev) => [newNotif, ...prev.filter((n) => n.id !== newNotif.id)]);
+        setUnreadCount((c) => c + 1);
+        updateGlobalUnreadCount();
+        toast.info(newNotif.title);
+      };
+
+      socket.on("new_notification", handleNewNotification);
+      return () => {
+        socket.off("new_notification", handleNewNotification);
+      };
+    }
   }, []);
 
-  const handleMarkAsRead = async (item: NotificationItem) => {
+  // Open notification detail
+  const handleOpenDetail = async (item: NotificationDetailItem) => {
+    setSelectedNotif(item);
+    setDetailModalOpen(true);
+
     if (!item.isRead) {
       try {
-        await fetch(`/api/notifications/${item.id}/read`, { method: "PATCH" });
+        await api.patch(`/api/notifications/${item.id}/read`);
         setNotifications((prev) =>
           prev.map((n) => (n.id === item.id ? { ...n, isRead: true } : n))
         );
-        setUnreadCount((c) => Math.max(0, c - 1));
+        setUnreadCount((c) => {
+          const next = Math.max(0, c - 1);
+          updateGlobalUnreadCount(next);
+          return next;
+        });
       } catch (err) {
-        console.error("Lỗi đánh dấu đã đọc:", err);
+        console.error("Error marking notification as read:", err);
       }
-    }
-
-    if (item.linkUrl) {
-      router.push(item.linkUrl);
     }
   };
 
+  // Delete a notification
+  const handleDeleteSingle = async (e: React.MouseEvent, notifId: string) => {
+    e.stopPropagation();
+    try {
+      await api.delete(`/api/notifications/${notifId}`);
+      const deletedItem = notifications.find((n) => n.id === notifId);
+      setNotifications((prev) => prev.filter((n) => n.id !== notifId));
+      if (deletedItem && !deletedItem.isRead) {
+        setUnreadCount((c) => Math.max(0, c - 1));
+        updateGlobalUnreadCount();
+      }
+      toast.success("Notification deleted.");
+    } catch (err) {
+      toast.error("Failed to delete notification.");
+    }
+  };
+
+  // Mark all notifications as read
   const handleMarkAllAsRead = async () => {
     try {
-      await fetch("/api/notifications/read-all", { method: "PATCH" });
+      await api.patch("/api/notifications/read-all");
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
       setUnreadCount(0);
+      updateGlobalUnreadCount(0);
+      toast.success("All notifications marked as read.");
     } catch (err) {
-      console.error("Lỗi đánh dấu tất cả đã đọc:", err);
+      console.error("Error marking all as read:", err);
+    }
+  };
+
+  // Delete all read notifications
+  const handleDeleteAllRead = async () => {
+    if (!confirm("Are you sure you want to delete all read notifications?")) return;
+    try {
+      await api.delete("/api/notifications?onlyRead=true");
+      setNotifications((prev) => prev.filter((n) => !n.isRead));
+      updateGlobalUnreadCount();
+      toast.success("All read notifications deleted.");
+    } catch (err) {
+      toast.error("Failed to delete notifications.");
     }
   };
 
@@ -95,29 +157,41 @@ export function TrainerNotifications() {
   };
 
   return (
-<OPage area="trainer" title="Hòm thư thông báo">
+    <OPage area="trainer" title="Notifications">
       <Panel
-        title={`Thông báo (${unreadCount} chưa đọc)`}
+        title={`Notifications (${unreadCount} unread)`}
         action={
-          <div className="flex gap-2 items-center">
+          <div className="flex gap-2 items-center flex-wrap">
             <Button
               size="sm"
               variant={tab === "all" ? "default" : "outline"}
               onClick={() => setTab("all")}
             >
-              Tất cả ({notifications.length})
+              All ({notifications.length})
             </Button>
             <Button
               size="sm"
               variant={tab === "unread" ? "default" : "outline"}
               onClick={() => setTab("unread")}
             >
-              Chưa đọc ({unreadCount})
+              Unread ({unreadCount})
             </Button>
             {unreadCount > 0 && (
               <Button size="sm" variant="ghost" onClick={handleMarkAllAsRead}>
                 <CheckCheck className="size-3.5 mr-1.5 text-emerald-400" />
-                Đánh dấu đã đọc
+                Mark all as read
+              </Button>
+            )}
+            {notifications.some((n) => n.isRead) && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={handleDeleteAllRead}
+                className="text-zinc-400 hover:text-rose-400"
+                title="Delete all read notifications"
+              >
+                <Trash2 className="size-3.5 mr-1.5 text-rose-400" />
+                Clear Read
               </Button>
             )}
           </div>
@@ -126,15 +200,15 @@ export function TrainerNotifications() {
         {loading ? (
           <div className="py-16 flex flex-col items-center justify-center gap-2 text-zinc-500">
             <Loader2 className="size-6 animate-spin text-emerald-500" />
-            <span className="text-xs">Đang tải danh sách thông báo...</span>
+            <span className="text-xs">Loading notifications...</span>
           </div>
         ) : shown.length === 0 ? (
           <div className="py-16 text-center text-zinc-500 space-y-2">
             <Bell className="size-8 mx-auto text-zinc-600 opacity-40" />
             <p className="text-xs">
               {tab === "unread"
-                ? "Không có thông báo chưa đọc nào."
-                : "Hòm thư thông báo hiện đang trống."}
+                ? "No unread notifications."
+                : "Your notification inbox is empty."}
             </p>
           </div>
         ) : (
@@ -142,7 +216,7 @@ export function TrainerNotifications() {
             {shown.map((n) => (
               <li
                 key={n.id}
-                onClick={() => handleMarkAsRead(n)}
+                onClick={() => handleOpenDetail(n)}
                 className={cn(
                   "flex items-start gap-3.5 p-3.5 rounded-xl hover:bg-zinc-800/40 transition-colors cursor-pointer group",
                   !n.isRead && "bg-emerald-950/10 border border-emerald-500/20"
@@ -177,14 +251,29 @@ export function TrainerNotifications() {
                   </p>
                 </div>
 
-                {n.linkUrl && (
-                  <ExternalLink className="size-3.5 text-zinc-600 group-hover:text-emerald-400 shrink-0 transition-colors self-center opacity-0 group-hover:opacity-100" />
-                )}
+                <button
+                  type="button"
+                  onClick={(e) => handleDeleteSingle(e, n.id)}
+                  className="size-7 rounded-md hover:bg-rose-500/20 text-zinc-600 hover:text-rose-400 flex items-center justify-center shrink-0 opacity-0 group-hover:opacity-100 transition-all cursor-pointer self-center"
+                  title="Delete notification"
+                >
+                  <Trash2 className="size-3.5" />
+                </button>
               </li>
             ))}
           </ul>
         )}
       </Panel>
+
+      {/* Modal detail */}
+      <NotificationDetailModal
+        open={detailModalOpen}
+        onOpenChange={setDetailModalOpen}
+        notification={selectedNotif}
+        onDeleted={(deletedId) => {
+          setNotifications((prev) => prev.filter((n) => n.id !== deletedId));
+        }}
+      />
     </OPage>
   );
 }

@@ -11,6 +11,7 @@ import {
   UserCheck,
   Target,
   Sparkles,
+  X,
 } from "lucide-react";
 import {
   Dialog,
@@ -23,15 +24,46 @@ import { Button } from "@/components/ui/button";
 
 interface BodyMetricsHistoryTableProps {
   history: MetricHistoryItem[];
+  highlightMilestone?: boolean;
 }
 
 export function BodyMetricsHistoryTable({
   history,
+  highlightMilestone = false,
 }: BodyMetricsHistoryTableProps) {
   const [selectedFeedback, setSelectedFeedback] = useState<{
     feedback: CoachFeedbackItem;
     recordedDate: string;
   } | null>(null);
+
+  // Trạng thái hiển thị hiệu ứng nổi bật (tự tắt khi người dùng bấm vào xem)
+  const [isHighlighted, setIsHighlighted] = useState(highlightMilestone);
+
+  React.useEffect(() => {
+    setIsHighlighted(highlightMilestone);
+  }, [highlightMilestone]);
+
+  const dismissHighlight = () => {
+    setIsHighlighted(false);
+    if (typeof window !== "undefined" && window.location.search.includes("highlight")) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("highlight");
+      window.history.replaceState({}, "", url.pathname + (url.search ? url.search : ""));
+    }
+  };
+
+  // Khi có cờ highlight từ thông báo, tự động cuộn tới bảng đánh giá cột mốc
+  React.useEffect(() => {
+    if (isHighlighted) {
+      const timer = setTimeout(() => {
+        const el = document.getElementById("milestone-history-table");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [isHighlighted]);
 
   // Sắp xếp giảm dần theo ngày ghi nhận để hiển thị đợt đo gần nhất ở trên cùng
   const sortedHistory = [...history].reverse();
@@ -46,7 +78,10 @@ export function BodyMetricsHistoryTable({
 
   return (
     <>
-      <div className="bg-[#111622] border border-white/[0.08] rounded-xl overflow-hidden">
+      <div
+        id="milestone-history-table"
+        className="bg-[#111622] border border-white/[0.08] rounded-xl overflow-hidden"
+      >
         <div className="p-4 sm:p-5 border-b border-white/[0.06] flex items-center justify-between">
           <div>
             <h3 className="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
@@ -91,8 +126,10 @@ export function BodyMetricsHistoryTable({
                 return (
                   <tr
                     key={item.id}
-                    className={`hover:bg-zinc-900/40 transition-colors ${
-                      index === 0 ? "bg-emerald-500/[0.02]" : ""
+                    className={`transition-colors ${
+                      isHighlighted && index === 0
+                        ? "bg-emerald-500/15 border-l-4 border-emerald-400 font-semibold"
+                        : "hover:bg-zinc-900/40"
                     }`}
                   >
                     <td className="py-3.5 px-4 font-medium text-white flex items-center gap-2">
@@ -136,13 +173,18 @@ export function BodyMetricsHistoryTable({
                       {item.coachFeedback ? (
                         <button
                           type="button"
-                          onClick={() =>
-                            setSelectedFeedback({
-                              feedback: item.coachFeedback!,
-                              recordedDate: item.recordedDate,
-                            })
-                          }
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/20 hover:border-emerald-500/40 transition-all cursor-pointer shadow-sm shadow-emerald-500/5"
+                          onClick={() => {
+                          setSelectedFeedback({
+                            feedback: item.coachFeedback!,
+                            recordedDate: item.recordedDate,
+                          });
+                          dismissHighlight();
+                        }}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                          isHighlighted && index === 0
+                            ? "bg-emerald-500 text-zinc-950 font-bold shadow-lg shadow-emerald-500/30 animate-pulse hover:bg-emerald-400"
+                            : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/20 hover:border-emerald-500/40 shadow-sm shadow-emerald-500/5"
+                        }`}
                         >
                           <MessageSquare className="size-3" />
                           <span>View Feedback</span>
@@ -172,7 +214,11 @@ export function BodyMetricsHistoryTable({
             const bmiInfo = getBmiCategoryInfo(bmiCategory);
 
             return (
-              <div key={item.id} className="p-4 space-y-2.5">
+              <div key={item.id} className={`p-4 space-y-2.5 transition-all ${
+              isHighlighted && index === 0
+                ? "bg-emerald-500/15 border-l-4 border-emerald-400 rounded-r-xl"
+                : ""
+            }`}>
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-white flex items-center gap-1.5">
                     <Calendar className="size-3.5 text-zinc-500" />
@@ -187,13 +233,18 @@ export function BodyMetricsHistoryTable({
                     {item.coachFeedback && (
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
                           setSelectedFeedback({
                             feedback: item.coachFeedback!,
                             recordedDate: item.recordedDate,
-                          })
-                        }
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                          });
+                          dismissHighlight();
+                        }}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold transition-all cursor-pointer ${
+                          isHighlighted && index === 0
+                            ? "bg-emerald-500 text-zinc-950 font-bold shadow-md shadow-emerald-500/30 animate-pulse"
+                            : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                        }`}
                       >
                         <MessageSquare className="size-2.5" />
                         <span>Feedback</span>

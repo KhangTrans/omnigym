@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import {
@@ -102,6 +102,14 @@ export function TrainerCustomerDetail() {
   const [activeTab, setActiveTab] = useState<"training" | "metrics">(
     tabParam === "training" ? "training" : "metrics"
   );
+
+  useEffect(() => {
+    if (tabParam === "training") {
+      setActiveTab("training");
+    } else if (tabParam === "metrics") {
+      setActiveTab("metrics");
+    }
+  }, [tabParam]);
 
   const [showAssessmentModal, setShowAssessmentModal] = useState(false);
 

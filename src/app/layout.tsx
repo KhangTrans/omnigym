@@ -5,6 +5,7 @@ import {
   ToastProvider,
   TopProgressBar,
 } from "@/components/providers";
+import { PushNotificationManager } from "@/components/shared/PushNotificationManager";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SWRProvider>
             <ToastProvider>
               <TopProgressBar />
+              <PushNotificationManager />
               {children}
             </ToastProvider>
           </SWRProvider>

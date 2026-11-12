@@ -677,7 +677,7 @@ export function TrainerChat() {
                   </div>
                   <div>
                     <p className="font-semibold text-zinc-200">
-                      Member package has expired or exhausted all sessions (Read-Only Mode - BR-115)
+                      Member package has expired or exhausted all sessions (Read-Only Mode)
                     </p>
                     <p className="text-[11px] text-zinc-400 mt-0.5 leading-relaxed">
                       Conversation history is securely preserved for review. Messaging is locked until the member renews or activates a new package.

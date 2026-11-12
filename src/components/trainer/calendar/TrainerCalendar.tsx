@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import {
   CalendarDays,
@@ -53,7 +54,20 @@ export * from "./LessonPlanModal";
 export * from "./ExerciseVideoModal";
 
 export function TrainerCalendar() {
-  const [currentDate, setCurrentDate] = useState<Date>(() => new Date());
+  const searchParams = useSearchParams();
+  const dateParam = searchParams?.get("date");
+  const highlightParam = searchParams?.get("highlight");
+
+  const [currentDate, setCurrentDate] = useState<Date>(() => {
+    if (typeof window !== "undefined") {
+      const urlDate = new URLSearchParams(window.location.search).get("date");
+      if (urlDate) {
+        const parsed = new Date(`${urlDate}T00:00:00`);
+        if (!isNaN(parsed.getTime())) return parsed;
+      }
+    }
+    return new Date();
+  });
   const [view, setView] = useState<"week" | "month">("week");
   const [calendarMode, setCalendarMode] = useState<"grid" | "matrix">("grid");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -61,6 +75,43 @@ export function TrainerCalendar() {
   const [selectedSession, setSelectedSession] = useState<PersonalSessionItem | null>(null);
   const [viewingPlanSession, setViewingPlanSession] = useState<PersonalSessionItem | null>(null);
   const [exerciseModalItem, setExerciseModalItem] = useState<PersonalSessionExerciseItem | null>(null);
+
+  const [highlightedDate, setHighlightedDate] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      return new URLSearchParams(window.location.search).get("date");
+    }
+    return null;
+  });
+
+  const clearHighlight = () => {
+    setHighlightedDate(null);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("highlight");
+      window.history.replaceState({}, "", url.pathname + (url.searchParams.has("date") ? `?date=${url.searchParams.get("date")}` : ""));
+    } catch {}
+  };
+
+  // Jump to specific date when navigating from notifications
+  useEffect(() => {
+    if (dateParam) {
+      const parsed = new Date(`${dateParam}T00:00:00`);
+      if (!isNaN(parsed.getTime())) {
+        setCurrentDate(parsed);
+        setHighlightedDate(dateParam);
+      }
+    }
+  }, [dateParam]);
+
+  // Auto-dismiss highlight after 8 seconds or when viewed
+  useEffect(() => {
+    if (highlightedDate) {
+      const timer = setTimeout(() => {
+        setHighlightedDate(null);
+      }, 8000);
+      return () => clearTimeout(timer);
+    }
+  }, [highlightedDate]);
 
   // Sync saved calendar mode after client mount to prevent hydration mismatch
   useEffect(() => {
@@ -143,6 +194,19 @@ export function TrainerCalendar() {
       dedupingInterval: 5000,
     }
   );
+
+  // Smooth scroll to target day if specified in URL
+  useEffect(() => {
+    if (dateParam) {
+      const timer = setTimeout(() => {
+        const el = document.getElementById(`trainer-calendar-day-${dateParam}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+        }
+      }, 350);
+      return () => clearTimeout(timer);
+    }
+  }, [dateParam, data]);
 
   // Time navigation
   const handlePrev = () => {
@@ -527,9 +591,12 @@ export function TrainerCalendar() {
               {weekDays.map((col) => (
                 <div
                   key={col.date}
+                  id={`trainer-calendar-day-${col.date}`}
+                  onClick={clearHighlight}
                   className={cn(
-                    "p-3.5 transition-colors",
-                    col.isToday && "bg-emerald-500/10"
+                    "p-3.5 transition-colors cursor-pointer",
+                    col.isToday && "bg-emerald-500/10",
+                    highlightedDate === col.date && "bg-emerald-500/20 ring-2 ring-emerald-500/80"
                   )}
                 >
                   <div className="flex items-center justify-between">
@@ -537,7 +604,11 @@ export function TrainerCalendar() {
                       <span
                         className={cn(
                           "block text-xs font-bold",
-                          col.isToday ? "text-emerald-400" : "text-white"
+                          col.isToday
+                            ? "text-emerald-400"
+                            : highlightedDate === col.date
+                            ? "text-emerald-300"
+                            : "text-white"
                         )}
                       >
                         {col.dayName}
@@ -547,6 +618,11 @@ export function TrainerCalendar() {
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
+                      {highlightedDate === col.date && (
+                        <span className="rounded-md bg-emerald-500/30 border border-emerald-400 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300 animate-pulse">
+                          Target
+                        </span>
+                      )}
                       {col.isToday && (
                         <span className="rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400">
                           Today
@@ -585,7 +661,8 @@ export function TrainerCalendar() {
                     key={col.date}
                     className={cn(
                       "p-2.5 flex flex-col gap-2.5 min-h-[320px] transition-colors",
-                      col.isToday && "bg-emerald-500/2"
+                      col.isToday && "bg-emerald-500/2",
+                      highlightedDate === col.date && "bg-emerald-500/[0.04]"
                     )}
                   >
                     {sortedSessions.length > 0 ? (
@@ -622,7 +699,10 @@ export function TrainerCalendar() {
                         return (
                           <div
                             key={s.sessionId}
-                            onClick={() => setSelectedSession(s)}
+                            onClick={() => {
+                              setSelectedSession(s);
+                              clearHighlight();
+                            }}
                             className={cn(
                               "group cursor-pointer rounded-2xl border p-3 transition-all hover:scale-[1.01] hover:shadow-lg flex flex-col justify-between overflow-hidden gap-2.5",
                               theme.cardBorder,
@@ -860,7 +940,10 @@ export function TrainerCalendar() {
 
                             return (
                               <div
-                                onClick={() => setSelectedSession(s)}
+                                onClick={() => {
+                                  setSelectedSession(s);
+                                  clearHighlight();
+                                }}
                                 className={cn(
                                   "group cursor-pointer rounded-xl border p-2.5 transition-all hover:scale-[1.01] hover:shadow-lg h-full flex flex-col justify-between overflow-hidden",
                                   theme.cardBorder,

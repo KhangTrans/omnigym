@@ -276,7 +276,7 @@ export function TrainerReschedules() {
     <OPage
       area="trainer"
       title="Member Reschedule Requests"
-      description="Review and respond to session rescheduling requests submitted by your assigned members (BR-042)."
+      description="Review and respond to session rescheduling requests submitted by your assigned members."
       actions={
         <div className="flex items-center gap-2">
           <Button

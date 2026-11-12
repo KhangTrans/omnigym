@@ -58,6 +58,8 @@ export function DataTable<T extends { id: string | number }>({
   className,
   hideToolbar = false,
   hidePagination = false,
+  rowClassName,
+  rowId,
 }: {
   data: T[];
   columns: Column<T>[];
@@ -72,6 +74,8 @@ export function DataTable<T extends { id: string | number }>({
   className?: string;
   hideToolbar?: boolean;
   hidePagination?: boolean;
+  rowClassName?: (row: T) => string | undefined;
+  rowId?: (row: T) => string;
 }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(null);
@@ -221,7 +225,11 @@ export function DataTable<T extends { id: string | number }>({
               {pageRows.map((row) => (
                 <tr
                   key={row.id}
-                  className="transition-colors hover:bg-zinc-800/30"
+                  id={rowId ? rowId(row) : undefined}
+                  className={cn(
+                    "transition-colors hover:bg-zinc-800/30",
+                    rowClassName?.(row)
+                  )}
                 >
                   {columns.map((col) => (
                     <td key={col.key} className={cn("px-4 py-3 align-middle text-zinc-200 text-xs", col.className)}>

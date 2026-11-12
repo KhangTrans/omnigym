@@ -13,7 +13,6 @@ import {
   BookOpen,
   Bot,
   User,
-  Search,
   Bell,
   ShoppingBag,
   LogOut,
@@ -30,7 +29,7 @@ import {
 } from "lucide-react";
 import CheckInQrModal from "@/components/customer/CheckInQrModal";
 import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
-import { NotificationPopover } from "@/components/shared/NotificationPopover";
+import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
 
 export default function ClientLayout({
   children,
@@ -41,6 +40,7 @@ export default function ClientLayout({
   const router = useRouter();
   const { user, isSignedIn, loading, logout } = useAuth();
   const unreadChatCount = useUnreadChatCount();
+  const unreadNotificationCount = useUnreadNotificationCount();
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -130,6 +130,11 @@ export default function ClientLayout({
           name: "Workouts & PT Schedule",
           href: "/workout",
           icon: <Dumbbell className="w-4 h-4" />,
+        },
+        {
+          name: "Notifications",
+          href: "/notifications",
+          icon: <Bell className="w-4 h-4" />,
         },
         {
           name: "Body Metrics & Progress",
@@ -345,11 +350,20 @@ export default function ClientLayout({
                     </span>
                     <span className="flex-1 truncate">{item.name}</span>
                     {item.href === "/messages" && unreadChatCount > 0 && (
+                            <span
+                              title={`${unreadChatCount} tin nhắn chưa đọc`}
+                              className="min-w-[18px] h-4.5 px-1 bg-rose-500 text-white font-semibold text-[9px] rounded-full flex items-center justify-center"
+                            >
+                              {unreadChatCount > 5 ? "5+" : unreadChatCount}
+                            </span>
+                          )}
+
+                    {item.href === "/notifications" && unreadNotificationCount > 0 && (
                       <span
-                        title={`${unreadChatCount} unread messages`}
-                        className="min-w-[18px] h-4.5 px-1 bg-rose-500 text-white font-semibold text-[10px] rounded-full flex items-center justify-center shrink-0 ml-auto"
+                        title={`${unreadNotificationCount} thông báo chưa đọc`}
+                        className="min-w-[18px] h-4.5 px-1.5 bg-rose-500 text-white font-bold text-[10px] rounded-full flex items-center justify-center shrink-0 ml-auto shadow-sm"
                       >
-                        {unreadChatCount > 5 ? "5+" : unreadChatCount}
+                        {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
                       </span>
                     )}
                   </Link>
@@ -553,14 +567,22 @@ export default function ClientLayout({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {/* Search Box - Desktop only */}
-            <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 border border-[#1f232b] rounded-lg bg-[#14171e] text-xs text-zinc-400 w-44">
-              <Search className="w-3.5 h-3.5" />
-              <span>Search...</span>
-            </div>
 
-{/* Notification Bell - chỉ hiện khi đã đăng nhập */}
-            {isSignedIn && <NotificationPopover />}
+{/* Notification Bell - Chuyển hướng trực tiếp sang tab /notifications */}
+            {isSignedIn && (
+              <Link
+                href="/notifications"
+                className="relative p-2 rounded-xl text-zinc-400 hover:text-white bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition-colors flex items-center justify-center cursor-pointer"
+                title="Hòm thư thông báo"
+              >
+                <Bell className="w-4 h-4 text-zinc-300" />
+                {unreadNotificationCount > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white font-mono text-[10px] font-bold flex items-center justify-center shadow-md animate-pulse">
+                    {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
+                  </span>
+                )}
+              </Link>
+            )}
 
             {/* Dynamic QR Check-in button */}
             {isSignedIn && (
