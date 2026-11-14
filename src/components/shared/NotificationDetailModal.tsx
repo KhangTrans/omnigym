@@ -102,12 +102,12 @@ export function NotificationDetailModal({
         return isTrainerContext ? "/trainer/customers" : "/body-metrics?highlight=milestone";
       }
       if (isReschedule) {
-        return isTrainerContext ? "/trainer/reschedule/requests" : "/luyen-tap";
+        return isTrainerContext ? "/trainer/reschedule/requests" : "/workout";
       }
       if (type === "PAYMENT_SUCCESS" || titleLower.includes("thanh toán") || titleLower.includes("gói tập") || titleLower.includes("payment")) {
         return "/profile?tab=membership";
       }
-      return isTrainerContext ? "/trainer/calendar" : "/luyen-tap";
+      return isTrainerContext ? "/trainer/calendar" : "/workout";
     }
 
     if (url.startsWith("/tai-khoan")) {
@@ -132,8 +132,8 @@ export function NotificationDetailModal({
       return "/trainer/calendar";
     }
 
-    if (url.startsWith("/luyen-tap") || url.startsWith("/workout")) {
-      return isTrainerContext ? "/trainer/calendar" : "/luyen-tap";
+    if (url.startsWith("/workout")) {
+      return isTrainerContext ? "/trainer/calendar" : "/workout";
     }
 
     if (url.startsWith("/thong-bao")) {
@@ -141,7 +141,7 @@ export function NotificationDetailModal({
     }
 
     if (url === "/dashboard") {
-      return isTrainerContext ? "/trainer/calendar" : "/luyen-tap";
+      return isTrainerContext ? "/trainer/calendar" : "/workout";
     }
 
     return url;
