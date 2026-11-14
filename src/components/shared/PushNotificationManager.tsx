@@ -62,8 +62,13 @@ export function PushNotificationManager() {
       }
 
       let targetUrl = linkUrl || "/notifications";
+      const titleLower = (title || "").toLowerCase();
       if (targetUrl.includes("/chat") || targetUrl.includes("/messages") || tag?.startsWith("chat_")) {
         // Giữ nguyên link trực tiếp đến phòng chat với đối tác
+      } else if (targetUrl.includes("/trainer/reschedule") || ((user?.role === "TRAINER" || targetUrl.includes("/trainer")) && (titleLower.includes("đổi lịch") || titleLower.includes("dời lịch") || titleLower.includes("reschedule")))) {
+        targetUrl = "/trainer/reschedule/requests";
+      } else if (linkUrl && linkUrl !== "/notifications") {
+        targetUrl = linkUrl;
       } else if (user?.role === "TRAINER" || targetUrl.includes("/trainer")) {
         targetUrl = "/trainer/notifications";
       } else if (user?.role === "ADMIN" || targetUrl.includes("/admin")) {
