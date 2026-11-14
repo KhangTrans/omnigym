@@ -49,7 +49,7 @@ export default function ProfileHeader({
       {/* User profile details block */}
       <div className="px-5 sm:px-7 pb-6 pt-0 relative flex flex-col xl:flex-row items-center xl:items-end justify-between gap-5 -mt-14 sm:-mt-16">
         {/* Left: Avatar & Identity Texts */}
-        <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-5 text-center sm:text-left min-w-0 w-full xl:w-auto">
+        <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-5 text-center sm:text-left min-w-0 flex-1 max-w-full">
           {/* Avatar container */}
           <div className="relative group shrink-0">
             <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-[#111622] bg-[#090d14] shadow-2xl relative">
@@ -70,12 +70,15 @@ export default function ProfileHeader({
           </div>
 
           {/* Profile texts */}
-          <div className="space-y-1 sm:mb-1 min-w-0">
+          <div className="space-y-1 sm:mb-1 min-w-0 flex-1 max-w-full">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white whitespace-nowrap">
+              <h1
+                className="text-xl sm:text-2xl font-bold tracking-tight text-white break-words line-clamp-2 max-w-full sm:max-w-xl"
+                title={fullName || "Member"}
+              >
                 {fullName || "Member"}
               </h1>
-              <span className="px-2.5 py-0.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold tracking-wider uppercase rounded-full whitespace-nowrap">
+              <span className="px-2.5 py-0.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold tracking-wider uppercase rounded-full whitespace-nowrap shrink-0">
                 {userRole === "member" &&
                   (activePackage?.hasActivePackage ? "VIP Member" : "Member")}
                 {userRole === "pt" && "Personal Trainer"}
