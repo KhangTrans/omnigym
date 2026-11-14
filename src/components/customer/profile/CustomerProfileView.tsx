@@ -267,6 +267,14 @@ export default function CustomerProfileView() {
   const handleSavePersonalInfo = async (e: React.FormEvent) => {
     e.preventDefault();
     setProfileError("");
+    if (!personalInfo.fullName.trim()) {
+      setProfileError("Please enter your full name.");
+      return;
+    }
+    if (personalInfo.fullName.trim().length > 100) {
+      setProfileError("Full name cannot exceed 100 characters.");
+      return;
+    }
     setIsSavingProfile(true);
 
     // 1. Phản hồi tức thì trên UI (Optimistic UI - 0ms)

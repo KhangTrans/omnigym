@@ -83,6 +83,7 @@ export default function PersonalInfoTab({
             <input
               type="text"
               required
+              maxLength={100}
               value={personalInfo.fullName}
               onChange={(e) => {
                 const val = e.target.value;
