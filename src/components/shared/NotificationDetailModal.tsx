@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
+import { api } from "@/lib/api-client";
 
 export interface NotificationDetailItem {
   id: string;
@@ -54,12 +55,7 @@ export function NotificationDetailModal({
   const handleDelete = async () => {
     try {
       setDeleting(true);
-      const res = await fetch(`/api/notifications/${notification.id}`, {
-        method: "DELETE",
-      });
-      if (!res.ok) {
-        throw new Error("Unable to delete notification.");
-      }
+      await api.delete(`/api/notifications/${notification.id}`);
       toast.success("Notification deleted successfully!");
       if (onDeleted) onDeleted(notification.id);
       onOpenChange(false);
@@ -75,23 +71,39 @@ export function NotificationDetailModal({
     let url = (rawUrl || "").trim();
     const titleLower = (title || "").toLowerCase();
 
+    // Check if notification is a reschedule request
+    const isReschedule =
+      type === "RESCHEDULE_REQUEST" ||
+      titleLower.includes("đổi lịch") ||
+      titleLower.includes("dời lịch") ||
+      titleLower.includes("reschedule");
+
+    // Check if context is trainer
+    const isTrainerContext =
+      url.includes("/trainer") ||
+      (typeof window !== "undefined" && window.location.pathname.startsWith("/trainer"));
+
+    if (isReschedule && isTrainerContext) {
+      return "/trainer/reschedule/requests";
+    }
+
     if (!url) {
       if (type === "PLATEAU_ALERT" || titleLower.includes("chững") || titleLower.includes("plateau")) {
-        return "/body-metrics?highlight=plateau";
+        return isTrainerContext ? "/trainer/customers" : "/body-metrics?highlight=plateau";
       }
       if (titleLower.includes("dinh dưỡng") || titleLower.includes("nutrition")) {
         return "/nutrition-plan";
       }
       if (titleLower.includes("cột mốc") || titleLower.includes("đánh giá") || titleLower.includes("milestone")) {
-        return "/body-metrics?highlight=milestone";
+        return isTrainerContext ? "/trainer/customers" : "/body-metrics?highlight=milestone";
       }
-      if (type === "RESCHEDULE_REQUEST" || titleLower.includes("đổi lịch") || titleLower.includes("dời lịch") || titleLower.includes("reschedule")) {
-        return "/workout";
+      if (isReschedule) {
+        return isTrainerContext ? "/trainer/reschedule/requests" : "/workout";
       }
       if (type === "PAYMENT_SUCCESS" || titleLower.includes("thanh toán") || titleLower.includes("gói tập") || titleLower.includes("payment")) {
         return "/profile?tab=membership";
       }
-      return "/workout";
+      return isTrainerContext ? "/trainer/calendar" : "/workout";
     }
 
     if (url.startsWith("/tai-khoan")) {
@@ -104,7 +116,11 @@ export function NotificationDetailModal({
       return "/transaction-history";
     }
 
-    if (url.includes("/trainer/reschedule") || (url.includes("/trainer/") && (titleLower.includes("dời lịch") || titleLower.includes("reschedule")))) {
+    if (isReschedule && (url.includes("/trainer") || isTrainerContext)) {
+      return "/trainer/reschedule/requests";
+    }
+
+    if (url.includes("/trainer/reschedule") || (url.includes("/trainer/") && (titleLower.includes("dời lịch") || titleLower.includes("đổi lịch") || titleLower.includes("reschedule")))) {
       return "/trainer/reschedule/requests";
     }
 
@@ -112,16 +128,16 @@ export function NotificationDetailModal({
       return "/trainer/calendar";
     }
 
-    if (url.startsWith("/luyen-tap")) {
-      return url.replace("/luyen-tap", "/workout");
+    if (url.startsWith("/workout")) {
+      return isTrainerContext ? "/trainer/calendar" : "/workout";
     }
 
     if (url.startsWith("/thong-bao")) {
-      return url.replace("/thong-bao", "/notifications");
+      return isTrainerContext ? "/trainer/notifications" : "/notifications";
     }
 
     if (url === "/dashboard") {
-      return "/workout";
+      return isTrainerContext ? "/trainer/calendar" : "/workout";
     }
 
     return url;

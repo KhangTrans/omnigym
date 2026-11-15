@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { X, Mail, Loader2, KeyRound } from "lucide-react";
+import { X, Loader2 } from "lucide-react";
 import { Manager, AccountStatus, Gender } from "./types";
 import ProvinceSelect from "@/components/ProvinceSelect";
 import { normalizeProvince } from "@/constants/provinces";
@@ -57,7 +57,6 @@ export default function UpdateManagerModal({
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isResettingPassword, setIsResettingPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -96,7 +95,6 @@ export default function UpdateManagerModal({
       });
       setFormError(null);
       setIsSubmitting(false);
-      setIsResettingPassword(false);
 
       const fetchFreshDetail = async () => {
         try {
@@ -130,23 +128,6 @@ export default function UpdateManagerModal({
   }, [managerToEdit, isOpen]);
 
   if (!isOpen || !managerToEdit) return null;
-
-  // Handle password reset via email
-  const handleResetPassword = async () => {
-    try {
-      setIsResettingPassword(true);
-      await api.post(`/api/managers/${managerToEdit.mgr_id}/reset-password`);
-
-      showToast.success(
-        "Password Reset Successful",
-        `A new temporary password has been sent directly to ${managerToEdit.email}.`
-      );
-    } catch (err: any) {
-      showToast.error("Password Reset Error", err.message);
-    } finally {
-      setIsResettingPassword(false);
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -466,45 +447,6 @@ export default function UpdateManagerModal({
                 </select>
               </div>
 
-              {/* Password Management */}
-              <div className="sm:col-span-2">
-                <div className="p-4 bg-[#090d14] border border-white/[0.08] rounded-xl space-y-3">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                    <div className="flex items-start gap-2.5">
-                      <div className="p-1.5 rounded-lg bg-white/[0.05] text-zinc-300 shrink-0 mt-0.5 border border-white/[0.08]">
-                        <KeyRound className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-semibold text-white">
-                          Login Password Management
-                        </p>
-                        <p className="text-[11px] text-zinc-400 leading-relaxed mt-0.5">
-                          For security and privacy, passwords are encrypted and not displayed. You can generate a random temporary password sent directly to the manager's email.
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={handleResetPassword}
-                      disabled={isResettingPassword || isSubmitting}
-                      className="shrink-0 px-3 py-1.5 text-xs font-medium rounded-lg bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.1] text-zinc-200 hover:text-white disabled:opacity-50 transition-colors flex items-center gap-1.5 cursor-pointer self-end sm:self-auto"
-                    >
-                      {isResettingPassword ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Sending...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Mail className="w-3.5 h-3.5" />
-                          <span>Reset Password via Email</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
 
