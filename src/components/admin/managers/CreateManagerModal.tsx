@@ -202,7 +202,7 @@ export default function CreateManagerModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 min-h-0 overflow-hidden">
           <div className="p-5 md:p-6 space-y-4 overflow-y-auto flex-1 min-h-0 overscroll-contain custom-scrollbar">
             {/* Error notification */}
             {formError && (
