@@ -30,6 +30,7 @@ export const VIETNAM_PROVINCES = [
   "Tỉnh Đắk Lắk",
   "Tỉnh Lâm Đồng",
   "Tỉnh Đồng Nai",
+  "Tỉnh Bình Dương",
   "Thành phố Hồ Chí Minh",
   "Tỉnh Tây Ninh",
   "Tỉnh Đồng Tháp",
