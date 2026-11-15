@@ -12,7 +12,6 @@ import {
   Repeat,
   Target,
   Timer,
-  Trophy,
   Video,
   Weight,
 } from "lucide-react";
@@ -223,15 +222,6 @@ export function TrainerLessonPlanDetail() {
       parent={PLANS_PARENT}
       actions={
         <div className="flex items-center gap-2">
-          <ButtonLink
-            variant="outline"
-            to="/trainer/lesson-plans/$id/milestones"
-            params={{ id: plan.id }}
-            className="border-amber-500/40 text-amber-300 hover:bg-amber-500/10 shadow-sm"
-          >
-            <Trophy className="w-3.5 h-3.5 mr-1 text-amber-400" />
-            <span>Milestone Review</span>
-          </ButtonLink>
           <ButtonLink
             variant="outline"
             to="/trainer/lesson-plans/$id/versions"

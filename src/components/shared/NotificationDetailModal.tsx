@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
+import { api } from "@/lib/api-client";
 
 export interface NotificationDetailItem {
   id: string;
@@ -54,12 +55,7 @@ export function NotificationDetailModal({
   const handleDelete = async () => {
     try {
       setDeleting(true);
-      const res = await fetch(`/api/notifications/${notification.id}`, {
-        method: "DELETE",
-      });
-      if (!res.ok) {
-        throw new Error("Unable to delete notification.");
-      }
+      await api.delete(`/api/notifications/${notification.id}`);
       toast.success("Notification deleted successfully!");
       if (onDeleted) onDeleted(notification.id);
       onOpenChange(false);
