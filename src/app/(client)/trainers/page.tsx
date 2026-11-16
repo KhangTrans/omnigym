@@ -99,10 +99,9 @@ export default function CoachesPage() {
 
   const getInitials = (name: string) => {
     const parts = name.trim().split(" ");
-    if (parts.length >= 2) {
-      return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
-    }
-    return name.slice(0, 2).toUpperCase();
+    return parts.length >= 2
+      ? (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase()
+      : name.slice(0, 2).toUpperCase();
   };
 
   return (
@@ -119,7 +118,7 @@ export default function CoachesPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 w-full md:w-auto">
+        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
           {/* Recruitment CTA Button */}
           <Link
             href="/trainer-registration"
@@ -309,12 +308,8 @@ export default function CoachesPage() {
                     <h3 className="text-base font-semibold text-white group-hover:text-emerald-400 transition-colors leading-tight">
                       {coach.fullName}
                     </h3>
-                    <span className="text-xs font-medium text-emerald-400 shrink-0">
-                      {coach.trainerTier === "MASTER"
-                        ? "Master"
-                        : coach.trainerTier === "SENIOR"
-                        ? "Senior"
-                        : "Junior"}
+                    <span className="text-xs font-medium text-emerald-400 shrink-0 capitalize">
+                      {coach.trainerTier?.toLowerCase() || "Junior"}
                     </span>
                   </div>
                   <p className="text-xs text-zinc-400 font-medium line-clamp-1">
@@ -381,6 +376,8 @@ export default function CoachesPage() {
           ))}
         </div>
       )}
+
+
     </div>
   );
 }

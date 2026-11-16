@@ -26,6 +26,7 @@ import {
   Video,
   Utensils,
   TrendingUp,
+  Sparkles,
 } from "lucide-react";
 import CheckInQrModal from "@/components/customer/CheckInQrModal";
 import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
@@ -64,9 +65,10 @@ export default function ClientLayout({
     "/profile",
     "/check-in-history",
     "/body-metrics",
+    "/trainer-recommendation",
   ];
   const isCustomerOnlyRoute = CUSTOMER_ONLY_PATHS.some(
-    (p) => pathname === p || pathname.startsWith(p + "/")
+    (p) => pathname === p || pathname.startsWith(p + "/"),
   );
   const isMessagesPage =
     pathname === "/messages" || pathname.startsWith("/messages/");
@@ -83,7 +85,10 @@ export default function ClientLayout({
         const approvalStatus = (user.approvalStatus || "").toUpperCase();
         if (approvalStatus === "PENDING" || approvalStatus === "REJECTED") {
           router.replace("/trainer/profile");
-        } else if (pathname === "/profile" || pathname.startsWith("/profile/")) {
+        } else if (
+          pathname === "/profile" ||
+          pathname.startsWith("/profile/")
+        ) {
           router.replace("/trainer/profile");
         } else {
           router.replace("/trainer/dashboard");
@@ -94,10 +99,24 @@ export default function ClientLayout({
     } else if (!loading && !isSignedIn && isCustomerOnlyRoute) {
       router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
     }
-  }, [loading, isSignedIn, user, isTrainer, isAdminOrStaff, isStaffOnly, isCustomerOnlyRoute, pathname, router]);
+  }, [
+    loading,
+    isSignedIn,
+    user,
+    isTrainer,
+    isAdminOrStaff,
+    isStaffOnly,
+    isCustomerOnlyRoute,
+    pathname,
+    router,
+  ]);
 
   // Ngăn chặn hiển thị nhầm giao diện Học viên cho Huấn luyện viên hoặc Quản trị, hoặc khách chưa đăng nhập truy cập trang hội viên
-  if (loading || (isSignedIn && (isTrainer || isAdminOrStaff)) || (!isSignedIn && isCustomerOnlyRoute)) {
+  if (
+    loading ||
+    (isSignedIn && (isTrainer || isAdminOrStaff)) ||
+    (!isSignedIn && isCustomerOnlyRoute)
+  ) {
     return (
       <div className="min-h-screen bg-[#090d14] flex items-center justify-center text-zinc-400">
         <div className="flex flex-col items-center gap-3">
@@ -106,12 +125,12 @@ export default function ClientLayout({
             {isTrainer
               ? "Redirecting to Trainer Workspace..."
               : isStaffOnly
-              ? "Redirecting to Front Desk Dashboard..."
-              : isAdminOrStaff
-              ? "Redirecting to Admin Portal..."
-              : !isSignedIn && isCustomerOnlyRoute
-              ? "Redirecting to Sign In..."
-              : "Loading data..."}
+                ? "Redirecting to Front Desk Dashboard..."
+                : isAdminOrStaff
+                  ? "Redirecting to Admin Portal..."
+                  : !isSignedIn && isCustomerOnlyRoute
+                    ? "Redirecting to Sign In..."
+                    : "Loading data..."}
           </p>
         </div>
       </div>
@@ -130,6 +149,11 @@ export default function ClientLayout({
           name: "Workouts & PT Schedule",
           href: "/workout",
           icon: <Dumbbell className="w-4 h-4" />,
+        },
+        {
+          name: "Gợi ý HLV phù hợp",
+          href: "/trainer-recommendation",
+          icon: <Sparkles className="w-4 h-4 text-emerald-400" />,
         },
         {
           name: "Notifications",
@@ -186,6 +210,11 @@ export default function ClientLayout({
           href: "/trainers",
           icon: <Users className="w-4 h-4" />,
         },
+        // {
+        //   name: "Gợi ý HLV phù hợp",
+        //   href: "/trainer-recommendation",
+        //   icon: <Sparkles className="w-4 h-4 text-emerald-400" />,
+        // },
         {
           name: "Packages & Pricing",
           href: "/packages",
@@ -306,14 +335,20 @@ export default function ClientLayout({
   return (
     <div
       className={`flex bg-[#0b0d11] text-zinc-100 font-sans transition-colors duration-200 ${
-        isMessagesPage ? "h-screen max-h-screen overflow-hidden" : "min-h-screen"
+        isMessagesPage
+          ? "h-screen max-h-screen overflow-hidden"
+          : "min-h-screen"
       }`}
     >
       {/* Sidebar - Desktop (>= 1024px) */}
       <aside className="w-64 border-r border-[#1f232b] bg-[#0e1015] hidden lg:flex flex-col z-40 sticky top-0 h-screen">
         <div className="h-16 flex items-center px-6 border-b border-[#1f232b] gap-3">
           <div className="w-8 h-8 rounded-lg overflow-hidden flex items-center justify-center bg-black border border-[#1f232b]">
-            <img src="/logo.png" alt="OmniGym Logo" className="w-full h-full object-cover" />
+            <img
+              src="/logo.png"
+              alt="OmniGym Logo"
+              className="w-full h-full object-cover"
+            />
           </div>
           <div>
             <h1 className="font-bold text-sm text-white tracking-wider">
@@ -350,22 +385,25 @@ export default function ClientLayout({
                     </span>
                     <span className="flex-1 truncate">{item.name}</span>
                     {item.href === "/messages" && unreadChatCount > 0 && (
-                            <span
-                              title={`${unreadChatCount} tin nhắn chưa đọc`}
-                              className="min-w-[18px] h-4.5 px-1 bg-rose-500 text-white font-semibold text-[9px] rounded-full flex items-center justify-center"
-                            >
-                              {unreadChatCount > 5 ? "5+" : unreadChatCount}
-                            </span>
-                          )}
-
-                    {item.href === "/notifications" && unreadNotificationCount > 0 && (
                       <span
-                        title={`${unreadNotificationCount} thông báo chưa đọc`}
-                        className="min-w-[18px] h-4.5 px-1.5 bg-rose-500 text-white font-bold text-[10px] rounded-full flex items-center justify-center shrink-0 ml-auto shadow-sm"
+                        title={`${unreadChatCount} tin nhắn chưa đọc`}
+                        className="min-w-[18px] h-4.5 px-1 bg-rose-500 text-white font-semibold text-[9px] rounded-full flex items-center justify-center"
                       >
-                        {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
+                        {unreadChatCount > 5 ? "5+" : unreadChatCount}
                       </span>
                     )}
+
+                    {item.href === "/notifications" &&
+                      unreadNotificationCount > 0 && (
+                        <span
+                          title={`${unreadNotificationCount} thông báo chưa đọc`}
+                          className="min-w-[18px] h-4.5 px-1.5 bg-rose-500 text-white font-bold text-[10px] rounded-full flex items-center justify-center shrink-0 ml-auto shadow-sm"
+                        >
+                          {unreadNotificationCount > 99
+                            ? "99+"
+                            : unreadNotificationCount}
+                        </span>
+                      )}
                   </Link>
                 );
               })}
@@ -377,7 +415,10 @@ export default function ClientLayout({
         {isSignedIn ? (
           <div className="p-3.5 border-t border-[#1f232b] flex flex-col gap-2 bg-[#12151b]/40">
             <div className="flex items-center justify-between w-full group">
-              <Link href="/profile" className="flex items-center gap-2.5 overflow-hidden flex-1">
+              <Link
+                href="/profile"
+                className="flex items-center gap-2.5 overflow-hidden flex-1"
+              >
                 <div className="shrink-0 w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xs font-bold text-emerald-400">
                   {user?.fullName?.slice(0, 2).toUpperCase() || "OG"}
                 </div>
@@ -402,10 +443,16 @@ export default function ClientLayout({
           </div>
         ) : (
           <div className="p-3.5 border-t border-[#1f232b] flex flex-col gap-2 bg-[#12151b]/40">
-            <Link href="/login" className="w-full py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-all text-center">
+            <Link
+              href="/login"
+              className="w-full py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-all text-center"
+            >
               Sign In
             </Link>
-            <Link href="/register" className="w-full py-1.5 border border-[#2a2f3a] hover:border-zinc-500 bg-[#151820] hover:bg-[#1a1e28] text-zinc-300 hover:text-white font-medium text-xs rounded-lg transition-all text-center">
+            <Link
+              href="/register"
+              className="w-full py-1.5 border border-[#2a2f3a] hover:border-zinc-500 bg-[#151820] hover:bg-[#1a1e28] text-zinc-300 hover:text-white font-medium text-xs rounded-lg transition-all text-center"
+            >
               Sign Up
             </Link>
           </div>
@@ -424,9 +471,15 @@ export default function ClientLayout({
             <div className="flex items-center justify-between pb-4 border-b border-[#1f232b]">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg overflow-hidden bg-black border border-[#1f232b] flex items-center justify-center">
-                  <img src="/logo.png" alt="Logo" className="w-full h-full object-cover" />
+                  <img
+                    src="/logo.png"
+                    alt="Logo"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-                <span className="font-bold text-white text-sm tracking-wider">OMNIGYM</span>
+                <span className="font-bold text-white text-sm tracking-wider">
+                  OMNIGYM
+                </span>
               </div>
               <button
                 onClick={() => setIsMobileMenuOpen(false)}
@@ -457,7 +510,11 @@ export default function ClientLayout({
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <span className={isActive ? "text-emerald-400" : "text-zinc-500"}>
+                          <span
+                            className={
+                              isActive ? "text-emerald-400" : "text-zinc-500"
+                            }
+                          >
                             {item.icon}
                           </span>
                           <span className="truncate">{item.name}</span>
@@ -471,7 +528,9 @@ export default function ClientLayout({
                               {unreadChatCount > 5 ? "5+" : unreadChatCount}
                             </span>
                           )}
-                          {isActive && <ChevronRight className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                          {isActive && (
+                            <ChevronRight className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          )}
                         </div>
                       </Link>
                     );
@@ -492,8 +551,12 @@ export default function ClientLayout({
                     {user?.fullName?.slice(0, 2).toUpperCase() || "OG"}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-white truncate">{user?.fullName}</p>
-                    <p className="text-[10px] text-zinc-500 truncate">{user?.customerCode || "CUS"}</p>
+                    <p className="text-xs font-medium text-white truncate">
+                      {user?.fullName}
+                    </p>
+                    <p className="text-[10px] text-zinc-500 truncate">
+                      {user?.customerCode || "CUS"}
+                    </p>
                   </div>
                 </Link>
                 <button
@@ -547,7 +610,9 @@ export default function ClientLayout({
               {isSignedIn ? (
                 <>
                   <h2 className="text-xs sm:text-sm font-semibold text-white flex items-center gap-1 truncate">
-                    <span>Hi {user?.fullName?.split(" ").slice(-1)[0] || "Member"}</span>
+                    <span>
+                      Hi {user?.fullName?.split(" ").slice(-1)[0] || "Member"}
+                    </span>
                   </h2>
                   <p className="text-[11px] text-zinc-400 mt-0.5 hidden sm:block truncate">
                     Today is Leg & Glutes day. Ready to crush it?
@@ -567,8 +632,7 @@ export default function ClientLayout({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-
-{/* Notification Bell - Chuyển hướng trực tiếp sang tab /notifications */}
+            {/* Notification Bell - Chuyển hướng trực tiếp sang tab /notifications */}
             {isSignedIn && (
               <Link
                 href="/notifications"
@@ -578,7 +642,9 @@ export default function ClientLayout({
                 <Bell className="w-4 h-4 text-zinc-300" />
                 {unreadNotificationCount > 0 && (
                   <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white font-mono text-[10px] font-bold flex items-center justify-center shadow-md animate-pulse">
-                    {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
+                    {unreadNotificationCount > 99
+                      ? "99+"
+                      : unreadNotificationCount}
                   </span>
                 )}
               </Link>
@@ -610,7 +676,8 @@ export default function ClientLayout({
                 className="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 bg-[#171b22] hover:bg-[#1f242e] text-zinc-200 border border-[#2e3440] font-medium text-xs rounded-lg transition-colors shrink-0"
               >
                 <ShoppingBag className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="hidden lg:inline">Explore Packages</span><span className="lg:hidden">Packages</span>
+                <span className="hidden lg:inline">Explore Packages</span>
+                <span className="lg:hidden">Packages</span>
               </Link>
             )}
 
@@ -618,10 +685,16 @@ export default function ClientLayout({
             <div className="flex items-center pl-1 sm:pl-2 border-l border-[#1f232b]">
               {!isSignedIn ? (
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <Link href="/login" className="px-2.5 py-1.5 bg-[#171b22] hover:bg-[#202530] border border-[#2a2f3a] text-zinc-200 font-medium text-xs rounded-lg transition-colors">
+                  <Link
+                    href="/login"
+                    className="px-2.5 py-1.5 bg-[#171b22] hover:bg-[#202530] border border-[#2a2f3a] text-zinc-200 font-medium text-xs rounded-lg transition-colors"
+                  >
                     Sign In
                   </Link>
-                  <Link href="/register" className="hidden sm:inline-block px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-colors">
+                  <Link
+                    href="/register"
+                    className="hidden sm:inline-block px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-colors"
+                  >
                     Sign Up
                   </Link>
                 </div>
@@ -652,9 +725,7 @@ export default function ClientLayout({
               : "p-3.5 pb-32 sm:p-5 sm:pb-32 md:pb-32 lg:p-8 lg:pb-10 overflow-y-auto"
           }`}
         >
-          <div className="max-w-7xl mx-auto w-full">
-            {children}
-          </div>
+          <div className="max-w-7xl mx-auto w-full">{children}</div>
         </main>
       </div>
 
@@ -695,7 +766,9 @@ export default function ClientLayout({
               >
                 {item.icon}
               </span>
-              <span className={`text-[10px] mt-1 tracking-tight ${isActive ? "font-bold text-emerald-400" : "font-medium"}`}>
+              <span
+                className={`text-[10px] mt-1 tracking-tight ${isActive ? "font-bold text-emerald-400" : "font-medium"}`}
+              >
                 {item.name}
               </span>
             </Link>
