@@ -309,7 +309,7 @@ export function TrainerSessionFeedback() {
           {isLocked ? (
             <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-400 text-xs font-semibold">
               <Lock className="size-4 shrink-0" />
-              <span>Evaluation Locked (&gt;48h)</span>
+              <span>Evaluation Locked (&gt;24h)</span>
             </div>
           ) : (
             <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-semibold">
@@ -630,7 +630,7 @@ export function TrainerSessionFeedback() {
               {isLocked ? (
                 <div className="flex items-center gap-1.5">
                   <Lock className="size-3.5" />
-                  <span>Locked (Over 48h)</span>
+                  <span>Locked (Over 24h)</span>
                 </div>
               ) : isPending ? (
                 <div className="flex items-center gap-2">

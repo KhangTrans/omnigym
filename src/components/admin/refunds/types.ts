@@ -38,6 +38,7 @@ export interface RefundDetail extends RefundListItem {
   isUnused: boolean;
   isAuditPassed: boolean;
   isResubmittable: boolean;
+  paymentRecordReady: boolean;
 }
 
 export interface RefundStats {

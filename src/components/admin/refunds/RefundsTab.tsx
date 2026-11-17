@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Calendar,
   Clock,
@@ -9,8 +9,6 @@ import {
   Eye,
   AlertCircle,
   Dumbbell,
-  Receipt,
-  FileText,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
@@ -22,6 +20,7 @@ import { RefundListItem, RefundStats, RefundFilters, RefundStatus } from "./type
 import { RefundSummaryCards } from "./RefundSummaryCards";
 import { RefundFilterBar } from "./RefundFilterBar";
 import { RefundDetailModal } from "./RefundDetailModal";
+import { useAuth } from "@/app/AuthProvider";
 
 interface PaginationState {
   page: number;
@@ -35,6 +34,10 @@ interface RefundsTabProps {
 }
 
 export function RefundsTab({ onSelectRefund }: RefundsTabProps) {
+  const { user, loading: authLoading } = useAuth();
+  const roles = [user?.role, ...(user?.roles ?? [])].map((role) => role?.toUpperCase());
+  const isAdmin = roles.includes("ADMIN") || roles.includes("SYSTEM_ADMIN");
+  const [selectedStatus, setSelectedStatus] = useState<RefundStatus | "ALL" | null>(null);
   const [items, setItems] = useState<RefundListItem[]>([]);
   const [stats, setStats] = useState<RefundStats | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -48,10 +51,11 @@ export function RefundsTab({ onSelectRefund }: RefundsTabProps) {
     totalPages: 1,
   });
 
-  const [filters, setFilters] = useState<RefundFilters>({
-    search: "",
-    status: "ALL",
-  });
+  const [search, setSearch] = useState("");
+  const filters = useMemo<RefundFilters>(() => ({
+    search,
+    status: selectedStatus ?? (isAdmin ? "APPROVED" : "PENDING"),
+  }), [search, selectedStatus, isAdmin]);
 
   const fetchRefundRequests = useCallback(
     async (currentPage = pagination.page, currentFilters = filters) => {
@@ -115,16 +119,18 @@ export function RefundsTab({ onSelectRefund }: RefundsTabProps) {
   );
 
   useEffect(() => {
-    fetchRefundRequests(1, filters);
+    if (!authLoading && user) fetchRefundRequests(1, filters);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters.status]);
+  }, [filters.status, search, authLoading, user?.id]);
 
   const handleFilterChange = (updated: Partial<RefundFilters>) => {
-    setFilters((prev) => ({ ...prev, ...updated }));
+    if (updated.search !== undefined) setSearch(updated.search);
+    if (updated.status !== undefined) setSelectedStatus(updated.status);
   };
 
   const handleResetFilters = () => {
-    setFilters({ search: "", status: "ALL" });
+    setSearch("");
+    setSelectedStatus("ALL");
   };
 
   const handlePageChange = (newPage: number) => {
@@ -297,10 +303,10 @@ export function RefundsTab({ onSelectRefund }: RefundsTabProps) {
                 ? "bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border-amber-500/30"
                 : "bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 hover:text-white border-white/[0.08]"
             }`}
-            title={row.status === "PENDING" ? "Audit and review refund" : "View refund record"}
+            title={row.status === "PENDING" && !isAdmin ? "Audit and review refund" : "View refund record"}
           >
             <Eye size={13} />
-            <span>{row.status === "PENDING" ? "Review" : "Details"}</span>
+            <span>{row.status === "PENDING" && !isAdmin ? "Review" : "Details"}</span>
           </Button>
         </div>
       ),
