@@ -59,7 +59,7 @@ export function VietQrModal({ isOpen, onClose, detail }: VietQrModalProps) {
               </DialogTitle>
             </div>
             <DialogDescription className="text-xs text-zinc-400 mt-1">
-              Scan with any mobile banking app to disburse refund instantly with auto-filled details.
+              Use the QR to fill transfer details in a banking app. Transfer manually and verify the bank transaction; the QR does not confirm payment.
             </DialogDescription>
           </DialogHeader>
         </div>
