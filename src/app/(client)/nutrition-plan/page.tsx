@@ -1,11 +1,10 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Utensils,
   Flame,
-  Droplets,
   UtensilsCrossed,
   UserCheck,
   Calendar,
@@ -114,11 +113,6 @@ export default function NutritionPlanPage() {
     }
   };
 
-  const formatWater = (val?: number | string | null) => {
-    const num = Number(val);
-    return isFinite(num) && num > 0 ? `${num.toFixed(1)} L` : "2.5 L";
-  };
-
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-12">
       {/* Header trang */}
@@ -132,7 +126,7 @@ export default function NutritionPlanPage() {
             Diet & Nutrition Regimen
           </h1>
           <p className="text-xs text-zinc-400 max-w-2xl">
-            View your personalized meal schedule, caloric targets, and hydration goals customized by your Personal Trainer.
+            View your personalized meal schedule and caloric targets customized by your Personal Trainer.
           </p>
         </div>
 
