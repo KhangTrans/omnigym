@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { latestArticles } from "../knowledge/articlesData";
+import { latestArticles } from "../blog/articlesData";
 import {
   Zap,
   Calendar,
@@ -449,7 +449,7 @@ export default function ClientDashboardPage() {
                 Training Insights
               </h3>
               <Link
-                href="/knowledge"
+                href="/blog"
                 className="text-[11px] font-medium text-zinc-400 hover:text-white transition-colors flex items-center gap-0.5"
               >
                 Read More <ChevronRight className="w-3 h-3" />
@@ -460,7 +460,7 @@ export default function ClientDashboardPage() {
               {news.map((item, index) => (
                 <Link
                   key={index}
-                  href={`/knowledge/${item.slug}`}
+                  href={`/blog/${item.slug}`}
                   className="block group p-3 rounded-lg border border-[#232833] bg-[#171b22] hover:border-[#2e3440] hover:bg-[#1a1e27] transition-colors"
                 >
                   <div className="flex items-center gap-2 text-[10px]">

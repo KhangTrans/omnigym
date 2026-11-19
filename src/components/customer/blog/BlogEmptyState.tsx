@@ -3,15 +3,15 @@
 import React from "react";
 import { BookOpen, RotateCcw } from "lucide-react";
 
-interface KnowledgeEmptyStateProps {
+interface BlogEmptyStateProps {
   hasFilters?: boolean;
   onResetFilters?: () => void;
 }
 
-export function KnowledgeEmptyState({
+export function BlogEmptyState({
   hasFilters = false,
   onResetFilters,
-}: KnowledgeEmptyStateProps) {
+}: BlogEmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl border border-white/[0.08] bg-[#111622] space-y-4 my-6">
       <div className="w-14 h-14 rounded-full bg-emerald-950/30 border border-emerald-500/20 flex items-center justify-center text-emerald-400">

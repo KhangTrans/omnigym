@@ -198,7 +198,7 @@ export default function ClientLayout({
         },
         {
           name: "Fitness Blog",
-          href: "/knowledge",
+          href: "/blog",
           icon: <BookOpen className="w-4 h-4" />,
         },
       ],
@@ -238,7 +238,7 @@ export default function ClientLayout({
         },
         {
           name: "Fitness Blog",
-          href: "/knowledge",
+          href: "/blog",
           icon: <BookOpen className="w-4 h-4" />,
         },
         {

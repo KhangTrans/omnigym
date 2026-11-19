@@ -4,17 +4,17 @@ import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-interface KnowledgePaginationProps {
+interface BlogPaginationProps {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
 }
 
-export function KnowledgePagination({
+export function BlogPagination({
   currentPage,
   totalPages,
   onPageChange,
-}: KnowledgePaginationProps) {
+}: BlogPaginationProps) {
   if (totalPages <= 1) {
     return null;
   }

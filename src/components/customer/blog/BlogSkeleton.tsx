@@ -2,7 +2,7 @@
 
 import React from "react";
 
-export function KnowledgeSkeleton() {
+export function BlogSkeleton() {
   return (
     <div className="space-y-8 animate-pulse">
       {/* Featured Card Skeleton */}

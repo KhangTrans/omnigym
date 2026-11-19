@@ -1,5 +1,3 @@
-import { slugify } from "@/lib/utils";
-
 export interface Article {
   id: string;
   category: string;
