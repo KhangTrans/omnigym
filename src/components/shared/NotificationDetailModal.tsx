@@ -198,7 +198,7 @@ export function NotificationDetailModal({
     }
 
     // 2. Extract customer code if navigating to trainer customers
-    if (target.includes("/trainer/customers") && !target.includes("highlight=")) {
+    if ((target === "/trainer/customers" || target.startsWith("/trainer/customers?")) && !target.includes("highlight=")) {
       const codeMatch = (notification.content || "").match(/\b(CUS-[\w-]+)\b/i);
       if (codeMatch) {
         target = target.includes("?")
