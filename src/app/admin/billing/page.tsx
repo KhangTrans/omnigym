@@ -1,9 +1,5 @@
-import BillingManagement from "@/components/admin/billing/BillingManagement";
-
-export const metadata = {
-  title: "Billing & Commission Settlements | OmniGym Admin",
-};
+import { redirect } from "next/navigation";
 
 export default function AdminBillingPage() {
-  return <BillingManagement />;
+  redirect("/admin/payments");
 }

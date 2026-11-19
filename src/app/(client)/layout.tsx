@@ -11,7 +11,6 @@ import {
   Users,
   CreditCard,
   BookOpen,
-  Bot,
   User,
   Bell,
   ShoppingBag,
@@ -59,7 +58,6 @@ export default function ClientLayout({
   const CUSTOMER_ONLY_PATHS = [
     "/workout",
     "/transaction-history",
-    "/ai-assistant",
     "/messages",
     "/profile",
     "/check-in-history",
@@ -150,11 +148,6 @@ export default function ClientLayout({
           name: "Trainer Chat",
           href: "/messages",
           icon: <MessageSquare className="w-4 h-4" />,
-        },
-        {
-          name: "Omni AI Assistant",
-          href: "/ai-assistant",
-          icon: <Bot className="w-4 h-4" />,
         },
         {
           name: "Health Assessment",

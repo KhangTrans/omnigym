@@ -21,17 +21,11 @@ export function TrainerDaysOff() {
     "Sunday",
   ];
   const [off, setOff] = useState<string[]>(["Sunday"]);
-
-  // Mock data (replace with API: /api/trainer/days-off)
-  const history = [
-    {
-      date: "10/02/2026",
-      reason: "Attending sports nutrition workshop",
-      status: "pending",
-    },
-    { date: "08/15/2026", reason: "Family matter", status: "approved" },
-    { date: "07/01/2026", reason: "Annual medical check-up", status: "approved" },
-  ];
+  const [history, setHistory] = useState<{ id: string; date: string; reason: string; status: string }[]>([]);
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const [fromDate, setFromDate] = useState<string>(todayStr);
+  const [toDate, setToDate] = useState<string>(todayStr);
+  const [leaveReason, setLeaveReason] = useState<string>("");
 
   return (
     <OPage
@@ -82,6 +76,20 @@ export function TrainerDaysOff() {
             className="space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
+              if (!leaveReason.trim()) {
+                toast.error("Please provide a reason for the leave request.");
+                return;
+              }
+              setHistory((prev) => [
+                {
+                  id: `leave-${Date.now()}`,
+                  date: fromDate === toDate ? fromDate : `${fromDate} to ${toDate}`,
+                  reason: leaveReason.trim(),
+                  status: "pending",
+                },
+                ...prev,
+              ]);
+              setLeaveReason("");
               toast.success(
                 "Leave request submitted. Affected sessions will be prompted for rescheduling."
               );
@@ -89,36 +97,52 @@ export function TrainerDaysOff() {
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="From Date">
-                <Input type="date" defaultValue="2026-10-02" />
+                <Input
+                  type="date"
+                  value={fromDate}
+                  onChange={(e) => setFromDate(e.target.value)}
+                />
               </Field>
               <Field label="To Date">
-                <Input type="date" defaultValue="2026-10-02" />
+                <Input
+                  type="date"
+                  value={toDate}
+                  onChange={(e) => setToDate(e.target.value)}
+                />
               </Field>
             </div>
             <Field label="Reason">
-              <Textarea rows={3} placeholder="e.g., attending certification course" />
+              <Textarea
+                rows={3}
+                placeholder="e.g., attending certification course"
+                value={leaveReason}
+                onChange={(e) => setLeaveReason(e.target.value)}
+              />
             </Field>
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 text-xs text-amber-300">
-              There are 3 sessions scheduled on 10/02. The system will send reschedule requests to clients.
-            </div>
             <Button type="submit">Submit Request</Button>
           </form>
         </Panel>
       </div>
 
       <Panel title="Leave Request History">
-        <ul className="divide-y divide-zinc-800/40">
-          {history.map((h) => (
-            <li
-              key={h.date}
-              className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs"
-            >
-              <span className="font-semibold text-white">{h.date}</span>
-              <span className="flex-1 text-zinc-400 sm:px-4">{h.reason}</span>
-              <StatusBadge status={h.status} />
-            </li>
-          ))}
-        </ul>
+        {history.length === 0 ? (
+          <div className="py-8 text-center text-xs text-zinc-500">
+            No leave requests submitted yet.
+          </div>
+        ) : (
+          <ul className="divide-y divide-zinc-800/40">
+            {history.map((h) => (
+              <li
+                key={h.id || h.date}
+                className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs"
+              >
+                <span className="font-semibold text-white">{h.date}</span>
+                <span className="flex-1 text-zinc-400 sm:px-4">{h.reason}</span>
+                <StatusBadge status={h.status} />
+              </li>
+            ))}
+          </ul>
+        )}
       </Panel>
     </OPage>
   );

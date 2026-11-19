@@ -26,7 +26,6 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useId } from "../useId";
-import { findCustomer, findSession } from "@/lib/mock/trainer";
 import { WorkoutPerformanceSummary } from "./WorkoutPerformanceSummary";
 import { WorkoutSessionLogsResponse } from "./live-session-types";
 
@@ -98,52 +97,8 @@ export function TrainerSessionFeedback() {
     let isMounted = true;
     setLoading(true);
 
-    const fallbackMock = () => {
-      const s = findSession(sessionId);
-      const c = findCustomer(s?.customerId);
-      const now = new Date();
-      const mockStart = s?.date ? new Date(`${s.date}T${s.start || "08:00"}:00`) : new Date(now.getTime() - 2 * 3600000);
-      const mockEnd = s?.date ? new Date(`${s.date}T${s.end || "09:30"}:00`) : new Date(now.getTime() - 0.5 * 3600000);
-
-      const fallbackData: SessionFeedbackData = {
-        sessionId: sessionId || s?.id || "mock-session",
-        status: "COMPLETED",
-        startTime: mockStart.toISOString(),
-        endTime: mockEnd.toISOString(),
-        completedAt: mockEnd.toISOString(),
-        customer: {
-          id: c.id,
-          fullName: c.name,
-          avatarUrl: null,
-          phone: c.phone || "0909 123 456",
-        },
-        trainer: {
-          id: "current-trainer",
-          fullName: "Coach",
-          avatarUrl: null,
-        },
-        planName: s?.focus || "Upper Body Strength & Hypertrophy",
-        packageName: c.package || "Personal Training 1:1 Coaching",
-        feedback: null,
-        canEdit: false,
-        remainingEditHours: 0,
-        isLocked: true,
-      };
-
-      if (isMounted) {
-        setSessionData(fallbackData);
-        setLoading(false);
-      }
-    };
-
     if (!sessionId) {
       if (isMounted) setLoading(false);
-      return;
-    }
-
-    // If explicit mock session id (e.g., s1, s2, s3, s4)
-    if (/^s\d+$/i.test(sessionId)) {
-      fallbackMock();
       return;
     }
 
@@ -183,7 +138,7 @@ export function TrainerSessionFeedback() {
         setWorkoutLogsData(data);
       })
       .catch((err) => {
-        // Non-blocking warning: session might have no logs or be mock
+        // Non-blocking warning: session might have no workout logs yet
         console.warn("Could not fetch workout logs for session:", err);
       });
 
@@ -221,12 +176,7 @@ export function TrainerSessionFeedback() {
           nextSessionAdjustments: [],
         };
 
-        try {
-          await api.post(`/api/workout-plans/sessions/${sessionId}/feedback`, payload);
-        } catch (apiErr) {
-          // If mock session, log and proceed gracefully
-          console.warn("API post warning (mock or offline session):", apiErr);
-        }
+        await api.post(`/api/workout-plans/sessions/${sessionId}/feedback`, payload);
 
         setSessionData((prev) =>
           prev

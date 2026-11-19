@@ -215,7 +215,7 @@ export function TrainerSessionVerify() {
           }
         }
       } catch {
-        // Silently continue if session context is loading or mock
+        // Silently continue if session context is still loading
       } finally {
         if (isMounted) setIsFeedbackLoading(false);
       }
