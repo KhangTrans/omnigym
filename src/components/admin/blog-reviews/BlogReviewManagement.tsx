@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import Link from "next/link";
+import { createPortal } from "react-dom";
 import {
   BookOpen,
   Star,
@@ -11,6 +11,7 @@ import {
   Search,
   Filter,
   RefreshCw,
+  RotateCcw,
   Send,
   Calendar,
   Phone,
@@ -18,7 +19,6 @@ import {
   Package,
   Image as ImageIcon,
   Pencil,
-  Plus,
   X,
 } from "lucide-react";
 import { api } from "@/lib/api-client";
@@ -117,7 +117,12 @@ interface ReviewDetailData {
 }
 
 export default function AdminBlogReviewsPage() {
+  const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState<"blog" | "review" | "trainer_review">("blog");
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Modals state
@@ -346,14 +351,55 @@ export default function AdminBlogReviewsPage() {
     }
   };
 
+  // Xóa bộ lọc cho Trainer Reviews (Tab 3)
+  const handleClearTrainerFilters = () => {
+    setTrainerSearch("");
+    setSelectedTrainerId("ALL");
+    setTrainerRatingFilter(null);
+    setTrainerReplyStatusFilter("ALL");
+  };
+
+  const hasActiveTrainerFilters = Boolean(
+    trainerSearch.trim() ||
+    selectedTrainerId !== "ALL" ||
+    trainerRatingFilter !== null ||
+    trainerReplyStatusFilter !== "ALL"
+  );
+
+  // Xóa bộ lọc cho Gym Reviews (Tab 2)
+  const handleClearGymFilters = () => {
+    setReviewSearch("");
+    setRatingFilter(null);
+  };
+
+  const hasActiveGymFilters = Boolean(
+    reviewSearch.trim() || ratingFilter !== null
+  );
+
+  // Realtime search & filter with debounce (Tab 2: Gym Reviews)
   useEffect(() => {
-    if (activeTab === "review") {
+    if (activeTab !== "review") return;
+    const timer = setTimeout(() => {
       fetchGymReviews();
-    }
-    if (activeTab === "trainer_review") {
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [activeTab, reviewSearch, ratingFilter, fetchGymReviews]);
+
+  // Realtime search & filter with debounce (Tab 3: Trainer Reviews)
+  useEffect(() => {
+    if (activeTab !== "trainer_review") return;
+    const timer = setTimeout(() => {
       fetchTrainerReviews();
-    }
-  }, [activeTab, fetchGymReviews]);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [
+    activeTab,
+    trainerSearch,
+    selectedTrainerId,
+    trainerRatingFilter,
+    trainerReplyStatusFilter,
+    fetchTrainerReviews,
+  ]);
 
   // Actions
   const approveBlog = (id: string, title: string) => {
@@ -440,67 +486,14 @@ export default function AdminBlogReviewsPage() {
       )}
 
       {/* HEADER SECTION */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <BookOpen className="w-6 h-6 text-emerald-400" />
-            Blog Moderation & Reviews
-          </h1>
-          <p className="text-xs text-zinc-400 mt-1">
-            Review community knowledge articles and manage member gym feedback and ratings
-          </p>
-        </div>
-        <Link
-          href="/admin/blogs/create"
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500 text-zinc-950 hover:bg-emerald-400 shadow-md shadow-emerald-950/20 transition cursor-pointer self-start sm:self-auto shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          Create New Article
-        </Link>
-      </div>
-
-      {/* STATS OVERVIEW CARDS */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-5 shadow-xs flex items-center justify-between">
-          <div className="space-y-0.5 text-left">
-            <p className="text-[10px] text-zinc-400 font-medium uppercase tracking-wider">
-              Published Articles
-            </p>
-            <p className="text-xl font-bold text-white tabular-nums">42 articles</p>
-          </div>
-          <span className="p-2.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg">
-            <BookOpen className="w-5 h-5" />
-          </span>
-        </div>
-
-        <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-5 shadow-xs flex items-center justify-between">
-          <div className="space-y-0.5 text-left">
-            <p className="text-[10px] text-zinc-400 font-medium uppercase tracking-wider">
-              Average Rating Score
-            </p>
-            <div className="text-xl font-bold text-white flex items-center gap-1.5 tabular-nums">
-              <Star className="w-4 h-4 fill-amber-400 text-amber-400 shrink-0 stroke-none" />
-              <span>{reviewStats.averageRating} / 5.0</span>
-            </div>
-          </div>
-          <span className="p-2.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-lg">
-            <Star className="w-5 h-5 fill-amber-400 stroke-none" />
-          </span>
-        </div>
-
-        <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-5 shadow-xs flex items-center justify-between">
-          <div className="space-y-0.5 text-left">
-            <p className="text-[10px] text-zinc-400 font-medium uppercase tracking-wider">
-              Total Facility Reviews
-            </p>
-            <p className="text-xl font-bold text-white tabular-nums">
-              {reviewStats.totalReviews} reviews
-            </p>
-          </div>
-          <span className="p-2.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-lg">
-            <MessageSquare className="w-5 h-5" />
-          </span>
-        </div>
+      <div>
+        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+          <BookOpen className="w-6 h-6 text-emerald-400" />
+          Review Moderation
+        </h1>
+        <p className="text-xs text-zinc-400 mt-1">
+          Review community knowledge articles and manage member gym feedback and ratings
+        </p>
       </div>
 
       {/* TAB CONTROL BAR */}
@@ -632,20 +625,29 @@ export default function AdminBlogReviewsPage() {
       {activeTab === "review" && (
         <div className="space-y-4">
           {/* Search & Filter Toolbar */}
-          <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-3">
-            <div className="relative w-full sm:w-80">
+          <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-4 flex flex-col lg:flex-row justify-between items-center gap-3">
+            <div className="relative w-full sm:w-80 lg:w-96">
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
               <input
                 type="text"
                 value={reviewSearch}
                 onChange={(e) => setReviewSearch(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && fetchGymReviews()}
                 placeholder="Search member name, feedback..."
-                className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white/25"
+                className="w-full bg-[#090d14] border border-white/[0.08] rounded-xl pl-9 pr-9 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500/50"
               />
+              {reviewSearch && (
+                <button
+                  type="button"
+                  onClick={() => setReviewSearch("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 cursor-pointer"
+                  title="Clear search text"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
-            <div className="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
+            <div className="flex items-center gap-2 w-full lg:w-auto justify-end flex-wrap">
               <span className="text-xs font-bold text-zinc-400 flex items-center gap-1">
                 <Filter className="w-3.5 h-3.5" /> Rating:
               </span>
@@ -674,14 +676,31 @@ export default function AdminBlogReviewsPage() {
                 </button>
               ))}
 
+              {/* Nút Clear Filters */}
+              {hasActiveGymFilters && (
+                <button
+                  type="button"
+                  onClick={handleClearGymFilters}
+                  disabled={isLoadingReviews}
+                  className="px-3 py-2 bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 text-xs font-semibold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
+                  title="Clear all filters"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Clear Filters
+                </button>
+              )}
+
               <button
+                type="button"
                 onClick={() => fetchGymReviews()}
-                className="p-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-white rounded-lg transition-colors cursor-pointer"
-                title="Refresh"
+                disabled={isLoadingReviews}
+                className="px-3 py-2 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] text-zinc-300 hover:text-white text-xs font-medium rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 disabled:opacity-50"
+                title="Refresh gym reviews"
               >
                 <RefreshCw
-                  className={`w-3.5 h-3.5 ${isLoadingReviews ? "animate-spin" : ""}`}
+                  className={`w-3.5 h-3.5 text-zinc-400 ${isLoadingReviews ? "animate-spin text-emerald-400" : ""}`}
                 />
+                Refresh
               </button>
             </div>
           </div>
@@ -909,20 +928,29 @@ export default function AdminBlogReviewsPage() {
           </div>
 
           {/* Search & Filter Toolbar */}
-          <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-3">
-            <div className="relative w-full sm:w-80">
+          <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-4 flex flex-col lg:flex-row justify-between items-center gap-3">
+            <div className="relative w-full sm:w-80 lg:w-96">
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
               <input
                 type="text"
                 value={trainerSearch}
                 onChange={(e) => setTrainerSearch(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && fetchTrainerReviews()}
                 placeholder="Search by trainer, student, feedback..."
-                className="w-full pl-10 pr-4 py-2 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-hidden focus:border-emerald-500/50"
+                className="w-full pl-10 pr-9 py-2 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-hidden focus:border-emerald-500/50"
               />
+              {trainerSearch && (
+                <button
+                  type="button"
+                  onClick={() => setTrainerSearch("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 cursor-pointer"
+                  title="Clear search text"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto justify-end">
               {/* Filter by Trainer */}
               <select
                 value={selectedTrainerId}
@@ -966,13 +994,30 @@ export default function AdminBlogReviewsPage() {
                 <option value="UNREPLIED">Pending Reply</option>
               </select>
 
+              {/* Nút Clear Filters */}
+              {hasActiveTrainerFilters && (
+                <button
+                  type="button"
+                  onClick={handleClearTrainerFilters}
+                  disabled={isLoadingTrainerReviews}
+                  className="px-3 py-2 bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 text-xs font-semibold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
+                  title="Clear all filters"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Clear Filters
+                </button>
+              )}
+
               <button
-                onClick={fetchTrainerReviews}
-                className="px-3.5 py-2 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20 text-xs font-bold rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
+                type="button"
+                onClick={() => fetchTrainerReviews()}
+                disabled={isLoadingTrainerReviews}
+                className="px-3 py-2 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] text-zinc-300 hover:text-white text-xs font-medium rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 disabled:opacity-50"
+                title="Refresh trainer reviews"
               >
                 <RefreshCw
-                  className={`w-3.5 h-3.5 ${
-                    isLoadingTrainerReviews ? "animate-spin" : ""
+                  className={`w-3.5 h-3.5 text-zinc-400 ${
+                    isLoadingTrainerReviews ? "animate-spin text-emerald-400" : ""
                   }`}
                 />
                 Refresh
@@ -1142,8 +1187,8 @@ export default function AdminBlogReviewsPage() {
       )}
 
       {/* MODAL 1: REVIEW BLOG POST */}
-      {selectedBlog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+      {selectedBlog && mounted && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in" style={{ isolation: "isolate" }}>
           <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-[640px] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
             <div className="p-5 border-b border-white/[0.06] flex items-center justify-between">
               <h3 className="text-xs font-semibold uppercase text-white tracking-wider flex items-center gap-2">
@@ -1219,12 +1264,13 @@ export default function AdminBlogReviewsPage() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* MODAL 2: REPLY TO REVIEW */}
-      {selectedReview && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+      {selectedReview && mounted && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in" style={{ isolation: "isolate" }}>
           <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-[440px] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
             <div className="p-5 border-b border-white/[0.06] flex items-center justify-between">
               <h3 className="text-xs font-semibold uppercase text-white tracking-wider flex items-center gap-2">
@@ -1328,7 +1374,8 @@ export default function AdminBlogReviewsPage() {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* MODAL 4: VIEW TRAINER REVIEW DETAILS (UC-52.5) */}
@@ -1343,8 +1390,8 @@ export default function AdminBlogReviewsPage() {
       />
 
       {/* MODAL 3: VIEW REVIEW DETAILS  */}
-      {selectedReviewDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+      {selectedReviewDetail && mounted && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in" style={{ isolation: "isolate" }}>
           <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
             {/* Header */}
             <div className="p-5 border-b border-white/[0.06] flex items-center justify-between bg-[#111622]">
@@ -1531,7 +1578,8 @@ export default function AdminBlogReviewsPage() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>

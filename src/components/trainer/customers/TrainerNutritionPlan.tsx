@@ -27,7 +27,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useId } from "../useId";
-import { findCustomer } from "@/lib/mock/trainer";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api-client";
 
@@ -50,7 +49,7 @@ const DEFAULT_MEAL_NAMES = [
 export function TrainerNutritionPlan() {
   const customerId = useId();
 
-  // 1. Fetch member profile from API or Mock Fallback
+  // 1. Fetch member profile from API
   const isUuid =
     customerId &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
@@ -62,9 +61,8 @@ export function TrainerNutritionPlan() {
     { revalidateOnFocus: false }
   );
 
-  const mockCustomer = findCustomer(customerId);
   const customerName =
-    customerApiResponse?.profile?.fullName || mockCustomer?.name || "Member";
+    customerApiResponse?.profile?.fullName || "Member";
 
   // Member health and physical assessment data
   const profile = customerApiResponse?.profile;
