@@ -8,7 +8,6 @@ import {
   Flame,
   Zap,
   Calendar,
-  Sparkles,
   Award,
 } from "lucide-react";
 import { LatestBodyMetric, PersonalInfoState } from "./types";
@@ -394,7 +393,6 @@ export default function PersonalInfoTab({
                 <div className="p-4 rounded-xl bg-[#090d14] border border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
                   <div className="space-y-1">
                     <p className="text-xs font-semibold text-white flex items-center justify-center sm:justify-start gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
                       No fitness metric history yet
                     </p>
                     <p className="text-[11px] text-zinc-400">

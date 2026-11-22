@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import {
   Layers,
   Dumbbell,
-  Sparkles,
   HeartPulse,
   Camera,
   ChevronRight,
@@ -85,7 +84,7 @@ export default function GymOverviewTab({
       case "wifi":
         return <Wifi className="w-4 h-4 text-cyan-400" />;
       default:
-        return <Sparkles className="w-4 h-4 text-emerald-400" />;
+        return;
     }
   };
 

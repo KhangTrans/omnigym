@@ -11,8 +11,7 @@ import {
   Trash2,
   ArrowRight,
   Loader2,
-  Sparkles,
-} from "lucide-react";
+  } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -241,7 +240,6 @@ export function NotificationDetailModal({
     if (titleLower.includes("cột mốc") || titleLower.includes("đánh giá") || titleLower.includes("milestone")) {
       return {
         label: "Milestone Review",
-        icon: <Sparkles className="size-5 text-emerald-400" />,
         iconBg: "bg-emerald-500/10",
         iconBorder: "border-emerald-500/25",
         glow: "shadow-emerald-500/20",

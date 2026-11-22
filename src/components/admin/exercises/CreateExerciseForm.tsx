@@ -15,7 +15,6 @@ import {
   Loader2,
   Dumbbell,
   Info,
-  Sparkles,
   Save,
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
@@ -421,7 +420,6 @@ export function CreateExerciseForm() {
             <div className="p-6 rounded-2xl border border-zinc-800 bg-zinc-950 space-y-5">
               <div className="border-b border-zinc-800/80 pb-3">
                 <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-emerald-400" />
                   Detailed Movement Execution
                 </h2>
                 <p className="text-xs text-zinc-400 mt-0.5">

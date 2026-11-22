@@ -13,7 +13,6 @@ import {
   MapPin,
   Hash,
   Wrench,
-  Sparkles,
   Upload,
   CloudUpload,
   CheckCircle2,
@@ -427,8 +426,7 @@ export default function FacilityFormModal({
                         type="button"
                         onClick={handleGenerateSerialNumber}
                         className="text-[10px] text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1 cursor-pointer"
-                      >
-                        <Sparkles className="w-2.5 h-2.5" /> Auto-generate
+                      > Auto-generate
                       </button>
                     </div>
                     <div className="relative">

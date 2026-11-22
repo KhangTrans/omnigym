@@ -20,8 +20,7 @@ import {
   DoorOpen,
   XCircle,
   ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+  } from "lucide-react";
 import { api } from "@/lib/api-client";
 
 export interface CheckInLogItem {

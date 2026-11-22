@@ -7,7 +7,6 @@ import {
   Loader2,
   Clock,
   CheckCircle2,
-  Sparkles,
   Award,
   Activity,
   AlertTriangle,
@@ -369,7 +368,6 @@ export function TrainerSessionVerify() {
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400 text-xs font-semibold">
-                  <Sparkles className="size-3.5" />
                   <span>Required Step *</span>
                 </div>
               )
@@ -566,7 +564,6 @@ export function TrainerSessionVerify() {
                   {/* Additional Notes */}
                   <div className="space-y-1.5">
                     <label className="text-xs font-semibold text-zinc-200 flex items-center gap-1.5">
-                      <Sparkles className="size-3.5 text-zinc-400" />
                       <span>Additional Notes</span>
                       <span className="text-zinc-500 text-[11px] font-normal">(Optional)</span>
                     </label>
@@ -670,7 +667,6 @@ export function TrainerSessionVerify() {
                 /* PREREQUISITE WARNING: Evaluation required before sign-off code generation */
                 <div className="space-y-4 max-w-xs mx-auto py-6 animate-fade-in">
                   <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400 shadow-md">
-                    <Sparkles className="size-8" />
                   </div>
                   <div className="space-y-1.5">
                     <p className="font-bold text-white text-sm">

@@ -1,6 +1,6 @@
 import React from "react";
 import Image from "next/image";
-import { QrCode, Activity, Dumbbell, Star, Sparkles } from "lucide-react";
+import { QrCode, Activity, Dumbbell, Star } from "lucide-react";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -53,7 +53,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="relative z-10 my-auto max-w-lg space-y-7">
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-white/[0.05] border border-white/[0.1] text-zinc-300 text-xs font-medium backdrop-blur-md">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
               <span>Next-Gen Smart Gym Experience</span>
             </div>
             <h2 className="text-3xl xl:text-4xl font-extrabold tracking-tight text-white leading-tight">

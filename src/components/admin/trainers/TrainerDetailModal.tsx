@@ -11,7 +11,6 @@ import {
   Phone,
   Mail,
   ShieldCheck,
-  Sparkles,
   XCircle,
   Clock,
   ExternalLink,
@@ -291,7 +290,6 @@ export default function TrainerDetailModal({
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-emerald-500/15 border-emerald-500/30 text-emerald-300 shadow-sm">
-                          <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                           <span>Junior</span>
                         </span>
                       )}
@@ -302,8 +300,7 @@ export default function TrainerDetailModal({
                           <ShieldCheck className="w-3.5 h-3.5" /> Approved
                         </span>
                       ) : effectiveStatus === "PENDING" ? (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-amber-500/10 border-amber-500/30 text-amber-400">
-                          <Sparkles className="w-3.5 h-3.5" /> Pending
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-amber-500/10 border-amber-500/30 text-amber-400"> Pending
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border bg-rose-500/10 border-rose-500/30 text-rose-400">
@@ -796,7 +793,6 @@ export default function TrainerDetailModal({
             <div>
               {trainer && effectiveStatus === "PENDING" && (
                 <span className="text-xs text-amber-400 font-semibold flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5" />
                   Profile is currently awaiting verification
                 </span>
               )}

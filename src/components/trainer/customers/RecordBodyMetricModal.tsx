@@ -6,8 +6,7 @@ import {
   Calendar,
   HelpCircle,
   Scale,
-  Sparkles,
-} from "lucide-react";
+  } from "lucide-react";
 
 import {
   Dialog,

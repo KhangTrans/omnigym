@@ -9,7 +9,6 @@ import {
   Loader2,
   AlertCircle,
   Award,
-  Sparkles,
   Dumbbell,
   Calculator,
 } from "lucide-react";

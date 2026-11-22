@@ -9,7 +9,6 @@ import {
   CheckCircle,
   Clock,
   AlertTriangle,
-  Sparkles,
   Calendar,
   Zap,
   Activity,
@@ -437,7 +436,6 @@ export function CustomerSessionFeedbackModal({
                 {feedback.recoveryAdvice && (
                   <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1.5">
                     <label className="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
-                      <Sparkles className="size-3.5 text-zinc-400" />
                       <span>Additional Notes</span>
                     </label>
                     <p className="text-xs text-zinc-200 leading-relaxed whitespace-pre-line">

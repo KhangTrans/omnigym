@@ -13,7 +13,6 @@ import {
   ChevronRight,
   Phone,
   Mail,
-  Sparkles,
   Send,
   Flame,
   HeartPulse,
@@ -179,7 +178,6 @@ export default function ClientDashboardPage() {
                 <div className="space-y-2 pt-1">
                   <div className="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#171b22] border border-[#232833]">
                     <div className="w-6 h-6 rounded-md bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                      <Sparkles className="w-3.5 h-3.5" />
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-zinc-200">Free 1-Day Trial Pass</p>

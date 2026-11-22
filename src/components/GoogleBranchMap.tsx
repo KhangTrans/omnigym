@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Navigation, Locate, Loader2, Sparkles, ExternalLink, MapPin } from "lucide-react";
+import { Navigation, Locate, Loader2, ExternalLink, MapPin } from "lucide-react";
 
 export interface BranchLocation {
   id: string;

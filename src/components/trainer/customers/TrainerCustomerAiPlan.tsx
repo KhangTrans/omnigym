@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import {
-  Sparkles,
   ShieldCheck,
   Dumbbell,
   Loader2,
@@ -557,7 +556,6 @@ export function TrainerCustomerAiPlan() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 rounded-xl border border-white/[0.08] bg-[#111622] p-4 sm:px-5 sm:py-4">
         <div>
           <h2 className="font-bold sm:font-semibold text-white text-xs sm:text-sm tracking-tight flex items-center gap-2">
-            <Sparkles className="size-4 text-emerald-400 shrink-0" />
             <span>Personalized Routine with Manual Trainer Control</span>
           </h2>
           <p className="text-zinc-400 text-[11px] sm:text-xs mt-1 leading-relaxed">

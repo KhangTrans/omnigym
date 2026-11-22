@@ -10,7 +10,6 @@ import {
   Clock,
   ShieldCheck,
   ShieldAlert,
-  Sparkles,
   ArrowRight,
   Phone,
   CreditCard,

@@ -13,7 +13,6 @@ import {
   Activity,
   Loader2,
   AlertCircle,
-  Sparkles,
   MapPin,
   FileText,
 } from "lucide-react";
@@ -201,7 +200,6 @@ export default function MembershipPackageDetailModal({
               {Array.isArray(packageDetail.benefits) && packageDetail.benefits.length > 0 && (
                 <div className="rounded-xl border border-zinc-800/80 bg-[#0d1627] p-4 space-y-2 text-xs">
                   <h4 className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" />
                     Service Privileges & Included Amenities
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

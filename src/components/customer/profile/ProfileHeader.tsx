@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Camera, MapPin, Sparkles } from "lucide-react";
+import { Camera, MapPin } from "lucide-react";
 import { ActivePackageInfo } from "./types";
 
 interface ProfileHeaderProps {
@@ -33,7 +33,6 @@ export default function ProfileHeader({
 
         {/* Top-Right Badge: Active Package / Role Badge */}
         <div className="absolute top-4 right-4 flex items-center gap-1.5 px-3 py-1.5 bg-[#111622]/90 backdrop-blur-md rounded-xl border border-white/[0.1] text-[11px] font-bold text-emerald-400 tracking-wider uppercase shadow-lg">
-          <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
           <span className="truncate max-w-[200px] sm:max-w-[280px]">
             {userRole === "member" &&
               (activePackage?.hasActivePackage

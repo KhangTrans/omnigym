@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { AssignedTrainerInfo } from "./types";
-import { UserCheck, MessageSquare, ArrowRight, Sparkles, Phone } from "lucide-react";
+import { UserCheck, MessageSquare, ArrowRight, Phone } from "lucide-react";
 
 interface AssignedTrainerCardProps {
   trainer: AssignedTrainerInfo | null;
@@ -15,7 +15,6 @@ export function AssignedTrainerCard({ trainer }: AssignedTrainerCardProps) {
       <div className="bg-gradient-to-br from-[#111622] to-[#141b2a] border border-white/[0.08] rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3.5 max-w-xl">
           <span className="grid size-11 place-items-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
-            <Sparkles className="size-5" />
           </span>
           <div className="space-y-1">
             <h4 className="text-sm font-semibold text-white">

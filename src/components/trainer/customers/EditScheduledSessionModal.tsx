@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   Loader2,
   FolderOpen,
-  Sparkles,
   Info,
   ShieldCheck,
   ArrowUp,

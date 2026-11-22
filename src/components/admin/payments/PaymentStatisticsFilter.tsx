@@ -8,8 +8,7 @@ import {
   Layers,
   CreditCard,
   Clock,
-  Sparkles,
-} from "lucide-react";
+  } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export interface FilterState {

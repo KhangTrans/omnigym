@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Sparkles, CheckCircle2, X } from "lucide-react";
+import { CheckCircle2, X } from "lucide-react";
 
 interface BookingTrialModalProps {
   isOpen: boolean;
@@ -43,7 +43,6 @@ export default function BookingTrialModal({ isOpen, onClose }: BookingTrialModal
         <div className="p-5 md:p-6 border-b border-white/[0.08] flex justify-between items-center bg-[#111622]">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
-              <Sparkles className="w-4 h-4" />
             </div>
             <div>
               <h3 className="font-semibold text-base text-white">Book a Free Trial Session</h3>

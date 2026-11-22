@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   Check,
   ShoppingBag,
+  ChevronLeft,
   ChevronRight,
   Star,
   TrendingUp,
@@ -42,6 +43,22 @@ export default function PackageListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedPTPackage, setSelectedPTPackage] = useState<PackageItem | null>(null);
+  const membershipCarouselRef = useRef<HTMLDivElement>(null);
+  const ptCarouselRef = useRef<HTMLDivElement>(null);
+
+  const scrollMembershipPackages = (direction: "left" | "right") => {
+    membershipCarouselRef.current?.scrollBy({
+      left: direction === "right" ? membershipCarouselRef.current.clientWidth : -membershipCarouselRef.current.clientWidth,
+      behavior: "smooth",
+    });
+  };
+
+  const scrollPTPackages = (direction: "left" | "right") => {
+    ptCarouselRef.current?.scrollBy({
+      left: direction === "right" ? ptCarouselRef.current.clientWidth : -ptCarouselRef.current.clientWidth,
+      behavior: "smooth",
+    });
+  };
 
   const handleRefresh = async () => {
     setLoading(true);
@@ -277,13 +294,31 @@ export default function PackageListPage() {
                 Flexible gym access tailored to your schedule and fitness journey
               </p>
             </div>
-            <button
-              onClick={handleRefresh}
-              title="Refresh package list"
-              className="p-2 rounded-lg border border-white/[0.08] bg-[#111622] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-colors cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-emerald-400" : ""}`} />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => scrollMembershipPackages("left")}
+                title="Previous membership packages"
+                aria-label="Previous membership packages"
+                className="p-2 rounded-lg border border-white/[0.08] bg-[#111622] hover:bg-emerald-500/10 hover:border-emerald-500/30 text-zinc-400 hover:text-emerald-300 transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => scrollMembershipPackages("right")}
+                title="Next membership packages"
+                aria-label="Next membership packages"
+                className="p-2 rounded-lg border border-white/[0.08] bg-[#111622] hover:bg-emerald-500/10 hover:border-emerald-500/30 text-zinc-400 hover:text-emerald-300 transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+              <button
+                onClick={handleRefresh}
+                title="Refresh package list"
+                className="p-2 rounded-lg border border-white/[0.08] bg-[#111622] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-emerald-400" : ""}`} />
+              </button>
+            </div>
           </div>
 
           {loading ? (
@@ -306,23 +341,26 @@ export default function PackageListPage() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div
+              ref={membershipCarouselRef}
+              className="flex gap-6 overflow-hidden scroll-smooth pb-1"
+            >
               {membershipPackages.map((pkg) => {
                 const isGold = pkg.durationDays >= 365;
                 const rawBenefits = Array.isArray(pkg.benefits) ? pkg.benefits : [];
-                const displayedBenefits = rawBenefits.slice(0, 3);
-                const remainingCount = Math.max(0, rawBenefits.length - 3);
+                const displayedBenefits = rawBenefits.slice(0, 4);
+                const remainingCount = Math.max(0, rawBenefits.length - 4);
 
                 return (
                   <div
                     key={pkg.id}
-                    className={`relative rounded-xl border p-5 flex flex-col justify-between space-y-5 transition-colors ${
+                    className={`relative rounded-xl border p-5 min-h-[320px] flex flex-col justify-between space-y-3.5 transition-colors shrink-0 w-[calc(100%-1.5rem)] sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)] ${
                       isGold
                         ? "bg-[#111622] border-emerald-500/30"
                         : "bg-[#111622] border-white/[0.07] hover:border-white/20"
                     }`}
                   >
-                    <div className="space-y-3.5 flex-1">
+                    <div className="space-y-2.5">
                       <div>
                         <div className="flex items-center justify-between text-[11px] font-medium text-emerald-400 mb-1">
                           <span>Membership</span>
@@ -334,7 +372,7 @@ export default function PackageListPage() {
                           href={`/packages/${pkg.id}`}
                           className="hover:text-emerald-400 transition-colors"
                         >
-                          <h3 className="text-sm sm:text-base font-semibold text-white leading-snug min-h-11 line-clamp-2">
+                          <h3 className="text-sm sm:text-base font-semibold text-white leading-snug line-clamp-2">
                             {pkg.name}
                           </h3>
                         </Link>
@@ -349,7 +387,7 @@ export default function PackageListPage() {
                       </div>
 
                       {/* Display privileges from Database */}
-                      <div className="space-y-2 pt-2 border-t border-white/[0.06] min-h-24">
+                      <div className="space-y-1.5 pt-2 border-t border-white/[0.06]">
                         {displayedBenefits.length > 0 ? (
                           displayedBenefits.map((benefit, idx) => (
                             <div key={idx} className="flex items-start gap-2 text-xs text-zinc-400">
@@ -366,7 +404,7 @@ export default function PackageListPage() {
                     </div>
 
                     {/* Card Footer */}
-                    <div className="space-y-3 pt-2">
+                    <div className="space-y-2 pt-1.5">
                       <div className="h-4 flex items-center justify-center">
                         {remainingCount > 0 ? (
                           <Link
@@ -391,7 +429,7 @@ export default function PackageListPage() {
 
                         <Link
                           href={`/packages/${pkg.id}`}
-                          className="flex-1 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1 text-center bg-zinc-100 hover:bg-white text-zinc-950 shadow-xs"
+                          className="flex-1 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1 text-center bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-xs"
                         >
                           <span>Enroll</span>
                         </Link>
@@ -418,13 +456,31 @@ export default function PackageListPage() {
                 Dedicated one-on-one coaching programs designed to maximize your workout results
               </p>
             </div>
-            <button
-              onClick={handleRefresh}
-              title="Refresh PT packages"
-              className="p-2 rounded-lg border border-white/[0.08] bg-[#111622] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-colors cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-emerald-400" : ""}`} />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => scrollPTPackages("left")}
+                title="Previous personal training packages"
+                aria-label="Previous personal training packages"
+                className="p-2 rounded-lg border border-white/[0.08] bg-[#111622] hover:bg-emerald-500/10 hover:border-emerald-500/30 text-zinc-400 hover:text-emerald-300 transition-colors cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => scrollPTPackages("right")}
+                title="Next personal training packages"
+                aria-label="Next personal training packages"
+                className="p-2 rounded-lg border border-white/[0.08] bg-[#111622] hover:bg-emerald-500/10 hover:border-emerald-500/30 text-zinc-400 hover:text-emerald-300 transition-colors cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+              <button
+                onClick={handleRefresh}
+                title="Refresh PT packages"
+                className="p-2 rounded-lg border border-white/[0.08] bg-[#111622] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-emerald-400" : ""}`} />
+              </button>
+            </div>
           </div>
 
           {loading ? (
@@ -447,9 +503,11 @@ export default function PackageListPage() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div ref={ptCarouselRef} className="flex gap-6 overflow-hidden scroll-smooth pb-1">
               {ptPackages.map((pkg) => (
-                <PTPackageCard key={pkg.id} pkg={pkg} formatVND={formatVND} onSelect={(p) => setSelectedPTPackage(p)} />
+                <div key={pkg.id} className="shrink-0 w-[calc(100%-1.5rem)] sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)]">
+                  <PTPackageCard pkg={pkg} formatVND={formatVND} onSelect={(p) => setSelectedPTPackage(p)} />
+                </div>
               ))}
             </div>
           )}

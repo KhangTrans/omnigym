@@ -17,7 +17,6 @@ import {
   Receipt,
   CreditCard,
   Calendar,
-  Sparkles,
   Layers,
   QrCode,
   Trophy,

@@ -13,7 +13,6 @@ import {
   Loader2,
   Dumbbell,
   Award,
-  Sparkles,
   X,
   Flame,
   Activity,
@@ -1111,7 +1110,6 @@ function ClientWorkoutsPageContent() {
                       {parsed.recoveryAdvice && (
                         <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-1">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
-                            <Sparkles className="size-3" />
                             <span>Additional Notes</span>
                           </span>
                           <p className="text-xs text-zinc-200 leading-relaxed">

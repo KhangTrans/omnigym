@@ -10,8 +10,7 @@ import {
   AlertCircle,
   Calendar,
   CheckCircle2,
-  Sparkles,
-} from "lucide-react";
+  } from "lucide-react";
 import { MembershipPackage } from "./types";
 import { api } from "@/lib/api-client";
 

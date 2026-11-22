@@ -10,7 +10,6 @@ import {
   ShieldAlert,
   X,
   ArrowRight,
-  Sparkles,
   Sun,
   Sunrise,
   Moon,
@@ -714,7 +713,6 @@ export default function AvailabilityTab({
           {/* Left: Stats badge + sync status */}
           <div className="flex items-center gap-2.5">
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#090d14] border border-white/[0.08] text-xs font-medium text-emerald-400">
-              <Sparkles className="w-3.5 h-3.5" />
               <span>
                 Selected: <strong className="text-white font-mono text-sm tabular-nums">{slots.length}</strong> / 56 slots
               </span>
