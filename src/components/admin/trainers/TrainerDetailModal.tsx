@@ -832,17 +832,6 @@ export default function TrainerDetailModal({
                 </>
               )}
 
-              {trainer && (
-                <Link
-                  href={`/admin/schedule?trainerId=${trainer.id}`}
-                  className="px-4 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 border border-purple-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
-                  title="View teaching schedule and shift density"
-                >
-                  <CalendarDays className="w-4 h-4" />
-                  <span>View Schedule</span>
-                </Link>
-              )}
-
               <button
                 type="button"
                 onClick={onClose}
@@ -851,6 +840,17 @@ export default function TrainerDetailModal({
               >
                 Close
               </button>
+
+              {trainer && (
+                <Link
+                  href={`/admin/schedule?trainerId=${trainer.id}`}
+                  className="px-4 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  title="View teaching schedule and shift density"
+                >
+                  <CalendarDays className="w-4 h-4" />
+                  <span>View Schedule</span>
+                </Link>
+              )}
             </div>
           </div>
         </div>

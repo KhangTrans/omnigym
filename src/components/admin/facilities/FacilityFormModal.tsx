@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   Dumbbell,
@@ -292,9 +293,9 @@ export default function FacilityFormModal({
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-3xl max-h-[92vh] overflow-hidden flex flex-col shadow-2xl animate-scale-up text-zinc-300">
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+      <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-3xl h-auto max-h-[85dvh] overflow-hidden flex flex-col shadow-2xl animate-scale-up text-zinc-300">
         
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.07] bg-[#111622]">
@@ -775,7 +776,7 @@ export default function FacilityFormModal({
           </div>
 
           {/* Footer Form Buttons */}
-          <div className="flex items-center justify-between px-6 py-4 border-t border-white/[0.07] bg-[#111622]">
+          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/[0.07] bg-[#111622]">
             <button
               type="button"
               onClick={onClose}
@@ -787,7 +788,7 @@ export default function FacilityFormModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl text-xs font-semibold bg-zinc-100 hover:bg-white text-zinc-950 shadow-xs disabled:opacity-50 flex items-center gap-2 transition-all cursor-pointer"
+              className="px-5 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-xs disabled:opacity-50 flex items-center gap-2 transition-all cursor-pointer"
             >
               {isSubmitting ? (
                 <>
@@ -804,6 +805,7 @@ export default function FacilityFormModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

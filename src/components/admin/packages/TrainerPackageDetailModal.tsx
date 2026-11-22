@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   UserCheck,
@@ -109,9 +110,9 @@ export default function TrainerPackageDetailModal({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#0b1322] border border-zinc-800 rounded-2xl w-full max-w-2xl overflow-hidden flex flex-col shadow-2xl animate-scale-up text-zinc-300">
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+      <div className="bg-[#0b1322] border border-zinc-800 rounded-2xl w-full max-w-2xl h-[90vh] max-h-[90vh] overflow-hidden flex flex-col shadow-2xl animate-scale-up text-zinc-300">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800/80 bg-[#0e172a]/60">
           <div className="flex items-center gap-3">
@@ -137,7 +138,7 @@ export default function TrainerPackageDetailModal({
         </div>
 
         {/* Content Body */}
-        <div className="p-6 overflow-y-auto max-h-[82vh] space-y-5">
+        <div className="min-h-0 flex-1 p-6 overflow-y-auto space-y-5">
           {isLoading ? (
             <div className="py-12 text-center flex flex-col items-center justify-center gap-2 text-zinc-400">
               <Loader2 className="w-7 h-7 animate-spin text-emerald-400" />
@@ -327,6 +328,7 @@ export default function TrainerPackageDetailModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

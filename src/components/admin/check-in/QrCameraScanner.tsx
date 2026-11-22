@@ -280,7 +280,7 @@ export default function QrCameraScanner({
             type="button"
             onClick={() => startScanner()}
             disabled={!selectedCameraId || disabled}
-            className="px-3.5 py-1.5 bg-zinc-100 hover:bg-white disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Camera className="w-3.5 h-3.5" />
             <span>Turn On Camera</span>

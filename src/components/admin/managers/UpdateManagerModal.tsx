@@ -465,7 +465,7 @@ export default function UpdateManagerModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-semibold rounded-xl bg-zinc-100 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed text-zinc-950 shadow-xs transition-all flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-zinc-950 shadow-xs transition-all flex items-center gap-2 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

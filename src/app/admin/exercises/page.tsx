@@ -362,7 +362,7 @@ export default function AdminExercisesPage() {
           </div>
           <Link
             href="/admin/exercises/create"
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-950 bg-zinc-100 hover:bg-white rounded-xl transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-950 bg-emerald-500 hover:bg-emerald-400 rounded-xl transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Add New Exercise

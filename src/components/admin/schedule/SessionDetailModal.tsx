@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { createPortal } from "react-dom";
 import { TrainerScheduleItem } from "./types";
 import {
   Clock,
@@ -83,9 +84,9 @@ export default function SessionDetailModal({
 
   const statusBadge = getStatusBadge(session.status);
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#131b2e] border border-zinc-800 rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100 max-h-[90vh] flex flex-col">
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+      <div className="bg-[#131b2e] border border-zinc-800 rounded-2xl w-full max-w-xl h-[85dvh] max-h-[85dvh] overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100 flex flex-col">
         {/* Header */}
         <div className="p-5 border-b border-zinc-800/80 bg-zinc-950/40 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -108,7 +109,7 @@ export default function SessionDetailModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="p-6 space-y-4 overflow-y-auto">
+        <div className="min-h-0 flex-1 p-6 space-y-4 overflow-y-auto">
           {/* Status & Time Banner */}
           <div className="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -284,6 +285,7 @@ export default function SessionDetailModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

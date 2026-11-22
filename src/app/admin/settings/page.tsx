@@ -1,29 +1,43 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
 import {
   Building2,
   Save,
   CheckCircle2,
-  Info,
-  Clock,
   Layers,
-  Dumbbell,
-  Camera,
-  ShieldCheck,
+  MapPin,
 } from "lucide-react";
 
 // Sub-components for Gym Information
 import GymGeneralTab from "@/components/admin/settings/GymGeneralTab";
-import GymHoursTab from "@/components/admin/settings/GymHoursTab";
 import GymZonesTab from "@/components/admin/settings/GymZonesTab";
 import GymAmenitiesTab from "@/components/admin/settings/GymAmenitiesTab";
 import GymGalleryTab from "@/components/admin/settings/GymGalleryTab";
-import GymRulesTab from "@/components/admin/settings/GymRulesTab";
 import UploadImageModal from "@/components/admin/settings/UploadImageModal";
 import WorkoutZoneModal from "@/components/admin/settings/WorkoutZoneModal";
+
+type SettingsTab = "profile" | "facilities";
+
+const normalizeSettingsTab = (value: string | null): SettingsTab => {
+  switch (value) {
+    case "facilities":
+    case "zones":
+    case "amenities":
+    case "gallery":
+      return "facilities";
+    case "profile":
+    case "general":
+    case "operations":
+    case "hours":
+    case "rules":
+    default:
+      return "profile";
+  }
+};
 
 interface Amenity {
   id: string;
@@ -36,9 +50,20 @@ interface Amenity {
 export default function AdminSettingsPage() {
   const { toast } = useToast();
 
-  const [activeTab, setActiveTab] = useState<
-    "general" | "hours" | "zones" | "amenities" | "gallery" | "rules"
-  >("general");
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
+
+  useEffect(() => {
+    setActiveTab(normalizeSettingsTab(tabParam));
+  }, [tabParam]);
+
+  const handleTabChange = (tab: SettingsTab) => {
+    setActiveTab(tab);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", tab === "profile" ? "/admin/settings" : `/admin/settings?tab=${tab}`);
+    }
+  };
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSaved, setIsSaved] = useState(false);
@@ -325,7 +350,7 @@ export default function AdminSettingsPage() {
             Gym Information & Profile
           </h1>
           <p className="text-xs text-zinc-400 mt-1">
-            Manage center profile, operating hours, workout spaces, amenities, photo gallery, and floor rules
+            Manage gym profile, operations, facilities, amenities, media, and policies
           </p>
         </div>
 
@@ -359,16 +384,12 @@ export default function AdminSettingsPage() {
       {/* Main Navigation Tabs */}
       <div className="flex gap-2 overflow-x-auto pb-1 border-b border-zinc-800 text-xs font-bold scrollbar-none">
         {[
-          { id: "general", label: "Profile & Contact", icon: <Info className="w-4 h-4" /> },
-          { id: "hours", label: "Operating Hours", icon: <Clock className="w-4 h-4" /> },
-          { id: "zones", label: "Workout Zones", icon: <Layers className="w-4 h-4" /> },
-          { id: "amenities", label: "Amenities & Services", icon: <Dumbbell className="w-4 h-4" /> },
-          { id: "gallery", label: "Photo Gallery", icon: <Camera className="w-4 h-4" /> },
-          { id: "rules", label: "Floor Rules & Policies", icon: <ShieldCheck className="w-4 h-4" /> },
+          { id: "profile", label: "Profile & Operations", icon: <MapPin className="w-4 h-4" /> },
+          { id: "facilities", label: "Facilities & Media", icon: <Layers className="w-4 h-4" /> },
         ].map(tab => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
+            onClick={() => handleTabChange(tab.id as SettingsTab)}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl whitespace-nowrap transition-all cursor-pointer ${
               activeTab === tab.id
                 ? "bg-emerald-500 text-zinc-950 font-black shadow-md shadow-emerald-500/20"
@@ -389,36 +410,51 @@ export default function AdminSettingsPage() {
         </div>
       ) : (
         <div className="space-y-6 animate-fade-in">
-          {activeTab === "general" && <GymGeneralTab gymData={gymData} setGymData={setGymData} />}
-          {activeTab === "hours" && <GymHoursTab hours={hours} setHours={setHours} />}
-          {activeTab === "zones" && (
-            <GymZonesTab
-              workoutZones={workoutZones}
-              onOpenCreateZone={handleOpenCreateZone}
-              onOpenEditZone={handleOpenEditZone}
-              onDeleteZone={handleDeleteZone}
-            />
+          {activeTab === "profile" && (
+            <>
+              <section className="space-y-3">
+                <div>
+                  <h2 className="text-sm font-bold text-white">Gym Profile &amp; Location</h2>
+                  <p className="text-xs text-zinc-500">Manage the gym identity, address, map and contact information.</p>
+                </div>
+                <GymGeneralTab
+                  gymData={gymData}
+                  setGymData={setGymData}
+                  hours={hours}
+                  setHours={setHours}
+                  rules={rules}
+                  newRule={newRule}
+                  setNewRule={setNewRule}
+                  onAddRule={handleAddRule}
+                  onDeleteRule={handleDeleteRule}
+                />
+              </section>
+            </>
           )}
-          {activeTab === "amenities" && <GymAmenitiesTab amenities={amenities} onToggleAmenity={handleToggleAmenity} />}
-          {activeTab === "gallery" && (
-            <GymGalleryTab
-              gallery={gallery}
-              setGallery={setGallery}
-              onOpenUploadModal={() => {
-                setImageForm({ title: "", url: "" });
-                setImagePreview(null);
-                setIsImageModalOpen(true);
-              }}
-            />
-          )}
-          {activeTab === "rules" && (
-            <GymRulesTab
-              rules={rules}
-              newRule={newRule}
-              setNewRule={setNewRule}
-              onAddRule={handleAddRule}
-              onDeleteRule={handleDeleteRule}
-            />
+          {activeTab === "facilities" && (
+            <>
+              <section className="space-y-3">
+                <div>
+                  <h2 className="text-sm font-bold text-white">Workout Spaces</h2>
+                  <p className="text-xs text-zinc-500">Manage training areas and equipment information.</p>
+                </div>
+                <GymZonesTab workoutZones={workoutZones} onOpenCreateZone={handleOpenCreateZone} onOpenEditZone={handleOpenEditZone} onDeleteZone={handleDeleteZone} />
+              </section>
+              <section className="space-y-3 border-t border-zinc-800 pt-6">
+                <div>
+                  <h2 className="text-sm font-bold text-white">Amenities &amp; Services</h2>
+                  <p className="text-xs text-zinc-500">Choose the services visible to gym members.</p>
+                </div>
+                <GymAmenitiesTab amenities={amenities} onToggleAmenity={handleToggleAmenity} />
+              </section>
+              <section className="space-y-3 border-t border-zinc-800 pt-6">
+                <div>
+                  <h2 className="text-sm font-bold text-white">Photo Gallery</h2>
+                  <p className="text-xs text-zinc-500">Manage photos displayed for the gym facility.</p>
+                </div>
+                <GymGalleryTab gallery={gallery} setGallery={setGallery} onOpenUploadModal={() => { setImageForm({ title: "", url: "" }); setImagePreview(null); setIsImageModalOpen(true); }} />
+              </section>
+            </>
           )}
         </div>
       )}

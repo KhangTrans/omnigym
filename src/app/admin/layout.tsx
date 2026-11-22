@@ -617,7 +617,7 @@ export default function AdminLayout({
               {/* Quick Check-in Button */}
               <button
                 onClick={() => setIsCheckinOpen(true)}
-                className="h-8 px-3 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
+                className="h-8 px-3 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
               >
                 <Plus className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">Quick Check-in</span>

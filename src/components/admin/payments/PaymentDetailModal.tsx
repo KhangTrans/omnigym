@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   Receipt,
@@ -183,12 +184,12 @@ export function PaymentDetailModal({
     }
   };
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-invoice-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto overscroll-contain"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-hidden overscroll-contain"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
@@ -196,7 +197,7 @@ export function PaymentDetailModal({
       }}
     >
       <div
-        className="bg-[#111622] border border-white/[0.08] rounded-xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100 duration-200 animate-in fade-in-0 zoom-in-95 overscroll-contain"
+        className="bg-[#111622] border border-white/[0.08] rounded-xl w-full max-w-2xl h-[85dvh] max-h-[85dvh] flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100 duration-200 animate-in fade-in-0 zoom-in-95 overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Modal */}
@@ -243,7 +244,7 @@ export function PaymentDetailModal({
         </div>
 
         {/* Content Body */}
-        <div className="p-5 md:p-6 space-y-5 overflow-y-auto flex-1 custom-scrollbar overscroll-contain">
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 md:p-6 space-y-5 custom-scrollbar overscroll-contain">
           {/* Trạng thái Loading */}
           {loading && (
             <div className="space-y-4 py-8">
@@ -495,7 +496,8 @@ export function PaymentDetailModal({
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 export default PaymentDetailModal;

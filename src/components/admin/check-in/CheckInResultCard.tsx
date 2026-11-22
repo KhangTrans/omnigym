@@ -316,7 +316,7 @@ export default function CheckInResultCard({
           <button
             type="button"
             onClick={onReset}
-            className="px-3 py-1.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <span>Next Scan</span>
             <ArrowRight className="w-3.5 h-3.5" />
