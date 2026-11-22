@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   Receipt,
@@ -63,6 +64,7 @@ export function PaymentDetailModal({
   onClose,
 }: PaymentDetailModalProps) {
   const [data, setData] = useState<PaymentDetailData | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -96,15 +98,29 @@ export function PaymentDetailModal({
     }
   }, [isOpen, transactionId, fetchDetail]);
 
-  // Khóa cuộn trang nền khi mở modal
+  // Chỉ tạo Portal sau khi component đã mount ở client để tránh lỗi hydration.
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // Khóa các scroll container phía sau khi mở modal.
   useEffect(() => {
     if (!isOpen) return;
 
-    const originalOverflow = document.body.style.overflow;
+    const main = document.querySelector("main");
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalMainOverflow = main instanceof HTMLElement ? main.style.overflow : null;
+
     document.body.style.overflow = "hidden";
+    if (main instanceof HTMLElement) {
+      main.style.overflow = "hidden";
+    }
 
     return () => {
-      document.body.style.overflow = originalOverflow;
+      document.body.style.overflow = originalBodyOverflow;
+      if (main instanceof HTMLElement && originalMainOverflow !== null) {
+        main.style.overflow = originalMainOverflow;
+      }
     };
   }, [isOpen]);
 
@@ -119,7 +135,7 @@ export function PaymentDetailModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !isMounted) return null;
 
   // Badge trạng thái thanh toán
   const renderStatusBadge = (status?: string) => {
@@ -183,7 +199,7 @@ export function PaymentDetailModal({
     }
   };
 
-  return (
+  const modal = (
     <div
       role="dialog"
       aria-modal="true"
@@ -497,5 +513,7 @@ export function PaymentDetailModal({
       </div>
     </div>
   );
+
+  return createPortal(modal, document.body);
 }
 export default PaymentDetailModal;
