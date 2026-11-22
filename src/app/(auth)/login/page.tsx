@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, AlertCircle, Loader2, Dumbbell, Mail, Lock, Sparkles, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, AlertCircle, Loader2, Dumbbell, Mail, Lock, ArrowRight } from "lucide-react";
 import { useAuth, getRedirectPathByRole } from "../../AuthProvider";
 
 function isSafeRedirect(url: string | null): boolean {
@@ -213,13 +213,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="space-y-6 text-zinc-300">
-      {/* Title & Badge */}
-      <div className="text-center lg:text-left space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>System Portal</span>
-        </div>
+    <div className="space-y-5 text-zinc-300">
+      {/* Title */}
+      <div className="text-center lg:text-left space-y-1">
         <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
           Welcome Back!
         </h2>
@@ -389,7 +385,7 @@ export default function LoginPage() {
         {/* Primary Submit Button */}
         <button
           type="submit"
-          className="w-full h-11 bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-black font-bold text-xs sm:text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 active:scale-[0.99] disabled:opacity-50 cursor-pointer mt-2"
+          className="w-full h-11 bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs sm:text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 active:scale-[0.99] disabled:opacity-50 cursor-pointer mt-2"
           disabled={loading || googleLoading}
         >
           {loading ? (

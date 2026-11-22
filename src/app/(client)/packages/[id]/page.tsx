@@ -13,7 +13,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Clock,
-  Sparkles,
   Calendar,
   AlertCircle,
   RefreshCw,
@@ -378,11 +377,7 @@ function PackageDetailContent({
 
                 <div className="p-3 rounded-lg bg-[#090d14] border border-white/[0.08] space-y-1">
                   <div className="flex items-center gap-1.5 text-zinc-400 text-[11px]">
-                    {isPT ? (
-                      <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
-                    ) : (
-                      <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-                    )}
+                    {isPT && <UserCheck className="w-3.5 h-3.5 text-emerald-400" />}
                     <span>{isPT ? "Training Sessions" : "Sessions"}</span>
                   </div>
                   <div className="text-xs font-semibold text-white tabular-nums">
@@ -426,7 +421,7 @@ function PackageDetailContent({
             <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-5 sm:p-6 space-y-4">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                  <Sparkles className="w-4 h-4" />
+                  {isPT ? <Dumbbell className="w-4 h-4" /> : <BadgeCheck className="w-4 h-4" />}
                 </div>
                 <div>
                   <h2 className="text-base font-semibold text-white">
@@ -521,7 +516,7 @@ function PackageDetailContent({
         </div>
 
         {/* RIGHT COLUMN: PURCHASE & CHECKOUT PANEL */}
-        <div className="lg:col-span-1 lg:sticky lg:top-24 space-y-4">
+        <div className="lg:col-span-1 space-y-4">
           <div className="rounded-xl border border-white/[0.07] bg-[#111622] p-5 sm:p-6 space-y-5">
             <div className="space-y-1 pb-3 border-b border-white/[0.06]">
               <div className="text-[10px] font-medium uppercase tracking-wider text-emerald-400">
@@ -582,7 +577,7 @@ function PackageDetailContent({
               className={`w-full py-3 rounded-lg font-semibold text-xs tracking-wide transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer ${
                 activePackageLimitReached
                   ? "opacity-50 cursor-not-allowed bg-zinc-800 text-zinc-400 border border-zinc-700"
-                  : "bg-zinc-100 hover:bg-white text-zinc-950"
+                  : "bg-emerald-500 hover:bg-emerald-400 text-zinc-950"
               }`}
             >
               <span>

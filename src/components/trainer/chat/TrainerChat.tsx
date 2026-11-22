@@ -13,7 +13,6 @@ import {
   Loader2,
   RefreshCw,
   MessageSquare,
-  Sparkles,
   ExternalLink,
   ArrowLeft,
   Lock,
@@ -363,7 +362,6 @@ export function TrainerChat() {
           <div className="p-4 border-b border-white/[0.07] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
-                <Sparkles className="w-4 h-4" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -595,7 +593,6 @@ export function TrainerChat() {
                 ) : messages.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-48 text-center text-zinc-500 text-xs space-y-2">
                     <div className="w-10 h-10 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-1">
-                      <Sparkles className="w-5 h-5" />
                     </div>
                     <p className="font-semibold text-zinc-300">
                       No conversation history with {activePartner.name} yet.

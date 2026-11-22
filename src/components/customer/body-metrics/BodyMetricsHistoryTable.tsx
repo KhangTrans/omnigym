@@ -10,7 +10,6 @@ import {
   MessageSquare,
   UserCheck,
   Target,
-  Sparkles,
   X,
 } from "lucide-react";
 import {
@@ -332,7 +331,6 @@ export function BodyMetricsHistoryTable({
               {/* Clinical Notes */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                  <Sparkles className="size-3.5 text-amber-400" />
                   <span>Clinical Feedback & Evaluation</span>
                 </label>
                 <div className="p-3.5 rounded-xl bg-zinc-900/40 border border-zinc-800 text-xs text-zinc-200 leading-relaxed whitespace-pre-line">

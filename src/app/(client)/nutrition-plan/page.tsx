@@ -11,7 +11,6 @@ import {
   History,
   UserPlus,
   ArrowRight,
-  Sparkles,
   Clock,
   X,
   ChevronRight,
@@ -276,7 +275,6 @@ export default function NutritionPlanPage() {
                 {activePlan.notes && (
                   <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 space-y-1.5">
                     <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
-                      <Sparkles className="h-4 w-4 text-emerald-400" />
                       <span>Trainer Guidelines & Instructions</span>
                     </div>
                     <p className="text-xs leading-relaxed text-zinc-300 whitespace-pre-line pl-6">

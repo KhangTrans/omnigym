@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   CreditCard,
@@ -9,8 +10,7 @@ import {
   AlertCircle,
   Calendar,
   CheckCircle2,
-  Sparkles,
-} from "lucide-react";
+  } from "lucide-react";
 import { MembershipPackage } from "./types";
 import { api } from "@/lib/api-client";
 
@@ -218,9 +218,9 @@ export default function CreateMembershipPackageModal({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#0b1322] border border-zinc-800 rounded-2xl w-full max-w-2xl overflow-hidden flex flex-col shadow-2xl animate-scale-up text-zinc-300">
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+      <div className="bg-[#0b1322] border border-zinc-800 rounded-2xl w-full max-w-2xl h-[90vh] max-h-[90vh] overflow-hidden flex flex-col shadow-2xl animate-scale-up text-zinc-300">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800/80 bg-[#0e172a]/60">
           <div className="flex items-center gap-3">
@@ -246,7 +246,7 @@ export default function CreateMembershipPackageModal({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto max-h-[82vh]">
+        <form onSubmit={handleSubmit} className="min-h-0 flex-1 p-6 space-y-4 overflow-y-auto">
           {/* Error Alert */}
           {formError && (
             <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-start gap-2.5">
@@ -490,6 +490,7 @@ export default function CreateMembershipPackageModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -5,7 +5,6 @@ import {
   Dumbbell,
   Target,
   PackageCheck,
-  Sparkles,
   Loader2,
   Activity,
   AlertTriangle,
@@ -388,7 +387,6 @@ export function AiPlanSetupCard({
           </>
         ) : (
           <>
-            <Sparkles className="mr-2 size-4 text-zinc-950" />
             Generate Smart Workout Plan
           </>
         )}

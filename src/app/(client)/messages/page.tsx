@@ -10,7 +10,6 @@ import {
   Check,
   CheckCheck,
   User,
-  Sparkles,
   X,
   Loader2,
   RefreshCw,
@@ -369,7 +368,6 @@ function ChatContent() {
         <div className="p-4 border-b border-white/[0.08] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <Sparkles className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -602,7 +600,6 @@ function ChatContent() {
               ) : messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-64 text-center text-zinc-400 space-y-2">
                   <div className="w-12 h-12 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-emerald-400 mb-2">
-                    <Sparkles className="w-6 h-6" />
                   </div>
                   <h4 className="text-sm font-semibold text-white">
                     Start a conversation with {activePartner.name}

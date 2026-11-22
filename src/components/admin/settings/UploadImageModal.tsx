@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { createPortal } from "react-dom";
 import { Camera, Upload, X } from "lucide-react";
 
 interface UploadImageModalProps {
@@ -26,8 +27,8 @@ export default function UploadImageModal({
 }: UploadImageModalProps) {
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
       <div
         className="absolute inset-0 bg-black/80 backdrop-blur-md"
         onClick={onClose}
@@ -124,13 +125,14 @@ export default function UploadImageModal({
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-all cursor-pointer"
+              className="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-all cursor-pointer"
             >
               Save Image
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

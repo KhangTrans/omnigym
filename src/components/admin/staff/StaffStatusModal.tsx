@@ -125,7 +125,7 @@ export default function StaffStatusModal({
               className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all shadow-xs flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer ${
                 isLocking
                   ? "bg-rose-600 hover:bg-rose-500 text-white"
-                  : "bg-zinc-100 hover:bg-white text-zinc-950"
+                  : "bg-emerald-500 hover:bg-emerald-400 text-zinc-950"
               }`}
             >
               {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}

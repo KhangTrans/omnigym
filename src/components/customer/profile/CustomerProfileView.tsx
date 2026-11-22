@@ -469,7 +469,7 @@ export default function CustomerProfileView() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-12 animate-fade-in text-zinc-100">
+    <div className="max-w-7xl mx-auto space-y-6 pb-12 animate-fade-in text-zinc-100">
       {/* Toast Alert */}
       {successToast && (
         <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-[#111622] border border-emerald-500/30 text-emerald-400 px-4 py-3 rounded-lg shadow-xl animate-slide-in">
@@ -491,9 +491,9 @@ export default function CustomerProfileView() {
       />
 
       {/* 2. SETTINGS TABS WORKFLOW */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6 items-start">
         {/* Navigation Sidebar menu - Desktop only */}
-        <div className="hidden lg:block bg-[#111622] border border-white/[0.08] rounded-xl p-2 space-y-1 lg:col-span-1 shadow-md">
+        <div className="hidden lg:block bg-[#111622] border border-white/[0.08] rounded-xl p-2 space-y-1 shadow-md">
           <button
             onClick={() => setActiveTab("personal")}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -844,7 +844,7 @@ export default function CustomerProfileView() {
         )}
 
         {/* Tab contents window */}
-        <div className="lg:col-span-3">
+        <div className="min-w-0 lg:col-span-1">
           <div key={activeTab} className="animate-tab-enter">
             {/* TAB 1: PERSONAL INFO */}
             {activeTab === "personal" && (

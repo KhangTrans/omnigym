@@ -5,7 +5,6 @@ import {
   Dumbbell,
   Calendar,
   Target,
-  Sparkles,
   CheckCircle2,
   Clock,
   Award,
@@ -18,7 +17,7 @@ interface RoadmapHeaderProps {
 }
 
 export function RoadmapHeader({ roadmap }: RoadmapHeaderProps) {
-  const { planName, goal, durationWeeks, version, isAiGenerated, trainer, progress } = roadmap;
+  const { planName, goal, durationWeeks, version, trainer, progress } = roadmap;
 
   // Protect against division by zero and NaN%
   const total = progress.totalSessions || 0;
@@ -28,9 +27,6 @@ export function RoadmapHeader({ roadmap }: RoadmapHeaderProps) {
 
   return (
     <div className="w-full overflow-hidden rounded-2xl bg-zinc-900/90 border border-zinc-800/80 shadow-xl backdrop-blur-sm">
-      {/* Top Banner Accent */}
-      <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600" />
-
       <div className="p-5 sm:p-6 lg:p-7 space-y-6">
         {/* Main Info Row */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -44,12 +40,6 @@ export function RoadmapHeader({ roadmap }: RoadmapHeaderProps) {
               <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700/60">
                 {version || "v1.0"}
               </span>
-              {isAiGenerated && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-purple-500/10 text-purple-300 border border-purple-500/20">
-                  <Sparkles className="w-3 h-3 shrink-0" />
-                  AI Recommendation
-                </span>
-              )}
             </div>
 
             <h1
@@ -171,7 +161,7 @@ export function RoadmapHeader({ roadmap }: RoadmapHeaderProps) {
           <div className="w-full h-3 rounded-full bg-zinc-800/80 overflow-hidden p-0.5 border border-zinc-700/50">
             <div
               className={cn(
-                "h-full rounded-full transition-all duration-700 ease-out bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_12px_rgba(16,185,129,0.35)]"
+                "h-full rounded-full transition-all duration-700 ease-out bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.35)]"
               )}
               style={{ width: `${percentage}%` }}
             />

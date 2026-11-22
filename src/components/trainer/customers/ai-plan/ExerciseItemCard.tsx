@@ -9,7 +9,6 @@ import {
   ArrowUp,
   ArrowDown,
   Trash2,
-  Sparkles,
   Plus,
   Info,
   MoreVertical,
@@ -94,7 +93,6 @@ export function ExerciseItemCard({
                 </span>
               ) : (
                 <span className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/[0.05] text-zinc-400 border border-white/[0.08] flex items-center gap-1 shrink-0">
-                  <Sparkles className="size-2.5 text-emerald-400" />
                   AI
                 </span>
               )}

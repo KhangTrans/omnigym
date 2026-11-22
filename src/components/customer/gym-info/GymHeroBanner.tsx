@@ -6,7 +6,6 @@ import {
   Edit3,
   MapPin,
   Phone,
-  Sparkles,
   Navigation,
   Activity,
   Thermometer,
@@ -98,8 +97,7 @@ export default function GymHeroBanner({
             <button
               onClick={onOpenBooking}
               className="w-full sm:w-auto justify-center px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4" /> Book Free Trial
+            > Book Free Trial
             </button>
 
             <a

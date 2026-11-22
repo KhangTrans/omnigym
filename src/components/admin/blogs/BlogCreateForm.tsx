@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
-  Sparkles,
   Link2,
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
@@ -250,11 +249,7 @@ export function BlogCreateForm() {
               onClick={() => handleAction("PUBLISHED")}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 shadow-md shadow-emerald-950/20 transition cursor-pointer"
             >
-              {isSubmitting ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Sparkles className="w-3.5 h-3.5" />
-              )}
+              {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Publish Now
             </button>
           )}
@@ -265,7 +260,6 @@ export function BlogCreateForm() {
       {hasRestoredDraft && (
         <div className="flex items-center justify-between p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs text-emerald-300">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
             <span>Auto-restored your unsaved draft so you do not lose your progress.</span>
           </div>
           <button

@@ -10,7 +10,6 @@ import {
   Activity,
   CheckCircle2,
   Clock,
-  Sparkles,
   Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -205,8 +204,7 @@ export function CustomerPlateauBanner() {
 
               {/* Science-based Recovery Recommendation */}
               <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5 space-y-1.5">
-                <h4 className="font-semibold text-zinc-400 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-                  <Sparkles className="size-3.5 text-amber-400" /> Sports Science Recommendation
+                <h4 className="font-semibold text-zinc-400 uppercase tracking-wider text-[11px] flex items-center gap-1.5"> Sports Science Recommendation
                 </h4>
                 <p className="text-zinc-300 leading-relaxed text-xs">
                   {selectedAlert.systemRecommendation}

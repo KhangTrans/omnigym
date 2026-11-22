@@ -19,7 +19,7 @@ export default function GymRulesTab({
   onDeleteRule,
 }: GymRulesTabProps) {
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="w-full space-y-6">
       <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 shadow-xs space-y-4">
         <h3 className="text-xs font-semibold text-white uppercase tracking-wider flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />

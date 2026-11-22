@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import {
   X,
   Mail,
-  Sparkles,
   Loader2,
 } from "lucide-react";
 import { Staff, AccountStatus, Gender } from "./types";
@@ -374,8 +373,7 @@ export default function StaffFormModal({
                         setFormData((p) => ({ ...p, staffCode: generateRandomStaffCode() }))
                       }
                       className="text-[11px] text-emerald-400 hover:text-emerald-300 font-medium flex items-center gap-1 cursor-pointer"
-                    >
-                      <Sparkles className="w-3 h-3" /> Auto-code
+                    > Auto-code
                     </button>
                   )}
                 </div>
@@ -535,7 +533,7 @@ export default function StaffFormModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-semibold rounded-xl bg-zinc-100 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed text-zinc-950 shadow-xs transition-all flex items-center gap-2 cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-zinc-950 shadow-xs transition-all flex items-center gap-2 cursor-pointer"
             >
               {isSubmitting ? (
                 <>

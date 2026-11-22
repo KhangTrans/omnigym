@@ -7,7 +7,6 @@ import {
   Receipt,
   CreditCard,
   RotateCcw,
-  Sparkles,
   ArrowUpRight,
   ShieldCheck,
 } from "lucide-react";

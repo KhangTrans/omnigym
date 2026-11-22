@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
-import { RefreshCw, Sparkles, Calendar, PackagePlus } from "lucide-react";
+import { RefreshCw, PackagePlus } from "lucide-react";
 
 import { Avatar, ButtonLink, OPage, TextLink } from "@/components/ops/kit";
 import { DataTable, type Column } from "@/components/shared/DataTable";
@@ -90,14 +90,14 @@ export function TrainerCustomers() {
     {
       key: "customer",
       header: "Client",
-      className: "min-w-[190px]",
+      className: "w-[18%] min-w-0",
       sortable: true,
       value: (c) => c.fullName,
       cell: (c) => (
         <div className="flex items-center gap-3">
           <Avatar name={c.fullName} className="size-8 text-xs shrink-0" />
           <div className="flex flex-col min-w-0">
-            <TextLink to="/trainer/customers/$id" params={{ id: c.customerId || c.id }} className="truncate font-semibold">
+            <TextLink to="/trainer/customers/$id" params={{ id: c.customerId || c.id }} className="block truncate font-semibold">
               {c.fullName}
             </TextLink>
             <span className="text-[11px] font-mono text-zinc-400">
@@ -110,7 +110,7 @@ export function TrainerCustomers() {
     {
       key: "package",
       header: "Package",
-      className: "min-w-[220px]",
+      className: "w-[18%] min-w-0",
       value: (c) => c.packageName,
       cell: (c) => {
         const hasExtra =
@@ -126,7 +126,7 @@ export function TrainerCustomers() {
 
         return (
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-medium text-zinc-200">{c.packageName}</span>
+            <span className="min-w-0 break-words font-medium text-zinc-200">{c.packageName}</span>
             {hasExtra && (
               <span
                 title={extraTooltip}
@@ -143,6 +143,7 @@ export function TrainerCustomers() {
     {
       key: "progress",
       header: "Progress",
+      className: "w-[18%] min-w-0",
       sortable: true,
       value: (c) => c.progressPercentage,
       cell: (c) => (
@@ -150,17 +151,18 @@ export function TrainerCustomers() {
           completedSessions={c.completedSessions}
           totalSessions={c.totalSessions}
           progressPercentage={c.progressPercentage}
+          className="w-full min-w-0"
         />
       ),
     },
     {
       key: "duration",
       header: "Duration",
-      className: "whitespace-nowrap min-w-[190px]",
+      className: "w-[18%] min-w-0",
       sortable: true,
       value: (c) => c.startDate,
       cell: (c) => (
-        <div className="text-xs text-zinc-300 whitespace-nowrap">
+        <div className="text-xs text-zinc-300 break-words">
           <span>{formatDate(c.startDate)}</span>
           <span className="mx-1 text-zinc-500">➔</span>
           <span>{formatDate(c.endDate)}</span>
@@ -168,35 +170,9 @@ export function TrainerCustomers() {
       ),
     },
     {
-      key: "weight",
-      header: "Weight",
-      className: "whitespace-nowrap",
-      sortable: true,
-      value: (c) => c.latestWeight ?? 0,
-      cell: (c) => (
-        <span className="text-xs text-zinc-300 whitespace-nowrap">
-          {c.latestWeight != null
-            ? `${c.latestWeight.toFixed(1)} kg`
-            : "Not recorded"}
-        </span>
-      ),
-    },
-    {
-      key: "lastSession",
-      header: "Last Session",
-      className: "whitespace-nowrap",
-      sortable: true,
-      value: (c) => c.lastSessionDate || "",
-      cell: (c) => (
-        <span className="text-xs text-zinc-300 whitespace-nowrap">
-          {c.lastSessionDate ? formatDate(c.lastSessionDate) : "No sessions yet"}
-        </span>
-      ),
-    },
-    {
       key: "status",
       header: "Status",
-      className: "whitespace-nowrap",
+      className: "w-[12%] min-w-0",
       cell: (c) => (
         <CustomerStatusBadge
           status={c.status}
@@ -207,27 +183,17 @@ export function TrainerCustomers() {
     {
       key: "actions",
       header: "Actions",
-      className: "whitespace-nowrap min-w-[170px]",
+      className: "w-[12%] min-w-0",
       cell: (c) => {
         const customerId = c.customerId || c.id;
         return (
-          <div className="flex items-center gap-1.5 whitespace-nowrap">
-            <ButtonLink
-              to="/trainer/customers/$id?tab=training"
-              params={{ id: customerId }}
-              variant="outline"
-              className="h-7 px-2 border-emerald-500/30 bg-emerald-950/20 text-emerald-300 hover:bg-emerald-500/20 hover:text-emerald-200 text-xs flex items-center gap-1 shrink-0 cursor-pointer"
-            >
-              <Calendar className="size-3 text-emerald-400" />
-              <span>Schedule</span>
-            </ButtonLink>
+          <div className="flex flex-wrap items-center gap-1.5">
             <ButtonLink
               to="/trainer/customers/$id/ai-plan"
               params={{ id: customerId }}
               variant="outline"
               className="h-7 px-2 border-cyan-500/30 bg-cyan-950/20 text-cyan-300 hover:bg-cyan-500/20 hover:text-cyan-200 text-xs flex items-center gap-1 shrink-0 cursor-pointer"
             >
-              <Sparkles className="size-3 text-cyan-400" />
               <span>AI Plan</span>
             </ButtonLink>
           </div>
@@ -285,6 +251,7 @@ export function TrainerCustomers() {
                 match: (c, v) => c.status === v,
               },
             ]}
+            fitToContainer
             rowId={(c) => `customer-row-${c.customerCode || c.customerId}`}
             rowClassName={(c) => {
               const isMatch = highlightId && (

@@ -14,7 +14,6 @@ import {
   Loader2,
   ShieldCheck,
   Check,
-  Sparkles,
   ArrowRight,
   Clock,
 } from "lucide-react";
@@ -662,7 +661,6 @@ export default function AssessmentWizard() {
       {hasVisitedSummary && currentStep < 3 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-200">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 shrink-0 text-emerald-400" />
             <span>
               You are editing information. Once updated, you can submit directly or return to review at Step 4.
             </span>

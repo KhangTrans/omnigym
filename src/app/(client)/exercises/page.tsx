@@ -6,7 +6,6 @@ import useSWR from "swr";
 import {
   Dumbbell,
   Search,
-  Sparkles,
   Layers,
   ChevronLeft,
   ChevronRight,

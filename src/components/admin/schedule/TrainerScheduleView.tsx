@@ -24,7 +24,6 @@ import {
   Inbox,
   Loader2,
   History,
-  Sparkles,
   ShieldAlert,
 } from "lucide-react";
 import Link from "next/link";

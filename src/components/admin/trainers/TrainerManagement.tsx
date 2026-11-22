@@ -10,7 +10,6 @@ import {
   Star,
   ShieldCheck,
   Users,
-  Sparkles,
   Inbox,
   Loader2,
   Check,
@@ -242,7 +241,6 @@ export default function TrainerManagement() {
       value: "PENDING",
       label: "Pending",
       color: "text-amber-400",
-      icon: <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />,
     },
     {
       value: "REJECTED",
@@ -275,7 +273,6 @@ export default function TrainerManagement() {
       value: "JUNIOR",
       label: "Junior",
       color: "text-emerald-300",
-      icon: <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />,
     },
   ];
 
@@ -631,7 +628,6 @@ export default function TrainerManagement() {
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold border bg-emerald-500/10 border-emerald-500/25 text-emerald-300 whitespace-nowrap">
-                              <Sparkles className="w-3 h-3 text-emerald-400 shrink-0" />
                               <span>Junior</span>
                             </span>
                           )}
@@ -669,7 +665,6 @@ export default function TrainerManagement() {
                             </span>
                           ) : pt.approvalStatus === "PENDING" ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border bg-amber-500/10 border-amber-500/20 text-amber-400 whitespace-nowrap">
-                              <Sparkles className="w-3 h-3 shrink-0" />
                               <span>Pending</span>
                             </span>
                           ) : (
@@ -857,7 +852,6 @@ export default function TrainerManagement() {
                       </td>
                       <td className="py-3.5 px-4 text-center">
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-amber-500/10 border-amber-500/30 text-amber-400">
-                          <Sparkles className="w-3.5 h-3.5 shrink-0" />
                           <span>Pending</span>
                         </span>
                       </td>

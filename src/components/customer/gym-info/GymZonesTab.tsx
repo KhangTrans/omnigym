@@ -3,7 +3,6 @@
 import React from "react";
 import {
   Layers,
-  Sparkles,
   CheckCircle2,
   ChevronRight,
   Dumbbell,
@@ -45,7 +44,7 @@ export default function GymZonesTab({
       case "wifi":
         return <Wifi className="w-4 h-4 text-cyan-400" />;
       default:
-        return <Sparkles className="w-4 h-4 text-emerald-400" />;
+        return;
     }
   };
 
