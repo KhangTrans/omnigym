@@ -3,15 +3,15 @@
 import React from "react";
 import { Search, X } from "lucide-react";
 
-interface KnowledgeHeaderProps {
+interface BlogHeaderProps {
   searchQuery: string;
   onSearchChange: (value: string) => void;
 }
 
-export function KnowledgeHeader({
+export function BlogHeader({
   searchQuery,
   onSearchChange,
-}: KnowledgeHeaderProps) {
+}: BlogHeaderProps) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
       <div>

@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Clock, BookOpen, ArrowUpRight, Calendar } from "lucide-react";
-import { PublicBlogArticle, estimateReadTime } from "./types";
+import { BookOpen, ArrowUpRight, Calendar } from "lucide-react";
+import { PublicBlogArticle } from "./types";
 import { formatDate } from "@/lib/format";
 
 interface FeaturedArticleCardProps {
@@ -12,7 +12,6 @@ interface FeaturedArticleCardProps {
 
 export function FeaturedArticleCard({ article }: FeaturedArticleCardProps) {
   const [imageError, setImageError] = useState(false);
-  const readTime = estimateReadTime(article.content);
   const formattedDate = formatDate(article.createdAt);
 
   return (
@@ -26,7 +25,7 @@ export function FeaturedArticleCard({ article }: FeaturedArticleCardProps) {
       </div>
 
       <Link
-        href={`/knowledge/${article.slug}`}
+        href={`/blog/${article.slug}`}
         className="group relative rounded-2xl overflow-hidden border border-white/[0.08] bg-[#111622] hover:border-emerald-500/30 transition-all duration-300 shadow-lg block w-full cursor-pointer"
       >
         <div className="grid grid-cols-1 md:grid-cols-12 min-h-[300px]">
@@ -59,11 +58,7 @@ export function FeaturedArticleCard({ article }: FeaturedArticleCardProps) {
                 <span className="px-2.5 py-0.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 text-emerald-400 text-[10px] font-semibold uppercase tracking-wider">
                   {article.category}
                 </span>
-                <span className="text-[10px] text-zinc-400 font-medium uppercase tracking-wide flex items-center gap-1">
-                  <Clock className="w-3 h-3 text-zinc-500" />
-                  {readTime} read
-                </span>
-                <span className="text-[10px] text-zinc-500 font-medium flex items-center gap-1">
+                <span className="text-[10px] text-zinc-400 font-medium flex items-center gap-1">
                   <Calendar className="w-3 h-3 text-zinc-500" />
                   {formattedDate}
                 </span>
@@ -85,12 +80,8 @@ export function FeaturedArticleCard({ article }: FeaturedArticleCardProps) {
               )}
             </div>
 
-            {/* Footer with Date/Read time & Read Action */}
-            <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs text-zinc-400 font-medium">
-                <span className="text-[11px] text-zinc-500">Published on {formattedDate}</span>
-              </div>
-
+            {/* Footer with Read Action */}
+            <div className="pt-4 border-t border-white/[0.06] flex items-center justify-end">
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 group-hover:text-emerald-300 transition-colors shrink-0">
                 Read Article
                 <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   Star,
@@ -63,11 +64,24 @@ export const TrainerReviewDetailModal: React.FC<TrainerReviewDetailModalProps> =
   reviewDetail,
   onClose,
 }) => {
-  if (!isOpen) return null;
+  const [mounted, setMounted] = useState(false);
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100 max-h-[90vh] flex flex-col">
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!isOpen || !mounted) return null;
+
+  const modalContent = (
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm animate-fade-in"
+      style={{ isolation: "isolate" }}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-[#111622] border border-white/[0.08] rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100 max-h-[88vh] flex flex-col my-auto"
+      >
         {/* Header */}
         <div className="p-5 border-b border-white/[0.06] flex items-center justify-between bg-[#111622]">
           <div className="flex items-center gap-3">
@@ -300,4 +314,6 @@ export const TrainerReviewDetailModal: React.FC<TrainerReviewDetailModalProps> =
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 };

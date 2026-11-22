@@ -1,7 +1,10 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { TrainerPlanPublish } from "@/components/trainer";
-
-export default function TrainerPlanPublishPage() {
-  return <TrainerPlanPublish />;
+export default async function TrainerPlanPublishPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  redirect(`/trainer/lesson-plans/${id}`);
 }

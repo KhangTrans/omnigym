@@ -77,10 +77,10 @@ export function RefundSummaryCards({
       activeBorderColor: "border-amber-500 ring-1 ring-amber-500/50",
     },
     {
-      title: "Approved",
+      title: "Awaiting Admin",
       status: "APPROVED",
       value: stats ? formatNumber(stats.approved) : "0",
-      description: "Awaiting Admin payout",
+      description: "Pre-approved; awaiting Admin action",
       icon: CheckCircle2,
       badge: null,
       color: "text-emerald-400",

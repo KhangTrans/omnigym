@@ -52,6 +52,7 @@ export function RefundDetailModal({
   const roles = (user?.roles || []).map((r) => r.toUpperCase());
   const allRoles = Array.from(new Set([role, ...roles]));
   const isAdmin = allRoles.includes("ADMIN") || allRoles.includes("SYSTEM_ADMIN");
+  const isManager = allRoles.includes("MANAGER");
 
   const [detail, setDetail] = useState<RefundDetail | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -98,6 +99,18 @@ export function RefundDetailModal({
     fetchDetail();
   }, [isOpen, refundId]);
 
+  const refreshDetail = async () => {
+    if (!refundId) return;
+    try {
+      const res = await api.get<RefundDetail | { data: RefundDetail }>(`/api/payments/refund-requests/${refundId}`);
+      setDetail(res && "data" in res && res.data ? res.data : (res as RefundDetail));
+      onReviewed?.();
+    } catch {
+      setDetail(null);
+      setError("Could not refresh the request. Close and reopen it to check its status.");
+    }
+  };
+
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
     toast.success(`Copied ${label}: ${text}`);
@@ -133,7 +146,7 @@ export function RefundDetailModal({
       if (action === "APPROVE") {
         toast.success("Refund request pre-approved successfully.");
       } else {
-        toast.warning("Refund request rejected. Customer has been notified.");
+        toast.warning("Refund request rejected.");
       }
 
       onReviewed?.();
@@ -143,6 +156,7 @@ export function RefundDetailModal({
           ? err.message
           : "Failed to process review. Please try again.";
       toast.error(msg);
+      await refreshDetail();
     } finally {
       setSubmittingAction(null);
     }
@@ -167,6 +181,10 @@ export function RefundDetailModal({
       }
     }
 
+    if (action === "PROCESS" && !detail.paymentRecordReady) {
+      toast.error("Reconcile the payment record before transferring or recording the refund.");
+      return;
+    }
     setSubmittingDisbursement(action);
     try {
       const payload = {
@@ -187,7 +205,7 @@ export function RefundDetailModal({
       setNoteText("");
 
       if (action === "PROCESS") {
-        toast.success("Refund payout disbursed successfully. Member contract cancelled.");
+        toast.success("Refund recorded using the bank reference provided.");
       } else {
         toast.warning("Refund payout rejected.");
       }
@@ -198,7 +216,10 @@ export function RefundDetailModal({
         err instanceof ApiError
           ? err.message
           : "Failed to process payout. Please try again.";
-      toast.error(msg);
+      toast.error(action === "PROCESS"
+        ? `${msg} Check the request status and reconcile the bank reference before taking further action. Do not transfer again without checking.`
+        : msg);
+      await refreshDetail();
     } finally {
       setSubmittingDisbursement(null);
     }
@@ -250,7 +271,7 @@ export function RefundDetailModal({
                 Refund Request Audit & Details
               </DialogTitle>
               <DialogDescription className="text-xs text-zinc-400">
-                Audit member contract, usage log, financial settlement, and execute disbursement.
+                Review the request, usage information and manually recorded payment details.
               </DialogDescription>
             </DialogHeader>
           </div>
@@ -284,7 +305,7 @@ export function RefundDetailModal({
                       ) : (
                         <ShieldAlert className="w-4 h-4 text-amber-400" />
                       )}
-                      Audit Verification Checklist
+                      Current Usage & Purchase Information
                     </span>
                     <span
                       className={`font-bold px-2 py-0.5 rounded text-[10px] ${
@@ -293,7 +314,7 @@ export function RefundDetailModal({
                           : "bg-amber-500/20 text-amber-300"
                       }`}
                     >
-                      {detail.isAuditPassed ? "Passed All Rules" : "Requires Verification"}
+                      {detail.isAuditPassed ? "Check before proceeding" : "Requires verification"}
                     </span>
                   </div>
 
@@ -317,7 +338,7 @@ export function RefundDetailModal({
                       <span>
                         {detail.packageType === "PT"
                           ? `Used sessions: ${detail.usedSessions} / ${detail.totalSessions}`
-                          : `Gym check-in visits: ${detail.workoutSessionsCount}`}
+                          : `Customer check-ins since package start: ${detail.workoutSessionsCount}`}
                       </span>
                     </div>
                   </div>
@@ -383,7 +404,7 @@ export function RefundDetailModal({
                     <h4 className="font-semibold text-zinc-400 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
                       <Building2 className="w-3.5 h-3.5 text-zinc-400" /> Beneficiary Bank Account
                     </h4>
-                    {isAdmin && (
+                    {isAdmin && isApproved && detail.paymentRecordReady && (
                       <Button
                         type="button"
                         size="sm"
@@ -396,6 +417,11 @@ export function RefundDetailModal({
                       </Button>
                     )}
                   </div>
+                  {isAdmin && isApproved && detail.paymentRecordReady && (
+                    <p className="text-[11px] text-amber-300">
+                      Opening VietQR sends the beneficiary&apos;s bank details, amount and transfer memo to an external QR service.
+                    </p>
+                  )}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <div>
                       <span className="text-zinc-400 block text-[10px]">Bank Name</span>
@@ -492,14 +518,23 @@ export function RefundDetailModal({
                     )}
                     {detail.processedAt && (
                       <p className="text-[11px] text-zinc-500">
-                        Disbursed at: {formatDateTime(detail.processedAt)}
+                        Processed at: {formatDateTime(detail.processedAt)}
                       </p>
                     )}
                   </div>
                 )}
 
+                {isPending && isAdmin && !isManager && (
+                  <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-amber-300">Awaiting Manager review. This request is read-only for Admin.</div>
+                )}
+                {isApproved && isAdmin && (
+                  <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-amber-300">
+                    Transfers are manual. Verify the current request, eligibility and payment records before transferring. QR does not confirm payment.
+                    {!detail.paymentRecordReady && " Payment records require reconciliation before transferring or recording the refund."}
+                  </div>
+                )}
                 {/* 7A. Tier 1 Review Note for MANAGER when PENDING */}
-                {isPending && !isAdmin && (
+                {isPending && isManager && (
                   <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5 space-y-2">
                     <label className="font-semibold text-zinc-300 text-[11px] uppercase tracking-wider block">
                       Review Note / Rejection Reason
@@ -514,7 +549,7 @@ export function RefundDetailModal({
                 )}
 
                 {/* 7B. Streamlined Admin Inputs (Khi ADMIN xem đơn PENDING hoặc APPROVED) */}
-                {(isPending || isApproved) && isAdmin && (
+                {isApproved && isAdmin && (
                   <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5 space-y-2.5">
                     <div className="space-y-1">
                       <label className="text-[11px] font-semibold text-zinc-300">
@@ -562,7 +597,7 @@ export function RefundDetailModal({
 
           {/* Footer Actions */}
           {/* Footer for Manager when PENDING */}
-          {isPending && !isAdmin && (
+          {isPending && isManager && (
             <div className="p-4 border-t border-zinc-800/80 bg-zinc-900/40 flex items-center justify-end gap-2.5">
               <Button
                 type="button"
@@ -597,7 +632,7 @@ export function RefundDetailModal({
           )}
 
           {/* Footer for Admin (Cả khi PENDING hoặc APPROVED): Tối giản chỉ có Reject và Disburse Payout */}
-          {(isPending || isApproved) && isAdmin && (
+          {isApproved && isAdmin && (
             <div className="p-4 border-t border-zinc-800/80 bg-zinc-900/40 flex items-center justify-end gap-2.5">
               <Button
                 type="button"
@@ -617,7 +652,7 @@ export function RefundDetailModal({
               <Button
                 type="button"
                 size="sm"
-                disabled={isBusy}
+                disabled={isBusy || !detail?.paymentRecordReady}
                 onClick={() => handleDisburse("PROCESS")}
                 className="h-8.5 px-4 text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold gap-1.5 cursor-pointer rounded-lg shadow-sm shadow-emerald-950"
               >
@@ -626,7 +661,7 @@ export function RefundDetailModal({
                 ) : (
                   <CheckCircle2 className="w-3.5 h-3.5" />
                 )}
-                <span>Disburse Payout</span>
+                <span>Record Refund</span>
               </Button>
             </div>
           )}
@@ -634,11 +669,13 @@ export function RefundDetailModal({
       </Dialog>
 
       {/* VietQR Quick Payout Modal */}
-      <VietQrModal
-        isOpen={showVietQrModal}
-        onClose={() => setShowVietQrModal(false)}
-        detail={detail}
-      />
+      {showVietQrModal && isAdmin && isApproved && (
+        <VietQrModal
+          isOpen={showVietQrModal}
+          onClose={() => setShowVietQrModal(false)}
+          detail={detail}
+        />
+      )}
 
       {/* Lightbox Modal */}
       {showImagePreview && detail?.proofUrl && (

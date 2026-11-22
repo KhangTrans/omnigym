@@ -292,7 +292,7 @@ export function TrainerCustomerDetail() {
         <div className="mb-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
           <span>
-            Displaying mock preview data as connection to server failed ({error?.message || "Query error"}).
+            Unable to load client data from server ({error?.message || "Connection error"}).
           </span>
         </div>
       )}

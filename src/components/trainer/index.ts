@@ -4,7 +4,7 @@
  * =====================================================================
  * Cấu trúc module chuẩn cho phân hệ Huấn luyện viên (Trainer).
  * Mỗi màn hình được phân loại theo đúng nghiệp vụ để dễ dàng thay thế
- * mock data bằng API thực tế (Fetch / React Query / Server Actions).
+ * các tính năng cho Huấn luyện viên (Personal Trainer).
  */
 
 // Helper hooks
@@ -29,7 +29,6 @@ export { TrainerLessonPlanDetail } from "./lesson-plans/TrainerLessonPlanDetail"
 export { PlanBuilder } from "./lesson-plans/TrainerLessonPlanBuilder";
 export { TrainerLessonPlanCreate } from "./lesson-plans/TrainerLessonPlanCreate";
 export { TrainerLessonPlanEdit } from "./lesson-plans/TrainerLessonPlanEdit";
-export { TrainerPlanPublish } from "./lesson-plans/TrainerPlanPublish";
 export { TrainerPlanVersions } from "./lesson-plans/TrainerPlanVersions";
 
 // 5. Thư viện bài tập (Exercises)

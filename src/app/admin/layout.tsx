@@ -12,11 +12,9 @@ import {
   User,
   CreditCard,
   CalendarRange,
-  CircleDollarSign,
   BookOpen,
   Settings,
   Menu,
-  Search,
   Bell,
   Plus,
   X,
@@ -215,12 +213,6 @@ export default function AdminLayout({
             <TrendingUp className="w-4 h-4 text-emerald-400" />
           ),
           roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
-        },
-        {
-          name: "Revenue & Commissions",
-          href: "/admin/billing",
-          icon: <CircleDollarSign className="w-4 h-4" />,
-          roles: ["MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },
         {
           name: "Facilities & Equipment",
@@ -622,19 +614,6 @@ export default function AdminLayout({
             </div>
 
             <div className="flex items-center gap-2.5 sm:gap-3">
-              {/* Search Box */}
-              <div className="hidden lg:flex items-center gap-2 px-2.5 py-1.5 border border-zinc-800 rounded-lg bg-zinc-900/70 text-xs text-zinc-400 w-44 focus-within:w-60 focus-within:border-zinc-700 transition-all">
-                <Search className="w-3.5 h-3.5 text-zinc-500" />
-                <input
-                  type="text"
-                  placeholder="Quick search..."
-                  className="bg-transparent border-none text-xs text-zinc-200 focus:outline-none placeholder-zinc-500 w-full"
-                />
-                <kbd className="hidden sm:inline-block px-1 py-0.5 text-[9px] font-mono text-zinc-500 bg-zinc-800 rounded border border-zinc-700/60">
-                  ⌘K
-                </kbd>
-              </div>
-
               {/* Quick Check-in Button */}
               <button
                 onClick={() => setIsCheckinOpen(true)}

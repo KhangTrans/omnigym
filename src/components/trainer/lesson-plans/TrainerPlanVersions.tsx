@@ -85,6 +85,11 @@ export function TrainerPlanVersions() {
   });
 
   const currentPlan = versions.find((v) => v.isCurrent) || versions[0];
+  const latestVersion = versions.reduce<PlanVersionItem | null>(
+    (latest, version) =>
+      !latest || version.version > latest.version ? version : latest,
+    null,
+  );
   const activeCount = versions.filter((v) => v.status === "ACTIVE").length;
   const archivedCount = versions.filter((v) => v.status === "ARCHIVED").length;
 
@@ -213,7 +218,7 @@ export function TrainerPlanVersions() {
       {/* Timeline of plan versions */}
       <Panel>
         <div className="space-y-4">
-          {filteredVersions.map((v, idx) => {
+          {filteredVersions.map((v) => {
             const isActive = v.status === "ACTIVE";
             const isArchived = v.status === "ARCHIVED";
 
@@ -262,11 +267,11 @@ export function TrainerPlanVersions() {
                   </div>
 
                   <span className="text-xs text-zinc-400">
-                    {idx === 0
+                    {v.id === latestVersion?.id
                       ? "Latest Version"
-                      : idx === filteredVersions.length - 1
+                      : !v.parentPlanId
                       ? "Initial Version"
-                      : `Predecessor (${filteredVersions.length - 1 - idx})`}
+                      : `Predecessor (${Math.max(1, (latestVersion?.version ?? v.version) - v.version)})`}
                   </span>
                 </div>
 
