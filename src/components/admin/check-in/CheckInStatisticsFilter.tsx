@@ -181,7 +181,7 @@ export function CheckInStatisticsFilter({
             type="button"
             onClick={onRefresh}
             disabled={loading}
-            className="h-8 px-3 rounded-lg text-xs font-medium bg-[#090d14] border border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.06] transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="refresh-data-button h-8 px-3 rounded-lg text-xs font-medium bg-[#090d14] border border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.06] transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             title="Refresh statistics"
           >
             <RotateCcw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />

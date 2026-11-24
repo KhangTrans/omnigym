@@ -200,3 +200,41 @@ html, main {
     will-change: opacity !important;
   }
 }
+
+/* Shared data refresh action: keep data reload controls consistent across portals. */
+.refresh-data-button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 1rem;
+  margin-left: auto;
+  border: 1px solid rgb(63 63 70 / 0.7);
+  border-radius: 0.75rem;
+  background: rgb(24 24 27 / 0.9);
+  color: rgb(212 212 216);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.refresh-data-button:hover:not(:disabled) {
+  border-color: rgb(82 82 91);
+  background: rgb(39 39 42 / 0.95);
+  color: white;
+}
+
+.refresh-data-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (max-width: 640px) {
+  .refresh-data-button {
+    min-height: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+  }
+}

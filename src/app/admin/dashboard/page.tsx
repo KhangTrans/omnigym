@@ -34,7 +34,8 @@ import {
   Cell,
 } from "recharts";
 import { api } from "@/lib/api-client";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatDateTime, formatNumber } from "@/lib/format";
+import { useDashboardLiveData } from "@/components/admin/dashboard/useDashboardLiveData";
 import { useAuth } from "@/app/AuthProvider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TopTrainersPodium } from "@/components/admin/trainers/ranking/TopTrainersPodium";
@@ -184,6 +185,8 @@ export default function AdminDashboardPage() {
     }
   }, [fetchTopTrainers, authLoading, isStaffOnly]);
 
+  const live = useDashboardLiveData(!authLoading && isManagerOrAdmin);
+
   if (isStaffOnly) {
     return <StaffDashboardView />;
   }
@@ -195,12 +198,9 @@ export default function AdminDashboardPage() {
     return `${val} VND`;
   };
 
-  const recentActivities = [
-    { text: "Trainer Pham Hoang D applied for PT role", time: "10 mins ago", type: "system" },
-    { text: "Member Le Minh Quan renewed package via PayOS", time: "1 hour ago", type: "success" },
-    { text: "PayOS gateway recorded a new invoice payment", time: "2 hours ago", type: "success" },
-    { text: "System checked 27 pending transactions", time: "5 hours ago", type: "warning" },
-  ];
+  const recentActivities = [...(live.members?.activities ?? []), ...(live.transactions ?? [])]
+    .sort((a, b) => Date.parse(b.time) - Date.parse(a.time))
+    .slice(0, 4);
 
   const grossRevenue = stats?.summary?.grossRevenue ?? 0;
   const growthRate = stats?.summary?.periodGrowthRate;
@@ -333,10 +333,9 @@ export default function AdminDashboardPage() {
             <Users className="w-4 h-4 text-zinc-400" />
           </div>
           <div>
-            <p className="text-2xl font-bold text-white tabular-nums">324 Members</p>
+            <p className="text-2xl font-bold text-white tabular-nums">{live.members ? `${formatNumber(live.members.total)} Members` : live.memberError ? "Unavailable" : "Loading..."}</p>
             <p className="text-xs text-zinc-400 font-medium flex items-center gap-1 mt-1">
-              <span className="text-emerald-400 font-semibold">+42</span>
-              <span className="text-zinc-500">new this week</span>
+              <span className="text-zinc-500">{live.members ? `${formatNumber(live.members.recentCount)} new in the last 7 days` : live.memberError ? "Could not load customer data" : "Loading customer data..."}</span>
             </p>
           </div>
         </div>
@@ -350,9 +349,9 @@ export default function AdminDashboardPage() {
             <GraduationCap className="w-4 h-4 text-zinc-400" />
           </div>
           <div>
-            <p className="text-2xl font-bold text-white tabular-nums">16 PTs</p>
+            <p className="text-2xl font-bold text-white tabular-nums">{live.trainers ? `${formatNumber(live.trainers.activeTrainers)} PTs` : live.trainerError ? "Unavailable" : "Loading..."}</p>
             <p className="text-xs text-amber-400 font-medium flex items-center gap-1 mt-1">
-              <span>2 new applications pending</span>
+              <span>{live.trainers ? `${formatNumber(live.trainers.pendingTrainers)} trainer profiles pending approval` : live.trainerError ? "Could not load trainer data" : "Loading trainer data..."}</span>
             </p>
           </div>
         </div>
@@ -484,30 +483,26 @@ export default function AdminDashboardPage() {
         <div className="lg:col-span-4 rounded-2xl p-6 border border-white/[0.07] bg-[#111622] flex flex-col space-y-5">
           <div className="flex items-center justify-between">
             <h3 className="font-extrabold text-white text-base">Recent Activities</h3>
-            <span className="text-[11px] text-zinc-500">Today</span>
+            <span className="text-[11px] text-zinc-500">Registrations & transactions</span>
           </div>
 
           <div className="flex-1 overflow-y-auto space-y-4 pr-1">
-            {recentActivities.map((act, index) => (
-              <div
-                key={index}
-                className="flex gap-3 items-start text-xs border-b border-white/[0.05] pb-3 last:border-b-0"
-              >
-                <span
-                  className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
-                    act.type === "success"
-                      ? "bg-emerald-500"
-                      : act.type === "warning"
-                      ? "bg-amber-500"
-                      : "bg-blue-500"
-                  }`}
-                />
+            {!live.members && !live.memberError || !live.transactions && !live.transactionError ? (
+              <p className="text-xs text-zinc-500">Loading recent activity...</p>
+            ) : recentActivities.length === 0 ? (
+              <p className="text-xs text-zinc-500">No recent registrations or transactions available.</p>
+            ) : recentActivities.map((act) => (
+              <div key={act.id} className="flex gap-3 items-start text-xs border-b border-white/[0.05] pb-3 last:border-b-0">
+                <span className="w-2 h-2 rounded-full mt-1.5 shrink-0 bg-emerald-500" />
                 <div className="space-y-1">
                   <p className="font-medium text-zinc-200 leading-snug">{act.text}</p>
-                  <span className="text-[10px] text-zinc-500 block">{act.time}</span>
+                  <span className="text-[10px] text-zinc-500 block">{formatDateTime(act.time)}</span>
                 </div>
               </div>
             ))}
+            {(live.memberError || live.transactionError) && (
+              <p className="text-xs text-amber-400">Some activity data could not be loaded.</p>
+            )}
           </div>
 
           <Link

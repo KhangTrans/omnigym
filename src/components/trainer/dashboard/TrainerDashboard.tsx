@@ -192,9 +192,6 @@ export function TrainerDashboard() {
             <ButtonLink variant="outline" to="/trainer/calendar">
               <CalendarCheck className="size-4 text-zinc-400" /> View Schedule
             </ButtonLink>
-            <ButtonLink variant="outline" to="/trainer/days-off">
-              <CalendarDays className="size-4 text-zinc-400" /> Request Time Off
-            </ButtonLink>
             <ButtonLink variant="outline" to="/trainer/certificates">
               <Award className="size-4 text-zinc-400" /> Upload Certificate
             </ButtonLink>

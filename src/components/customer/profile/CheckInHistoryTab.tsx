@@ -233,12 +233,12 @@ export default function CheckInHistoryTab({
               type="button"
               onClick={() => fetchHistory(true)}
               disabled={isLoading || isRefreshing}
-              className="px-3.5 py-2 rounded-lg bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer border border-white/[0.08]"
+              className="refresh-data-button px-3.5 py-2 rounded-lg bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer border border-white/[0.08]"
               title="Refresh data"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${
-                  isRefreshing ? "animate-spin text-emerald-400" : ""
+                  isRefreshing ? "animate-spin" : ""
                 }`}
               />
               <span>Refresh</span>

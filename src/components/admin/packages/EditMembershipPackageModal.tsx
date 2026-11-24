@@ -220,7 +220,7 @@ export default function EditMembershipPackageModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800/80 bg-[#0e172a]/60">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
@@ -244,7 +244,7 @@ export default function EditMembershipPackageModal({
         {/* Form Body */}
         {isLoadingDetail ? (
           <div className="py-20 text-center flex flex-col items-center justify-center gap-2 text-zinc-400">
-            <Loader2 className="w-8 h-8 animate-spin text-amber-400" />
+            <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
             <span className="text-xs">Loading membership package details...</span>
           </div>
         ) : (
@@ -268,7 +268,7 @@ export default function EditMembershipPackageModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g., 1-Month Standard, 6-Month Student..."
-                className="w-full bg-[#0d1627] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors"
+                className="w-full bg-[#0d1627] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
               />
             </div>
 
@@ -291,7 +291,7 @@ export default function EditMembershipPackageModal({
                   value={price !== "" ? Number(price).toLocaleString("vi-VN") : ""}
                   onChange={handlePriceChange}
                   placeholder="VD: 600000"
-                  className="w-full bg-[#0d1627] border border-zinc-800 rounded-lg pl-3.5 pr-14 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors"
+                  className="w-full bg-[#0d1627] border border-zinc-800 rounded-lg pl-3.5 pr-14 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
                 />
                 <span className="absolute right-3 top-2.5 text-xs text-zinc-400 font-bold pointer-events-none">
                   VND
@@ -314,7 +314,7 @@ export default function EditMembershipPackageModal({
                     setDurationDays(e.target.value ? Number(e.target.value) : "")
                   }
                   placeholder="VD: 30"
-                  className="flex-1 bg-[#0d1627] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors"
+                  className="flex-1 bg-[#0d1627] border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
                 />
                 <span className="text-xs text-zinc-400 font-medium px-2">days</span>
               </div>
@@ -328,7 +328,7 @@ export default function EditMembershipPackageModal({
                     onClick={() => setDurationDays(p.days)}
                     className={`text-[11px] px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
                       durationDays === p.days
-                        ? "bg-amber-500/10 border-amber-500/50 text-amber-400 font-bold"
+                        ? "bg-emerald-500/10 border-emerald-500/50 text-emerald-400 font-bold"
                         : "bg-[#0d1627] border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700"
                     }`}
                   >
@@ -348,7 +348,7 @@ export default function EditMembershipPackageModal({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="e.g., Package suitable for beginners..."
-                className="w-full bg-[#0d1627] border border-zinc-800 rounded-lg p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition-colors resize-none"
+                className="w-full bg-[#0d1627] border border-zinc-800 rounded-lg p-3 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors resize-none"
               />
             </div>
 
@@ -475,7 +475,7 @@ export default function EditMembershipPackageModal({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex items-center gap-1.5 px-5 py-2 bg-amber-500 hover:bg-amber-600 text-zinc-950 font-bold rounded-lg transition-colors text-xs shadow-sm disabled:opacity-50 cursor-pointer"
+                className="flex items-center gap-1.5 px-5 py-2 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold rounded-lg transition-colors text-xs shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? (
                   <>

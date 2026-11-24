@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { latestArticles } from "../blog/articlesData";
 import {
   Zap,
   Calendar,
@@ -13,7 +12,6 @@ import {
   ChevronRight,
   Phone,
   Mail,
-  Send,
   Flame,
   HeartPulse,
   Users,
@@ -100,7 +98,6 @@ export default function ClientDashboardPage() {
     }`,
     rating: gymData?.rating || "4.9",
     totalReviews: gymData?.reviews?.length || 128,
-    occupancy: 86,
     maxCapacity: gymData?.capacity || 350,
     totalArea: gymData?.totalArea || "2,500 m²",
   };
@@ -135,8 +132,6 @@ export default function ClientDashboardPage() {
               "https://images.unsplash.com/photo-1549476464-37392f717541?w=600&auto=format&fit=crop&q=80",
           },
         ];
-
-  const news = latestArticles.slice(0, 3);
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-fade-in text-zinc-300 w-full">
@@ -306,8 +301,8 @@ export default function ClientDashboardPage() {
                 </div>
               </div>
 
-              {/* Live stats */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              {/* Gym information */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 <div className="p-3 bg-[#12151b]/90 border border-[#232833] rounded-lg space-y-1">
                   <span className="text-[11px] text-zinc-400 font-medium flex items-center gap-1">
                     <Clock className="w-3 h-3 text-emerald-400" /> Opening Hours
@@ -317,18 +312,6 @@ export default function ClientDashboardPage() {
                   </p>
                   <p className="text-[11px] text-zinc-400 tabular-nums">
                     Sat - Sun: {gymInfo.weekendHours}
-                  </p>
-                </div>
-
-                <div className="p-3 bg-[#12151b]/90 border border-[#232833] rounded-lg space-y-1">
-                  <span className="text-[11px] text-zinc-400 font-medium flex items-center gap-1">
-                    <Users className="w-3 h-3 text-emerald-400" /> Occupancy
-                  </span>
-                  <p className="font-medium text-xs text-emerald-400 tabular-nums">
-                    {gymInfo.occupancy} / {gymInfo.maxCapacity} members
-                  </p>
-                  <p className="text-[11px] text-zinc-400">
-                    Current density ~24%
                   </p>
                 </div>
 
@@ -368,10 +351,10 @@ export default function ClientDashboardPage() {
         </div>
       </div>
 
-      {/* Bottom section: PT grid list & Knowledge widgets */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: MEET THE PTS (2/3 width) */}
-        <div className="p-5 sm:p-6 rounded-xl lg:col-span-2 space-y-5 bg-[#12151b] border border-[#1f232b]">
+      {/* Bottom section: PT grid list */}
+      <div className="grid grid-cols-1 gap-6">
+        {/* MEET THE PTS */}
+        <div className="p-5 sm:p-6 rounded-xl space-y-5 bg-[#12151b] border border-[#1f232b]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#232833] pb-4 gap-3">
             <div>
               <h3 className="font-semibold text-base text-white">
@@ -438,75 +421,7 @@ export default function ClientDashboardPage() {
           </div>
         </div>
 
-        {/* Right Column: KNOWLEDGE & NEWSLETTER (1/3 width) */}
-        <div className="space-y-6">
-          {/* TRAINING INSIGHTS CARD */}
-          <div className="p-5 sm:p-6 rounded-xl space-y-4 bg-[#12151b] border border-[#1f232b]">
-            <div className="flex justify-between items-center border-b border-[#232833] pb-3">
-              <h3 className="font-semibold text-xs text-white">
-                Training Insights
-              </h3>
-              <Link
-                href="/blog"
-                className="text-[11px] font-medium text-zinc-400 hover:text-white transition-colors flex items-center gap-0.5"
-              >
-                Read More <ChevronRight className="w-3 h-3" />
-              </Link>
-            </div>
 
-            <div className="space-y-2.5">
-              {news.map((item, index) => (
-                <Link
-                  key={index}
-                  href={`/blog/${item.slug}`}
-                  className="block group p-3 rounded-lg border border-[#232833] bg-[#171b22] hover:border-[#2e3440] hover:bg-[#1a1e27] transition-colors"
-                >
-                  <div className="flex items-center gap-2 text-[10px]">
-                    <span className="text-emerald-400 font-medium">
-                      {item.category}
-                    </span>
-                    <span className="text-zinc-500">•</span>
-                    <span className="text-zinc-500">{item.readTime}</span>
-                  </div>
-                  <h4 className="font-medium text-xs text-zinc-200 mt-1 group-hover:text-emerald-400 transition-colors line-clamp-2 leading-relaxed">
-                    {item.title}
-                  </h4>
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* NEWSLETTER SUBSCRIBE CARD */}
-          <div className="p-5 sm:p-6 rounded-xl bg-[#12151b] border border-[#1f232b] space-y-3">
-            <div>
-              <h3 className="font-semibold text-sm text-white">
-                OmniGym Newsletter
-              </h3>
-              <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-                Receive weekly nutrition tips and training methodologies from certified coaches.
-              </p>
-            </div>
-
-            <form
-              onSubmit={(e) => e.preventDefault()}
-              className="relative flex items-center mt-2"
-            >
-              <input
-                type="email"
-                required
-                placeholder="Enter your email..."
-                className="w-full pl-3 pr-10 py-2 bg-[#171b22] border border-[#232833] focus:border-emerald-500/50 rounded-lg text-xs text-white focus:outline-none transition-colors"
-              />
-              <button
-                type="submit"
-                className="absolute right-1 top-1 bottom-1 px-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold rounded-md flex items-center justify-center transition-colors cursor-pointer"
-                title="Subscribe"
-              >
-                <Send className="w-3 h-3" />
-              </button>
-            </form>
-          </div>
-        </div>
       </div>
     </div>
   );

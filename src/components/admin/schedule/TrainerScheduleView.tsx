@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
+import { createPortal } from "react-dom";
 import useSWR from "swr";
 import {
   CalendarDays,
@@ -93,6 +94,11 @@ export default function TrainerScheduleView() {
   // Timing filter tab: ALL | UPCOMING | PAST
   const [timingFilter, setTimingFilter] = useState<"ALL" | "UPCOMING" | "PAST">("ALL");
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [refreshTarget, setRefreshTarget] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setRefreshTarget(document.getElementById("trainer-schedule-refresh-action"));
+  }, []);
 
   // SWR Cache cho thời khóa biểu HLV
   const swrKey = [
@@ -458,6 +464,20 @@ export default function TrainerScheduleView() {
 
   return (
     <div className="space-y-4 text-zinc-100">
+      {refreshTarget && createPortal(
+            <button
+              onClick={handleRefresh}
+              disabled={isRefreshing || isLoading}
+              className="refresh-data-button flex items-center gap-1.5 px-3 py-1.5 bg-[#090d14] hover:bg-white/[0.05] text-zinc-300 hover:text-white text-xs font-medium rounded-lg border border-white/[0.08] transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${
+                  isRefreshing ? "animate-spin" : ""
+                }`}
+              />
+              <span>Refresh</span>
+            </button>
+      , refreshTarget)}
       {/* 1. TOP TOOLBAR & CONTROLS */}
       <div className="bg-[#111622] border border-white/[0.07] rounded-xl p-3.5 shadow-xs space-y-3">
         {/* Row 1: Week Navigator & Quick Counts & Refresh */}
@@ -511,18 +531,7 @@ export default function TrainerScheduleView() {
               </span>
             </div>
 
-            <button
-              onClick={handleRefresh}
-              disabled={isRefreshing || isLoading}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#090d14] hover:bg-white/[0.05] text-zinc-300 hover:text-white text-xs font-medium rounded-lg border border-white/[0.08] transition-colors cursor-pointer disabled:opacity-50"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 ${
-                  isRefreshing ? "animate-spin text-emerald-400" : ""
-                }`}
-              />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
+
           </div>
         </div>
 
@@ -758,7 +767,7 @@ export default function TrainerScheduleView() {
 
           {isLoading ? (
             <div className="p-16 text-center text-zinc-400 flex flex-col items-center justify-center gap-3">
-              <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
+              <Loader2 className="w-8 h-8 animate-spin" />
               <p className="text-xs font-bold">Loading coaching sessions...</p>
             </div>
           ) : displayedSessions.length === 0 ? (

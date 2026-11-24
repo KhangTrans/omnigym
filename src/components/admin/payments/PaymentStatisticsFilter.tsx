@@ -4,7 +4,6 @@ import React from "react";
 import {
   Calendar,
   Filter,
-  RotateCcw,
   Layers,
   CreditCard,
   Clock,
@@ -24,7 +23,6 @@ interface PaymentStatisticsFilterProps {
   filters: FilterState;
   onChange: (newFilters: FilterState) => void;
   onApply?: () => void;
-  onReset: () => void;
   loading: boolean;
 }
 
@@ -42,7 +40,6 @@ const PRESET_OPTIONS = [
 export function PaymentStatisticsFilter({
   filters,
   onChange,
-  onReset,
   loading,
 }: PaymentStatisticsFilterProps) {
   const handlePresetChange = (preset: string) => {
@@ -93,16 +90,6 @@ export function PaymentStatisticsFilter({
               );
             })}
           </div>
-
-          <button
-            onClick={onReset}
-            disabled={loading}
-            className="h-8 px-2.5 bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] rounded-xl text-xs text-zinc-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 shrink-0"
-            title="Reset filters to last 30 days default"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Reset</span>
-          </button>
         </div>
       </div>
 

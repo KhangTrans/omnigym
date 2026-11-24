@@ -151,12 +151,12 @@ export default function TransactionHistoryTab({
               if (onToast) onToast("Data refreshed");
             }}
             disabled={isLoadingPackages}
-            className="px-3 py-1.5 rounded-lg bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer border border-white/[0.08]"
+            className="refresh-data-button px-3 py-1.5 rounded-lg bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer border border-white/[0.08]"
             title="Refresh data"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${
-                isLoadingPackages ? "animate-spin text-emerald-400" : ""
+                isLoadingPackages ? "animate-spin" : ""
               }`}
             />
             <span>Refresh</span>

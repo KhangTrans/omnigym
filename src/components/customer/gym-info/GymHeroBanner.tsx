@@ -7,9 +7,6 @@ import {
   MapPin,
   Phone,
   Navigation,
-  Activity,
-  Thermometer,
-  Wind,
 } from "lucide-react";
 
 interface GymHeroBannerProps {
@@ -22,9 +19,7 @@ interface GymHeroBannerProps {
     totalReviews: number;
     address: string;
     hotline: string;
-    currentOccupancy: number;
     maxCapacity: number;
-    temp: string;
   };
   onOpenBooking: () => void;
   onOpenReview: () => void;
@@ -125,31 +120,6 @@ export default function GymHeroBanner({
                 </>
               )}
             </button>
-          </div>
-
-          {/* Live Center Status Indicators */}
-          <div className="flex flex-wrap items-center gap-4 pt-3 border-t border-white/[0.08] text-xs text-zinc-400">
-            <div className="flex items-center gap-2">
-              <Activity className="w-3.5 h-3.5 text-emerald-400" />
-              <span>
-                Occupancy:{" "}
-                <strong className="text-white font-mono tabular-nums">
-                  {gymInfo.currentOccupancy}/{gymInfo.maxCapacity}
-                </strong>
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Thermometer className="w-3.5 h-3.5 text-cyan-400" />
-              <span>
-                Floor Temp: <strong className="text-white font-mono tabular-nums">{gymInfo.temp}</strong>
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Wind className="w-3.5 h-3.5 text-emerald-400" />
-              <span>
-                Air Quality: <strong className="text-emerald-400 font-mono">PM2.5 Excellent</strong>
-              </span>
-            </div>
           </div>
         </div>
 

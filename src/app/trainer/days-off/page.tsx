@@ -1,7 +1,5 @@
-"use client";
-
-import { TrainerDaysOff } from "@/components/trainer";
+import { redirect } from "next/navigation";
 
 export default function TrainerDaysOffPage() {
-  return <TrainerDaysOff />;
+  redirect("/trainer/calendar");
 }

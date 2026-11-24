@@ -213,7 +213,7 @@ export function TrainerCustomers() {
           size="sm"
           onClick={() => mutate()}
           disabled={isLoading || isValidating}
-          className="border-white/[0.08] bg-[#090d14] text-zinc-300 hover:bg-white/[0.06] hover:text-white rounded-lg text-xs"
+          className="refresh-data-button border-white/[0.08] bg-[#090d14] text-zinc-300 hover:bg-white/[0.06] hover:text-white rounded-lg text-xs"
         >
           <RefreshCw
             className={`mr-1.5 size-3.5 ${isValidating ? "animate-spin" : ""}`}

@@ -320,10 +320,10 @@ export default function TrainerManagement() {
           <button
             onClick={handleRefresh}
             disabled={isRefreshing || isLoading}
-            className="flex items-center gap-1.5 px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 rounded-xl text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shrink-0"
+            className="refresh-data-button flex items-center gap-1.5 px-3 py-2 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 rounded-xl text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shrink-0"
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-emerald-400" : ""}`}
+              className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`}
             />
             <span>Refresh</span>
           </button>
@@ -552,7 +552,7 @@ export default function TrainerManagement() {
                         className="py-16 text-center text-zinc-400"
                       >
                         <div className="flex flex-col items-center justify-center gap-2">
-                          <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
+                          <Loader2 className="w-6 h-6 animate-spin" />
                           <span className="text-xs uppercase tracking-wider font-semibold">
                             Loading trainer directory...
                           </span>
@@ -754,10 +754,10 @@ export default function TrainerManagement() {
             <button
               onClick={fetchPendingCerts}
               disabled={isCertsLoading}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08] rounded-lg text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
+              className="refresh-data-button flex items-center gap-1.5 px-3 py-1.5 bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08] rounded-lg text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 ${isCertsLoading ? "animate-spin text-emerald-400" : ""}`}
+                className={`w-3.5 h-3.5 ${isCertsLoading ? "animate-spin" : ""}`}
               />
               Refresh
             </button>

@@ -48,7 +48,6 @@ const TRAINER_NAV_GROUPS = [
         to: "/trainer/reschedule/requests",
         icon: History,
       },
-      { label: "Days Off", to: "/trainer/days-off", icon: CalendarDays },
     ],
   },
   {

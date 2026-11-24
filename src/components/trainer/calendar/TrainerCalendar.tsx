@@ -374,10 +374,10 @@ export function TrainerCalendar() {
             size="sm"
             onClick={() => mutate()}
             disabled={isLoading}
-            className="rounded-xl border-zinc-800 bg-zinc-900/90 cursor-pointer"
+            className="refresh-data-button rounded-xl border-zinc-800 bg-zinc-900/90 cursor-pointer"
           >
             <RefreshCw className={cn("size-3.5", isLoading && "animate-spin")} />
-          </Button>
+            </Button>
         </div>
       }
     >

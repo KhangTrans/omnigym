@@ -18,7 +18,6 @@ import {
   ShieldCheck,
   RotateCcw,
   AlertCircle,
-  ExternalLink,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -212,18 +211,7 @@ export default function StaffDashboardView() {
           volume: item.count,
         }));
     }
-    // Fallback template hours from 05:00 to 22:00
-    return [
-      { hourLabel: "06:00", volume: 4 },
-      { hourLabel: "08:00", volume: 12 },
-      { hourLabel: "10:00", volume: 8 },
-      { hourLabel: "12:00", volume: 6 },
-      { hourLabel: "14:00", volume: 9 },
-      { hourLabel: "16:00", volume: 18 },
-      { hourLabel: "18:00", volume: 28 },
-      { hourLabel: "20:00", volume: 16 },
-      { hourLabel: "22:00", volume: 5 },
-    ];
+    return [];
   }, [todayCheckIns.hourlyDensity]);
 
   const staffName = user?.fullName || "Front Desk Staff";
@@ -281,9 +269,10 @@ export default function StaffDashboardView() {
             <button
               onClick={fetchData}
               title="Refresh data"
-              className="p-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+              className="refresh-data-button p-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-400 hover:text-white transition-colors cursor-pointer"
             >
               <RotateCcw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+            <span>Refresh</span>
             </button>
           </div>
         </div>
@@ -409,7 +398,12 @@ export default function StaffDashboardView() {
             </div>
 
             <div className="h-56 w-full pt-2">
-              <ResponsiveContainer width="100%" height="100%">
+              {chartData.length === 0 ? (
+                <div className="h-full flex items-center justify-center text-xs text-zinc-500">
+                  No check-in data available for today.
+                </div>
+              ) : (
+                <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="staffDensityGradient" x1="0" y1="0" x2="0" y2="1">
@@ -451,7 +445,8 @@ export default function StaffDashboardView() {
                     fill="url(#staffDensityGradient)"
                   />
                 </AreaChart>
-              </ResponsiveContainer>
+                </ResponsiveContainer>
+              )}
             </div>
           </div>
 
@@ -622,64 +617,6 @@ export default function StaffDashboardView() {
             </div>
           </div>
 
-          {/* New Members Showcase */}
-          <div className="p-5 rounded-2xl bg-[#0f141f] border border-white/[0.08] shadow-sm space-y-3.5">
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Users className="w-4 h-4 text-blue-400" />
-                  Newly Registered Members
-                </h3>
-                <p className="text-xs text-zinc-400">
-                  New clients for onboarding & support
-                </p>
-              </div>
-              <Link
-                href="/admin/customers"
-                className="text-xs text-blue-400 hover:text-blue-300 font-medium flex items-center gap-1"
-              >
-                <span>Member list</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            <div className="space-y-2.5">
-              {customerStats.recentCustomers.length > 0 ? (
-                customerStats.recentCustomers.map((cus) => (
-                  <div
-                    key={cus.cus_id}
-                    className="p-3 rounded-xl bg-black/30 border border-white/[0.05] hover:border-white/10 flex items-center justify-between gap-3 transition-colors"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-full bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-xs font-bold text-blue-400 shrink-0">
-                        {cus.accounts?.fullName ? cus.accounts.fullName[0] : "M"}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-zinc-200 truncate">
-                          {cus.accounts?.fullName || "New Member"}
-                        </p>
-                        <p className="text-[10px] text-zinc-400 font-mono">
-                          {cus.customer_code} • {cus.accounts?.phone || "No phone number"}
-                        </p>
-                      </div>
-                    </div>
-
-                    <Link
-                      href="/admin/customers"
-                      className="p-1.5 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-400 hover:text-white transition-colors"
-                      title="View details"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                ))
-              ) : (
-                <div className="py-6 text-center text-zinc-500 text-xs italic">
-                  No new members in the list.
-                </div>
-              )}
-            </div>
-          </div>
         </div>
       </div>
     </div>

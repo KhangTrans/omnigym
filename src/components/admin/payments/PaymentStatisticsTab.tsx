@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { createPortal } from "react-dom";
 import {
   RefreshCw,
   AlertCircle,
@@ -57,6 +58,11 @@ export default function PaymentStatisticsTab() {
   const [data, setData] = useState<StatisticsResponseData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [refreshTarget, setRefreshTarget] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setRefreshTarget(document.getElementById("payment-statistics-refresh-action"));
+  }, []);
 
   const [filters, setFilters] = useState<FilterState>({
     timeRange: "LAST_30_DAYS",
@@ -164,21 +170,22 @@ export default function PaymentStatisticsTab() {
     }
   };
 
-  const handleResetFilter = () => {
-    const resetValues: FilterState = {
-      timeRange: "LAST_30_DAYS",
-      startDate: "",
-      endDate: "",
-      groupBy: undefined,
-      packageType: "ALL",
-      paymentMethod: "ALL",
-    };
-    setFilters(resetValues);
-    fetchStatistics(resetValues);
-  };
-
   return (
     <div className="space-y-6">
+      {refreshTarget && createPortal(
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => fetchStatistics()}
+          disabled={loading}
+          className="refresh-data-button h-8 border-white/[0.08] bg-[#090d14] hover:bg-white/[0.08] text-zinc-300 hover:text-white rounded-lg text-xs cursor-pointer self-end sm:self-auto shrink-0"
+        >
+          <RefreshCw
+            className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`}
+          />
+          Refresh
+        </Button>
+      , refreshTarget)}
       {/* Quick Action Toolbar for Statistics */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#111622] p-3.5 sm:px-4 rounded-xl border border-white/[0.07]">
         <div className="text-xs text-zinc-400">
@@ -190,18 +197,7 @@ export default function PaymentStatisticsTab() {
           )}
         </div>
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => fetchStatistics()}
-          disabled={loading}
-          className="h-8 border-white/[0.08] bg-[#090d14] hover:bg-white/[0.08] text-zinc-300 hover:text-white rounded-lg text-xs cursor-pointer self-end sm:self-auto shrink-0"
-        >
-          <RefreshCw
-            className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`}
-          />
-          Refresh
-        </Button>
+
       </div>
 
       {/* Error Banner */}
@@ -222,7 +218,6 @@ export default function PaymentStatisticsTab() {
       <PaymentStatisticsFilter
         filters={filters}
         onChange={handleFilterChange}
-        onReset={handleResetFilter}
         loading={loading}
       />
 

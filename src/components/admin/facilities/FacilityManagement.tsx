@@ -112,7 +112,7 @@ export default function FacilityManagement() {
     },
   ];
 
-  const { data: result, mutate } = useSWR(swrKey);
+  const { data: result, isValidating, mutate } = useSWR(swrKey);
 
   useEffect(() => {
     if (result) {
@@ -129,7 +129,7 @@ export default function FacilityManagement() {
   }, [result]);
 
   const fetchFacilities = () => {
-    mutate();
+    void mutate(undefined, { revalidate: true });
   };
 
   // Instant in-place optimistic status toggle without page reload
@@ -215,11 +215,14 @@ export default function FacilityManagement() {
         {/* Action Buttons */}
         <div className="flex items-center gap-3 w-full md:w-auto">
           <button
-            onClick={() => fetchFacilities()}
-            className="p-2.5 rounded-xl border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white transition-colors cursor-pointer"
+            type="button"
+            onClick={fetchFacilities}
+            disabled={isValidating}
+            className="refresh-data-button p-2.5 rounded-xl border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white transition-colors cursor-pointer"
             title="Refresh equipment list"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${isValidating ? "animate-spin" : ""}`} />
+          <span>Refresh</span>
           </button>
 
           {canManageFacilities && (

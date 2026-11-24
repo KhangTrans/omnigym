@@ -268,32 +268,23 @@ export function CreateExerciseForm() {
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-16">
       {/* Top Navigation */}
-      <div className="flex items-center justify-between border-b border-zinc-800 pb-5">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/admin/exercises"
-            className="p-2 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800 transition"
-            title="Back to exercise library"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
-          <div>
-            <h1 className="text-xl font-bold text-white flex items-center gap-2">
-              <Flame className="w-5 h-5 text-emerald-400" />
-              Declare New Standard Exercise
-            </h1>
-            <p className="text-xs text-zinc-400 mt-0.5">
-              Add a reference exercise to the shared library for the entire gym system
-            </p>
-          </div>
-        </div>
-
+      <div className="border-b border-zinc-800 pb-5">
         <Link
           href="/admin/exercises"
-          className="text-xs text-zinc-400 hover:text-zinc-200 transition"
+          className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-emerald-400 transition mb-4"
         >
-          Cancel
+          <ArrowLeft className="w-4 h-4" />
+          Back to Exercise Library
         </Link>
+        <div>
+          <h1 className="text-xl font-bold text-white flex items-center gap-2">
+            <Flame className="w-5 h-5 text-emerald-400" />
+            Declare New Standard Exercise
+          </h1>
+          <p className="text-xs text-zinc-400 mt-0.5">
+            Add a reference exercise to the shared library for the entire gym system
+          </p>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">

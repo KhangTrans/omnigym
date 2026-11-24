@@ -5,7 +5,6 @@ import GymHeroBanner from "@/components/customer/gym-info/GymHeroBanner";
 import GymNavTabs, { ClientGymTabType } from "@/components/customer/gym-info/GymNavTabs";
 import GymOverviewTab from "@/components/customer/gym-info/GymOverviewTab";
 import GymZonesTab from "@/components/customer/gym-info/GymZonesTab";
-import GymEquipmentTab from "@/components/customer/gym-info/GymEquipmentTab";
 import GymScheduleTab from "@/components/customer/gym-info/GymScheduleTab";
 import GymCoachesTab from "@/components/customer/gym-info/GymCoachesTab";
 import GymRulesTab from "@/components/customer/gym-info/GymRulesTab";
@@ -41,9 +40,7 @@ export default function GymInformationPage() {
     email: "contact@omnigym.vn",
     status: "Open Now",
     hoursText: "05:30 - 22:00 (Daily)",
-    currentOccupancy: 86,
     maxCapacity: 350,
-    temp: "22°C",
     operatingHours: {} as any,
   });
 
@@ -268,8 +265,6 @@ export default function GymInformationPage() {
           onOpenBooking={() => setIsBookingTrialOpen(true)}
         />
       )}
-
-      {activeTab === "equipment" && <GymEquipmentTab />}
 
       {activeTab === "schedule" && (
         <GymScheduleTab operatingHours={gymInfo.operatingHours} />
