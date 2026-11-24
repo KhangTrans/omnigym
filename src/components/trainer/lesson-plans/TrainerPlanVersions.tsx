@@ -11,7 +11,6 @@ import {
   GitBranch,
   History,
   Pencil,
-  Sparkles,
   Target,
   User,
 } from "lucide-react";
@@ -149,7 +148,6 @@ export function TrainerPlanVersions() {
           {/* Plan Origin */}
           {currentPlan?.isAiGenerated ? (
             <span className="text-xs px-3 py-1 rounded-full font-medium bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
               AI Smart Coach Plan
             </span>
           ) : currentPlan?.customer ? (

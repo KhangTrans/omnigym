@@ -7,7 +7,6 @@ import {
   Award,
   AlertTriangle,
   Calendar,
-  Sparkles,
   History,
   CheckCircle2,
   CalendarDays,

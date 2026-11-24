@@ -7,7 +7,6 @@ import {
   ChevronRight,
   ChevronLeft,
   ArrowRight,
-  Sparkles,
   Check,
   ShieldCheck,
   Loader2,
@@ -619,8 +618,7 @@ export default function TrainerRegistrationWizard() {
         {/* Hero Header */}
         <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-8 mb-6 sm:mb-8 relative overflow-hidden">
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2.5 sm:mb-3">
-              <Sparkles className="w-3.5 h-3.5 shrink-0" /> Personal Trainer
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2.5 sm:mb-3"> Personal Trainer
               (PT) Recruitment
             </div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white tracking-tight mb-2 sm:mb-3 leading-tight">

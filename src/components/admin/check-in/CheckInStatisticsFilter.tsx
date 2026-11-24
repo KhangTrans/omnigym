@@ -243,7 +243,7 @@ export function CheckInStatisticsFilter({
               <button
                 type="button"
                 onClick={handleApplyCustomDates}
-                className="px-3.5 py-1.5 rounded-md bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold cursor-pointer transition-colors shrink-0 shadow-xs"
+                className="px-3.5 py-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold cursor-pointer transition-colors shrink-0 shadow-xs"
               >
                 Apply
               </button>

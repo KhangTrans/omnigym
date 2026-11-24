@@ -12,7 +12,6 @@ import {
   AlertCircle,
   CalendarCheck,
   Award,
-  Sparkles,
   Info,
   Coffee,
   Heart,

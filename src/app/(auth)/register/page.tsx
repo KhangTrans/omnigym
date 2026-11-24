@@ -375,14 +375,10 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="space-y-6 text-zinc-300">
+    <div className="space-y-4 text-zinc-300">
       {/* Title */}
-      <div className="text-center lg:text-left space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          Member / Client Account
-        </div>
-        <h2 className="text-3xl font-extrabold tracking-tight text-white">
+      <div className="text-center lg:text-left space-y-0.5">
+        <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
           Create an Account
         </h2>
         <p className="text-sm text-zinc-400">
@@ -391,11 +387,11 @@ export default function RegisterPage() {
       </div>
 
       {/* Auth Tabs */}
-      <div className="p-1 bg-[#111622] rounded-xl flex gap-1 border border-white/[0.07]">
-        <Link href="/login" className="flex-1 py-2 text-xs font-semibold rounded-lg text-zinc-400 hover:text-zinc-200 text-center transition-colors">
+      <div className="p-1 bg-[#10131c] rounded-xl flex gap-1 border border-white/[0.08] shadow-inner">
+        <Link href="/login" className="flex-1 py-2 text-xs font-medium rounded-lg text-zinc-400 hover:text-zinc-100 text-center transition-colors">
           Sign In
         </Link>
-        <button className="flex-1 py-2 text-xs font-semibold rounded-lg bg-white/[0.08] text-white">
+        <button className="flex-1 py-2 text-xs font-semibold rounded-lg bg-zinc-800 text-white shadow-sm border border-white/[0.08] transition-all">
           Sign Up
         </button>
       </div>
@@ -406,7 +402,7 @@ export default function RegisterPage() {
           type="button"
           onClick={handleGoogleClick}
           disabled={loading || googleLoading}
-          className="w-full h-11 px-4 border border-white/[0.1] hover:border-emerald-500/40 bg-[#111522] hover:bg-[#161c2d] text-white text-xs sm:text-sm font-medium rounded-xl flex items-center justify-center gap-3 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:shadow-emerald-500/5 active:scale-[0.99] disabled:opacity-50"
+          className="w-full h-10 px-4 border border-white/[0.1] hover:border-emerald-500/40 bg-[#111522] hover:bg-[#161c2d] text-white text-xs sm:text-sm font-medium rounded-xl flex items-center justify-center gap-3 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:shadow-emerald-500/5 active:scale-[0.99] disabled:opacity-50"
         >
           {googleLoading ? (
             <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
@@ -430,12 +426,12 @@ export default function RegisterPage() {
               />
             </svg>
           )}
-          <span>{googleLoading ? "Processing Google..." : "Quick sign up with Google"}</span>
+          <span>{googleLoading ? "Processing Google..." : "Continue with Google"}</span>
         </button>
       </div>
 
       {/* Divider */}
-      <div className="relative flex items-center justify-center my-6">
+      <div className="relative flex items-center justify-center my-3">
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-white/[0.07]"></div>
         </div>
@@ -453,9 +449,9 @@ export default function RegisterPage() {
       )}
 
       {/* Form */}
-      <form onSubmit={handleRegisterSubmit} className="space-y-4">
+      <form onSubmit={handleRegisterSubmit} className="space-y-3">
         <div>
-          <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+          <label className="block text-xs font-medium text-zinc-400 mb-1">
             Full name
           </label>
           <input
@@ -463,14 +459,14 @@ export default function RegisterPage() {
             required
             value={registrationData.fullName}
             onChange={(e) => setRegistrationData({ ...registrationData, fullName: e.target.value })}
-            className="w-full px-4 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-sm text-white focus:outline-none transition-colors"
+            className="w-full h-10 px-4 bg-[#0e121b] border border-white/[0.09] hover:border-white/[0.18] focus:border-emerald-500/70 focus:ring-4 focus:ring-emerald-500/10 rounded-xl text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-all duration-200"
             placeholder="John Doe"
             disabled={loading || googleLoading}
           />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+          <label className="block text-xs font-medium text-zinc-400 mb-1">
             Email address
           </label>
           <input
@@ -478,13 +474,13 @@ export default function RegisterPage() {
             required
             value={registrationData.email}
             onChange={(e) => setRegistrationData({ ...registrationData, email: e.target.value })}
-            className="w-full px-4 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-sm text-white focus:outline-none transition-colors"
+            className="w-full h-10 px-4 bg-[#0e121b] border border-white/[0.09] hover:border-white/[0.18] focus:border-emerald-500/70 focus:ring-4 focus:ring-emerald-500/10 rounded-xl text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-all duration-200"
             placeholder="email@example.com"
             disabled={loading || googleLoading}
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+          <label className="block text-xs font-medium text-zinc-400 mb-1">
             Phone number
           </label>
           <input
@@ -492,14 +488,14 @@ export default function RegisterPage() {
             required
             value={registrationData.phoneNumber}
             onChange={(e) => setRegistrationData({ ...registrationData, phoneNumber: e.target.value })}
-            className="w-full px-4 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-sm text-white focus:outline-none transition-colors"
+            className="w-full h-10 px-4 bg-[#0e121b] border border-white/[0.09] hover:border-white/[0.18] focus:border-emerald-500/70 focus:ring-4 focus:ring-emerald-500/10 rounded-xl text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-all duration-200"
             placeholder="0912345678"
             disabled={loading || googleLoading}
           />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-zinc-400 mb-1.5">
+          <label className="block text-xs font-medium text-zinc-400 mb-1">
             Password
           </label>
           <div className="relative">
@@ -508,7 +504,7 @@ export default function RegisterPage() {
               required
               value={registrationData.password}
               onChange={(e) => setRegistrationData({ ...registrationData, password: e.target.value })}
-              className="w-full px-4 py-2.5 bg-[#111622] border border-white/[0.08] focus:border-white/30 rounded-xl text-sm text-white focus:outline-none pr-10 transition-colors"
+              className="w-full h-10 px-4 pr-10 bg-[#0e121b] border border-white/[0.09] hover:border-white/[0.18] focus:border-emerald-500/70 focus:ring-4 focus:ring-emerald-500/10 rounded-xl text-xs sm:text-sm text-white placeholder:text-zinc-600 focus:outline-none transition-all duration-200"
               placeholder="••••••••"
               disabled={loading || googleLoading}
             />
@@ -547,30 +543,30 @@ export default function RegisterPage() {
         {/* Submit */}
         <button
           type="submit"
-          className="w-full py-3 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-xs"
+          className="w-full h-10 bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs sm:text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 active:scale-[0.99] disabled:opacity-50 cursor-pointer mt-2"
           disabled={loading || googleLoading}
         >
-          {loading && <Loader2 className="w-4 h-4 animate-spin text-zinc-950" />}
-          Sign Up Now
+          {loading && <Loader2 className="w-4 h-4 animate-spin text-black" />}
+          Sign Up
         </button>
       </form>
 
-      {/* Banner Personal Trainer */}
-      <div className="p-4 bg-[#111622] border border-white/[0.07] rounded-xl flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="size-9 rounded-lg bg-white/[0.05] border border-white/[0.08] flex items-center justify-center shrink-0">
-            <Dumbbell className="size-4.5 text-zinc-300" />
+      {/* Personal Trainer Recruitment Banner */}
+      <div className="p-3 bg-gradient-to-r from-[#101420] to-[#121827] border border-emerald-500/20 rounded-xl flex items-center justify-between gap-3 shadow-sm hover:border-emerald-500/30 transition-all">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="size-9 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center shrink-0 shadow-sm">
+            <Dumbbell className="size-4 text-emerald-400" />
           </div>
-          <div className="text-left">
-            <p className="text-xs font-semibold text-white">Are you a Personal Trainer?</p>
-            <p className="text-[11px] text-zinc-400 mt-0.5">Apply to join the OmniGym coaching team</p>
+          <div className="text-left min-w-0">
+            <p className="text-xs font-semibold text-white truncate">Are you a Personal Trainer?</p>
+            <p className="text-[11px] text-zinc-400 truncate">Join the professional OmniGym coaching team</p>
           </div>
         </div>
         <Link
           href="/trainer-registration"
-          className="px-3 py-1.5 bg-white/[0.06] border border-white/[0.1] hover:bg-white/[0.1] text-zinc-200 text-xs font-medium rounded-lg transition-colors shrink-0 cursor-pointer"
+          className="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 hover:border-emerald-500/50 text-emerald-300 hover:text-emerald-200 text-xs font-semibold rounded-lg transition-all shrink-0 cursor-pointer"
         >
-          Apply Now
+          Apply Now →
         </Link>
       </div>
     </div>

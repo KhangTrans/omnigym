@@ -13,7 +13,6 @@ import {
   AlertCircle,
   ArrowRight,
   UserCheck,
-  Sparkles,
   Loader2,
   HeartPulse,
   Utensils,
@@ -339,7 +338,6 @@ export default function CalculateFitnessPage() {
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/[0.08] text-emerald-400 text-xs font-medium">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
               Body Metrics Calculator
             </div>
             <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
@@ -827,7 +825,6 @@ export default function CalculateFitnessPage() {
               {/* Expert Advice */}
               <div className="bg-[#111622] border border-white/[0.07] rounded-2xl p-5 sm:p-6 space-y-4">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-emerald-400" />
                   <h3 className="text-xs font-semibold text-zinc-300">
                     Professional Guidance
                   </h3>

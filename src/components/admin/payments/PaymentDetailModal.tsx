@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   Receipt,
@@ -63,6 +64,7 @@ export function PaymentDetailModal({
   onClose,
 }: PaymentDetailModalProps) {
   const [data, setData] = useState<PaymentDetailData | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -96,15 +98,29 @@ export function PaymentDetailModal({
     }
   }, [isOpen, transactionId, fetchDetail]);
 
-  // Khóa cuộn trang nền khi mở modal
+  // Chỉ tạo Portal sau khi component đã mount ở client để tránh lỗi hydration.
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  // Khóa các scroll container phía sau khi mở modal.
   useEffect(() => {
     if (!isOpen) return;
 
-    const originalOverflow = document.body.style.overflow;
+    const main = document.querySelector("main");
+    const originalBodyOverflow = document.body.style.overflow;
+    const originalMainOverflow = main instanceof HTMLElement ? main.style.overflow : null;
+
     document.body.style.overflow = "hidden";
+    if (main instanceof HTMLElement) {
+      main.style.overflow = "hidden";
+    }
 
     return () => {
-      document.body.style.overflow = originalOverflow;
+      document.body.style.overflow = originalBodyOverflow;
+      if (main instanceof HTMLElement && originalMainOverflow !== null) {
+        main.style.overflow = originalMainOverflow;
+      }
     };
   }, [isOpen]);
 
@@ -119,7 +135,7 @@ export function PaymentDetailModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !isMounted) return null;
 
   // Badge trạng thái thanh toán
   const renderStatusBadge = (status?: string) => {
@@ -183,12 +199,12 @@ export function PaymentDetailModal({
     }
   };
 
-  return (
+  const modal = (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-invoice-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-y-auto overscroll-contain"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in overflow-hidden overscroll-contain"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
@@ -196,7 +212,7 @@ export function PaymentDetailModal({
       }}
     >
       <div
-        className="bg-[#111622] border border-white/[0.08] rounded-xl w-full max-w-2xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100 duration-200 animate-in fade-in-0 zoom-in-95 overscroll-contain"
+        className="bg-[#111622] border border-white/[0.08] rounded-xl w-full max-w-2xl h-[85dvh] max-h-[85dvh] flex flex-col shadow-2xl overflow-hidden my-auto text-left text-zinc-100 duration-200 animate-in fade-in-0 zoom-in-95 overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Modal */}
@@ -243,7 +259,7 @@ export function PaymentDetailModal({
         </div>
 
         {/* Content Body */}
-        <div className="p-5 md:p-6 space-y-5 overflow-y-auto flex-1 custom-scrollbar overscroll-contain">
+        <div className="min-h-0 flex-1 overflow-y-auto p-5 md:p-6 space-y-5 custom-scrollbar overscroll-contain">
           {/* Trạng thái Loading */}
           {loading && (
             <div className="space-y-4 py-8">
@@ -497,5 +513,7 @@ export function PaymentDetailModal({
       </div>
     </div>
   );
+
+  return createPortal(modal, document.body);
 }
 export default PaymentDetailModal;

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Search, Sparkles, CheckCircle2, Loader2 } from "lucide-react";
+import { Search, CheckCircle2, Loader2 } from "lucide-react";
 import { PlanOption } from "./types";
 
 interface TemplatePlanPickerProps {
@@ -51,7 +51,6 @@ export function TemplatePlanPicker({
         >
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-zinc-800 flex items-center justify-center text-zinc-400">
-              <Sparkles className="w-4 h-4" />
             </div>
             <div>
               <p className="font-bold text-xs">

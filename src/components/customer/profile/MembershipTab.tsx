@@ -13,8 +13,7 @@ import {
   Clock,
   AlertCircle,
   Dumbbell,
-  Sparkles,
-} from "lucide-react";
+  } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { formatCurrency } from "@/lib/format";
 import { useAuth } from "@/app/AuthProvider";

@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   HeartPulse,
   ShieldCheck,
-  Sparkles,
   ArrowRight,
   LogIn,
   AlertCircle,

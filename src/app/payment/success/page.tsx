@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import {
   CheckCircle2,
   Calendar,
-  Sparkles,
   ArrowRight,
   ShieldCheck,
   Receipt,
@@ -141,7 +140,6 @@ function PaymentSuccessContent() {
 
           <div className="flex items-center justify-between pb-3 border-b border-white/[0.06] text-xs">
             <span className="text-zinc-400 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
               {orderData?.packageType === "PT" ? "1-on-1 PT Package:" : "Membership Package:"}
             </span>
             <span className="font-semibold text-emerald-400 text-right">

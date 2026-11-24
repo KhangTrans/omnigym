@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Dumbbell, Flame, Sparkles, HeartPulse, Lock, Car, Coffee, Wifi } from "lucide-react";
+import { Dumbbell, Flame, HeartPulse, Lock, Car, Coffee, Wifi } from "lucide-react";
 
 interface Amenity {
   id: string;
@@ -24,7 +24,7 @@ export default function GymAmenitiesTab({ amenities, onToggleAmenity }: GymAmeni
       case "flame":
         return <Flame className="w-4 h-4 text-amber-400" />;
       case "sparkles":
-        return <Sparkles className="w-4 h-4 text-purple-400" />;
+        return;
       case "heartPulse":
         return <HeartPulse className="w-4 h-4 text-rose-400" />;
       case "lock":

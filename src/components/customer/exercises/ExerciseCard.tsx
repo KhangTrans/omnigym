@@ -9,7 +9,6 @@ import {
   Layers,
   ChevronRight,
   Eye,
-  Sparkles,
   Flame,
 } from "lucide-react";
 import {

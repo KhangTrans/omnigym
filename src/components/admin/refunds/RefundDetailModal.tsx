@@ -232,9 +232,9 @@ export function RefundDetailModal({
   return (
     <>
       <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="max-w-2xl w-[95vw] bg-zinc-950 border-zinc-800 text-zinc-100 p-0 overflow-hidden shadow-2xl rounded-2xl">
+        <DialogContent showClose={false} className="max-w-[720px] w-[94vw] h-[78dvh] max-h-[78dvh] bg-[#111622] border border-white/[0.10] text-zinc-100 !p-0 !gap-0 overflow-hidden shadow-2xl rounded-2xl flex flex-col">
           {/* Header */}
-          <div className="p-5 pb-4 border-b border-zinc-800/80 bg-zinc-900/40">
+          <div className="p-3.5 pb-2.5 border-b border-white/[0.05] bg-[#111622]">
             <DialogHeader>
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
@@ -277,7 +277,7 @@ export function RefundDetailModal({
           </div>
 
           {/* Body */}
-          <div className="p-5 space-y-3 max-h-[75vh] overflow-y-auto text-xs">
+          <div className="min-h-0 flex-1 p-4 space-y-3 overflow-y-auto text-xs">
             {loading ? (
               <div className="py-16 flex flex-col items-center justify-center gap-2 text-zinc-400">
                 <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
@@ -366,7 +366,7 @@ export function RefundDetailModal({
                       <span className="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1">
                         <Dumbbell className="w-3 h-3" /> Package Purchased
                       </span>
-                      <p className="font-bold text-white text-sm">{detail.packageName}</p>
+                      <p className="font-bold text-white text-sm whitespace-nowrap truncate" title={detail.packageName}>{detail.packageName}</p>
                       <p className="text-zinc-400 text-[11px]">
                         Type: <span className="font-semibold text-zinc-200">{detail.packageType === "PT" ? "1:1 PT" : "Membership"}</span>
                       </p>
@@ -598,13 +598,23 @@ export function RefundDetailModal({
           {/* Footer Actions */}
           {/* Footer for Manager when PENDING */}
           {isPending && isManager && (
-            <div className="p-4 border-t border-zinc-800/80 bg-zinc-900/40 flex items-center justify-end gap-2.5">
+            <div className="p-2 border-t border-white/[0.05] bg-[#111622] flex items-center justify-between gap-2.5">
               <Button
                 type="button"
                 size="sm"
-                variant="outline"
-                disabled={isBusy}
-                onClick={() => handleReview("REJECT")}
+                variant="ghost"
+                onClick={onClose}
+                className="h-8.5 px-4 text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors cursor-pointer rounded-xl"
+              >
+                Close
+              </Button>
+              <div className="flex items-center justify-end gap-2.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={isBusy}
+                  onClick={() => handleReview("REJECT")}
                 className="h-8.5 px-3.5 text-xs font-semibold border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 gap-1.5 cursor-pointer rounded-lg"
               >
                 {submittingAction === "REJECT" ? (
@@ -628,18 +638,29 @@ export function RefundDetailModal({
                 )}
                 <span>Approve</span>
               </Button>
+              </div>
             </div>
           )}
 
           {/* Footer for Admin (Cả khi PENDING hoặc APPROVED): Tối giản chỉ có Reject và Disburse Payout */}
           {isApproved && isAdmin && (
-            <div className="p-4 border-t border-zinc-800/80 bg-zinc-900/40 flex items-center justify-end gap-2.5">
+            <div className="p-2 border-t border-white/[0.05] bg-[#111622] flex items-center justify-between gap-2.5">
               <Button
                 type="button"
                 size="sm"
-                variant="outline"
-                disabled={isBusy}
-                onClick={() => handleDisburse("REJECT")}
+                variant="ghost"
+                onClick={onClose}
+                className="h-8.5 px-4 text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors cursor-pointer rounded-xl"
+              >
+                Close
+              </Button>
+              <div className="flex items-center justify-end gap-2.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={isBusy}
+                  onClick={() => handleDisburse("REJECT")}
                 className="h-8.5 px-3.5 text-xs font-semibold border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 gap-1.5 cursor-pointer rounded-lg"
               >
                 {submittingDisbursement === "REJECT" ? (
@@ -663,6 +684,7 @@ export function RefundDetailModal({
                 )}
                 <span>Record Refund</span>
               </Button>
+              </div>
             </div>
           )}
         </DialogContent>
@@ -682,7 +704,7 @@ export function RefundDetailModal({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[10001] bg-black/90 flex items-center justify-center p-4 backdrop-blur-sm"
           onClick={() => setShowImagePreview(false)}
         >
           <div className="relative max-w-3xl max-h-[90vh] overflow-hidden rounded-xl border border-zinc-800">

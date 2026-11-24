@@ -118,7 +118,7 @@ interface ReviewDetailData {
 
 export default function AdminBlogReviewsPage() {
   const [mounted, setMounted] = useState(false);
-  const [activeTab, setActiveTab] = useState<"blog" | "review" | "trainer_review">("blog");
+  const [activeTab, setActiveTab] = useState<"blog" | "review" | "trainer_review">("review");
 
   useEffect(() => {
     setMounted(true);
@@ -498,16 +498,6 @@ export default function AdminBlogReviewsPage() {
 
       {/* TAB CONTROL BAR */}
       <div className="flex gap-2.5 border-b border-zinc-800/60 pb-4">
-        <button
-          onClick={() => setActiveTab("blog")}
-          className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-            activeTab === "blog"
-              ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
-              : "bg-zinc-900 border-zinc-800/40 text-zinc-400 hover:text-zinc-200"
-          }`}
-        >
-          Pending Articles ({pendingBlogs.length})
-        </button>
         <button
           onClick={() => setActiveTab("review")}
           className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
@@ -1258,7 +1248,7 @@ export default function AdminBlogReviewsPage() {
               <button
                 type="button"
                 onClick={() => approveBlog(selectedBlog.id, selectedBlog.title)}
-                className="px-4 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
+                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
               >
                 Approve & Publish
               </button>
@@ -1349,7 +1339,7 @@ export default function AdminBlogReviewsPage() {
                 <button
                   type="submit"
                   disabled={isSubmittingReply}
-                  className="px-4 py-2 bg-zinc-100 hover:bg-white disabled:opacity-50 text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   {isSubmittingReply ? (
                     <>
@@ -1564,7 +1554,7 @@ export default function AdminBlogReviewsPage() {
                   setSelectedReview(targetRev);
                   setReplyInput(targetRev.replyText || "");
                 }}
-                className="px-4 py-2 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 {selectedReviewDetail.replyComment ? (
                   <>

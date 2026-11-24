@@ -201,7 +201,7 @@ export default function AdminExerciseDetailPage() {
           </Link>
           <Link
             href={`/admin/exercises/${id}/edit`}
-            className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-950 bg-zinc-100 hover:bg-white rounded-xl shadow-xs transition active:scale-95 cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 text-xs font-semibold text-zinc-950 bg-emerald-500 hover:bg-emerald-400 rounded-xl shadow-xs transition active:scale-95 cursor-pointer"
           >
             <Edit className="w-3.5 h-3.5" />
             Edit Exercise

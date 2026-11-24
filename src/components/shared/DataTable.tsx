@@ -60,6 +60,7 @@ export function DataTable<T extends { id: string | number }>({
   hidePagination = false,
   rowClassName,
   rowId,
+  fitToContainer = false,
 }: {
   data: T[];
   columns: Column<T>[];
@@ -76,6 +77,8 @@ export function DataTable<T extends { id: string | number }>({
   hidePagination?: boolean;
   rowClassName?: (row: T) => string | undefined;
   rowId?: (row: T) => string;
+  /** Cho phép bảng co theo chiều rộng container thay vì tạo scroll ngang. */
+  fitToContainer?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(null);
@@ -183,14 +186,19 @@ export function DataTable<T extends { id: string | number }>({
           {...(emptyDescription ? { description: emptyDescription } : {})}
         />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm whitespace-nowrap">
+        <div className={fitToContainer ? "overflow-hidden" : "overflow-x-auto"}>
+          <table className={cn("w-full text-sm", fitToContainer ? "table-fixed" : "whitespace-nowrap")}>
             <thead>
               <tr className="border-b border-white/[0.08] text-left bg-[#090d14]">
                 {columns.map((col) => (
                   <th
                     key={col.key}
-                    className={cn("px-4 py-3 text-[10px] font-medium text-zinc-400 uppercase tracking-wider whitespace-nowrap", col.className)}
+                    className={cn(
+                      "px-4 py-3 text-[10px] font-medium text-zinc-400 uppercase tracking-wider",
+                      !fitToContainer && "whitespace-nowrap",
+                      fitToContainer && "max-w-0 overflow-hidden",
+                      col.className,
+                    )}
                   >
                     {col.sortable ? (
                       <button
@@ -232,7 +240,7 @@ export function DataTable<T extends { id: string | number }>({
                   )}
                 >
                   {columns.map((col) => (
-                    <td key={col.key} className={cn("px-4 py-3 align-middle text-zinc-200 text-xs", col.className)}>
+                    <td key={col.key} className={cn("px-4 py-3 align-middle text-zinc-200 text-xs", fitToContainer && "max-w-0 overflow-hidden", col.className)}>
                       {col.cell ? col.cell(row) : String(col.value?.(row) ?? "")}
                     </td>
                   ))}

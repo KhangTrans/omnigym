@@ -228,7 +228,7 @@ export default function FacilityManagement() {
                 setFacilityToEdit(null);
                 setIsFormOpen(true);
               }}
-              className="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="flex-1 md:flex-none px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add New Equipment</span>
@@ -410,7 +410,7 @@ export default function FacilityManagement() {
                 setFacilityToEdit(null);
                 setIsFormOpen(true);
               }}
-              className="mt-2 px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+              className="mt-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer shadow-xs"
             >
               <Plus className="w-4 h-4" />
               Add New Equipment Now
@@ -419,17 +419,17 @@ export default function FacilityManagement() {
         </div>
       ) : viewMode === "table" ? (
         <div className="rounded-2xl border border-white/[0.07] bg-[#111622] overflow-hidden shadow-xl">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+          <div className="overflow-hidden">
+            <table className="w-full table-fixed text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-white/[0.07] bg-[#090d14] text-zinc-400 text-[11px] uppercase tracking-wider font-semibold">
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[260px]">Equipment / Amenity</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[140px]">Category</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">Serial / Brand</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">Location</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[190px]">Status</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap min-w-[150px]">Next Maintenance</th>
-                  <th className="py-3.5 px-4 whitespace-nowrap text-right min-w-[150px]">Actions</th>
+                  <th className="w-[18%] py-3 px-2.5">Equipment / Amenity</th>
+                  <th className="w-[12%] py-3 px-2.5">Category</th>
+                  <th className="w-[14%] py-3 px-2.5">Serial / Brand</th>
+                  <th className="w-[14%] py-3 px-2.5">Location</th>
+                  <th className="w-[14%] py-3 px-2.5">Status</th>
+                  <th className="w-[14%] py-3 px-2.5">Next Maintenance</th>
+                  <th className="w-[14%] py-3 px-2.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.05]">
@@ -446,7 +446,7 @@ export default function FacilityManagement() {
                       className="hover:bg-white/[0.03] transition-colors group"
                     >
                       {/* Name & Photo */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-3 px-2.5 max-w-0 overflow-hidden">
                         <div className="flex items-center gap-3">
                           <img
                             src={
@@ -479,16 +479,16 @@ export default function FacilityManagement() {
                       </td>
 
                       {/* Category */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-3 px-2.5 max-w-0 overflow-hidden">
                         <span
-                          className={`inline-block px-2.5 py-1 rounded-md text-[11px] font-semibold border whitespace-nowrap ${catMeta.badgeBg} ${catMeta.color}`}
+                          className={`inline-block max-w-full px-2.5 py-1 rounded-md text-[11px] font-semibold border text-center break-words ${catMeta.badgeBg} ${catMeta.color}`}
                         >
                           {catMeta.label}
                         </span>
                       </td>
 
                       {/* Serial Number & Manufacturer */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-3 px-2.5 max-w-0 overflow-hidden">
                         <p className="font-mono text-zinc-300 font-medium text-[11px]">
                           {item.serialNumber || "-"}
                         </p>
@@ -498,7 +498,7 @@ export default function FacilityManagement() {
                       </td>
 
                       {/* Location */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-3 px-2.5 max-w-0 overflow-hidden">
                         <span className="text-zinc-300 flex items-center gap-1.5 text-[11px]">
                           <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                           <span className="truncate max-w-[140px]">
@@ -508,9 +508,9 @@ export default function FacilityManagement() {
                       </td>
 
                       {/* Status */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-3 px-2.5 max-w-0 overflow-hidden">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap shadow-sm ${statMeta.badge}`}
+                          className={`inline-flex max-w-full items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border break-words shadow-sm ${statMeta.badge}`}
                         >
                           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statMeta.dot}`} />
                           <span>{statMeta.label}</span>
@@ -518,7 +518,7 @@ export default function FacilityManagement() {
                       </td>
 
                       {/* Next Maintenance */}
-                      <td className="py-3.5 px-4 whitespace-nowrap">
+                      <td className="py-3 px-2.5 max-w-0 overflow-hidden">
                         <p className="font-medium text-white text-[11px]">
                           {formatDate(item.nextMaintenanceDate)}
                         </p>
@@ -540,8 +540,8 @@ export default function FacilityManagement() {
                       </td>
 
                       {/* Actions */}
-                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <div className="flex items-center justify-end gap-1.5">
+                      <td className="py-3 px-2.5 max-w-0 overflow-hidden text-right">
+                        <div className="flex flex-nowrap items-center justify-end gap-1">
                           {/* Quick Toggle Status */}
                           {canManageFacilities && (
                             <button

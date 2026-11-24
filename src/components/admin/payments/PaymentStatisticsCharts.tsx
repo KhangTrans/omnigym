@@ -22,7 +22,6 @@ import {
   BarChart3,
   CreditCard,
   Layers,
-  Sparkles,
   Info,
   Activity,
   CheckCircle2,
@@ -470,7 +469,6 @@ export function PaymentStatisticsCharts({
 
               {/* Conversion Rate Badge */}
               <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold shrink-0 tabular-nums">
-                <Sparkles className="w-3.5 h-3.5" />
                 <span>Completed: {displayConversionRate}%</span>
               </div>
             </div>

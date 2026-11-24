@@ -432,7 +432,7 @@ function CheckInDashboardContent() {
                     <button
                       type="submit"
                       disabled={isProcessing || !manualInput.trim()}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-zinc-100 hover:bg-white disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 text-xs font-semibold rounded-md transition-colors cursor-pointer"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 text-xs font-semibold rounded-md transition-colors cursor-pointer"
                     >
                       {isProcessing ? "Processing..." : "Verify"}
                     </button>

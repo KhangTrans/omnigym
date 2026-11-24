@@ -4,7 +4,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { getNotificationSocket, getChatSocket } from "@/lib/socket";
 import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
-import { Bell, X, CheckCircle, Sparkles, ArrowRight } from "lucide-react";
+import { Bell, X, CheckCircle, ArrowRight } from "lucide-react";
 import { useAuth } from "@/app/AuthProvider";
 import { requestFcmToken, onForegroundMessage } from "@/lib/firebase";
 import { api } from "@/lib/api-client";

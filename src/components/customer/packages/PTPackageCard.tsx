@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check, ChevronRight, ArrowRight, UserCheck, Sparkles } from "lucide-react";
+import { Check, ChevronRight, UserCheck } from "lucide-react";
 import { PackageItem } from "@/app/(client)/packages/page";
 
 interface PTPackageCardProps {
@@ -11,74 +11,50 @@ interface PTPackageCardProps {
 }
 
 export default function PTPackageCard({ pkg, formatVND, onSelect }: PTPackageCardProps) {
-  const isVip = pkg.totalSessions >= 24;
   const rawBenefits = Array.isArray(pkg.benefits) ? pkg.benefits : [];
   const displayedBenefits = rawBenefits.slice(0, 4);
   const remainingCount = Math.max(0, rawBenefits.length - 4);
 
   return (
     <div
-      className={`relative rounded-xl border p-5 md:p-6 flex flex-col justify-between space-y-5 transition-colors ${
-        isVip
-          ? "bg-[#171b22] border-emerald-500/40 ring-1 ring-emerald-500/20"
-          : "bg-[#12151b] border-[#1f232b] hover:border-[#2e3440]"
-      }`}
+      className="relative rounded-xl border p-4 sm:p-5 flex flex-col justify-between space-y-3.5 transition-colors bg-[#12151b] border-[#1f232b] hover:border-[#2e3440]"
     >
-      {/* Popular / VIP badge */}
-      {isVip && (
-        <span className="absolute -top-2.5 right-5 px-2.5 py-0.5 bg-emerald-500 text-zinc-950 text-[10px] font-semibold uppercase tracking-wider rounded-md">
-          {pkg.totalSessions >= 36 ? "VIP Comprehensive" : "Most Popular"}
-        </span>
-      )}
 
-      <div className="space-y-4 flex-1">
+      <div className="space-y-3 flex-1">
         {/* Header card */}
         <div>
-          <div className="flex items-center justify-between text-[11px] font-medium text-emerald-400 mb-2">
-            <span className="flex items-center gap-1.5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-[11px] font-medium text-emerald-400 mb-1.5">
+            <span className="flex items-center gap-1.5 shrink-0">
               <UserCheck className="w-3.5 h-3.5" />
               1-on-1 Coaching
             </span>
-            <div className="flex items-center gap-1.5">
-              {pkg.trainerTier && pkg.trainerTier !== "ALL" && (
-                <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-amber-400 font-medium text-[10px]">
-                  {pkg.trainerTier === "MASTER" ? "Master Coach" : pkg.trainerTier === "SENIOR" ? "Senior Coach" : "Junior Coach"}
-                </span>
-              )}
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className="px-2 py-0.5 rounded bg-[#171b22] border border-[#232833] text-zinc-300 font-medium text-[10px]">
-                {pkg.totalSessions} sessions ({pkg.durationDisplay || `${pkg.durationDays} days`})
+                {pkg.totalSessions} sessions
               </span>
             </div>
           </div>
 
           <Link href={`/packages/${pkg.id}`} className="group block">
-            <h3 className="text-base font-semibold text-white leading-snug min-h-11 line-clamp-2 group-hover:text-emerald-400 transition-colors">
+            <h3
+              title={pkg.name}
+              className="text-base font-semibold text-white leading-snug truncate group-hover:text-emerald-400 transition-colors"
+            >
               {pkg.name}
             </h3>
           </Link>
         </div>
 
-        {/* Description */}
-        {pkg.description ? (
-          <p className="text-xs text-zinc-400 leading-relaxed min-h-10 line-clamp-2">
-            {pkg.description}
-          </p>
-        ) : (
-          <div className="min-h-10 text-xs text-zinc-500 italic">
-            Personalized coaching curriculum to maximize training results
-          </div>
-        )}
-
         {/* Price block */}
-        <div className="space-y-1 pt-1">
+        <div className="space-y-0.5 pt-0.5">
           <div className="flex items-baseline gap-1.5 tabular-nums">
             <span className="text-xl md:text-2xl font-bold text-white">
               {formatVND(pkg.price)}
             </span>
           </div>
-          <div className="text-[11px] text-zinc-400 flex items-center gap-1.5">
+          <div className="text-[11px] text-zinc-400 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
             <span>Unit price equivalent:</span>
-            <span className="tabular-nums font-medium text-emerald-400">
+            <span className="tabular-nums font-medium text-emerald-400 whitespace-nowrap">
               {pkg.totalSessions > 0
                 ? `${formatVND(Math.round(pkg.price / pkg.totalSessions))}/session`
                 : "Fixed package"}
@@ -87,7 +63,7 @@ export default function PTPackageCard({ pkg, formatVND, onSelect }: PTPackageCar
         </div>
 
         {/* Benefits list (100% from DB) */}
-        <div className="space-y-2 pt-2.5 border-t border-[#232833] min-h-28">
+        <div className="space-y-1.5 pt-2 border-t border-[#232833]">
           {displayedBenefits.length > 0 ? (
             displayedBenefits.map((benefit, idx) => (
               <div key={idx} className="flex items-start gap-2 text-xs text-zinc-300">
@@ -96,7 +72,7 @@ export default function PTPackageCard({ pkg, formatVND, onSelect }: PTPackageCar
               </div>
             ))
           ) : (
-            <div className="text-xs text-zinc-500 italic pt-1">
+            <div className="text-xs text-zinc-500 italic pt-0.5">
               Professional 1-on-1 personal training package
             </div>
           )}
@@ -104,14 +80,14 @@ export default function PTPackageCard({ pkg, formatVND, onSelect }: PTPackageCar
       </div>
 
       {/* Card Footer: View more link & Action buttons */}
-      <div className="space-y-3 pt-2">
+      <div className="space-y-2 pt-1">
         <div className="h-4 flex items-center justify-center">
           {remainingCount > 0 ? (
             <Link
               href={`/packages/${pkg.id}`}
               className="text-[11px] font-medium text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1"
             >
-              <span>+ view {remainingCount} more perks</span>
+              <span>+ {remainingCount} more benefits</span>
               <ChevronRight className="w-3 h-3" />
             </Link>
           ) : (

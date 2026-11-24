@@ -6,7 +6,6 @@ import {
   Check,
   Loader2,
   ShieldCheck,
-  Sparkles,
   CheckCircle2,
   X,
   ScanFace,
@@ -211,8 +210,7 @@ export function IdentitySection({
             <ShieldCheck className="w-7 h-7" />
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium mb-3">
-            <Sparkles className="w-3.5 h-3.5" /> High-security automated verification
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium mb-3"> High-security automated verification
           </div>
 
           <h4 className="text-base sm:text-lg font-bold text-white mb-2 max-w-md">

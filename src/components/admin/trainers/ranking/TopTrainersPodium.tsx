@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Star, Clock, DollarSign, ChevronRight, Sparkles, Trophy, Medal } from "lucide-react";
+import { Star, Clock, DollarSign, ChevronRight, Trophy, Medal } from "lucide-react";
 import { TopTrainerItem } from "./types";
 import { formatCurrency } from "@/lib/format";
 
@@ -26,7 +26,6 @@ export function TopTrainersPodium({
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-zinc-500 animate-pulse" />
             <div className="h-4 w-56 rounded bg-zinc-800 animate-pulse" />
           </div>
           <div className="h-3 w-36 rounded bg-zinc-800/60 animate-pulse hidden sm:block" />
@@ -251,7 +250,6 @@ export function TopTrainersPodium({
     <div className="space-y-2.5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-zinc-400" />
           <h3 className="text-xs sm:text-sm font-semibold text-white tracking-tight">
             Top 3 Personal Trainers of the Month
           </h3>

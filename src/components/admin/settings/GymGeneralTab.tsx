@@ -2,6 +2,8 @@
 
 import React from "react";
 import { Building2, MapPin, Phone, Mail, Globe, Share2 } from "lucide-react";
+import GymHoursTab from "./GymHoursTab";
+import GymRulesTab from "./GymRulesTab";
 
 interface GymGeneralTabProps {
   gymData: {
@@ -21,9 +23,34 @@ interface GymGeneralTabProps {
     capacity: string;
   };
   setGymData: React.Dispatch<React.SetStateAction<any>>;
+  hours: {
+    weekdayOpen: string;
+    weekdayClose: string;
+    weekendOpen: string;
+    weekendClose: string;
+    peakHoursMorning: string;
+    peakHoursEvening: string;
+    holidayNote: string;
+  };
+  setHours: React.Dispatch<React.SetStateAction<any>>;
+  rules: string[];
+  newRule: string;
+  setNewRule: React.Dispatch<React.SetStateAction<string>>;
+  onAddRule: () => void;
+  onDeleteRule: (index: number) => void;
 }
 
-export default function GymGeneralTab({ gymData, setGymData }: GymGeneralTabProps) {
+export default function GymGeneralTab({
+  gymData,
+  setGymData,
+  hours,
+  setHours,
+  rules,
+  newRule,
+  setNewRule,
+  onAddRule,
+  onDeleteRule,
+}: GymGeneralTabProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div className="lg:col-span-2 space-y-6">
@@ -96,53 +123,47 @@ export default function GymGeneralTab({ gymData, setGymData }: GymGeneralTabProp
           </div>
         </div>
 
+        <GymRulesTab
+          rules={rules}
+          newRule={newRule}
+          setNewRule={setNewRule}
+          onAddRule={onAddRule}
+          onDeleteRule={onDeleteRule}
+        />
+
         {/* Address Card & Map Preview */}
         <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-5 sm:p-6 shadow-xs space-y-4">
-          <h3 className="text-xs font-semibold text-white uppercase tracking-wider flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-emerald-400" />
-            Address & Map Location
-          </h3>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-zinc-400">Detailed Address</label>
-            <input
-              type="text"
-              value={gymData.address}
-              onChange={e => setGymData({ ...gymData, address: e.target.value })}
-              className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-white/30"
-            />
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-semibold text-white uppercase tracking-wider flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-emerald-400" />
+              Interactive Center Location Map
+            </h3>
+            <span className="text-[11px] text-zinc-400">Live preview embedded from Google Maps</span>
           </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-zinc-400">Google Maps Embed Link</label>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={gymData.mapEmbedUrl}
-                onChange={e => setGymData({ ...gymData, mapEmbedUrl: e.target.value })}
-                className="flex-1 bg-[#090d14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-white/30"
-              />
-              <a
-                href={gymData.mapEmbedUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(gymData.address)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="px-3.5 py-2 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-xs font-medium rounded-lg text-zinc-300 flex items-center gap-1.5 transition-colors"
-              >
-                <Share2 className="w-3.5 h-3.5" /> Open Maps
-              </a>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-zinc-400">Detailed Address</label>
+              <input type="text" value={gymData.address} onChange={e => setGymData({ ...gymData, address: e.target.value })} className="w-full bg-[#090d14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-white/30" />
             </div>
-
-            {/* Google Maps Interactive Preview */}
-            <div className="mt-3 rounded-lg overflow-hidden border border-white/[0.07] h-52 bg-[#090d14] relative">
-              <iframe
-                title="Google Maps Preview"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                loading="lazy"
-                src={`https://maps.google.com/maps?q=${encodeURIComponent(gymData.address || "OmniGym Fitness Center")}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-              />
+            <div className="space-y-1.5 min-w-0">
+              <label className="text-xs font-medium text-zinc-400">Google Maps Embed Link</label>
+              <div className="flex gap-2">
+                <input type="text" value={gymData.mapEmbedUrl} onChange={e => setGymData({ ...gymData, mapEmbedUrl: e.target.value })} className="min-w-0 flex-1 bg-[#090d14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-white/30" />
+                <a href={gymData.mapEmbedUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(gymData.address)}`} target="_blank" rel="noreferrer" className="shrink-0 px-3.5 py-2 bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-xs font-medium rounded-lg text-zinc-300 flex items-center gap-1.5 transition-colors">
+                  <Share2 className="w-3.5 h-3.5" /> Open Maps
+                </a>
+              </div>
             </div>
+          </div>
+          <div className="rounded-lg overflow-hidden border border-white/[0.07] h-64 bg-[#090d14] relative">
+            <iframe
+              title="Google Maps Preview"
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              loading="lazy"
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(gymData.address || "OmniGym Fitness Center")}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+            />
           </div>
         </div>
       </div>
@@ -225,6 +246,8 @@ export default function GymGeneralTab({ gymData, setGymData }: GymGeneralTabProp
             </div>
           </div>
         </div>
+
+        <GymHoursTab hours={hours} setHours={setHours} />
 
         {/* Live Center Status */}
         <div className="bg-[#111622] border border-white/[0.08] rounded-xl p-4 sm:p-5 shadow-xs space-y-3">

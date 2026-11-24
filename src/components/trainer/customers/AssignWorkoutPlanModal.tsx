@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  Sparkles,
   Calendar,
   Clock,
   Dumbbell,
@@ -496,7 +495,6 @@ export function AssignWorkoutPlanModal({
                 onClick={() => onOpenChange(false)}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition-colors"
               >
-                <Sparkles className="w-4 h-4 text-white" />
                 <span>Open AI Assistant to Generate Plan</span>
                 <ArrowRight className="w-4 h-4 ml-1" />
               </Link>

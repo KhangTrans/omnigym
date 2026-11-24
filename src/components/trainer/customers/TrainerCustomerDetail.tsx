@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import useSWR from "swr";
 import {
-  Sparkles,
   Loader2,
   AlertCircle,
   Calendar,
@@ -251,7 +250,6 @@ export function TrainerCustomerDetail() {
             params={{ id: customerId }}
             className="shrink-0 text-xs px-3 py-2"
           >
-            <Sparkles className="size-4" />
             <span className="sm:hidden">AI Plan</span>
             <span className="hidden sm:inline">AI Workout Plan</span>
           </ButtonLink>

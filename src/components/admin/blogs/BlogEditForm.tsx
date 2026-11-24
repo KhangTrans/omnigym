@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
-  Sparkles,
   Link2,
   Info,
   Inbox,
@@ -370,11 +369,7 @@ export function BlogEditForm({ id }: BlogEditFormProps) {
                 onClick={() => handleAction("PUBLISHED")}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 shadow-md shadow-emerald-950/20 transition cursor-pointer"
               >
-                {isSubmitting ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Sparkles className="w-3.5 h-3.5" />
-                )}
+                {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 Update & Publish
               </button>
             </>

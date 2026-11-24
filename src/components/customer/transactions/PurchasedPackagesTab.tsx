@@ -10,7 +10,6 @@ import {
   AlertCircle,
   XCircle,
   RotateCcw,
-  Sparkles,
   CreditCard,
   Copy,
   ChevronRight,
@@ -494,16 +493,25 @@ export default function PurchasedPackagesTab({
       {/* 2. Desktop Table View (>= 768px): Clean, tabular, with horizontal scroll protection */}
       <div className="hidden md:block bg-[#0e131f] border border-white/[0.08] rounded-xl overflow-hidden">
         <div className="overflow-x-auto w-full">
-          <table className="w-full text-left text-xs border-collapse min-w-[960px]">
+          <table className="w-full min-w-0 table-fixed text-left text-xs border-collapse">
+            <colgroup>
+              <col className="w-[14%]" />
+              <col className="w-[17%]" />
+              <col className="w-[14%]" />
+              <col className="w-[17%]" />
+              <col className="w-[13%]" />
+              <col className="w-[14%]" />
+              <col className="w-[11%]" />
+            </colgroup>
             <thead>
               <tr className="bg-[#090d14] border-b border-white/[0.08] text-zinc-400 font-medium uppercase tracking-wider text-[10px]">
-                <th className="py-3 px-4 whitespace-nowrap min-w-[160px]">Invoice & Date</th>
-                <th className="py-3 px-4 whitespace-nowrap min-w-[240px]">Service Package</th>
-                <th className="py-3 px-4 whitespace-nowrap min-w-[170px]">Remaining Sessions</th>
-                <th className="py-3 px-4 whitespace-nowrap min-w-[200px]">Validity / Expiry</th>
-                <th className="py-3 px-4 whitespace-nowrap min-w-[130px] text-right">Amount</th>
-                <th className="py-3 px-4 whitespace-nowrap min-w-[110px] text-center">Status</th>
-                <th className="py-3 px-4 whitespace-nowrap min-w-[110px] text-center">Action</th>
+                <th className="py-3 px-3 sm:px-4">Invoice & Date</th>
+                <th className="py-3 px-3 sm:px-4">Service Package</th>
+                <th className="py-3 px-3 sm:px-4">Remaining Sessions</th>
+                <th className="py-3 px-3 sm:px-4">Validity / Expiry</th>
+                <th className="py-3 px-3 sm:px-4 text-right">Amount</th>
+                <th className="py-3 px-3 sm:px-4 text-center">Status</th>
+                <th className="py-3 px-3 sm:px-4 text-center">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
@@ -519,11 +527,11 @@ export default function PurchasedPackagesTab({
                     className="hover:bg-white/[0.02] transition-colors group"
                   >
                     {/* Column 1: Invoice & Date */}
-                    <td className="py-3.5 px-4 align-middle whitespace-nowrap">
+                    <td className="py-3.5 px-3 sm:px-4 align-middle break-words">
                       {invoice ? (
                         <div className="space-y-1">
-                          <div className="flex items-center gap-1.5 whitespace-nowrap">
-                            <span className="font-mono font-bold text-emerald-400 text-xs whitespace-nowrap">
+                          <div className="flex items-center gap-1.5 whitespace-normal">
+                            <span className="font-mono font-bold text-emerald-400 text-xs break-all">
                               {invoice.invoiceCode}
                             </span>
                             <button
@@ -535,12 +543,12 @@ export default function PurchasedPackagesTab({
                               <Copy className="w-3 h-3" />
                             </button>
                           </div>
-                          <p className="text-[11px] text-zinc-400 whitespace-nowrap">
+                          <p className="text-[11px] text-zinc-400 whitespace-normal">
                             {formatDateTime(invoice.paymentTime || item.startDate)}
                           </p>
                         </div>
                       ) : (
-                        <span className="text-zinc-500 font-mono text-xs whitespace-nowrap">—</span>
+                        <span className="text-zinc-500 font-mono text-xs whitespace-normal">—</span>
                       )}
                     </td>
 
@@ -549,7 +557,7 @@ export default function PurchasedPackagesTab({
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider whitespace-nowrap border ${
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider whitespace-normal border ${
                               isPT
                                 ? "bg-purple-500/15 text-purple-300 border-purple-500/30"
                                 : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
@@ -559,11 +567,14 @@ export default function PurchasedPackagesTab({
                             <span>{isPT ? "1:1 PT" : "Membership"}</span>
                           </span>
                         </div>
-                        <p className="font-bold text-white text-xs sm:text-sm whitespace-nowrap">
+                        <p
+                          title={item.packageName}
+                          className="font-bold text-white text-xs sm:text-sm line-clamp-2 break-words"
+                        >
                           {item.packageName}
                         </p>
                         {isPT && item.trainer && (
-                          <p className="text-[11px] text-purple-300 font-medium whitespace-nowrap">
+                          <p className="text-[11px] text-purple-300 font-medium whitespace-normal">
                             Trainer: <span className="font-semibold text-white">{item.trainer.fullName}</span>
                           </p>
                         )}
@@ -571,14 +582,14 @@ export default function PurchasedPackagesTab({
                     </td>
 
                     {/* Column 3: Remaining Sessions */}
-                    <td className="py-3.5 px-4 align-middle whitespace-nowrap">
+                    <td className="py-3.5 px-3 sm:px-4 align-middle break-words">
                       {isPT ? (
                         <div className="space-y-1 max-w-[160px]">
-                          <div className="flex items-center justify-between text-xs whitespace-nowrap gap-2">
-                            <span className="font-semibold text-emerald-400 tabular-nums whitespace-nowrap">
+                          <div className="flex items-center justify-between text-xs whitespace-normal gap-2">
+                            <span className="font-semibold text-emerald-400 tabular-nums whitespace-normal">
                               {item.remainingSessions} / {item.totalSessions} sessions
                             </span>
-                            <span className="text-[10px] text-zinc-400 tabular-nums whitespace-nowrap">
+                            <span className="text-[10px] text-zinc-400 tabular-nums whitespace-normal">
                               {item.sessionProgressPercent}%
                             </span>
                           </div>
@@ -590,22 +601,21 @@ export default function PurchasedPackagesTab({
                           </div>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-1.5 text-xs text-zinc-300 whitespace-nowrap">
-                          <Sparkles className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                          <span className="font-semibold whitespace-nowrap">Unlimited Access</span>
+                        <div className="flex items-center gap-1.5 text-xs text-zinc-300 whitespace-normal">
+                          <span className="font-semibold whitespace-normal">Unlimited Access</span>
                         </div>
                       )}
                     </td>
 
                     {/* Column 4: Expiry */}
-                    <td className="py-3.5 px-4 align-middle whitespace-nowrap">
+                    <td className="py-3.5 px-3 sm:px-4 align-middle break-words">
                       <div className="space-y-1 text-xs">
                         <p className="text-zinc-300 font-medium whitespace-nowrap">
                           {formatDate(item.startDate)} → {formatDate(item.endDate)}
                         </p>
                         {item.status === "ACTIVE" && !isExpired && (
                           <span
-                            className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded whitespace-nowrap ${
+                            className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded whitespace-normal ${
                               item.isExpiringSoon
                                 ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
                                 : "text-zinc-400 bg-zinc-800/80"
@@ -615,7 +625,7 @@ export default function PurchasedPackagesTab({
                           </span>
                         )}
                         {isExpired && (
-                          <span className="text-[10px] font-bold text-red-400 whitespace-nowrap">
+                          <span className="text-[10px] font-bold text-red-400 whitespace-normal">
                             Expired
                           </span>
                         )}
@@ -623,24 +633,24 @@ export default function PurchasedPackagesTab({
                     </td>
 
                     {/* Column 5: Amount */}
-                    <td className="py-3.5 px-4 align-middle text-right whitespace-nowrap">
-                      <p className="font-black text-white text-xs sm:text-sm text-emerald-400 whitespace-nowrap">
+                    <td className="py-3.5 px-3 sm:px-4 align-middle text-right break-words">
+                      <p className="font-black text-white text-xs sm:text-sm text-emerald-400 whitespace-normal">
                         {formatCurrency(item.actualPrice)}
                       </p>
-                      <p className="text-[10px] text-zinc-400 uppercase font-mono mt-0.5 whitespace-nowrap">
+                      <p className="text-[10px] text-zinc-400 uppercase font-mono mt-0.5 whitespace-normal">
                         {invoice?.paymentMethod === "PAYOS" ? "PayOS" : invoice?.paymentMethod || "PAYOS"}
                       </p>
                     </td>
 
                     {/* Column 6: Payment Status */}
-                    <td className="py-3.5 px-4 align-middle text-center whitespace-nowrap">
+                    <td className="py-3.5 px-3 sm:px-4 align-middle text-center break-words">
                       {renderStatusBadge(item)}
                     </td>
 
                     {/* Column 7: Actions */}
-                    <td className="py-3.5 px-4 align-middle text-center whitespace-nowrap">
+                    <td className="py-3.5 px-3 sm:px-4 align-middle text-center break-words">
                       {renderActionButton(item) || (
-                        <span className="text-zinc-600 text-xs whitespace-nowrap">—</span>
+                        <span className="text-zinc-600 text-xs whitespace-normal">—</span>
                       )}
                     </td>
                   </tr>
