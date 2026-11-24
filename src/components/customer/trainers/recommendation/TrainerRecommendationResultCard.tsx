@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Star, Calendar, CheckCircle2, ArrowRight, Clock } from "lucide-react";
 import { formatCurrency, formatNumber } from "@/lib/format";
+import { formatSpecialization } from "@/lib/trainer-specializations";
 import { cn } from "@/lib/utils";
 import { RecommendedTrainerItem } from "./types";
 import { getTierBadgeClass } from "./recommendation-utils";
@@ -110,7 +111,7 @@ export function TrainerRecommendationResultCard({
               </div>
             </div>
 
-            {candidate.specialization && (
+            {formatSpecialization(candidate.specialization) && (
               <p className="text-[11px] text-zinc-300 line-clamp-2 italic leading-relaxed min-h-[32px]">
                 &quot;{candidate.specialization}&quot;
               </p>

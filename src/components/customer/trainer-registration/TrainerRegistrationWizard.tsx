@@ -20,6 +20,7 @@ import { PersonalInfoSection } from "./PersonalInfoSection";
 import { IdentitySection } from "./IdentitySection";
 import { ProfessionalSection, TrainerTier } from "./ProfessionalSection";
 import { CertificatesSection } from "./CertificatesSection";
+import { parseSpecializationCodes } from "@/lib/trainer-specializations";
 
 export default function TrainerRegistrationWizard() {
   const [fullName, setFullName] = useState("");
@@ -468,6 +469,11 @@ export default function TrainerRegistrationWizard() {
     }
     if (!password || password.length < 6) {
       setErrorMsg("Password must be at least 6 characters.");
+      return;
+    }
+
+    if (!parseSpecializationCodes(specialization).length) {
+      setErrorMsg("Please select at least one training specialization.");
       return;
     }
 
