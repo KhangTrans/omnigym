@@ -78,10 +78,11 @@ export default function TodayCheckInTable({
             type="button"
             onClick={onRefresh}
             disabled={isLoading}
-            className="p-2 bg-[#090d14] hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+            className="refresh-data-button p-2 bg-[#090d14] hover:bg-zinc-800 border border-zinc-800 text-zinc-400 hover:text-white rounded-lg transition-colors cursor-pointer disabled:opacity-50"
             title="Refresh list"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin text-emerald-400" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
+          <span>Refresh</span>
           </button>
         </div>
       </div>

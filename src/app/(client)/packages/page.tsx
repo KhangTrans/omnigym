@@ -314,9 +314,10 @@ export default function PackageListPage() {
               <button
                 onClick={handleRefresh}
                 title="Refresh package list"
-                className="p-2 rounded-lg border border-white/[0.08] bg-[#111622] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                className="refresh-data-button p-2 rounded-lg border border-white/[0.08] bg-[#111622] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-colors cursor-pointer"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-emerald-400" : ""}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+              <span>Refresh</span>
               </button>
             </div>
           </div>
@@ -476,9 +477,10 @@ export default function PackageListPage() {
               <button
                 onClick={handleRefresh}
                 title="Refresh PT packages"
-                className="p-2 rounded-lg border border-white/[0.08] bg-[#111622] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                className="refresh-data-button p-2 rounded-lg border border-white/[0.08] bg-[#111622] hover:bg-white/[0.06] text-zinc-400 hover:text-white transition-colors cursor-pointer"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-emerald-400" : ""}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+              <span>Refresh</span>
               </button>
             </div>
           </div>

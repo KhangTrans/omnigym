@@ -191,10 +191,11 @@ export default function ClientNotificationsPage() {
         <button
           type="button"
           onClick={fetchNotifications}
-          className="p-2 rounded-xl text-zinc-400 hover:text-white bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition-colors cursor-pointer"
+          className="refresh-data-button p-2 rounded-xl text-zinc-400 hover:text-white bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition-colors cursor-pointer"
           title="Refresh"
         >
-          <RefreshCw className={cn("size-4", loading && "animate-spin text-emerald-400")} />
+          <RefreshCw className={cn("size-4", loading && "animate-spin")} />
+        <span>Refresh</span>
         </button>
       </div>
 

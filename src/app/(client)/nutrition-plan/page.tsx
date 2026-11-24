@@ -133,16 +133,16 @@ export default function NutritionPlanPage() {
           type="button"
           onClick={handleRefresh}
           disabled={isLoading || isRefreshing}
-          className="inline-flex items-center gap-2 self-start sm:self-auto rounded-xl border border-white/[0.08] bg-[#111622] px-3.5 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.05] hover:text-white disabled:opacity-50 cursor-pointer"
+          className="refresh-data-button inline-flex items-center gap-2 self-start sm:self-auto rounded-xl border border-white/[0.08] bg-[#111622] px-3.5 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.05] hover:text-white disabled:opacity-50 cursor-pointer"
         >
-          <RefreshCw className={`h-3.5 w-3.5 text-emerald-400 ${isRefreshing ? "animate-spin" : ""}`} />
+          <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
           <span>Refresh</span>
         </button>
       </div>
 
       {isLoading ? (
         <div className="flex min-h-[380px] flex-col items-center justify-center space-y-3 rounded-2xl border border-white/[0.07] bg-[#111622] p-8 text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
+          <Loader2 className="h-8 w-8 animate-spin" />
           <p className="text-xs text-zinc-400">Loading your nutrition plan...</p>
         </div>
       ) : !hasCompletedAssessment ? (

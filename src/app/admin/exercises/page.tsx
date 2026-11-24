@@ -136,7 +136,7 @@ export default function AdminExercisesPage() {
     },
   ];
 
-  const { data: json, isLoading, mutate } = useSWR(swrKey);
+  const { data: json, isLoading, isValidating, mutate } = useSWR(swrKey);
 
   const exercises: ExerciseItem[] = json?.data || [];
   const totalCount: number = json?.total || 0;
@@ -151,7 +151,7 @@ export default function AdminExercisesPage() {
   const totalPages: number = json?.totalPages || 1;
 
   const fetchExercises = () => {
-    mutate();
+    void mutate(undefined, { revalidate: true });
   };
 
   return (
@@ -174,12 +174,13 @@ export default function AdminExercisesPage() {
 
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={() => fetchExercises()}
-            disabled={isLoading}
-            className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-zinc-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:bg-zinc-800 transition disabled:opacity-50 cursor-pointer"
+            disabled={isValidating}
+            className="refresh-data-button flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-zinc-300 bg-zinc-900 border border-zinc-800 rounded-lg hover:bg-zinc-800 transition disabled:opacity-50 cursor-pointer"
             title="Refresh exercise list"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isValidating ? "animate-spin" : ""}`} />
             Refresh
           </button>
           <Link

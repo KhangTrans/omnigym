@@ -341,40 +341,31 @@ export function EditExerciseForm({ initialExercise }: EditExerciseFormProps) {
   return (
     <div className="max-w-5xl mx-auto space-y-6 pb-16">
       {/* Top Navigation */}
-      <div className="flex items-center justify-between border-b border-zinc-800 pb-5">
-        <div className="flex items-center gap-3">
-          <Link
-            href={`/admin/exercises/${id}`}
-            className="p-2 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800 transition"
-            title="Back to exercise details"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
-          <div>
-            <div className="flex items-center gap-2 text-xs text-zinc-400 mb-1">
-              <Link href="/admin/exercises" className="hover:text-zinc-200 transition">
-                Exercise Library
-              </Link>
-              <span>/</span>
-              <Link href={`/admin/exercises/${id}`} className="hover:text-zinc-200 transition">
-                {originalName}
-              </Link>
-              <span>/</span>
-              <span className="text-emerald-400">Edit</span>
-            </div>
-            <h1 className="text-xl font-bold text-white flex items-center gap-2">
-              <Flame className="w-5 h-5 text-emerald-400" />
-              Edit Exercise: {originalName}
-            </h1>
-          </div>
-        </div>
-
+      <div className="border-b border-zinc-800 pb-5">
         <Link
           href={`/admin/exercises/${id}`}
-          className="text-xs text-zinc-400 hover:text-zinc-200 transition px-3 py-1.5 rounded-lg border border-zinc-800 hover:bg-zinc-900"
+          className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-emerald-400 transition mb-4"
         >
-          Cancel / Go Back
+          <ArrowLeft className="w-4 h-4" />
+          Back to Exercise Details
         </Link>
+        <div>
+          <div className="flex items-center gap-2 text-xs text-zinc-400 mb-1">
+            <Link href="/admin/exercises" className="hover:text-zinc-200 transition">
+              Exercise Library
+            </Link>
+            <span>/</span>
+            <Link href={`/admin/exercises/${id}`} className="hover:text-zinc-200 transition">
+              {originalName}
+            </Link>
+            <span>/</span>
+            <span className="text-emerald-400">Edit</span>
+          </div>
+          <h1 className="text-xl font-bold text-white flex items-center gap-2">
+            <Flame className="w-5 h-5 text-emerald-400" />
+            Edit Exercise: {originalName}
+          </h1>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">

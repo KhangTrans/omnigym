@@ -168,7 +168,7 @@ export function TrainerLessonPlans() {
           <button
             onClick={() => setRefreshTrigger((prev) => prev + 1)}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white bg-zinc-800/80 hover:bg-zinc-700/80 border border-zinc-700/60 rounded-lg transition-colors disabled:opacity-50"
+            className="refresh-data-button inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-300 hover:text-white bg-zinc-800/80 hover:bg-zinc-700/80 border border-zinc-700/60 rounded-lg transition-colors disabled:opacity-50"
             title="Refresh list"
           >
             <RefreshCw

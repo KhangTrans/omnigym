@@ -18,6 +18,7 @@ export default function AdminSchedulePage() {
             Monitor weekly schedules and coaching shifts for Personal Trainers (PT)
           </p>
         </div>
+        <div id="trainer-schedule-refresh-action" className="flex justify-end" />
       </div>
 
       {/* TRAINER SCHEDULE MASTER VIEW  */}

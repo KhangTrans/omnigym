@@ -4,7 +4,6 @@ import React, { useRef, useEffect } from "react";
 import {
   Info,
   Layers,
-  Dumbbell,
   Clock,
   Users,
   ShieldCheck,
@@ -16,7 +15,6 @@ import {
 export type ClientGymTabType =
   | "overview"
   | "zones"
-  | "equipment"
   | "schedule"
   | "coaches"
   | "rules"
@@ -49,12 +47,6 @@ export default function GymNavTabs({
       label: "Zones & Amenities",
       shortLabel: "Zones",
       icon: <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />,
-    },
-    {
-      id: "equipment",
-      label: "Olympic Equipment",
-      shortLabel: "Equipment",
-      icon: <Dumbbell className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />,
     },
     {
       id: "schedule",

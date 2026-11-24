@@ -486,14 +486,39 @@ export default function AdminBlogReviewsPage() {
       )}
 
       {/* HEADER SECTION */}
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-          <BookOpen className="w-6 h-6 text-emerald-400" />
-          Review Moderation
-        </h1>
-        <p className="text-xs text-zinc-400 mt-1">
-          Review community knowledge articles and manage member gym feedback and ratings
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-zinc-800/60 pb-5">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+            <BookOpen className="w-6 h-6 text-emerald-400" />
+            Review Moderation
+          </h1>
+          <p className="text-xs text-zinc-400 mt-1">
+            Review community knowledge articles and manage member gym feedback and ratings
+          </p>
+        </div>
+        {activeTab === "review" ? (
+          <button
+            type="button"
+            onClick={() => fetchGymReviews()}
+            disabled={isLoadingReviews}
+            className="refresh-data-button shrink-0"
+            title="Refresh gym reviews"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoadingReviews ? "animate-spin" : ""}`} />
+            <span>Refresh</span>
+          </button>
+        ) : activeTab === "trainer_review" ? (
+          <button
+            type="button"
+            onClick={() => fetchTrainerReviews()}
+            disabled={isLoadingTrainerReviews}
+            className="refresh-data-button shrink-0"
+            title="Refresh trainer reviews"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoadingTrainerReviews ? "animate-spin" : ""}`} />
+            <span>Refresh</span>
+          </button>
+        ) : null}
       </div>
 
       {/* TAB CONTROL BAR */}
@@ -679,24 +704,14 @@ export default function AdminBlogReviewsPage() {
                   Clear Filters
                 </button>
               )}
-
-              <button
-                type="button"
-                onClick={() => fetchGymReviews()}
-                disabled={isLoadingReviews}
-                className="px-3 py-2 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] text-zinc-300 hover:text-white text-xs font-medium rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 disabled:opacity-50"
-                title="Refresh gym reviews"
-              >
-                <RefreshCw
-                  className={`w-3.5 h-3.5 text-zinc-400 ${isLoadingReviews ? "animate-spin text-emerald-400" : ""}`}
-                />
-                Refresh
-              </button>
             </div>
           </div>
 
           {/* Table of Gym Reviews */}
           <div className="bg-[#111622] border border-white/[0.08] rounded-xl overflow-hidden shadow-xs">
+            <div className="border-b border-white/[0.07] bg-[#090d14] px-4 py-3">
+              <h3 className="text-sm font-semibold text-white">Gym Reviews</h3>
+            </div>
             <div className="overflow-x-auto w-full">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
@@ -997,26 +1012,14 @@ export default function AdminBlogReviewsPage() {
                   Clear Filters
                 </button>
               )}
-
-              <button
-                type="button"
-                onClick={() => fetchTrainerReviews()}
-                disabled={isLoadingTrainerReviews}
-                className="px-3 py-2 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] text-zinc-300 hover:text-white text-xs font-medium rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 disabled:opacity-50"
-                title="Refresh trainer reviews"
-              >
-                <RefreshCw
-                  className={`w-3.5 h-3.5 text-zinc-400 ${
-                    isLoadingTrainerReviews ? "animate-spin text-emerald-400" : ""
-                  }`}
-                />
-                Refresh
-              </button>
             </div>
           </div>
 
           {/* Trainer Reviews Data Table */}
           <div className="bg-[#111622] border border-white/[0.08] rounded-xl overflow-hidden shadow-xs">
+            <div className="border-b border-white/[0.07] bg-[#090d14] px-4 py-3">
+              <h3 className="text-sm font-semibold text-white">Trainer Reviews</h3>
+            </div>
             <div className="overflow-x-auto w-full">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>

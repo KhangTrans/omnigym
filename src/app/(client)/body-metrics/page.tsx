@@ -67,10 +67,10 @@ function BodyTrackerContent() {
             variant="outline"
             onClick={() => mutate()}
             disabled={isValidating}
-            className="h-8 px-3 text-xs bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 gap-1.5 cursor-pointer"
+            className="refresh-data-button h-8 px-3 text-xs bg-zinc-900/80 border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 gap-1.5 cursor-pointer"
           >
-            <RotateCw className={`size-3.5 ${isValidating ? "animate-spin text-emerald-400" : ""}`} />
-            <span>{isValidating ? "Syncing..." : "Refresh"}</span>
+            <RotateCw className={`size-3.5 ${isValidating ? "animate-spin" : ""}`} />
+            <span>Refresh</span>
           </Button>
         </div>
       </div>

@@ -453,6 +453,7 @@ function AdminPaymentContent() {
             </p>
           </div>
 
+          {activeTab === "statistics" && <div id="payment-statistics-refresh-action" className="flex justify-end" />}
           {activeTab === "transactions" && (
             <Button
               type="button"
@@ -460,10 +461,10 @@ function AdminPaymentContent() {
               size="sm"
               onClick={() => fetchTransactions(pagination.page, filters)}
               disabled={loading}
-              className="h-9 px-3 gap-1.5 bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.08] rounded-xl self-start sm:self-auto shrink-0 cursor-pointer"
+              className="refresh-data-button h-9 px-3 gap-1.5 bg-white/[0.04] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.08] rounded-xl self-start sm:self-auto shrink-0 cursor-pointer"
             >
               <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-              Refresh List
+              Refresh
             </Button>
           )}
         </div>

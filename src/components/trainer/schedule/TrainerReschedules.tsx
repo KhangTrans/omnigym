@@ -284,7 +284,7 @@ export function TrainerReschedules() {
             size="sm"
             onClick={() => mutate()}
             disabled={isLoading}
-            className="h-9 gap-1.5 text-zinc-300 border-zinc-700"
+            className="refresh-data-button h-9 gap-1.5 text-zinc-300 border-zinc-700"
           >
             <RefreshCw
               className={`size-4 ${isLoading ? "animate-spin" : ""}`}
