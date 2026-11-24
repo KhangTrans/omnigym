@@ -6,6 +6,7 @@ import { Dumbbell, Edit3 } from "lucide-react";
 import { Avatar, Panel, Stars } from "@/components/ops/kit";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { TrainerProfileData } from "./types";
+import { formatSpecialization } from "@/lib/trainer-specializations";
 
 interface TrainerProfileCardProps {
   data: TrainerProfileData;
@@ -20,7 +21,7 @@ export function TrainerProfileCard({ data }: TrainerProfileCardProps) {
           {data.fullName}
         </h2>
         <p className="mt-1 text-sm text-zinc-400">
-          {data.specialization || "Personal Trainer"}
+          {formatSpecialization(data.specialization) || data.specialization || "Personal Trainer"}
         </p>
 
         <div className="mt-3 flex items-center gap-2">

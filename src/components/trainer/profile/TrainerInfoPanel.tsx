@@ -14,6 +14,7 @@ import {
 import { InfoList, Panel } from "@/components/ops/kit";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
+import { formatSpecialization } from "@/lib/trainer-specializations";
 import { CertificateItem, TrainerProfileData } from "./types";
 
 interface TrainerInfoPanelProps {
@@ -76,7 +77,7 @@ export function TrainerInfoPanel({
               Primary Specialization:
             </span>
             <p className="mt-1 text-sm font-medium text-emerald-400">
-              {data.specialization || "Specialization not updated"}
+              {formatSpecialization(data.specialization) || data.specialization || "Specialization not updated"}
             </p>
           </div>
           <div className="border-t border-zinc-800/60 pt-4">

@@ -140,6 +140,13 @@ export function PersonalInfoSection({
                     setOtp(["", "", "", "", "", ""]);
                   }
                 }}
+                onKeyDown={(e) => {
+                  // Prevent the parent form from submitting while the email is being entered.
+                  // The registration request must only run from Step 4.
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                  }
+                }}
                 placeholder="alex.nguyen@example.com"
                 className={`w-full pl-10 pr-4 py-2.5 sm:py-2.5 bg-zinc-950/60 border rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none transition ${
                   isEmailVerified
