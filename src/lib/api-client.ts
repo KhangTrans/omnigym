@@ -70,8 +70,6 @@ export async function request<T = any>(
       !url.includes("/api/auth/login")
     ) {
       // Khi authFetch đã cố refresh nhưng vẫn nhận mã 401 -> phiên đăng nhập hết hạn hoàn toàn
-      localStorage.removeItem("omnigym_token");
-      localStorage.removeItem("omnigym_refresh_token");
       localStorage.removeItem("omnigym_user");
       window.dispatchEvent(new CustomEvent("omnigym:auth_expired"));
     }

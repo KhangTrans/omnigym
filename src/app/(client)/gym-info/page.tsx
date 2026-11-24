@@ -10,7 +10,6 @@ import GymCoachesTab from "@/components/customer/gym-info/GymCoachesTab";
 import GymRulesTab from "@/components/customer/gym-info/GymRulesTab";
 import GymLocationTab from "@/components/customer/gym-info/GymLocationTab";
 import GymReviewsTab from "@/components/customer/gym-info/GymReviewsTab";
-import BookingTrialModal from "@/components/customer/gym-info/BookingTrialModal";
 import ReviewModal from "@/components/customer/gym-info/ReviewModal";
 import ZoneDetailDrawer from "@/components/customer/gym-info/ZoneDetailDrawer";
 import CoachDetailDrawer from "@/components/customer/gym-info/CoachDetailDrawer";
@@ -21,7 +20,6 @@ export default function GymInformationPage() {
   const [activeTab, setActiveTab] = useState<ClientGymTabType>("overview");
   const [selectedZone, setSelectedZone] = useState<any | null>(null);
   const [selectedCoach, setSelectedCoach] = useState<any | null>(null);
-  const [isBookingTrialOpen, setIsBookingTrialOpen] = useState(false);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [reviewToEdit, setReviewToEdit] = useState<any | null>(null);
   const [reviewModalMode, setReviewModalMode] = useState<"create" | "edit">("create");
@@ -184,8 +182,7 @@ export default function GymInformationPage() {
       };
     }
 
-    const token = localStorage.getItem("omnigym_token") || localStorage.getItem("accessToken");
-    if (!token) {
+    if (!user) {
       return {
         success: false,
         error: "Your session has expired. Please log in again.",
@@ -201,9 +198,9 @@ export default function GymInformationPage() {
 
       const res = await fetch(url, {
         method,
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(reviewData),
       });
@@ -233,7 +230,6 @@ export default function GymInformationPage() {
       {/* 1. HERO BANNER */}
       <GymHeroBanner
         gymInfo={gymInfo}
-        onOpenBooking={() => setIsBookingTrialOpen(true)}
         onOpenReview={handleHeroBannerReviewClick}
         hasReviewed={Boolean(userExistingReview)}
       />
@@ -253,7 +249,6 @@ export default function GymInformationPage() {
           gallery={gallery}
           amenities={amenities}
           onSelectZone={(z) => setSelectedZone(z)}
-          onOpenBooking={() => setIsBookingTrialOpen(true)}
         />
       )}
 
@@ -262,7 +257,6 @@ export default function GymInformationPage() {
           workoutZones={workoutZones}
           amenities={amenities}
           onSelectZone={(z) => setSelectedZone(z)}
-          onOpenBooking={() => setIsBookingTrialOpen(true)}
         />
       )}
 
@@ -295,11 +289,6 @@ export default function GymInformationPage() {
       )}
 
       {/* 4. MODALS & DRAWERS */}
-      <BookingTrialModal
-        isOpen={isBookingTrialOpen}
-        onClose={() => setIsBookingTrialOpen(false)}
-      />
-
       <ReviewModal
         isOpen={isReviewModalOpen}
         onClose={() => {
@@ -324,13 +313,11 @@ export default function GymInformationPage() {
       <ZoneDetailDrawer
         zone={selectedZone}
         onClose={() => setSelectedZone(null)}
-        onBookZone={() => setIsBookingTrialOpen(true)}
       />
 
       <CoachDetailDrawer
         coach={selectedCoach}
         onClose={() => setSelectedCoach(null)}
-        onBookCoach={() => setIsBookingTrialOpen(true)}
       />
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Star, CheckCircle2, X, AlertCircle, Edit3 } from "lucide-react";
 
 export interface ReviewInitialData {
@@ -42,7 +43,7 @@ export default function ReviewModal({
     }
   }, [isOpen, initialData]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
   const isEditMode = mode === "edit";
   const currentEditCount = initialData?.editCount ?? 0;
@@ -74,8 +75,8 @@ export default function ReviewModal({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+  return createPortal(
+    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
       <div className="bg-[#111622] border border-white/[0.08] rounded-xl w-full max-w-lg overflow-hidden shadow-2xl animate-scale-up text-left text-zinc-100">
         <div className="p-5 md:p-6 border-b border-white/[0.08] flex justify-between items-center bg-[#111622]">
           <div className="flex items-center gap-2.5">
@@ -190,6 +191,7 @@ export default function ReviewModal({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

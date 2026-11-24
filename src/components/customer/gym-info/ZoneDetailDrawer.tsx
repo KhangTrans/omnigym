@@ -1,23 +1,22 @@
 "use client";
 
 import React from "react";
+import { createPortal } from "react-dom";
 import { CheckCircle2, X } from "lucide-react";
 
 interface ZoneDetailDrawerProps {
   zone: any | null;
   onClose: () => void;
-  onBookZone: () => void;
 }
 
 export default function ZoneDetailDrawer({
   zone,
   onClose,
-  onBookZone,
 }: ZoneDetailDrawerProps) {
-  if (!zone) return null;
+  if (!zone || typeof document === "undefined") return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+  return createPortal(
+    <div className="fixed inset-0 z-[70] flex justify-end">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className="relative w-full max-w-lg bg-[#111622] border-l border-white/[0.08] h-full shadow-2xl flex flex-col justify-between z-10 animate-slide-in-right overflow-y-auto">
         <div className="p-5 md:p-6 border-b border-white/[0.08] flex justify-between items-center bg-[#111622]">
@@ -81,19 +80,8 @@ export default function ZoneDetailDrawer({
             </div>
           )}
         </div>
-
-        <div className="p-4 bg-[#111622] border-t border-white/[0.08]">
-          <button
-            onClick={() => {
-              onClose();
-              onBookZone();
-            }}
-            className="w-full py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-lg text-xs shadow-xs transition-colors cursor-pointer"
-          >
-            Book a Trial for This Zone
-          </button>
-        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

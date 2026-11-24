@@ -7,6 +7,7 @@ import {
   Dumbbell,
   Zap,
   HeartPulse,
+  ShieldCheck,
   Scale,
   Ruler,
   CheckCircle2,
@@ -58,6 +59,7 @@ const FITNESS_GOALS = [
     title: "Rehabilitation & Posture",
     subtitle: "Rehabilitation & Posture",
     desc: "Correct posture/kyphosis, increase joint mobility, and safely recover from past injuries.",
+    icon: ShieldCheck,
     color: "from-cyan-500/20 to-sky-500/10 border-cyan-500/30 text-cyan-400",
   },
 ];

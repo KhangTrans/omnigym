@@ -18,10 +18,10 @@ export async function proxyToBackend(
     const isBodyAllowed = !["GET", "HEAD"].includes(method.toUpperCase());
     const body = isBodyAllowed ? await request.json().catch(() => ({})) : undefined;
 
+    const cookieHeader = request.headers.get("cookie") || "";
     let authHeader = request.headers.get("authorization");
-    if (!authHeader && request.headers.get("cookie")) {
-      const cookies = request.headers.get("cookie") || "";
-      const match = cookies.match(/(?:^|;\s*)(?:omnigym_token|token|accessToken)=([^;]+)/);
+    if (!authHeader && cookieHeader) {
+      const match = cookieHeader.match(/(?:^|;\s*)(?:omnigym_token|token|accessToken)=([^;]+)/);
       if (match) {
         authHeader = `Bearer ${decodeURIComponent(match[1])}`;
       }
@@ -33,13 +33,31 @@ export async function proxyToBackend(
       method,
       headers: {
         "Content-Type": "application/json",
+        ...(cookieHeader ? { cookie: cookieHeader } : {}),
         ...(authHeader ? { Authorization: authHeader } : {}),
       },
       ...(isBodyAllowed && body !== undefined ? { body: JSON.stringify(body) } : {}),
     });
 
     const data = await response.json().catch(() => ({}));
-    return NextResponse.json(data, { status: response.status });
+    const nextRes = NextResponse.json(data, { status: response.status });
+
+    const setCookies =
+      typeof response.headers.getSetCookie === "function"
+        ? response.headers.getSetCookie()
+        : [];
+    if (setCookies.length > 0) {
+      for (const cookie of setCookies) {
+        nextRes.headers.append("set-cookie", cookie);
+      }
+    } else {
+      const singleSetCookie = response.headers.get("set-cookie");
+      if (singleSetCookie) {
+        nextRes.headers.append("set-cookie", singleSetCookie);
+      }
+    }
+
+    return nextRes;
   } catch (error: any) {
     console.error(`[API Proxy Error] Lỗi proxy tới ${BACKEND_URL}${endpoint}:`, error);
     return NextResponse.json(

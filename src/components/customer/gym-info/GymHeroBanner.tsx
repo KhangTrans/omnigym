@@ -21,14 +21,12 @@ interface GymHeroBannerProps {
     hotline: string;
     maxCapacity: number;
   };
-  onOpenBooking: () => void;
   onOpenReview: () => void;
   hasReviewed?: boolean;
 }
 
 export default function GymHeroBanner({
   gymInfo,
-  onOpenBooking,
   onOpenReview,
   hasReviewed = false,
 }: GymHeroBannerProps) {
@@ -89,12 +87,6 @@ export default function GymHeroBanner({
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3 pt-2">
-            <button
-              onClick={onOpenBooking}
-              className="w-full sm:w-auto justify-center px-5 py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs rounded-lg shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
-            > Book Free Trial
-            </button>
-
             <a
               href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
                 gymInfo.address || "OmniGym Can Tho"
