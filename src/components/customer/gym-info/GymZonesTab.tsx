@@ -18,14 +18,12 @@ interface GymZonesTabProps {
   workoutZones: any[];
   amenities: any[];
   onSelectZone: (zone: any) => void;
-  onOpenBooking: () => void;
 }
 
 export default function GymZonesTab({
   workoutZones,
   amenities,
   onSelectZone,
-  onOpenBooking,
 }: GymZonesTabProps) {
   const renderAmenityIcon = (iconName: string) => {
     switch (iconName) {
@@ -119,13 +117,6 @@ export default function GymZonesTab({
                     className="text-xs font-medium text-emerald-400 hover:text-emerald-300 flex items-center gap-1 cursor-pointer"
                   >
                     <span>View Zone Details</span> <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-
-                  <button
-                    onClick={onOpenBooking}
-                    className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-all cursor-pointer"
-                  >
-                    Try This Zone
                   </button>
                 </div>
               </div>

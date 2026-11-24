@@ -1,20 +1,19 @@
 "use client";
 
 import React from "react";
+import { createPortal } from "react-dom";
 import { Award, X } from "lucide-react";
 
 interface CoachDetailDrawerProps {
   coach: any | null;
   onClose: () => void;
-  onBookCoach: () => void;
 }
 
 export default function CoachDetailDrawer({
   coach,
   onClose,
-  onBookCoach,
 }: CoachDetailDrawerProps) {
-  if (!coach) return null;
+  if (!coach || typeof document === "undefined") return null;
 
   const initials = coach.name
     ? coach.name
@@ -25,8 +24,8 @@ export default function CoachDetailDrawer({
         .toUpperCase()
     : "PT";
 
-  return (
-    <div className="fixed inset-0 z-50 flex justify-end">
+  return createPortal(
+    <div className="fixed inset-0 z-[70] flex justify-end">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div className="relative w-full max-w-md bg-[#111622] border-l border-white/[0.08] h-full shadow-2xl flex flex-col justify-between z-10 animate-slide-in-right overflow-y-auto">
         <div className="p-5 md:p-6 border-b border-white/[0.08] flex justify-between items-center bg-[#111622]">
@@ -100,19 +99,8 @@ export default function CoachDetailDrawer({
             <p className="font-mono font-medium text-white text-sm tabular-nums">{coach.schedule || "06:00 - 21:00"}</p>
           </div>
         </div>
-
-        <div className="p-4 bg-[#111622] border-t border-white/[0.08]">
-          <button
-            onClick={() => {
-              onClose();
-              onBookCoach();
-            }}
-            className="w-full py-2.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-lg text-xs shadow-xs transition-colors cursor-pointer"
-          >
-            Book Training with This Coach
-          </button>
-        </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

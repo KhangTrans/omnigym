@@ -35,7 +35,6 @@ interface GymOverviewTabProps {
   gallery: any[];
   amenities?: any[];
   onSelectZone: (zone: any) => void;
-  onOpenBooking: () => void;
 }
 
 export default function GymOverviewTab({
@@ -44,7 +43,6 @@ export default function GymOverviewTab({
   gallery,
   amenities = [],
   onSelectZone,
-  onOpenBooking,
 }: GymOverviewTabProps) {
   const [galleryFilter, setGalleryFilter] = useState("all");
 
@@ -263,12 +261,6 @@ export default function GymOverviewTab({
             <span className="text-[11px] text-zinc-400">
               Amenities are synchronized and maintained with daily scheduled quality checks.
             </span>
-            <button
-              onClick={onOpenBooking}
-              className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg transition-all cursor-pointer inline-flex items-center gap-1.5"
-            >
-              <span>Register for Free Trial</span>
-            </button>
           </div>
         </div>
 

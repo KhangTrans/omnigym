@@ -1,31 +1,39 @@
 import { io, Socket } from "socket.io-client";
 
 let chatSocket: Socket | null = null;
-let currentToken: string | null = null;
+let currentUserKey: string | null = null;
+
+function getCurrentUserKey(): string | null {
+  if (typeof window === "undefined") return null;
+  const raw = localStorage.getItem("omnigym_user");
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed?.id ? String(parsed.id) : raw;
+  } catch {
+    return raw;
+  }
+}
 
 export function getChatSocket(): Socket | null {
   if (typeof window === "undefined") {
     return null;
   }
 
-  const token =
-    localStorage.getItem("omnigym_token") ||
-    localStorage.getItem("accessToken") ||
-    localStorage.getItem("token");
+  const userKey = getCurrentUserKey();
 
-  if (!token) {
+  if (!userKey) {
     if (chatSocket) {
       chatSocket.disconnect();
       chatSocket = null;
-      currentToken = null;
+      currentUserKey = null;
     }
     return null;
   }
 
-  // Tái sử dụng socket instance đã có nếu token không đổi
-  if (chatSocket && currentToken === token) {
+  // Tái sử dụng socket instance đã có nếu user không đổi
+  if (chatSocket && currentUserKey === userKey) {
     if (!chatSocket.connected && !chatSocket.active) {
-      chatSocket.auth = { token: `Bearer ${token}` };
       chatSocket.connect();
     }
     return chatSocket;
@@ -36,15 +44,12 @@ export function getChatSocket(): Socket | null {
     chatSocket = null;
   }
 
-  currentToken = token;
+  currentUserKey = userKey;
   const backendUrl =
     process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
 
-  const bearerToken = token.startsWith("Bearer ") ? token : `Bearer ${token}`;
   chatSocket = io(`${backendUrl}/chat`, {
-    auth: { token: bearerToken },
-    query: { token: bearerToken },
-    extraHeaders: { Authorization: bearerToken },
+    withCredentials: true,
     transports: ["websocket", "polling"],
     reconnection: true,
     reconnectionAttempts: 25,
@@ -70,7 +75,7 @@ export function disconnectChatSocket() {
   if (chatSocket) {
     chatSocket.disconnect();
     chatSocket = null;
-    currentToken = null;
+    currentUserKey = null;
   }
 }
 
@@ -78,30 +83,26 @@ export function disconnectChatSocket() {
 // NOTIFICATIONS WEBSOCKET CLIENT
 // ==========================================
 let notifSocket: Socket | null = null;
-let currentNotifToken: string | null = null;
+let currentNotifUserKey: string | null = null;
 
 export function getNotificationSocket(): Socket | null {
   if (typeof window === "undefined") {
     return null;
   }
 
-  const token =
-    localStorage.getItem("omnigym_token") ||
-    localStorage.getItem("accessToken") ||
-    localStorage.getItem("token");
+  const userKey = getCurrentUserKey();
 
-  if (!token) {
+  if (!userKey) {
     if (notifSocket) {
       notifSocket.disconnect();
       notifSocket = null;
-      currentNotifToken = null;
+      currentNotifUserKey = null;
     }
     return null;
   }
 
-  if (notifSocket && currentNotifToken === token) {
+  if (notifSocket && currentNotifUserKey === userKey) {
     if (!notifSocket.connected && !notifSocket.active) {
-      notifSocket.auth = { token: `Bearer ${token}` };
       notifSocket.connect();
     }
     return notifSocket;
@@ -112,15 +113,12 @@ export function getNotificationSocket(): Socket | null {
     notifSocket = null;
   }
 
-  currentNotifToken = token;
+  currentNotifUserKey = userKey;
   const backendUrl =
     process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
 
-  const bearerNotifToken = token.startsWith("Bearer ") ? token : `Bearer ${token}`;
   notifSocket = io(`${backendUrl}/notifications`, {
-    auth: { token: bearerNotifToken },
-    query: { token: bearerNotifToken },
-    extraHeaders: { Authorization: bearerNotifToken },
+    withCredentials: true,
     transports: ["websocket", "polling"],
     reconnection: true,
     reconnectionAttempts: 25,
@@ -142,7 +140,7 @@ export function disconnectNotificationSocket() {
   if (notifSocket) {
     notifSocket.disconnect();
     notifSocket = null;
-    currentNotifToken = null;
+    currentNotifUserKey = null;
   }
 }
 

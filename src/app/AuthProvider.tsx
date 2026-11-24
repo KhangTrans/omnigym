@@ -79,15 +79,11 @@ export async function refreshTokens(): Promise<string | null> {
 
   activeRefreshPromise = (async () => {
     try {
-      const refreshToken = localStorage.getItem("omnigym_refresh_token");
-      if (!refreshToken) {
-        return null;
-      }
-
       const res = await fetch("/api/auth/refresh", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refreshToken }),
+        body: JSON.stringify({}),
       });
 
       if (!res.ok) {
@@ -103,15 +99,8 @@ export async function refreshTokens(): Promise<string | null> {
         return null;
       }
 
-      const data = await res.json();
-      if (data.accessToken) {
-        localStorage.setItem("omnigym_token", data.accessToken);
-        if (data.refreshToken) {
-          localStorage.setItem("omnigym_refresh_token", data.refreshToken);
-        }
-        return data.accessToken as string;
-      }
-      return null;
+      const data = await res.json().catch(() => ({}));
+      return (data.accessToken as string) || "cookie-session";
     } catch (err) {
       console.error("Lỗi khi làm mới token:", err);
       return null;
@@ -123,56 +112,23 @@ export async function refreshTokens(): Promise<string | null> {
   return activeRefreshPromise;
 }
 
-// Hàm authFetch tự động gắn Authorization Header và tự động Refresh Token nếu gặp lỗi 401
+// Hàm authFetch tự động gửi HttpOnly Cookie và tự động Refresh Token nếu gặp lỗi 401
 export async function authFetch(
   input: RequestInfo | URL,
   init?: RequestInit
 ): Promise<Response> {
-  let token =
-    typeof window !== "undefined"
-      ? localStorage.getItem("omnigym_token") ||
-        localStorage.getItem("accessToken") ||
-        localStorage.getItem("token")
-      : null;
-
-  // Nếu token còn dưới 30 giây hoặc đã hết hạn, chủ động refresh trước
-  if (token) {
-    const exp = parseJwtExp(token);
-    if (exp && exp * 1000 - Date.now() < 30 * 1000) {
-      const refreshed = await refreshTokens();
-      if (refreshed) {
-        token = refreshed;
-      }
-    }
-  }
-
   const headers = new Headers(init?.headers);
-  if (token && !headers.has("Authorization")) {
-    headers.set("Authorization", `Bearer ${token}`);
-  }
+  let res = await fetch(input, { ...init, credentials: "include", headers });
 
-  let res = await fetch(input, { ...init, headers });
-
-  // Nếu nhận mã 401 Unauthorized -> âm thầm thử refresh token và gửi lại request 1 lần
+  // Nếu nhận mã 401 Unauthorized -> âm thầm thử refresh token qua HttpOnly cookie và gửi lại request 1 lần
   if (res.status === 401) {
-    // Kiểm tra xem token trong localStorage có vừa được request song song khác làm mới chưa
-    const latestToken =
-      typeof window !== "undefined"
-        ? localStorage.getItem("omnigym_token")
-        : null;
-
-    let newToken: string | null = null;
-    if (latestToken && latestToken !== token) {
-      // Đã có request song song làm mới thành công -> dùng luôn latestToken
-      newToken = latestToken;
-    } else {
-      newToken = await refreshTokens();
-    }
-
-    if (newToken) {
-      const retryHeaders = new Headers(init?.headers);
-      retryHeaders.set("Authorization", `Bearer ${newToken}`);
-      res = await fetch(input, { ...init, headers: retryHeaders });
+    const refreshed = await refreshTokens();
+    if (refreshed) {
+      res = await fetch(input, {
+        ...init,
+        credentials: "include",
+        headers: new Headers(init?.headers),
+      });
     }
   }
 
@@ -183,7 +139,7 @@ interface AuthContextType {
   user: User | null;
   isSignedIn: boolean;
   loading: boolean;
-  login: (userData: User, accessToken: string, refreshToken: string) => void;
+  login: (userData: User, _accessToken?: string, _refreshToken?: string) => void;
   logout: (options?: { isExpired?: boolean } | boolean | React.MouseEvent) => void;
   getAccessToken: () => string | null;
   updateUser: (partialUser: Partial<User>) => void;
@@ -206,6 +162,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         : options && typeof options === "object" && "isExpired" in options
         ? Boolean((options as { isExpired?: boolean }).isExpired)
         : false;
+
+    if (typeof window !== "undefined") {
+      fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      }).catch(() => {
+        // ignore
+      });
+    }
 
     localStorage.removeItem("omnigym_user");
     localStorage.removeItem("omnigym_token");
@@ -233,17 +198,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Lắng nghe sự kiện storage để đồng bộ trạng thái đăng nhập giữa các Tab
   useEffect(() => {
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === "omnigym_user" && e.newValue) {
-        try {
-          const updatedUser = JSON.parse(e.newValue);
-          setUser(updatedUser);
-          setIsSignedIn(true);
-        } catch {
-          // ignore
+      if (e.key === "omnigym_user") {
+        if (e.newValue) {
+          try {
+            const updatedUser = JSON.parse(e.newValue);
+            setUser(updatedUser);
+            setIsSignedIn(true);
+          } catch {
+            // ignore
+          }
+        } else {
+          setUser(null);
+          setIsSignedIn(false);
         }
-      } else if (e.key === "omnigym_token" && !e.newValue) {
-        setUser(null);
-        setIsSignedIn(false);
       }
     };
     window.addEventListener("storage", handleStorageChange);
@@ -264,59 +231,63 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [logout]);
 
   useEffect(() => {
-    // Đọc trạng thái từ localStorage khi khởi động
+    // Dọn dẹp token cũ nếu còn sót trong localStorage (migration sang HttpOnly cookie)
+    localStorage.removeItem("omnigym_token");
+    localStorage.removeItem("omnigym_refresh_token");
+
     const storedUser = localStorage.getItem("omnigym_user");
-    const storedToken = localStorage.getItem("omnigym_token");
-
-    if (storedUser && storedToken) {
-      try {
-        const parsedUser = JSON.parse(storedUser);
-        const exp = parseJwtExp(storedToken);
-
-        // Nếu access token đã hết hạn khi mở trang, chủ động refresh ngay lập tức
-        if (exp && exp * 1000 <= Date.now()) {
-          refreshTokens().then((newToken) => {
-            if (newToken) {
-              setUser(parsedUser);
-              setIsSignedIn(true);
-            } else {
-              // Chỉ logout nếu refresh token thực sự bị từ chối 401/403 (đã bị xóa khỏi localStorage)
-              const hasRefreshToken = localStorage.getItem("omnigym_refresh_token");
-              if (!hasRefreshToken) {
-                localStorage.removeItem("omnigym_user");
-                localStorage.removeItem("omnigym_token");
-                setUser(null);
-                setIsSignedIn(false);
-                if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
-                  router.push("/login?session_expired=true");
-                }
-              } else {
-                // Backend có thể đang khởi động lại -> vẫn giữ phiên để request tiếp theo tự retry refresh
-                setUser(parsedUser);
-                setIsSignedIn(true);
-              }
-            }
-            setLoading(false);
-          });
-          return;
-        }
-
-        setUser(parsedUser);
-        setIsSignedIn(true);
-      } catch (e) {
-        console.error("Lỗi parse thông tin user từ localStorage", e);
-        localStorage.removeItem("omnigym_user");
-        localStorage.removeItem("omnigym_token");
-        localStorage.removeItem("omnigym_refresh_token");
-      }
+    if (!storedUser) {
+      setLoading(false);
+      return;
     }
-    setLoading(false);
-  }, [logout, router]);
 
-  const login = (userData: User, accessToken: string, refreshToken: string) => {
+    let cancelled = false;
+    try {
+      const parsedUser = JSON.parse(storedUser);
+      setUser(parsedUser);
+      setIsSignedIn(true);
+
+      // Xác thực lại phiên HttpOnly cookie với backend
+      authFetch("/api/auth/profile")
+        .then(async (res) => {
+          if (cancelled) return;
+          if (res.ok) {
+            const profile = await res.json().catch(() => null);
+            if (profile && profile.id) {
+              localStorage.setItem("omnigym_user", JSON.stringify(profile));
+              setUser(profile);
+              setIsSignedIn(true);
+            }
+          } else if (res.status === 401 || res.status === 403) {
+            localStorage.removeItem("omnigym_user");
+            setUser(null);
+            setIsSignedIn(false);
+            if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
+              router.push("/login?session_expired=true");
+            }
+          }
+        })
+        .catch(() => {
+          // Backend có thể đang khởi động lại -> giữ trạng thái tạm thời
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+    } catch (e) {
+      console.error("Lỗi parse thông tin user từ localStorage", e);
+      localStorage.removeItem("omnigym_user");
+      setLoading(false);
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  const login = (userData: User, _accessToken?: string, _refreshToken?: string) => {
+    localStorage.removeItem("omnigym_token");
+    localStorage.removeItem("omnigym_refresh_token");
     localStorage.setItem("omnigym_user", JSON.stringify(userData));
-    localStorage.setItem("omnigym_token", accessToken);
-    localStorage.setItem("omnigym_refresh_token", refreshToken);
     setUser(userData);
     setIsSignedIn(true);
 
@@ -339,78 +310,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  // Lấy access token hiện tại
-  const getAccessToken = useCallback(() => localStorage.getItem("omnigym_token"), []);
+  // Token được bảo vệ trong HttpOnly cookie, không expose ra JS
+  const getAccessToken = useCallback(() => null, []);
 
-  // Quản lý chu kỳ làm mới token thông minh dựa trên exp của JWT
+  // Chủ động làm mới HttpOnly cookie định kỳ (8 phút/lần) và khi quay lại tab
   useEffect(() => {
     if (!isSignedIn) return;
 
-    let timer: NodeJS.Timeout | null = null;
+    const REFRESH_INTERVAL_MS = 8 * 60 * 1000;
+    const interval = setInterval(() => {
+      refreshTokens();
+    }, REFRESH_INTERVAL_MS);
 
-    const scheduleNextRefresh = () => {
-      if (timer) clearTimeout(timer);
-      const token = localStorage.getItem("omnigym_token");
-      if (!token) return;
-
-      const exp = parseJwtExp(token);
-      if (!exp) return;
-
-      const timeUntilExpiry = exp * 1000 - Date.now();
-      // Lên lịch làm mới trước khi token hết hạn 60 giây (hoặc ngay lập tức nếu đã sắp hết)
-      const delay = Math.max(0, timeUntilExpiry - 60 * 1000);
-
-      timer = setTimeout(async () => {
-        const newToken = await refreshTokens();
-        if (newToken) {
-          scheduleNextRefresh();
-        } else {
-          // Chỉ logout nếu refresh token thực sự bị từ chối 401/403
-          const hasRefreshToken = localStorage.getItem("omnigym_refresh_token");
-          if (!hasRefreshToken) {
-            logout(true);
-          } else {
-            // Server có thể đang khởi động lại hoặc mạng tạm gián đoạn -> thử lại sau 15 giây
-            timer = setTimeout(scheduleNextRefresh, 15000);
-          }
-        }
-      }, delay);
-    };
-
-    scheduleNextRefresh();
-
-    // Khi người dùng quay lại tab (sau khi thu nhỏ hoặc sang tab khác)
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
-        const token = localStorage.getItem("omnigym_token");
-        if (token) {
-          const exp = parseJwtExp(token);
-          // Nếu token hết hạn hoặc còn dưới 2 phút -> refresh ngay
-          if (exp && exp * 1000 - Date.now() < 2 * 60 * 1000) {
-            refreshTokens().then((newToken) => {
-              if (newToken) {
-                scheduleNextRefresh();
-              } else {
-                const hasRefreshToken = localStorage.getItem("omnigym_refresh_token");
-                if (!hasRefreshToken) {
-                  logout(true);
-                }
-              }
-            });
-          }
-        }
+        refreshTokens();
       }
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    window.addEventListener("focus", handleVisibilityChange);
 
     return () => {
-      if (timer) clearTimeout(timer);
+      clearInterval(interval);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("focus", handleVisibilityChange);
     };
-  }, [isSignedIn, logout]);
+  }, [isSignedIn]);
 
   return (
     <AuthContext.Provider

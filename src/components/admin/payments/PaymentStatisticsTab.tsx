@@ -278,7 +278,7 @@ export default function PaymentStatisticsTab() {
       />
 
       {/* Top Packages Ranking & Breakdown Table */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Top Packages Ranking */}
         <div className="lg:col-span-5 xl:col-span-5">
           <PaymentStatisticsTopPackages
@@ -288,7 +288,7 @@ export default function PaymentStatisticsTab() {
         </div>
 
         {/* Right: Detailed Breakdown by Time Period Table */}
-        <div className="lg:col-span-7 xl:col-span-7 p-4 sm:p-5 bg-[#111622] border border-white/[0.07] rounded-xl shadow-xs flex flex-col justify-between">
+        <div className="lg:col-span-7 xl:col-span-7 p-4 sm:p-5 bg-[#111622] border border-white/[0.07] rounded-xl shadow-xs flex flex-col">
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>

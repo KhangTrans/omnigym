@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -682,16 +683,18 @@ export default function CustomerProfileView() {
         </div>
 
         {/* Mobile Navigation Drawer Overlay */}
-        {isMobileNavOpen && (
-          <>
-            {/* Backdrop */}
-            <div
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden animate-fade-in"
-              onClick={() => setIsMobileNavOpen(false)}
-            />
+        {isMobileNavOpen &&
+          typeof document !== "undefined" &&
+          createPortal(
+            <>
+              {/* Backdrop */}
+              <div
+                className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] lg:hidden animate-fade-in"
+                onClick={() => setIsMobileNavOpen(false)}
+              />
 
-            {/* Bottom Sheet Drawer */}
-            <div className="fixed bottom-0 left-0 right-0 bg-[#111622] border-t border-white/[0.08] rounded-t-2xl p-5 z-50 space-y-4 max-h-[80vh] overflow-y-auto shadow-2xl lg:hidden animate-slide-up text-left">
+              {/* Bottom Sheet Drawer */}
+              <div className="fixed bottom-0 left-0 right-0 bg-[#111622] border-t border-white/[0.08] rounded-t-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] z-[70] space-y-4 max-h-[80vh] overflow-y-auto shadow-2xl lg:hidden animate-slide-up text-left">
               <div className="flex justify-between items-center pb-2 border-b border-zinc-800/60">
                 <h4 className="text-xs font-black uppercase text-white tracking-widest">
                   Settings Menu
@@ -840,8 +843,9 @@ export default function CustomerProfileView() {
                 </button>
               </div>
             </div>
-          </>
-        )}
+            </>,
+            document.body
+          )}
 
         {/* Tab contents window */}
         <div className="min-w-0 lg:col-span-1">
@@ -875,16 +879,6 @@ export default function CustomerProfileView() {
                 isChangingPassword={isChangingPassword}
                 passwordError={passwordError}
                 onSavePassword={handleSavePassword}
-                isTwoFactorEnabled={isTwoFactorEnabled}
-                onToggle2FA={handleToggle2FA}
-                isGoogleLinked={isGoogleLinked}
-                setIsGoogleLinked={setIsGoogleLinked}
-                isAppleLinked={isAppleLinked}
-                setIsAppleLinked={setIsAppleLinked}
-                userEmail={personalInfo.email}
-                sessions={sessions}
-                onRemoteLogout={handleRemoteLogout}
-                onToast={triggerToast}
               />
             )}
 
