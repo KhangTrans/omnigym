@@ -60,7 +60,10 @@ export default function StaffAdminProfilePage() {
   });
 
   // Saved Profile info displayed on banner
-  const [savedProfile, setSavedProfile] = useState<{ fullName: string; phone: string }>({
+  const [savedProfile, setSavedProfile] = useState<{
+    fullName: string;
+    phone: string;
+  }>({
     fullName: user?.fullName || "",
     phone: user?.phone || user?.phoneNumber || "",
   });
@@ -88,7 +91,8 @@ export default function StaffAdminProfilePage() {
 
   // Avatar Modal State
   const [showAvatarModal, setShowAvatarModal] = useState(false);
-  const [selectedAvatarPreview, setSelectedAvatarPreview] = useState<string>("");
+  const [selectedAvatarPreview, setSelectedAvatarPreview] =
+    useState<string>("");
 
   // Change Password State
   const [isChangingPassword, setIsChangingPassword] = useState(false);
@@ -139,7 +143,7 @@ export default function StaffAdminProfilePage() {
         setErrorMessage(
           err instanceof Error
             ? err.message
-            : "Connection error while loading profile data."
+            : "Connection error while loading profile data.",
         );
       } finally {
         setIsLoading(false);
@@ -164,8 +168,14 @@ export default function StaffAdminProfilePage() {
 
       setSuccessMessage("Staff profile updated successfully!");
       toast.success("Success", "Staff profile information updated.");
-      setSavedProfile({ fullName: profile.fullName.trim(), phone: profile.phone.trim() });
-      updateUser({ fullName: profile.fullName.trim(), phone: profile.phone.trim() });
+      setSavedProfile({
+        fullName: profile.fullName.trim(),
+        phone: profile.phone.trim(),
+      });
+      updateUser({
+        fullName: profile.fullName.trim(),
+        phone: profile.phone.trim(),
+      });
     } catch (err: unknown) {
       const msg =
         err instanceof Error
@@ -222,7 +232,7 @@ export default function StaffAdminProfilePage() {
       alert(
         err instanceof Error
           ? err.message
-          : "Connection error while uploading avatar."
+          : "Connection error while uploading avatar.",
       );
     } finally {
       setIsUploadingAvatar(false);
@@ -241,7 +251,9 @@ export default function StaffAdminProfilePage() {
     }
 
     if (newPassword !== confirmPassword) {
-      setPasswordError("Confirmation password does not match the new password.");
+      setPasswordError(
+        "Confirmation password does not match the new password.",
+      );
       return;
     }
 
@@ -261,7 +273,7 @@ export default function StaffAdminProfilePage() {
       setPasswordError(
         err instanceof Error
           ? err.message
-          : "Connection error while changing password."
+          : "Connection error while changing password.",
       );
     } finally {
       setIsChangingPassword(false);
@@ -269,16 +281,21 @@ export default function StaffAdminProfilePage() {
   };
 
   const isStaffRole =
-    profile.role === "STAFF" || user?.role === "STAFF" || user?.roles?.includes("STAFF");
+    profile.role === "STAFF" ||
+    user?.role === "STAFF" ||
+    user?.roles?.includes("STAFF");
   const isManagerRole =
-    profile.role === "MANAGER" || user?.role === "MANAGER" || user?.roles?.includes("MANAGER");
+    profile.role === "MANAGER" ||
+    user?.role === "MANAGER" ||
+    user?.roles?.includes("MANAGER");
   const roleDisplay = isStaffRole
     ? "Reception Staff"
     : isManagerRole
-    ? "Branch Manager"
-    : "Administrator (Admin)";
+      ? "Branch Manager"
+      : "Administrator (Admin)";
 
-  const codeDisplay = profile.staffCode || profile.managerCode || "STF-2026-PRIMARY";
+  const codeDisplay =
+    profile.staffCode || profile.managerCode || "STF-2026-PRIMARY";
 
   if (isLoading) {
     return (
@@ -307,7 +324,7 @@ export default function StaffAdminProfilePage() {
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-emerald-400 bg-emerald-950/40 text-2xl font-black">
-                  {(savedProfile.fullName || profile.fullName)
+                  {savedProfile.fullName || profile.fullName
                     ? (savedProfile.fullName || profile.fullName)
                         .split(" ")
                         .filter(Boolean)
@@ -343,7 +360,8 @@ export default function StaffAdminProfilePage() {
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs text-zinc-400">
               <span className="flex items-center gap-1.5 text-zinc-300">
                 <IdCard className="w-4 h-4 text-emerald-400" />
-                Staff ID: <span className="font-bold text-white">{codeDisplay}</span>
+                Staff ID:{" "}
+                <span className="font-bold text-white">{codeDisplay}</span>
               </span>
               <span className="flex items-center gap-1.5 text-zinc-300">
                 <Mail className="w-4 h-4 text-zinc-400" />
@@ -398,7 +416,8 @@ export default function StaffAdminProfilePage() {
               Update Personal Information
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Manage and update contact details for reception desk operations and shifts.
+              Manage and update contact details for reception desk operations
+              and shifts.
             </p>
           </div>
 
@@ -514,7 +533,7 @@ export default function StaffAdminProfilePage() {
                 ) : (
                   <>
                     <Save className="w-4 h-4" />
-                    Save Profile Information
+                    Save Changes
                   </>
                 )}
               </button>
@@ -531,7 +550,8 @@ export default function StaffAdminProfilePage() {
               Change Account Password
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Regularly changing passwords helps protect staff accounts and gym management data.
+              Regularly changing passwords helps protect staff accounts and gym
+              management data.
             </p>
           </div>
 

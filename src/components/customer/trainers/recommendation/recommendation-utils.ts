@@ -3,41 +3,41 @@ import { GoalOption, FitnessGoalCode } from "./types";
 export const GOAL_OPTIONS: GoalOption[] = [
   {
     code: "FAT_LOSS",
-    label: "Giảm mỡ & Giảm cân",
-    desc: "Đốt mỡ toàn thân, siết cơ, cải thiện vóc dáng",
+    label: "Fat Loss & Weight Control",
+    desc: "Burn body fat, tone waistline, and enhance body composition",
     iconName: "Flame",
   },
   {
     code: "MUSCLE_GAIN",
-    label: "Tăng cơ & Thể hình",
-    desc: "Phát triển khối lượng cơ bắp, tăng cân lành mạnh",
+    label: "Muscle Gain & Hypertrophy",
+    desc: "Build lean muscle mass, sculpt physique, and gain healthy weight",
     iconName: "Dumbbell",
   },
   {
     code: "STRENGTH",
-    label: "Tăng sức mạnh",
-    desc: "Nâng cao mức tạ, sức mạnh cốt lõi và phát lực",
+    label: "Strength & Power",
+    desc: "Improve maximal lift capacity, core stability, and athletic power",
     iconName: "Zap",
   },
   {
     code: "ENDURANCE",
-    label: "Sức bền & Thể lực",
-    desc: "Tăng cường tim mạch, sức bền, dẻo dai và thể lực",
+    label: "Endurance & Stamina",
+    desc: "Boost cardiovascular fitness, aerobic capacity, and stamina",
     iconName: "HeartPulse",
   },
   {
     code: "REHABILITATION",
-    label: "Phục hồi chức năng",
-    desc: "Cải thiện tư thế, giảm đau mỏi và hồi phục chấn thương",
+    label: "Rehabilitation & Posture",
+    desc: "Correct posture, reduce muscle pain, and restore mobility safely",
     iconName: "ShieldPlus",
   },
 ];
 
 export const BUDGET_PRESETS = [
-  { label: "250.000 đ", value: 250000 },
-  { label: "350.000 đ", value: 350000 },
-  { label: "500.000 đ", value: 500000 },
-  { label: "700.000 đ", value: 700000 },
+  { label: "250,000 VND", value: 250000 },
+  { label: "350,000 VND", value: 350000 },
+  { label: "500,000 VND", value: 500000 },
+  { label: "700,000 VND", value: 700000 },
 ];
 
 export function getTierBadgeClass(tier: string): string {

@@ -20,6 +20,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: "/admin/blog-reviews", destination: "/admin/reviews", permanent: true },
+
       { source: "/bai-tap", destination: "/exercises", permanent: true },
       { source: "/chi-nhanh", destination: "/branches", permanent: true },
       { source: "/chi-nhanh/:id", destination: "/branches/:id", permanent: true },

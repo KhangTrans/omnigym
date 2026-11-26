@@ -17,7 +17,6 @@ import {
   Phone,
   Mail,
   Package,
-  Image as ImageIcon,
   Pencil,
   X,
 } from "lucide-react";
@@ -461,13 +460,13 @@ export default function AdminBlogReviewsPage() {
       setReplyInput("");
       triggerToast(
         isEditing
-          ? `Đã cập nhật phản hồi thành công cho hội viên ${selectedReview.memberName}!`
-          : `Đã gửi phản hồi thành công cho hội viên ${selectedReview.memberName}!`
+          ? `Response updated successfully for ${selectedReview.memberName}!`
+          : `Response sent successfully for ${selectedReview.memberName}!`
       );
     } catch (err: unknown) {
       const error = err as Error;
       console.error("Failed to submit gym review reply:", err);
-      triggerToast(error?.message || "Không thể gửi phản hồi. Vui lòng thử lại!");
+      triggerToast(error?.message || "Could not submit the response. Please try again!");
     } finally {
       setIsSubmittingReply(false);
     }
@@ -940,7 +939,7 @@ export default function AdminBlogReviewsPage() {
                 type="text"
                 value={trainerSearch}
                 onChange={(e) => setTrainerSearch(e.target.value)}
-                placeholder="Search by trainer, student, feedback..."
+                placeholder="Search by trainer, customer, feedback..."
                 className="w-full pl-10 pr-9 py-2 bg-[#090d14] border border-white/[0.08] rounded-xl text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-hidden focus:border-emerald-500/50"
               />
               {trainerSearch && (
@@ -1028,7 +1027,7 @@ export default function AdminBlogReviewsPage() {
                       Trainer
                     </th>
                     <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
-                      Student
+                      Customer
                     </th>
                     <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
                       Rating
@@ -1484,34 +1483,6 @@ export default function AdminBlogReviewsPage() {
                 <div className="p-4 bg-[#090d14] border border-white/[0.08] rounded-xl text-zinc-200 leading-relaxed whitespace-pre-line text-xs font-normal">
                   {selectedReviewDetail.comment}
                 </div>
-              </div>
-
-              {/* Attached Images */}
-              <div className="space-y-1.5 text-xs text-left">
-                <label className="font-medium text-zinc-400 text-[11px] flex items-center gap-1">
-                  <ImageIcon className="w-3 h-3 text-zinc-500" /> Attached Images
-                </label>
-                {selectedReviewDetail.images &&
-                selectedReviewDetail.images.length > 0 ? (
-                  <div className="grid grid-cols-3 gap-3">
-                    {selectedReviewDetail.images.map((imgUrl, idx) => (
-                      <div
-                        key={idx}
-                        className="h-24 rounded-xl overflow-hidden border border-white/[0.08] bg-[#090d14]"
-                      >
-                        <img
-                          src={imgUrl}
-                          alt="Review attachment"
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="p-4 text-center bg-white/[0.02] rounded-xl border border-white/[0.06] text-zinc-400 text-[11px]">
-                    No photos attached by member for this review.
-                  </div>
-                )}
               </div>
 
               {/* Official Response */}

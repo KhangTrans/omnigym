@@ -105,6 +105,9 @@ export default function TrainerReviewModal({
   };
 
   const currentStars = hoverRating || rating;
+  const coachName = /^(?:master\s+)?coach(?:\s|$)/i.test(trainerName.trim())
+    ? trainerName.trim()
+    : `Coach ${trainerName.trim()}`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
@@ -125,8 +128,8 @@ export default function TrainerReviewModal({
               </h3>
               <p className="text-xs text-zinc-400">
                 {isEditMode
-                  ? `Update your training feedback for Coach ${trainerName}`
-                  : `Share your training experience with Coach ${trainerName}`}
+                  ? `Update your training feedback for ${coachName}`
+                  : `Share your training experience with ${coachName}`}
               </p>
             </div>
           </div>

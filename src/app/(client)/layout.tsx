@@ -149,7 +149,7 @@ export default function ClientLayout({
           icon: <Dumbbell className="w-4 h-4" />,
         },
         {
-          name: "Gợi ý HLV phù hợp",
+          name: "Trainer Recommendation",
           href: "/trainer-recommendation",
           icon: <Sparkles className="w-4 h-4 text-emerald-400" />,
         },
@@ -204,7 +204,7 @@ export default function ClientLayout({
           icon: <Users className="w-4 h-4" />,
         },
         // {
-        //   name: "Gợi ý HLV phù hợp",
+        //   name: "Trainer Recommendation",
         //   href: "/trainer-recommendation",
         //   icon: <Sparkles className="w-4 h-4 text-emerald-400" />,
         // },
