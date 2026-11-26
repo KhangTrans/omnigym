@@ -49,6 +49,7 @@ export function DataTable<T extends { id: string | number }>({
   columns,
   rowActions,
   filters,
+  initialFilters,
   searchPlaceholder = "Search...",
   pageSize = 8,
   loading = false,
@@ -66,6 +67,7 @@ export function DataTable<T extends { id: string | number }>({
   columns: Column<T>[];
   rowActions?: RowAction<T>[];
   filters?: FilterConfig<T>[];
+  initialFilters?: Record<string, string>;
   searchPlaceholder?: string;
   pageSize?: number;
   loading?: boolean;
@@ -83,7 +85,7 @@ export function DataTable<T extends { id: string | number }>({
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(null);
   const [page, setPage] = useState(1);
-  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
+  const [filterValues, setFilterValues] = useState<Record<string, string>>(() => initialFilters ?? {});
 
   const rows = useMemo(() => {
     let result = [...data];

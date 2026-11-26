@@ -168,6 +168,27 @@ export function TrainerCustomerDetail() {
     );
   }
 
+  if (error && isUuid) {
+    const errorMsg =
+      error?.response?.data?.message ||
+      error?.message ||
+      "You do not have permission to view this client's profile or the contract has ended.";
+    return (
+      <OPage area="trainer" title="Access Restricted" parent={CUS}>
+        <div className="flex flex-col items-center justify-center py-20 px-4 text-center max-w-md mx-auto">
+          <div className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-4 text-red-400">
+            <AlertCircle className="w-6 h-6" />
+          </div>
+          <h2 className="text-lg font-semibold text-white mb-2">Access Restricted</h2>
+          <p className="text-sm text-zinc-400 mb-6">{errorMsg}</p>
+          <ButtonLink to="/trainer/customers" variant="outline" className="text-sm">
+            Back to Client Directory
+          </ButtonLink>
+        </div>
+      </OPage>
+    );
+  }
+
   const hasRealData = Boolean(apiData?.profile);
   const customerName =
     hasRealData
