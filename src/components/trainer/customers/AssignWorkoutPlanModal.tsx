@@ -28,10 +28,7 @@ import { toast } from "@/lib/toast";
 import { STANDARD_SLOTS } from "./ScheduleSingleSessionModal";
 
 const getApiUrl = (path: string) => {
-  const base =
-    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
-  const cleanBase = base.replace(/\/api\/?$/, "");
-  return `${cleanBase}/api${path.startsWith("/") ? path : `/${path}`}`;
+  return `/api${path.startsWith("/") ? path : `/${path}`}`;
 };
 
 interface PlanOption {

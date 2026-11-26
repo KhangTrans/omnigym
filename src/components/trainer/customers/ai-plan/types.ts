@@ -266,8 +266,5 @@ export function formatDayTabLabel(title: string, fallbackIndex = 0): string {
 }
 
 export const getApiUrl = (path: string) => {
-  const base =
-    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
-  const cleanBase = base.replace(/\/api\/?$/, "");
-  return `${cleanBase}/api${path.startsWith("/") ? path : `/${path}`}`;
+  return `/api${path.startsWith("/") ? path : `/${path}`}`;
 };
