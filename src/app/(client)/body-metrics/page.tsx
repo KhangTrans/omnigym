@@ -15,7 +15,7 @@ import { StudentProgressDashboard } from "@/components/trainer/customers/Student
 import { CustomerPlateauBanner } from "@/components/customer/plateau";
 import { RotateCw, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 function BodyTrackerContent() {
   const searchParams = useSearchParams();
@@ -75,18 +75,9 @@ function BodyTrackerContent() {
         </div>
       </div>
 
-      {/* Loading Skeleton State */}
       {isLoading && (
-        <div className="space-y-6">
-          <Skeleton className="h-24 w-full rounded-xl bg-zinc-900" />
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Skeleton className="h-28 rounded-xl bg-zinc-900" />
-            <Skeleton className="h-28 rounded-xl bg-zinc-900" />
-            <Skeleton className="h-28 rounded-xl bg-zinc-900" />
-            <Skeleton className="h-28 rounded-xl bg-zinc-900" />
-          </div>
-          <Skeleton className="h-80 w-full rounded-xl bg-zinc-900" />
-          <Skeleton className="h-64 w-full rounded-xl bg-zinc-900" />
+        <div className="min-h-[380px] flex items-center justify-center rounded-2xl border border-[#1f232b] bg-[#12151b]">
+          <GymLoader size="lg" label="Loading body metrics & progress..." />
         </div>
       )}
 
@@ -146,9 +137,8 @@ export default function ClientBodyTrackerPage() {
   return (
     <Suspense
       fallback={
-        <div className="space-y-6 max-w-7xl mx-auto pb-12">
-          <Skeleton className="h-20 w-full rounded-xl bg-zinc-900" />
-          <Skeleton className="h-64 w-full rounded-xl bg-zinc-900" />
+        <div className="min-h-[50vh] flex items-center justify-center max-w-7xl mx-auto pb-12">
+          <GymLoader size="lg" label="Loading body metrics..." />
         </div>
       }
     >

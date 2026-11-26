@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { Lock, Unlock, X, Loader2, AlertCircle } from "lucide-react";
+import { Lock, Unlock, X, AlertCircle } from "lucide-react";
 import { Customer } from "./types";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface CustomerStatusModalProps {
   customer: Customer | null;
@@ -167,7 +168,7 @@ export default function CustomerStatusModal({
                   : "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-semibold"
               }`}
             >
-              {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {isSubmitting && <GymLoader size="sm" variant="plate" />}
               <span>{isLocking ? "Lock Account" : "Unlock Account"}</span>
             </button>
           </div>

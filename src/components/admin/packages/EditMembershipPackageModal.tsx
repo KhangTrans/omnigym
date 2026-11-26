@@ -13,6 +13,7 @@ import {
   } from "lucide-react";
 import { MembershipPackage } from "./types";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface EditMembershipPackageModalProps {
   packageId: string | null;
@@ -243,9 +244,8 @@ export default function EditMembershipPackageModal({
 
         {/* Form Body */}
         {isLoadingDetail ? (
-          <div className="py-20 text-center flex flex-col items-center justify-center gap-2 text-zinc-400">
-            <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-            <span className="text-xs">Loading membership package details...</span>
+          <div className="py-20 text-center flex flex-col items-center justify-center text-zinc-400">
+            <GymLoader size="md" label="Loading membership package details..." />
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pb-0 pt-6">
@@ -479,7 +479,7 @@ export default function EditMembershipPackageModal({
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <GymLoader size="sm" variant="plate" />
                     <span>Updating...</span>
                   </>
                 ) : (

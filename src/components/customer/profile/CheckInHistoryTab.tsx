@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   } from "lucide-react";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export interface CheckInLogItem {
   chkId: string;
@@ -506,9 +507,8 @@ export default function CheckInHistoryTab({
 
         {/* Content State */}
         {isLoading ? (
-          <div className="py-16 text-center space-y-3">
-            <div className="w-7 h-7 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-xs text-zinc-400">Loading check-in history...</p>
+          <div className="py-16 flex justify-center">
+            <GymLoader size="md" label="Loading check-in history..." />
           </div>
         ) : error ? (
           <div className="p-8 text-center space-y-3">

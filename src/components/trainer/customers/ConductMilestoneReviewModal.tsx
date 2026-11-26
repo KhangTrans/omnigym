@@ -23,6 +23,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api-client";
@@ -406,9 +407,8 @@ export function ConductMilestoneReviewModal({
         {/* BODY */}
         <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-4">
           {isLoading && (
-            <div className="flex flex-col items-center justify-center py-12 gap-3 text-zinc-400">
-              <Loader2 className="w-7 h-7 animate-spin text-amber-400" />
-              <p className="text-xs font-medium">Loading body metrics history...</p>
+            <div className="flex flex-col items-center justify-center py-12 text-zinc-400">
+              <GymLoader size="md" label="Loading body metrics history..." />
             </div>
           )}
 

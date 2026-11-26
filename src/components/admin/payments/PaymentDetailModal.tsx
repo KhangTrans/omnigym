@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { formatCurrency, formatDateTime, formatDate } from "@/lib/format";
 
 export interface PaymentDetailData {
@@ -262,16 +263,8 @@ export function PaymentDetailModal({
         <div className="min-h-0 flex-1 overflow-y-auto p-5 md:p-6 space-y-5 custom-scrollbar overscroll-contain">
           {/* Trạng thái Loading */}
           {loading && (
-            <div className="space-y-4 py-8">
-              <div className="flex flex-col items-center justify-center gap-3 text-zinc-400">
-                <RefreshCw size={28} className="animate-spin text-emerald-400" />
-                <p className="text-sm">Loading invoice details...</p>
-              </div>
-              <div className="space-y-3 pt-4">
-                <div className="h-20 bg-white/[0.05] rounded-xl animate-pulse" />
-                <div className="h-28 bg-white/[0.05] rounded-xl animate-pulse" />
-                <div className="h-28 bg-white/[0.05] rounded-xl animate-pulse" />
-              </div>
+            <div className="py-16 flex items-center justify-center">
+              <GymLoader size="md" label="Loading invoice details..." />
             </div>
           )}
 

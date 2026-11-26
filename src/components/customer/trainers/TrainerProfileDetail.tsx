@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, use } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -1149,9 +1150,12 @@ export default function TrainerProfileDetail({
       </div>
 
       {/* SCHEDULE COMPATIBILITY MODAL */}
-      {showLowCompatibilityModal && selectedPackage && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="max-w-md w-full bg-[#111622] border border-amber-500/30 rounded-2xl p-6 shadow-xl space-y-5 relative">
+      {showLowCompatibilityModal &&
+        selectedPackage &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-in fade-in duration-200">
+            <div className="max-w-md w-full max-h-[90vh] overflow-y-auto bg-[#111622] border border-amber-500/30 rounded-2xl p-6 shadow-xl space-y-5 relative">
             <button
               onClick={() => setShowLowCompatibilityModal(false)}
               className="absolute top-5 right-5 text-zinc-400 hover:text-white cursor-pointer"
@@ -1222,7 +1226,7 @@ export default function TrainerProfileDetail({
                   setShowLowCompatibilityModal(false);
                   router.push("/profile?tab=availability");
                 }}
-                className="py-2.5 px-4 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.04] text-zinc-200 hover:text-white font-medium text-xs text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 py-2.5 px-4 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.04] text-zinc-200 hover:text-white font-medium text-xs text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <span>Update Availability</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -1232,13 +1236,14 @@ export default function TrainerProfileDetail({
                   setShowLowCompatibilityModal(false);
                   setShowCheckoutModal(true);
                 }}
-                className="py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs text-center transition-all cursor-pointer"
+                className="min-h-[44px] sm:min-h-0 py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs text-center transition-all cursor-pointer"
               >
                 <span>Proceed Anyway</span>
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* CHECKOUT MODAL */}

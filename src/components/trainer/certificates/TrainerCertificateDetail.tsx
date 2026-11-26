@@ -13,6 +13,7 @@ import {
 } from "@/components/ops/kit";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { formatDate } from "@/lib/format";
 import { useId } from "../useId";
 
@@ -54,9 +55,8 @@ export function TrainerCertificateDetail() {
         title="Certificate Details"
         parent={{ label: "Certificates", to: "/trainer/certificates" }}
       >
-        <div className="flex flex-col items-center justify-center py-24 gap-3 text-zinc-400 text-sm">
-          <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-          <span>Loading certificate details...</span>
+        <div className="flex flex-col items-center justify-center py-24 text-zinc-400 text-sm">
+          <GymLoader size="md" label="Loading certificate details..." />
         </div>
       </OPage>
     );

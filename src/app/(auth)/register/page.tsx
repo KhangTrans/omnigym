@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, AlertCircle, CheckCircle, Loader2, Dumbbell } from "lucide-react";
 import { useAuth, getRedirectPathByRole } from "../../AuthProvider";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export default function RegisterPage() {
   const { login, isSignedIn, user } = useAuth();
@@ -342,7 +343,7 @@ export default function RegisterPage() {
             className="w-full py-3 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-xs"
             disabled={loading}
           >
-            {loading && <Loader2 className="w-4 h-4 animate-spin text-zinc-950" />}
+            {loading && <GymLoader size="sm" variant="plate" />}
             Verify & Complete
           </button>
         </form>
@@ -546,7 +547,7 @@ export default function RegisterPage() {
           className="w-full h-10 bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs sm:text-sm rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/35 active:scale-[0.99] disabled:opacity-50 cursor-pointer mt-2"
           disabled={loading || googleLoading}
         >
-          {loading && <Loader2 className="w-4 h-4 animate-spin text-black" />}
+          {loading && <GymLoader size="sm" variant="plate" />}
           Sign Up
         </button>
       </form>

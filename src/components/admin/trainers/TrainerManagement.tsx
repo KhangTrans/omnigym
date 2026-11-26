@@ -22,6 +22,7 @@ import {
 import { useToast } from "@/components/ToastProvider";
 import { useAuth } from "@/app/AuthProvider";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 import TrainerDetailModal, {
   TrainerDetailData,
 } from "./TrainerDetailModal";
@@ -551,11 +552,8 @@ export default function TrainerManagement() {
                         colSpan={7}
                         className="py-16 text-center text-zinc-400"
                       >
-                        <div className="flex flex-col items-center justify-center gap-2">
-                          <Loader2 className="w-6 h-6 animate-spin" />
-                          <span className="text-xs uppercase tracking-wider font-semibold">
-                            Loading trainer directory...
-                          </span>
+                        <div className="flex flex-col items-center justify-center">
+                          <GymLoader size="md" label="Loading trainer directory..." />
                         </div>
                       </td>
                     </tr>
@@ -779,11 +777,8 @@ export default function TrainerManagement() {
                 {isCertsLoading ? (
                   <tr>
                     <td colSpan={6} className="py-16 text-center text-zinc-400">
-                      <div className="flex flex-col items-center justify-center gap-2.5">
-                        <Loader2 className="w-7 h-7 text-emerald-400 animate-spin" />
-                        <span className="text-xs">
-                          Loading pending certificates...
-                        </span>
+                      <div className="flex flex-col items-center justify-center">
+                        <GymLoader size="md" label="Loading pending certificates..." />
                       </div>
                     </td>
                   </tr>

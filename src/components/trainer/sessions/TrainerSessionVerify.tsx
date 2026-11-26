@@ -17,6 +17,7 @@ import QRCode from "qrcode";
 import { toast } from "@/lib/toast";
 
 import { ButtonLink, OPage, Panel } from "@/components/ops/kit";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate, formatTime } from "@/lib/format";
@@ -374,9 +375,8 @@ export function TrainerSessionVerify() {
             }
           >
             {isFeedbackLoading ? (
-              <div className="min-h-[300px] flex flex-col items-center justify-center p-6 space-y-3 text-center">
-                <Loader2 className="size-8 text-emerald-500 animate-spin" />
-                <p className="text-xs text-zinc-400">Loading evaluation data...</p>
+              <div className="min-h-[300px] flex flex-col items-center justify-center p-6 text-center">
+                <GymLoader size="md" label="Loading evaluation data..." />
               </div>
             ) : (
               <form onSubmit={handleSaveFeedback} className="space-y-5">

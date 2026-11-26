@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Panel } from "@/components/customer/common";
 import { Button } from "@/components/ui/button";
+import { GymLoader } from "@/components/ui/gym-loader";
 import {
   Bell,
   Loader2,
@@ -252,9 +253,8 @@ export default function ClientNotificationsPage() {
         </div>
 
         {loading ? (
-          <div className="py-16 flex flex-col items-center justify-center gap-2 text-zinc-500">
-            <Loader2 className="size-6 animate-spin text-emerald-500" />
-            <span className="text-xs">Loading notifications...</span>
+          <div className="py-16 flex flex-col items-center justify-center text-zinc-400">
+            <GymLoader size="md" label="Loading notifications..." />
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-16 text-center text-zinc-500 space-y-2">

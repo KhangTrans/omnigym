@@ -20,6 +20,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export interface AvailabilitySlot {
   id?: string;
@@ -479,10 +480,7 @@ export default function AvailabilityTab({
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[350px] text-zinc-400">
-        <Loader2 className="w-7 h-7 text-emerald-500 animate-spin mb-3" />
-        <p className="text-xs font-semibold uppercase tracking-wider">
-          Loading your availability schedule...
-        </p>
+        <GymLoader size="md" label="Loading your availability schedule..." />
       </div>
     );
   }

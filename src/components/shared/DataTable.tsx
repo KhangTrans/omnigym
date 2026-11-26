@@ -138,7 +138,7 @@ export function DataTable<T extends { id: string | number }>({
     <div className={cn("card-surface overflow-hidden bg-[#111622] border border-white/[0.08] rounded-xl", className)}>
       {!hideToolbar && (
         <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.08] p-4">
-          <div className="relative min-w-56 flex-1">
+          <div className="relative w-full sm:min-w-56 sm:flex-1">
             <Search
               size={15}
               className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-zinc-500"
@@ -154,7 +154,7 @@ export function DataTable<T extends { id: string | number }>({
             />
           </div>
           {(filters ?? []).map((filter) => (
-            <div key={filter.key} className="w-52">
+            <div key={filter.key} className="w-full sm:w-52">
               <Select
                 value={filterValues[filter.key] ?? "all"}
                 onValueChange={(value) => {
@@ -188,69 +188,44 @@ export function DataTable<T extends { id: string | number }>({
           {...(emptyDescription ? { description: emptyDescription } : {})}
         />
       ) : (
-        <div className={fitToContainer ? "overflow-hidden" : "overflow-x-auto"}>
-          <table className={cn("w-full text-sm", fitToContainer ? "table-fixed" : "whitespace-nowrap")}>
-            <thead>
-              <tr className="border-b border-white/[0.08] text-left bg-[#090d14]">
-                {columns.map((col) => (
-                  <th
-                    key={col.key}
-                    className={cn(
-                      "px-4 py-3 text-[10px] font-medium text-zinc-400 uppercase tracking-wider",
-                      !fitToContainer && "whitespace-nowrap",
-                      fitToContainer && "max-w-0 overflow-hidden",
-                      col.className,
-                    )}
-                  >
-                    {col.sortable ? (
-                      <button
-                        type="button"
-                        onClick={() => toggleSort(col.key)}
-                        className="inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-white"
-                      >
-                        {col.header}
-                        {sort?.key === col.key ? (
-                          sort.dir === "asc" ? (
-                            <ArrowUp size={12} className="text-emerald-400" />
-                          ) : (
-                            <ArrowDown size={12} className="text-emerald-400" />
-                          )
-                        ) : (
-                          <ChevronsUpDown size={12} className="opacity-50" />
-                        )}
-                      </button>
-                    ) : (
-                      col.header
-                    )}
-                  </th>
-                ))}
-                {rowActions?.length ? (
-                  <th className="px-4 py-3 text-right text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-                    Actions
-                  </th>
-                ) : null}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-800/60">
-              {pageRows.map((row) => (
-                <tr
+        <>
+          {/* Mobile-First Card View (< md) */}
+          <div className="md:hidden divide-y divide-zinc-800/70">
+            {pageRows.map((row) => {
+              const primaryCol = columns[0];
+              const actionCol = columns.find(
+                (c) => c.key === "actions" || c.key === "action" || c.key === "a",
+              );
+              const detailCols = columns.slice(1).filter((c) => c !== actionCol);
+
+              return (
+                <div
                   key={row.id}
-                  id={rowId ? rowId(row) : undefined}
+                  id={rowId ? `${rowId(row)}-mobile` : undefined}
                   className={cn(
-                    "transition-colors hover:bg-zinc-800/30",
-                    rowClassName?.(row)
+                    "p-4 space-y-3 transition-colors",
+                    rowClassName?.(row),
                   )}
                 >
-                  {columns.map((col) => (
-                    <td key={col.key} className={cn("px-4 py-3 align-middle text-zinc-200 text-xs", fitToContainer && "max-w-0 overflow-hidden", col.className)}>
-                      {col.cell ? col.cell(row) : String(col.value?.(row) ?? "")}
-                    </td>
-                  ))}
-                  {rowActions?.length ? (
-                    <td className="px-4 py-3 text-right">
+                  {/* Card Header: Primary column + Row/Column Actions */}
+                  <div className="flex items-start justify-between gap-3">
+                    {primaryCol && (
+                      <div className="min-w-0 flex-1 text-sm text-zinc-100">
+                        {primaryCol.cell
+                          ? primaryCol.cell(row)
+                          : String(primaryCol.value?.(row) ?? "")}
+                      </div>
+                    )}
+
+                    {rowActions?.length ? (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label="Open actions menu">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="size-9 shrink-0"
+                            aria-label="Open actions menu"
+                          >
                             <MoreHorizontal size={16} />
                           </Button>
                         </DropdownMenuTrigger>
@@ -259,20 +234,141 @@ export function DataTable<T extends { id: string | number }>({
                             <DropdownMenuItem
                               key={action.label}
                               onSelect={() => action.onSelect(row)}
-                              className={action.tone === "danger" ? "text-rose-400" : undefined}
+                              className={
+                                action.tone === "danger"
+                                  ? "text-rose-400"
+                                  : undefined
+                              }
                             >
                               {action.label}
                             </DropdownMenuItem>
                           ))}
                         </DropdownMenuContent>
                       </DropdownMenu>
-                    </td>
+                    ) : null}
+                  </div>
+
+                  {/* Card Details: Remaining Columns */}
+                  {detailCols.length > 0 && (
+                    <div className="grid grid-cols-1 gap-2.5 pt-2.5 border-t border-white/[0.06]">
+                      {detailCols.map((col) => (
+                        <div
+                          key={col.key}
+                          className="flex items-start justify-between gap-3 text-xs min-w-0"
+                        >
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 shrink-0 pt-0.5">
+                            {col.header}
+                          </span>
+                          <div className="min-w-0 text-right text-zinc-200 break-words">
+                            {col.cell
+                              ? col.cell(row)
+                              : String(col.value?.(row) ?? "")}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Card Footer: Inline Action Column */}
+                  {actionCol && (
+                    <div className="pt-2.5 border-t border-white/[0.06] flex items-center justify-end gap-2">
+                      {actionCol.cell
+                        ? actionCol.cell(row)
+                        : String(actionCol.value?.(row) ?? "")}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop / Tablet Table View (>= md) */}
+          <div className={cn("hidden md:block", fitToContainer ? "overflow-hidden" : "overflow-x-auto")}>
+            <table className={cn("w-full text-sm", fitToContainer ? "table-fixed" : "whitespace-nowrap")}>
+              <thead>
+                <tr className="border-b border-white/[0.08] text-left bg-[#090d14]">
+                  {columns.map((col) => (
+                    <th
+                      key={col.key}
+                      className={cn(
+                        "px-4 py-3 text-[10px] font-medium text-zinc-400 uppercase tracking-wider",
+                        !fitToContainer && "whitespace-nowrap",
+                        fitToContainer && "max-w-0 overflow-hidden",
+                        col.className,
+                      )}
+                    >
+                      {col.sortable ? (
+                        <button
+                          type="button"
+                          onClick={() => toggleSort(col.key)}
+                          className="inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-white"
+                        >
+                          {col.header}
+                          {sort?.key === col.key ? (
+                            sort.dir === "asc" ? (
+                              <ArrowUp size={12} className="text-emerald-400" />
+                            ) : (
+                              <ArrowDown size={12} className="text-emerald-400" />
+                            )
+                          ) : (
+                            <ChevronsUpDown size={12} className="opacity-50" />
+                          )}
+                        </button>
+                      ) : (
+                        col.header
+                      )}
+                    </th>
+                  ))}
+                  {rowActions?.length ? (
+                    <th className="px-4 py-3 text-right text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                      Actions
+                    </th>
                   ) : null}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-zinc-800/60">
+                {pageRows.map((row) => (
+                  <tr
+                    key={row.id}
+                    id={rowId ? rowId(row) : undefined}
+                    className={cn(
+                      "transition-colors hover:bg-zinc-800/30",
+                      rowClassName?.(row)
+                    )}
+                  >
+                    {columns.map((col) => (
+                      <td key={col.key} className={cn("px-4 py-3 align-middle text-zinc-200 text-xs", fitToContainer && "max-w-0 overflow-hidden", col.className)}>
+                        {col.cell ? col.cell(row) : String(col.value?.(row) ?? "")}
+                      </td>
+                    ))}
+                    {rowActions?.length ? (
+                      <td className="px-4 py-3 text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" aria-label="Open actions menu">
+                              <MoreHorizontal size={16} />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {rowActions.map((action) => (
+                              <DropdownMenuItem
+                                key={action.label}
+                                onSelect={() => action.onSelect(row)}
+                                className={action.tone === "danger" ? "text-rose-400" : undefined}
+                              >
+                                {action.label}
+                              </DropdownMenuItem>
+                            ))}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </td>
+                    ) : null}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       {!hidePagination && (

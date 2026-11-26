@@ -10,8 +10,8 @@ import {
   ArticleDetailHeader,
   ArticleDetailBody,
   RelatedArticlesGrid,
-  ArticleDetailSkeleton,
 } from "@/components/customer/blog";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -30,9 +30,12 @@ export default function ArticleDetailPage({ params }: PageProps) {
     }
   );
 
-  // Loading skeleton state
   if (isLoading) {
-    return <ArticleDetailSkeleton />;
+    return (
+      <div className="min-h-[50vh] flex items-center justify-center py-16">
+        <GymLoader size="lg" label="Loading article..." />
+      </div>
+    );
   }
 
   // 404 / Error State (EX-01)

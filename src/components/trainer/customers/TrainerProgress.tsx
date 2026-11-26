@@ -2,8 +2,9 @@
 
 import React from "react";
 import useSWR from "swr";
-import { Loader2, Users } from "lucide-react";
+import { Users } from "lucide-react";
 import { Avatar, Grid, OPage, Panel, TextLink } from "@/components/ops/kit";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { ProgressBar } from "@/components/customer/common";
 import { SimpleBarChart } from "@/components/shared/charts";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -25,9 +26,8 @@ export function TrainerProgress() {
       description={`${customers.length} clients currently in training tracking.`}
     >
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-20 gap-3 text-zinc-400 text-sm">
-          <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-          <span>Loading client progress...</span>
+        <div className="flex flex-col items-center justify-center py-20 text-zinc-400 text-sm">
+          <GymLoader size="md" label="Loading client progress..." />
         </div>
       ) : customers.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 gap-3 rounded-2xl border border-white/[0.08] bg-[#111622] text-zinc-400 text-sm text-center px-4">

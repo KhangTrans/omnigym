@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { EditScheduledSessionModal } from "./EditScheduledSessionModal";
 import { Button } from "@/components/ui/button";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { authFetch } from "@/app/AuthProvider";
 import { toast } from "@/lib/toast";
 
@@ -514,7 +515,7 @@ export function TrainerCustomerTrainingTab({
         </div>
 
         {/* Card 2: Sessions overview in view */}
-        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3 flex items-center justify-between">
+        <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
               Sessions in View
@@ -529,168 +530,291 @@ export function TrainerCustomerTrainingTab({
               )}
             </p>
           </div>
-          <span className="text-[11px] text-zinc-400 bg-zinc-800 border border-zinc-700/60 px-2.5 py-1 rounded-lg">
+          <span className="text-[11px] text-zinc-400 bg-zinc-800 border border-zinc-700/60 px-2.5 py-1 rounded-lg shrink-0">
             {viewMode === "1week" ? "7 days" : viewMode === "4weeks" ? "28 days" : "14 days"}
           </span>
         </div>
       </div>
 
-      {/* 3. CALENDAR GRID */}
+      {/* 3. CALENDAR GRID (Desktop/Tablet) & AGENDA LIST (Mobile-First) */}
       <div className="bg-zinc-950 border border-zinc-800/90 rounded-2xl overflow-hidden shadow-xl">
-        {/* 7 DAY COLUMN HEADERS */}
-        <div className="grid grid-cols-7 border-b border-zinc-800 bg-zinc-900/90 text-center text-xs font-bold uppercase tracking-wider text-zinc-400 py-2.5">
-          {DAY_HEADERS.map((h) => (
-            <div key={h.key} className="flex flex-col items-center justify-center">
-              <span className="text-[11px]">{h.label}</span>
-              <span className="text-[10px] text-zinc-400 font-normal">
-                {h.viLabel}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        {/* WEEKS ROWS */}
         {loading ? (
-          <div className="py-24 flex flex-col items-center justify-center gap-3 text-zinc-400">
-            <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-            <span className="text-xs">Loading training calendar grid...</span>
+          <div className="py-24 flex flex-col items-center justify-center text-zinc-400">
+            <GymLoader size="md" label="Loading training calendar grid..." />
           </div>
         ) : (
-          <div className="divide-y divide-zinc-800/80">
-            {weeks.map((week, wIdx) => (
-              <div key={wIdx} className="grid grid-cols-7 divide-x divide-zinc-800/80 min-h-[170px]">
-                {week.map((cell) => {
-                  const daySessions = (calendarData?.sessions || []).filter(
-                    (s) => s.date === cell.dateStr
-                  );
+          <>
+            {/* Mobile-First Daily Agenda View (< md) */}
+            <div className="md:hidden divide-y divide-zinc-800/80">
+              {weeks.flat().map((cell) => {
+                const daySessions = (calendarData?.sessions || []).filter(
+                  (s) => s.date === cell.dateStr
+                );
+                const freeSlots = (calendarData?.availabilities || []).filter(
+                  (a) => a.dayOfWeek === cell.dayOfWeek
+                );
+                const dayHeader = DAY_HEADERS.find((d) => d.key === cell.dayOfWeek);
 
-                  const freeSlots = (calendarData?.availabilities || []).filter(
-                    (a) => a.dayOfWeek === cell.dayOfWeek
-                  );
-
-                  const isHovered = hoveredDate === cell.dateStr;
-
-                  return (
-                    <div
-                      key={cell.dateStr}
-                      onMouseEnter={() => setHoveredDate(cell.dateStr)}
-                      onMouseLeave={() => setHoveredDate(null)}
-                      className={`relative p-2.5 flex flex-col justify-between transition-colors group ${
-                        cell.isToday
-                          ? "bg-zinc-900/40"
-                          : "hover:bg-zinc-900/20"
-                      }`}
-                    >
-                      {/* Cell Top Bar */}
-                      <div>
-                        <div className="flex items-center justify-between mb-2">
-                          <span
-                            className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
-                              cell.isToday
-                                ? "bg-emerald-500 text-zinc-950 font-extrabold shadow-md shadow-emerald-500/20"
-                                : "text-zinc-400 group-hover:text-zinc-200"
-                            }`}
-                          >
-                            {cell.dayNumber}
-                          </span>
-
-                          {onOpenAddSession && !cell.isPast && (
-                            <button
-                              type="button"
-                              onClick={() => onOpenAddSession(cell.dateStr, daySessions)}
-                              className={`w-5 h-5 rounded-full flex items-center justify-center bg-zinc-800/90 hover:bg-emerald-500 hover:text-zinc-950 text-zinc-300 transition-all shadow-sm ${
-                                isHovered ? "opacity-100 scale-100" : "opacity-0 scale-90"
-                              }`}
-                              title={`Add workout session for ${cell.dateStr}`}
-                            >
-                              <Plus className="w-3 h-3" />
-                            </button>
-                          )}
-                        </div>
-
-                        {/* Free slots indicator */}
-                        {freeSlots.length > 0 && (
-                          <div className="mb-2">
-                            <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded leading-none truncate max-w-full">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-                              <span>Free: {freeSlots[0]?.startTime.substring(0, 5)}</span>
-                              {freeSlots.length > 1 && ` (+${freeSlots.length - 1})`}
+                return (
+                  <div
+                    key={cell.dateStr}
+                    className={`p-3.5 space-y-2.5 ${
+                      cell.isToday ? "bg-emerald-500/[0.04]" : ""
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`inline-flex items-center justify-center w-8 h-8 rounded-full text-xs font-bold shrink-0 ${
+                            cell.isToday
+                              ? "bg-emerald-500 text-zinc-950 font-extrabold shadow-md shadow-emerald-500/20"
+                              : "bg-zinc-900 text-zinc-200 border border-zinc-800"
+                          }`}
+                        >
+                          {cell.dayNumber}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-white">
+                              {dayHeader?.viLabel || dayHeader?.label}
                             </span>
+                            {cell.isToday && (
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
+                                Today
+                              </span>
+                            )}
                           </div>
-                        )}
-
-                        {/* SESSION CARDS */}
-                        <div className="space-y-1.5">
-                          {daySessions.map((sess) => (
-                            <div
-                              key={sess.id}
-                              onClick={() => setSelectedSessionForDetails(sess)}
-                              className="rounded-xl border border-zinc-700/80 bg-zinc-900/90 p-2.5 text-left shadow-sm hover:border-emerald-500/60 hover:bg-zinc-850 transition-all cursor-pointer group/card relative"
-                            >
-                              <div className="flex items-start justify-between gap-1 mb-1">
-                                <h4
-                                  className="text-[11px] font-black uppercase text-emerald-400 group-hover/card:text-emerald-300 leading-snug line-clamp-1"
-                                  title={sess.planName}
-                                >
-                                  {sess.planName}
-                                </h4>
-                                <MoreVertical className="w-3 h-3 text-zinc-400 group-hover/card:text-zinc-200 shrink-0 opacity-70" />
-                              </div>
-
-                              {sess.exercisesCount > 0 ? (
-                                <p className="text-[11px] font-bold text-zinc-200 line-clamp-1">
-                                  {sess.exercises[0]?.name}
-                                </p>
-                              ) : (
-                                <p className="text-[10px] text-zinc-400 italic line-clamp-1">
-                                  {sess.sessionNotes || "Specialized session"}
-                                </p>
-                              )}
-
-                              <div className="flex items-center gap-1 text-[10px] text-zinc-400 mt-1.5">
-                                <Clock className="w-3 h-3 text-zinc-400 shrink-0" />
-                                <span>
-                                  {sess.startTime} - {sess.endTime}
-                                </span>
-                              </div>
-
-                              <div className="flex items-center justify-between gap-1 mt-2 pt-1.5 border-t border-zinc-800/80 text-[10px]">
-                                <span className="font-semibold text-zinc-400">
-                                  + {sess.exercisesCount} exercises
-                                </span>
-                                <span
-                                  className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
-                                    sess.status === "COMPLETED"
-                                      ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                                      : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                                  }`}
-                                >
-                                  {sess.status === "COMPLETED" ? "Done" : "Scheduled"}
-                                </span>
-                              </div>
-                            </div>
-                          ))}
+                          <span className="text-[11px] font-mono text-zinc-400">
+                            {cell.dateStr}
+                          </span>
                         </div>
                       </div>
 
-                      {daySessions.length === 0 && onOpenAddSession && !cell.isPast && (
-                        <div className="pt-2 text-center opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center gap-2 shrink-0">
+                        {freeSlots.length > 0 && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded-md">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                            Free {freeSlots[0]?.startTime.substring(0, 5)}
+                            {freeSlots.length > 1 && ` +${freeSlots.length - 1}`}
+                          </span>
+                        )}
+                        {onOpenAddSession && !cell.isPast && (
                           <button
                             type="button"
                             onClick={() => onOpenAddSession(cell.dateStr, daySessions)}
-                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-400 hover:text-emerald-400 transition-colors"
+                            className="h-9 px-3 rounded-lg flex items-center gap-1 bg-zinc-900 border border-zinc-700/80 hover:border-emerald-500/60 hover:bg-emerald-500 hover:text-zinc-950 text-xs font-semibold text-zinc-200 transition-colors cursor-pointer"
+                            title={`Add workout session for ${cell.dateStr}`}
                           >
-                            <Plus className="w-3 h-3" />
-                            <span>Add session</span>
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Add</span>
                           </button>
-                        </div>
-                      )}
+                        )}
+                      </div>
                     </div>
-                  );
-                })}
+
+                    {daySessions.length > 0 ? (
+                      <div className="space-y-2">
+                        {daySessions.map((sess) => (
+                          <div
+                            key={sess.id}
+                            onClick={() => setSelectedSessionForDetails(sess)}
+                            className="rounded-xl border border-zinc-700/80 bg-zinc-900/90 p-3 text-left shadow-sm active:scale-[0.99] transition-colors cursor-pointer"
+                          >
+                            <div className="flex items-start justify-between gap-2 mb-1">
+                              <h4 className="text-xs font-black uppercase text-emerald-400 leading-snug">
+                                {sess.planName}
+                              </h4>
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
+                                {sess.status === "COMPLETED" ? "Done" : "Scheduled"}
+                              </span>
+                            </div>
+
+                            {sess.exercisesCount > 0 ? (
+                              <p className="text-xs font-semibold text-zinc-200 line-clamp-1">
+                                {sess.exercises[0]?.name}
+                              </p>
+                            ) : (
+                              <p className="text-[11px] text-zinc-400 italic line-clamp-1">
+                                {sess.sessionNotes || "Specialized session"}
+                              </p>
+                            )}
+
+                            <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-zinc-800/80 text-[11px] text-zinc-400">
+                              <span className="flex items-center gap-1 font-mono">
+                                <Clock className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                                {sess.startTime} - {sess.endTime}
+                              </span>
+                              <span className="font-semibold text-zinc-300">
+                                + {sess.exercisesCount} exercises
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-zinc-500 pl-10.5">
+                        No sessions scheduled
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop / Tablet 7-Column Grid (>= md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <div className="min-w-[820px]">
+                {/* 7 DAY COLUMN HEADERS */}
+                <div className="grid grid-cols-7 border-b border-zinc-800 bg-zinc-900/90 text-center text-xs font-bold uppercase tracking-wider text-zinc-400 py-2.5">
+                  {DAY_HEADERS.map((h) => (
+                    <div key={h.key} className="flex flex-col items-center justify-center">
+                      <span className="text-[11px]">{h.label}</span>
+                      <span className="text-[10px] text-zinc-400 font-normal">
+                        {h.viLabel}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* WEEKS ROWS */}
+                <div className="divide-y divide-zinc-800/80">
+                  {weeks.map((week, wIdx) => (
+                    <div key={wIdx} className="grid grid-cols-7 divide-x divide-zinc-800/80 min-h-[170px]">
+                      {week.map((cell) => {
+                        const daySessions = (calendarData?.sessions || []).filter(
+                          (s) => s.date === cell.dateStr
+                        );
+
+                        const freeSlots = (calendarData?.availabilities || []).filter(
+                          (a) => a.dayOfWeek === cell.dayOfWeek
+                        );
+
+                        const isHovered = hoveredDate === cell.dateStr;
+
+                        return (
+                          <div
+                            key={cell.dateStr}
+                            onMouseEnter={() => setHoveredDate(cell.dateStr)}
+                            onMouseLeave={() => setHoveredDate(null)}
+                            className={`relative p-2.5 flex flex-col justify-between transition-colors group ${
+                              cell.isToday
+                                ? "bg-zinc-900/40"
+                                : "hover:bg-zinc-900/20"
+                            }`}
+                          >
+                            {/* Cell Top Bar */}
+                            <div>
+                              <div className="flex items-center justify-between mb-2">
+                                <span
+                                  className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
+                                    cell.isToday
+                                      ? "bg-emerald-500 text-zinc-950 font-extrabold shadow-md shadow-emerald-500/20"
+                                      : "text-zinc-400 group-hover:text-zinc-200"
+                                  }`}
+                                >
+                                  {cell.dayNumber}
+                                </span>
+
+                                {onOpenAddSession && !cell.isPast && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onOpenAddSession(cell.dateStr, daySessions)}
+                                    className={`w-5 h-5 rounded-full flex items-center justify-center bg-zinc-800/90 hover:bg-emerald-500 hover:text-zinc-950 text-zinc-300 transition-all shadow-sm ${
+                                      isHovered ? "opacity-100 scale-100" : "opacity-0 scale-90"
+                                    }`}
+                                    title={`Add workout session for ${cell.dateStr}`}
+                                  >
+                                    <Plus className="w-3 h-3" />
+                                  </button>
+                                )}
+                              </div>
+
+                              {/* Free slots indicator */}
+                              {freeSlots.length > 0 && (
+                                <div className="mb-2">
+                                  <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded leading-none truncate max-w-full">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                                    <span>Free: {freeSlots[0]?.startTime.substring(0, 5)}</span>
+                                    {freeSlots.length > 1 && ` (+${freeSlots.length - 1})`}
+                                  </span>
+                                </div>
+                              )}
+
+                              {/* SESSION CARDS */}
+                              <div className="space-y-1.5">
+                                {daySessions.map((sess) => (
+                                  <div
+                                    key={sess.id}
+                                    onClick={() => setSelectedSessionForDetails(sess)}
+                                    className="rounded-xl border border-zinc-700/80 bg-zinc-900/90 p-2.5 text-left shadow-sm hover:border-emerald-500/60 hover:bg-zinc-850 transition-all cursor-pointer group/card relative"
+                                  >
+                                    <div className="flex items-start justify-between gap-1 mb-1">
+                                      <h4
+                                        className="text-[11px] font-black uppercase text-emerald-400 group-hover/card:text-emerald-300 leading-snug line-clamp-1"
+                                        title={sess.planName}
+                                      >
+                                        {sess.planName}
+                                      </h4>
+                                      <MoreVertical className="w-3 h-3 text-zinc-400 group-hover/card:text-zinc-200 shrink-0 opacity-70" />
+                                    </div>
+
+                                    {sess.exercisesCount > 0 ? (
+                                      <p className="text-[11px] font-bold text-zinc-200 line-clamp-1">
+                                        {sess.exercises[0]?.name}
+                                      </p>
+                                    ) : (
+                                      <p className="text-[10px] text-zinc-400 italic line-clamp-1">
+                                        {sess.sessionNotes || "Specialized session"}
+                                      </p>
+                                    )}
+
+                                    <div className="flex items-center gap-1 text-[10px] text-zinc-400 mt-1.5">
+                                      <Clock className="w-3 h-3 text-zinc-400 shrink-0" />
+                                      <span>
+                                        {sess.startTime} - {sess.endTime}
+                                      </span>
+                                    </div>
+
+                                    <div className="flex items-center justify-between gap-1 mt-2 pt-1.5 border-t border-zinc-800/80 text-[10px]">
+                                      <span className="font-semibold text-zinc-400">
+                                        + {sess.exercisesCount} exercises
+                                      </span>
+                                      <span
+                                        className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
+                                          sess.status === "COMPLETED"
+                                            ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                                            : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                                        }`}
+                                      >
+                                        {sess.status === "COMPLETED" ? "Done" : "Scheduled"}
+                                      </span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            {daySessions.length === 0 && onOpenAddSession && !cell.isPast && (
+                              <div className="pt-2 text-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenAddSession(cell.dateStr, daySessions)}
+                                  className="inline-flex items-center gap-1 text-[10px] font-semibold text-zinc-400 hover:text-emerald-400 transition-colors"
+                                >
+                                  <Plus className="w-3 h-3" />
+                                  <span>Add session</span>
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
               </div>
-            ))}
-          </div>
+            </div>
+          </>
         )}
       </div>
 

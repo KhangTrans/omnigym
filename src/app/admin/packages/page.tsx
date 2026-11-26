@@ -17,6 +17,7 @@ import {
 import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { MembershipPackage } from "@/components/admin/packages/types";
 import CreateMembershipPackageModal from "@/components/admin/packages/CreateMembershipPackageModal";
 import MembershipPackageDetailModal from "@/components/admin/packages/MembershipPackageDetailModal";
@@ -253,10 +254,7 @@ export default function AdminPackagesPage() {
                   {isLoading ? (
                     <tr>
                       <td colSpan={9} className="py-12 text-center text-zinc-400">
-                        <div className="flex flex-col items-center justify-center gap-2">
-                          <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
-                          <span className="text-xs">Loading membership packages...</span>
-                        </div>
+                        <GymLoader size="md" label="Loading membership packages..." />
                       </td>
                     </tr>
                   ) : packages.length === 0 ? (

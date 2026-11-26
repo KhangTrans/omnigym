@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Star, X, Loader2, AlertCircle, CheckCircle2, MessageSquare, Edit3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface TrainerReviewModalProps {
   isOpen: boolean;
@@ -109,9 +111,11 @@ export default function TrainerReviewModal({
     ? trainerName.trim()
     : `Coach ${trainerName.trim()}`;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
-      <div className="relative w-full max-w-lg rounded-2xl border border-white/10 bg-[#0e1422] p-6 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#0e1422] p-5 sm:p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
           <div className="flex items-center gap-2.5">
@@ -228,7 +232,7 @@ export default function TrainerReviewModal({
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <GymLoader size="sm" variant="plate" />
                   <span>{isEditMode ? "Saving..." : "Submitting..."}</span>
                 </>
               ) : (
@@ -241,6 +245,7 @@ export default function TrainerReviewModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

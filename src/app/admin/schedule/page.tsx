@@ -1,8 +1,9 @@
 "use client";
 
 import React, { Suspense } from "react";
-import { CalendarDays, Loader2 } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import TrainerScheduleView from "@/components/admin/schedule/TrainerScheduleView";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export default function AdminSchedulePage() {
   return (
@@ -24,9 +25,8 @@ export default function AdminSchedulePage() {
       {/* TRAINER SCHEDULE MASTER VIEW  */}
       <Suspense
         fallback={
-          <div className="p-16 text-center text-zinc-400 bg-[#131b2e] rounded-2xl border border-zinc-800/80 flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-            <p className="text-xs font-bold">Loading trainer schedule data...</p>
+          <div className="p-16 text-center text-zinc-400 bg-[#131b2e] rounded-2xl border border-zinc-800/80 flex flex-col items-center justify-center">
+            <GymLoader size="md" label="Loading trainer schedule data..." />
           </div>
         }
       >

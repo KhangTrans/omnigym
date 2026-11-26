@@ -23,6 +23,7 @@ import {
   Clock,
   Loader2,
 } from "lucide-react";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
@@ -387,11 +388,8 @@ export default function FacilityManagement() {
 
       {/* Main Content: Table or Grid */}
       {isLoading ? (
-        <div className="p-12 text-center flex flex-col items-center justify-center gap-3 bg-[#111622] border border-white/[0.08] rounded-2xl">
-          <div className="w-8 h-8 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-          <p className="text-xs text-zinc-400 uppercase tracking-wider font-semibold">
-            Loading gym facilities and equipment data...
-          </p>
+        <div className="p-12 text-center flex flex-col items-center justify-center bg-[#111622] border border-white/[0.08] rounded-2xl">
+          <GymLoader size="md" label="Loading gym facilities and equipment data..." />
         </div>
       ) : facilities.length === 0 ? (
         <div className="p-12 text-center flex flex-col items-center justify-center gap-3 bg-[#111622] border border-white/[0.08] rounded-2xl">

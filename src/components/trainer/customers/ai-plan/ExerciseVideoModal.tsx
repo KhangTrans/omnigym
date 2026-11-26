@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { createPortal } from "react-dom";
 import { Flame, Video, X, ExternalLink } from "lucide-react";
 import { ExerciseVideoPlayer } from "@/components/shared/ExerciseComponents";
 import { ExerciseItem } from "./types";
@@ -14,10 +15,10 @@ export function ExerciseVideoModal({
   exercise,
   onClose,
 }: ExerciseVideoModalProps) {
-  if (!exercise) return null;
+  if (!exercise || typeof document === "undefined") return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 overflow-y-auto overscroll-contain">
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto overscroll-contain">
       <div
         className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity overscroll-contain"
         onClick={onClose}
@@ -105,6 +106,7 @@ export function ExerciseVideoModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

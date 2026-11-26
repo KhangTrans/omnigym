@@ -161,33 +161,33 @@ export function TrainerInfoPanel({
                         <Award className="size-6" />
                       </div>
                     )}
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <h4 className="text-sm font-bold text-white truncate">
                         {c.name}
                       </h4>
-                      <div className="mt-1.5 flex items-center gap-2">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
                         <button
                           type="button"
                           onClick={() => onSelectCert(c)}
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline cursor-pointer whitespace-nowrap"
                         >
                           View Details
                         </button>
-                        <span className="text-zinc-600 text-xs">·</span>
+                        <span className="hidden sm:inline text-zinc-600 text-xs">·</span>
                         <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             onConfirmDeleteCert(c);
                           }}
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-red-400 hover:text-red-300 transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-red-400 hover:text-red-300 transition-colors cursor-pointer whitespace-nowrap"
                         >
-                          <Trash2 className="size-3" />
+                          <Trash2 className="size-3 shrink-0" />
                           Delete
                         </button>
                         {c.certificateUrl && (
                           <>
-                            <span className="text-zinc-600 text-xs">·</span>
+                            <span className="hidden sm:inline text-zinc-600 text-xs">·</span>
                             <button
                               type="button"
                               onClick={() =>
@@ -196,19 +196,19 @@ export function TrainerInfoPanel({
                                   `Certificate: ${c.name}`
                                 )
                               }
-                              className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-200 cursor-pointer"
+                              className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-zinc-200 cursor-pointer whitespace-nowrap"
                             >
-                              <ZoomIn className="size-3" />
+                              <ZoomIn className="size-3 shrink-0" />
                               Zoom
                             </button>
-                            <span className="text-zinc-600 text-xs">·</span>
+                            <span className="hidden sm:inline text-zinc-600 text-xs">·</span>
                             <a
                               href={c.certificateUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors"
+                              className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors whitespace-nowrap"
                             >
-                              <ExternalLink className="size-3" />
+                              <ExternalLink className="size-3 shrink-0" />
                               Open in new tab
                             </a>
                           </>

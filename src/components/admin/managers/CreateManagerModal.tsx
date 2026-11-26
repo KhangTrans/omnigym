@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { X, Loader2 } from "lucide-react";
+import { X } from "lucide-react";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { Manager } from "./types";
 import ProvinceSelect from "@/components/ProvinceSelect";
 import { api } from "@/lib/api-client";
@@ -334,7 +335,7 @@ export default function CreateManagerModal({
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 size={13} className="animate-spin" />
+                  <GymLoader size="sm" variant="plate" />
                   <span>Processing...</span>
                 </>
               ) : (

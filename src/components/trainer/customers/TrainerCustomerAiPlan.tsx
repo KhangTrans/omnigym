@@ -12,6 +12,7 @@ import {
 import { toast } from "@/lib/toast";
 
 import { OPage } from "@/components/ops/kit";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { useId } from "../useId";
 import { authFetch } from "@/app/AuthProvider";
 import { cn } from "@/lib/utils";
@@ -658,13 +659,12 @@ export function TrainerCustomerAiPlan() {
 
           {loading && (
             <div className="card-surface p-12 bg-[#111622] border border-white/[0.08] rounded-xl flex flex-col items-center justify-center text-center">
-              <Loader2 className="size-8 animate-spin text-emerald-400 mb-3" />
-              <h3 className="font-semibold text-white text-sm">
-                Google Gemini AI is synthesizing &amp; structuring routine...
-              </h3>
-              <p className="mt-2 text-xs text-zinc-400 max-w-md">
-                Evaluating BMI, movement restrictions, and matching with OmniGym exercise catalog...
-              </p>
+              <GymLoader
+                size="lg"
+                variant="bars"
+                label="Google Gemini AI is synthesizing & structuring routine..."
+                sublabel="Evaluating BMI, movement restrictions, and matching with OmniGym exercise catalog..."
+              />
             </div>
           )}
 

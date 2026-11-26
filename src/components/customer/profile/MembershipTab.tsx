@@ -18,6 +18,7 @@ import { api } from "@/lib/api-client";
 import { formatCurrency } from "@/lib/format";
 import { useAuth } from "@/app/AuthProvider";
 import { ActivePackageInfo } from "./types";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface MembershipTabProps {
   fullName: string;
@@ -186,7 +187,7 @@ export default function MembershipTab({ fullName, activePackage, onToast }: Memb
                   className="w-full h-full object-contain rounded-lg select-none pointer-events-none"
                 />
               ) : isLoadingQr ? (
-                <div className="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+                <GymLoader size="md" variant="plate" />
               ) : (
                 <QrCode className="w-16 h-16 text-zinc-400" />
               )}

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { ButtonLink, Field, OPage, Panel } from "@/components/ops/kit";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -332,9 +333,8 @@ export function TrainerExerciseEdit() {
   if (isLoading) {
     return (
       <OPage area="trainer" title="Edit Custom Exercise" parent={EX}>
-        <div className="p-16 flex flex-col items-center justify-center space-y-3 text-center">
-          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-          <p className="text-xs text-zinc-400">Loading exercise details...</p>
+        <div className="p-16 flex flex-col items-center justify-center text-center">
+          <GymLoader size="md" label="Loading exercise details..." />
         </div>
       </OPage>
     );
@@ -526,7 +526,7 @@ export function TrainerExerciseEdit() {
                 <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-white/[0.08] hover:border-white/20 rounded-xl cursor-pointer bg-[#090d14] hover:bg-white/[0.02] transition text-center group">
                   <div className="p-3 rounded-full bg-emerald-500/10 text-emerald-400 group-hover:scale-105 transition mb-2 border border-emerald-500/20">
                     {isUploadingVideo ? (
-                      <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
+                      <GymLoader size="sm" variant="plate" />
                     ) : (
                       <Upload className="w-6 h-6" />
                     )}
@@ -587,7 +587,7 @@ export function TrainerExerciseEdit() {
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin mr-1.5" />
+                    <GymLoader size="sm" variant="plate" />
                     Saving...
                   </>
                 ) : (

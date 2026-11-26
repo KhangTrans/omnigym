@@ -247,7 +247,7 @@ export function CustomerScheduleCalendar({
     <div className="flex flex-col space-y-4">
       {/* 1. Schedule Navigation Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-[#0a101d] border border-zinc-800/80 rounded-2xl p-4 shadow-sm">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
           <div className="flex items-center rounded-xl bg-zinc-900 border border-zinc-800 p-0.5">
             <button
               type="button"
@@ -274,14 +274,14 @@ export function CustomerScheduleCalendar({
             </button>
           </div>
 
-          <div className="flex items-center gap-2 font-mono text-xs font-bold text-zinc-200 pl-2">
+          <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-zinc-200 whitespace-nowrap sm:pl-2">
             <CalendarDays className="size-4 text-emerald-400 shrink-0" />
             <span>{formatDateRangeLabel(startDate, endDate)}</span>
           </div>
         </div>
 
         {/* View Mode: 1 Week / 2 Weeks / 4 Weeks */}
-        <div className="flex items-center gap-1.5 bg-zinc-900/90 border border-zinc-800/80 p-1 rounded-xl">
+        <div className="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto bg-zinc-900/90 border border-zinc-800/80 p-1 rounded-xl">
           {(
             [
               { id: "1week", label: "1 Week" },
@@ -294,7 +294,7 @@ export function CustomerScheduleCalendar({
               type="button"
               onClick={() => onChangeViewMode(m.id)}
               className={cn(
-                "px-2.5 py-1 text-xs font-semibold rounded-lg transition cursor-pointer",
+                "px-2.5 py-1.5 sm:py-1 text-xs font-semibold rounded-lg transition cursor-pointer whitespace-nowrap text-center",
                 viewMode === m.id
                   ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold"
                   : "text-zinc-400 hover:text-zinc-200"
@@ -307,10 +307,10 @@ export function CustomerScheduleCalendar({
       </div>
 
       {/* 2. Business Rule Reminder Banner */}
-      <div className="flex items-center justify-between gap-3 bg-emerald-500/5 border border-emerald-500/20 rounded-xl px-4 py-2.5 text-xs text-emerald-300 overflow-hidden">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
-          <Info className="size-4 text-emerald-400 shrink-0" />
-          <span className="truncate sm:whitespace-normal">
+      <div className="flex items-start sm:items-center justify-between gap-3 bg-emerald-500/5 border border-emerald-500/20 rounded-xl px-3.5 sm:px-4 py-2.5 text-xs text-emerald-300">
+        <div className="flex items-start sm:items-center gap-2 min-w-0 flex-1">
+          <Info className="size-4 text-emerald-400 shrink-0 mt-0.5 sm:mt-0" />
+          <span className="leading-relaxed">
             <strong>Booking Policy:</strong> Sessions must be booked or rescheduled at least 12 hours prior to start time.
           </span>
         </div>
@@ -319,11 +319,194 @@ export function CustomerScheduleCalendar({
         </span>
       </div>
 
-      {/* 3. Weekly Calendar Grid */}
+      {/* 3. Mobile Agenda View (< md) & Desktop 7-Column Calendar Grid (>= md) */}
       <div className="border border-zinc-800/80 bg-[#070b13] rounded-2xl overflow-hidden shadow-lg">
-        <div className="overflow-x-auto">
+        {/* Mobile-First Daily Agenda View */}
+        <div className="md:hidden divide-y divide-zinc-800/70">
+          {calendarDays.filter((d) => (sessionsByDate.get(d.dateStr)?.length || 0) > 0).length === 0 ? (
+            <div className="py-12 px-4 text-center space-y-2">
+              <CalendarDays className="size-8 text-zinc-600 mx-auto" />
+              <p className="text-sm font-semibold text-zinc-300">No sessions scheduled</p>
+              <p className="text-xs text-zinc-400">
+                No training sessions found for this date range.
+              </p>
+            </div>
+          ) : (
+            calendarDays
+              .filter((d) => (sessionsByDate.get(d.dateStr)?.length || 0) > 0)
+              .map((day) => {
+                const daySessions = sessionsByDate.get(day.dateStr) || [];
+                const parsedDate = new Date(`${day.dateStr}T00:00:00`);
+                const dayLabel = Number.isNaN(parsedDate.getTime())
+                  ? day.dateStr
+                  : parsedDate.toLocaleDateString("en-US", {
+                      weekday: "long",
+                      day: "2-digit",
+                      month: "2-digit",
+                    });
+
+                return (
+                  <div
+                    key={day.dateStr}
+                    className={cn(
+                      "p-3.5 space-y-2.5",
+                      day.isToday && "bg-emerald-950/15",
+                      targetDate === day.dateStr && "bg-emerald-500/10"
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={cn(
+                            "text-xs font-bold tracking-wide",
+                            day.isToday ? "text-emerald-400" : "text-zinc-200"
+                          )}
+                        >
+                          {dayLabel}
+                        </span>
+                        {day.isToday && (
+                          <span className="text-[10px] font-bold text-zinc-950 bg-emerald-400 px-2 py-0.5 rounded-full uppercase">
+                            Today
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[11px] font-mono font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full whitespace-nowrap">
+                        {daySessions.length} {daySessions.length === 1 ? "session" : "sessions"}
+                      </span>
+                    </div>
+
+                    <div className="space-y-2">
+                      {daySessions.map((session) => {
+                        const isCompleted = session.status === "COMPLETED";
+                        const isCancelled = session.status === "CANCELLED";
+                        const hasPendingReschedule = Boolean(session.rescheduleTime);
+                        const hasFeedback = checkHasTrainerFeedback(session);
+
+                        return (
+                          <div
+                            key={session.id}
+                            onClick={() => {
+                              if (isCompleted && onViewFeedback) {
+                                onViewFeedback(session);
+                              } else {
+                                onSelectSession?.(session);
+                              }
+                            }}
+                            className={cn(
+                              "rounded-xl p-3.5 border transition-all cursor-pointer space-y-2.5",
+                              hasPendingReschedule
+                                ? "bg-[#181408] border-amber-500/60"
+                                : isCompleted
+                                ? "bg-zinc-900/60 border-cyan-500/30"
+                                : isCancelled
+                                ? "bg-zinc-900/30 border-zinc-800 opacity-60"
+                                : "bg-[#0b1322] border-zinc-700/60 active:scale-[0.99]"
+                            )}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <Avatar
+                                  name={session.trainerName}
+                                  src={session.trainer?.avatarUrl || undefined}
+                                  className="size-6 shrink-0 border border-zinc-700/80"
+                                />
+                                <span className="text-xs font-bold text-white truncate">
+                                  {session.trainerName}
+                                </span>
+                              </div>
+                              <span
+                                className={cn(
+                                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap shrink-0 border",
+                                  hasPendingReschedule
+                                    ? "border-amber-500/50 bg-amber-500/20 text-amber-300"
+                                    : isCompleted
+                                    ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
+                                    : session.status === "SCHEDULED"
+                                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                                    : session.status === "RESCHEDULED"
+                                    ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                                    : "border-zinc-700 bg-zinc-800 text-zinc-400"
+                                )}
+                              >
+                                <span className="size-1.5 rounded-full bg-current" />
+                                {hasPendingReschedule
+                                  ? "PT Reschedule"
+                                  : isCompleted
+                                  ? "Completed"
+                                  : session.status === "SCHEDULED"
+                                  ? "Upcoming"
+                                  : session.status === "RESCHEDULED"
+                                  ? "Rescheduled"
+                                  : "Cancelled"}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 text-xs">
+                              <span className="font-semibold text-white">
+                                {session.planName}
+                              </span>
+                              <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-cyan-300 whitespace-nowrap shrink-0">
+                                <Clock className="size-3.5 shrink-0" />
+                                {session.startTime} – {session.endTime}
+                              </span>
+                            </div>
+
+                            {(session.exercisesCount > 0 || isCompleted || (session.status === "SCHEDULED" && session.completionRequestedAt)) && (
+                              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800/70">
+                                {session.exercisesCount > 0 ? (
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-400">
+                                    <Dumbbell className="size-3" />
+                                    {session.exercisesCount} exercises
+                                  </span>
+                                ) : (
+                                  <span />
+                                )}
+                                {isCompleted && (
+                                  <div className="flex items-center gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (onViewFeedback) {
+                                          onViewFeedback(session);
+                                        } else {
+                                          onSelectSession?.(session);
+                                        }
+                                      }}
+                                      className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-300"
+                                    >
+                                      {hasFeedback ? "Evaluated ✓" : "Review →"}
+                                    </button>
+                                    {onGiveFeedback && !(session.hasCustomerFeedback || session.customerFeedback) && (
+                                      <button
+                                        type="button"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          onGiveFeedback(session);
+                                        }}
+                                        className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500 text-zinc-950"
+                                      >
+                                        Feedback
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })
+          )}
+        </div>
+
+        {/* Desktop 7-Column Calendar Grid */}
+        <div className="hidden md:block overflow-x-auto">
           <div
-            className="grid min-w-[980px] grid-cols-7 border-b border-zinc-800/80 bg-zinc-900/40 text-center"
+            className="grid min-w-[1060px] grid-cols-7 border-b border-zinc-800/80 bg-zinc-900/40 text-center"
           >
             {/* Weekday headers */}
             {["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((label, idx) => (
@@ -337,7 +520,7 @@ export function CustomerScheduleCalendar({
           </div>
 
           {/* Days body and sessions */}
-          <div className="grid grid-cols-7 min-w-[980px] bg-[#070b13]">
+          <div className="grid grid-cols-7 min-w-[1060px] bg-[#070b13]">
             {calendarDays.map((day, idx) => {
               const daySessions = sessionsByDate.get(day.dateStr) || [];
               const dayFreeSlots = availabilitiesByDay.get(day.dayOfWeek) || [];
@@ -374,7 +557,7 @@ export function CustomerScheduleCalendar({
                       )}
                       {daySessions.length > 1 && (
                         <span
-                          className="text-[9px] font-bold text-amber-400 bg-amber-500/15 px-1.5 py-0.5 rounded border border-amber-500/30 font-mono"
+                          className="text-[9px] font-bold text-amber-400 bg-amber-500/15 px-1.5 py-0.5 rounded border border-amber-500/30 font-mono whitespace-nowrap"
                           title={`High intensity day: ${daySessions.length} sessions`}
                         >
                           {daySessions.length} sessions

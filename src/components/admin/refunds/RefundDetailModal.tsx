@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { GymLoader } from "@/components/ui/gym-loader";
 import {
   Clock,
   CheckCircle2,
@@ -279,9 +280,8 @@ export function RefundDetailModal({
           {/* Body */}
           <div className="min-h-0 flex-1 p-4 space-y-3 overflow-y-auto text-xs">
             {loading ? (
-              <div className="py-16 flex flex-col items-center justify-center gap-2 text-zinc-400">
-                <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
-                <span>Loading refund dossier...</span>
+              <div className="py-16 flex flex-col items-center justify-center text-zinc-400">
+                <GymLoader size="md" label="Loading refund dossier..." />
               </div>
             ) : error ? (
               <div className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-300 flex items-center gap-2">

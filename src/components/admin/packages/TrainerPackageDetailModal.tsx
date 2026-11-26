@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { TrainerPackage, TrainerTier } from "./types";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface TrainerPackageDetailModalProps {
   packageId: string | null;
@@ -139,9 +140,8 @@ export default function TrainerPackageDetailModal({
         {/* Content Body */}
         <div className="min-h-0 flex-1 p-6 overflow-y-auto space-y-5">
           {isLoading ? (
-            <div className="py-12 text-center flex flex-col items-center justify-center gap-2 text-zinc-400">
-              <Loader2 className="w-7 h-7 animate-spin text-emerald-400" />
-              <span className="text-xs">Loading package details...</span>
+            <div className="py-12 text-center flex flex-col items-center justify-center text-zinc-400">
+              <GymLoader size="md" label="Loading package details..." />
             </div>
           ) : errorMsg ? (
             <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-start gap-2.5">

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   Award,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import { Avatar } from "@/components/ops/kit";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { CustomerScheduleSession } from "./CustomerScheduleCalendar";
 
 export interface SessionFeedbackResponse {
@@ -146,7 +148,9 @@ export function CustomerSessionFeedbackModal({
   const hasFeedback = Boolean(data?.feedback && data.feedback.strengths);
   const feedback = data?.feedback;
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <div
       className="fixed inset-0 z-[10000] flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm animate-fade-in"
       style={{ isolation: "isolate" }}
@@ -267,9 +271,8 @@ export function CustomerSessionFeedbackModal({
 
           {/* Loading State */}
           {loading && (
-            <div className="py-12 flex flex-col items-center justify-center space-y-3 text-center">
-              <Loader2 className="size-8 text-emerald-400 animate-spin" />
-              <p className="text-xs text-zinc-400">Loading evaluation from Coach...</p>
+            <div className="py-12 flex flex-col items-center justify-center text-center">
+              <GymLoader size="md" label="Loading evaluation from Coach..." />
             </div>
           )}
 
@@ -571,30 +574,32 @@ export function CustomerSessionFeedbackModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="p-4 sm:p-5 border-t border-white/[0.07] bg-[#111622] flex items-center justify-between gap-3">
-          {onOpenCustomerFeedback && (
+        <div className="p-4 sm:p-5 border-t border-white/[0.07] bg-[#111622] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          {onOpenCustomerFeedback ? (
             <button
               type="button"
               onClick={() => {
                 onClose();
                 onOpenCustomerFeedback(session);
               }}
-              className="px-4 py-2.5 rounded-xl font-bold text-xs bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 hover:text-emerald-200 transition-all cursor-pointer flex items-center gap-1.5"
+              className="w-full sm:w-auto px-4 py-2.5 min-h-[44px] sm:min-h-0 rounded-xl font-bold text-xs bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 hover:text-emerald-200 transition-all cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              <Heart className="size-3.5" />
+              <Heart className="size-3.5 shrink-0" />
               <span>{data?.customerFeedback ? "Edit Your Feedback" : "Feedback"}</span>
             </button>
+          ) : (
+            <div className="hidden sm:block" />
           )}
-          <div className="flex-1" />
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl font-bold text-xs bg-zinc-800 hover:bg-zinc-700 text-white transition-all cursor-pointer border border-zinc-700 shadow-sm"
+            className="w-full sm:w-auto px-5 py-2.5 min-h-[44px] sm:min-h-0 rounded-xl font-bold text-xs bg-zinc-800 hover:bg-zinc-700 text-white transition-all cursor-pointer border border-zinc-700 shadow-sm whitespace-nowrap"
           >
             Close
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

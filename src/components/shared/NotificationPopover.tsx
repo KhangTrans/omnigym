@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { GymLoader } from "@/components/ui/gym-loader";
 import {
   Bell,
   CheckCheck,
@@ -275,9 +276,8 @@ export function NotificationPopover() {
               className="max-h-[440px] overflow-y-auto divide-y divide-zinc-800/50 scrollbar-thin scrollbar-thumb-zinc-700"
             >
               {loading ? (
-                <div className="py-14 flex flex-col items-center justify-center gap-2.5 text-zinc-500">
-                  <Loader2 className="size-6 animate-spin text-emerald-500" />
-                  <span className="text-xs">Loading notifications...</span>
+                <div className="py-14 flex flex-col items-center justify-center text-zinc-400">
+                  <GymLoader size="md" label="Loading notifications..." />
                 </div>
               ) : filteredNotifications.length === 0 ? (
                 <div className="py-14 text-center text-zinc-500 flex flex-col items-center justify-center gap-2.5">

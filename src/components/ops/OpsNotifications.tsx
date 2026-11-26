@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { OPage, Panel, Area } from "@/components/ops/kit";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { Button } from "@/components/ui/button";
 import {
   Bell,
@@ -204,9 +205,8 @@ export function OpsNotifications({ area }: OpsNotificationsProps) {
         }
       >
         {loading ? (
-          <div className="py-16 flex flex-col items-center justify-center gap-2 text-zinc-500">
-            <Loader2 className="size-6 animate-spin text-emerald-500" />
-            <span className="text-xs">Loading notifications...</span>
+          <div className="py-16 flex flex-col items-center justify-center text-zinc-400">
+            <GymLoader size="md" label="Loading notifications..." />
           </div>
         ) : shown.length === 0 ? (
           <div className="py-16 text-center text-zinc-500 space-y-2">

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
+import { GymLoader } from "@/components/ui/gym-loader";
 import {
   X,
   ShieldCheck,
@@ -248,14 +250,16 @@ export function CustomerSessionVerifyModal({
     }
   };
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[10000] flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
       style={{ isolation: "isolate" }}
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg rounded-3xl border border-white/[0.08] bg-[#0c1424] shadow-2xl text-white overflow-hidden p-6 sm:p-7 space-y-5 text-left animate-zoom-in"
+        className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl border border-white/[0.08] bg-[#0c1424] shadow-2xl text-white p-5 sm:p-7 space-y-5 text-left animate-zoom-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -547,7 +551,7 @@ export function CustomerSessionVerifyModal({
                   >
                     {loading ? (
                       <>
-                        <Loader2 className="size-4 animate-spin" />
+                        <GymLoader size="sm" variant="plate" />
                         <span>Verifying...</span>
                       </>
                     ) : (
@@ -563,6 +567,7 @@ export function CustomerSessionVerifyModal({
           </>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

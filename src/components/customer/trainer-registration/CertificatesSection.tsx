@@ -168,7 +168,7 @@ export function CertificatesSection({
             </div>
 
             {/* Document Upload */}
-            <div className="pt-2.5 border-t border-zinc-850">
+            <div className="pt-2.5 border-t border-white/[0.07]">
               <div className="flex items-center justify-between mb-2">
                 <label className="text-[11px] font-semibold text-zinc-300">
                   Scanned Diploma / Certificate Document

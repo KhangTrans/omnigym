@@ -17,6 +17,7 @@ import {
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
 import { formatDate } from "@/lib/format";
+import { GymLoader } from "@/components/ui/gym-loader";
 import {
   Customer,
   AccountStatus,
@@ -207,11 +208,8 @@ export default function AdminCustomersPage() {
 
         {/* Bảng Dữ Liệu */}
         {isInitialLoading ? (
-          <div className="p-16 text-center flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
-            <p className="text-xs text-zinc-400 font-medium">
-              Loading customer directory...
-            </p>
+          <div className="p-16 text-center flex flex-col items-center justify-center">
+            <GymLoader size="md" label="Loading customer directory..." />
           </div>
         ) : customerList.length === 0 ? (
           <div className="p-12 text-center">

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, AlertCircle, Loader2, Dumbbell, Mail, Lock, ArrowRight } from "lucide-react";
 import { useAuth, getRedirectPathByRole } from "../../AuthProvider";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 function isSafeRedirect(url: string | null): boolean {
   if (!url || typeof url !== "string") return false;
@@ -389,7 +390,7 @@ export default function LoginPage() {
           disabled={loading || googleLoading}
         >
           {loading ? (
-            <Loader2 className="w-4 h-4 animate-spin text-black" />
+            <GymLoader size="sm" variant="plate" />
           ) : (
             <ArrowRight className="w-4 h-4 text-black" />
           )}

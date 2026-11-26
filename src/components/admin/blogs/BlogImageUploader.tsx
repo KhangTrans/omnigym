@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from "react";
 import { Upload, X, Loader2, RefreshCw } from "lucide-react";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -103,7 +104,7 @@ export function BlogImageUploader({
           {isUploading ? (
             <>
               <div className="p-3 rounded-full bg-emerald-500/10 text-emerald-400">
-                <Loader2 className="w-6 h-6 animate-spin" />
+                <GymLoader size="sm" variant="plate" />
               </div>
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-emerald-400">

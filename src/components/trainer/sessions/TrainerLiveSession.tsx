@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { ButtonLink, OPage, Panel } from "@/components/ops/kit";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api-client";
@@ -325,9 +326,8 @@ export function TrainerLiveSession() {
         title="Loading Live Session..."
         parent={{ label: "Schedule", to: "/trainer/calendar" }}
       >
-        <div className="flex flex-col items-center justify-center py-24 text-zinc-400 gap-3">
-          <Loader2 className="size-8 animate-spin text-emerald-400" />
-          <p className="text-sm">Synchronizing live workout data with server...</p>
+        <div className="flex flex-col items-center justify-center py-24 text-zinc-400">
+          <GymLoader size="md" label="Synchronizing live workout data with server..." />
         </div>
       </OPage>
     );

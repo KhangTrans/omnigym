@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Navigation, Locate, Loader2, ExternalLink, MapPin } from "lucide-react";
+import { Navigation, Locate, ExternalLink, MapPin } from "lucide-react";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export interface BranchLocation {
   id: string;
@@ -192,9 +193,8 @@ export default function GoogleBranchMap({
       {/* Main Map Container: 100% Official Google Maps */}
       <div className="relative w-full" style={{ height }}>
         {!mapLoaded && (
-          <div className="absolute inset-0 z-10 bg-[#090d14] flex flex-col items-center justify-center gap-2 text-xs font-medium text-zinc-400">
-            <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
-            <span>Loading Google Maps...</span>
+          <div className="absolute inset-0 z-10 bg-[#090d14] flex flex-col items-center justify-center text-zinc-400">
+            <GymLoader size="md" label="Loading Google Maps..." />
           </div>
         )}
 

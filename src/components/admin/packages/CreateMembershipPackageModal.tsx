@@ -13,6 +13,7 @@ import {
   } from "lucide-react";
 import { MembershipPackage } from "./types";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface CreateMembershipPackageModalProps {
   isOpen: boolean;
@@ -477,7 +478,7 @@ export default function CreateMembershipPackageModal({
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <GymLoader size="sm" variant="plate" />
                   <span>Processing...</span>
                 </>
               ) : (

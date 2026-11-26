@@ -12,7 +12,8 @@ import { formatDate, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api-client";
 import { PersonalScheduleApiResponse, PersonalSessionItem } from "../calendar/types";
-import { Loader2, Calendar, Clock, AlertCircle } from "lucide-react";
+import { Calendar, Clock, AlertCircle } from "lucide-react";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 function formatLocalDate(d: Date): string {
   const year = d.getFullYear();
@@ -161,9 +162,8 @@ export function TrainerRescheduleCreate() {
       <form onSubmit={handleSubmit} className="grid gap-6 lg:grid-cols-3">
         <Panel title="Select Session to Reschedule" className="lg:col-span-2">
           {isLoading ? (
-            <div className="flex items-center justify-center p-12 text-zinc-400 gap-2">
-              <Loader2 className="size-5 animate-spin text-emerald-400" />
-              <span>Loading upcoming sessions...</span>
+            <div className="flex items-center justify-center p-12 text-zinc-400">
+              <GymLoader size="md" label="Loading upcoming sessions..." />
             </div>
           ) : upcomingSessions.length === 0 ? (
             <div className="p-8 text-center text-zinc-400 border border-dashed border-zinc-800 rounded-2xl">

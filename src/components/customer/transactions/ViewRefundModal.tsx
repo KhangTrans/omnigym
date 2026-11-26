@@ -254,7 +254,7 @@ export function ViewRefundModal({
           </div>
 
           {/* Footer */}
-          <div className="p-4 border-t border-zinc-800/80 bg-zinc-900/40 flex items-center justify-between gap-3">
+          <div className="p-4 border-t border-zinc-800/80 bg-zinc-900/40 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5">
             {canResubmit && onResubmit ? (
               <Button
                 type="button"
@@ -262,16 +262,18 @@ export function ViewRefundModal({
                   onClose();
                   onResubmit(packageItem);
                 }}
-                className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold gap-1.5 cursor-pointer"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Resubmit Request
               </Button>
-            ) : <div />}
+            ) : (
+              <div className="hidden sm:block" />
+            )}
             <Button
               type="button"
               variant="outline"
               onClick={onClose}
-              className="border-zinc-700 bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 border-zinc-700 bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs cursor-pointer"
             >
               Close
             </Button>

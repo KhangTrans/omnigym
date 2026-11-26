@@ -14,11 +14,11 @@ import {
   Clock,
   X,
   ChevronRight,
-  Loader2,
   RefreshCw,
 } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { formatDate, formatNumber } from "@/lib/format";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 // --- INTERFACES ---
 interface MealItem {
@@ -141,9 +141,8 @@ export default function NutritionPlanPage() {
       </div>
 
       {isLoading ? (
-        <div className="flex min-h-[380px] flex-col items-center justify-center space-y-3 rounded-2xl border border-white/[0.07] bg-[#111622] p-8 text-center">
-          <Loader2 className="h-8 w-8 animate-spin" />
-          <p className="text-xs text-zinc-400">Loading your nutrition plan...</p>
+        <div className="flex min-h-[380px] flex-col items-center justify-center rounded-2xl border border-white/[0.07] bg-[#111622] p-8 text-center">
+          <GymLoader size="md" label="Loading your nutrition plan..." />
         </div>
       ) : !hasCompletedAssessment ? (
         /* TRƯỜNG HỢP 1: Chưa làm khảo sát (Chưa book PT) */

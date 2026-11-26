@@ -23,6 +23,7 @@ import {
   ChatMessageItem,
   ChatPartner,
 } from "@/services/chat.service";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { getChatSocket, getNotificationSocket } from "@/lib/socket";
 import { updateGlobalUnreadChatCount } from "@/hooks/useUnreadChatCount";
 import { useAuth } from "@/app/AuthProvider";
@@ -362,6 +363,7 @@ export function TrainerChat() {
           <div className="p-4 border-b border-white/[0.07] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+                <MessageSquare className="w-4 h-4" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -402,9 +404,8 @@ export function TrainerChat() {
           {/* Conversations list */}
           <div className="flex-1 overflow-y-auto p-2 space-y-1">
             {isLoadingConversations ? (
-              <div className="flex flex-col items-center justify-center h-40 gap-2 text-zinc-400 text-xs">
-                <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
-                <span>Loading clients list...</span>
+              <div className="flex flex-col items-center justify-center h-40 text-zinc-400">
+                <GymLoader size="md" label="Loading clients list..." />
               </div>
             ) : filteredConversations.length === 0 ? (
               <div className="text-center py-10 px-4 text-zinc-500 text-xs">
@@ -586,9 +587,8 @@ export function TrainerChat() {
                 className="flex-1 overflow-y-auto min-h-0 p-4 md:p-6 space-y-4 bg-[#090d14]"
               >
                 {isLoadingMessages ? (
-                  <div className="flex flex-col items-center justify-center h-48 gap-2 text-zinc-400 text-xs">
-                    <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
-                    <span>Loading messages...</span>
+                  <div className="flex flex-col items-center justify-center h-48 text-zinc-400">
+                    <GymLoader size="md" label="Loading messages..." />
                   </div>
                 ) : messages.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-48 text-center text-zinc-500 text-xs space-y-2">

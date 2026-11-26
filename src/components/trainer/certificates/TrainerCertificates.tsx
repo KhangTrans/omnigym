@@ -12,6 +12,7 @@ import {
 } from "@/components/ops/kit";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -94,9 +95,8 @@ export function TrainerCertificates() {
       </Grid>
 
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-20 gap-3 text-zinc-400 text-sm">
-          <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-          <span>Loading certifications...</span>
+        <div className="flex flex-col items-center justify-center py-20 text-zinc-400 text-sm">
+          <GymLoader size="md" label="Loading certifications..." />
         </div>
       ) : certs.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 gap-3 rounded-2xl border border-white/[0.08] bg-[#111622] text-zinc-400 text-sm text-center px-4">

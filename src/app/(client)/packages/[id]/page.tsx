@@ -26,6 +26,7 @@ import {
   Loader2,
   ShieldCheck,
 } from "lucide-react";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface PolicyItem {
   title: string;
@@ -746,7 +747,7 @@ export default function PackageDetailPage({
     <Suspense
       fallback={
         <div className="min-h-[60vh] flex items-center justify-center">
-          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+          <GymLoader size="lg" label="Loading package details..." />
         </div>
       }
     >

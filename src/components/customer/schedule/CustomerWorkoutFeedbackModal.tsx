@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   X,
   Star,
@@ -15,6 +16,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { cn } from "@/lib/utils";
 import { CustomerScheduleSession } from "./CustomerScheduleCalendar";
 
@@ -158,7 +160,9 @@ export function CustomerWorkoutFeedbackModal({
   const sorenessMeta = getSorenessMeta(sorenessLevel);
   const completionMeta = getCompletionMeta(completionRate);
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <div
       className="fixed inset-0 z-[10000] flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-sm animate-fade-in"
       style={{ isolation: "isolate" }}
@@ -215,9 +219,8 @@ export function CustomerWorkoutFeedbackModal({
         {/* Form Body */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
           {initialLoading ? (
-            <div className="py-12 flex flex-col items-center justify-center space-y-3 text-center">
-              <Loader2 className="size-8 text-emerald-400 animate-spin" />
-              <p className="text-xs text-zinc-400">Loading your feedback profile...</p>
+            <div className="py-12 flex flex-col items-center justify-center text-center">
+              <GymLoader size="md" label="Loading your feedback profile..." />
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -391,11 +394,11 @@ export function CustomerWorkoutFeedbackModal({
               </div>
 
               {/* Submit Buttons */}
-              <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2">
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-all cursor-pointer border border-zinc-700"
+                  className="w-full sm:w-auto px-5 py-2.5 min-h-[44px] sm:min-h-0 rounded-xl font-bold text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-all cursor-pointer border border-zinc-700 whitespace-nowrap"
                 >
                   Cancel
                 </button>
@@ -403,16 +406,16 @@ export function CustomerWorkoutFeedbackModal({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full sm:w-auto px-6 py-2.5 rounded-xl font-bold text-xs bg-emerald-500 hover:bg-emerald-400 text-black transition-all cursor-pointer shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full sm:w-auto px-6 py-2.5 min-h-[44px] sm:min-h-0 rounded-xl font-bold text-xs bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 transition-all cursor-pointer shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 disabled:opacity-50 whitespace-nowrap"
                   >
                     {submitting ? (
                       <>
-                        <Loader2 className="size-4 animate-spin" />
+                        <GymLoader size="sm" variant="plate" />
                         <span>Sending Feedback...</span>
                       </>
                     ) : (
                       <>
-                        <CheckCircle className="size-4" />
+                        <CheckCircle className="size-4 shrink-0" />
                         <span>Send Feedback to Coach</span>
                       </>
                     )}
@@ -423,6 +426,7 @@ export function CustomerWorkoutFeedbackModal({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

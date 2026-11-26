@@ -4,7 +4,8 @@ import React, { useEffect, useState, useCallback } from "react";
 import { useAuth } from "@/app/AuthProvider";
 import { api } from "@/lib/api-client";
 import { OPage } from "@/components/ops/kit";
-import { Loader2, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { toast } from "@/lib/toast";
 import {
   CertificateItem,
@@ -93,10 +94,7 @@ export function TrainerProfile() {
     return (
       <OPage area="trainer" title="Personal Trainer Profile">
         <div className="flex h-64 items-center justify-center">
-          <div className="flex items-center gap-3 text-zinc-400">
-            <Loader2 className="size-6 animate-spin text-primary" />
-            <span className="text-sm">Loading trainer profile...</span>
-          </div>
+          <GymLoader size="md" label="Loading trainer profile..." />
         </div>
       </OPage>
     );

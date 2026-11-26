@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { cn } from "@/lib/utils";
 
 export function EmptyState({
@@ -33,17 +33,17 @@ export function EmptyState({
   );
 }
 
-export function LoadingState({ rows = 4, className }: { rows?: number; className?: string }) {
+export function LoadingState({
+  label = "Loading data...",
+  className,
+}: {
+  rows?: number;
+  label?: string;
+  className?: string;
+}) {
   return (
-    <div className={cn("space-y-3 p-5", className)} aria-label="Loading data">
-      {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="flex items-center gap-4">
-          <Skeleton className="size-10 rounded-lg" />
-          <Skeleton className="h-4 flex-1" />
-          <Skeleton className="h-4 w-24" />
-        </div>
-      ))}
-      <p className="pt-1 text-center text-xs text-zinc-400">Loading data...</p>
+    <div className={cn("flex items-center justify-center px-6 py-14", className)}>
+      <GymLoader size="md" label={label} />
     </div>
   );
 }
