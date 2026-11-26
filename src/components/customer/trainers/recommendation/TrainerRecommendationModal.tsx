@@ -73,6 +73,10 @@ export function TrainerRecommendationModal({
   };
 
   const handleFindTrainers = async () => {
+    if (maxBudget < 10000) {
+      setErrorMsg("Please enter a minimum budget of 10,000 VND.");
+      return;
+    }
     setLoading(true);
     setErrorMsg(null);
 
@@ -89,13 +93,13 @@ export function TrainerRecommendationModal({
       setResults(items);
 
       if (items.length === 0) {
-        onToast("Không tìm thấy HLV phù hợp với mọi tiêu chí.");
+        onToast("No trainers currently match your full criteria.");
       }
     } catch (err: any) {
       const message =
         err?.response?.data?.message ||
         err?.message ||
-        "Có lỗi xảy ra khi tìm kiếm HLV phù hợp.";
+        "An error occurred while searching for matching trainers.";
       setErrorMsg(message);
     } finally {
       setLoading(false);
@@ -118,10 +122,10 @@ export function TrainerRecommendationModal({
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                Trợ lý Gợi ý Huấn Luyện Viên
+                Trainer Recommendation Assistant
               </h3>
               <p className="text-xs text-zinc-400">
-                Tìm HLV phù hợp với mục tiêu, ngân sách và thời khóa biểu của bạn
+                Match trainers with your goals, budget, and weekly availability
               </p>
             </div>
           </div>
@@ -134,7 +138,7 @@ export function TrainerRecommendationModal({
           </button>
         </div>
 
-        {/* Nội dung cuộn */}
+        {/* Scrollable content */}
         <div className="overflow-y-auto py-4 flex-1 pr-1 space-y-5">
           {errorMsg && (
             <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-300">
@@ -143,13 +147,13 @@ export function TrainerRecommendationModal({
             </div>
           )}
 
-          {/* Form Wizard khi chưa có kết quả */}
+          {/* Form Wizard before search */}
           {results === null ? (
             <>
-              {/* Bước 1: Chọn mục tiêu thể hình */}
+              {/* Step 1: Goals */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">
-                  1. Mục tiêu rèn luyện thể hình chính (Có thể chọn nhiều)
+                  1. Primary Fitness Goals (Multi-select allowed)
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {GOAL_OPTIONS.map((g) => {
@@ -190,14 +194,14 @@ export function TrainerRecommendationModal({
                 </div>
               </div>
 
-              {/* Bước 2: Ngân sách trần mỗi buổi */}
+              {/* Step 2: Budget */}
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-semibold uppercase tracking-wider text-zinc-300">
-                    2. Ngân sách tối đa cho mỗi buổi tập
+                    2. Maximum Budget Per Session
                   </label>
                   <span className="text-xs font-bold text-emerald-400">
-                    {formatCurrency(maxBudget)} / buổi
+                    {formatCurrency(maxBudget)} / session
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2.5">
@@ -218,10 +222,10 @@ export function TrainerRecommendationModal({
                   ))}
                 </div>
 
-                {/* Ô tự nhập số tiền tùy ý */}
+                {/* Custom budget input */}
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-xs text-zinc-500">
-                    Hoặc tự nhập:
+                    Or custom:
                   </div>
                   <input
                     type="number"
@@ -232,26 +236,26 @@ export function TrainerRecommendationModal({
                       const val = e.target.value ? Number(e.target.value) : 0;
                       setMaxBudget(val);
                     }}
-                    placeholder="Nhập mức ngân sách khác (VD: 400000)"
+                    placeholder="Enter custom budget (e.g., 400000)"
                     className="w-full rounded-xl border border-zinc-800 bg-zinc-900/60 pl-28 pr-14 py-2 text-xs text-white placeholder:text-zinc-600 focus:border-emerald-500 focus:outline-none transition"
                   />
                   <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-xs font-semibold text-zinc-400">
-                    VNĐ
+                    VND
                   </div>
                 </div>
               </div>
 
-              {/* Ghi chú an toàn */}
+              {/* Safety notice */}
               <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/30 p-3 text-[11px] text-zinc-400 leading-relaxed">
-                💡 <span className="text-zinc-300 font-semibold">Cơ chế bảo vệ lịch:</span> Thuật toán sẽ đối chiếu tự động với các khung giờ rảnh bạn đã cài đặt trong trang cá nhân và lịch bận của HLV để ngăn chặn hoàn toàn việc bị trùng ca tập.
+                💡 <span className="text-zinc-300 font-semibold">Schedule Protection:</span> The system compares your registered weekly availability with trainer schedules. Suggested slots are estimates and are not reserved.
               </div>
             </>
           ) : (
-            /* Danh sách kết quả Top 3 */
+            /* Results */
             <div className="space-y-4">
               <div className="flex items-center justify-between pb-1">
                 <span className="text-xs font-semibold text-zinc-300">
-                  Tìm thấy {results.length} Huấn luyện viên phù hợp nhất:
+                  Found {results.length} matching trainers:
                 </span>
                 <button
                   type="button"
@@ -259,7 +263,7 @@ export function TrainerRecommendationModal({
                   className="flex items-center gap-1.5 text-xs font-medium text-emerald-400 hover:text-emerald-300 cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Thay đổi tiêu chí</span>
+                  <span>Change Criteria</span>
                 </button>
               </div>
 
@@ -269,17 +273,17 @@ export function TrainerRecommendationModal({
                     <AlertCircle className="h-6 w-6" />
                   </div>
                   <h4 className="text-sm font-bold text-white mb-1">
-                    Chưa tìm thấy HLV nào đạt trọn vẹn yêu cầu
+                    No matching trainers found
                   </h4>
                   <p className="text-xs text-zinc-400 max-w-md mx-auto mb-4 leading-relaxed">
-                    Có thể ngân sách của bạn chưa đủ với các gói hiện có, hoặc các HLV chuyên môn này đã kín lịch vào khung giờ bạn rảnh.
+                    Trainers in this specialty may be fully booked during your available slots, or the budget does not match active packages.
                   </p>
                   <button
                     type="button"
                     onClick={handleReset}
                     className="rounded-xl bg-zinc-800 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-700 transition cursor-pointer"
                   >
-                    Thử mở rộng khung giờ hoặc tăng ngân sách
+                    Adjust Budget or Availability
                   </button>
                 </div>
               ) : (
@@ -307,7 +311,7 @@ export function TrainerRecommendationModal({
               disabled={loading}
               className="rounded-xl px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white transition cursor-pointer"
             >
-              Hủy bỏ
+              Cancel
             </button>
             <button
               type="button"
@@ -318,12 +322,12 @@ export function TrainerRecommendationModal({
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Đang tính toán đề xuất...</span>
+                  <span>Calculating Recommendations...</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="h-4 w-4" />
-                  <span>Tìm Huấn Luyện Viên Phù Hợp</span>
+                  <span>Find Suitable Trainers</span>
                 </>
               )}
             </button>
