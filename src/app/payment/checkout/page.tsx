@@ -4,7 +4,6 @@ import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  Loader2,
   AlertCircle,
   XCircle,
   ExternalLink,
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { formatCurrency } from "@/lib/format";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface OrderStatusData {
   orderCode: number;
@@ -94,11 +94,8 @@ function PaymentCheckoutContent() {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-4">
-        <Loader2 className="w-10 h-10 text-emerald-400 animate-spin" />
-        <p className="text-zinc-400 text-sm">
-          Connecting to payment gateway...
-        </p>
+      <div className="min-h-[70vh] flex flex-col items-center justify-center">
+        <GymLoader size="lg" label="Connecting to payment gateway..." />
       </div>
     );
   }
@@ -239,7 +236,7 @@ export default function PaymentCheckoutPage() {
     <Suspense
       fallback={
         <div className="min-h-[70vh] flex items-center justify-center">
-          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+          <GymLoader size="lg" />
         </div>
       }
     >

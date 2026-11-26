@@ -25,6 +25,7 @@ import { toast } from "@/lib/toast";
 import { Avatar, OPage } from "@/components/ops/kit";
 import { ScheduleCalendar } from "@/components/shared/ScheduleCalendar";
 import { Button } from "@/components/ui/button";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
@@ -446,7 +447,7 @@ export function TrainerCalendar() {
             <button
               type="button"
               onClick={handleToday}
-              className="flex items-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-800/90 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700 hover:border-zinc-600 transition-all shadow-sm active:scale-95"
+              className="flex items-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-800/90 px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700 hover:border-zinc-600 transition-colors motion-safe:transition-transform shadow-sm active:scale-[0.96]"
             >
               <CalendarDays className="size-3.5 text-emerald-400 shrink-0" />
               <span>Today</span>
@@ -519,7 +520,7 @@ export function TrainerCalendar() {
             </div>
 
             {/* Search input */}
-            <div className="relative min-w-52">
+            <div className="relative w-full sm:w-auto sm:min-w-52">
               <Search className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" />
               <Input
                 placeholder="Search client, phone..."
@@ -562,10 +563,7 @@ export function TrainerCalendar() {
           </div>
         ) : isLoading && !data ? (
           <div className="flex h-96 flex-col items-center justify-center rounded-2xl border border-zinc-800 bg-[#0c1424]/50 p-8 text-center">
-            <RefreshCw className="size-8 animate-spin text-emerald-400" />
-            <p className="mt-3 text-sm font-medium text-zinc-400">
-              Loading training schedule...
-            </p>
+            <GymLoader size="lg" label="Loading training schedule..." />
           </div>
         ) : view === "month" ? (
           <ScheduleCalendar
@@ -584,7 +582,163 @@ export function TrainerCalendar() {
               })) || []
             }
           />
-        ) : calendarMode === "grid" ? (
+        ) : (
+          <>
+            {/* Mobile-First Daily Agenda View (< md) */}
+            <div className="md:hidden space-y-3">
+              {weekDays.map((col) => {
+                const sortedSessions = [...col.sessions].sort((a, b) =>
+                  a.startTime.localeCompare(b.startTime)
+                );
+
+                return (
+                  <div
+                    key={col.date}
+                    id={`trainer-calendar-mobile-day-${col.date}`}
+                    onClick={clearHighlight}
+                    className={cn(
+                      "rounded-2xl border border-zinc-800/80 bg-[#0c1424]/90 p-3.5 space-y-3 shadow-lg",
+                      col.isToday && "border-emerald-500/40 bg-emerald-500/[0.04]",
+                      highlightedDate === col.date && "ring-2 ring-emerald-500/80"
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800/70">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={cn(
+                            "text-sm font-bold",
+                            col.isToday ? "text-emerald-400" : "text-white"
+                          )}
+                        >
+                          {col.dayName}
+                        </span>
+                        <span className="text-xs font-mono text-zinc-400">
+                          {col.displayDate}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {col.isToday && (
+                          <span className="rounded-md bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-400">
+                            Today
+                          </span>
+                        )}
+                        {col.isDayOff && (
+                          <span className="rounded-md bg-rose-500/20 px-2 py-0.5 text-[10px] font-bold text-rose-400">
+                            Off
+                          </span>
+                        )}
+                        <span
+                          className={cn(
+                            "text-[11px] font-semibold",
+                            sortedSessions.length > 0 ? "text-emerald-400" : "text-zinc-500"
+                          )}
+                        >
+                          {sortedSessions.length} {sortedSessions.length === 1 ? "session" : "sessions"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {sortedSessions.length > 0 ? (
+                      <div className="space-y-2.5">
+                        {sortedSessions.map((s) => {
+                          const timeStatus = getSessionTimeStatus(s.startTime, s.endTime);
+                          const isPastScheduled =
+                            s.status === "SCHEDULED" && timeStatus === "ended";
+                          const isActiveScheduled =
+                            s.status === "SCHEDULED" && timeStatus === "active";
+                          const isCompleted = s.status === "COMPLETED";
+
+                          return (
+                            <div
+                              key={s.sessionId}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedSession(s);
+                                clearHighlight();
+                              }}
+                              className={cn(
+                                "cursor-pointer rounded-xl border p-3 transition-colors space-y-2",
+                                isCompleted
+                                  ? "border-zinc-800 bg-zinc-900/70"
+                                  : isPastScheduled
+                                  ? "border-amber-500/30 bg-amber-950/15"
+                                  : isActiveScheduled
+                                  ? "border-emerald-500/50 bg-emerald-500/10"
+                                  : "border-zinc-800 bg-zinc-900/80"
+                              )}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-1.5 font-mono text-xs font-semibold text-zinc-200">
+                                  <Clock className="size-3.5 text-emerald-400 shrink-0" />
+                                  <span>
+                                    {formatTime(s.startTime)} – {formatTime(s.endTime)}
+                                  </span>
+                                </div>
+                                <span
+                                  className={cn(
+                                    "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold border",
+                                    isCompleted
+                                      ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
+                                      : isPastScheduled
+                                      ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                                      : s.status === "SCHEDULED"
+                                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                                      : "border-zinc-700/60 bg-zinc-800 text-zinc-400"
+                                  )}
+                                >
+                                  {isCompleted
+                                    ? "Completed"
+                                    : isPastScheduled
+                                    ? "Pending"
+                                    : s.status === "SCHEDULED"
+                                    ? timeStatus === "active"
+                                      ? "In Progress"
+                                      : "Upcoming"
+                                    : s.status === "RESCHEDULED"
+                                    ? "Rescheduled"
+                                    : "Cancelled"}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-2.5">
+                                <Avatar
+                                  name={s.customer.fullName}
+                                  src={s.customer.avatarUrl || undefined}
+                                  className="size-8 shrink-0 border border-zinc-700"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-xs font-bold text-white">
+                                    {s.customer.fullName}
+                                  </p>
+                                  <p className="truncate text-[11px] text-zinc-400">
+                                    {s.package.name}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {s.workoutPlanTitle && (
+                                <div className="flex items-center gap-1.5 text-[11px] text-cyan-300/90 bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-1 rounded-lg truncate">
+                                  <Dumbbell className="size-3.5 text-cyan-400 shrink-0" />
+                                  <span className="truncate">{s.workoutPlanTitle}</span>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-zinc-500 py-1">
+                        {col.isDayOff ? "Trainer rest day" : "No sessions scheduled"}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop / Tablet Views (>= md) */}
+            <div className="hidden md:block">
+              {calendarMode === "grid" ? (
           /* --- BÀN CỜ THẺ 7 NGÀY (DAY-CARD GRID) --- */
           <div className="overflow-x-auto rounded-2xl border border-zinc-800/80 bg-[#0c1424]/90 shadow-xl pb-2">
             <div className="grid grid-cols-7 min-w-[1000px] divide-x divide-zinc-800/70 border-b border-zinc-800/80 bg-[#0f172a]/95 text-left text-xs">
@@ -1102,6 +1256,9 @@ export function TrainerCalendar() {
               </tbody>
             </table>
           </div>
+        )}
+            </div>
+          </>
         )}
 
         {/* 4. SESSION DETAIL MODAL */}

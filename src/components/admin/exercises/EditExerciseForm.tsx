@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 const MUSCLE_GROUPS = [
   { value: "Ngực", label: "Chest" },
@@ -740,7 +741,7 @@ export function EditExerciseForm({ initialExercise }: EditExerciseFormProps) {
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <GymLoader size="sm" variant="plate" />
                     Saving changes...
                   </>
                 ) : (

@@ -1,11 +1,9 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import {
-  Loader2,
-  ArrowLeft,
-} from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { ButtonLink, OPage, Panel } from "@/components/ops/kit";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { useId } from "../useId";
 import { api } from "@/lib/api-client";
 import { useToast } from "@/components/ToastProvider";
@@ -71,9 +69,8 @@ export function TrainerExerciseDetail() {
   if (isLoading) {
     return (
       <OPage area="trainer" title="Exercise Details" parent={EX}>
-        <div className="p-16 flex flex-col items-center justify-center space-y-3 text-center">
-          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-          <p className="text-xs text-zinc-400">Loading exercise technical specifications...</p>
+        <div className="p-16 flex flex-col items-center justify-center text-center">
+          <GymLoader size="md" label="Loading exercise technical specifications..." />
         </div>
       </OPage>
     );

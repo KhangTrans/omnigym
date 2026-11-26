@@ -229,7 +229,7 @@ export default function ScheduleHeatmap({
                   })}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-850">
+              <tbody className="divide-y divide-white/[0.06]">
                 {TIME_SLOTS.map((timeSlot) => (
                   <tr key={timeSlot} className="hover:bg-zinc-900/30 transition-colors">
                     <td className="p-2 text-[11px] font-bold text-zinc-300 text-left bg-zinc-950/20">

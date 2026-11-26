@@ -15,6 +15,7 @@ import { toast } from "@/lib/toast";
 import { api, ApiError } from "@/lib/api-client";
 import { formatCurrency } from "@/lib/format";
 import { PurchasedPackageItem } from "./types";
+import { GymLoader } from "@/components/ui/gym-loader";
 import {
   CreditCard,
   ShieldAlert,
@@ -378,7 +379,7 @@ export function SubmitRefundModal({
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="size-3.5 animate-spin" />
+                  <GymLoader size="sm" variant="plate" />
                   <span>Submitting...</span>
                 </>
               ) : (

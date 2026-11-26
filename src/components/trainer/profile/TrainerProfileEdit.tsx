@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "@/lib/toast";
 import { api } from "@/lib/api-client";
 import { ButtonLink, Field, OPage, Panel } from "@/components/ops/kit";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -140,10 +141,7 @@ export function TrainerProfileEdit() {
     return (
       <OPage area="trainer" title="Edit Profile">
         <div className="flex h-64 items-center justify-center">
-          <div className="flex items-center gap-3 text-zinc-400">
-            <Loader2 className="size-6 animate-spin text-primary" />
-            <span className="text-sm">Loading profile information...</span>
-          </div>
+          <GymLoader size="md" label="Loading profile information..." />
         </div>
       </OPage>
     );
@@ -156,9 +154,9 @@ export function TrainerProfileEdit() {
       parent={{ label: "Profile", to: "/trainer/profile" }}
     >
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid gap-6 lg:grid-cols-3 min-w-0">
           {/* Left column: Avatar & Citizen ID */}
-          <div className="space-y-6">
+          <div className="space-y-6 min-w-0">
             <Panel title="Profile Photo / Avatar">
               <div className="flex flex-col items-center text-center">
                 <div className="relative size-28 overflow-hidden rounded-full border-2 border-zinc-700 bg-zinc-900">
@@ -175,7 +173,7 @@ export function TrainerProfileEdit() {
                   )}
                   {isUploadingAvatar && (
                     <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-                      <Loader2 className="size-6 animate-spin text-primary" />
+                      <GymLoader size="sm" variant="plate" />
                     </div>
                   )}
                 </div>
@@ -202,10 +200,10 @@ export function TrainerProfileEdit() {
 
             <Panel
               title={
-                <span className="flex items-center gap-2">
-                  <CreditCard className="size-4 text-primary" />
-                  Citizen Identity Card (National ID)
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20 ml-auto">
+                <span className="flex flex-wrap items-center gap-2">
+                  <CreditCard className="size-4 text-primary shrink-0" />
+                  <span>Citizen Identity Card (National ID)</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/20 sm:ml-auto shrink-0">
                     <ShieldCheck className="size-3" /> Verified
                   </span>
                 </span>
@@ -267,7 +265,7 @@ export function TrainerProfileEdit() {
           </div>
 
           {/* Right column */}
-          <div className="space-y-6 lg:col-span-2">
+          <div className="space-y-6 lg:col-span-2 min-w-0">
             <Panel title="Personal Information & Credentials">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Full Name *">
@@ -369,18 +367,18 @@ export function TrainerProfileEdit() {
               </div>
             </Panel>
 
-            <div className="flex items-center justify-end gap-3 rounded-2xl border border-zinc-800 bg-[#0c1220] p-4">
-              <ButtonLink variant="outline" to="/trainer/profile">
+            <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 rounded-2xl border border-zinc-800 bg-[#0c1220] p-4">
+              <ButtonLink variant="outline" to="/trainer/profile" className="w-full sm:w-auto justify-center">
                 <ArrowLeft className="size-4 mr-1.5" />
                 Back to Profile
               </ButtonLink>
               <Button
                 type="submit"
                 disabled={submitting || isUploadingAvatar}
-                className="gap-2"
+                className="w-full sm:w-auto gap-2"
               >
                 {submitting ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <GymLoader size="sm" variant="plate" />
                 ) : (
                   <Save className="size-4" />
                 )}

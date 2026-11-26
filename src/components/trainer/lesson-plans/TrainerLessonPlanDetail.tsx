@@ -249,9 +249,9 @@ export function TrainerLessonPlanDetail() {
     >
       {/* Overview Information */}
       <Panel title="Workout Plan Information">
-        <div className="grid gap-3.5 sm:grid-cols-2">
+        <div className="grid gap-3.5 sm:grid-cols-2 min-w-0">
           {/* Plan Name */}
-          <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-4 flex items-center gap-3.5 hover:border-zinc-700/80 transition-all shadow-sm">
+          <div className="min-w-0 rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-4 flex items-center gap-3.5 hover:border-zinc-700/80 transition-colors shadow-sm">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
               <FileText className="w-5 h-5 text-emerald-400" />
             </div>
@@ -259,14 +259,14 @@ export function TrainerLessonPlanDetail() {
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
                 Workout Plan Name
               </span>
-              <p className="text-sm font-bold text-white mt-0.5 truncate" title={plan.planName}>
+              <p className="text-sm font-bold text-white mt-0.5 break-words sm:truncate" title={plan.planName}>
                 {plan.planName}
               </p>
             </div>
           </div>
 
           {/* Goal */}
-          <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-4 flex items-center gap-3.5 hover:border-zinc-700/80 transition-all shadow-sm">
+          <div className="min-w-0 rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-4 flex items-center gap-3.5 hover:border-zinc-700/80 transition-colors shadow-sm">
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
               <Target className="w-5 h-5 text-emerald-400" />
             </div>
@@ -274,7 +274,7 @@ export function TrainerLessonPlanDetail() {
               <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">
                 Training Goal
               </span>
-              <p className="text-sm font-bold text-white mt-0.5 truncate" title={plan.goal}>
+              <p className="text-sm font-bold text-white mt-0.5 break-words sm:truncate" title={plan.goal}>
                 {plan.goal}
               </p>
             </div>
@@ -427,7 +427,7 @@ export function TrainerLessonPlanDetail() {
 
                 {/* Specs */}
                 {selectedExercise ? (
-                  <div className="grid grid-cols-4 gap-2 w-full">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
                     <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/60 p-2.5 flex flex-col items-center justify-center text-center hover:border-zinc-700/80 transition-all shadow-sm">
                       <div className="w-6 h-6 rounded-md bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-1 shrink-0">
                         <Layers className="w-3.5 h-3.5" />

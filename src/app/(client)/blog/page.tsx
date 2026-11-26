@@ -13,8 +13,8 @@ import {
   ArticleGrid,
   BlogEmptyState,
   BlogPagination,
-  BlogSkeleton,
 } from "@/components/customer/blog";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export default function BlogCatalogPage() {
   const [activeCategory, setActiveCategory] = useState<CategoryTab>("ALL");
@@ -103,9 +103,10 @@ export default function BlogCatalogPage() {
         </div>
       )}
 
-      {/* Loading Skeleton */}
       {isLoading ? (
-        <BlogSkeleton />
+        <div className="min-h-[360px] flex items-center justify-center rounded-2xl border border-[#1f232b] bg-[#12151b]">
+          <GymLoader size="lg" label="Loading fitness articles..." />
+        </div>
       ) : articles.length === 0 ? (
         /* Empty State */
         <BlogEmptyState

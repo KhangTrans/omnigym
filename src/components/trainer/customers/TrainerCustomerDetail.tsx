@@ -18,6 +18,7 @@ import {
   Panel,
 } from "@/components/ops/kit";
 import { Button } from "@/components/ui/button";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { SimpleLineChart } from "@/components/shared/charts";
 import { StatCard } from "@/components/shared/StatCard";
 import { useId } from "../useId";
@@ -160,9 +161,8 @@ export function TrainerCustomerDetail() {
   if (isLoading && isUuid) {
     return (
       <OPage area="trainer" title="Loading data..." parent={CUS}>
-        <div className="flex flex-col items-center justify-center py-24 gap-3 text-zinc-400 text-sm">
-          <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-          <span>Loading client profile and biometrics...</span>
+        <div className="flex flex-col items-center justify-center py-24 text-zinc-400 text-sm">
+          <GymLoader size="md" label="Loading client profile and biometrics..." />
         </div>
       </OPage>
     );
@@ -247,7 +247,7 @@ export function TrainerCustomerDetail() {
       title={customerName}
       parent={CUS}
       actions={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             onClick={() => setMilestoneModalOpen(true)}
@@ -278,7 +278,7 @@ export function TrainerCustomerDetail() {
       }
     >
       {/* NAVIGATION TABS */}
-      <div className="flex items-center gap-1.5 border-b border-zinc-800 pb-2 mb-6 text-xs font-semibold">
+      <div className="flex items-center gap-1.5 border-b border-zinc-800 pb-2 mb-6 text-xs font-semibold overflow-x-auto whitespace-nowrap">
         <button
           type="button"
           onClick={() => setActiveTab("metrics")}

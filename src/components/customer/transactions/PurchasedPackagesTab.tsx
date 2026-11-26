@@ -25,6 +25,7 @@ import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import { PurchasedPackageItem } from "./types";
 import { SubmitRefundModal } from "./SubmitRefundModal";
 import { ViewRefundModal } from "./ViewRefundModal";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface PurchasedPackagesTabProps {
   packages: PurchasedPackageItem[];
@@ -99,11 +100,8 @@ export default function PurchasedPackagesTab({
 
   if (isLoading) {
     return (
-      <div className="py-16 flex flex-col items-center justify-center gap-3 text-zinc-400">
-        <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-        <p className="text-xs font-semibold uppercase tracking-wider">
-          Loading packages and transactions...
-        </p>
+      <div className="py-16 flex flex-col items-center justify-center text-zinc-400">
+        <GymLoader size="md" label="Loading packages and transactions..." />
       </div>
     );
   }

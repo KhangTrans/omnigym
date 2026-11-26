@@ -8,12 +8,12 @@ import {
   ArrowRight,
   LogIn,
   AlertCircle,
-  Loader2,
   CheckCircle,
   ShieldAlert,
 } from "lucide-react";
 import { useAuth, getRedirectPathByRole } from "@/app/AuthProvider";
 import AssessmentWizard from "@/components/customer/assessment/AssessmentWizard";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export default function InitialAssessmentPage() {
   const { user, isSignedIn, loading } = useAuth();
@@ -83,9 +83,8 @@ export default function InitialAssessmentPage() {
 
         {/* Loading Auth State */}
         {loading && (
-          <div className="flex min-h-[360px] flex-col items-center justify-center space-y-3 rounded-xl border border-white/[0.07] bg-[#111622] p-8 text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-            <p className="text-sm text-zinc-400 font-medium">Verifying account credentials...</p>
+          <div className="flex min-h-[360px] flex-col items-center justify-center rounded-xl border border-white/[0.07] bg-[#111622] p-8 text-center">
+            <GymLoader size="md" label="Verifying account credentials..." />
           </div>
         )}
 
@@ -147,9 +146,8 @@ export default function InitialAssessmentPage() {
         {!loading && isSignedIn && !isInternalStaff && (
           <Suspense
             fallback={
-              <div className="flex min-h-[300px] flex-col items-center justify-center space-y-3 rounded-xl border border-white/[0.07] bg-[#111622] p-8 text-center">
-                <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
-                <p className="text-sm text-zinc-400">Initializing assessment form...</p>
+              <div className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-white/[0.07] bg-[#111622] p-8 text-center">
+                <GymLoader size="md" label="Initializing assessment form..." />
               </div>
             }
           >

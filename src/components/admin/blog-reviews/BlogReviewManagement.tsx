@@ -6,6 +6,7 @@ import {
   BookOpen,
   Star,
   CheckCircle,
+  AlertCircle,
   Eye,
   MessageSquare,
   Search,
@@ -22,6 +23,7 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { TrainerReviewDetailModal, TrainerReviewDetail } from "./TrainerReviewDetailModal";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 // Data structures
 interface BlogPost {
@@ -123,6 +125,7 @@ export default function AdminBlogReviewsPage() {
     setMounted(true);
   }, []);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastType, setToastType] = useState<"success" | "error">("success");
 
   // Modals state
   const [selectedBlog, setSelectedBlog] = useState<BlogPost | null>(null);
@@ -131,6 +134,7 @@ export default function AdminBlogReviewsPage() {
     useState<ReviewDetailData | null>(null);
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
   const [replyInput, setReplyInput] = useState("");
+  const [replyError, setReplyError] = useState<string | null>(null);
   const [isSubmittingReply, setIsSubmittingReply] = useState(false);
 
   // Review list state from API
@@ -217,9 +221,10 @@ export default function AdminBlogReviewsPage() {
     unrepliedCount: 0,
   });
 
-  const triggerToast = (msg: string) => {
+  const triggerToast = (msg: string, type: "success" | "error" = "success") => {
+    setToastType(type);
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+    setTimeout(() => setToastMessage(null), 3500);
   };
 
   // 1. Blog Posts State
@@ -418,7 +423,14 @@ export default function AdminBlogReviewsPage() {
   const submitReviewReply = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = replyInput.trim();
-    if (!trimmed || !selectedReview) return;
+    if (!selectedReview) return;
+    if (trimmed.length < 5) {
+      const msg = "Nội dung phản hồi phải có ít nhất 5 ký tự.";
+      setReplyError(msg);
+      triggerToast(msg, "error");
+      return;
+    }
+    setReplyError(null);
 
     const isEditing = Boolean(
       selectedReview.replyText || selectedReview.status === "Replied"
@@ -465,8 +477,9 @@ export default function AdminBlogReviewsPage() {
       );
     } catch (err: unknown) {
       const error = err as Error;
-      console.error("Failed to submit gym review reply:", err);
-      triggerToast(error?.message || "Could not submit the response. Please try again!");
+      const msg = error?.message || "Could not submit the response. Please try again!";
+      setReplyError(msg);
+      triggerToast(msg, "error");
     } finally {
       setIsSubmittingReply(false);
     }
@@ -478,8 +491,18 @@ export default function AdminBlogReviewsPage() {
     <div className="space-y-6 animate-fade-in text-zinc-100">
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 bg-[#111622] border border-emerald-500/30 text-emerald-400 px-4 py-2.5 rounded-lg shadow-xl animate-slide-in">
-          <CheckCircle className="w-4 h-4 text-emerald-400" />
+        <div
+          className={`fixed top-4 right-4 z-[10001] flex items-center gap-2 bg-[#111622] px-4 py-2.5 rounded-lg shadow-xl animate-slide-in border ${
+            toastType === "error"
+              ? "border-rose-500/40 text-rose-400"
+              : "border-emerald-500/30 text-emerald-400"
+          }`}
+        >
+          {toastType === "error" ? (
+            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+          ) : (
+            <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+          )}
           <span className="text-xs font-medium">{toastMessage}</span>
         </div>
       )}
@@ -546,73 +569,75 @@ export default function AdminBlogReviewsPage() {
 
       {/* TAB 1: BLOG MODERATION */}
       {activeTab === "blog" && (
-        <div className="bg-[#111622] border border-white/[0.08] rounded-xl overflow-hidden shadow-xs">
+        <div className="rounded-2xl border border-white/[0.07] bg-[#111622] overflow-hidden">
           <div className="overflow-x-auto w-full">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-white/[0.07] bg-[#090d14]">
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
-                    Cover & Title
+                <tr className="border-b border-white/[0.07] bg-[#0c1017] text-zinc-400 text-[11px] uppercase tracking-wider font-semibold">
+                  <th className="py-3 px-4 whitespace-nowrap">
+                    Cover &amp; Title
                   </th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                  <th className="py-3 px-4 whitespace-nowrap">
                     Author
                   </th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                  <th className="py-3 px-4 whitespace-nowrap">
                     Category
                   </th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                  <th className="py-3 px-4 whitespace-nowrap">
                     Submitted Date
                   </th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                  <th className="py-3 px-4 whitespace-nowrap">
                     Status
                   </th>
-                  <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider text-right">
+                  <th className="py-3 px-4 whitespace-nowrap text-right">
                     Moderation
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-850">
+              <tbody className="divide-y divide-white/[0.06]">
                 {pendingBlogs.length > 0 ? (
                   pendingBlogs.map((b) => (
                     <tr
                       key={b.id}
-                      className="hover:bg-slate-900/20 transition-colors"
+                      className="hover:bg-white/[0.02] transition-colors"
                     >
-                      <td className="p-4 flex items-center gap-4 max-w-sm">
+                      <td className="py-3.5 px-4 flex items-center gap-3.5 max-w-sm">
                         <img
                           src={b.coverImage}
                           alt={b.title}
-                          className="w-14 h-10 rounded-lg object-cover border border-zinc-850 shrink-0"
+                          className="w-14 h-10 rounded-lg object-cover border border-white/[0.08] shrink-0"
                         />
-                        <span className="font-extrabold text-white text-xs leading-snug line-clamp-2">
+                        <span className="font-semibold text-white text-xs leading-snug line-clamp-2">
                           {b.title}
                         </span>
                       </td>
-                      <td className="p-4 flex items-center gap-2">
-                        <img
-                          src={b.authorAvatar}
-                          alt={b.authorName}
-                          className="w-7 h-7 rounded-full object-cover border border-zinc-800"
-                        />
-                        <span className="font-semibold text-zinc-300">
-                          {b.authorName}
-                        </span>
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-2.5">
+                          <img
+                            src={b.authorAvatar}
+                            alt={b.authorName}
+                            className="w-7 h-7 rounded-full object-cover border border-white/[0.08] shrink-0"
+                          />
+                          <span className="font-medium text-zinc-200">
+                            {b.authorName}
+                          </span>
+                        </div>
                       </td>
-                      <td className="p-4 font-bold text-emerald-400">
+                      <td className="py-3.5 px-4 font-semibold text-emerald-400 whitespace-nowrap">
                         {b.category}
                       </td>
-                      <td className="p-4 text-zinc-400 font-bold">
+                      <td className="py-3.5 px-4 text-zinc-400 font-mono tabular-nums whitespace-nowrap">
                         {b.submittedDate}
                       </td>
-                      <td className="p-4">
-                        <span className="px-2 py-0.5 bg-orange-500/10 border border-orange-500/20 text-orange-400 text-[8px] font-black rounded uppercase">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <span className="inline-flex items-center px-2.5 py-0.5 bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[11px] font-semibold rounded-full">
                           Pending
                         </span>
                       </td>
-                      <td className="p-4 text-right">
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <button
                           onClick={() => setSelectedBlog(b)}
-                          className="px-3 py-1.5 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 hover:text-white text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1 ml-auto"
+                          className="px-3 py-1.5 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] text-zinc-200 hover:text-white text-xs font-medium rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1.5"
                         >
                           <Eye className="w-3.5 h-3.5 text-zinc-400" /> Review
                         </button>
@@ -707,69 +732,61 @@ export default function AdminBlogReviewsPage() {
           </div>
 
           {/* Table of Gym Reviews */}
-          <div className="bg-[#111622] border border-white/[0.08] rounded-xl overflow-hidden shadow-xs">
-            <div className="border-b border-white/[0.07] bg-[#090d14] px-4 py-3">
-              <h3 className="text-sm font-semibold text-white">Gym Reviews</h3>
-            </div>
+          <div className="rounded-2xl border border-white/[0.07] bg-[#111622] overflow-hidden">
             <div className="overflow-x-auto w-full">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-white/[0.07] bg-[#090d14]">
-                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                  <tr className="border-b border-white/[0.07] bg-[#0c1017] text-zinc-400 text-[11px] uppercase tracking-wider font-semibold">
+                    <th className="py-3 px-4 whitespace-nowrap min-w-[200px]">
                       Member
                     </th>
-                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                    <th className="py-3 px-4 whitespace-nowrap min-w-[130px]">
                       Review Date
                     </th>
-                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                    <th className="py-3 px-4 whitespace-nowrap min-w-[130px]">
                       Rating
                     </th>
-                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                    <th className="py-3 px-4 whitespace-nowrap min-w-[280px]">
                       Feedback (Facilities / Cleanliness)
                     </th>
-                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                    <th className="py-3 px-4 whitespace-nowrap min-w-[130px]">
                       Status
                     </th>
-                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider text-right">
+                    <th className="py-3 px-4 whitespace-nowrap text-right min-w-[160px]">
                       Actions
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-850">
+                <tbody className="divide-y divide-white/[0.06]">
                   {isLoadingReviews ? (
                     <tr>
-                      <td
-                        colSpan={6}
-                        className="text-center py-16 text-zinc-500 font-bold"
-                      >
-                        Loading reviews from system...
+                      <td colSpan={6} className="py-16 text-center">
+                        <GymLoader size="md" label="Loading reviews from system..." />
                       </td>
                     </tr>
                   ) : reviews.length > 0 ? (
                     reviews.map((r) => (
                       <tr
                         key={r.id}
-                        className="hover:bg-slate-900/20 transition-colors"
+                        className="hover:bg-white/[0.02] transition-colors"
                       >
-                        <td className="p-4">
+                        <td className="py-3.5 px-4">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0">
-                              {r.memberName ? r.memberName[0] : "M"}
+                            <div className="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center font-semibold text-xs shrink-0">
+                              {r.memberName ? r.memberName[0].toUpperCase() : "M"}
                             </div>
-                            <div>
-                              <div className="font-extrabold text-white">
-                                {r.memberName}
-                              </div>
-                            </div>
+                            <span className="font-semibold text-white">
+                              {r.memberName}
+                            </span>
                           </div>
                         </td>
-                        <td className="p-4 text-zinc-400 font-medium whitespace-nowrap">
-                          <span className="flex items-center gap-1.5">
+                        <td className="py-3.5 px-4 text-zinc-400 font-mono tabular-nums whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5">
                             <Calendar className="w-3.5 h-3.5 text-zinc-500" />
                             {r.formattedDate}
                           </span>
                         </td>
-                        <td className="p-4">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
                           <div className="flex items-center gap-0.5 text-amber-400">
                             {Array.from({ length: r.rating }).map((_, i) => (
                               <Star
@@ -777,38 +794,38 @@ export default function AdminBlogReviewsPage() {
                                 className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0 stroke-none"
                               />
                             ))}
-                            <span className="text-[11px] font-bold text-zinc-300 ml-1">
+                            <span className="text-[11px] font-mono font-semibold text-zinc-300 tabular-nums ml-1">
                               ({r.rating}/5)
                             </span>
                           </div>
                         </td>
-                        <td className="p-4 text-zinc-300 max-w-md leading-relaxed">
+                        <td className="py-3.5 px-4 text-zinc-300 max-w-md leading-relaxed">
                           <p className="line-clamp-2" title={r.comment}>{r.comment}</p>
                           {r.replyText && (
                             <p
-                              className="text-[11px] text-emerald-400 mt-1 pl-2 border-l-2 border-emerald-500/40 line-clamp-2"
+                              className="text-[11px] text-emerald-400/90 mt-1.5 line-clamp-2"
                               title={r.replyText}
                             >
                               Response: {r.replyText}
                             </p>
                           )}
                         </td>
-                        <td className="p-4">
+                        <td className="py-3.5 px-4 whitespace-nowrap">
                           <span
-                            className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                               r.status === "Replied"
-                                ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                                : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                                : "bg-amber-500/10 text-amber-400 border-amber-500/20"
                             }`}
                           >
                             {r.status}
                           </span>
                         </td>
-                        <td className="p-4 text-right">
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-2">
                             <button
                               onClick={() => handleOpenReviewDetail(r.id)}
-                              className="px-2.5 py-1.5 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 hover:text-white text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+                              className="px-2.5 py-1.5 bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] text-zinc-200 hover:text-white text-xs font-medium rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1.5"
                               title="View details"
                             >
                               <Eye className="w-3.5 h-3.5 text-zinc-400" /> Details
@@ -819,7 +836,7 @@ export default function AdminBlogReviewsPage() {
                                   setSelectedReview(r);
                                   setReplyInput(r.replyText || "");
                                 }}
-                                className="px-2.5 py-1.5 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+                                className="px-2.5 py-1.5 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400 text-xs font-medium rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1.5"
                                 title="Edit response"
                               >
                                 <Pencil className="w-3.5 h-3.5" /> Edit Reply
@@ -830,7 +847,7 @@ export default function AdminBlogReviewsPage() {
                                   setSelectedReview(r);
                                   setReplyInput("");
                                 }}
-                                className="px-2.5 py-1.5 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+                                className="px-2.5 py-1.5 bg-emerald-500/10 border border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400 text-xs font-medium rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1.5"
                                 title="Reply to review"
                               >
                                 <MessageSquare className="w-3.5 h-3.5" /> Reply
@@ -844,7 +861,7 @@ export default function AdminBlogReviewsPage() {
                     <tr>
                       <td
                         colSpan={6}
-                        className="text-center py-16 text-zinc-500 font-bold"
+                        className="text-center py-16 text-zinc-400 font-medium"
                       >
                         No reviews match the current filter.
                       </td>
@@ -1015,43 +1032,39 @@ export default function AdminBlogReviewsPage() {
           </div>
 
           {/* Trainer Reviews Data Table */}
-          <div className="bg-[#111622] border border-white/[0.08] rounded-xl overflow-hidden shadow-xs">
-            <div className="border-b border-white/[0.07] bg-[#090d14] px-4 py-3">
-              <h3 className="text-sm font-semibold text-white">Trainer Reviews</h3>
-            </div>
+          <div className="rounded-2xl border border-white/[0.07] bg-[#111622] overflow-hidden">
             <div className="overflow-x-auto w-full">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-white/[0.07] bg-[#090d14]">
-                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                  <tr className="border-b border-white/[0.07] bg-[#0c1017] text-zinc-400 text-[11px] uppercase tracking-wider font-semibold">
+                    <th className="py-3 px-4 whitespace-nowrap">
                       Trainer
                     </th>
-                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                    <th className="py-3 px-4 whitespace-nowrap">
                       Customer
                     </th>
-                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                    <th className="py-3 px-4 whitespace-nowrap">
                       Rating
                     </th>
-                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                    <th className="py-3 px-4 whitespace-nowrap">
                       Feedback Content
                     </th>
-                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                    <th className="py-3 px-4 whitespace-nowrap">
                       Date
                     </th>
-                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider">
+                    <th className="py-3 px-4 whitespace-nowrap">
                       Status
                     </th>
-                    <th className="p-4 font-bold text-zinc-400 uppercase tracking-wider text-right">
+                    <th className="py-3 px-4 whitespace-nowrap text-right">
                       Action
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.05]">
+                <tbody className="divide-y divide-white/[0.06]">
                   {isLoadingTrainerReviews ? (
                     <tr>
-                      <td colSpan={7} className="p-8 text-center text-zinc-500">
-                        <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-emerald-400" />
-                        Loading trainer reviews...
+                      <td colSpan={7} className="py-16 text-center">
+                        <GymLoader size="md" label="Loading trainer reviews..." />
                       </td>
                     </tr>
                   ) : trainerReviews.length === 0 ? (
@@ -1323,17 +1336,29 @@ export default function AdminBlogReviewsPage() {
                     required
                     rows={4}
                     value={replyInput}
-                    onChange={(e) => setReplyInput(e.target.value)}
+                    onChange={(e) => {
+                      setReplyInput(e.target.value);
+                      if (replyError) setReplyError(null);
+                    }}
                     placeholder="Enter official gym response message..."
                     className="w-full px-3.5 py-2.5 bg-[#090d14] border border-white/[0.08] focus:border-white/25 rounded-xl text-xs text-white focus:outline-none resize-none"
                   />
+                  {replyError && (
+                    <p className="text-xs text-rose-400 flex items-center gap-1.5 pt-1">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{replyError}</span>
+                    </p>
+                  )}
                 </div>
               </div>
 
               <div className="p-4 bg-[#111622] border-t border-white/[0.06] flex justify-end gap-3">
                 <button
                   type="button"
-                  onClick={() => setSelectedReview(null)}
+                  onClick={() => {
+                    setSelectedReview(null);
+                    setReplyError(null);
+                  }}
                   className="px-4 py-2 border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.05] text-zinc-300 font-medium text-xs rounded-xl cursor-pointer"
                 >
                   Cancel
@@ -1341,11 +1366,11 @@ export default function AdminBlogReviewsPage() {
                 <button
                   type="submit"
                   disabled={isSubmittingReply}
-                  className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 disabled:cursor-not-allowed text-zinc-950 font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   {isSubmittingReply ? (
                     <>
-                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />{" "}
+                      <GymLoader size="sm" variant="plate" />
                       {selectedReview.replyText || selectedReview.status === "Replied"
                         ? "Updating..."
                         : "Sending..."}

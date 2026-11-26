@@ -16,6 +16,7 @@ import {
   Users,
   UserPlus,
 } from "lucide-react";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export interface VerifiedCertificate {
   name: string;
@@ -224,21 +225,9 @@ export default function CoachesPage() {
         </div>
       )}
 
-      {/* 5. Skeleton Loading */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div
-              key={i}
-              className="rounded-xl border border-[#1f232b] bg-[#12151b] p-5 space-y-4 animate-pulse"
-            >
-              <div className="h-48 bg-[#171b22] rounded-lg" />
-              <div className="h-4 bg-[#171b22] rounded w-2/3" />
-              <div className="h-3 bg-[#171b22] rounded w-1/2" />
-              <div className="h-16 bg-[#171b22]/60 rounded" />
-              <div className="h-10 bg-[#171b22] rounded-lg" />
-            </div>
-          ))}
+        <div className="min-h-[360px] flex items-center justify-center rounded-2xl border border-[#1f232b] bg-[#12151b]">
+          <GymLoader size="lg" label="Loading personal trainers..." />
         </div>
       ) : trainers.length === 0 ? (
         /* 6. Empty State */

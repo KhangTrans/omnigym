@@ -25,6 +25,7 @@ import {
 import { useAuth } from "@/app/AuthProvider";
 import { api } from "@/lib/api-client";
 import { LatestBodyMetric, PersonalInfoState, SessionItem, ActivePackageInfo } from "./types";
+import { GymLoader } from "@/components/ui/gym-loader";
 import ProfileHeader from "./ProfileHeader";
 import PersonalInfoTab from "./PersonalInfoTab";
 import SecurityTab from "./SecurityTab";
@@ -461,10 +462,7 @@ export default function CustomerProfileView() {
   if (isLoadingProfile) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[500px] text-zinc-400">
-        <Loader2 className="w-8 h-8 text-emerald-500 animate-spin mb-3" />
-        <p className="text-xs font-semibold uppercase tracking-wider">
-          Loading profile data...
-        </p>
+        <GymLoader size="lg" label="Loading profile data..." />
       </div>
     );
   }

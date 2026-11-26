@@ -22,10 +22,10 @@ import {
   ExerciseListResponse,
   ExerciseFilters,
   ExerciseCard,
-  ExerciseCardSkeleton,
   ExerciseFilterBar,
   ExerciseDetailModal,
 } from "@/components/customer/exercises";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export default function ClientExercisesPage() {
   // Search and filter state
@@ -164,10 +164,8 @@ export default function ClientExercisesPage() {
         {/* Content Section: Exercise Cards Grid */}
         <div>
           {isLoading && !data ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {Array.from({ length: 8 }).map((_, idx) => (
-                <ExerciseCardSkeleton key={idx} />
-              ))}
+            <div className="min-h-[360px] flex items-center justify-center rounded-2xl border border-[#1f232b] bg-[#12151b]">
+              <GymLoader size="lg" label="Loading exercise library..." />
             </div>
           ) : error ? (
             <div className="rounded-xl bg-[#111622] border border-rose-500/20 p-12 text-center space-y-4">

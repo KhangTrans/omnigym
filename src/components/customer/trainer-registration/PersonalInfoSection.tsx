@@ -16,6 +16,7 @@ import {
   RefreshCw,
   ShieldCheck,
 } from "lucide-react";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface PersonalInfoSectionProps {
   fullName: string;
@@ -329,7 +330,7 @@ export function PersonalInfoSection({
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-[#111622] border border-white/[0.08] flex items-center justify-center overflow-hidden shrink-0 relative group">
             {isUploadingAvatar ? (
               <div className="flex flex-col items-center gap-1.5 text-emerald-400">
-                <Loader2 className="w-6 h-6 animate-spin" />
+                <GymLoader size="sm" variant="plate" />
                 <span className="text-[10px] font-semibold">
                   Uploading...
                 </span>

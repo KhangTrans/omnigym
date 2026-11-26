@@ -10,6 +10,7 @@ import {
   FileCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { toast } from "@/lib/toast";
 import { api } from "@/lib/api-client";
 import { UploadCertificateFormData } from "./types";
@@ -325,13 +326,12 @@ export function UploadCertificateModal({
               >
                 {isCheckingOcr ? (
                   <div className="flex flex-col items-center py-3">
-                    <Loader2 className="size-8 animate-spin text-primary mb-2" />
-                    <span className="text-sm font-semibold text-primary">
-                      Inspecting certificate image...
-                    </span>
-                    <span className="text-xs text-zinc-400 mt-1 max-w-xs">
-                      Sharp verifies resolution & color; Google Vision OCR parses text characters.
-                    </span>
+                    <GymLoader
+                      size="md"
+                      variant="plate"
+                      label="Inspecting certificate image..."
+                      sublabel="Sharp verifies resolution & color; Google Vision OCR parses text characters."
+                    />
                   </div>
                 ) : certFilePreview ? (
                   <div className="flex flex-col items-center gap-3 w-full">
@@ -415,7 +415,7 @@ export function UploadCertificateModal({
             >
               {isSubmittingCert ? (
                 <>
-                  <Loader2 className="size-4 animate-spin" />
+                  <GymLoader size="sm" variant="plate" />
                   Saving certificate...
                 </>
               ) : (

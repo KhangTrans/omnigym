@@ -3,8 +3,9 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Loader2, Inbox } from "lucide-react";
+import { ArrowLeft, Inbox } from "lucide-react";
 import { useAuth } from "@/app/AuthProvider";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
 import {
@@ -86,9 +87,8 @@ export default function AdminExerciseEditPage() {
           <span>/</span>
           <span className="text-zinc-200">Edit Exercise</span>
         </div>
-        <div className="p-20 flex flex-col items-center justify-center space-y-3 text-center">
-          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-          <p className="text-sm text-zinc-400">Loading exercise details from system...</p>
+        <div className="p-20 flex flex-col items-center justify-center text-center">
+          <GymLoader size="md" label="Loading exercise details from system..." />
         </div>
       </div>
     );

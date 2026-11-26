@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Search, X, Loader2, Check } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Search, X, Check } from "lucide-react";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -63,10 +65,10 @@ export function ExercisePickerModal({
     });
   }, [exerciseLibrary, searchTerm, selectedCategory]);
 
-  if (!pickerModal.isOpen) return null;
+  if (!pickerModal.isOpen || typeof document === "undefined") return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 overflow-y-auto overscroll-contain">
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 overflow-y-auto overscroll-contain">
       <div
         className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
         onClick={onClose}
@@ -145,9 +147,8 @@ export function ExercisePickerModal({
         {/* Exercise List */}
         <div className="flex-1 overflow-y-auto p-4 space-y-2.5 max-h-[50vh]">
           {loadingLibrary ? (
-            <div className="py-12 flex flex-col items-center justify-center text-zinc-400 gap-2">
-              <Loader2 className="size-6 animate-spin text-emerald-400" />
-              <span className="text-xs">Loading exercise catalogue...</span>
+            <div className="py-12 flex flex-col items-center justify-center text-zinc-400">
+              <GymLoader size="md" label="Loading exercise catalogue..." />
             </div>
           ) : filteredExercises.length === 0 ? (
             <div className="py-12 text-center text-zinc-500 text-xs">
@@ -212,6 +213,7 @@ export function ExercisePickerModal({
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

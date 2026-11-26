@@ -8,7 +8,6 @@ import {
   Eye,
   EyeOff,
   AlertCircle,
-  Loader2,
   ShieldCheck,
   Lock,
   User,
@@ -16,6 +15,7 @@ import {
   Building2,
 } from "lucide-react";
 import { useAuth, getRedirectPathByRole } from "../../AuthProvider";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export default function PortalLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -254,7 +254,7 @@ export default function PortalLoginPage() {
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <GymLoader size="sm" variant="plate" />
                   <span>Authenticating credentials...</span>
                 </>
               ) : (

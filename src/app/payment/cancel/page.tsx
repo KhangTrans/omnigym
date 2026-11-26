@@ -9,8 +9,8 @@ import {
   RotateCcw,
   Phone,
   HelpCircle,
-  Loader2,
 } from "lucide-react";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 function PaymentCancelContent() {
   const searchParams = useSearchParams();
@@ -100,7 +100,7 @@ export default function PaymentCancelPage() {
     <Suspense
       fallback={
         <div className="min-h-[70vh] flex items-center justify-center">
-          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+          <GymLoader size="lg" />
         </div>
       }
     >

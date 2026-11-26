@@ -23,6 +23,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { authFetch } from "@/app/AuthProvider";
 import { toast } from "@/lib/toast";
 import { STANDARD_SLOTS } from "./ScheduleSingleSessionModal";
@@ -469,9 +470,8 @@ export function AssignWorkoutPlanModal({
           </DialogDescription>
         </DialogHeader>
         {loadingPlans ? (
-          <div className="py-12 flex flex-col items-center justify-center gap-2 text-zinc-400">
-            <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
-            <span className="text-xs">Loading AI plans...</span>
+          <div className="py-12 flex flex-col items-center justify-center text-zinc-400">
+            <GymLoader size="md" label="Loading AI plans..." />
           </div>
         ) : plans.length === 0 ? (
           <div className="py-8 px-4 text-center space-y-4 bg-zinc-900/50 border border-zinc-800 rounded-2xl my-2">

@@ -454,7 +454,7 @@ export function TrainerExercises() {
         </div>
 
         {/* Scope Tabs */}
-        <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[#111622] border border-white/[0.08] w-fit">
+        <div className="flex items-center gap-1.5 p-1 rounded-lg bg-[#111622] border border-white/[0.08] w-full sm:w-fit max-w-full overflow-x-auto whitespace-nowrap">
           <button
             type="button"
             onClick={() => setActiveTab("all")}
@@ -536,7 +536,7 @@ export function TrainerExercises() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="w-48">
+              <div className="w-full sm:w-48">
                 <Select
                   value={selectedMuscle}
                   onValueChange={(val) => setSelectedMuscle(val)}
@@ -555,7 +555,7 @@ export function TrainerExercises() {
                 </Select>
               </div>
 
-              <div className="w-52">
+              <div className="w-full sm:w-52">
                 <Select
                   value={selectedEquipment}
                   onValueChange={(val) => setSelectedEquipment(val)}
@@ -574,7 +574,7 @@ export function TrainerExercises() {
                 </Select>
               </div>
 
-              <div className="w-48">
+              <div className="w-full sm:w-48">
                 <Select
                   value={selectedLevel}
                   onValueChange={(val) => setSelectedLevel(val)}

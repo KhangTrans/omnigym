@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export interface ConfirmPTTrainerInfo {
   id: string;
@@ -208,7 +209,7 @@ export default function ConfirmPTPackageModal({
           >
             {isCheckingOut ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <GymLoader size="sm" variant="plate" />
                 <span>Connecting to PayOS...</span>
               </>
             ) : (

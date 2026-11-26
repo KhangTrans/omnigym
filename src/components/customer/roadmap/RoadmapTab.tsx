@@ -2,8 +2,8 @@
 
 import React from "react";
 import useSWR from "swr";
-import { Loader2 } from "lucide-react";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { RoadmapApiResponse, RoadmapExercise, WorkoutRoadmap } from "./types";
 import { RoadmapHeader } from "./RoadmapHeader";
 import { RoadmapScheduleList } from "./RoadmapScheduleList";
@@ -29,9 +29,8 @@ export function RoadmapTab({ onSelectExercise }: RoadmapTabProps) {
 
   if (isLoading) {
     return (
-      <div className="w-full py-16 flex flex-col items-center justify-center gap-3 text-zinc-400">
-        <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-        <p className="text-sm font-medium">Loading your training roadmap...</p>
+      <div className="w-full py-16 flex flex-col items-center justify-center text-zinc-400">
+        <GymLoader size="md" label="Loading your training roadmap..." />
       </div>
     );
   }

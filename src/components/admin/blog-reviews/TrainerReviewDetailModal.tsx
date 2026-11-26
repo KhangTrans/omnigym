@@ -14,8 +14,8 @@ import {
   ShieldCheck,
   Award,
   Clock,
-  Loader2,
 } from "lucide-react";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export interface TrainerReviewDetail {
   id: string;
@@ -113,9 +113,8 @@ export const TrainerReviewDetailModal: React.FC<TrainerReviewDetailModalProps> =
         {/* Content Body */}
         <div className="p-6 space-y-6 overflow-y-auto flex-1">
           {isLoading ? (
-            <div className="py-16 flex flex-col items-center justify-center gap-3 text-zinc-400">
-              <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-              <p className="text-xs">Loading review details...</p>
+            <div className="py-16 flex flex-col items-center justify-center text-zinc-400">
+              <GymLoader size="md" label="Loading review details..." />
             </div>
           ) : !reviewDetail ? (
             <div className="py-12 text-center text-zinc-400 text-xs">

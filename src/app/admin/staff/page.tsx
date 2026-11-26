@@ -21,6 +21,7 @@ import StaffFormModal from "@/components/admin/staff/StaffFormModal";
 import StaffStatusModal from "@/components/admin/staff/StaffStatusModal";
 import StaffDetailModal from "@/components/admin/staff/StaffDetailModal";
 import { formatDate } from "@/lib/format";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export default function AdminStaffPage() {
   const { toast } = useToast();
@@ -186,11 +187,8 @@ export default function AdminStaffPage() {
       {/* Main Table Container */}
       <div className="rounded-2xl border border-white/[0.07] bg-[#111622] overflow-hidden">
         {isInitialLoading ? (
-          <div className="p-16 text-center flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-            <p className="text-xs text-zinc-400 uppercase tracking-widest font-semibold">
-              Loading staff directory...
-            </p>
+          <div className="p-16 text-center flex flex-col items-center justify-center">
+            <GymLoader size="md" label="Loading staff directory..." />
           </div>
         ) : staffList.length === 0 ? (
           <div className="p-12 text-center flex flex-col items-center justify-center gap-3">

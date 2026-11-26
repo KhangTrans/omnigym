@@ -13,6 +13,7 @@ import {
   BarChart3,
   Layers,
 } from "lucide-react";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 import { Panel, Grid } from "@/components/ops/kit";
 import { StatCard } from "@/components/shared/StatCard";
@@ -219,9 +220,8 @@ export function StudentProgressDashboard({
 
   if (isLoading && !data) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 gap-3 text-zinc-400 text-sm">
-        <Loader2 className="size-8 animate-spin text-emerald-400" />
-        <span>Loading training metrics...</span>
+      <div className="flex flex-col items-center justify-center py-20 text-zinc-400 text-sm">
+        <GymLoader size="md" label="Loading training metrics..." />
       </div>
     );
   }

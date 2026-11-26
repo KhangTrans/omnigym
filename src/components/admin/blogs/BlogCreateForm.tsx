@@ -21,6 +21,7 @@ import { BlogCategory, BlogFormErrors, BlogStatus } from "./types";
 import { BLOG_CATEGORIES, validateBlogForm, generateSlugPreview } from "./blog-utils";
 import { BlogContentEditor } from "./BlogContentEditor";
 import { BlogImageUploader } from "./BlogImageUploader";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export function BlogCreateForm() {
   const router = useRouter();
@@ -221,7 +222,7 @@ export function BlogCreateForm() {
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-800 disabled:opacity-50 transition cursor-pointer"
           >
             {isSubmitting ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <GymLoader size="sm" variant="plate" />
             ) : (
               <Save className="w-3.5 h-3.5 text-zinc-400" />
             )}
@@ -236,7 +237,7 @@ export function BlogCreateForm() {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 shadow-md shadow-emerald-950/20 transition cursor-pointer"
             >
               {isSubmitting ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <GymLoader size="sm" variant="plate" />
               ) : (
                 <Send className="w-3.5 h-3.5" />
               )}
@@ -249,7 +250,7 @@ export function BlogCreateForm() {
               onClick={() => handleAction("PUBLISHED")}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-zinc-950 hover:bg-emerald-400 disabled:opacity-50 shadow-md shadow-emerald-950/20 transition cursor-pointer"
             >
-              {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {isSubmitting && <GymLoader size="sm" variant="plate" />}
               Publish Now
             </button>
           )}

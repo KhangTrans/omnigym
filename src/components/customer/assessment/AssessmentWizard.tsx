@@ -27,6 +27,7 @@ import LifestyleHabitsStep from "./steps/LifestyleHabitsStep";
 import AssessmentSummaryStep from "./steps/AssessmentSummaryStep";
 import { api } from "@/lib/api-client";
 import { toast } from "@/lib/toast";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 const STORAGE_KEY = "omnigym_assessment_draft";
 
@@ -497,11 +498,8 @@ export default function AssessmentWizard() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center space-y-4 rounded-2xl border border-white/[0.07] bg-[#111622] p-8 text-center">
-        <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
-        <p className="text-sm text-zinc-400">
-          Loading your physical assessment profile...
-        </p>
+      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-2xl border border-white/[0.07] bg-[#111622] p-8 text-center">
+        <GymLoader size="md" label="Loading your physical assessment profile..." />
       </div>
     );
   }
@@ -781,7 +779,7 @@ export default function AssessmentWizard() {
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <GymLoader size="sm" variant="plate" />
                     Saving...
                   </>
                 ) : (
@@ -812,7 +810,7 @@ export default function AssessmentWizard() {
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <GymLoader size="sm" variant="plate" />
                   Processing and saving profile...
                 </>
               ) : (

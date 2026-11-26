@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { TrainerPackage, TrainerTier } from "./types";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface CreateTrainerPackageModalProps {
   isOpen: boolean;
@@ -635,7 +636,7 @@ export default function CreateTrainerPackageModal({
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <GymLoader size="sm" variant="plate" />
                   <span>Saving...</span>
                 </>
               ) : (

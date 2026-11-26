@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
 import { useToast } from "@/components/ToastProvider";
+import { GymLoader } from "@/components/ui/gym-loader";
 import {
   CheckInVerifyResponse,
   TodayLogItem,
@@ -472,7 +473,7 @@ export default function AdminStaffCheckInPage() {
     <Suspense
       fallback={
         <div className="min-h-[400px] flex items-center justify-center text-zinc-400">
-          <div className="w-8 h-8 border-2 border-emerald-500/40 border-t-emerald-500 rounded-full animate-spin" />
+          <GymLoader size="lg" label="Loading check-in station..." />
         </div>
       }
     >

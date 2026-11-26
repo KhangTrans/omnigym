@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../AuthProvider";
 import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
 import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
+import { GymLoader } from "@/components/ui/gym-loader";
 import {
   Activity,
   BadgeCheck,
@@ -122,14 +123,11 @@ export default function TrainerLayout({
 
   if (loading || !isSignedIn) {
     return (
-      <div className="min-h-screen bg-[#090d14] flex items-center justify-center text-zinc-400">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs font-medium tracking-wider uppercase text-zinc-400">
-            Checking Personal Trainer access permissions...
-          </p>
-        </div>
-      </div>
+      <GymLoader
+        fullScreen
+        size="lg"
+        label="Checking Personal Trainer access permissions..."
+      />
     );
   }
 
@@ -208,7 +206,7 @@ export default function TrainerLayout({
         </div>
 
         {/* Sidebar Nav */}
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-4 space-y-5">
           {isPendingTrainer && (
             <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-xs text-amber-300">
               <div className="font-semibold flex items-center gap-1.5 text-amber-400 mb-1">
@@ -287,10 +285,10 @@ export default function TrainerLayout({
             {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileOpen(true)}
-              className="p-1.5 -ml-1 rounded-md text-zinc-400 hover:bg-zinc-800 lg:hidden flex items-center justify-center cursor-pointer"
+              className="size-10 -ml-2 rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white lg:hidden flex items-center justify-center cursor-pointer transition-colors"
               aria-label="Open menu"
             >
-              <Menu size={18} />
+              <Menu size={20} />
             </button>
 
             <span className="hidden text-xs font-semibold text-zinc-300 md:inline">
@@ -303,23 +301,23 @@ export default function TrainerLayout({
             {/* Notification Icon - Chỉ hiện badge khi có thông báo chưa đọc */}
             <Link
               href="/trainer/notifications"
-              className="relative p-1.5 text-zinc-400 hover:text-zinc-200 rounded-lg hover:bg-zinc-800/50 transition-colors cursor-pointer"
+              className="relative size-10 flex items-center justify-center text-zinc-400 hover:text-zinc-200 rounded-lg hover:bg-zinc-800/50 transition-colors cursor-pointer"
               aria-label="Notifications"
               title="Notifications"
             >
-              <Bell size={16} />
+              <Bell size={18} />
               {unreadNotificationCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white font-mono text-[9px] font-bold flex items-center justify-center shadow-md animate-pulse">
+                <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white font-mono text-[9px] font-bold flex items-center justify-center shadow-md animate-pulse">
                   {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
                 </span>
               )}
             </Link>
 
             {/* User profile dropdown */}
-            <div className="flex items-center gap-2 pl-2 border-l border-white/[0.08]">
+            <div className="flex items-center gap-1.5 pl-2 border-l border-white/[0.08]">
               <Link
                 href="/trainer/profile"
-                className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 transition-colors hover:bg-zinc-800/50"
+                className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 min-h-10 transition-colors hover:bg-zinc-800/50"
               >
                 <div className="grid size-7 place-items-center rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-bold border border-emerald-500/30">
                   {initials}
@@ -336,9 +334,10 @@ export default function TrainerLayout({
               <button
                 onClick={logout}
                 title="Sign out"
-                className="p-1.5 text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+                aria-label="Sign out"
+                className="size-10 flex items-center justify-center text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
               >
-                <LogOut size={15} />
+                <LogOut size={16} />
               </button>
             </div>
           </div>
@@ -393,12 +392,13 @@ export default function TrainerLayout({
           </Link>
           <button
             onClick={() => setMobileOpen(false)}
-            className="p-1 text-zinc-400 hover:text-white"
+            aria-label="Close menu"
+            className="size-10 -mr-2 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/60 transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-4">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-4 space-y-4">
           {isPendingTrainer && (
             <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-xs text-amber-300">
               <div className="font-semibold flex items-center gap-1.5 text-amber-400 mb-1">

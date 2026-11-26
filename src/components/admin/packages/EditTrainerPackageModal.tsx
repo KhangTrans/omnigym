@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { TrainerPackage, TrainerTier } from "./types";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface EditTrainerPackageModalProps {
   packageId: string | null;
@@ -279,9 +280,8 @@ export default function EditTrainerPackageModal({
           )}
 
           {isLoadingDetail ? (
-            <div className="py-12 text-center flex flex-col items-center justify-center gap-2 text-zinc-400">
-              <Loader2 className="w-7 h-7 animate-spin text-emerald-400" />
-              <span className="text-xs">Loading package information...</span>
+            <div className="py-12 text-center flex flex-col items-center justify-center text-zinc-400">
+              <GymLoader size="md" label="Loading package information..." />
             </div>
           ) : (
             <>
@@ -648,7 +648,7 @@ export default function EditTrainerPackageModal({
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <GymLoader size="sm" variant="plate" />
                   <span>Saving...</span>
                 </>
               ) : (

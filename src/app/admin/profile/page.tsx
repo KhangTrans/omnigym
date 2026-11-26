@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
 import { api, ApiError } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 import {
   User,
   Phone,
@@ -300,10 +301,7 @@ export default function StaffAdminProfilePage() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[500px] text-zinc-400">
-        <Loader2 className="w-8 h-8 text-emerald-500 animate-spin mb-3" />
-        <p className="text-xs font-semibold uppercase tracking-wider">
-          Loading staff profile details...
-        </p>
+        <GymLoader size="lg" label="Loading staff profile details..." />
       </div>
     );
   }

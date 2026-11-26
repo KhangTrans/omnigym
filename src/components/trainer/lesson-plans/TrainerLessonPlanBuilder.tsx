@@ -689,11 +689,11 @@ export function PlanBuilder({
 
                     {/* Sets Table */}
                     <div className="space-y-1.5 pt-1">
-                      <div className="grid grid-cols-[80px_1fr_1fr_32px] gap-2 px-1 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
+                      <div className="grid grid-cols-[64px_1fr_1fr_40px] sm:grid-cols-[80px_1fr_1fr_36px] gap-2 px-1 text-[10px] font-semibold text-zinc-500 uppercase tracking-wider">
                         <span>Set</span>
                         <span>Reps *</span>
                         <span>Weight (kg)</span>
-                        <span className="text-center">Delete</span>
+                        <span className="text-center">Del</span>
                       </div>
 
                       <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
@@ -702,7 +702,7 @@ export function PlanBuilder({
                           return (
                             <div
                               key={sIdx}
-                              className="grid grid-cols-[80px_1fr_1fr_32px] gap-2 items-center bg-zinc-950/60 border border-zinc-800/60 rounded-xl px-2 py-1.5 hover:border-zinc-700/60 transition-colors"
+                              className="grid grid-cols-[64px_1fr_1fr_40px] sm:grid-cols-[80px_1fr_1fr_36px] gap-2 items-center bg-zinc-950/60 border border-zinc-800/60 rounded-xl px-2 py-1.5 hover:border-zinc-700/60 transition-colors"
                             >
                               <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-zinc-800 text-zinc-200 border border-zinc-700/50 whitespace-nowrap">
                                 Set {s.set}
@@ -742,7 +742,7 @@ export function PlanBuilder({
                                   disabled={!canDelete}
                                   onClick={() => removeSetFromExercise(i, sIdx)}
                                   className={cn(
-                                    "h-6 w-6 rounded-md cursor-pointer transition-colors",
+                                    "h-9 w-9 sm:h-7 sm:w-7 rounded-md cursor-pointer transition-colors",
                                     canDelete
                                       ? "text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10"
                                       : "text-zinc-700 opacity-30 cursor-not-allowed"

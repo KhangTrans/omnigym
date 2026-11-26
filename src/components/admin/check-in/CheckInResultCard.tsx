@@ -17,6 +17,7 @@ import {
   Check,
 } from "lucide-react";
 import { CheckInVerifyResponse } from "./types";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface CheckInResultCardProps {
   result: CheckInVerifyResponse | null;
@@ -106,13 +107,12 @@ export default function CheckInResultCard({
   if (isProcessing) {
     return (
       <div className="flex flex-col items-center justify-center h-full min-h-[340px] bg-[#111622] border border-white/[0.07] rounded-xl p-6 text-center shadow-xs">
-        <div className="w-10 h-10 border-2 border-emerald-500/30 border-t-emerald-400 rounded-full animate-spin mb-3.5" />
-        <h3 className="text-sm font-semibold text-white">
-          Verifying credentials...
-        </h3>
-        <p className="text-xs text-zinc-400 mt-1 max-w-xs leading-relaxed">
-          Validating member identity, account status, and package expiration.
-        </p>
+        <GymLoader
+          size="lg"
+          variant="plate"
+          label="Verifying credentials..."
+          sublabel="Validating member identity, account status, and package expiration."
+        />
       </div>
     );
   }

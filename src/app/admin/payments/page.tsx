@@ -18,6 +18,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { useAuth } from "@/app/AuthProvider";
 import { DataTable, Column } from "@/components/shared/DataTable";
 import { Button } from "@/components/ui/button";
@@ -633,7 +634,7 @@ export default function AdminPaymentListPage() {
     <Suspense
       fallback={
         <div className="min-h-[400px] flex items-center justify-center text-zinc-400">
-          <div className="w-8 h-8 border-2 border-emerald-500/40 border-t-emerald-500 rounded-full animate-spin" />
+          <GymLoader size="lg" label="Loading payment records..." />
         </div>
       }
     >

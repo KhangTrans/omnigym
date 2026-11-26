@@ -6,6 +6,7 @@ import useSWR from "swr";
 import { Clock, X, Loader2, CheckCircle2, AlertCircle, Calendar } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { CustomerScheduleSession } from "./CustomerScheduleCalendar";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export interface CustomerRescheduleModalProps {
   isOpen: boolean;
@@ -306,22 +307,22 @@ export function CustomerRescheduleModal({
           )}
 
           {/* Action buttons */}
-          <div className="flex justify-end gap-2.5 pt-2 border-t border-white/[0.07]">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-3 border-t border-white/[0.07]">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 transition cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-zinc-300 transition cursor-pointer whitespace-nowrap"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting || !selectedIsoTime || reason.trim().length < 5}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-zinc-950 transition cursor-pointer flex items-center gap-1.5 shadow-md shadow-emerald-500/20"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] disabled:opacity-40 text-zinc-950 transition cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-emerald-500/20 whitespace-nowrap"
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="size-3.5 animate-spin" />
+                  <GymLoader size="sm" variant="plate" />
                   <span>Submitting...</span>
                 </>
               ) : (

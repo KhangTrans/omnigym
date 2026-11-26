@@ -266,11 +266,11 @@ export default function AssessmentDetailModal({
         </div>
 
         {/* Footer actions */}
-        <div className="flex items-center justify-between border-t border-white/[0.08] bg-[#111622] px-6 py-4">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 border-t border-white/[0.08] bg-[#111622] px-4 sm:px-6 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-white/[0.08] bg-[#090d14] px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
+            className="w-full sm:w-auto min-h-[44px] sm:min-h-0 rounded-lg border border-white/[0.08] bg-[#090d14] px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
           >
             Close
           </button>
@@ -281,9 +281,9 @@ export default function AssessmentDetailModal({
               onClose();
               router.push("/health-assessment");
             }}
-            className="flex items-center gap-1.5 rounded-lg bg-zinc-100 hover:bg-white px-5 py-2 text-xs font-semibold text-zinc-950 transition-colors shadow-xs cursor-pointer"
+            className="w-full sm:w-auto min-h-[44px] sm:min-h-0 flex items-center justify-center gap-1.5 rounded-lg bg-zinc-100 hover:bg-white px-5 py-2 text-xs font-semibold text-zinc-950 transition-colors shadow-xs cursor-pointer whitespace-nowrap"
           >
-            <Edit2 className="h-3.5 w-3.5" />
+            <Edit2 className="h-3.5 w-3.5 shrink-0" />
             Retake Assessment
           </button>
         </div>

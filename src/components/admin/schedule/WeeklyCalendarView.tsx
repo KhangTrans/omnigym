@@ -12,9 +12,9 @@ import {
   CalendarDays,
   ChevronRight,
   Inbox,
-  Loader2,
 } from "lucide-react";
 import { TrainerScheduleItem, TrainerDayOffItem } from "./types";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export interface DaySchedule {
   date: string; // YYYY-MM-DD
@@ -93,9 +93,8 @@ export default function WeeklyCalendarView({
 
   if (isLoading) {
     return (
-      <div className="bg-[#131b2e] border border-zinc-800/80 rounded-2xl p-16 text-center text-zinc-400 flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
-        <p className="text-xs font-bold text-zinc-300">Loading weekly trainer schedule...</p>
+      <div className="bg-[#131b2e] border border-zinc-800/80 rounded-2xl p-16 text-center text-zinc-400 flex flex-col items-center justify-center">
+        <GymLoader size="md" label="Loading weekly trainer schedule..." />
       </div>
     );
   }

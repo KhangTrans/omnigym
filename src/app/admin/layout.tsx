@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "../AuthProvider";
 import { api, ApiError } from "@/lib/api-client";
 import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
+import { GymLoader } from "@/components/ui/gym-loader";
 import {
   LayoutDashboard,
   Users2,
@@ -331,12 +332,11 @@ export default function AdminLayout({
 
   if (loading || !isSignedIn) {
     return (
-      <div className="min-h-screen bg-[#090d14] flex items-center justify-center text-zinc-400">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-emerald-500/40 border-t-emerald-500 rounded-full animate-spin" />
-          <p className="text-xs font-medium tracking-wide text-zinc-400">Verifying Admin access permissions...</p>
-        </div>
-      </div>
+      <GymLoader
+        fullScreen
+        size="lg"
+        label="Verifying Admin access permissions..."
+      />
     );
   }
 

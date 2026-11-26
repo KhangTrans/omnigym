@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { GymLoader } from "@/components/ui/gym-loader";
 import {
   CheckCircle,
   Clock,
@@ -203,9 +204,8 @@ export function TrainerSessionFeedback() {
 
   if (loading) {
     return (
-      <div className="min-h-[500px] flex flex-col items-center justify-center p-8 space-y-4 text-center">
-        <div className="size-10 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-xs text-zinc-400">Loading session evaluation context...</p>
+      <div className="min-h-[500px] flex flex-col items-center justify-center p-8 text-center">
+        <GymLoader size="lg" label="Loading session evaluation context..." />
       </div>
     );
   }

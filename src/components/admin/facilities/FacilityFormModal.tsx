@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Facility, FacilityCategory, FacilityStatus } from "./types";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface FacilityFormModalProps {
   isOpen: boolean;
@@ -625,7 +626,7 @@ export default function FacilityFormModal({
                   <label className="relative flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-white/[0.08] hover:border-white/20 rounded-2xl cursor-pointer bg-[#090d14] hover:bg-white/[0.02] transition-all group overflow-hidden">
                     {isUploadingImage ? (
                       <div className="flex flex-col items-center justify-center gap-2">
-                        <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
+                        <GymLoader size="sm" variant="plate" />
                         <span className="text-xs font-semibold text-zinc-300">
                           {uploadProgressText || "Uploading image to Cloudinary..."}
                         </span>
@@ -736,8 +737,7 @@ export default function FacilityFormModal({
                       />
                       {isUploadingImage && (
                         <div className="absolute inset-0 bg-black/70 backdrop-blur-sm flex flex-col items-center justify-center gap-2">
-                          <Loader2 className="w-6 h-6 text-white animate-spin" />
-                          <p className="text-xs text-white font-medium">{uploadProgressText}</p>
+                          <GymLoader size="md" variant="plate" label={uploadProgressText} />
                         </div>
                       )}
                       <button

@@ -9,12 +9,12 @@ import {
   ArrowRight,
   ShieldCheck,
   Receipt,
-  Loader2,
   User,
   Dumbbell,
   HeartPulse,
 } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface OrderStatusData {
   orderCode: number;
@@ -103,9 +103,8 @@ function PaymentSuccessContent() {
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-4">
-        <Loader2 className="w-10 h-10 text-emerald-400 animate-spin" />
-        <p className="text-zinc-400 text-sm">Verifying payment status from gateway...</p>
+      <div className="min-h-[70vh] flex flex-col items-center justify-center">
+        <GymLoader size="lg" label="Verifying payment status from gateway..." />
       </div>
     );
   }
@@ -272,7 +271,7 @@ export default function PaymentSuccessPage() {
     <Suspense
       fallback={
         <div className="min-h-[70vh] flex items-center justify-center">
-          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
+          <GymLoader size="lg" />
         </div>
       }
     >

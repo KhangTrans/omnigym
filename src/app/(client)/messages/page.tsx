@@ -21,6 +21,7 @@ import { chatService, ConversationItem, ChatMessageItem, ChatPartner } from "@/s
 import { getChatSocket, getNotificationSocket } from "@/lib/socket";
 import { updateGlobalUnreadChatCount } from "@/hooks/useUnreadChatCount";
 import { useAuth } from "@/app/AuthProvider";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 function ChatContent() {
   const searchParams = useSearchParams();
@@ -408,9 +409,8 @@ function ChatContent() {
         {/* Conversations List */}
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
           {isLoadingConversations ? (
-            <div className="flex flex-col items-center justify-center h-40 gap-2 text-zinc-400 text-xs">
-              <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
-              <span>Loading trainers...</span>
+            <div className="flex flex-col items-center justify-center h-40 text-zinc-400">
+              <GymLoader size="md" label="Loading trainers..." />
             </div>
           ) : filteredConversations.length === 0 ? (
             <div className="text-center py-10 px-4 text-zinc-500 text-xs">
@@ -593,9 +593,8 @@ function ChatContent() {
               className="flex-1 overflow-y-auto min-h-0 p-4 space-y-4"
             >
               {isLoadingMessages ? (
-                <div className="flex flex-col items-center justify-center h-48 gap-2 text-zinc-400 text-xs">
-                  <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
-                  <span>Loading messages...</span>
+                <div className="flex flex-col items-center justify-center h-48 text-zinc-400">
+                  <GymLoader size="md" label="Loading messages..." />
                 </div>
               ) : messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-64 text-center text-zinc-400 space-y-2">
@@ -830,9 +829,8 @@ export default function CustomerChatPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex items-center justify-center min-h-[500px] text-zinc-400 text-xs">
-          <Loader2 className="w-5 h-5 animate-spin mr-2 text-emerald-400" />
-          Initializing chat portal...
+        <div className="flex items-center justify-center min-h-[500px] text-zinc-400">
+          <GymLoader size="lg" label="Initializing chat portal..." />
         </div>
       }
     >

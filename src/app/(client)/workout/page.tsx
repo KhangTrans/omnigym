@@ -21,6 +21,7 @@ import { formatTime } from "@/lib/format";
 import { api } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ops/kit";
+import { GymLoader } from "@/components/ui/gym-loader";
 import {
   ExerciseItem,
   ExerciseDetailModal,
@@ -611,32 +612,32 @@ function ClientWorkoutsPageContent() {
       </div>
 
       {/* NAVIGATION TABS */}
-      <div className="flex items-center gap-2 border-b border-zinc-800 pb-3">
+      <div className="grid grid-cols-2 sm:flex items-center gap-2 border-b border-zinc-800 pb-3">
         <button
           type="button"
           onClick={() => setActiveTab("calendar")}
           className={cn(
-            "flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all cursor-pointer",
+            "flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 min-h-[44px] sm:min-h-0 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer",
             activeTab === "calendar"
               ? "bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20"
               : "text-zinc-400 hover:text-white hover:bg-zinc-800/60"
           )}
         >
-          <Clock className="w-4 h-4" />
-          <span>My Training Schedule</span>
+          <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span>Training Schedule</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("roadmap")}
           className={cn(
-            "flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all cursor-pointer",
+            "flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2.5 min-h-[44px] sm:min-h-0 rounded-xl font-semibold text-xs sm:text-sm whitespace-nowrap transition-all cursor-pointer",
             activeTab === "roadmap"
               ? "bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20"
               : "text-zinc-400 hover:text-white hover:bg-zinc-800/60"
           )}
         >
-          <Dumbbell className="w-4 h-4" />
+          <Dumbbell className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
           <span>Training Roadmap</span>
         </button>
       </div>
@@ -712,20 +713,20 @@ function ClientWorkoutsPageContent() {
             </div>
 
             {/* PT Package */}
-            <div className="rounded-2xl border border-zinc-800 bg-[#0e1626]/80 p-4 shadow-sm">
+            <div className="col-span-2 lg:col-span-1 rounded-2xl border border-zinc-800 bg-[#0e1626]/80 p-4 shadow-sm">
               <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">
                 Your PT Package
               </span>
               <div className="text-base font-bold text-white truncate" title={ptPackage?.packageName}>
                 {ptPackage?.packageName || "Personal Training"}
               </div>
-              <div className="mt-1 text-[11px] text-emerald-400 font-mono">
+              <div className="mt-1 text-[11px] text-emerald-400 font-mono tabular-nums">
                 {ptPackage?.remainingSessions ?? 0}/{ptPackage?.totalSessions ?? 0} sessions remaining
               </div>
             </div>
 
             {/* Trainer */}
-            <div className="rounded-2xl border border-zinc-800 bg-[#0e1626]/80 p-4 shadow-sm">
+            <div className="col-span-2 lg:col-span-1 rounded-2xl border border-zinc-800 bg-[#0e1626]/80 p-4 shadow-sm">
               <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">
                 Assigned Trainer
               </span>
@@ -733,7 +734,7 @@ function ClientWorkoutsPageContent() {
                 {ptPackage?.trainerName || "1:1 Personal Trainer"}
               </div>
               <div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-400">
-                <User className="size-3 text-emerald-400" /> 1:1 Dedicated Coach
+                <User className="size-3 text-emerald-400 shrink-0" /> 1:1 Dedicated Coach
               </div>
             </div>
           </div>
@@ -742,11 +743,8 @@ function ClientWorkoutsPageContent() {
           <div className="rounded-3xl border border-zinc-800 bg-[#0c1424] shadow-xl overflow-hidden p-4 sm:p-6">
             <div className="relative">
               {isLoading && (
-                <div className="absolute inset-0 bg-[#0c1424]/70 backdrop-blur-xs flex items-center justify-center z-20 rounded-2xl">
-                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-400">
-                    <Loader2 className="size-5 animate-spin" />
-                    <span>Loading workout schedule...</span>
-                  </div>
+                <div className="absolute inset-0 bg-[#0c1424]/75 backdrop-blur-xs flex items-center justify-center z-20 rounded-2xl">
+                  <GymLoader size="md" label="Loading workout schedule..." />
                 </div>
               )}
 
@@ -1242,16 +1240,16 @@ function ClientWorkoutsPageContent() {
                 )}              </div>
 
               {/* Modal Footer */}
-              <div className="p-4 sm:px-6 border-t border-white/[0.07] flex justify-between items-center gap-2 bg-[#111622] shrink-0">
-                <div className="flex items-center gap-2">
+              <div className="p-4 sm:px-6 border-t border-white/[0.07] flex flex-col-reverse sm:flex-row sm:justify-between sm:items-center gap-2.5 bg-[#111622] shrink-0">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                   <button
                     type="button"
                     disabled={isRescheduleDisabled}
                     onClick={() => !isRescheduleDisabled && handleOpenRescheduleModal(modalSession)}
                     className={cn(
-                      "px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm",
+                      "px-4 py-2.5 min-h-[44px] sm:min-h-0 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm",
                       isRescheduleDisabled
-                        ? "bg-zinc-800/40 border border-white/5 text-zinc-500 cursor-not-allowed opacity-40 select-none shadow-none"
+                        ? "bg-zinc-900/80 border border-white/[0.07] text-zinc-400 cursor-not-allowed opacity-60 select-none shadow-none"
                         : "bg-amber-500/15 border border-amber-500/30 hover:bg-amber-500/25 text-amber-300 cursor-pointer"
                     )}
                     title={
@@ -1260,7 +1258,7 @@ function ClientWorkoutsPageContent() {
                         : "Yêu cầu dời lịch buổi tập"
                     }
                   >
-                    <Clock className="size-3.5" />
+                    <Clock className="size-3.5 shrink-0" />
                     <span>Request Reschedule</span>
                   </button>
                   {modalSession.status === "SCHEDULED" && (
@@ -1270,17 +1268,17 @@ function ClientWorkoutsPageContent() {
                         setVerifyingSession(modalSession);
                         setVerifyModalOpen(true);
                       }}
-                      className="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-black transition-all cursor-pointer shadow-md shadow-emerald-500/20 flex items-center gap-1.5"
+                      className="px-4 py-2.5 min-h-[44px] sm:min-h-0 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 transition-all cursor-pointer shadow-md shadow-emerald-500/20 flex items-center justify-center gap-1.5 whitespace-nowrap"
                     >
-                      <CheckCircle className="size-3.5" />
-                      <span>Verify & Finish</span>
+                      <CheckCircle className="size-3.5 shrink-0" />
+                      <span>Verify &amp; Finish</span>
                     </button>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={() => setSessionDetailModalOpen(false)}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-white transition cursor-pointer shadow-sm"
+                  className="w-full sm:w-auto px-5 py-2.5 min-h-[44px] sm:min-h-0 rounded-xl text-xs font-bold bg-[#090d14] hover:bg-white/[0.06] border border-white/[0.08] text-white transition cursor-pointer shadow-sm whitespace-nowrap"
                 >
                   Close
                 </button>
@@ -1372,7 +1370,13 @@ function ClientWorkoutsPageContent() {
 
 export default function ClientWorkoutsPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-zinc-400">Loading workout schedule...</div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-[50vh] flex items-center justify-center p-8">
+          <GymLoader size="lg" label="Loading workout schedule..." />
+        </div>
+      }
+    >
       <ClientWorkoutsPageContent />
     </Suspense>
   );

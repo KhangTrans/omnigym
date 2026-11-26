@@ -28,6 +28,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import CheckInQrModal from "@/components/customer/CheckInQrModal";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
 import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
 
@@ -115,24 +116,17 @@ export default function ClientLayout({
     (isSignedIn && (isTrainer || isAdminOrStaff)) ||
     (!isSignedIn && isCustomerOnlyRoute)
   ) {
-    return (
-      <div className="min-h-screen bg-[#090d14] flex items-center justify-center text-zinc-400">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-xs font-semibold tracking-wider uppercase text-zinc-400">
-            {isTrainer
-              ? "Redirecting to Trainer Workspace..."
-              : isStaffOnly
-                ? "Redirecting to Front Desk Dashboard..."
-                : isAdminOrStaff
-                  ? "Redirecting to Admin Portal..."
-                  : !isSignedIn && isCustomerOnlyRoute
-                    ? "Redirecting to Sign In..."
-                    : "Loading data..."}
-          </p>
-        </div>
-      </div>
-    );
+    const statusText = isTrainer
+      ? "Redirecting to Trainer Workspace..."
+      : isStaffOnly
+        ? "Redirecting to Front Desk Dashboard..."
+        : isAdminOrStaff
+          ? "Redirecting to Admin Portal..."
+          : !isSignedIn && isCustomerOnlyRoute
+            ? "Redirecting to Sign In..."
+            : "Loading data...";
+
+    return <GymLoader fullScreen size="lg" label={statusText} />;
   }
 
   const roleLabel = "OmniGym Member";
@@ -353,7 +347,7 @@ export default function ClientLayout({
         <nav className="flex-1 p-3.5 space-y-6 overflow-y-auto">
           {menuGroups.map((group, idx) => (
             <div key={idx} className="space-y-1">
-              <p className="px-3 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+              <p className="px-3 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                 {group.title}
               </p>
               {group.items.map((item) => {
@@ -372,7 +366,7 @@ export default function ClientLayout({
                       <span className="absolute left-0 w-0.5 h-4 rounded-r bg-emerald-500" />
                     )}
                     <span
-                      className={`${isActive ? "text-emerald-400" : "text-zinc-500 group-hover:text-zinc-300"}`}
+                      className={`${isActive ? "text-emerald-400" : "text-zinc-400 group-hover:text-zinc-300"}`}
                     >
                       {item.icon}
                     </span>
@@ -419,7 +413,7 @@ export default function ClientLayout({
                   <p className="text-xs font-medium text-zinc-200 group-hover:text-emerald-400 transition-colors truncate">
                     {user?.fullName || "Member"}
                   </p>
-                  <p className="text-[10px] text-zinc-500 font-medium truncate">
+                  <p className="text-[10px] text-zinc-400 font-medium truncate">
                     {roleLabel}
                   </p>
                 </div>
@@ -427,7 +421,7 @@ export default function ClientLayout({
 
               <button
                 onClick={logout}
-                className="p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors shrink-0 cursor-pointer"
+                className="p-1.5 text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors shrink-0 cursor-pointer"
                 title="Log Out"
               >
                 <LogOut className="w-4 h-4" />
@@ -486,7 +480,7 @@ export default function ClientLayout({
             <nav className="flex-1 overflow-y-auto py-3 space-y-4">
               {menuGroups.map((group, gIdx) => (
                 <div key={gIdx} className="space-y-1">
-                  <p className="px-3 text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                  <p className="px-3 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                     {group.title}
                   </p>
                   {group.items.map((item) => {
@@ -505,7 +499,7 @@ export default function ClientLayout({
                         <div className="flex items-center gap-3 min-w-0">
                           <span
                             className={
-                              isActive ? "text-emerald-400" : "text-zinc-500"
+                              isActive ? "text-emerald-400" : "text-zinc-400"
                             }
                           >
                             {item.icon}
@@ -547,7 +541,7 @@ export default function ClientLayout({
                     <p className="text-xs font-medium text-white truncate">
                       {user?.fullName}
                     </p>
-                    <p className="text-[10px] text-zinc-500 truncate">
+                    <p className="text-[10px] text-zinc-400 truncate">
                       {user?.customerCode || "CUS"}
                     </p>
                   </div>
@@ -700,7 +694,7 @@ export default function ClientLayout({
                     <p className="text-xs font-medium text-zinc-200 group-hover:text-emerald-400 transition-colors truncate max-w-[100px]">
                       {user?.fullName || "Guest"}
                     </p>
-                    <p className="text-[10px] text-zinc-500 font-medium truncate">
+                    <p className="text-[10px] text-zinc-400 font-medium truncate">
                       {roleLabel}
                     </p>
                   </div>
@@ -723,7 +717,7 @@ export default function ClientLayout({
       </div>
 
       {/* Sticky Bottom Tab Bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#0e1015]/95 backdrop-blur-md border-t border-[#1f232b] z-30 flex justify-around items-center px-1 pb-safe shadow-lg">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 min-h-16 bg-[#0e1015]/95 backdrop-blur-md border-t border-[#1f232b] z-30 flex justify-around items-center px-1 pb-safe shadow-lg">
         {bottomNavItems.map((item, idx) => {
           const isActive = pathname === item.href;
           if (item.isSpecial) {
@@ -731,13 +725,13 @@ export default function ClientLayout({
               <button
                 key={idx}
                 onClick={item.onClick}
-                className="flex flex-col items-center justify-center flex-1 h-full py-1 text-center relative -top-3 cursor-pointer"
+                className="flex flex-col items-center justify-center flex-1 pb-1.5 text-center relative -mt-5 cursor-pointer"
                 title="Open QR check-in"
               >
-                <div className="w-12 h-12 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center shadow-md active:scale-95 transition-transform border-4 border-[#0b0d11]">
+                <div className="w-12 h-12 shrink-0 rounded-full bg-emerald-500 text-zinc-950 flex items-center justify-center shadow-lg shadow-emerald-500/20 active:scale-95 transition-transform border-4 border-[#0b0d11]">
                   {item.icon}
                 </div>
-                <span className="text-[10px] mt-0.5 tracking-tight font-semibold text-emerald-400">
+                <span className="text-[10px] mt-0.5 tracking-tight font-semibold text-emerald-400 whitespace-nowrap">
                   {item.name}
                 </span>
               </button>
@@ -755,7 +749,7 @@ export default function ClientLayout({
               }`}
             >
               <span
-                className={`${isActive ? "text-emerald-400 scale-110" : "text-zinc-500"} transition-transform`}
+                className={`${isActive ? "text-emerald-400 scale-110" : "text-zinc-400"} transition-transform`}
               >
                 {item.icon}
               </span>

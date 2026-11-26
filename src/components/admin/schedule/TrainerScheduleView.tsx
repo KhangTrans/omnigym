@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { createPortal } from "react-dom";
 import useSWR from "swr";
+import { GymLoader } from "@/components/ui/gym-loader";
 import {
   CalendarDays,
   Search,
@@ -766,9 +767,8 @@ export default function TrainerScheduleView() {
           </div>
 
           {isLoading ? (
-            <div className="p-16 text-center text-zinc-400 flex flex-col items-center justify-center gap-3">
-              <Loader2 className="w-8 h-8 animate-spin" />
-              <p className="text-xs font-bold">Loading coaching sessions...</p>
+            <div className="p-16 text-center text-zinc-400 flex flex-col items-center justify-center">
+              <GymLoader size="md" label="Loading coaching sessions..." />
             </div>
           ) : displayedSessions.length === 0 ? (
             <div className="p-16 text-center text-zinc-400 flex flex-col items-center justify-center gap-2">

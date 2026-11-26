@@ -24,6 +24,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
+import { GymLoader } from "@/components/ui/gym-loader";
 import {
   Select,
   SelectContent,
@@ -346,9 +347,8 @@ export default function AdminExercisesPage() {
 
       {/* Main Content Area */}
       {isLoading ? (
-        <div className="p-16 flex flex-col items-center justify-center text-center space-y-3">
-          <Loader2 className="w-8 h-8 text-emerald-400 animate-spin" />
-          <p className="text-sm text-zinc-400">Loading exercise database...</p>
+        <div className="p-16 flex flex-col items-center justify-center text-center">
+          <GymLoader size="md" label="Loading exercise database..." />
         </div>
       ) : exercises.length === 0 ? (
         <div className="p-16 rounded-2xl border border-white/[0.08] bg-[#111622] text-center space-y-4">

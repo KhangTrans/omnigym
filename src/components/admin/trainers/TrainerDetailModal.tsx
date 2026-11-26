@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { formatDate } from "@/lib/format";
 
 export interface TrainerDetailData {
@@ -244,9 +245,8 @@ export default function TrainerDetailModal({
 
           {/* 2. Modal Body */}
           {isLoading || !trainer ? (
-            <div className="p-16 flex flex-col items-center justify-center gap-3 text-zinc-400">
-              <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs font-semibold">Retrieving trainer details...</p>
+            <div className="p-16 flex flex-col items-center justify-center text-zinc-400">
+              <GymLoader size="md" label="Retrieving trainer details..." />
             </div>
           ) : (
             <div className="overflow-y-auto flex-1 min-h-0 overscroll-contain p-6 space-y-6 text-xs custom-scrollbar">

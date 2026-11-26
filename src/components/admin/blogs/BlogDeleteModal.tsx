@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, X, Trash2, Loader2, Send } from "lucide-react";
+import { AlertTriangle, X, Trash2, Send } from "lucide-react";
+import { GymLoader } from "@/components/ui/gym-loader";
 import { BlogListItem } from "./types";
 import { useAuth } from "@/app/AuthProvider";
 import { useToast } from "@/components/ToastProvider";
@@ -171,7 +172,7 @@ export function BlogDeleteModal({
           >
             {isDeleting ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <GymLoader size="sm" variant="plate" />
                 <span>{isStaff ? "Submitting..." : "Deleting..."}</span>
               </>
             ) : isStaff ? (

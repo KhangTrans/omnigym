@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { TrainerPackage, TrainerTier } from "./types";
 import { api } from "@/lib/api-client";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface TrainerPackageListTabProps {
   onViewDetail?: (packageId: string) => void;
@@ -228,10 +229,7 @@ export default function TrainerPackageListTab({
               {isLoading ? (
                 <tr>
                   <td colSpan={10} className="py-12 text-center text-zinc-400">
-                    <div className="flex flex-col items-center justify-center gap-2">
-                      <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
-                      <span className="text-xs">Loading trainer packages...</span>
-                    </div>
+                    <GymLoader size="md" label="Loading trainer packages..." />
                   </td>
                 </tr>
               ) : packages.length === 0 ? (

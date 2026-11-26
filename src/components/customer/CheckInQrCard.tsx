@@ -17,6 +17,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { authFetch, useAuth } from "@/app/AuthProvider";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 interface ActivePackage {
   hasActivePackage: boolean;
@@ -274,9 +275,8 @@ export default function CheckInQrCard({
       {/* QR Code Container */}
       <div className="relative my-auto py-1 flex flex-col items-center w-full">
         {loading && !qrImageSrc ? (
-          <div className="w-44 h-44 sm:w-48 sm:h-48 md:w-52 md:h-52 bg-[#090d14] rounded-xl flex flex-col items-center justify-center gap-3 border border-white/[0.07]">
-            <div className="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-            <p className="text-xs text-zinc-400">Loading QR code...</p>
+          <div className="w-44 h-44 sm:w-48 sm:h-48 md:w-52 md:h-52 bg-[#090d14] rounded-xl flex flex-col items-center justify-center border border-white/[0.07]">
+            <GymLoader size="md" variant="plate" label="Loading QR code..." />
           </div>
         ) : error && !qrImageSrc ? (
           <div className="w-44 h-44 sm:w-48 sm:h-48 md:w-52 md:h-52 bg-rose-950/20 border border-rose-800/30 rounded-xl flex flex-col items-center justify-center p-4 text-center">

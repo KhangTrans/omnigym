@@ -12,10 +12,10 @@ import {
   ArrowLeft,
   CheckCircle2,
   AlertCircle,
-  Loader2,
   RefreshCw,
   ShieldCheck,
 } from "lucide-react";
+import { GymLoader } from "@/components/ui/gym-loader";
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -241,7 +241,7 @@ export default function ForgotPasswordPage() {
           >
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-zinc-950" />
+                <GymLoader size="sm" variant="plate" />
                 <span>Sending code...</span>
               </>
             ) : (
@@ -386,7 +386,7 @@ export default function ForgotPasswordPage() {
           >
             {loading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin text-zinc-950" />
+                <GymLoader size="sm" variant="plate" />
                 <span>Resetting password...</span>
               </>
             ) : (

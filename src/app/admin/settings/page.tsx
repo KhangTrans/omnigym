@@ -18,6 +18,7 @@ import GymZonesTab from "@/components/admin/settings/GymZonesTab";
 import GymAmenitiesTab from "@/components/admin/settings/GymAmenitiesTab";
 import GymGalleryTab from "@/components/admin/settings/GymGalleryTab";
 import UploadImageModal from "@/components/admin/settings/UploadImageModal";
+import { GymLoader } from "@/components/ui/gym-loader";
 import WorkoutZoneModal from "@/components/admin/settings/WorkoutZoneModal";
 
 type SettingsTab = "profile" | "facilities";
@@ -404,9 +405,8 @@ export default function AdminSettingsPage() {
 
       {/* Loading state indicator */}
       {isLoading ? (
-        <div className="py-16 text-center space-y-3">
-          <div className="w-8 h-8 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs text-zinc-500 font-medium">Loading gym information from system...</p>
+        <div className="py-16 flex justify-center">
+          <GymLoader size="md" label="Loading gym information from system..." />
         </div>
       ) : (
         <div className="space-y-6 animate-fade-in">
