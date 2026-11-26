@@ -227,7 +227,7 @@ export default function AdminLayout({
         },
         {
           name: "Review Moderation",
-          href: "/admin/blog-reviews",
+          href: "/admin/reviews",
           icon: <MessageSquare className="w-4 h-4" />,
           roles: ["STAFF", "MANAGER", "ADMIN", "SYSTEM_ADMIN"],
         },

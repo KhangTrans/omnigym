@@ -1253,12 +1253,19 @@ export default function TrainerProfileDetail({
         checkoutError={checkoutError}
       />
 
-      {/* TRAINER REVIEW MODAL (UC-63) */}
+      {/* TRAINER REVIEW MODAL (UC-63, UC-65) */}
       <TrainerReviewModal
         isOpen={showReviewModal}
-        onClose={() => setShowReviewModal(false)}
+        onClose={() => {
+          setShowReviewModal(false);
+          setReviewToEdit(null);
+          setReviewModalMode("create");
+        }}
         trainerId={trainer.id}
         trainerName={trainer.fullName}
+        mode={reviewModalMode}
+        reviewId={reviewToEdit?.id}
+        initialData={reviewToEdit}
         onSuccess={handleReviewSuccess}
       />
     </div>
