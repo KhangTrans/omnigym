@@ -18,10 +18,7 @@ import {
 import { SlotStatusItem } from "./SlotPickerSection";
 
 const getApiUrl = (path: string) => {
-  const base =
-    process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
-  const cleanBase = base.replace(/\/api\/?$/, "");
-  return `${cleanBase}/api${path.startsWith("/") ? path : `/${path}`}`;
+  return `/api${path.startsWith("/") ? path : `/${path}`}`;
 };
 
 export const DAY_NAME_MAP: Record<number, string> = {
