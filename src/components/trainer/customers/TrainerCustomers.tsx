@@ -86,6 +86,14 @@ export function TrainerCustomers() {
     }
   }, [highlightId]);
 
+  const isContractActive = (c: MyTrainerCustomer) => {
+    return (
+      c.status === "ACTIVE" &&
+      (c.remainingSessions ?? 0) > 0 &&
+      new Date(c.endDate) >= new Date()
+    );
+  };
+
   const cols: Column<MyTrainerCustomer>[] = [
     {
       key: "customer",
@@ -97,9 +105,15 @@ export function TrainerCustomers() {
         <div className="flex items-center gap-3">
           <Avatar name={c.fullName} className="size-8 text-xs shrink-0" />
           <div className="flex flex-col min-w-0">
-            <TextLink to="/trainer/customers/$id" params={{ id: c.customerId || c.id }} className="block truncate font-semibold">
-              {c.fullName}
-            </TextLink>
+            {isContractActive(c) ? (
+              <TextLink to="/trainer/customers/$id" params={{ id: c.customerId || c.id }} className="block truncate font-semibold">
+                {c.fullName}
+              </TextLink>
+            ) : (
+              <span className="block truncate font-semibold text-zinc-400" title="Training contract has ended">
+                {c.fullName}
+              </span>
+            )}
             <span className="text-[11px] font-mono text-zinc-400">
               {c.customerCode}
             </span>
@@ -186,27 +200,34 @@ export function TrainerCustomers() {
       className: "w-[12%] min-w-0",
       cell: (c) => {
         const customerId = c.customerId || c.id;
+        const active = isContractActive(c);
         return (
           <div className="flex flex-wrap items-center gap-1.5">
-            <ButtonLink
-              to="/trainer/customers/$id/ai-plan"
-              params={{ id: customerId }}
-              variant="outline"
-              className="h-7 px-2 border-cyan-500/30 bg-cyan-950/20 text-cyan-300 hover:bg-cyan-500/20 hover:text-cyan-200 text-xs flex items-center gap-1 shrink-0 cursor-pointer"
-            >
-              <span>AI Plan</span>
-            </ButtonLink>
+            {active ? (
+              <ButtonLink
+                to="/trainer/customers/$id/ai-plan"
+                params={{ id: customerId }}
+                variant="outline"
+                className="h-7 px-2 border-cyan-500/30 bg-cyan-950/20 text-cyan-300 hover:bg-cyan-500/20 hover:text-cyan-200 text-xs flex items-center gap-1 shrink-0 cursor-pointer"
+              >
+                <span>AI Plan</span>
+              </ButtonLink>
+            ) : (
+              <span className="text-[11px] text-zinc-500 italic">Ended</span>
+            )}
           </div>
         );
       },
     },
   ];
 
+  const activeCount = customers.filter(isContractActive).length;
+
   return (
     <OPage
       area="trainer"
       title="Client Directory"
-      description={`${customers.length} clients under your guidance.`}
+      description={`${activeCount} active clients under your guidance (${customers.length} total history).`}
       actions={
         <Button
           variant="outline"
@@ -238,6 +259,7 @@ export function TrainerCustomers() {
             searchPlaceholder="Search by name or client code..."
             emptyTitle="No clients assigned"
             emptyDescription="You currently do not have any active personal training contracts assigned."
+            initialFilters={{ st: "ACTIVE" }}
             filters={[
               {
                 key: "st",
