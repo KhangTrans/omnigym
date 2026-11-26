@@ -75,7 +75,7 @@ export default function TrainerLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isSignedIn, loading, logout } = useAuth();
+  const { user, isSignedIn, authVerified, loading, logout } = useAuth();
   const unreadChatCount = useUnreadChatCount();
   const unreadNotificationCount = useUnreadNotificationCount();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -121,7 +121,20 @@ export default function TrainerLayout({
     }
   }, [loading, isSignedIn, user, router, pathname]);
 
-  if (loading || !isSignedIn) {
+  const role = (user?.role || "").toUpperCase();
+  const roles = (user?.roles || []).map((r) => r.toUpperCase());
+  const isTrainer = role === "TRAINER" || roles.includes("TRAINER");
+  const isAdmin =
+    role === "ADMIN" ||
+    role === "SYSTEM_ADMIN" ||
+    role === "MANAGER" ||
+    roles.includes("ADMIN") ||
+    roles.includes("SYSTEM_ADMIN") ||
+    roles.includes("MANAGER");
+  const isAuthorizedTrainerPortal =
+    isSignedIn && authVerified && (isTrainer || isAdmin);
+
+  if (loading || !isAuthorizedTrainerPortal) {
     return (
       <div className="min-h-screen bg-[#090d14] flex items-center justify-center text-zinc-400">
         <div className="flex flex-col items-center gap-3">
@@ -134,16 +147,6 @@ export default function TrainerLayout({
     );
   }
 
-  const role = (user?.role || "").toUpperCase();
-  const roles = (user?.roles || []).map((r) => r.toUpperCase());
-  const isTrainer = role === "TRAINER" || roles.includes("TRAINER");
-  const isAdmin =
-    role === "ADMIN" ||
-    role === "SYSTEM_ADMIN" ||
-    role === "MANAGER" ||
-    roles.includes("ADMIN") ||
-    roles.includes("SYSTEM_ADMIN") ||
-    roles.includes("MANAGER");
   const approvalStatus = (user?.approvalStatus || "").toUpperCase();
   const isPendingTrainer = isTrainer && !isAdmin && approvalStatus !== "APPROVED";
 
