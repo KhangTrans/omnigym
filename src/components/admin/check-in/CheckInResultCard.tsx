@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React from "react";
 import {
   CheckCircle2,
   XCircle,
@@ -69,39 +69,7 @@ export default function CheckInResultCard({
   error,
   isProcessing,
   onReset,
-  autoDismissSeconds = 6,
 }: CheckInResultCardProps) {
-  const [countdown, setCountdown] = useState<number>(autoDismissSeconds);
-  const onResetRef = useRef(onReset);
-
-  useEffect(() => {
-    onResetRef.current = onReset;
-  }, [onReset]);
-
-  // Auto-dismiss countdown khi có kết quả thành công hoặc báo lỗi
-  useEffect(() => {
-    const hasActiveDisplay = Boolean(result?.success || error);
-    if (!hasActiveDisplay) {
-      setCountdown(autoDismissSeconds);
-      return;
-    }
-
-    const duration = error ? 4 : autoDismissSeconds;
-    setCountdown(duration);
-
-    const timer = setTimeout(() => {
-      onResetRef.current();
-    }, duration * 1000);
-
-    const interval = setInterval(() => {
-      setCountdown((prev) => Math.max(0, prev - 1));
-    }, 1000);
-
-    return () => {
-      clearTimeout(timer);
-      clearInterval(interval);
-    };
-  }, [result, error, autoDismissSeconds]);
 
   // Loading state
   if (isProcessing) {
@@ -168,16 +136,16 @@ export default function CheckInResultCard({
           </div>
         </div>
 
-        {/* Action button & countdown */}
-        <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between">
+        {/* Action button */}
+        <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between gap-3">
           <div className="text-[11px] text-zinc-400 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
-            Auto-refresh in: <strong className="text-white tabular-nums">{countdown}s</strong>
+            <span>Scanner paused — click Scan Again to continue</span>
           </div>
           <button
             type="button"
             onClick={onReset}
-            className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-white font-medium text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3 py-1.5 bg-zinc-800 hover:bg-zinc-700 active:scale-[0.98] text-white font-medium text-xs rounded-lg flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Scan Again</span>
@@ -306,18 +274,18 @@ export default function CheckInResultCard({
           </div>
         </div>
 
-        {/* Footer with auto-dismiss progress and action */}
+        {/* Footer requiring manual confirmation before next check-in */}
         <div className="mt-auto pt-3 border-t border-white/[0.08] flex items-center justify-between gap-3">
           <div className="text-[11px] text-zinc-400 flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            Resetting in: <strong className="text-white tabular-nums">{countdown}s</strong>
+            <span>Scanner paused — click Continue for next check-in</span>
           </div>
           <button
             type="button"
             onClick={onReset}
-            className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 font-semibold text-xs rounded-lg flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
           >
-            <span>Next Scan</span>
+            <span>Continue</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
