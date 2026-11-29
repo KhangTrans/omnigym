@@ -150,6 +150,15 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function unwrapProfile(data: unknown): User | null {
+  if (!data || typeof data !== "object") return null;
+  const record = data as { profile?: unknown; id?: unknown };
+  const candidate = (record.profile && typeof record.profile === "object"
+    ? record.profile
+    : record) as User;
+  return candidate && candidate.id ? candidate : null;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isSignedIn, setIsSignedIn] = useState(false);
@@ -208,8 +217,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           authFetch("/api/auth/profile")
             .then(async (res) => {
               if (res.ok) {
-                const profile = await res.json().catch(() => null);
-                if (profile && profile.id) {
+                const raw = await res.json().catch(() => null);
+                const profile = unwrapProfile(raw);
+                if (profile) {
                   localStorage.setItem("omnigym_user", JSON.stringify(profile));
                   setUser(profile);
                   setIsSignedIn(true);
@@ -271,8 +281,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .then(async (res) => {
           if (cancelled) return;
           if (res.ok) {
-            const profile = await res.json().catch(() => null);
-            if (profile && profile.id) {
+            const raw = await res.json().catch(() => null);
+            const profile = unwrapProfile(raw);
+            if (profile) {
               localStorage.setItem("omnigym_user", JSON.stringify(profile));
               setUser(profile);
               setIsSignedIn(true);

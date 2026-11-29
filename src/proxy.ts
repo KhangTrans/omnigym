@@ -77,22 +77,25 @@ export default async function proxy(request: NextRequest) {
       });
 
       if (res.ok) {
-        const profile = (await res.json().catch(() => null)) as {
+        const data = (await res.json().catch(() => null)) as {
           role?: string;
           roles?: string[];
+          profile?: { role?: string; roles?: string[] };
         } | null;
+        const profile = data?.profile ?? data;
 
         if (profile) {
           const roles = extractRoles(profile);
-
-          if ((isAdminRoute || isStaffRoute) && ![...ADMIN_ALLOWED_ROLES].some((r) => roles.has(r))) {
-            return NextResponse.redirect(new URL(getFallbackRoute(roles), request.url));
-          }
-          if (isManagerRoute && ![...MANAGER_ALLOWED_ROLES].some((r) => roles.has(r))) {
-            return NextResponse.redirect(new URL(getFallbackRoute(roles), request.url));
-          }
-          if (isTrainerRoute && ![...TRAINER_ALLOWED_ROLES].some((r) => roles.has(r))) {
-            return NextResponse.redirect(new URL(getFallbackRoute(roles), request.url));
+          if (roles.size > 0) {
+            if ((isAdminRoute || isStaffRoute) && ![...ADMIN_ALLOWED_ROLES].some((r) => roles.has(r))) {
+              return NextResponse.redirect(new URL(getFallbackRoute(roles), request.url));
+            }
+            if (isManagerRoute && ![...MANAGER_ALLOWED_ROLES].some((r) => roles.has(r))) {
+              return NextResponse.redirect(new URL(getFallbackRoute(roles), request.url));
+            }
+            if (isTrainerRoute && ![...TRAINER_ALLOWED_ROLES].some((r) => roles.has(r))) {
+              return NextResponse.redirect(new URL(getFallbackRoute(roles), request.url));
+            }
           }
         }
       } else if ((res.status === 401 || res.status === 403) && !refreshToken) {
