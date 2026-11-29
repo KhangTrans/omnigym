@@ -18,6 +18,8 @@ import {
   Eye,
   CalendarDays,
   Crown,
+  Dumbbell,
+  Clock3,
 } from "lucide-react";
 import { useToast } from "@/components/ToastProvider";
 import { useAuth } from "@/app/AuthProvider";
@@ -242,6 +244,7 @@ export default function TrainerManagement() {
       value: "PENDING",
       label: "Pending",
       color: "text-amber-400",
+      icon: <Clock3 className="w-3.5 h-3.5 text-amber-400 shrink-0" />,
     },
     {
       value: "REJECTED",
@@ -274,6 +277,7 @@ export default function TrainerManagement() {
       value: "JUNIOR",
       label: "Junior",
       color: "text-emerald-300",
+      icon: <Dumbbell className="w-3.5 h-3.5 text-emerald-400 shrink-0" />,
     },
   ];
 
@@ -615,17 +619,18 @@ export default function TrainerManagement() {
                         {/* Cấp bậc (Level) */}
                         <td className="py-3 px-2.5 text-center whitespace-nowrap">
                           {pt.trainerTier === "MASTER" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold border bg-purple-500/10 border-purple-500/25 text-purple-300 whitespace-nowrap">
+                            <span className="inline-flex w-[88px] items-center justify-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold border bg-purple-500/10 border-purple-500/25 text-purple-300 whitespace-nowrap">
                               <Crown className="w-3 h-3 text-purple-400 shrink-0" />
                               <span>Master</span>
                             </span>
                           ) : pt.trainerTier === "SENIOR" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold border bg-blue-500/10 border-blue-500/25 text-blue-300 whitespace-nowrap">
+                            <span className="inline-flex w-[88px] items-center justify-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold border bg-blue-500/10 border-blue-500/25 text-blue-300 whitespace-nowrap">
                               <Award className="w-3 h-3 text-blue-400 shrink-0" />
                               <span>Senior</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold border bg-emerald-500/10 border-emerald-500/25 text-emerald-300 whitespace-nowrap">
+                            <span className="inline-flex w-[88px] items-center justify-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold border bg-emerald-500/10 border-emerald-500/25 text-emerald-300 whitespace-nowrap">
+                              <Dumbbell className="w-3 h-3 text-emerald-400 shrink-0" />
                               <span>Junior</span>
                             </span>
                           )}
@@ -657,16 +662,17 @@ export default function TrainerManagement() {
                         {/* Profile approval status */}
                         <td className="py-3 px-2.5 text-center whitespace-nowrap">
                           {pt.approvalStatus === "APPROVED" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border bg-emerald-500/10 border-emerald-500/20 text-emerald-400 whitespace-nowrap">
+                            <span className="inline-flex w-[88px] items-center justify-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border bg-emerald-500/10 border-emerald-500/20 text-emerald-400 whitespace-nowrap">
                               <ShieldCheck className="w-3 h-3 shrink-0" />
                               <span>Approved</span>
                             </span>
                           ) : pt.approvalStatus === "PENDING" ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border bg-amber-500/10 border-amber-500/20 text-amber-400 whitespace-nowrap">
+                            <span className="inline-flex w-[88px] items-center justify-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border bg-amber-500/10 border-amber-500/20 text-amber-400 whitespace-nowrap">
+                              <Clock3 className="w-3 h-3 shrink-0" />
                               <span>Pending</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border bg-rose-500/10 border-rose-500/20 text-rose-400 whitespace-nowrap">
+                            <span className="inline-flex w-[88px] items-center justify-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium border bg-rose-500/10 border-rose-500/20 text-rose-400 whitespace-nowrap">
                               <XCircle className="w-3 h-3 shrink-0" />
                               <span>Rejected</span>
                             </span>
