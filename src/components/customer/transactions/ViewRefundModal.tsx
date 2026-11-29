@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -9,8 +9,9 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { api } from "@/lib/api-client";
 import { formatCurrency, formatDateTime } from "@/lib/format";
-import { PurchasedPackageItem } from "./types";
+import { PurchasedPackageItem, RefundRequestInfo } from "./types";
 import {
   Clock,
   CheckCircle2,
@@ -18,7 +19,6 @@ import {
   AlertCircle,
   Building2,
   FileText,
-  RotateCcw,
   Receipt,
   X,
 } from "lucide-react";
@@ -37,10 +37,48 @@ export function ViewRefundModal({
   onResubmit,
 }: ViewRefundModalProps) {
   const [showImagePreview, setShowImagePreview] = useState<boolean>(false);
+  const [refundDetail, setRefundDetail] = useState<RefundRequestInfo | null>(null);
+
+  useEffect(() => {
+    const refundId = packageItem?.refundRequest?.id;
+
+    if (!isOpen || !refundId) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const fetchRefundDetail = async () => {
+      setRefundDetail(null);
+
+      try {
+        const response = await api.get<
+          RefundRequestInfo | { data: RefundRequestInfo }
+        >(`/api/payments/refund-requests/${refundId}`);
+
+        if (cancelled) return;
+
+        const detail =
+          response && "data" in response && response.data
+            ? response.data
+            : (response as RefundRequestInfo);
+
+        setRefundDetail(detail);
+      } catch {
+        // Keep the already-loaded package data as a graceful fallback.
+      }
+    };
+
+    void fetchRefundDetail();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, packageItem?.refundRequest?.id]);
 
   if (!packageItem || !packageItem.refundRequest) return null;
 
-  const rf = packageItem.refundRequest;
+  const rf = refundDetail ?? packageItem.refundRequest;
   const status = rf.status;
 
   const originalPrice = rf.originalAmount ?? packageItem.actualPrice ?? 0;
@@ -53,16 +91,22 @@ export function ViewRefundModal({
     packageItem.packageType === "PT"
       ? packageItem.usedSessions === 0
       : (packageItem.workoutSessionsCount || 0) === 0;
-  const canResubmit = status === "REJECTED" && diffDays <= 30 && isUnused;
+  const canResubmit =
+    rf.isResubmittable ??
+    (status === "REJECTED" && diffDays <= 30 && isUnused);
 
   return (
     <>
       <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="max-w-xl w-[95vw] bg-zinc-950 border-zinc-800 text-zinc-100 p-0 overflow-hidden shadow-2xl rounded-2xl">
+        <DialogContent
+          overlayClassName="bg-transparent backdrop-blur-0"
+          showClose={false}
+          className="max-w-xl w-[calc(100vw-1.5rem)] max-h-[calc(100vh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-2xl border-white/[0.1] bg-[#0d121d] p-0 text-white shadow-2xl"
+        >
           {/* Header */}
-          <div className="p-6 pb-4 border-b border-zinc-800/80 bg-zinc-900/40">
+          <div className="border-b border-white/[0.08] bg-transparent p-5 pb-4 sm:p-6 sm:pb-4">
             <DialogHeader>
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-xs font-semibold px-2.5 py-1 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
                   {rf.refundCode}
                 </span>
@@ -97,9 +141,9 @@ export function ViewRefundModal({
           </div>
 
           {/* Scrollable Body */}
-          <div className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+          <div className="min-h-0 space-y-4 overflow-y-auto p-5 sm:p-6">
             {/* 1. Review & Payout Lifecycle Stepper */}
-            <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-4">
+            <div className="bg-transparent border border-white/[0.06] rounded-xl p-4">
               <h4 className="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-3">
                 Review & Payout Lifecycle
               </h4>
@@ -185,7 +229,7 @@ export function ViewRefundModal({
             )}
 
             {/* 2. Financial Breakdown */}
-            <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5 space-y-2 text-xs">
+            <div className="bg-transparent border border-white/[0.06] rounded-xl p-3.5 space-y-2 text-xs">
               <h4 className="font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">Financial Settlement</h4>
               <div className="flex justify-between text-zinc-300">
                 <span>Original Price:</span>
@@ -202,7 +246,7 @@ export function ViewRefundModal({
             </div>
 
             {/* 3. Beneficiary Bank Account */}
-            <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5 space-y-2 text-xs">
+            <div className="bg-transparent border border-white/[0.06] rounded-xl p-3.5 space-y-2 text-xs">
               <h4 className="font-semibold text-zinc-400 uppercase tracking-wider text-[11px] flex items-center gap-1">
                 <Building2 className="w-3.5 h-3.5" /> Beneficiary Bank Account
               </h4>
@@ -223,9 +267,9 @@ export function ViewRefundModal({
             </div>
 
             {/* 4. Reason & Evidence */}
-            <div className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5 space-y-2 text-xs">
+            <div className="bg-transparent border border-white/[0.06] rounded-xl p-3.5 space-y-2 text-xs">
               <h4 className="font-semibold text-zinc-400 uppercase tracking-wider text-[11px]">Reason & Evidence</h4>
-              <p className="text-zinc-300 bg-zinc-950/60 border border-zinc-800/60 rounded-lg p-2.5 whitespace-pre-wrap leading-relaxed">
+              <p className="text-zinc-300 bg-transparent border border-white/[0.06] rounded-lg p-2.5 whitespace-pre-wrap leading-relaxed">
                 {rf.reason}
               </p>
               {rf.proofUrl && (
@@ -244,7 +288,7 @@ export function ViewRefundModal({
                       </span>
                     </button>
                   ) : (
-                    <div className="flex items-center gap-1.5 p-2 bg-zinc-950 border border-zinc-800 rounded-lg text-zinc-300">
+                    <div className="flex items-center gap-1.5 p-2 bg-transparent border border-white/[0.06] rounded-lg text-zinc-300">
                       <FileText className="w-3.5 h-3.5 text-emerald-400" /> Attached Document
                     </div>
                   )}
@@ -254,29 +298,27 @@ export function ViewRefundModal({
           </div>
 
           {/* Footer */}
-          <div className="p-4 border-t border-zinc-800/80 bg-zinc-900/40 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5">
-            {canResubmit && onResubmit ? (
+          <div className="flex shrink-0 flex-col gap-2 border-t border-white/[0.08] bg-transparent p-4 sm:flex-row sm:items-center sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              className="min-h-10 w-full min-w-0 border-white/[0.12] bg-white/[0.04] text-xs text-zinc-300 hover:bg-white/[0.08] hover:text-white sm:w-auto"
+            >
+              Close
+            </Button>
+            {canResubmit && onResubmit && (
               <Button
                 type="button"
                 onClick={() => {
                   onClose();
                   onResubmit(packageItem);
                 }}
-                className="w-full sm:w-auto min-h-[44px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold gap-1.5 cursor-pointer"
+                className="min-h-10 w-full min-w-0 bg-emerald-500 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 sm:w-auto"
               >
-                <RotateCcw className="w-3.5 h-3.5" /> Resubmit Request
+                <span className="truncate">Resubmit Request</span>
               </Button>
-            ) : (
-              <div className="hidden sm:block" />
             )}
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 border-zinc-700 bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs cursor-pointer"
-            >
-              Close
-            </Button>
           </div>
         </DialogContent>
       </Dialog>

@@ -9,13 +9,11 @@ import {
   CheckCircle2,
   AlertCircle,
   XCircle,
-  RotateCcw,
   CreditCard,
   Copy,
   ChevronRight,
   Loader2,
   Calendar,
-  Receipt,
   User,
   ShieldAlert,
 } from "lucide-react";
@@ -289,37 +287,26 @@ export default function PurchasedPackagesTab({
           href={isPT && item.trainer ? `/trainers/${item.trainer.id}` : `/packages`}
           className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-emerald-400 hover:text-emerald-300 text-xs font-semibold border border-zinc-700 transition-colors w-full sm:w-auto"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
           <span>Re-order</span>
         </Link>
       );
     }
 
     if (item.refundRequest) {
-      return (
-        <div className="flex items-center justify-center gap-1.5 w-full sm:w-auto">
+      if (item.refundRequest.status === "REJECTED" && isEligibleForRefund(item)) {
+        return (
           <button
             type="button"
-            onClick={() => setViewRefundPackage(item)}
-            className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-semibold border border-zinc-700 transition-colors w-full sm:w-auto cursor-pointer"
-            title="View refund details and review timeline"
+            onClick={() => setRefundPackage(item)}
+            className="inline-flex min-h-8 max-w-full items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500/20 hover:text-rose-200 cursor-pointer"
+            title="Resubmit refund request"
           >
-            <Receipt className="w-3.5 h-3.5 text-zinc-400" />
-            <span>Refund Info</span>
+            <span>Resubmit</span>
           </button>
-          {item.refundRequest.status === "REJECTED" && isEligibleForRefund(item) && (
-            <button
-              type="button"
-              onClick={() => setRefundPackage(item)}
-              className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 hover:text-rose-200 text-xs font-semibold border border-rose-500/30 transition-colors w-full sm:w-auto cursor-pointer"
-              title="Resubmit refund request"
-            >
-              <RotateCcw className="w-3.5 h-3.5 text-rose-400" />
-              <span>Resubmit</span>
-            </button>
-          )}
-        </div>
-      );
+        );
+      }
+
+      return null;
     }
 
     if (isEligibleForRefund(item)) {
@@ -342,7 +329,6 @@ export default function PurchasedPackagesTab({
           href="/packages"
           className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-emerald-400 hover:text-emerald-300 text-xs font-semibold border border-zinc-700 transition-colors w-full sm:w-auto"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
           <span>Renew</span>
         </Link>
       );
@@ -491,15 +477,15 @@ export default function PurchasedPackagesTab({
       {/* 2. Desktop Table View (>= 768px): Clean, tabular, with horizontal scroll protection */}
       <div className="hidden md:block bg-[#0e131f] border border-white/[0.08] rounded-xl overflow-hidden">
         <div className="overflow-x-auto w-full">
-          <table className="w-full min-w-0 table-fixed text-left text-xs border-collapse">
+          <table className="w-full min-w-[1100px] table-fixed border-collapse text-left text-xs">
             <colgroup>
-              <col className="w-[14%]" />
-              <col className="w-[17%]" />
-              <col className="w-[14%]" />
-              <col className="w-[17%]" />
               <col className="w-[13%]" />
+              <col className="w-[16%]" />
+              <col className="w-[13%]" />
+              <col className="w-[16%]" />
+              <col className="w-[12%]" />
               <col className="w-[14%]" />
-              <col className="w-[11%]" />
+              <col className="w-[16%]" />
             </colgroup>
             <thead>
               <tr className="bg-[#090d14] border-b border-white/[0.08] text-zinc-400 font-medium uppercase tracking-wider text-[10px]">
@@ -646,10 +632,12 @@ export default function PurchasedPackagesTab({
                     </td>
 
                     {/* Column 7: Actions */}
-                    <td className="py-3.5 px-3 sm:px-4 align-middle text-center break-words">
-                      {renderActionButton(item) || (
-                        <span className="text-zinc-600 text-xs whitespace-normal">—</span>
-                      )}
+                    <td className="min-w-0 px-2 py-3.5 text-center align-middle sm:px-3">
+                      <div className="flex min-w-0 flex-wrap items-center justify-center gap-1.5">
+                        {renderActionButton(item) || (
+                          <span className="text-xs text-zinc-600">—</span>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );

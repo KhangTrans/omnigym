@@ -84,10 +84,12 @@ export function DialogTrigger({
 export function DialogContent({
   className,
   children,
+  overlayClassName,
   showClose = true,
 }: {
   className?: string;
   children: React.ReactNode;
+  overlayClassName?: string;
   showClose?: boolean;
 }) {
   const ctx = React.useContext(DialogContext);
@@ -103,7 +105,10 @@ export function DialogContent({
 
   const dialogContent = (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-black/40 backdrop-blur-[2px] animate-fade-in"
+      className={cn(
+        "fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 p-3 backdrop-blur-[2px] animate-fade-in sm:p-6",
+        overlayClassName,
+      )}
       style={{ isolation: "isolate" }}
       onClick={() => ctx.setOpen(false)}
     >

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useCallback, useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -38,7 +38,7 @@ export default function TransactionHistoryTab({
   const isInitialMount = useRef(true);
 
   // Fetch purchased packages and transactions
-  const fetchPurchasedPackages = async () => {
+  const fetchPurchasedPackages = useCallback(async () => {
     setIsLoadingPackages(true);
     try {
       const queryParams: Record<string, string> = {};
@@ -65,7 +65,7 @@ export default function TransactionHistoryTab({
     } finally {
       setIsLoadingPackages(false);
     }
-  };
+  }, [onToast, packageTypeFilter, searchKeyword, statusFilter]);
 
   useEffect(() => {
     if (isInitialMount.current) {
@@ -79,7 +79,7 @@ export default function TransactionHistoryTab({
     }, 350);
 
     return () => clearTimeout(timer);
-  }, [packageTypeFilter, statusFilter, searchKeyword]);
+  }, [fetchPurchasedPackages]);
 
   // Dual filtering
   const filteredPackages = useMemo(() => {
@@ -143,7 +143,7 @@ export default function TransactionHistoryTab({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+        <div className="flex w-full items-center gap-2 sm:w-auto sm:self-auto">
           <button
             type="button"
             onClick={() => {
@@ -151,7 +151,7 @@ export default function TransactionHistoryTab({
               if (onToast) onToast("Data refreshed");
             }}
             disabled={isLoadingPackages}
-            className="refresh-data-button px-3 py-1.5 rounded-lg bg-[#090d14] hover:bg-white/[0.06] text-zinc-300 hover:text-white text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-50 cursor-pointer border border-white/[0.08]"
+            className="refresh-data-button !min-h-9 !flex-1 !px-3 !py-1.5 !text-xs items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/[0.08] bg-[#090d14] font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 sm:!flex-none"
             title="Refresh data"
           >
             <RefreshCw
@@ -164,7 +164,7 @@ export default function TransactionHistoryTab({
 
           <Link
             href="/packages"
-            className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold flex items-center gap-1.5 transition shadow-xs cursor-pointer"
+            className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 shadow-xs transition hover:bg-emerald-400 cursor-pointer sm:flex-none"
           >
             <span>Browse Packages</span>
             <ArrowRight className="w-3.5 h-3.5" />
