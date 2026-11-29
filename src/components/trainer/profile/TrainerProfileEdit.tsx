@@ -126,9 +126,7 @@ export function TrainerProfileEdit() {
         avatarUrl: avatarUrl || undefined,
       });
 
-      toast.success(
-        "Profile saved successfully! An administrator will review your updated information."
-      );
+      toast.success("Profile saved successfully!");
       router.push("/trainer/profile");
     } catch (err: any) {
       toast.error(err.message || "Failed to update profile.");
