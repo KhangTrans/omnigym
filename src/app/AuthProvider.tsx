@@ -138,6 +138,7 @@ export async function authFetch(
 interface AuthContextType {
   user: User | null;
   isSignedIn: boolean;
+  authVerified: boolean;
   loading: boolean;
   login: (userData: User, _accessToken?: string, _refreshToken?: string) => void;
   logout: (options?: { isExpired?: boolean } | boolean | React.MouseEvent) => void;
@@ -152,6 +153,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isSignedIn, setIsSignedIn] = useState(false);
+  const [authVerified, setAuthVerified] = useState(false);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
@@ -177,6 +179,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem("omnigym_refresh_token");
     setUser(null);
     setIsSignedIn(false);
+    setAuthVerified(false);
 
     // Xóa toàn bộ bộ nhớ đệm SWR để tránh rò rỉ dữ liệu giữa các tài khoản khác nhau
     if (typeof window !== "undefined") {
@@ -200,16 +203,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === "omnigym_user") {
         if (e.newValue) {
-          try {
-            const updatedUser = JSON.parse(e.newValue);
-            setUser(updatedUser);
-            setIsSignedIn(true);
-          } catch {
-            // ignore
-          }
+          // Không tin tưởng dữ liệu localStorage bị chỉnh sửa; xác thực lại từ server
+          setAuthVerified(false);
+          authFetch("/api/auth/profile")
+            .then(async (res) => {
+              if (res.ok) {
+                const profile = await res.json().catch(() => null);
+                if (profile && profile.id) {
+                  localStorage.setItem("omnigym_user", JSON.stringify(profile));
+                  setUser(profile);
+                  setIsSignedIn(true);
+                  setAuthVerified(true);
+                }
+              } else if (res.status === 401 || res.status === 403) {
+                localStorage.removeItem("omnigym_user");
+                setUser(null);
+                setIsSignedIn(false);
+                setAuthVerified(false);
+              }
+            })
+            .catch(() => {
+              // ignore
+            });
         } else {
           setUser(null);
           setIsSignedIn(false);
+          setAuthVerified(false);
         }
       }
     };
@@ -257,11 +276,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               localStorage.setItem("omnigym_user", JSON.stringify(profile));
               setUser(profile);
               setIsSignedIn(true);
+              setAuthVerified(true);
             }
           } else if (res.status === 401 || res.status === 403) {
             localStorage.removeItem("omnigym_user");
             setUser(null);
             setIsSignedIn(false);
+            setAuthVerified(false);
             if (typeof window !== "undefined" && !window.location.pathname.startsWith("/login")) {
               router.push("/login?session_expired=true");
             }
@@ -290,6 +311,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("omnigym_user", JSON.stringify(userData));
     setUser(userData);
     setIsSignedIn(true);
+    setAuthVerified(true);
 
     // Xóa bộ nhớ đệm SWR từ phiên người dùng cũ để nạp mới hoàn toàn
     if (typeof window !== "undefined") {
@@ -341,6 +363,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         user,
         isSignedIn,
+        authVerified,
         loading,
         login,
         logout,

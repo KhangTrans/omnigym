@@ -45,7 +45,7 @@ export default function AdminLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isSignedIn, loading, logout } = useAuth();
+  const { user, isSignedIn, authVerified, loading, logout } = useAuth();
   const unreadNotificationCount = useUnreadNotificationCount();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -330,7 +330,10 @@ export default function AdminLayout({
     setCheckinResult(null);
   };
 
-  if (loading || !isSignedIn) {
+  const isAuthorizedAdminPortal =
+    isSignedIn && authVerified && (isManagerOrAdmin || isStaffOnly);
+
+  if (loading || !isAuthorizedAdminPortal) {
     return (
       <GymLoader
         fullScreen
@@ -341,9 +344,15 @@ export default function AdminLayout({
   }
 
   const displayName = user?.fullName || "Administrator";
-  const isStaff = user?.role === "STAFF" || user?.roles?.includes("STAFF");
-  const isManager = user?.role === "MANAGER" || user?.roles?.includes("MANAGER");
-  const displayRole = isStaff ? "Reception Staff" : isManager ? "Branch Manager" : "Admin";
+  const isStaff = isStaffOnly;
+  const isManager = allUserRoles.includes("MANAGER") && !allUserRoles.includes("ADMIN") && !allUserRoles.includes("SYSTEM_ADMIN");
+  const displayRole = isStaff
+    ? "Reception Staff"
+    : isManager
+      ? "Branch Manager"
+      : isManagerOrAdmin
+        ? "Admin"
+        : "Unauthorized";
   const initials = displayName
     .split(" ")
     .filter(Boolean)

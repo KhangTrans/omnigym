@@ -75,7 +75,7 @@ export default function TrainerLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isSignedIn, loading, logout } = useAuth();
+  const { user, isSignedIn, authVerified, loading, logout } = useAuth();
   const unreadChatCount = useUnreadChatCount();
   const unreadNotificationCount = useUnreadNotificationCount();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -121,16 +121,6 @@ export default function TrainerLayout({
     }
   }, [loading, isSignedIn, user, router, pathname]);
 
-  if (loading || !isSignedIn) {
-    return (
-      <GymLoader
-        fullScreen
-        size="lg"
-        label="Checking Personal Trainer access permissions..."
-      />
-    );
-  }
-
   const role = (user?.role || "").toUpperCase();
   const roles = (user?.roles || []).map((r) => r.toUpperCase());
   const isTrainer = role === "TRAINER" || roles.includes("TRAINER");
@@ -141,6 +131,19 @@ export default function TrainerLayout({
     roles.includes("ADMIN") ||
     roles.includes("SYSTEM_ADMIN") ||
     roles.includes("MANAGER");
+  const isAuthorizedTrainerPortal =
+    isSignedIn && authVerified && (isTrainer || isAdmin);
+
+  if (loading || !isAuthorizedTrainerPortal) {
+    return (
+      <GymLoader
+        fullScreen
+        size="lg"
+        label="Checking Personal Trainer access permissions..."
+      />
+    );
+  }
+
   const approvalStatus = (user?.approvalStatus || "").toUpperCase();
   const isPendingTrainer = isTrainer && !isAdmin && approvalStatus !== "APPROVED";
 
