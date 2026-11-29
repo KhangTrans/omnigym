@@ -2,6 +2,7 @@ import { io, Socket } from "socket.io-client";
 
 let chatSocket: Socket | null = null;
 let currentUserKey: string | null = null;
+let chatServerDisconnected = false;
 
 function getCurrentUserKey(): string | null {
   if (typeof window === "undefined") return null;
@@ -33,7 +34,7 @@ export function getChatSocket(): Socket | null {
 
   // Tái sử dụng socket instance đã có nếu user không đổi
   if (chatSocket && currentUserKey === userKey) {
-    if (!chatSocket.connected && !chatSocket.active) {
+    if (!chatSocket.connected && !chatSocket.active && !chatServerDisconnected) {
       chatSocket.connect();
     }
     return chatSocket;
@@ -44,6 +45,7 @@ export function getChatSocket(): Socket | null {
     chatSocket = null;
   }
 
+  chatServerDisconnected = false;
   currentUserKey = userKey;
   const backendUrl =
     process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
@@ -57,6 +59,7 @@ export function getChatSocket(): Socket | null {
   });
 
   chatSocket.on("connect", () => {
+    chatServerDisconnected = false;
     console.log("[Chat Socket] ✅ Đã kết nối WebSocket /chat thành công. Socket ID:", chatSocket?.id);
   });
 
@@ -65,6 +68,9 @@ export function getChatSocket(): Socket | null {
   });
 
   chatSocket.on("disconnect", (reason) => {
+    if (reason === "io server disconnect") {
+      chatServerDisconnected = true;
+    }
     console.log("[Chat Socket] ℹ️ Ngắt kết nối:", reason);
   });
 
@@ -72,6 +78,7 @@ export function getChatSocket(): Socket | null {
 }
 
 export function disconnectChatSocket() {
+  chatServerDisconnected = false;
   if (chatSocket) {
     chatSocket.disconnect();
     chatSocket = null;
@@ -84,6 +91,7 @@ export function disconnectChatSocket() {
 // ==========================================
 let notifSocket: Socket | null = null;
 let currentNotifUserKey: string | null = null;
+let notifServerDisconnected = false;
 
 export function getNotificationSocket(): Socket | null {
   if (typeof window === "undefined") {
@@ -102,7 +110,7 @@ export function getNotificationSocket(): Socket | null {
   }
 
   if (notifSocket && currentNotifUserKey === userKey) {
-    if (!notifSocket.connected && !notifSocket.active) {
+    if (!notifSocket.connected && !notifSocket.active && !notifServerDisconnected) {
       notifSocket.connect();
     }
     return notifSocket;
@@ -113,6 +121,7 @@ export function getNotificationSocket(): Socket | null {
     notifSocket = null;
   }
 
+  notifServerDisconnected = false;
   currentNotifUserKey = userKey;
   const backendUrl =
     process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000";
@@ -126,6 +135,7 @@ export function getNotificationSocket(): Socket | null {
   });
 
   notifSocket.on("connect", () => {
+    notifServerDisconnected = false;
     console.log("[Notification Socket] ✅ Đã kết nối WebSocket /notifications thành công.");
   });
 
@@ -133,10 +143,17 @@ export function getNotificationSocket(): Socket | null {
     console.warn("[Notification Socket] ⚠️ Lỗi kết nối WebSocket:", err.message);
   });
 
+  notifSocket.on("disconnect", (reason) => {
+    if (reason === "io server disconnect") {
+      notifServerDisconnected = true;
+    }
+  });
+
   return notifSocket;
 }
 
 export function disconnectNotificationSocket() {
+  notifServerDisconnected = false;
   if (notifSocket) {
     notifSocket.disconnect();
     notifSocket = null;

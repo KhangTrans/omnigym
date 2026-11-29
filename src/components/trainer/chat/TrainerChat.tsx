@@ -76,6 +76,7 @@ export function TrainerChat() {
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const processedMsgIdsRef = useRef<Set<string>>(new Set());
 
   // 1. Load trainer conversations list
   const loadConversations = useCallback(async () => {
@@ -102,10 +103,13 @@ export function TrainerChat() {
   }, [loadConversations]);
 
   // 2. Load message history when activePartnerId changes
-  const loadMessages = useCallback(async (partnerId: string) => {
+  const loadMessages = useCallback(async (partnerId: string, options?: { silent?: boolean }) => {
     if (!partnerId) return;
+    const silent = options?.silent ?? false;
     try {
-      setIsLoadingMessages(true);
+      if (!silent) {
+        setIsLoadingMessages(true);
+      }
       const data = await chatService.getMessages(partnerId);
       setActivePartner(data.partner);
       setCanChat(data.canChat ?? true);
@@ -129,7 +133,9 @@ export function TrainerChat() {
     } catch (err) {
       console.error(`Error loading messages with partner ${partnerId}:`, err);
     } finally {
-      setIsLoadingMessages(false);
+      if (!silent) {
+        setIsLoadingMessages(false);
+      }
     }
   }, []);
 
@@ -143,7 +149,7 @@ export function TrainerChat() {
   useEffect(() => {
     const handleFocusAutoReload = () => {
       if (activePartnerIdRef.current) {
-        loadMessages(activePartnerIdRef.current);
+        loadMessages(activePartnerIdRef.current, { silent: true });
       }
     };
     window.addEventListener("focus", handleFocusAutoReload);
@@ -168,7 +174,7 @@ export function TrainerChat() {
     const handleConnect = () => {
       socket.emit("join_room", { partnerId: activePartnerIdRef.current });
       if (activePartnerIdRef.current) {
-        loadMessages(activePartnerIdRef.current);
+        loadMessages(activePartnerIdRef.current, { silent: true });
       }
     };
 
@@ -192,6 +198,9 @@ export function TrainerChat() {
         }
       }
 
+      const isDuplicate = processedMsgIdsRef.current.has(msg.id);
+      processedMsgIdsRef.current.add(msg.id);
+
       setConversations((prev) => {
         const next = prev.map((c) =>
           c.partnerId === msg.cusId || c.partnerId === msg.trnId
@@ -202,7 +211,9 @@ export function TrainerChat() {
                 unreadCount:
                   c.partnerId === currentPartnerId
                     ? 0
-                    : c.unreadCount + (msg.senderType === "TRAINER" ? 0 : 1),
+                    : !isDuplicate && msg.senderType !== "TRAINER"
+                    ? c.unreadCount + 1
+                    : c.unreadCount,
               }
             : c
         );
