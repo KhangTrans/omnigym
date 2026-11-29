@@ -3,7 +3,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
-  AlertCircle,
   ChevronRight,
   ChevronLeft,
   ArrowRight,
@@ -73,7 +72,6 @@ export default function TrainerRegistrationWizard() {
 
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -136,7 +134,6 @@ export default function TrainerRegistrationWizard() {
     const file = e.target.files?.[0];
     if (!file) return;
     setIsUploadingAvatar(true);
-    setErrorMsg("");
     try {
       const url = await uploadImage(file, "omnigym/trainers/avatars");
       setAvatarUrl(url);
@@ -145,7 +142,6 @@ export default function TrainerRegistrationWizard() {
       const msg =
         (err instanceof Error ? err.message : String(err)) ||
         "Failed to upload portrait photo.";
-      setErrorMsg(msg);
       toast.error(msg);
     } finally {
       setIsUploadingAvatar(false);
@@ -157,7 +153,6 @@ export default function TrainerRegistrationWizard() {
     const file = e.target.files?.[0];
     if (!file) return;
     setIsUploadingFront(true);
-    setErrorMsg("");
     try {
       const url = await uploadImage(file, "omnigym/trainers/identity");
       setIdentityCardFront(url);
@@ -166,7 +161,6 @@ export default function TrainerRegistrationWizard() {
       const msg =
         (err instanceof Error ? err.message : String(err)) ||
         "Failed to upload ID card front.";
-      setErrorMsg(msg);
       toast.error(msg);
     } finally {
       setIsUploadingFront(false);
@@ -178,7 +172,6 @@ export default function TrainerRegistrationWizard() {
     const file = e.target.files?.[0];
     if (!file) return;
     setIsUploadingBack(true);
-    setErrorMsg("");
     try {
       const url = await uploadImage(file, "omnigym/trainers/identity");
       setIdentityCardBack(url);
@@ -187,7 +180,6 @@ export default function TrainerRegistrationWizard() {
       const msg =
         (err instanceof Error ? err.message : String(err)) ||
         "Failed to upload ID card back.";
-      setErrorMsg(msg);
       toast.error(msg);
     } finally {
       setIsUploadingBack(false);
@@ -224,8 +216,6 @@ export default function TrainerRegistrationWizard() {
     setCertificates((prev) =>
       prev.map((c) => (c.id === id ? { ...c, isUploading: true } : c)),
     );
-    setErrorMsg("");
-
     try {
       const base64 = await new Promise<string>((resolve, reject) => {
         const reader = new FileReader();
@@ -257,7 +247,6 @@ export default function TrainerRegistrationWizard() {
             reason = "Certificate document does not meet validation standards.";
           }
         }
-        setErrorMsg(reason);
         toast.error(reason);
         setCertificates((prev) =>
           prev.map((c) => (c.id === id ? { ...c, isUploading: false } : c)),
@@ -283,7 +272,6 @@ export default function TrainerRegistrationWizard() {
         msg =
           "Server connection error while uploading certificate. Please try again.";
       }
-      setErrorMsg(msg);
       toast.error(msg);
       setCertificates((prev) =>
         prev.map((c) => (c.id === id ? { ...c, isUploading: false } : c)),
@@ -338,15 +326,11 @@ export default function TrainerRegistrationWizard() {
     const trimmedEmail = email.trim().toLowerCase();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
-      setErrorMsg(
-        "Please enter a valid email address before requesting an OTP code.",
-      );
       toast.error("Please enter a valid email address.");
       return;
     }
 
     setOtpLoading(true);
-    setErrorMsg("");
 
     try {
       const res = await fetch("/api/trainers/send-otp", {
@@ -368,7 +352,6 @@ export default function TrainerRegistrationWizard() {
       const msg =
         (err instanceof Error ? err.message : String(err)) ||
         "Failed to send OTP code.";
-      setErrorMsg(msg);
       toast.error(msg);
     } finally {
       setOtpLoading(false);
@@ -378,13 +361,11 @@ export default function TrainerRegistrationWizard() {
   const handleVerifyOtp = async () => {
     const otpCode = otp.join("");
     if (otpCode.length !== 6) {
-      setErrorMsg("Please enter the complete 6-digit OTP code.");
       toast.error("Please enter the complete 6-digit OTP code.");
       return;
     }
 
     setOtpLoading(true);
-    setErrorMsg("");
 
     try {
       const res = await fetch("/api/trainers/verify-otp", {
@@ -407,7 +388,6 @@ export default function TrainerRegistrationWizard() {
       const msg =
         (err instanceof Error ? err.message : String(err)) ||
         "OTP verification failed.";
-      setErrorMsg(msg);
       toast.error(msg);
     } finally {
       setOtpLoading(false);
@@ -448,52 +428,49 @@ export default function TrainerRegistrationWizard() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg("");
 
     if (!fullName.trim()) {
-      setErrorMsg("Please enter your full legal name.");
+      toast.error("Please enter your full legal name.");
       return;
     }
     if (!email.trim()) {
-      setErrorMsg("Please enter an email address.");
+      toast.error("Please enter an email address.");
       return;
     }
     if (!isEmailVerified) {
-      setErrorMsg("Please send OTP and verify your email before submitting.");
       toast.error("Please verify your email via OTP.");
       return;
     }
     if (!phone.trim()) {
-      setErrorMsg("Please enter a contact phone number.");
+      toast.error("Please enter a contact phone number.");
       return;
     }
     if (!password || password.length < 6) {
-      setErrorMsg("Password must be at least 6 characters.");
+      toast.error("Password must be at least 6 characters.");
       return;
     }
 
     if (!parseSpecializationCodes(specialization).length) {
-      setErrorMsg("Please select at least one training specialization.");
+      toast.error("Please select at least one training specialization.");
       return;
     }
 
     if (!avatarUrl.trim()) {
-      setErrorMsg("Please upload a clear front-facing portrait photo.");
+      toast.error("Please upload a clear front-facing portrait photo.");
       return;
     }
 
     if (!isKycVerified) {
-      setErrorMsg("Please complete eKYC identity verification.");
       toast.warning("Please complete eKYC identity verification.");
       return;
     }
     if (identityNumber.trim() && !/^[0-9]{9,12}$/.test(identityNumber.trim())) {
-      setErrorMsg("National ID number is invalid (must be 9 or 12 digits).");
+      toast.error("National ID number is invalid (must be 9 or 12 digits).");
       return;
     }
 
     if (certificates.length === 0) {
-      setErrorMsg(
+      toast.error(
         "Trainer candidates must upload at least one valid fitness certificate.",
       );
       return;
@@ -504,31 +481,31 @@ export default function TrainerRegistrationWizard() {
     for (let i = 0; i < certificates.length; i++) {
       const c = certificates[i];
       if (!c.certificate_name.trim()) {
-        setErrorMsg(`Please enter certificate name for certificate #${i + 1}.`);
+        toast.error(`Please enter certificate name for certificate #${i + 1}.`);
         return;
       }
       if (!c.issuingOrg.trim()) {
-        setErrorMsg(
+        toast.error(
           `Please enter issuing organization for certificate #${i + 1}.`,
         );
         return;
       }
       if (!c.issueDate) {
-        setErrorMsg(`Please select issue date for certificate #${i + 1}.`);
+        toast.error(`Please select issue date for certificate #${i + 1}.`);
         return;
       }
       if (c.issueDate > todayStr) {
-        setErrorMsg("Certificate issue date cannot be in the future.");
+        toast.error("Certificate issue date cannot be in the future.");
         return;
       }
       if (c.expiryDate && c.expiryDate <= c.issueDate) {
-        setErrorMsg("Certificate expiry date must be after issue date.");
+        toast.error("Certificate expiry date must be after issue date.");
         return;
       }
     }
 
     if (!agreeTerms) {
-      setErrorMsg(
+      toast.error(
         "You must certify that all provided information and credentials are true and accurate.",
       );
       return;
@@ -587,7 +564,6 @@ export default function TrainerRegistrationWizard() {
       const msg =
         (err instanceof Error ? err.message : String(err)) ||
         "An error occurred while submitting your application.";
-      setErrorMsg(msg);
       toast.error(msg);
     } finally {
       setLoading(false);
@@ -845,21 +821,6 @@ export default function TrainerRegistrationWizard() {
           </div>
         </div>
 
-        {/* Error notification */}
-        {errorMsg && (
-          <div className="mb-5 sm:mb-6 p-3.5 sm:p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-sm flex items-start gap-3 animate-in fade-in">
-            <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
-            <div>
-              <p className="font-semibold text-red-200">
-                Unable to submit application:
-              </p>
-              <p className="text-xs sm:text-sm mt-0.5 text-red-300/90">
-                {errorMsg}
-              </p>
-            </div>
-          </div>
-        )}
-
         {/* Form Container */}
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="overflow-hidden w-full rounded-2xl">
@@ -928,8 +889,6 @@ export default function TrainerRegistrationWizard() {
                   isUploadingBack={isUploadingBack}
                   backInputRef={backInputRef}
                   onBackFile={handleBackFile}
-                  avatarUrl={avatarUrl}
-                  setAvatarUrl={setAvatarUrl}
                   kycVerified={isKycVerified}
                   setKycVerified={setIsKycVerified}
                 />

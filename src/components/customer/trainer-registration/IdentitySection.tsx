@@ -29,8 +29,6 @@ interface IdentitySectionProps {
   isUploadingBack: boolean;
   backInputRef: React.RefObject<HTMLInputElement | null>;
   onBackFile: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  avatarUrl?: string;
-  setAvatarUrl?: (val: string) => void;
   kycVerified?: boolean;
   setKycVerified?: (val: boolean) => void;
 }
@@ -43,7 +41,6 @@ export function IdentitySection({
   setIdentityCardFront,
   identityCardBack,
   setIdentityCardBack,
-  setAvatarUrl,
   kycVerified: externalKycVerified,
   setKycVerified: externalSetKycVerified,
 }: IdentitySectionProps) {
@@ -84,10 +81,6 @@ export function IdentitySection({
         if (data.backImage && setIdentityCardBack) {
           setIdentityCardBack(data.backImage);
         }
-        if (data.portraitImage && setAvatarUrl) {
-          setAvatarUrl(data.portraitImage);
-        }
-
         toast.success("eKYC verified successfully! Identity information updated.");
         return true;
       } else if (data?.status === "REJECTED") {
@@ -104,7 +97,7 @@ export function IdentitySection({
     } catch {
       return false;
     }
-  }, [setKycVerified, setIdentityNumber, setIdentityCardFront, setIdentityCardBack, setAvatarUrl]);
+  }, [setKycVerified, setIdentityNumber, setIdentityCardFront, setIdentityCardBack]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
