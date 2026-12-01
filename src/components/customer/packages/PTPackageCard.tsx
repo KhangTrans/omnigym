@@ -8,9 +8,17 @@ interface PTPackageCardProps {
   pkg: PackageItem;
   formatVND: (amount: number) => string;
   onSelect?: (pkg: PackageItem) => void;
+  disabled?: boolean;
+  disabledLabel?: string;
 }
 
-export default function PTPackageCard({ pkg, formatVND, onSelect }: PTPackageCardProps) {
+export default function PTPackageCard({
+  pkg,
+  formatVND,
+  onSelect,
+  disabled = false,
+  disabledLabel = "Unavailable",
+}: PTPackageCardProps) {
   const rawBenefits = Array.isArray(pkg.benefits) ? pkg.benefits : [];
   const displayedBenefits = rawBenefits.slice(0, 4);
   const remainingCount = Math.max(0, rawBenefits.length - 4);
@@ -106,10 +114,15 @@ export default function PTPackageCard({ pkg, formatVND, onSelect }: PTPackageCar
           {onSelect ? (
             <button
               type="button"
+              disabled={disabled}
               onClick={() => onSelect(pkg)}
-              className="flex-1 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1 text-center cursor-pointer bg-emerald-500 hover:bg-emerald-400 text-zinc-950"
+              className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-colors flex items-center justify-center gap-1 text-center ${
+                disabled
+                  ? "bg-zinc-800 text-zinc-500 border border-[#232833] cursor-not-allowed"
+                  : "cursor-pointer bg-emerald-500 hover:bg-emerald-400 text-zinc-950"
+              }`}
             >
-              <span>Enroll</span>
+              <span>{disabled ? disabledLabel : "Enroll"}</span>
             </button>
           ) : (
             <Link

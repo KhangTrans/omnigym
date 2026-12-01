@@ -12,8 +12,11 @@ import {
   UserCheck,
   RefreshCw,
   AlertCircle,
+  AlertTriangle,
   Inbox,
 } from "lucide-react";
+import { useAuth } from "@/app/AuthProvider";
+import { useActivePtPackage } from "@/hooks/useActivePtPackage";
 import PTPackageCard from "@/components/customer/packages/PTPackageCard";
 import SelectTrainerModal from "@/components/customer/packages/SelectTrainerModal";
 import PackageFilterTabs, {
@@ -37,6 +40,8 @@ export interface PackageItem {
 }
 
 export default function PackageListPage() {
+  const { isSignedIn } = useAuth();
+  const { activePtPackage, refetch: refetchActivePtPackage } = useActivePtPackage(isSignedIn);
   const [activeTab, setActiveTab] = useState<PackageTabType>("all");
   const [membershipPackages, setMembershipPackages] = useState<PackageItem[]>([]);
   const [ptPackages, setPtPackages] = useState<PackageItem[]>([]);
@@ -61,6 +66,7 @@ export default function PackageListPage() {
   };
 
   const handleRefresh = async () => {
+    refetchActivePtPackage();
     setLoading(true);
     setError(null);
     try {
@@ -485,6 +491,31 @@ export default function PackageListPage() {
             </div>
           </div>
 
+          {activePtPackage && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-xs text-amber-200">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <p className="font-semibold text-amber-300">
+                    You currently have an active 1:1 PT package
+                    {activePtPackage.trainerName ? ` with ${activePtPackage.trainerName}` : ""}
+                  </p>
+                  <p className="text-zinc-300 leading-relaxed">
+                    Current package: <strong>{activePtPackage.packageName}</strong> (
+                    <span className="font-mono">{activePtPackage.remainingSessions}</span> sessions remaining). You can still renew or book another package with{" "}
+                    <strong>{activePtPackage.trainerName || "your current trainer"}</strong>, or wait until it finishes before booking a different trainer.
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/profile?tab=membership"
+                className="shrink-0 px-3.5 py-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-semibold text-xs transition text-center"
+              >
+                View My Package
+              </Link>
+            </div>
+          )}
+
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[1, 2, 3].map((i) => (
@@ -508,7 +539,11 @@ export default function PackageListPage() {
             <div ref={ptCarouselRef} className="flex gap-6 overflow-hidden scroll-smooth pb-1">
               {ptPackages.map((pkg) => (
                 <div key={pkg.id} className="shrink-0 w-[calc(100%-1.5rem)] sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)]">
-                  <PTPackageCard pkg={pkg} formatVND={formatVND} onSelect={(p) => setSelectedPTPackage(p)} />
+                  <PTPackageCard
+                    pkg={pkg}
+                    formatVND={formatVND}
+                    onSelect={(p) => setSelectedPTPackage(p)}
+                  />
                 </div>
               ))}
             </div>

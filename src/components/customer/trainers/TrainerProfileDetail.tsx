@@ -30,6 +30,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/app/AuthProvider";
 import { api } from "@/lib/api-client";
+import { QuickAvailabilityPicker } from "@/components/customer/onboarding/QuickAvailabilityPicker";
+import { useActivePtPackage } from "@/hooks/useActivePtPackage";
 import { cn } from "@/lib/utils";
 import ConfirmPTPackageModal from "@/components/customer/packages/ConfirmPTPackageModal";
 import TrainerReviewModal from "./TrainerReviewModal";
@@ -147,6 +149,7 @@ export default function TrainerProfileDetail({
   const [isNotFound, setIsNotFound] = useState(false);
 
   const [selectedPackage, setSelectedPackage] = useState<PackageItem | null>(null);
+  const { activePtPackage } = useActivePtPackage(isSignedIn);
   const [isCheckingSchedule, setIsCheckingSchedule] = useState(false);
   const [memberSlots, setMemberSlots] = useState<AvailabilitySlot[]>([]);
   const [matchingSlotsCount, setMatchingSlotsCount] = useState<number>(0);
@@ -367,6 +370,10 @@ export default function TrainerProfileDetail({
       (trainer?.trainerTier === "MASTER" ? 18 : trainer?.trainerTier === "SENIOR" ? 14 : 10);
     const isCoachFullyBooked =
       trainer?.isFullyBooked || (trainer?.activeClients ?? 0) >= maxLimit;
+
+    if (activePtPackage?.trainerId && trainerId !== activePtPackage.trainerId) {
+      return;
+    }
 
     if (isCoachFullyBooked) {
       alert("This trainer has reached maximum client capacity. Please select another trainer.");
@@ -832,31 +839,52 @@ export default function TrainerProfileDetail({
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          disabled={isFullyBooked || isCheckingSchedule}
-                          onClick={() => handleSelectPackage(pkg)}
-                          className={`w-full py-2.5 rounded-lg text-xs font-semibold transition-all shadow-xs flex items-center justify-center gap-1.5 ${
-                            isFullyBooked
-                              ? "bg-zinc-800 text-zinc-500 cursor-not-allowed border border-white/[0.05]"
-                              : "bg-emerald-500 hover:bg-emerald-400 text-zinc-950 cursor-pointer"
-                          }`}
-                        >
-                          {isCheckingSchedule && selectedPackage?.id === pkg.id ? (
-                            <>
-                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              <span>Checking schedule...</span>
-                            </>
-                          ) : isFullyBooked ? (
-                            <span>Trainer Fully Booked</span>
-                          ) : (
-                            <>
-                              <span>Select This Package</span>
-                              <ChevronRight className="w-3.5 h-3.5" />
-                            </>
-                          )}
-                        </button>
+                      <div className="space-y-2">
+                        {activePtPackage?.trainerId && trainerId !== activePtPackage.trainerId ? (
+                          <p className="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2.5 py-2 leading-relaxed">
+                            You currently have an active 1:1 PT package with <strong>{activePtPackage.trainerName || "another trainer"}</strong> ({activePtPackage.remainingSessions} sessions left). You can only renew with that trainer until it ends.
+                          </p>
+                        ) : activePtPackage?.trainerId === trainerId ? (
+                          <p className="text-[11px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2.5 py-2 leading-relaxed">
+                            Renewing with your current PT — your new package will start after your active one ({activePtPackage.remainingSessions} sessions left).
+                          </p>
+                        ) : null}
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={
+                              isFullyBooked ||
+                              isCheckingSchedule ||
+                              Boolean(activePtPackage?.trainerId && trainerId !== activePtPackage.trainerId)
+                            }
+                            onClick={() => handleSelectPackage(pkg)}
+                            className={`w-full py-2.5 rounded-lg text-xs font-semibold transition-all shadow-xs flex items-center justify-center gap-1.5 ${
+                              isFullyBooked || (activePtPackage?.trainerId && trainerId !== activePtPackage.trainerId)
+                                ? "bg-zinc-800 text-zinc-500 cursor-not-allowed border border-white/[0.05]"
+                                : "bg-emerald-500 hover:bg-emerald-400 text-zinc-950 cursor-pointer"
+                            }`}
+                          >
+                            {isCheckingSchedule && selectedPackage?.id === pkg.id ? (
+                              <>
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                <span>Checking schedule...</span>
+                              </>
+                            ) : isFullyBooked ? (
+                              <span>Trainer Fully Booked</span>
+                            ) : activePtPackage?.trainerId && trainerId !== activePtPackage.trainerId ? (
+                              <span>Active w/ Other PT</span>
+                            ) : (
+                              <>
+                                <span>
+                                  {activePtPackage?.trainerId === trainerId
+                                    ? "Renew With This PT"
+                                    : "Select This Package"}
+                                </span>
+                                <ChevronRight className="w-3.5 h-3.5" />
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1195,8 +1223,18 @@ export default function TrainerProfileDetail({
               </p>
             </div>
 
-            {/* Saved availability list */}
-            {memberSlots.length > 0 && (
+            {/* Inline quick setup when availability is not set, or saved availability list */}
+            {memberSlots.length === 0 ? (
+              <QuickAvailabilityPicker
+                compact
+                submitLabel="Save Availability & Continue"
+                onSaved={(saved) => {
+                  setMemberSlots(saved.map((s, idx) => ({ id: s.id || String(idx), ...s })));
+                  setShowLowCompatibilityModal(false);
+                  setShowCheckoutModal(true);
+                }}
+              />
+            ) : (
               <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.07] space-y-2 text-xs">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
                   Your Saved Available Hours:
@@ -1219,28 +1257,41 @@ export default function TrainerProfileDetail({
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            {memberSlots.length === 0 ? (
               <button
                 type="button"
                 onClick={() => {
                   setShowLowCompatibilityModal(false);
-                  router.push("/profile?tab=availability");
-                }}
-                className="min-h-[44px] sm:min-h-0 py-2.5 px-4 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.04] text-zinc-200 hover:text-white font-medium text-xs text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <span>Update Availability</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => {
-                  setShowLowCompatibilityModal(false);
                   setShowCheckoutModal(true);
                 }}
-                className="min-h-[44px] sm:min-h-0 py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs text-center transition-all cursor-pointer"
+                className="w-full min-h-[44px] sm:min-h-0 py-2.5 px-4 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.04] text-zinc-400 hover:text-zinc-200 font-medium text-xs text-center transition-all cursor-pointer"
               >
-                <span>Proceed Anyway</span>
+                Skip for now & Proceed Anyway
               </button>
-            </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowLowCompatibilityModal(false);
+                    router.push("/profile?tab=availability");
+                  }}
+                  className="min-h-[44px] sm:min-h-0 py-2.5 px-4 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.04] text-zinc-200 hover:text-white font-medium text-xs text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <span>Update Availability</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => {
+                    setShowLowCompatibilityModal(false);
+                    setShowCheckoutModal(true);
+                  }}
+                  className="min-h-[44px] sm:min-h-0 py-2.5 px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs text-center transition-all cursor-pointer"
+                >
+                  <span>Proceed Anyway</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>,
         document.body

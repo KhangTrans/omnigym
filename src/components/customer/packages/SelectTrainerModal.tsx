@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/app/AuthProvider";
 import { api } from "@/lib/api-client";
+import { QuickAvailabilityPicker } from "@/components/customer/onboarding/QuickAvailabilityPicker";
+import { useActivePtPackage } from "@/hooks/useActivePtPackage";
 import ConfirmPTPackageModal from "./ConfirmPTPackageModal";
 
 export interface TrainerOption {
@@ -99,11 +101,12 @@ export default function SelectTrainerModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedTier, setSelectedTier] = useState<string>("JUNIOR");
+  const [selectedTier, setSelectedTier] = useState<string>("ALL");
   const [confirmingTrainer, setConfirmingTrainer] = useState<TrainerOption | null>(null);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const { activePtPackage } = useActivePtPackage(isOpen && isSignedIn);
 
   useEffect(() => {
     setMounted(true);
@@ -173,8 +176,8 @@ export default function SelectTrainerModal({
       return false;
     }
 
-    // 2. Lọc theo tab tier (3 tier: JUNIOR, SENIOR, MASTER)
-    if (!requiredTier && t.trainerTier !== selectedTier) {
+    // 2. Lọc theo tab tier (ALL, JUNIOR, SENIOR, MASTER)
+    if (!requiredTier && selectedTier !== "ALL" && t.trainerTier !== selectedTier) {
       return false;
     }
 
@@ -206,6 +209,10 @@ export default function SelectTrainerModal({
   const handleSelectTrainer = async (trainer: TrainerOption) => {
     if (!isSignedIn) {
       router.push(`/login?redirect=/packages?packageId=${packageItem.id}&trainerId=${trainer.id}`);
+      return;
+    }
+
+    if (activePtPackage?.trainerId && trainer.id !== activePtPackage.trainerId) {
       return;
     }
 
@@ -398,10 +405,11 @@ export default function SelectTrainerModal({
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-500" />
               </div>
 
-              {/* If package does not specify tier, show 3 tiers */}
+              {/* If package does not specify tier, show All Trainers + 3 tiers */}
               {!requiredTier ? (
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
                   {[
+                    { id: "ALL", label: "All Trainers" },
                     { id: "JUNIOR", label: "Junior Tier (Up to 10 clients)" },
                     { id: "SENIOR", label: "Senior Tier (Up to 14 clients)" },
                     { id: "MASTER", label: "Master Tier (Up to 18 clients)" },
@@ -429,6 +437,32 @@ export default function SelectTrainerModal({
                 </div>
               )}
             </div>
+
+            {/* Active 1:1 PT package guard banner */}
+            {activePtPackage && (
+              <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="space-y-0.5">
+                    <p className="font-bold text-amber-300">
+                      You currently have an active 1:1 PT package
+                      {activePtPackage.trainerName ? ` with ${activePtPackage.trainerName}` : ""}
+                    </p>
+                    <p className="text-[11px] text-zinc-300 leading-relaxed">
+                      <strong>{activePtPackage.packageName}</strong> ({activePtPackage.remainingSessions} sessions remaining). You can still renew with{" "}
+                      <strong>{activePtPackage.trainerName || "your current trainer"}</strong>, while other trainers are locked until your current package ends.
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href="/profile?tab=membership"
+                  onClick={handleClose}
+                  className="shrink-0 px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-semibold text-[11px] transition text-center"
+                >
+                  View Package
+                </Link>
+              </div>
+            )}
 
             {/* Trainers List */}
             <div className="max-h-[50vh] overflow-y-auto space-y-2.5 pr-1 scrollbar-thin scrollbar-thumb-zinc-800">
@@ -475,6 +509,12 @@ export default function SelectTrainerModal({
                       : 10);
                   const isCoachFullyBooked =
                     coach.isFullyBooked || (coach.activeClients ?? 0) >= maxLimit;
+                  const isLockedByOtherActivePt = Boolean(
+                    activePtPackage?.trainerId && coach.id !== activePtPackage.trainerId
+                  );
+                  const isSameActivePt = Boolean(
+                    activePtPackage?.trainerId && coach.id === activePtPackage.trainerId
+                  );
 
                   return (
                     <div
@@ -547,19 +587,21 @@ export default function SelectTrainerModal({
 
                         <button
                           type="button"
-                          disabled={isCoachFullyBooked}
+                          disabled={isCoachFullyBooked || isLockedByOtherActivePt}
                           onClick={() => handleSelectTrainer(coach)}
                           className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
-                            isCoachFullyBooked
+                            isCoachFullyBooked || isLockedByOtherActivePt
                               ? "bg-zinc-800 text-zinc-500 cursor-not-allowed border border-zinc-700/50"
                               : "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-md shadow-emerald-500/20 cursor-pointer"
                           }`}
                         >
                           {isCoachFullyBooked ? (
                             <span>Fully Booked</span>
+                          ) : isLockedByOtherActivePt ? (
+                            <span>Locked</span>
                           ) : (
                             <>
-                              <span>Select Trainer</span>
+                              <span>{isSameActivePt ? "Renew / Select" : "Select Trainer"}</span>
                               <ArrowRight className="w-3.5 h-3.5" />
                             </>
                           )}
@@ -631,8 +673,19 @@ export default function SelectTrainerModal({
               </p>
             </div>
 
-            {/* Saved availability detail */}
-            {memberSlots.length > 0 && (
+            {/* Inline quick setup when availability is not set, or saved availability detail */}
+            {memberSlots.length === 0 ? (
+              <QuickAvailabilityPicker
+                compact
+                submitLabel="Save Availability & Continue"
+                onSaved={(saved) => {
+                  setMemberSlots(saved.map((s, idx) => ({ id: s.id || String(idx), ...s })));
+                  setConfirmingTrainer(pendingTrainer);
+                  setShowWarningModal(false);
+                  setPendingTrainer(null);
+                }}
+              />
+            ) : (
               <div className="p-3.5 rounded-xl bg-[#090d14] border border-white/[0.07] space-y-2 text-xs">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
                   Your saved availability:
@@ -655,30 +708,44 @@ export default function SelectTrainerModal({
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            {memberSlots.length === 0 ? (
               <button
                 type="button"
-                onClick={() => {
-                  setShowWarningModal(false);
-                  onClose();
-                  router.push("/profile?tab=availability");
-                }}
-                className="py-3 px-4 rounded-xl border border-zinc-700 bg-zinc-800/80 hover:bg-zinc-800 text-zinc-200 hover:text-white font-bold text-xs text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <span>Update Availability</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-              <button
                 onClick={() => {
                   setConfirmingTrainer(pendingTrainer);
                   setShowWarningModal(false);
                   setPendingTrainer(null);
                 }}
-                className="py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 font-black text-xs text-center transition-all shadow-md shadow-amber-500/20 cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl border border-zinc-800 bg-zinc-900/60 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 font-semibold text-xs text-center transition-all cursor-pointer"
               >
-                <span>Proceed Anyway</span>
+                Skip for now & Proceed Anyway
               </button>
-            </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowWarningModal(false);
+                    onClose();
+                    router.push("/profile?tab=availability");
+                  }}
+                  className="py-3 px-4 rounded-xl border border-zinc-700 bg-zinc-800/80 hover:bg-zinc-800 text-zinc-200 hover:text-white font-bold text-xs text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <span>Update Availability</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => {
+                    setConfirmingTrainer(pendingTrainer);
+                    setShowWarningModal(false);
+                    setPendingTrainer(null);
+                  }}
+                  className="py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 font-black text-xs text-center transition-all shadow-md shadow-amber-500/20 cursor-pointer"
+                >
+                  <span>Proceed Anyway</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

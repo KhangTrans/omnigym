@@ -58,7 +58,11 @@ const STEPS = [
   },
 ];
 
-export default function AssessmentWizard() {
+export default function AssessmentWizard({
+  onSuccess,
+}: {
+  onSuccess?: () => void;
+} = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const returnUrl = searchParams.get("returnUrl");
@@ -468,12 +472,18 @@ export default function AssessmentWizard() {
         setSubmitSuccess(true);
         setHasCompletedBefore(true);
         toast.success(
-          returnUrl
-            ? "Health profile saved successfully! Redirecting you back..."
-            : "Initial physical assessment saved to your personal profile successfully!"
+          onSuccess
+            ? "Health & Fitness Assessment saved successfully!"
+            : returnUrl
+              ? "Health profile saved successfully! Redirecting you back..."
+              : "Initial physical assessment saved to your personal profile successfully!"
         );
 
-        if (returnUrl) {
+        if (onSuccess) {
+          setTimeout(() => {
+            onSuccess();
+          }, 1200);
+        } else if (returnUrl) {
           setTimeout(() => {
             router.push(returnUrl);
           }, 1500);
@@ -522,7 +532,16 @@ export default function AssessmentWizard() {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          {returnUrl ? (
+          {onSuccess ? (
+            <button
+              type="button"
+              onClick={onSuccess}
+              className="flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400 cursor-pointer shadow-xs"
+            >
+              Back to Profile Setup
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          ) : returnUrl ? (
             <button
               type="button"
               onClick={() => router.push(returnUrl)}
