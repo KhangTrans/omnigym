@@ -34,7 +34,7 @@ export function TrainerLessonPlans() {
     async function fetchLessonPlans() {
       try {
         setLoading(true);
-        const json = await api.get<any>("/api/workout-plans/my-plans");
+        const json = await api.get<any>("/api/workout-plans/my-plans?limit=100");
 
         if (json?.data && Array.isArray(json.data)) {
           const mapped: UiLessonPlanItem[] = json.data.map((item: any) => ({

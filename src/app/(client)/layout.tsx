@@ -28,6 +28,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import CheckInQrModal from "@/components/customer/CheckInQrModal";
+import { CustomerOnboardingModal } from "@/components/customer/onboarding/CustomerOnboardingModal";
 import { GymLoader } from "@/components/ui/gym-loader";
 import { useUnreadChatCount } from "@/hooks/useUnreadChatCount";
 import { useUnreadNotificationCount } from "@/hooks/useUnreadNotificationCount";
@@ -768,6 +769,14 @@ export default function ClientLayout({
         isOpen={isQrModalOpen}
         onClose={() => setIsQrModalOpen(false)}
         onOpenHistory={() => router.push("/profile?tab=check-in-history")}
+      />
+
+      {/* First-login / Incomplete Profile Onboarding Modal */}
+      <CustomerOnboardingModal
+        userId={user?.id ? String(user.id) : undefined}
+        userName={user?.fullName}
+        isSignedIn={isSignedIn}
+        isCustomer={!isTrainer && !isAdminOrStaff}
       />
     </div>
   );
