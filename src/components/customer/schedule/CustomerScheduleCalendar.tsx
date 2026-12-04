@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Avatar } from "@/components/ops/kit";
 import { cn } from "@/lib/utils";
+import { getGymYMD, getGymOmniDay, addDaysYMD } from "@/lib/format";
 
 export interface ScheduledExercise {
   id: string;
@@ -179,15 +180,13 @@ export function CustomerScheduleCalendar({
       isToday: boolean;
     }> = [];
 
-    const base = new Date(startDate);
-    const todayStr = formatLocalDate(new Date());
+    const todayStr = getGymYMD(new Date());
 
     for (let i = 0; i < numDays; i++) {
-      const d = new Date(base);
-      d.setDate(base.getDate() + i);
-      const dateStr = formatLocalDate(d);
-      const jsDay = d.getDay();
-      const omniDay = jsDay === 0 ? 8 : jsDay + 1;
+      const dateStr = addDaysYMD(startDate, i);
+      const d = new Date(`${dateStr}T00:00:00.000+07:00`);
+      const omniDay = getGymOmniDay(d);
+      const dayNum = Number(dateStr.slice(8, 10));
       const dayLabel =
         omniDay === 8
           ? "Sun"

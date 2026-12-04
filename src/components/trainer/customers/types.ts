@@ -27,5 +27,6 @@ export interface MyTrainerCustomer {
   lastSessionDate: string | null;
   latestWeight: number | null;
   phone?: string;
+  hasCompletedAssessment?: boolean;
   additionalPackages?: AdditionalPackageItem[];
 }

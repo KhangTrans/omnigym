@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { authFetch } from "@/app/AuthProvider";
 import { toast } from "@/lib/toast";
-import { formatDate } from "@/lib/format";
+import { formatDate, getGymOmniDay } from "@/lib/format";
 import type {
   CustomerAvailabilitySlot,
   WorkoutSessionItem,
@@ -33,10 +33,9 @@ export const DAY_NAME_MAP: Record<number, string> = {
 
 export function getDayOfWeekNumber(dateStr: string): number {
   if (!dateStr) return 2;
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const date = new Date(y, m - 1, d);
-  const jsDay = date.getDay();
-  return jsDay === 0 ? 8 : jsDay + 1;
+  const date = new Date(`${dateStr}T00:00:00.000+07:00`);
+  if (isNaN(date.getTime())) return 2;
+  return getGymOmniDay(date);
 }
 
 interface UseScheduleSessionProps {

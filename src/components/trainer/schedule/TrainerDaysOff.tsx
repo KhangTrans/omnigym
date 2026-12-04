@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { getGymYMD } from "@/lib/format";
 
 export function TrainerDaysOff() {
   const week = [
@@ -22,7 +23,7 @@ export function TrainerDaysOff() {
   ];
   const [off, setOff] = useState<string[]>(["Sunday"]);
   const [history, setHistory] = useState<{ id: string; date: string; reason: string; status: string }[]>([]);
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getGymYMD(new Date());
   const [fromDate, setFromDate] = useState<string>(todayStr);
   const [toDate, setToDate] = useState<string>(todayStr);
   const [leaveReason, setLeaveReason] = useState<string>("");

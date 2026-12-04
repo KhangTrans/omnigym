@@ -64,6 +64,7 @@ export interface CustomerProfile {
   rawGoalText?: string;
   targetWeightKg?: number;
   hasAssessment?: boolean;
+  hasCompletedAssessment?: boolean;
   availableDays: AvailableDayItem[];
   activePackage?: ActivePackageItem;
   recommendedDurationWeeks?: number;

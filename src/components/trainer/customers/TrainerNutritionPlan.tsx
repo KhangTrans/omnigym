@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 
-import { Field, OPage, Panel } from "@/components/ops/kit";
+import { ButtonLink, Field, OPage, Panel } from "@/components/ops/kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -266,6 +266,44 @@ export function TrainerNutritionPlan() {
       setIsSubmitting(false);
     }
   };
+
+  const hasCompletedAssessment = profile
+    ? (profile.hasCompletedAssessment ??
+        Boolean(assessment?.medicalHistory && assessment?.fitnessGoals))
+    : true;
+
+  if (profile && !hasCompletedAssessment) {
+    return (
+      <OPage
+        area="trainer"
+        title="Diet & Nutrition Regimen Setup"
+        parent={{
+          label: customerName,
+          to: `/trainer/customers/${customerId}`,
+        }}
+      >
+        <div className="flex flex-col items-center justify-center py-16 px-4 text-center max-w-lg mx-auto">
+          <div className="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/25 flex items-center justify-center mb-4 text-amber-400">
+            <AlertTriangle className="w-6 h-6" />
+          </div>
+          <h2 className="text-lg font-semibold text-white mb-2">
+            Health Assessment Pending
+          </h2>
+          <p className="text-sm text-zinc-400 mb-6 leading-relaxed">
+            {customerName} has not completed their initial health assessment yet. Creating a nutrition plan is locked until they submit their medical history and dietary survey.
+          </p>
+          <ButtonLink
+            to="/trainer/customers/$id"
+            params={{ id: customerId || "" }}
+            variant="outline"
+            className="text-sm"
+          >
+            Back to Client Profile
+          </ButtonLink>
+        </div>
+      </OPage>
+    );
+  }
 
   return (
     <OPage

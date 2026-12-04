@@ -28,6 +28,11 @@ import {
   Loader2,
   Info,
 } from "lucide-react";
+import {
+  checkTrainerCompatibility,
+  ContestedSlotItem,
+  ContestedMatchItem,
+} from "@/lib/schedule-compatibility";
 import { useAuth } from "@/app/AuthProvider";
 import { api } from "@/lib/api-client";
 import { QuickAvailabilityPicker } from "@/components/customer/onboarding/QuickAvailabilityPicker";
@@ -115,7 +120,8 @@ interface TrainerPublicSchedule {
     startTime: string;
     endTime: string;
   }>;
-  dayOffs: Array<{
+  contestedSlots?: ContestedSlotItem[];
+  dayOffs?: Array<{
     id: string;
     offDate: string | null;
     dayOfWeek: number | null;
@@ -154,6 +160,14 @@ export default function TrainerProfileDetail({
   const [memberSlots, setMemberSlots] = useState<AvailabilitySlot[]>([]);
   const [matchingSlotsCount, setMatchingSlotsCount] = useState<number>(0);
   const [showLowCompatibilityModal, setShowLowCompatibilityModal] = useState(false);
+  const [showInlinePicker, setShowInlinePicker] = useState(false);
+  const [pendingBusySessions, setPendingBusySessions] = useState<TrainerPublicSchedule["busySessions"]>([]);
+  const [pendingContestedSlots, setPendingContestedSlots] = useState<ContestedSlotItem[]>([]);
+  const [scheduleNotice, setScheduleNotice] = useState<{
+    highCount: number;
+    moderateCount: number;
+    slots: ContestedMatchItem[];
+  } | null>(null);
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [isSubmittingCheckout, setIsSubmittingCheckout] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
@@ -371,17 +385,21 @@ export default function TrainerProfileDetail({
     const isCoachFullyBooked =
       trainer?.isFullyBooked || (trainer?.activeClients ?? 0) >= maxLimit;
 
-    if (activePtPackage?.trainerId && trainerId !== activePtPackage.trainerId) {
+    const isSameActivePt = Boolean(
+      activePtPackage?.trainerId && trainerId === activePtPackage.trainerId
+    );
+    if (activePtPackage?.trainerId && !isSameActivePt) {
       return;
     }
 
-    if (isCoachFullyBooked) {
+    if (isCoachFullyBooked && !isSameActivePt) {
       alert("This trainer has reached maximum client capacity. Please select another trainer.");
       return;
     }
 
     setSelectedPackage(pkg);
     setIsCheckingSchedule(true);
+    setShowInlinePicker(false);
     setCheckoutError(null);
 
     try {
@@ -408,41 +426,33 @@ export default function TrainerProfileDetail({
         console.warn("Unable to load trainer schedule:", err);
       }
 
+      const busySessions = trainerSchedule?.busySessions || [];
+      const contestedSlots = trainerSchedule?.contestedSlots || [];
+      setPendingBusySessions(busySessions);
+      setPendingContestedSlots(contestedSlots);
+
       if (customerSlots.length === 0) {
         setMatchingSlotsCount(0);
+        setScheduleNotice(null);
         setShowLowCompatibilityModal(true);
       } else {
-        let matchCount = 0;
-        const busySessions = trainerSchedule?.busySessions || [];
-        const dayOffs = trainerSchedule?.dayOffs || [];
+        const compat = checkTrainerCompatibility(
+          customerSlots,
+          busySessions,
+          contestedSlots
+        );
+        setMatchingSlotsCount(compat.matchedCount);
+        setScheduleNotice(
+          compat.contestedMatches.length > 0
+            ? {
+                highCount: compat.highContestedCount,
+                moderateCount: compat.moderateContestedCount,
+                slots: compat.contestedMatches,
+              }
+            : null
+        );
 
-        customerSlots.forEach((slot) => {
-          const slotJsDay = slot.dayOfWeek === 8 ? 0 : slot.dayOfWeek - 1;
-          const isRecurringDayOff = dayOffs.some(
-            (d) => d.dayOfWeek !== null && d.dayOfWeek === slotJsDay
-          );
-          if (isRecurringDayOff) return;
-
-          const slotStartMin = timeToMinutes(slot.startTime);
-          const slotEndMin = timeToMinutes(slot.endTime);
-
-          const hasConflict = busySessions.some((b) => {
-            const bDate = new Date(b.startTime);
-            if (bDate.getDay() !== slotJsDay) return false;
-            const bStartMin = bDate.getHours() * 60 + bDate.getMinutes();
-            const bEndDate = new Date(b.endTime);
-            const bEndMin = bEndDate.getHours() * 60 + bEndDate.getMinutes();
-            return Math.max(slotStartMin, bStartMin) < Math.min(slotEndMin, bEndMin);
-          });
-
-          if (!hasConflict) {
-            matchCount++;
-          }
-        });
-
-        setMatchingSlotsCount(matchCount);
-
-        if (matchCount < 2) {
+        if (compat.matchedCount < 2) {
           setShowLowCompatibilityModal(true);
         } else {
           setShowCheckoutModal(true);
@@ -853,13 +863,13 @@ export default function TrainerProfileDetail({
                           <button
                             type="button"
                             disabled={
-                              isFullyBooked ||
+                              (isFullyBooked && activePtPackage?.trainerId !== trainerId) ||
                               isCheckingSchedule ||
                               Boolean(activePtPackage?.trainerId && trainerId !== activePtPackage.trainerId)
                             }
                             onClick={() => handleSelectPackage(pkg)}
                             className={`w-full py-2.5 rounded-lg text-xs font-semibold transition-all shadow-xs flex items-center justify-center gap-1.5 ${
-                              isFullyBooked || (activePtPackage?.trainerId && trainerId !== activePtPackage.trainerId)
+                              (isFullyBooked && activePtPackage?.trainerId !== trainerId) || (activePtPackage?.trainerId && trainerId !== activePtPackage.trainerId)
                                 ? "bg-zinc-800 text-zinc-500 cursor-not-allowed border border-white/[0.05]"
                                 : "bg-emerald-500 hover:bg-emerald-400 text-zinc-950 cursor-pointer"
                             }`}
@@ -869,7 +879,7 @@ export default function TrainerProfileDetail({
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
                                 <span>Checking schedule...</span>
                               </>
-                            ) : isFullyBooked ? (
+                            ) : isFullyBooked && activePtPackage?.trainerId !== trainerId ? (
                               <span>Trainer Fully Booked</span>
                             ) : activePtPackage?.trainerId && trainerId !== activePtPackage.trainerId ? (
                               <span>Active w/ Other PT</span>
@@ -1195,41 +1205,59 @@ export default function TrainerProfileDetail({
               <AlertTriangle className="w-6 h-6" />
             </div>
 
-            <div className="text-center space-y-2">
+            <div className="text-center space-y-1.5">
               <h3 className="text-base font-semibold text-white">
                 {memberSlots.length === 0
-                  ? "Weekly Availability Not Set"
+                  ? "Set Your Schedule"
+                  : showInlinePicker && matchingSlotsCount >= 2
+                  ? "Update Your Weekly Schedule"
                   : "Low Schedule Compatibility"}
               </h3>
-              <p className="text-xs text-zinc-300 leading-relaxed">
-                {memberSlots.length === 0 ? (
-                  <>
-                    You haven&apos;t saved your recurring weekly availability in the system. To avoid scheduling conflicts with Coach <strong>{trainer.fullName}</strong>, we recommend setting up your availability first.
-                  </>
-                ) : (
-                  <>
-                    Your available hours and Coach <strong>{trainer.fullName}</strong>&apos;s working schedule only overlap{" "}
-                    <span className="text-amber-400 font-semibold font-mono tabular-nums">
-                      {matchingSlotsCount} sessions/week
-                    </span>{" "}
-                    (fewer than 2 recommended sessions/week).
-                  </>
-                )}
-              </p>
-              <p className="text-[11px] text-zinc-400">
-                {memberSlots.length === 0
-                  ? "You can still proceed with payment and configure your availability later in your Profile."
-                  : "You may experience scheduling constraints when booking recurring weekly sessions."}
-              </p>
+              {!(showInlinePicker && matchingSlotsCount >= 2) && (
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  {memberSlots.length === 0 ? (
+                    <>
+                      Configure your profile &amp; weekly slots to match with{" "}
+                      <strong className="text-zinc-200">{trainer.fullName}</strong>.
+                    </>
+                  ) : (
+                    <>
+                      Your schedule only matches{" "}
+                      <span className="text-amber-400 font-semibold font-mono tabular-nums">
+                        {matchingSlotsCount} sessions/week
+                      </span>{" "}
+                      with <strong className="text-zinc-200">{trainer.fullName}</strong> (recommended &ge; 2).
+                    </>
+                  )}
+                </p>
+              )}
             </div>
 
-            {/* Inline quick setup when availability is not set, or saved availability list */}
-            {memberSlots.length === 0 ? (
+            {/* Inline quick setup when availability is not set or user clicks Update Availability */}
+            {memberSlots.length === 0 || showInlinePicker ? (
               <QuickAvailabilityPicker
                 compact
-                submitLabel="Save Availability & Continue"
+                initialSlots={memberSlots}
+                submitLabel="Save Availability"
                 onSaved={(saved) => {
-                  setMemberSlots(saved.map((s, idx) => ({ id: s.id || String(idx), ...s })));
+                  const normalized = saved.map((s, idx) => ({ id: s.id || String(idx), ...s }));
+                  setMemberSlots(normalized);
+                  const compat = checkTrainerCompatibility(
+                    normalized,
+                    pendingBusySessions,
+                    pendingContestedSlots
+                  );
+                  setMatchingSlotsCount(compat.matchedCount);
+                  setScheduleNotice(
+                    compat.contestedMatches.length > 0
+                      ? {
+                          highCount: compat.highContestedCount,
+                          moderateCount: compat.moderateContestedCount,
+                          slots: compat.contestedMatches,
+                        }
+                      : null
+                  );
+                  setShowInlinePicker(false);
                   setShowLowCompatibilityModal(false);
                   setShowCheckoutModal(true);
                 }}
@@ -1257,10 +1285,11 @@ export default function TrainerProfileDetail({
               </div>
             )}
 
-            {memberSlots.length === 0 ? (
+            {memberSlots.length === 0 || showInlinePicker ? (
               <button
                 type="button"
                 onClick={() => {
+                  setShowInlinePicker(false);
                   setShowLowCompatibilityModal(false);
                   setShowCheckoutModal(true);
                 }}
@@ -1272,10 +1301,7 @@ export default function TrainerProfileDetail({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={() => {
-                    setShowLowCompatibilityModal(false);
-                    router.push("/profile?tab=availability");
-                  }}
+                  onClick={() => setShowInlinePicker(true)}
                   className="min-h-[44px] sm:min-h-0 py-2.5 px-4 rounded-lg border border-white/[0.08] bg-[#090d14] hover:bg-white/[0.04] text-zinc-200 hover:text-white font-medium text-xs text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <span>Update Availability</span>
@@ -1307,6 +1333,12 @@ export default function TrainerProfileDetail({
         onConfirmCheckout={handleProceedPayment}
         isCheckingOut={isSubmittingCheckout}
         checkoutError={checkoutError}
+        onEditAvailability={() => {
+          setShowCheckoutModal(false);
+          setShowInlinePicker(true);
+          setShowLowCompatibilityModal(true);
+        }}
+        scheduleNotice={scheduleNotice}
       />
 
       {/* TRAINER REVIEW MODAL (UC-63, UC-65) */}

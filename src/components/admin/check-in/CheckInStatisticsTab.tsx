@@ -12,6 +12,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api-client";
+import { getGymYMD } from "@/lib/format";
 import {
   CheckInStatisticsResponse,
   CheckInStatisticsData,
@@ -68,8 +69,8 @@ export default function CheckInStatisticsTab({
         if (customFilters.timeRange === "CUSTOM") {
           const s =
             customFilters.startDate ||
-            new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
-          const e = customFilters.endDate || new Date().toISOString().slice(0, 10);
+            getGymYMD(new Date(Date.now() - 6 * 86400000));
+          const e = customFilters.endDate || getGymYMD(new Date());
           params.append("startDate", s);
           params.append("endDate", e);
         }

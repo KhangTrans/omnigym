@@ -425,7 +425,7 @@ export default function AdminBlogReviewsPage() {
     const trimmed = replyInput.trim();
     if (!selectedReview) return;
     if (trimmed.length < 5) {
-      const msg = "Nội dung phản hồi phải có ít nhất 5 ký tự.";
+      const msg = "Reply content must be at least 5 characters.";
       setReplyError(msg);
       triggerToast(msg, "error");
       return;

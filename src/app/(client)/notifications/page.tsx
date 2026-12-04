@@ -309,7 +309,7 @@ export default function ClientNotificationsPage() {
                   type="button"
                   onClick={(e) => handleDeleteSingle(e, n.id)}
                   className="size-7 rounded-md hover:bg-rose-500/20 text-zinc-600 hover:text-rose-400 flex items-center justify-center shrink-0 opacity-0 group-hover:opacity-100 transition-all cursor-pointer self-center"
-                  title="Xóa thông báo"
+                  title="Delete notification"
                 >
                   <Trash2 className="size-3.5" />
                 </button>

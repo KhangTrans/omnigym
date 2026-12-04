@@ -1,44 +1,36 @@
 import {
+  formatTime as formatGymTime,
+  getGymOmniDay,
+  getGymYMD,
+  GYM_TIMEZONE,
+} from "@/lib/format";
+import {
   PersonalSessionExerciseItem,
   PersonalSessionItem,
   StandardSlotDef,
 } from "./types";
 
-// Format local date YYYY-MM-DD
+// Format HCM date YYYY-MM-DD
 export function formatLocalDate(d: Date): string {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  return getGymYMD(d);
 }
 
 export function getSessionLocalDateStr(isoString: string): string {
-  try {
-    const d = new Date(isoString);
-    return formatLocalDate(d);
-  } catch {
-    return isoString.split("T")[0] || "";
-  }
+  const ymd = getGymYMD(isoString);
+  return ymd || isoString.split("T")[0] || "";
 }
 
-// Format time HH:mm
+// Format time HH:mm in HCM
 export function formatTime(isoString: string): string {
-  try {
-    const d = new Date(isoString);
-    if (isNaN(d.getTime())) return "";
-    return `${String(d.getHours()).padStart(2, "0")}:${String(
-      d.getMinutes()
-    ).padStart(2, "0")}`;
-  } catch {
-    return "";
-  }
+  return formatGymTime(isoString, "");
 }
 
-// Format full readable date
+// Format full readable date in HCM
 export function formatFullDate(isoString: string): string {
   try {
     const d = new Date(isoString);
     return d.toLocaleDateString("en-US", {
+      timeZone: GYM_TIMEZONE,
       weekday: "long",
       month: "short",
       day: "2-digit",
@@ -75,13 +67,9 @@ export function getSessionTimeStatus(
 }
 
 export function getSessionDayOfWeek(isoString: string): number {
-  try {
-    const d = new Date(isoString);
-    const day = d.getDay(); // 0 = Sunday, 1 = Mon...
-    return day === 0 ? 8 : day + 1; // 2..8
-  } catch {
-    return 2;
-  }
+  const d = new Date(isoString);
+  if (isNaN(d.getTime())) return 2;
+  return getGymOmniDay(d); // 2..8
 }
 
 export function getDayOfWeekLabel(dayNum: number): string {

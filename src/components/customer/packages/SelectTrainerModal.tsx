@@ -18,9 +18,15 @@ import {
   AlertTriangle,
   Check,
   Info,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/app/AuthProvider";
 import { api } from "@/lib/api-client";
+import {
+  checkTrainerCompatibility,
+  ContestedSlotItem,
+  ContestedMatchItem,
+} from "@/lib/schedule-compatibility";
 import { QuickAvailabilityPicker } from "@/components/customer/onboarding/QuickAvailabilityPicker";
 import { useActivePtPackage } from "@/hooks/useActivePtPackage";
 import ConfirmPTPackageModal from "./ConfirmPTPackageModal";
@@ -71,13 +77,6 @@ interface BusySession {
   endTime: string;
 }
 
-interface DayOff {
-  id: string;
-  dayOfWeek: number | null;
-  offDate: string | null;
-  reason?: string | null;
-}
-
 const DAY_LABELS: Record<number, string> = {
   2: "Monday",
   3: "Tuesday",
@@ -118,11 +117,21 @@ export default function SelectTrainerModal({
   const [matchingSlotsCount, setMatchingSlotsCount] = useState<number>(0);
   const [pendingTrainer, setPendingTrainer] = useState<TrainerOption | null>(null);
   const [showWarningModal, setShowWarningModal] = useState(false);
+  const [showInlinePicker, setShowInlinePicker] = useState(false);
+  const [pendingBusySessions, setPendingBusySessions] = useState<BusySession[]>([]);
+  const [pendingContestedSlots, setPendingContestedSlots] = useState<ContestedSlotItem[]>([]);
+  const [scheduleNotice, setScheduleNotice] = useState<{
+    highCount: number;
+    moderateCount: number;
+    slots: ContestedMatchItem[];
+  } | null>(null);
 
   const handleClose = () => {
     setConfirmingTrainer(null);
     setPendingTrainer(null);
     setShowWarningModal(false);
+    setShowInlinePicker(false);
+    setScheduleNotice(null);
     setCheckoutError(null);
     setIsCheckingOut(false);
     onClose();
@@ -200,11 +209,6 @@ export default function SelectTrainerModal({
     return name.slice(0, 2).toUpperCase();
   };
 
-  const timeToMinutes = (t: string) => {
-    const [h, m] = t.split(":").map(Number);
-    return (h || 0) * 60 + (m || 0);
-  };
-
   // Bước 1: Khách hàng click "Chọn HLV này" -> Kiểm tra lịch rảnh UC-14.2 & công suất
   const handleSelectTrainer = async (trainer: TrainerOption) => {
     if (!isSignedIn) {
@@ -212,11 +216,14 @@ export default function SelectTrainerModal({
       return;
     }
 
-    if (activePtPackage?.trainerId && trainer.id !== activePtPackage.trainerId) {
+    const isSameActivePt = Boolean(
+      activePtPackage?.trainerId && trainer.id === activePtPackage.trainerId
+    );
+    if (activePtPackage?.trainerId && !isSameActivePt) {
       return;
     }
 
-    if (trainer.isFullyBooked) {
+    if (trainer.isFullyBooked && !isSameActivePt) {
       alert("This trainer has reached their maximum client capacity. Please select another trainer!");
       return;
     }
@@ -224,6 +231,7 @@ export default function SelectTrainerModal({
     setCheckoutError(null);
     setIsCheckingSchedule(true);
     setShowWarningModal(false);
+    setShowInlinePicker(false);
 
     try {
       // 1. Fetch customer availability (UC-14.2)
@@ -238,58 +246,49 @@ export default function SelectTrainerModal({
       }
       setMemberSlots(customerSlots);
 
-      // 2. Fetch trainer 14-day busy schedule
+      // 2. Fetch trainer 14-day busy schedule + contested slots
       let busySessions: BusySession[] = [];
-      let dayOffs: DayOff[] = [];
+      let contestedSlots: ContestedSlotItem[] = [];
       try {
-        const schedRes = await api.get<{ busySessions?: BusySession[]; dayOffs?: DayOff[] }>(
-          `/api/trainers/${trainer.id}/schedule`
-        );
+        const schedRes = await api.get<{
+          busySessions?: BusySession[];
+          contestedSlots?: ContestedSlotItem[];
+        }>(`/api/trainers/${trainer.id}/schedule`);
         busySessions = schedRes?.busySessions || [];
-        dayOffs = schedRes?.dayOffs || [];
+        contestedSlots = schedRes?.contestedSlots || [];
       } catch (err) {
         console.warn("Unable to fetch trainer schedule:", err);
       }
+      setPendingBusySessions(busySessions);
+      setPendingContestedSlots(contestedSlots);
 
-      // 3. Match slots
+      // 3. Match slots using shared HCM schedule compatibility helper
       if (customerSlots.length === 0) {
-        // Customer has not set availability -> trigger warning
         setMatchingSlotsCount(0);
+        setScheduleNotice(null);
         setPendingTrainer(trainer);
         setShowWarningModal(true);
       } else {
-        let matchCount = 0;
-        customerSlots.forEach((slot) => {
-          const slotJsDay = slot.dayOfWeek === 8 ? 0 : slot.dayOfWeek - 1;
-          const isRecurringDayOff = dayOffs.some(
-            (d) => d.dayOfWeek !== null && d.dayOfWeek === slotJsDay
-          );
-          if (isRecurringDayOff) return;
+        const compat = checkTrainerCompatibility(
+          customerSlots,
+          busySessions,
+          contestedSlots
+        );
+        setMatchingSlotsCount(compat.matchedCount);
+        setScheduleNotice(
+          compat.contestedMatches.length > 0
+            ? {
+                highCount: compat.highContestedCount,
+                moderateCount: compat.moderateContestedCount,
+                slots: compat.contestedMatches,
+              }
+            : null
+        );
 
-          const slotStartMin = timeToMinutes(slot.startTime);
-          const slotEndMin = timeToMinutes(slot.endTime);
-
-          const hasConflict = busySessions.some((b: BusySession) => {
-            const bDate = new Date(b.startTime);
-            if (bDate.getDay() !== slotJsDay) return false;
-            const bStartMin = bDate.getHours() * 60 + bDate.getMinutes();
-            const bEndDate = new Date(b.endTime);
-            const bEndMin = bEndDate.getHours() * 60 + bEndDate.getMinutes();
-            return Math.max(slotStartMin, bStartMin) < Math.min(slotEndMin, bEndMin);
-          });
-
-          if (!hasConflict) {
-            matchCount++;
-          }
-        });
-
-        setMatchingSlotsCount(matchCount);
-        if (matchCount < 2) {
-          // Less than 2 matches/week -> trigger warning
+        if (compat.matchedCount < 2) {
           setPendingTrainer(trainer);
           setShowWarningModal(true);
         } else {
-          // 2 or more matches -> straight to confirmation popup
           setConfirmingTrainer(trainer);
         }
       }
@@ -351,6 +350,13 @@ export default function SelectTrainerModal({
         isCheckingOut={isCheckingOut}
         checkoutError={checkoutError}
         onChangeTrainer={() => setConfirmingTrainer(null)}
+        onEditAvailability={() => {
+          setPendingTrainer(confirmingTrainer);
+          setShowInlinePicker(true);
+          setShowWarningModal(true);
+          setConfirmingTrainer(null);
+        }}
+        scheduleNotice={scheduleNotice}
       />
     );
   }
@@ -369,9 +375,19 @@ export default function SelectTrainerModal({
 
         {/* Modal Header */}
         <div className="space-y-2 pr-8">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                <span>Trainer Selection Step</span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span>Trainer Selection Step</span>
+                </div>
+                <Link
+                  href={`/trainer-recommendation?pkgId=${packageItem.id}`}
+                  onClick={handleClose}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 transition-colors"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Not sure? Try AI Coach Match</span>
+                </Link>
               </div>
               <h2 className="text-lg sm:text-xl font-bold text-white leading-tight">
                 Select Your Personal Trainer (PT)
@@ -515,12 +531,13 @@ export default function SelectTrainerModal({
                   const isSameActivePt = Boolean(
                     activePtPackage?.trainerId && coach.id === activePtPackage.trainerId
                   );
+                  const isBlockedFull = isCoachFullyBooked && !isSameActivePt;
 
                   return (
                     <div
                       key={coach.id}
                       className={`p-3.5 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group ${
-                        isCoachFullyBooked
+                        isBlockedFull
                           ? "bg-[#090d14]/60 border-white/[0.04] opacity-60"
                           : "bg-[#090d14] border-white/[0.07] hover:border-white/20"
                       }`}
@@ -587,15 +604,15 @@ export default function SelectTrainerModal({
 
                         <button
                           type="button"
-                          disabled={isCoachFullyBooked || isLockedByOtherActivePt}
+                          disabled={isBlockedFull || isLockedByOtherActivePt}
                           onClick={() => handleSelectTrainer(coach)}
                           className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
-                            isCoachFullyBooked || isLockedByOtherActivePt
+                            isBlockedFull || isLockedByOtherActivePt
                               ? "bg-zinc-800 text-zinc-500 cursor-not-allowed border border-zinc-700/50"
                               : "bg-emerald-500 hover:bg-emerald-600 text-zinc-950 shadow-md shadow-emerald-500/20 cursor-pointer"
                           }`}
                         >
-                          {isCoachFullyBooked ? (
+                          {isBlockedFull ? (
                             <span>Fully Booked</span>
                           ) : isLockedByOtherActivePt ? (
                             <span>Locked</span>
@@ -645,41 +662,59 @@ export default function SelectTrainerModal({
               <AlertTriangle className="w-6 h-6" />
             </div>
 
-            <div className="text-center space-y-2">
+            <div className="text-center space-y-1.5">
               <h3 className="text-base font-semibold text-white">
                 {memberSlots.length === 0
-                  ? "Availability Hours Not Set"
+                  ? "Set Your Schedule"
+                  : showInlinePicker && matchingSlotsCount >= 2
+                  ? "Update Your Weekly Schedule"
                   : "Low Schedule Compatibility"}
               </h3>
-              <p className="text-xs text-zinc-300 leading-relaxed">
-                {memberSlots.length === 0 ? (
-                  <>
-                    You haven't set your weekly available hours in the system yet. To avoid scheduling conflicts with Coach <strong>{pendingTrainer.fullName}</strong>, we recommend setting your availability first.
-                  </>
-                ) : (
-                  <>
-                    Your available hours and Coach <strong>{pendingTrainer.fullName}</strong>'s schedule only match{" "}
-                    <span className="text-amber-400 font-semibold font-mono tabular-nums">
-                      {matchingSlotsCount} slots/week
-                    </span>{" "}
-                    (recommended minimum is 2 slots/week).
-                  </>
-                )}
-              </p>
-              <p className="text-[11px] text-zinc-400">
-                {memberSlots.length === 0
-                  ? "You can still proceed with checkout and update your availability later in your profile."
-                  : "You may encounter difficulties scheduling recurring workout sessions with this trainer."}
-              </p>
+              {!(showInlinePicker && matchingSlotsCount >= 2) && (
+                <p className="text-xs text-zinc-400 leading-relaxed">
+                  {memberSlots.length === 0 ? (
+                    <>
+                      Configure your profile &amp; weekly slots to match with{" "}
+                      <strong className="text-zinc-200">{pendingTrainer.fullName}</strong>.
+                    </>
+                  ) : (
+                    <>
+                      Your schedule only matches{" "}
+                      <span className="text-amber-400 font-semibold font-mono tabular-nums">
+                        {matchingSlotsCount} slots/week
+                      </span>{" "}
+                      with <strong className="text-zinc-200">{pendingTrainer.fullName}</strong> (recommended &ge; 2).
+                    </>
+                  )}
+                </p>
+              )}
             </div>
 
-            {/* Inline quick setup when availability is not set, or saved availability detail */}
-            {memberSlots.length === 0 ? (
+            {/* Inline quick setup when availability is not set or user clicks Update Availability */}
+            {memberSlots.length === 0 || showInlinePicker ? (
               <QuickAvailabilityPicker
                 compact
-                submitLabel="Save Availability & Continue"
+                initialSlots={memberSlots}
+                submitLabel="Save Availability"
                 onSaved={(saved) => {
-                  setMemberSlots(saved.map((s, idx) => ({ id: s.id || String(idx), ...s })));
+                  const normalized = saved.map((s, idx) => ({ id: s.id || String(idx), ...s }));
+                  setMemberSlots(normalized);
+                  const compat = checkTrainerCompatibility(
+                    normalized,
+                    pendingBusySessions,
+                    pendingContestedSlots
+                  );
+                  setMatchingSlotsCount(compat.matchedCount);
+                  setScheduleNotice(
+                    compat.contestedMatches.length > 0
+                      ? {
+                          highCount: compat.highContestedCount,
+                          moderateCount: compat.moderateContestedCount,
+                          slots: compat.contestedMatches,
+                        }
+                      : null
+                  );
+                  setShowInlinePicker(false);
                   setConfirmingTrainer(pendingTrainer);
                   setShowWarningModal(false);
                   setPendingTrainer(null);
@@ -708,10 +743,11 @@ export default function SelectTrainerModal({
               </div>
             )}
 
-            {memberSlots.length === 0 ? (
+            {memberSlots.length === 0 || showInlinePicker ? (
               <button
                 type="button"
                 onClick={() => {
+                  setShowInlinePicker(false);
                   setConfirmingTrainer(pendingTrainer);
                   setShowWarningModal(false);
                   setPendingTrainer(null);
@@ -724,11 +760,7 @@ export default function SelectTrainerModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    setShowWarningModal(false);
-                    onClose();
-                    router.push("/profile?tab=availability");
-                  }}
+                  onClick={() => setShowInlinePicker(true)}
                   className="py-3 px-4 rounded-xl border border-zinc-700 bg-zinc-800/80 hover:bg-zinc-800 text-zinc-200 hover:text-white font-bold text-xs text-center transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <span>Update Availability</span>

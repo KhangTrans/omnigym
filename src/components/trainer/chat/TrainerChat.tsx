@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Send,
   Paperclip,
@@ -28,10 +29,17 @@ import { getChatSocket, getNotificationSocket } from "@/lib/socket";
 import { updateGlobalUnreadChatCount } from "@/hooks/useUnreadChatCount";
 import { useAuth } from "@/app/AuthProvider";
 
+const HEALTH_ASSESSMENT_PROMPT =
+  "Hi! Please complete your initial Health Assessment in your profile so I can review your goals and start scheduling your training sessions.";
+
 export function TrainerChat() {
   const { user } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const partnerIdParam = searchParams.get("partnerId");
+  const promptParam = searchParams.get("prompt");
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
-  const [activePartnerId, setActivePartnerId] = useState<string>("");
+  const [activePartnerId, setActivePartnerId] = useState<string>(partnerIdParam || "");
   const [activePartner, setActivePartner] = useState<ChatPartner | null>(null);
   const activePartnerIdRef = useRef<string>("");
   const activePartnerRef = useRef<ChatPartner | null>(null);
@@ -77,6 +85,7 @@ export function TrainerChat() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const processedMsgIdsRef = useRef<Set<string>>(new Set());
+  const autoSentPromptRef = useRef<string | null>(null);
 
   // 1. Load trainer conversations list
   const loadConversations = useCallback(async () => {
@@ -85,6 +94,7 @@ export function TrainerChat() {
       const list = await chatService.getConversations();
       setConversations(list);
       setActivePartnerId((current) => {
+        if (partnerIdParam) return partnerIdParam;
         if (current) return current;
         if (typeof window !== "undefined" && window.innerWidth >= 640) {
           return list.length > 0 ? list[0].partnerId : "";
@@ -96,7 +106,7 @@ export function TrainerChat() {
     } finally {
       setIsLoadingConversations(false);
     }
-  }, []);
+  }, [partnerIdParam]);
 
   useEffect(() => {
     loadConversations();
@@ -144,6 +154,66 @@ export function TrainerChat() {
       loadMessages(activePartnerId);
     }
   }, [activePartnerId, loadMessages]);
+
+  useEffect(() => {
+    if (partnerIdParam && partnerIdParam !== activePartnerId) {
+      setActivePartnerId(partnerIdParam);
+    }
+  }, [partnerIdParam, activePartnerId]);
+
+  // Auto-send prompt message when navigated from Health Assessment Pending banner
+  useEffect(() => {
+    if (
+      !partnerIdParam ||
+      promptParam !== "health_assessment" ||
+      activePartnerId !== partnerIdParam ||
+      isLoadingMessages ||
+      !canChat ||
+      isReadOnly
+    ) {
+      return;
+    }
+
+    const sendKey = `${partnerIdParam}:${promptParam}`;
+    if (autoSentPromptRef.current === sendKey) return;
+    autoSentPromptRef.current = sendKey;
+
+    (async () => {
+      try {
+        const newMsg = await chatService.sendMessage({
+          partnerId: partnerIdParam,
+          content: HEALTH_ASSESSMENT_PROMPT,
+        });
+        setMessages((prev) => {
+          if (prev.some((m) => m.id === newMsg.id)) return prev;
+          return [...prev, { ...newMsg, isMe: true }];
+        });
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.partnerId === partnerIdParam
+              ? {
+                  ...c,
+                  lastMessage: HEALTH_ASSESSMENT_PROMPT,
+                  lastMessageTime: new Date().toISOString(),
+                }
+              : c
+          )
+        );
+      } catch (err) {
+        console.error("Failed to auto-send health assessment prompt:", err);
+      } finally {
+        router.replace(`/trainer/chat?partnerId=${encodeURIComponent(partnerIdParam)}`);
+      }
+    })();
+  }, [
+    partnerIdParam,
+    promptParam,
+    activePartnerId,
+    isLoadingMessages,
+    canChat,
+    isReadOnly,
+    router,
+  ]);
 
   // 3. Auto-sync on window focus
   useEffect(() => {

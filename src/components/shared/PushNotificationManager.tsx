@@ -165,8 +165,8 @@ export function PushNotificationManager() {
     // 5. [UC-29] Lắng nghe tin nhắn Chat Realtime từ WebSocket (đa kênh: /notifications & /chat)
     const chatSocket = getChatSocket();
     const handleChatMessage = (data: any) => {
-      const bodyText = data.content || (data.attachmentUrl ? "[Hình ảnh đính kèm]" : "Bạn có tin nhắn mới");
-      const title = `💬 Tin nhắn từ ${data.senderName || "OmniGym"}`;
+      const bodyText = data.content || (data.attachmentUrl ? "[Image attachment]" : "You have a new message");
+      const title = `💬 Message from ${data.senderName || "OmniGym"}`;
       const notifId = data.id ? `chat_${data.id}` : `chat_${data.senderId}`;
 
       if (isDuplicateNotif(notifId, title, bodyText)) return;
@@ -183,8 +183,8 @@ export function PushNotificationManager() {
         currentActivePartnerId === data.senderId;
 
       if (!isViewingThisConversation) {
-        const bodyText = data.content || (data.attachmentUrl ? "[Hình ảnh đính kèm]" : "Bạn có tin nhắn mới");
-        const title = `💬 Tin nhắn từ ${data.senderName || "OmniGym"}`;
+        const bodyText = data.content || (data.attachmentUrl ? "[Image attachment]" : "You have a new message");
+        const title = `💬 Message from ${data.senderName || "OmniGym"}`;
         const isTrainer = user?.role === "TRAINER";
         const targetUrl = isTrainer
           ? `/trainer/chat?partnerId=${data.senderId}`

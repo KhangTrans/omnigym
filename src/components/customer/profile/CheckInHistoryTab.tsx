@@ -23,6 +23,12 @@ import {
   } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { GymLoader } from "@/components/ui/gym-loader";
+import {
+  getGymJsDay,
+  getGymMonday,
+  getGymYMD,
+  GYM_TIMEZONE,
+} from "@/lib/format";
 
 export interface CheckInLogItem {
   chkId: string;
@@ -127,7 +133,7 @@ export default function CheckInHistoryTab({
     setPage(1);
 
     const now = new Date();
-    const toISODate = (d: Date) => d.toISOString().split("T")[0];
+    const toISODate = (d: Date) => getGymYMD(d);
 
     if (preset === "all") {
       setStartDate("");
@@ -137,15 +143,12 @@ export default function CheckInHistoryTab({
       setStartDate(todayStr);
       setEndDate(todayStr);
     } else if (preset === "week") {
-      const currentDay = now.getDay();
-      const diffToMonday = currentDay === 0 ? -6 : 1 - currentDay;
-      const monday = new Date(now);
-      monday.setDate(now.getDate() + diffToMonday);
+      const monday = getGymMonday(now);
       setStartDate(toISODate(monday));
       setEndDate(toISODate(now));
     } else if (preset === "month") {
-      const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-      setStartDate(toISODate(firstDay));
+      const firstDayStr = `${toISODate(now).slice(0, 7)}-01`;
+      setStartDate(firstDayStr);
       setEndDate(toISODate(now));
     }
   };
@@ -165,10 +168,7 @@ export default function CheckInHistoryTab({
     try {
       const d = new Date(isoString);
       const now = new Date();
-      const isToday =
-        d.getDate() === now.getDate() &&
-        d.getMonth() === now.getMonth() &&
-        d.getFullYear() === now.getFullYear();
+      const isToday = getGymYMD(d) === getGymYMD(now);
 
       const days = [
         "Sunday",
@@ -179,15 +179,17 @@ export default function CheckInHistoryTab({
         "Friday",
         "Saturday",
       ];
-      const dayOfWeek = days[d.getDay()];
+      const dayOfWeek = days[getGymJsDay(d)];
 
       const dateStr = d.toLocaleDateString("en-US", {
+        timeZone: GYM_TIMEZONE,
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
       });
 
       const timeStr = d.toLocaleTimeString("en-US", {
+        timeZone: GYM_TIMEZONE,
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",

@@ -12,7 +12,7 @@ import { formatDate, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api-client";
 import { PersonalScheduleApiResponse, PersonalSessionItem } from "../calendar/types";
-import { Calendar, Clock, AlertCircle } from "lucide-react";
+import { Calendar, Clock, AlertCircle, Loader2 } from "lucide-react";
 import { GymLoader } from "@/components/ui/gym-loader";
 
 function formatLocalDate(d: Date): string {

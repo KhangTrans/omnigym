@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Sparkles,
@@ -38,6 +38,14 @@ export default function TrainerRecommendationPage() {
   const [loading, setLoading] = useState<boolean>(false);
   const [results, setResults] = useState<RecommendedTrainerItem[] | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [pkgId, setPkgId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const id = new URLSearchParams(window.location.search).get("pkgId");
+      if (id) setPkgId(id);
+    }
+  }, []);
 
   const toggleGoal = (code: FitnessGoalCode) => {
     setSelectedGoals((prev) =>
@@ -119,11 +127,11 @@ export default function TrainerRecommendationPage() {
         </div>
 
         <Link
-          href="/trainers"
+          href={pkgId ? `/packages?pkgId=${pkgId}` : "/trainers"}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#12151b] hover:bg-[#171b22] border border-[#1f232b] text-zinc-300 text-xs font-medium transition shrink-0"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>All Trainers</span>
+          <span>{pkgId ? "Back to Selected Package" : "All Trainers"}</span>
         </Link>
       </div>
 
