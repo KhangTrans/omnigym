@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Navigation, Locate, ExternalLink, MapPin } from "lucide-react";
+import { Navigation, Locate, ExternalLink, MapPin, Loader2 } from "lucide-react";
 import { GymLoader } from "@/components/ui/gym-loader";
 
 export interface BranchLocation {

@@ -28,6 +28,13 @@ import { Button } from "@/components/ui/button";
 import { GymLoader } from "@/components/ui/gym-loader";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import {
+  getGymMonday,
+  getGymEndOfDay,
+  getGymJsDay,
+  getGymYMD,
+  addDaysYMD,
+} from "@/lib/format";
 
 import {
   PersonalSessionItem,
@@ -131,30 +138,23 @@ export function TrainerCalendar() {
     } catch {}
   };
 
-  // Calculate Monday and Sunday of currentDate
+  // Calculate Monday and Sunday of currentDate in HCM
   const weekRange = useMemo(() => {
-    const d = new Date(currentDate);
-    const day = d.getDay(); // 0 = Sun, 1 = Mon...
-    const diffToMonday = day === 0 ? -6 : 1 - day;
-
-    const monday = new Date(d);
-    monday.setDate(d.getDate() + diffToMonday);
-    monday.setHours(0, 0, 0, 0);
-
-    const sunday = new Date(monday);
-    sunday.setDate(monday.getDate() + 6);
-    sunday.setHours(23, 59, 59, 999);
-
+    const monday = getGymMonday(currentDate);
+    const sunday = getGymEndOfDay(
+      new Date(monday.getTime() + 6 * 24 * 60 * 60 * 1000)
+    );
     return { monday, sunday };
   }, [currentDate]);
 
-  // Calculate start & end of month for month view
+  // Calculate start & end of month for month view in HCM
   const monthRange = useMemo(() => {
-    const year = currentDate.getFullYear();
-    const month = currentDate.getMonth();
-
-    const start = new Date(year, month, 1, 0, 0, 0, 0);
-    const end = new Date(year, month + 1, 0, 23, 59, 59, 999);
+    const ymd = getGymYMD(currentDate);
+    const year = Number(ymd.slice(0, 4));
+    const month = Number(ymd.slice(5, 7));
+    const start = new Date(`${year}-${String(month).padStart(2, "0")}-01T00:00:00.000+07:00`);
+    const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const end = new Date(`${year}-${String(month).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}T23:59:59.999+07:00`);
 
     return { start, end };
   }, [currentDate]);
@@ -266,7 +266,7 @@ export function TrainerCalendar() {
         ) || [];
 
       // Check trainer days off
-      const dayOfWeekJs = d.getDay(); // 0=Sun, 1=Mon...
+      const dayOfWeekJs = getGymJsDay(d); // 0=Sun, 1=Mon...
       const isDayOff =
         data?.dayOffs.some(
           (off) =>
@@ -278,9 +278,7 @@ export function TrainerCalendar() {
         date: dateStr,
         dayName: dayNames[i],
         shortName: shortNames[i],
-        displayDate: `${String(d.getMonth() + 1).padStart(2, "0")}/${String(
-          d.getDate()
-        ).padStart(2, "0")}`,
+        displayDate: `${dateStr.slice(5, 7)}/${dateStr.slice(8, 10)}`,
         isToday,
         isDayOff,
         sessions: daySessions,
@@ -321,7 +319,7 @@ export function TrainerCalendar() {
                     ? "bg-emerald-500 text-zinc-950 font-bold shadow-xs"
                     : "text-zinc-400 hover:text-white"
                 )}
-                title="Bàn cờ tuần 7 ngày (Day-Card Grid)"
+                title="7-Day Weekly Grid (Day-Card Grid)"
               >
                 <LayoutGrid className="size-3.5" />
                 <span className="hidden sm:inline">Grid</span>
@@ -335,7 +333,7 @@ export function TrainerCalendar() {
                     ? "bg-emerald-500 text-zinc-950 font-bold shadow-xs"
                     : "text-zinc-400 hover:text-white"
                 )}
-                title="Ma trận 8 ca chuẩn (8-Slot Matrix)"
+                title="8-Slot Matrix"
               >
                 <Table2 className="size-3.5" />
                 <span className="hidden sm:inline">8 Slots</span>

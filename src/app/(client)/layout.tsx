@@ -374,7 +374,7 @@ export default function ClientLayout({
                     <span className="flex-1 truncate">{item.name}</span>
                     {item.href === "/messages" && unreadChatCount > 0 && (
                       <span
-                        title={`${unreadChatCount} tin nhắn chưa đọc`}
+                        title={`${unreadChatCount} unread messages`}
                         className="min-w-[18px] h-4.5 px-1 bg-rose-500 text-white font-semibold text-[9px] rounded-full flex items-center justify-center"
                       >
                         {unreadChatCount > 5 ? "5+" : unreadChatCount}
@@ -384,7 +384,7 @@ export default function ClientLayout({
                     {item.href === "/notifications" &&
                       unreadNotificationCount > 0 && (
                         <span
-                          title={`${unreadNotificationCount} thông báo chưa đọc`}
+                          title={`${unreadNotificationCount} unread notifications`}
                           className="min-w-[18px] h-4.5 px-1.5 bg-rose-500 text-white font-bold text-[10px] rounded-full flex items-center justify-center shrink-0 ml-auto shadow-sm"
                         >
                           {unreadNotificationCount > 99
@@ -625,7 +625,7 @@ export default function ClientLayout({
               <Link
                 href="/notifications"
                 className="relative p-2 rounded-xl text-zinc-400 hover:text-white bg-zinc-900 border border-zinc-800 hover:border-zinc-700 transition-colors flex items-center justify-center cursor-pointer"
-                title="Hòm thư thông báo"
+                title="Notifications"
               >
                 <Bell className="w-4 h-4 text-zinc-300" />
                 {unreadNotificationCount > 0 && (

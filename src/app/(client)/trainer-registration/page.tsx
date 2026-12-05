@@ -1,7 +1,7 @@
 import TrainerRegistrationWizard from "@/components/customer/trainer-registration/TrainerRegistrationWizard";
 
 export const metadata = {
-  title: "Đăng ký trở thành Huấn luyện viên | OmniGym",
+  title: "Become a Personal Trainer | OmniGym",
 };
 
 export default function RegisterTrainerPage() {

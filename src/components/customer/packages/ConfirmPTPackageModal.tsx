@@ -9,10 +9,11 @@ import {
   CreditCard,
   Loader2,
   AlertCircle,
-  ShieldCheck,
+  AlertTriangle,
 } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import { GymLoader } from "@/components/ui/gym-loader";
+import type { ContestedMatchItem } from "@/lib/schedule-compatibility";
 
 export interface ConfirmPTTrainerInfo {
   id: string;
@@ -40,6 +41,12 @@ interface ConfirmPTPackageModalProps {
   isCheckingOut: boolean;
   checkoutError?: string | null;
   onChangeTrainer?: () => void;
+  onEditAvailability?: () => void;
+  scheduleNotice?: {
+    highCount: number;
+    moderateCount: number;
+    slots: ContestedMatchItem[];
+  } | null;
 }
 
 export default function ConfirmPTPackageModal({
@@ -52,6 +59,8 @@ export default function ConfirmPTPackageModal({
   isCheckingOut,
   checkoutError,
   onChangeTrainer,
+  onEditAvailability,
+  scheduleNotice,
 }: ConfirmPTPackageModalProps) {
   const [mounted, setMounted] = useState(false);
 
@@ -187,18 +196,48 @@ export default function ConfirmPTPackageModal({
           </div>
         )}
 
-        <div className="space-y-2">
-          <div className="p-3 rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-xs text-emerald-300 leading-relaxed">
-            Online payment via VietQR powered by <strong>PayOS</strong>. Package activates immediately upon completion.
+        {/* Soft warning for contested slots */}
+        {scheduleNotice && scheduleNotice.slots.length > 0 && (
+          <div
+            className={`p-3 rounded-lg border text-[11px] leading-relaxed flex items-start gap-2 ${
+              scheduleNotice.highCount > 0
+                ? "border-amber-500/30 bg-amber-500/10 text-amber-200"
+                : "border-white/[0.1] bg-white/[0.03] text-zinc-300"
+            }`}
+          >
+            {scheduleNotice.highCount > 0 ? (
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            ) : (
+              <Info className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+            )}
+            <div className="space-y-1.5 flex-1">
+              <div className="font-semibold text-white">
+                {scheduleNotice.highCount > 0
+                  ? "High-Demand Time Slot Notice"
+                  : "Shared Waiting Slot Notice"}
+              </div>
+              <p>
+                {scheduleNotice.highCount > 0
+                  ? `${scheduleNotice.highCount} of your matching slot(s) are also needed by waiting member(s) with limited weekly availability. You can still book, and your coach will coordinate the final schedule.`
+                  : `${scheduleNotice.moderateCount} of your matching slot(s) are also selected by other waiting members. Consider keeping extra backup slots in your availability.`}
+              </p>
+              {onEditAvailability && (
+                <button
+                  type="button"
+                  disabled={isCheckingOut}
+                  onClick={onEditAvailability}
+                  className={`inline-flex items-center gap-1 mt-1 px-2.5 py-1 rounded-md border font-semibold text-[11px] transition-colors cursor-pointer disabled:opacity-50 ${
+                    scheduleNotice.highCount > 0
+                      ? "bg-amber-500/20 hover:bg-amber-500/30 border-amber-500/35 text-amber-200 hover:text-white"
+                      : "bg-white/[0.06] hover:bg-white/[0.12] border-white/[0.15] text-zinc-200 hover:text-white"
+                  }`}
+                >
+                  Edit Availability
+                </button>
+              )}
+            </div>
           </div>
-
-          <div className="p-3 rounded-lg border border-amber-500/20 bg-amber-500/5 text-[11px] text-amber-300/90 leading-relaxed flex items-start gap-2">
-            <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-            <span>
-              <strong className="font-semibold text-white">Physical Safety Notice:</strong> After payment, please complete the quick health assessment (approx. 2 minutes) so your coach can review injury history and unlock session bookings.
-            </span>
-          </div>
-        </div>
+        )}
 
         {/* Action buttons */}
         <div className="space-y-2 pt-1">

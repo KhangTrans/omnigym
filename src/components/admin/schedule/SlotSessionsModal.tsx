@@ -129,7 +129,7 @@ export default function SlotSessionsModal({
                 </span>
               </div>
               <p className="text-xs text-zinc-300 font-semibold mt-0.5">
-                {formatDisplayDate(date)} • <span className="text-emerald-400 font-bold">{timeSlot}</span> ({sessions.length} ca tập)
+                {formatDisplayDate(date)} • <span className="text-emerald-400 font-bold">{timeSlot}</span> ({sessions.length} sessions)
               </p>
             </div>
           </div>
@@ -259,7 +259,7 @@ export default function SlotSessionsModal({
                       className="px-3 py-1.5 bg-zinc-800 hover:bg-emerald-600 hover:text-zinc-950 text-white font-bold text-xs rounded-xl transition-all cursor-pointer flex items-center gap-1.5 shrink-0"
                     >
                       <Eye className="w-3.5 h-3.5" />
-                      <span>Xem chi tiết</span>
+                      <span>View Details</span>
                     </button>
                   </div>
                 </div>

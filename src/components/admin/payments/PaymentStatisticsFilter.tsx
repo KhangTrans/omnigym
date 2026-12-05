@@ -9,6 +9,7 @@ import {
   Clock,
   } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getGymYMD } from "@/lib/format";
 
 export interface FilterState {
   timeRange: string;
@@ -48,13 +49,12 @@ export function PaymentStatisticsFilter({
       timeRange: preset,
     };
     if (preset === "CUSTOM") {
-      const now = new Date();
+      const todayYmd = getGymYMD(new Date());
       if (!updated.startDate) {
-        const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-        updated.startDate = firstDay.toISOString().slice(0, 10);
+        updated.startDate = `${todayYmd.slice(0, 7)}-01`;
       }
       if (!updated.endDate) {
-        updated.endDate = now.toISOString().slice(0, 10);
+        updated.endDate = todayYmd;
       }
     }
     onChange(updated);

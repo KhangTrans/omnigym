@@ -1,6 +1,7 @@
 "use client";
 
 import { Search, Calendar, RotateCcw, Activity } from "lucide-react";
+import { getGymMonday, getGymYMD, addDaysYMD } from "@/lib/format";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
@@ -121,15 +122,8 @@ export function PaymentFilterBar({
               variant="outline"
               size="sm"
               onClick={() => {
-                const now = new Date();
-                const day = now.getDay();
-                const diffToMonday = (day === 0 ? -6 : 1) - day;
-                const monday = new Date(now);
-                monday.setDate(now.getDate() + diffToMonday);
-                const sunday = new Date(monday);
-                sunday.setDate(monday.getDate() + 6);
-                const startOfWeek = monday.toISOString().split("T")[0];
-                const endOfWeek = sunday.toISOString().split("T")[0];
+                const startOfWeek = getGymYMD(getGymMonday(new Date()));
+                const endOfWeek = addDaysYMD(startOfWeek, 6);
                 onChange({ startDate: startOfWeek, endDate: endOfWeek });
               }}
               className="h-8 text-xs px-2.5 bg-[#090d14] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.05] shrink-0 cursor-pointer rounded-lg"
@@ -143,13 +137,12 @@ export function PaymentFilterBar({
               variant="outline"
               size="sm"
               onClick={() => {
-                const now = new Date();
-                const firstDay = new Date(now.getFullYear(), now.getMonth(), 1)
-                  .toISOString()
-                  .split("T")[0];
-                const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0)
-                  .toISOString()
-                  .split("T")[0];
+                const todayYmd = getGymYMD(new Date());
+                const year = Number(todayYmd.slice(0, 4));
+                const month = Number(todayYmd.slice(5, 7));
+                const lastDayNum = new Date(Date.UTC(year, month, 0)).getUTCDate();
+                const firstDay = `${todayYmd.slice(0, 7)}-01`;
+                const lastDay = `${todayYmd.slice(0, 7)}-${String(lastDayNum).padStart(2, "0")}`;
                 onChange({ startDate: firstDay, endDate: lastDay });
               }}
               className="h-8 text-xs px-2.5 bg-[#090d14] border-white/[0.08] text-zinc-300 hover:text-white hover:bg-white/[0.05] shrink-0 cursor-pointer rounded-lg"

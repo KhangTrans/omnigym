@@ -41,94 +41,102 @@ export function CustomerPlateauBanner() {
     return null;
   }
 
-  // Ưu tiên cảnh báo đang ACTIVE/ACKNOWLEDGED trước, nếu không có thì lấy RESOLVED gần nhất
-  const activeAlert =
-    plateauData.alerts.find(
-      (a) => a.alertStatus === "ACTIVE" || a.alertStatus === "ACKNOWLEDGED"
-    ) || plateauData.alerts[0];
-  const isResolved = activeAlert.alertStatus === "RESOLVED";
+  // Ưu tiên danh sách cảnh báo đang ACTIVE/ACKNOWLEDGED; nếu không có thì lấy các bản RESOLVED gần nhất
+  const activeAlerts = plateauData.alerts.filter(
+    (a) => a.alertStatus === "ACTIVE" || a.alertStatus === "ACKNOWLEDGED"
+  );
+  const displayAlerts =
+    activeAlerts.length > 0 ? activeAlerts : plateauData.alerts;
+  const primaryAlert = displayAlerts[0];
+  const isResolved = primaryAlert.alertStatus === "RESOLVED";
 
   return (
     <>
       <div
         className={cn(
-          "rounded-xl border p-4 shadow-sm transition-all",
+          "rounded-xl border p-4 shadow-sm transition-all space-y-3",
           isResolved
-            ? "border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-zinc-900/60 to-zinc-900/40"
-            : "border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-zinc-900/60 to-zinc-900/40"
+            ? "border-emerald-500/30 bg-emerald-500/10"
+            : "border-amber-500/30 bg-amber-500/10"
         )}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2.5 flex-wrap">
             <span
               className={cn(
-                "p-2 rounded-lg border shrink-0 mt-0.5",
+                "p-1.5 rounded-lg border shrink-0",
                 isResolved
                   ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
                   : "bg-amber-500/20 text-amber-400 border-amber-500/30"
               )}
             >
               {isResolved ? (
-                <CheckCircle2 className="size-4.5" />
+                <CheckCircle2 className="size-4" />
               ) : (
-                <AlertTriangle className="size-4.5" />
+                <AlertTriangle className="size-4" />
               )}
             </span>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span
-                  className={cn(
-                    "text-xs font-bold uppercase tracking-wider",
-                    isResolved ? "text-emerald-400" : "text-amber-400"
-                  )}
-                >
-                  {isResolved
-                    ? "Coach Action Plan Received"
-                    : "Training Plateau Optimization"}
-                </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700">
-                  {activeAlert.consecutiveWeeks} Consecutive Weeks
-                </span>
-                {isResolved && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
-                    Resolved by {activeAlert.trainerName || "Trainer"}
-                  </span>
-                )}
-              </div>
-              <p className="text-sm font-semibold text-white">
-                {isResolved ? (
-                  <>
-                    Guidance for{" "}
-                    <span className="text-emerald-400">{activeAlert.exerciseName}</span>:{" "}
-                    <span className="text-zinc-200 font-normal">
-                      &ldquo;{activeAlert.adjustmentNote}&rdquo;
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    Weight Progression on{" "}
-                    <span className="text-emerald-400">{activeAlert.exerciseName}</span> is
-                    stagnant
-                  </>
-                )}
-              </p>
-              <p className="text-xs text-zinc-400 line-clamp-1 max-w-2xl">
-                {isResolved
-                  ? "Coach has adjusted your training regimen to ensure sustained muscle adaptation."
-                  : activeAlert.systemRecommendation}
-              </p>
-            </div>
+            <span
+              className={cn(
+                "text-xs font-bold uppercase tracking-wider",
+                isResolved ? "text-emerald-400" : "text-amber-400"
+              )}
+            >
+              {isResolved
+                ? "Coach Action Plan Received"
+                : "Training Plateau Optimization"}
+            </span>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 border border-zinc-700 font-semibold">
+              {displayAlerts.length}{" "}
+              {displayAlerts.length === 1 ? "Exercise" : "Exercises"}
+            </span>
           </div>
+        </div>
 
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => setSelectedAlert(activeAlert)}
-            className="h-8 px-3.5 text-xs font-semibold gap-1.5 cursor-pointer shrink-0 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm border-0 transition"
-          >
-            <span>View Insights</span>
-            <ChevronRight className="size-3.5" />
-          </Button>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {displayAlerts.map((alert) => {
+            const alertResolved = alert.alertStatus === "RESOLVED";
+            return (
+              <div
+                key={alert.id}
+                className="flex items-center justify-between gap-3 rounded-lg border border-white/[0.07] bg-zinc-950/60 px-3.5 py-2.5 min-w-0"
+              >
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex items-center gap-2 flex-wrap min-w-0">
+                    <span
+                      className="text-xs font-semibold text-emerald-400 truncate"
+                      title={alert.exerciseName}
+                    >
+                      {alert.exerciseName}
+                    </span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700 shrink-0">
+                      {alert.consecutiveWeeks}w
+                    </span>
+                    {alertResolved && (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+                        Resolved
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-zinc-400 line-clamp-1">
+                    {alertResolved
+                      ? `"${alert.adjustmentNote || "Coach updated your plan"}"`
+                      : alert.systemRecommendation}
+                  </p>
+                </div>
+
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => setSelectedAlert(alert)}
+                  className="h-7 px-2.5 text-[11px] font-semibold gap-1 cursor-pointer shrink-0 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm border-0 transition"
+                >
+                  <span>View</span>
+                  <ChevronRight className="size-3" />
+                </Button>
+              </div>
+            );
+          })}
         </div>
       </div>
 

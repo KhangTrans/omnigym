@@ -16,6 +16,8 @@ import {
   Dumbbell,
   CheckCircle2,
   Plus,
+  MessageSquare,
+  AlertTriangle,
 } from "lucide-react";
 
 import {
@@ -61,6 +63,7 @@ export interface CustomerProfileData {
   package: string;
   lastSession: string | null;
   assessment?: any;
+  hasCompletedAssessment?: boolean;
 }
 
 export interface MetricSummaryData {
@@ -308,6 +311,10 @@ export function TrainerCustomerDetail() {
   const lessonPlans = hasRealData && apiData!.lessonPlans ? apiData!.lessonPlans : [];
   const hasMeaningfulTrend = weightVal > 0 && Math.abs(trendVal) >= 0.1;
   const assessment = hasRealData ? apiData?.profile?.assessment : null;
+  const hasCompletedAssessment = hasRealData
+    ? (apiData?.profile?.hasCompletedAssessment ??
+        Boolean(assessment?.medicalHistory && assessment?.fitnessGoals))
+    : true;
 
   return (
     <OPage
@@ -325,23 +332,47 @@ export function TrainerCustomerDetail() {
             <span className="hidden sm:inline">Milestone Review</span>
           </Button>
 
-          <ButtonLink
-            variant="outline"
-            to="/trainer/customers/$id/nutrition-plan"
-            params={{ id: customerId }}
-            className="shrink-0 text-xs px-3 py-2"
-          >
-            <span className="sm:hidden">Nutrition</span>
-            <span className="hidden sm:inline">Nutrition Plan</span>
-          </ButtonLink>
-          <ButtonLink
-            to="/trainer/customers/$id/ai-plan"
-            params={{ id: customerId }}
-            className="shrink-0 text-xs px-3 py-2"
-          >
-            <span className="sm:hidden">AI Plan</span>
-            <span className="hidden sm:inline">AI Workout Plan</span>
-          </ButtonLink>
+          {hasCompletedAssessment ? (
+            <>
+              <ButtonLink
+                variant="outline"
+                to="/trainer/customers/$id/nutrition-plan"
+                params={{ id: customerId }}
+                className="shrink-0 text-xs px-3 py-2"
+              >
+                <span className="sm:hidden">Nutrition</span>
+                <span className="hidden sm:inline">Nutrition Plan</span>
+              </ButtonLink>
+              <ButtonLink
+                to="/trainer/customers/$id/ai-plan"
+                params={{ id: customerId }}
+                className="shrink-0 text-xs px-3 py-2"
+              >
+                <span className="sm:hidden">AI Plan</span>
+                <span className="hidden sm:inline">AI Workout Plan</span>
+              </ButtonLink>
+            </>
+          ) : (
+            <>
+              <Button
+                variant="outline"
+                disabled
+                title="Member must complete Health Assessment first"
+                className="shrink-0 text-xs px-3 py-2 opacity-50 cursor-not-allowed"
+              >
+                <span className="sm:hidden">Nutrition</span>
+                <span className="hidden sm:inline">Nutrition Plan</span>
+              </Button>
+              <Button
+                disabled
+                title="Member must complete Health Assessment first"
+                className="shrink-0 text-xs px-3 py-2 opacity-50 cursor-not-allowed"
+              >
+                <span className="sm:hidden">AI Plan</span>
+                <span className="hidden sm:inline">AI Workout Plan</span>
+              </Button>
+            </>
+          )}
         </div>
       }
     >
@@ -387,6 +418,30 @@ export function TrainerCustomerDetail() {
           <span className="w-2 h-2 rounded-full bg-zinc-950 animate-pulse"></span>
         </button>
       </div>
+
+      {hasRealData && !hasCompletedAssessment && (
+        <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <h3 className="text-sm font-semibold text-amber-300">
+                Health Assessment Pending
+              </h3>
+              <p className="text-xs text-amber-200/80 mt-0.5 leading-relaxed">
+                This member has not completed their initial health assessment yet. Scheduling sessions, assigning AI workout plans, and creating nutrition plans are locked until they submit it.
+              </p>
+            </div>
+          </div>
+          <ButtonLink
+            to={`/trainer/chat?partnerId=${encodeURIComponent(customerId)}&prompt=health_assessment`}
+            variant="outline"
+            className="shrink-0 border-amber-500/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/25 hover:text-white text-xs px-3.5 py-2 flex items-center gap-1.5"
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>Message Member</span>
+          </ButtonLink>
+        </div>
+      )}
 
       {error && !hasRealData && (
         <div className="mb-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
@@ -647,6 +702,7 @@ export function TrainerCustomerDetail() {
           refreshKey={calendarRefreshKey}
           selectedCpkgId={selectedCpkgId}
           onSelectPackage={(pkgId) => setSelectedCpkgId(pkgId)}
+          hasCompletedAssessment={hasCompletedAssessment}
           onCustomerLoaded={(cust, avails) => {
             setCalendarCustomer(cust);
             if (avails) setCustomerAvailabilities(avails);

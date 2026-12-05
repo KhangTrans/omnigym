@@ -31,6 +31,7 @@ import {
 import Link from "next/link";
 import { useToast } from "@/components/ToastProvider";
 import { api } from "@/lib/api-client";
+import { getGymMonday, getGymYMD, getGymJsDay, addDaysYMD, GYM_TIMEZONE } from "@/lib/format";
 import {
   AdminTrainerScheduleResponse,
   TrainerScheduleItem,
@@ -43,28 +44,11 @@ export default function TrainerScheduleView() {
   const { toast } = useToast();
   const searchParams = useSearchParams();
 
-  // Helper date tính toán mặc định: Thứ Hai đầu tuần hiện tại đến Chủ Nhật cuối tuần
+  // Helper date tính toán mặc định: Thứ Hai đầu tuần hiện tại đến Chủ Nhật cuối tuần (HCM)
   const getDefaultDateRange = () => {
-    const now = new Date();
-    const day = now.getDay();
-    const diffToMonday = (day === 0 ? -6 : 1) - day;
-    const monday = new Date(now);
-    monday.setDate(now.getDate() + diffToMonday);
-
-    const sunday = new Date(monday);
-    sunday.setDate(monday.getDate() + 6);
-
-    const format = (d: Date) => {
-      const year = d.getFullYear();
-      const month = String(d.getMonth() + 1).padStart(2, "0");
-      const date = String(d.getDate()).padStart(2, "0");
-      return `${year}-${month}-${date}`;
-    };
-
-    return {
-      start: format(monday),
-      end: format(sunday),
-    };
+    const start = getGymYMD(getGymMonday(new Date()));
+    const end = addDaysYMD(start, 6);
+    return { start, end };
   };
 
   const defaultDates = useMemo(() => getDefaultDateRange(), []);
@@ -204,32 +188,25 @@ export default function TrainerScheduleView() {
     };
 
     if (preset === "TODAY") {
-      const todayStr = format(now);
+      const todayStr = getGymYMD(now);
       setStartDate(todayStr);
       setEndDate(todayStr);
     } else if (preset === "THIS_WEEK") {
-      const day = now.getDay();
-      const diffToMonday = (day === 0 ? -6 : 1) - day;
-      const monday = new Date(now);
-      monday.setDate(now.getDate() + diffToMonday);
-      const sunday = new Date(monday);
-      sunday.setDate(monday.getDate() + 6);
-      setStartDate(format(monday));
-      setEndDate(format(sunday));
+      const start = getGymYMD(getGymMonday(now));
+      setStartDate(start);
+      setEndDate(addDaysYMD(start, 6));
     } else if (preset === "NEXT_WEEK") {
-      const day = now.getDay();
-      const diffToMonday = (day === 0 ? -6 : 1) - day + 7;
-      const nextMonday = new Date(now);
-      nextMonday.setDate(now.getDate() + diffToMonday);
-      const nextSunday = new Date(nextMonday);
-      nextSunday.setDate(nextMonday.getDate() + 6);
-      setStartDate(format(nextMonday));
-      setEndDate(format(nextSunday));
+      const thisMonday = getGymYMD(getGymMonday(now));
+      const nextMonday = addDaysYMD(thisMonday, 7);
+      setStartDate(nextMonday);
+      setEndDate(addDaysYMD(nextMonday, 6));
     } else if (preset === "THIS_MONTH") {
-      const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-      const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-      setStartDate(format(firstDay));
-      setEndDate(format(lastDay));
+      const todayYmd = getGymYMD(now);
+      const year = Number(todayYmd.slice(0, 4));
+      const month = Number(todayYmd.slice(5, 7));
+      const lastDayNum = new Date(Date.UTC(year, month, 0)).getUTCDate();
+      setStartDate(`${todayYmd.slice(0, 7)}-01`);
+      setEndDate(`${todayYmd.slice(0, 7)}-${String(lastDayNum).padStart(2, "0")}`);
     }
   };
 
@@ -295,12 +272,7 @@ export default function TrainerScheduleView() {
   const calendarDays = useMemo(() => {
     if (error || !startDate || !endDate) return [];
     const days: DaySchedule[] = [];
-    const [sy, sm, sd] = startDate.split("-").map(Number);
-    const [ey, em, ed] = endDate.split("-").map(Number);
-    const start = new Date(sy, sm - 1, sd);
-    const end = new Date(ey, em - 1, ed);
-
-    const todayStr = getLocalDateKey(new Date());
+    const todayStr = getGymYMD(new Date());
 
     const dayNames = [
       "Sunday",
@@ -313,18 +285,17 @@ export default function TrainerScheduleView() {
     ];
     const shortNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-    const curr = new Date(start);
+    let currYmd = startDate;
     let safetyCount = 0;
-    while (curr <= end && safetyCount < 31) {
-      const dateKey = getLocalDateKey(curr);
-      const dow = curr.getDay();
-      const displayDate = `${String(curr.getDate()).padStart(2, "0")}/${String(
-        curr.getMonth() + 1
-      ).padStart(2, "0")}`;
+    while (currYmd <= endDate && safetyCount < 31) {
+      const dateKey = currYmd;
+      const curr = new Date(`${currYmd}T00:00:00.000+07:00`);
+      const dow = getGymJsDay(curr);
+      const displayDate = `${currYmd.slice(8, 10)}/${currYmd.slice(5, 7)}`;
 
       // Sessions for this day
       const daySessions = displayedSessions
-        .filter((s) => getLocalDateKey(s.startTime) === dateKey)
+        .filter((s) => getGymYMD(s.startTime) === dateKey)
         .sort(
           (a, b) =>
             new Date(a.startTime).getTime() - new Date(b.startTime).getTime()
@@ -333,7 +304,7 @@ export default function TrainerScheduleView() {
       // Day-offs on this day
       const dayOffs = (error ? [] : data?.dayOffs || []).filter((off) => {
         if (!off.offDate) return false;
-        return getLocalDateKey(off.offDate) === dateKey;
+        return getGymYMD(off.offDate) === dateKey;
       });
 
       days.push({
@@ -346,7 +317,7 @@ export default function TrainerScheduleView() {
         dayOffs,
       });
 
-      curr.setDate(curr.getDate() + 1);
+      currYmd = addDaysYMD(currYmd, 1);
       safetyCount++;
     }
 
@@ -359,13 +330,16 @@ export default function TrainerScheduleView() {
       const s = new Date(startTime);
       const e = new Date(endTime);
       const timeStr = `${s.toLocaleTimeString("vi-VN", {
+        timeZone: GYM_TIMEZONE,
         hour: "2-digit",
         minute: "2-digit",
       })} - ${e.toLocaleTimeString("vi-VN", {
+        timeZone: GYM_TIMEZONE,
         hour: "2-digit",
         minute: "2-digit",
       })}`;
       const dateStr = s.toLocaleDateString("vi-VN", {
+        timeZone: GYM_TIMEZONE,
         weekday: "short",
         day: "2-digit",
         month: "2-digit",

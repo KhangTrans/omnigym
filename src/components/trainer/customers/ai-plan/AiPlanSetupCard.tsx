@@ -334,14 +334,14 @@ export function AiPlanSetupCard({
           <div className="mt-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-300 flex items-start gap-2">
             <AlertTriangle className="size-3.5 shrink-0 mt-0.5 text-amber-400" />
             <span>
-              Lưu ý gói PT: Gói còn <strong>{remainingPtSessions} buổi</strong>. Tần suất <strong>{daysPerWeek} buổi/tuần × {durationWeeks} tuần = {totalPlannedSessions} buổi</strong>. Khi xếp lịch, hệ thống sẽ dừng ngay khi đủ {remainingPtSessions} buổi.
+              PT Package Notice: <strong>{remainingPtSessions} sessions</strong> remaining. Frequency <strong>{daysPerWeek} sessions/week × {durationWeeks} weeks = {totalPlannedSessions} sessions</strong>. When scheduling, the system will stop once {remainingPtSessions} sessions are allocated.
             </span>
           </div>
         ) : remainingPtSessions !== undefined && remainingPtSessions > 0 ? (
           <div className="mt-2 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-300 flex items-center gap-1.5">
             <CheckCircle2 className="size-3.5 shrink-0 text-emerald-400" />
             <span>
-              Khung tập <strong>{daysPerWeek} buổi/tuần</strong> vừa vặn với <strong>{remainingPtSessions} buổi</strong> còn lại trong {durationWeeks} tuần.
+              <strong>{daysPerWeek} sessions/week</strong> fits within the remaining <strong>{remainingPtSessions} sessions</strong> over {durationWeeks} weeks.
             </span>
           </div>
         ) : null}

@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { GymLoader } from "@/components/ui/gym-loader";
 import { authFetch } from "@/app/AuthProvider";
 import { toast } from "@/lib/toast";
+import { getGymMonday, getGymOmniDay, getGymYMD, addDaysYMD } from "@/lib/format";
 
 const getApiUrl = (path: string) => {
   return `/api${path.startsWith("/") ? path : `/${path}`}`;
@@ -133,6 +134,7 @@ interface Props {
   onOpenAssignPlan?: (cpkgId?: string, pkgInfo?: { packageName: string; remainingSessions: number }) => void;
   selectedCpkgId?: string;
   onSelectPackage?: (cpkgId: string) => void;
+  hasCompletedAssessment?: boolean;
 }
 
 const DAY_HEADERS = [
@@ -153,6 +155,7 @@ export function TrainerCustomerTrainingTab({
   onOpenAssignPlan,
   selectedCpkgId,
   onSelectPackage,
+  hasCompletedAssessment = true,
 }: Props) {
   // Calendar states
   const [viewMode, setViewMode] = useState<CalendarViewMode>("2weeks");
@@ -160,12 +163,7 @@ export function TrainerCustomerTrainingTab({
     "assignment"
   );
   const [currentBaseDate, setCurrentBaseDate] = useState<Date>(() => {
-    const d = new Date();
-    const day = d.getDay();
-    const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-    const monday = new Date(d.setDate(diff));
-    monday.setHours(0, 0, 0, 0);
-    return monday;
+    return getGymMonday(new Date());
   });
 
   const [loading, setLoading] = useState<boolean>(true);
@@ -245,14 +243,9 @@ export function TrainerCustomerTrainingTab({
     return `${y}-${m}-${day}`;
   };
 
-  // Helper for Monday baseDate
+  // Helper for Monday baseDate in HCM
   const getMonday = (date: Date): Date => {
-    const d = new Date(date);
-    const day = d.getDay();
-    const diff = d.getDate() - day + (day === 0 ? -6 : 1);
-    const m = new Date(d.setDate(diff));
-    m.setHours(0, 0, 0, 0);
-    return m;
+    return getGymMonday(date);
   };
 
   const totalDays =
@@ -260,8 +253,7 @@ export function TrainerCustomerTrainingTab({
 
   const startDate = getMonday(currentBaseDate);
   const startTime = startDate.getTime();
-  const endDate = new Date(startDate);
-  endDate.setDate(startDate.getDate() + totalDays - 1);
+  const endDate = new Date(startDate.getTime() + (totalDays - 1) * 24 * 60 * 60 * 1000);
 
   // Fetch calendar from API
   const fetchCalendarData = useCallback(async () => {
@@ -324,21 +316,20 @@ export function TrainerCustomerTrainingTab({
     isPast: boolean;
   }> = [];
 
-  const todayStr = formatYMD(new Date());
+  const todayStr = getGymYMD(new Date());
+  const startYMD = getGymYMD(startDate);
 
   for (let i = 0; i < totalDays; i++) {
-    const d = new Date(startDate);
-    d.setDate(startDate.getDate() + i);
-    const dateStr = formatYMD(d);
-    const jsDay = d.getDay();
-    const omniDay = jsDay === 0 ? 8 : jsDay + 1;
+    const dateStr = addDaysYMD(startYMD, i);
+    const d = new Date(`${dateStr}T00:00:00.000+07:00`);
+    const omniDay = getGymOmniDay(d);
 
     const isPast = dateStr < todayStr;
 
     calendarDays.push({
       date: d,
       dateStr,
-      dayNumber: d.getDate(),
+      dayNumber: Number(dateStr.slice(8, 10)),
       dayOfWeek: omniDay,
       isToday: dateStr === todayStr,
       isPast,
@@ -428,8 +419,10 @@ export function TrainerCustomerTrainingTab({
           {onOpenAssignPlan && (
             <Button
               type="button"
+              disabled={!hasCompletedAssessment}
+              title={!hasCompletedAssessment ? "Member must complete Health Assessment first" : undefined}
               onClick={() => onOpenAssignPlan(calendarData?.ptPackage?.cpkgId, calendarData?.ptPackage ? { packageName: calendarData.ptPackage.packageName, remainingSessions: calendarData.ptPackage.remainingSessions } : undefined)}
-              className="h-8 px-4 text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 rounded-lg flex items-center gap-1.5 shadow-sm shadow-emerald-500/20 border-0 transition-colors"
+              className="h-8 px-4 text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 rounded-lg flex items-center gap-1.5 shadow-sm shadow-emerald-500/20 border-0 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <FolderPlus className="w-3.5 h-3.5 text-zinc-950" />
               <span>Assign AI Plan</span>
@@ -601,9 +594,10 @@ export function TrainerCustomerTrainingTab({
                         {onOpenAddSession && !cell.isPast && (
                           <button
                             type="button"
+                            disabled={!hasCompletedAssessment}
                             onClick={() => onOpenAddSession(cell.dateStr, daySessions)}
-                            className="h-9 px-3 rounded-lg flex items-center gap-1 bg-zinc-900 border border-zinc-700/80 hover:border-emerald-500/60 hover:bg-emerald-500 hover:text-zinc-950 text-xs font-semibold text-zinc-200 transition-colors cursor-pointer"
-                            title={`Add workout session for ${cell.dateStr}`}
+                            className="h-9 px-3 rounded-lg flex items-center gap-1 bg-zinc-900 border border-zinc-700/80 hover:border-emerald-500/60 hover:bg-emerald-500 hover:text-zinc-950 text-xs font-semibold text-zinc-200 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-900 disabled:hover:text-zinc-200 disabled:hover:border-zinc-700/80"
+                            title={!hasCompletedAssessment ? "Member must complete Health Assessment first" : `Add workout session for ${cell.dateStr}`}
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Add</span>
@@ -718,11 +712,12 @@ export function TrainerCustomerTrainingTab({
                                 {onOpenAddSession && !cell.isPast && (
                                   <button
                                     type="button"
+                                    disabled={!hasCompletedAssessment}
                                     onClick={() => onOpenAddSession(cell.dateStr, daySessions)}
-                                    className={`w-5 h-5 rounded-full flex items-center justify-center bg-zinc-800/90 hover:bg-emerald-500 hover:text-zinc-950 text-zinc-300 transition-all shadow-sm ${
+                                    className={`w-5 h-5 rounded-full flex items-center justify-center bg-zinc-800/90 hover:bg-emerald-500 hover:text-zinc-950 text-zinc-300 transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-zinc-800/90 disabled:hover:text-zinc-300 ${
                                       isHovered ? "opacity-100 scale-100" : "opacity-0 scale-90"
                                     }`}
-                                    title={`Add workout session for ${cell.dateStr}`}
+                                    title={!hasCompletedAssessment ? "Member must complete Health Assessment first" : `Add workout session for ${cell.dateStr}`}
                                   >
                                     <Plus className="w-3 h-3" />
                                   </button>

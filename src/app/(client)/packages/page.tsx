@@ -119,6 +119,17 @@ export default function PackageListPage() {
         if (!ignore) {
           setMembershipPackages(membershipData);
           setPtPackages(ptData);
+          if (typeof window !== "undefined") {
+            const params = new URLSearchParams(window.location.search);
+            const targetPkgId = params.get("pkgId") || params.get("packageId");
+            if (targetPkgId) {
+              const matchedPkg = ptData.find((p) => p.id === targetPkgId);
+              if (matchedPkg) {
+                setActiveTab("pt");
+                setSelectedPTPackage(matchedPkg);
+              }
+            }
+          }
           setLoading(false);
         }
       } catch (err: unknown) {
@@ -138,49 +149,6 @@ export default function PackageListPage() {
     };
   }, []);
 
-  const experts = [
-    {
-      name: "Alex Nguyen",
-      role: "MASTER TRAINER",
-      rating: 5,
-      avatar:
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
-      verified: true,
-    },
-    {
-      name: "Tran Dat",
-      role: "SENIOR COACH",
-      rating: 5,
-      avatar:
-        "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80",
-      verified: true,
-    },
-    {
-      name: "Thanh Hang",
-      role: "ACE SPECIALIST",
-      rating: 5,
-      avatar:
-        "https://images.unsplash.com/photo-1548690312-e3b507d8c110?w=150&auto=format&fit=crop&q=80",
-      verified: true,
-    },
-    {
-      name: "Minh Tu",
-      role: "IFBB MASTER PT",
-      rating: 5,
-      avatar:
-        "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=150&auto=format&fit=crop&q=80",
-      verified: true,
-    },
-    {
-      name: "Lan Anh",
-      role: "WELLNESS YOGA PT",
-      rating: 5,
-      avatar:
-        "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80",
-      verified: false,
-    },
-  ];
-
   return (
     <div className="space-y-10 animate-fade-in text-zinc-300 max-w-5xl mx-auto pb-16">
       {/* Banner */}
@@ -198,68 +166,31 @@ export default function PackageListPage() {
         </div>
       </div>
 
-      {/* HORIZONTAL CAROUSEL OF TRAINING EXPERTS (HLV) */}
-      <div className="space-y-4">
-        <div className="flex justify-between items-center px-1">
-          <div>
-            <h2 className="text-lg font-black text-white flex items-center gap-2">
-              Personal Trainers & Coaches
-            </h2>
-            <p className="text-[11px] text-zinc-500">
-              Guiding members toward their optimal physique and fitness goals
-            </p>
-          </div>
+      {/* PERSONAL TRAINERS & AI MATCH CTA */}
+      <div className="rounded-xl bg-[#111622] border border-white/[0.07] p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h2 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <UserCheck className="w-4 h-4 text-emerald-400" />
+            <span>Personal Trainers & AI Coach Match</span>
+          </h2>
+          <p className="text-xs text-zinc-400">
+            Browse verified coaches or use AI matching based on your goals, budget, and weekly availability.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <Link
+            href="/trainer-recommendation"
+            className="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs transition-colors"
+          >
+            AI Coach Match
+          </Link>
           <Link
             href="/trainers"
-            className="text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-0.5"
+            className="px-3.5 py-2 rounded-lg bg-[#090d14] border border-white/[0.08] hover:border-white/20 text-zinc-200 hover:text-white font-semibold text-xs transition-colors flex items-center gap-1"
           >
-            <span>View all</span>
-            <ChevronRight className="w-4 h-4" />
+            <span>Browse All Coaches</span>
+            <ChevronRight className="w-3.5 h-3.5" />
           </Link>
-        </div>
-
-        {/* Scroll View Carousel */}
-        <div className="flex gap-4 overflow-x-auto pb-4 pt-1 snap-x scrollbar-thin scrollbar-thumb-zinc-800">
-          {experts.map((exp, idx) => (
-            <div
-              key={idx}
-              className="w-48 bg-[#111622] border border-white/[0.07] hover:border-white/20 rounded-xl p-4 flex flex-col items-center justify-between space-y-4 snap-start shrink-0 transition-all duration-300 group"
-            >
-              <div className="relative">
-                <img
-                  src={exp.avatar}
-                  alt={exp.name}
-                  className="w-20 h-20 rounded-xl object-cover ring-2 ring-emerald-500/20 group-hover:ring-emerald-500/40 transition-all duration-300"
-                />
-                {exp.verified && (
-                  <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-[#111622] flex items-center justify-center shadow-xs">
-                    <Check className="w-3 h-3 text-zinc-950 stroke-[3px]" />
-                  </span>
-                )}
-              </div>
-
-              <div className="text-center space-y-1">
-                <h4 className="font-semibold text-xs text-white truncate max-w-35">
-                  {exp.name}
-                </h4>
-                <p className="text-[10px] text-emerald-400 font-medium tracking-wider uppercase truncate max-w-35">
-                  {exp.role}
-                </p>
-                <div className="flex justify-center text-amber-400 pt-0.5">
-                  {[...Array(exp.rating)].map((_, i) => (
-                    <Star key={i} className="w-2.5 h-2.5 fill-amber-400 stroke-none" />
-                  ))}
-                </div>
-              </div>
-
-              <Link
-                href="/trainers"
-                className="w-full py-1.5 bg-[#090d14] border border-white/[0.08] hover:bg-white/[0.06] text-[11px] font-medium text-zinc-300 hover:text-white rounded-lg text-center transition-all"
-              >
-                View Profile
-              </Link>
-            </div>
-          ))}
         </div>
       </div>
 

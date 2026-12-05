@@ -14,6 +14,7 @@ import {
   HeartPulse,
 } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { api } from "@/lib/api-client";
 import { GymLoader } from "@/components/ui/gym-loader";
 
 interface OrderStatusData {
@@ -38,7 +39,7 @@ function PaymentSuccessContent() {
   const [loading, setLoading] = useState(true);
 
   // Trạng thái khảo sát thể trạng của hội viên
-  const [hasCompletedAssessment, setHasCompletedAssessment] = useState<boolean>(true);
+  const [hasCompletedAssessment, setHasCompletedAssessment] = useState<boolean>(false);
   const [checkingAssessment, setCheckingAssessment] = useState<boolean>(true);
 
   // Kiểm tra trạng thái khảo sát sức khỏe của hội viên
@@ -47,17 +48,14 @@ function PaymentSuccessContent() {
 
     async function checkAssessmentStatus() {
       try {
-        const res = await fetch("/api/customers/me/assessment", {
-          cache: "no-store",
-        });
-        if (res.ok) {
-          const json = await res.json();
-          if (isMounted && json?.data) {
-            setHasCompletedAssessment(Boolean(json.data.isCompleted));
-          }
+        const json = await api.get<{ data?: { isCompleted?: boolean } }>(
+          "/api/customers/me/assessment"
+        );
+        if (isMounted && json?.data) {
+          setHasCompletedAssessment(Boolean(json.data.isCompleted));
         }
       } catch {
-        // Fallback
+        // Fallback: keep false so user is still reminded to complete assessment
       } finally {
         if (isMounted) setCheckingAssessment(false);
       }
@@ -206,28 +204,28 @@ function PaymentSuccessContent() {
 
         {/* Action: Initial Health Assessment */}
         {!hasCompletedAssessment && !checkingAssessment && (
-          <div className="p-5 rounded-2xl bg-[#090d14] border border-white/[0.08] space-y-3.5">
+          <div className="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-3.5">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-white/[0.04] border border-white/[0.08] text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
                 <HeartPulse className="w-4 h-4" />
               </div>
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.08] text-emerald-400 text-[10px] font-medium">
-                  <span>Important Next Step</span>
+                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-semibold">
+                  <span>Required Next Step</span>
                 </div>
                 <h3 className="text-sm font-semibold text-white">
-                  Complete your health profile to book PT training sessions
+                  Complete your health profile to unlock PT scheduling
                 </h3>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Help your Personal Trainer understand your medical history, injuries, and fitness goals to design a safe, effective, and tailored workout plan.
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  Your coach needs your medical history, injuries, and fitness goals before scheduling your 1-on-1 training sessions.
                 </p>
               </div>
             </div>
 
             <div className="pt-1">
               <Link
-                href="/health-assessment?returnUrl=/profile?tab=availability"
-                className="w-full py-2.5 px-4 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+                href="/health-assessment?returnUrl=/workout"
+                className="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
               >
                 <span>Take Health Assessment Now (~2 mins)</span>
                 <ArrowRight className="w-4 h-4" />
@@ -240,7 +238,7 @@ function PaymentSuccessContent() {
         <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06] text-xs text-zinc-300 flex items-start gap-2.5">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
           <span className="leading-relaxed text-[11px] text-zinc-400">
-            You can present your personal QR code at any branch front desk to check in starting today!
+            You can present your personal QR code at the gym front desk to check in starting today!
           </span>
         </div>
 
@@ -248,7 +246,7 @@ function PaymentSuccessContent() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <Link
             href="/dashboard"
-            className="py-2.5 px-4 rounded-xl bg-zinc-100 text-zinc-950 font-semibold text-xs hover:bg-white transition-all flex items-center justify-center gap-2 shadow-xs"
+            className="py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs transition-all flex items-center justify-center gap-2 shadow-md shadow-emerald-500/10"
           >
             <span>Go to Dashboard</span>
             <ArrowRight className="w-4 h-4" />

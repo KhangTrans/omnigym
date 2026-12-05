@@ -14,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import type { MyTrainerCustomer } from "./types";
 import { CustomerProgressCell } from "./CustomerProgressCell";
 import { CustomerStatusBadge } from "./CustomerStatusBadge";
-import { TrainerPlateauAlertsSection } from "./TrainerPlateauAlertsSection";
 
 export function TrainerCustomers() {
   const searchParams = useSearchParams();
@@ -188,10 +187,17 @@ export function TrainerCustomers() {
       header: "Status",
       className: "w-[12%] min-w-0",
       cell: (c) => (
-        <CustomerStatusBadge
-          status={c.status}
-          remainingSessions={c.remainingSessions}
-        />
+        <div className="flex flex-wrap gap-1 min-w-0">
+          <CustomerStatusBadge
+            status={c.status}
+            remainingSessions={c.remainingSessions}
+          />
+          {c.hasCompletedAssessment === false && (
+            <span className="inline-flex items-center rounded-md bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+              Pending Health Assessment
+            </span>
+          )}
+        </div>
       ),
     },
     {
@@ -201,17 +207,30 @@ export function TrainerCustomers() {
       cell: (c) => {
         const customerId = c.customerId || c.id;
         const active = isContractActive(c);
+        const assessmentPending = c.hasCompletedAssessment === false;
         return (
           <div className="flex flex-wrap items-center gap-1.5">
             {active ? (
-              <ButtonLink
-                to="/trainer/customers/$id/ai-plan"
-                params={{ id: customerId }}
-                variant="outline"
-                className="h-7 px-2 border-cyan-500/30 bg-cyan-950/20 text-cyan-300 hover:bg-cyan-500/20 hover:text-cyan-200 text-xs flex items-center gap-1 shrink-0 cursor-pointer"
-              >
-                <span>AI Plan</span>
-              </ButtonLink>
+              assessmentPending ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled
+                  title="Member must complete Health Assessment first"
+                  className="h-7 px-2 border-zinc-700/60 bg-zinc-900/50 text-zinc-500 text-xs flex items-center gap-1 shrink-0 cursor-not-allowed"
+                >
+                  <span>AI Plan</span>
+                </Button>
+              ) : (
+                <ButtonLink
+                  to="/trainer/customers/$id/ai-plan"
+                  params={{ id: customerId }}
+                  variant="outline"
+                  className="h-7 px-2 border-cyan-500/30 bg-cyan-950/20 text-cyan-300 hover:bg-cyan-500/20 hover:text-cyan-200 text-xs flex items-center gap-1 shrink-0 cursor-pointer"
+                >
+                  <span>AI Plan</span>
+                </ButtonLink>
+              )
             ) : (
               <span className="text-[11px] text-zinc-500 italic">Ended</span>
             )}
@@ -251,7 +270,6 @@ export function TrainerCustomers() {
         />
       ) : (
         <div className="space-y-4">
-          <TrainerPlateauAlertsSection />
           <DataTable
             data={customers}
             columns={cols}

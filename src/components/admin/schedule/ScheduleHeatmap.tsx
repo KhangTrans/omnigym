@@ -265,11 +265,11 @@ export default function ScheduleHeatmap({
                                 </span>
                                 {isPast ? (
                                   <span className="text-[8px] font-bold px-1 py-0.2 rounded bg-zinc-800 text-zinc-400 border border-zinc-700">
-                                    Đã qua
+                                    Past
                                   </span>
                                 ) : (
                                   <span className="text-[8px] font-black px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                                    Sắp tới
+                                    Upcoming
                                   </span>
                                 )}
                               </div>

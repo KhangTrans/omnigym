@@ -1,7 +1,7 @@
 import TrainerProfileDetail from "@/components/customer/trainers/TrainerProfileDetail";
 
 export const metadata = {
-  title: "Thông tin Huấn luyện viên | OmniGym",
+  title: "Trainer Profile | OmniGym",
 };
 
 export default function TrainerDetailPage(props: {

@@ -139,10 +139,10 @@ export function NotificationPopover() {
     try {
       await api.delete(`/api/notifications/${notifId}`);
       setNotifications((prev) => prev.filter((n) => n.id !== notifId));
-      toast.success("Đã xóa thông báo.");
+      toast.success("Notification deleted.");
       fetchUnreadCount();
     } catch (err) {
-      toast.error("Không thể xóa thông báo.");
+      toast.error("Unable to delete notification.");
     }
   };
 
@@ -152,21 +152,21 @@ export function NotificationPopover() {
       await api.patch("/api/notifications/read-all");
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
       setUnreadCount(0);
-      toast.success("Đã đánh dấu tất cả thông báo là đã đọc.");
+      toast.success("All notifications marked as read.");
     } catch (err) {
-      console.error("Lỗi đánh dấu tất cả đã đọc:", err);
+      console.error("Failed to mark all as read:", err);
     }
   };
 
   // UC-35.3: Xóa tất cả thông báo đã đọc
   const handleDeleteAllRead = async () => {
-    if (!confirm("Bạn có chắc chắn muốn xóa toàn bộ thông báo đã đọc?")) return;
+    if (!confirm("Are you sure you want to delete all read notifications?")) return;
     try {
       await api.delete("/api/notifications?onlyRead=true");
       setNotifications((prev) => prev.filter((n) => !n.isRead));
-      toast.success("Đã xóa tất cả thông báo đã đọc.");
+      toast.success("Deleted all read notifications.");
     } catch (err) {
-      toast.error("Không thể xóa thông báo.");
+      toast.error("Unable to delete notifications.");
     }
   };
 
@@ -202,8 +202,8 @@ export function NotificationPopover() {
             "relative p-2 text-zinc-400 hover:text-zinc-100 bg-[#151820] border border-[#1f232b] rounded-lg flex items-center justify-center transition-colors cursor-pointer",
             isOpen && "text-emerald-400 border-emerald-500/50 bg-[#1a202c]"
           )}
-          title="Thông báo hệ thống"
-          aria-label="Xem thông báo"
+          title="System Notifications"
+          aria-label="View notifications"
         >
           <Bell className="w-4 h-4" />
           {unreadCount > 0 && (

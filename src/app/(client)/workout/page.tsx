@@ -17,7 +17,7 @@ import {
   Flame,
   Activity,
 } from "lucide-react";
-import { formatTime } from "@/lib/format";
+import { formatTime, getGymMonday, getGymYMD, addDaysYMD } from "@/lib/format";
 import { api } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { Avatar } from "@/components/ops/kit";
@@ -129,22 +129,13 @@ function ClientWorkoutsPageContent() {
     if (typeof window !== "undefined") {
       const urlDate = new URLSearchParams(window.location.search).get("date");
       if (urlDate) {
-        const targetDate = new Date(`${urlDate}T00:00:00`);
+        const targetDate = new Date(`${urlDate}T00:00:00.000+07:00`);
         if (!isNaN(targetDate.getTime())) {
-          const day = targetDate.getDay();
-          const diff = (day === 0 ? -6 : 1) - day;
-          const targetMonday = new Date(targetDate);
-          targetMonday.setDate(targetDate.getDate() + diff);
-          return formatLocalDate(targetMonday);
+          return getGymYMD(getGymMonday(targetDate));
         }
       }
     }
-    const now = new Date();
-    const day = now.getDay();
-    const diff = (day === 0 ? -6 : 1) - day;
-    const monday = new Date(now);
-    monday.setDate(now.getDate() + diff);
-    return formatLocalDate(monday);
+    return getGymYMD(getGymMonday(new Date()));
   });
 
   const [highlightDate, setHighlightDate] = useState<string | null>(() => {
@@ -166,13 +157,9 @@ function ClientWorkoutsPageContent() {
   // Jump to specific date when navigating from notifications
   useEffect(() => {
     if (dateParam) {
-      const targetDate = new Date(`${dateParam}T00:00:00`);
+      const targetDate = new Date(`${dateParam}T00:00:00.000+07:00`);
       if (!isNaN(targetDate.getTime())) {
-        const day = targetDate.getDay();
-        const diff = (day === 0 ? -6 : 1) - day;
-        const targetMonday = new Date(targetDate);
-        targetMonday.setDate(targetDate.getDate() + diff);
-        setStartDate(formatLocalDate(targetMonday));
+        setStartDate(getGymYMD(getGymMonday(targetDate)));
         setHighlightDate(dateParam);
       }
     }
@@ -245,9 +232,9 @@ function ClientWorkoutsPageContent() {
 
   const rescheduleDisabledReason = useMemo(() => {
     if (!modalSession) return "";
-    if (modalSession.status !== "SCHEDULED") return "Chỉ có thể dời lịch ca tập sắp diễn ra";
-    if (modalSession.rescheduleTime) return "Yêu cầu dời lịch đang chờ Huấn luyện viên phản hồi";
-    if (((modalSession as any)?.rescheduleCount || 0) >= 2) return "Buổi tập đã đạt giới hạn dời lịch tối đa (2 lần) theo quy định";
+    if (modalSession.status !== "SCHEDULED") return "Only upcoming scheduled sessions can be rescheduled";
+    if (modalSession.rescheduleTime) return "A reschedule request is already pending trainer response";
+    if (((modalSession as any)?.rescheduleCount || 0) >= 2) return "This session has reached the maximum reschedule limit (2 times)";
     try {
       let sessionStartMs = 0;
       if (modalSession.startTime && modalSession.startTime.includes("T")) {
@@ -256,14 +243,14 @@ function ClientWorkoutsPageContent() {
         sessionStartMs = new Date(`${modalSession.date}T${modalSession.startTime}:00`).getTime();
       }
       if (sessionStartMs > 0) {
-        if (sessionStartMs <= Date.now()) return "Buổi tập đã qua thời gian bắt đầu";
+        if (sessionStartMs <= Date.now()) return "This session has already started";
         const diffHours = (sessionStartMs - Date.now()) / (1000 * 60 * 60);
-        if (diffHours < 4) return "Không thể dời lịch khi cách giờ tập dưới 4 tiếng";
+        if (diffHours < 4) return "Cannot reschedule less than 4 hours before session start";
       }
     } catch {
       // ignore
     }
-    if (modalSession.canReschedule === false) return "Không đủ điều kiện dời lịch";
+    if (modalSession.canReschedule === false) return "This session is not eligible for rescheduling";
     return "";
   }, [modalSession]);
 
@@ -304,30 +291,19 @@ function ClientWorkoutsPageContent() {
 
   const daysCount = viewMode === "1week" ? 7 : viewMode === "2weeks" ? 14 : 28;
   const endDate = useMemo(() => {
-    const d = new Date(startDate);
-    d.setDate(d.getDate() + daysCount - 1);
-    return formatLocalDate(d);
+    return addDaysYMD(startDate, daysCount - 1);
   }, [startDate, daysCount]);
 
   const handlePrevPeriod = () => {
-    const d = new Date(startDate);
-    d.setDate(d.getDate() - daysCount);
-    setStartDate(formatLocalDate(d));
+    setStartDate(addDaysYMD(startDate, -daysCount));
   };
 
   const handleNextPeriod = () => {
-    const d = new Date(startDate);
-    d.setDate(d.getDate() + daysCount);
-    setStartDate(formatLocalDate(d));
+    setStartDate(addDaysYMD(startDate, daysCount));
   };
 
   const handleToday = () => {
-    const now = new Date();
-    const day = now.getDay();
-    const diff = (day === 0 ? -6 : 1) - day;
-    const monday = new Date(now);
-    monday.setDate(now.getDate() + diff);
-    setStartDate(formatLocalDate(monday));
+    setStartDate(getGymYMD(getGymMonday(new Date())));
   };
 
   // FETCH SWR WORKOUT SCHEDULE (UC-24)
@@ -571,11 +547,11 @@ function ClientWorkoutsPageContent() {
       name: exercise.name,
       muscle_group: exercise.muscleGroup,
       equipment: exercise.equipment || null,
-      level: exercise.level || "Trung bình",
+      level: exercise.level || "Intermediate",
       videoUrl: exercise.videoUrl || null,
       instruction:
         exercise.instruction ||
-        "Duy trì đúng tư thế kỹ thuật, hít thở đều và kiểm soát cơ bắp mục tiêu trong suốt bài tập.",
+        "Maintain proper form, breathe steadily, and control the target muscle throughout the movement.",
       isCustom: false,
       acc_id: null,
     });
@@ -1254,8 +1230,8 @@ function ClientWorkoutsPageContent() {
                     )}
                     title={
                       isRescheduleDisabled
-                        ? rescheduleDisabledReason || "Không thể dời lịch ca tập này"
-                        : "Yêu cầu dời lịch buổi tập"
+                        ? rescheduleDisabledReason || "Unable to reschedule this session"
+                        : "Request session reschedule"
                     }
                   >
                     <Clock className="size-3.5 shrink-0" />

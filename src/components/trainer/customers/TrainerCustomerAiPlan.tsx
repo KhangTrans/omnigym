@@ -8,10 +8,11 @@ import {
   Plus,
   Calendar,
   SlidersHorizontal,
+  AlertTriangle,
 } from "lucide-react";
 import { toast } from "@/lib/toast";
 
-import { OPage } from "@/components/ops/kit";
+import { ButtonLink, OPage } from "@/components/ops/kit";
 import { GymLoader } from "@/components/ui/gym-loader";
 import { useId } from "../useId";
 import { authFetch } from "@/app/AuthProvider";
@@ -176,7 +177,7 @@ export function TrainerCustomerAiPlan() {
     const numHeight = Number(heightCm);
 
     if (!numWeight || numWeight <= 0 || !numHeight || numHeight <= 0) {
-      toast.error("Vui lòng nhập chiều cao và cân nặng hợp lệ của học viên trước khi tạo giáo án.");
+      toast.error("Please enter a valid height and weight for the member before generating a plan.");
       return;
     }
 
@@ -540,6 +541,43 @@ export function TrainerCustomerAiPlan() {
     });
     return count;
   }, [editablePlan, originalAiPlan]);
+
+  const hasCompletedAssessment = customerProfile
+    ? customerProfile.hasCompletedAssessment !== false
+    : true;
+
+  if (customerProfile && !hasCompletedAssessment) {
+    return (
+      <OPage
+        area="trainer"
+        title="AI Workout Plan Assistant (AI Copilot)"
+        parent={{
+          label: customerProfile.fullName || "Client Profile",
+          to: `/trainer/customers/${id}`,
+        }}
+      >
+        <div className="flex flex-col items-center justify-center py-16 px-4 text-center max-w-lg mx-auto">
+          <div className="w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/25 flex items-center justify-center mb-4 text-amber-400">
+            <AlertTriangle className="w-6 h-6" />
+          </div>
+          <h2 className="text-lg font-semibold text-white mb-2">
+            Health Assessment Pending
+          </h2>
+          <p className="text-sm text-zinc-400 mb-6 leading-relaxed">
+            {customerProfile.fullName || "This member"} has not completed their initial health assessment yet. AI workout plan generation is locked until they submit their medical history and fitness goals.
+          </p>
+          <ButtonLink
+            to="/trainer/customers/$id"
+            params={{ id }}
+            variant="outline"
+            className="text-sm"
+          >
+            Back to Client Profile
+          </ButtonLink>
+        </div>
+      </OPage>
+    );
+  }
 
   return (
     <OPage

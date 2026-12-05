@@ -1,8 +1,8 @@
 import CustomerProfileView from "@/components/customer/profile/CustomerProfileView";
 
 export const metadata = {
-  title: "Thông tin cá nhân & Quản lý tài khoản | OmniGym",
-  description: "Trang thông tin tài khoản hội viên, gói tập và lịch sử OmniGym",
+  title: "Profile & Account Management | OmniGym",
+  description: "Manage your OmniGym member profile, active packages, and history",
 };
 
 export default function ProfilePage() {
