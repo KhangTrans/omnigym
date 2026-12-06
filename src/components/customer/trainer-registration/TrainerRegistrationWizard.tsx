@@ -822,7 +822,18 @@ export default function TrainerRegistrationWizard() {
         </div>
 
         {/* Form Container */}
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form
+          onSubmit={handleSubmit}
+          onKeyDown={(e) => {
+            if (
+              e.key === "Enter" &&
+              (e.target as HTMLElement)?.tagName === "INPUT"
+            ) {
+              e.preventDefault();
+            }
+          }}
+          className="space-y-6"
+        >
           <div className="overflow-hidden w-full rounded-2xl">
             <div
               className="flex transition-transform duration-500 ease-in-out w-full"
