@@ -422,11 +422,19 @@ export function EditScheduledSessionModal({
         }
       );
 
-      const json = await res.json();
+      const rawText = await res.text();
+      let json: any = null;
+      if (rawText) {
+        try {
+          json = JSON.parse(rawText);
+        } catch {
+          json = null;
+        }
+      }
 
       if (!res.ok) {
         throw new Error(
-          json?.message || "Unable to update this session."
+          json?.message || `Unable to update this session (${res.status}).`
         );
       }
 
@@ -512,18 +520,6 @@ export function EditScheduledSessionModal({
               <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-lg p-0.5 text-xs font-semibold">
                 <button
                   type="button"
-                  onClick={() => setWorkoutMode("custom")}
-                  className={`px-3 py-1 rounded-md transition-all flex items-center gap-1.5 ${
-                    workoutMode === "custom"
-                      ? "bg-emerald-500 text-zinc-950 font-bold shadow-sm"
-                      : "text-zinc-400 hover:text-zinc-200"
-                  }`}
-                >
-                  <Plus className="w-3 h-3" />
-                  <span>Custom Exercises</span>
-                </button>
-                <button
-                  type="button"
                   onClick={() => setWorkoutMode("template")}
                   className={`px-3 py-1 rounded-md transition-all flex items-center gap-1.5 ${
                     workoutMode === "template"
@@ -533,6 +529,18 @@ export function EditScheduledSessionModal({
                 >
                   <FolderOpen className="w-3 h-3" />
                   <span>Workout Template</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWorkoutMode("custom")}
+                  className={`px-3 py-1 rounded-md transition-all flex items-center gap-1.5 ${
+                    workoutMode === "custom"
+                      ? "bg-emerald-500 text-zinc-950 font-bold shadow-sm"
+                      : "text-zinc-400 hover:text-zinc-200"
+                  }`}
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Custom Exercises</span>
                 </button>
               </div>
             </div>

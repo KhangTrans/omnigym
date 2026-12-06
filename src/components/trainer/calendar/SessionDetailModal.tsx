@@ -24,7 +24,12 @@ import { api } from "@/lib/api-client";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { PersonalSessionItem } from "./types";
-import { formatTime, formatFullDate, getSessionTimeStatus } from "./calendar-utils";
+import {
+  formatTime,
+  formatFullDate,
+  getSessionTimeStatus,
+  isSessionVerifyExpired,
+} from "./calendar-utils";
 import { TrainerRescheduleModal } from "./TrainerRescheduleModal";
 
 interface SessionDetailModalProps {
@@ -347,6 +352,18 @@ export function SessionDetailModal({
               );
             }
             if (modalTimeStatus === "ended") {
+              if (isSessionVerifyExpired(session.endTime)) {
+                return (
+                  <Button
+                    disabled
+                    className="w-full h-10 cursor-not-allowed bg-zinc-800/90 text-zinc-400 border border-zinc-700/60 font-semibold text-xs px-2 truncate flex items-center justify-center"
+                    title="Verification deadline has expired (24h limit)"
+                  >
+                    <Lock className="size-3.5 mr-1 text-zinc-400 shrink-0" />
+                    <span className="truncate">Verification Expired</span>
+                  </Button>
+                );
+              }
               const hasFeedback = Boolean(session.trainerFeedback || session.isReviewed);
               if (!hasFeedback) {
                 return (

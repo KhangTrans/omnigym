@@ -99,3 +99,30 @@ export function checkTrainerCompatibility(
     moderateContestedCount: contestedMatches.filter((c) => c.level === "MODERATE").length,
   };
 }
+
+export interface ScheduleNoticePayload {
+  highCount: number;
+  moderateCount: number;
+  slots: ContestedMatchItem[];
+}
+
+/**
+ * Only show a contested-slot notice when fewer than three distinct weekdays
+ * still have at least one clean (uncontested) slot.
+ */
+export function buildScheduleNotice(
+  compat: ScheduleCompatibilityResult
+): ScheduleNoticePayload | null {
+  const cleanDistinctDays = new Set(
+    compat.cleanSlots.map((slot) => slot.dayOfWeek)
+  ).size;
+
+  if (compat.contestedMatches.length === 0 || cleanDistinctDays >= 3) {
+    return null;
+  }
+  return {
+    highCount: compat.highContestedCount,
+    moderateCount: compat.moderateContestedCount,
+    slots: compat.contestedMatches,
+  };
+}

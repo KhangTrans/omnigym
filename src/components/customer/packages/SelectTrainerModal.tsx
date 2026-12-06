@@ -26,6 +26,7 @@ import {
   checkTrainerCompatibility,
   ContestedSlotItem,
   ContestedMatchItem,
+  buildScheduleNotice,
 } from "@/lib/schedule-compatibility";
 import { QuickAvailabilityPicker } from "@/components/customer/onboarding/QuickAvailabilityPicker";
 import { useActivePtPackage } from "@/hooks/useActivePtPackage";
@@ -275,15 +276,7 @@ export default function SelectTrainerModal({
           contestedSlots
         );
         setMatchingSlotsCount(compat.matchedCount);
-        setScheduleNotice(
-          compat.contestedMatches.length > 0
-            ? {
-                highCount: compat.highContestedCount,
-                moderateCount: compat.moderateContestedCount,
-                slots: compat.contestedMatches,
-              }
-            : null
-        );
+        setScheduleNotice(buildScheduleNotice(compat));
 
         if (compat.matchedCount < 2) {
           setPendingTrainer(trainer);
@@ -705,15 +698,7 @@ export default function SelectTrainerModal({
                     pendingContestedSlots
                   );
                   setMatchingSlotsCount(compat.matchedCount);
-                  setScheduleNotice(
-                    compat.contestedMatches.length > 0
-                      ? {
-                          highCount: compat.highContestedCount,
-                          moderateCount: compat.moderateContestedCount,
-                          slots: compat.contestedMatches,
-                        }
-                      : null
-                  );
+                  setScheduleNotice(buildScheduleNotice(compat));
                   setShowInlinePicker(false);
                   setConfirmingTrainer(pendingTrainer);
                   setShowWarningModal(false);

@@ -185,12 +185,17 @@ export function CustomerRescheduleModal({
               required
               min={formatLocalDate(new Date())}
               value={rescheduleDate}
+              onClick={(e) => {
+                try {
+                  e.currentTarget.showPicker?.();
+                } catch {}
+              }}
               onChange={(e) => {
                 setRescheduleDate(e.target.value);
                 setSelectedSlotNumber(null);
                 setSelectedIsoTime(null);
               }}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-white text-xs focus:outline-none focus:border-emerald-500/50"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#090d14] border border-white/[0.08] text-white text-xs focus:outline-none focus:border-emerald-500/50 [color-scheme:dark] cursor-pointer"
             />
           </div>
 

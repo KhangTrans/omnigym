@@ -32,6 +32,7 @@ import {
   checkTrainerCompatibility,
   ContestedSlotItem,
   ContestedMatchItem,
+  buildScheduleNotice,
 } from "@/lib/schedule-compatibility";
 import { useAuth } from "@/app/AuthProvider";
 import { api } from "@/lib/api-client";
@@ -442,15 +443,7 @@ export default function TrainerProfileDetail({
           contestedSlots
         );
         setMatchingSlotsCount(compat.matchedCount);
-        setScheduleNotice(
-          compat.contestedMatches.length > 0
-            ? {
-                highCount: compat.highContestedCount,
-                moderateCount: compat.moderateContestedCount,
-                slots: compat.contestedMatches,
-              }
-            : null
-        );
+        setScheduleNotice(buildScheduleNotice(compat));
 
         if (compat.matchedCount < 2) {
           setShowLowCompatibilityModal(true);
@@ -1248,15 +1241,7 @@ export default function TrainerProfileDetail({
                     pendingContestedSlots
                   );
                   setMatchingSlotsCount(compat.matchedCount);
-                  setScheduleNotice(
-                    compat.contestedMatches.length > 0
-                      ? {
-                          highCount: compat.highContestedCount,
-                          moderateCount: compat.moderateContestedCount,
-                          slots: compat.contestedMatches,
-                        }
-                      : null
-                  );
+                  setScheduleNotice(buildScheduleNotice(compat));
                   setShowInlinePicker(false);
                   setShowLowCompatibilityModal(false);
                   setShowCheckoutModal(true);

@@ -66,6 +66,16 @@ export function getSessionTimeStatus(
   }
 }
 
+export function isSessionVerifyExpired(endTimeStr: string): boolean {
+  try {
+    const end = new Date(endTimeStr).getTime();
+    if (Number.isNaN(end)) return false;
+    return Date.now() - end > 24 * 60 * 60 * 1000;
+  } catch {
+    return false;
+  }
+}
+
 export function getSessionDayOfWeek(isoString: string): number {
   const d = new Date(isoString);
   if (isNaN(d.getTime())) return 2;
