@@ -47,6 +47,7 @@ import {
   formatTime,
   getSessionLocalDateStr,
   getSessionTimeStatus,
+  isSessionVerifyExpired,
   findSessionInSlot,
   isSessionReviewed,
 } from "./calendar-utils";
@@ -640,8 +641,14 @@ export function TrainerCalendar() {
                       <div className="space-y-2.5">
                         {sortedSessions.map((s) => {
                           const timeStatus = getSessionTimeStatus(s.startTime, s.endTime);
+                          const isExpiredScheduled =
+                            s.status === "SCHEDULED" &&
+                            timeStatus === "ended" &&
+                            isSessionVerifyExpired(s.endTime);
                           const isPastScheduled =
-                            s.status === "SCHEDULED" && timeStatus === "ended";
+                            s.status === "SCHEDULED" &&
+                            timeStatus === "ended" &&
+                            !isExpiredScheduled;
                           const isActiveScheduled =
                             s.status === "SCHEDULED" && timeStatus === "active";
                           const isCompleted = s.status === "COMPLETED";
@@ -658,6 +665,8 @@ export function TrainerCalendar() {
                                 "cursor-pointer rounded-xl border p-3 transition-colors space-y-2",
                                 isCompleted
                                   ? "border-zinc-800 bg-zinc-900/70"
+                                  : isExpiredScheduled
+                                  ? "border-zinc-700/70 bg-zinc-900/60"
                                   : isPastScheduled
                                   ? "border-amber-500/30 bg-amber-950/15"
                                   : isActiveScheduled
@@ -677,6 +686,8 @@ export function TrainerCalendar() {
                                     "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold border",
                                     isCompleted
                                       ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
+                                      : isExpiredScheduled
+                                      ? "border-zinc-700 bg-zinc-800/90 text-zinc-400"
                                       : isPastScheduled
                                       ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
                                       : s.status === "SCHEDULED"
@@ -686,6 +697,8 @@ export function TrainerCalendar() {
                                 >
                                   {isCompleted
                                     ? "Completed"
+                                    : isExpiredScheduled
+                                    ? "Expired"
                                     : isPastScheduled
                                     ? "Pending"
                                     : s.status === "SCHEDULED"
@@ -820,8 +833,14 @@ export function TrainerCalendar() {
                     {sortedSessions.length > 0 ? (
                       sortedSessions.map((s) => {
                         const timeStatus = getSessionTimeStatus(s.startTime, s.endTime);
+                        const isExpiredScheduled =
+                          s.status === "SCHEDULED" &&
+                          timeStatus === "ended" &&
+                          isSessionVerifyExpired(s.endTime);
                         const isPastScheduled =
-                          s.status === "SCHEDULED" && timeStatus === "ended";
+                          s.status === "SCHEDULED" &&
+                          timeStatus === "ended" &&
+                          !isExpiredScheduled;
                         const isActiveScheduled =
                           s.status === "SCHEDULED" && timeStatus === "active";
                         const isUpcomingScheduled =
@@ -832,6 +851,11 @@ export function TrainerCalendar() {
                           ? {
                               cardBorder: "border-zinc-800 hover:border-cyan-500/50",
                               cardBg: "bg-zinc-900/70 hover:bg-zinc-900/90",
+                            }
+                          : isExpiredScheduled
+                          ? {
+                              cardBorder: "border-zinc-800 hover:border-zinc-700",
+                              cardBg: "bg-zinc-900/50 hover:bg-zinc-900/70",
                             }
                           : isPastScheduled
                           ? {
@@ -875,6 +899,8 @@ export function TrainerCalendar() {
                                     "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] font-semibold whitespace-nowrap border",
                                     isCompleted
                                       ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
+                                      : isExpiredScheduled
+                                      ? "border-zinc-700 bg-zinc-800/90 text-zinc-400"
                                       : isPastScheduled
                                       ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
                                       : s.status === "SCHEDULED"
@@ -887,6 +913,8 @@ export function TrainerCalendar() {
                                   <span className="size-1 rounded-full bg-current" />
                                   {isCompleted
                                     ? "Completed"
+                                    : isExpiredScheduled
+                                    ? "Expired"
                                     : isPastScheduled
                                     ? "Pending"
                                     : s.status === "SCHEDULED"
@@ -927,7 +955,17 @@ export function TrainerCalendar() {
 
                             {/* 4. Action Button */}
                             <div className="border-t border-zinc-800/70 pt-2">
-                              {isPastScheduled ? (
+                              {isExpiredScheduled ? (
+                                <button
+                                  type="button"
+                                  disabled
+                                  className="flex w-full items-center justify-center gap-1 rounded-lg border border-zinc-700/50 bg-zinc-800/40 py-1.5 text-[10px] font-medium text-zinc-500 cursor-not-allowed text-center"
+                                  title="Verification deadline has expired (24h limit)"
+                                >
+                                  <Lock className="size-2.5 text-zinc-500 shrink-0" />
+                                  <span>Verification Expired</span>
+                                </button>
+                              ) : isPastScheduled ? (
                                 <Link
                                   href={`/trainer/sessions/${s.sessionId}/verify`}
                                   onClick={(e) => e.stopPropagation()}
@@ -1061,7 +1099,14 @@ export function TrainerCalendar() {
                         >
                           {s ? (() => {
                             const timeStatus = getSessionTimeStatus(s.startTime, s.endTime);
-                            const isPastScheduled = s.status === "SCHEDULED" && timeStatus === "ended";
+                            const isExpiredScheduled =
+                              s.status === "SCHEDULED" &&
+                              timeStatus === "ended" &&
+                              isSessionVerifyExpired(s.endTime);
+                            const isPastScheduled =
+                              s.status === "SCHEDULED" &&
+                              timeStatus === "ended" &&
+                              !isExpiredScheduled;
                             const isActiveScheduled = s.status === "SCHEDULED" && timeStatus === "active";
                             const isUpcomingScheduled = s.status === "SCHEDULED" && timeStatus === "upcoming";
                             const isCompleted = s.status === "COMPLETED";
@@ -1071,6 +1116,12 @@ export function TrainerCalendar() {
                                   cardBorder: "border-zinc-800 hover:border-cyan-500/40",
                                   cardBg: "bg-zinc-900/60 hover:bg-zinc-900/80",
                                   timeColor: "text-zinc-300",
+                                }
+                              : isExpiredScheduled
+                              ? {
+                                  cardBorder: "border-zinc-800 hover:border-zinc-700",
+                                  cardBg: "bg-zinc-900/40 hover:bg-zinc-900/60",
+                                  timeColor: "text-zinc-400",
                                 }
                               : isPastScheduled
                               ? {
@@ -1118,6 +1169,8 @@ export function TrainerCalendar() {
                                         "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] font-medium whitespace-nowrap border",
                                         isCompleted
                                           ? "border-cyan-500/30 bg-cyan-500/10 text-cyan-300"
+                                          : isExpiredScheduled
+                                          ? "border-zinc-700 bg-zinc-800/90 text-zinc-400"
                                           : isPastScheduled
                                           ? "border-amber-500/30 bg-amber-500/10 text-amber-300/90"
                                           : s.status === "SCHEDULED"
@@ -1130,6 +1183,8 @@ export function TrainerCalendar() {
                                       <span className="size-1 rounded-full bg-current" />
                                       {isCompleted
                                         ? "Completed"
+                                        : isExpiredScheduled
+                                        ? "Expired"
                                         : isPastScheduled
                                         ? "Pending Confirmation"
                                         : s.status === "SCHEDULED"
@@ -1171,7 +1226,17 @@ export function TrainerCalendar() {
 
                                 {/* 4. Action button */}
                                 <div className="mt-2 border-t border-zinc-800/60 pt-1.5">
-                                  {isPastScheduled ? (
+                                  {isExpiredScheduled ? (
+                                    <button
+                                      type="button"
+                                      disabled
+                                      className="flex w-full items-center justify-center gap-1 rounded-md border border-zinc-700/50 bg-zinc-800/40 py-1 text-[10px] font-medium text-zinc-500 cursor-not-allowed text-center"
+                                      title="Verification deadline has expired (24h limit)"
+                                    >
+                                      <Lock className="size-2.5 text-zinc-500 shrink-0" />
+                                      <span>Verification Expired</span>
+                                    </button>
+                                  ) : isPastScheduled ? (
                                     <Link
                                       href={`/trainer/sessions/${s.sessionId}/verify`}
                                       onClick={(e) => e.stopPropagation()}
