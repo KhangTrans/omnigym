@@ -69,12 +69,6 @@ export function IdentitySection({
           pollTimerRef.current = null;
         }
 
-        if (data.documentNumber && setIdentityNumber) {
-          const cleanDoc = String(data.documentNumber).replace(/\D/g, "").slice(0, 12);
-          if (cleanDoc.length === 12 || cleanDoc.length === 9) {
-            setIdentityNumber(cleanDoc);
-          }
-        }
         if (data.frontImage && setIdentityCardFront) {
           setIdentityCardFront(data.frontImage);
         }
@@ -97,7 +91,7 @@ export function IdentitySection({
     } catch {
       return false;
     }
-  }, [setKycVerified, setIdentityNumber, setIdentityCardFront, setIdentityCardBack]);
+  }, [setKycVerified, setIdentityCardFront, setIdentityCardBack]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -291,6 +285,9 @@ export function IdentitySection({
                 onChange={(e) => {
                   const val = e.target.value.replace(/\D/g, "").slice(0, 12);
                   setIdentityNumber(val);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.preventDefault();
                 }}
                 placeholder="12-digit ID Number"
                 maxLength={12}
