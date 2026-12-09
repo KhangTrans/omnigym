@@ -160,6 +160,7 @@ export default function TrainerProfileDetail({
   const [isCheckingSchedule, setIsCheckingSchedule] = useState(false);
   const [memberSlots, setMemberSlots] = useState<AvailabilitySlot[]>([]);
   const [matchingSlotsCount, setMatchingSlotsCount] = useState<number>(0);
+  const [conflictedSlotsCount, setConflictedSlotsCount] = useState<number>(0);
   const [showLowCompatibilityModal, setShowLowCompatibilityModal] = useState(false);
   const [showInlinePicker, setShowInlinePicker] = useState(false);
   const [pendingBusySessions, setPendingBusySessions] = useState<TrainerPublicSchedule["busySessions"]>([]);
@@ -434,6 +435,7 @@ export default function TrainerProfileDetail({
 
       if (customerSlots.length === 0) {
         setMatchingSlotsCount(0);
+        setConflictedSlotsCount(0);
         setScheduleNotice(null);
         setShowLowCompatibilityModal(true);
       } else {
@@ -443,13 +445,9 @@ export default function TrainerProfileDetail({
           contestedSlots
         );
         setMatchingSlotsCount(compat.matchedCount);
+        setConflictedSlotsCount(compat.conflictedSlots.length);
         setScheduleNotice(buildScheduleNotice(compat));
-
-        if (compat.matchedCount < 2) {
-          setShowLowCompatibilityModal(true);
-        } else {
-          setShowCheckoutModal(true);
-        }
+        setShowCheckoutModal(true);
       }
     } catch (err) {
       console.error("Error checking schedule compatibility:", err);
@@ -1241,6 +1239,7 @@ export default function TrainerProfileDetail({
                     pendingContestedSlots
                   );
                   setMatchingSlotsCount(compat.matchedCount);
+                  setConflictedSlotsCount(compat.conflictedSlots.length);
                   setScheduleNotice(buildScheduleNotice(compat));
                   setShowInlinePicker(false);
                   setShowLowCompatibilityModal(false);
@@ -1324,6 +1323,14 @@ export default function TrainerProfileDetail({
           setShowLowCompatibilityModal(true);
         }}
         scheduleNotice={scheduleNotice}
+        lowCompatibilityNotice={
+          matchingSlotsCount < 2
+            ? {
+                matchedCount: matchingSlotsCount,
+                conflictedCount: conflictedSlotsCount,
+              }
+            : null
+        }
       />
 
       {/* TRAINER REVIEW MODAL (UC-63, UC-65) */}

@@ -116,6 +116,7 @@ export default function SelectTrainerModal({
   const [isCheckingSchedule, setIsCheckingSchedule] = useState(false);
   const [memberSlots, setMemberSlots] = useState<AvailabilitySlot[]>([]);
   const [matchingSlotsCount, setMatchingSlotsCount] = useState<number>(0);
+  const [conflictedSlotsCount, setConflictedSlotsCount] = useState<number>(0);
   const [pendingTrainer, setPendingTrainer] = useState<TrainerOption | null>(null);
   const [showWarningModal, setShowWarningModal] = useState(false);
   const [showInlinePicker, setShowInlinePicker] = useState(false);
@@ -266,6 +267,7 @@ export default function SelectTrainerModal({
       // 3. Match slots using shared HCM schedule compatibility helper
       if (customerSlots.length === 0) {
         setMatchingSlotsCount(0);
+        setConflictedSlotsCount(0);
         setScheduleNotice(null);
         setPendingTrainer(trainer);
         setShowWarningModal(true);
@@ -276,14 +278,9 @@ export default function SelectTrainerModal({
           contestedSlots
         );
         setMatchingSlotsCount(compat.matchedCount);
+        setConflictedSlotsCount(compat.conflictedSlots.length);
         setScheduleNotice(buildScheduleNotice(compat));
-
-        if (compat.matchedCount < 2) {
-          setPendingTrainer(trainer);
-          setShowWarningModal(true);
-        } else {
-          setConfirmingTrainer(trainer);
-        }
+        setConfirmingTrainer(trainer);
       }
     } catch (err) {
       console.error("Schedule matching error:", err);
@@ -350,6 +347,14 @@ export default function SelectTrainerModal({
           setConfirmingTrainer(null);
         }}
         scheduleNotice={scheduleNotice}
+        lowCompatibilityNotice={
+          matchingSlotsCount < 2
+            ? {
+                matchedCount: matchingSlotsCount,
+                conflictedCount: conflictedSlotsCount,
+              }
+            : null
+        }
       />
     );
   }
@@ -698,6 +703,7 @@ export default function SelectTrainerModal({
                     pendingContestedSlots
                   );
                   setMatchingSlotsCount(compat.matchedCount);
+                  setConflictedSlotsCount(compat.conflictedSlots.length);
                   setScheduleNotice(buildScheduleNotice(compat));
                   setShowInlinePicker(false);
                   setConfirmingTrainer(pendingTrainer);
