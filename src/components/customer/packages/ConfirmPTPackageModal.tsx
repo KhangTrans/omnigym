@@ -47,6 +47,10 @@ interface ConfirmPTPackageModalProps {
     moderateCount: number;
     slots: ContestedMatchItem[];
   } | null;
+  lowCompatibilityNotice?: {
+    matchedCount: number;
+    conflictedCount: number;
+  } | null;
 }
 
 export default function ConfirmPTPackageModal({
@@ -61,6 +65,7 @@ export default function ConfirmPTPackageModal({
   onChangeTrainer,
   onEditAvailability,
   scheduleNotice,
+  lowCompatibilityNotice,
 }: ConfirmPTPackageModalProps) {
   const [mounted, setMounted] = useState(false);
 
@@ -196,8 +201,43 @@ export default function ConfirmPTPackageModal({
           </div>
         )}
 
+        {/* Low compatibility warning inside checkout modal */}
+        {lowCompatibilityNotice && lowCompatibilityNotice.matchedCount < 2 && (
+          <div className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-200 text-[11px] leading-relaxed flex items-start gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+            <div className="space-y-1.5 flex-1">
+              <div className="font-semibold text-white">
+                Low Schedule Compatibility
+              </div>
+              <p>
+                Your availability currently matches only{" "}
+                <span className="font-semibold text-amber-300">
+                  {lowCompatibilityNotice.matchedCount} slot(s)/week
+                </span>{" "}
+                with {trainer.fullName} (recommended &ge; 2)
+                {lowCompatibilityNotice.conflictedCount > 0
+                  ? `, as ${lowCompatibilityNotice.conflictedCount} selected slot(s) conflict with existing sessions`
+                  : ""}
+                . You can still book, or update your availability.
+              </p>
+              {onEditAvailability && (
+                <button
+                  type="button"
+                  disabled={isCheckingOut}
+                  onClick={onEditAvailability}
+                  className="inline-flex items-center gap-1 mt-1 px-2.5 py-1 rounded-md border bg-amber-500/20 hover:bg-amber-500/30 border-amber-500/35 text-amber-200 hover:text-white font-semibold text-[11px] transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  Edit Availability
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Soft warning for contested slots */}
-        {scheduleNotice && scheduleNotice.slots.length > 0 && (
+        {!(lowCompatibilityNotice && lowCompatibilityNotice.matchedCount < 2) &&
+          scheduleNotice &&
+          scheduleNotice.slots.length > 0 && (
           <div
             className={`p-3 rounded-lg border text-[11px] leading-relaxed flex items-start gap-2 ${
               scheduleNotice.highCount > 0

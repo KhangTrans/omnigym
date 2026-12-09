@@ -186,6 +186,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem("omnigym_user");
     localStorage.removeItem("omnigym_token");
     localStorage.removeItem("omnigym_refresh_token");
+    if (typeof window !== "undefined") {
+      try {
+        for (let i = sessionStorage.length - 1; i >= 0; i--) {
+          const key = sessionStorage.key(i);
+          if (key && key.startsWith("omnigym_onboarding_dismissed_")) {
+            sessionStorage.removeItem(key);
+          }
+        }
+      } catch {
+        // ignore
+      }
+    }
     setUser(null);
     setIsSignedIn(false);
     setAuthVerified(false);

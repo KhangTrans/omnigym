@@ -375,7 +375,7 @@ export function SubmitRefundModal({
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-9 px-5 text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow-md shadow-rose-600/20 gap-1.5"
+              className="h-9 px-5 text-xs font-semibold bg-rose-600 hover:bg-rose-500 !text-white shadow-md shadow-rose-600/20 gap-1.5"
             >
               {isSubmitting ? (
                 <>

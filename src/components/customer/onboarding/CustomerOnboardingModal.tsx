@@ -57,7 +57,12 @@ export function CustomerOnboardingModal({
   );
 
   useEffect(() => {
-    if (!isSignedIn || !isCustomer || !userId || isSkippedRoute) return;
+    if (!isSignedIn || !isCustomer || !userId) {
+      setCheckedUserId(null);
+      setOpen(false);
+      return;
+    }
+    if (isSkippedRoute) return;
     if (checkedUserId === userId) return;
 
     const dismissKey = `omnigym_onboarding_dismissed_${userId}`;
