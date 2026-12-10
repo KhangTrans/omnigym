@@ -193,8 +193,11 @@ export function TrainerCustomers() {
             remainingSessions={c.remainingSessions}
           />
           {c.hasCompletedAssessment === false && (
-            <span className="inline-flex items-center rounded-md bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
-              Pending Health Assessment
+            <span
+              title="Pending Health Assessment"
+              className="inline-flex items-center rounded-md bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 text-[10px] font-semibold text-amber-300 whitespace-nowrap"
+            >
+              Pending Assessment
             </span>
           )}
         </div>

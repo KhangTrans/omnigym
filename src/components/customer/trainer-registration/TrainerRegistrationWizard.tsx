@@ -80,11 +80,19 @@ export default function TrainerRegistrationWizard() {
 
   const [activeStep, setActiveStep] = useState(1);
 
+  const PHONE_REGEX = /^(0|\+84)[35789][0-9]{8}$/;
+
   const goToStep = (step: number) => {
     if (step > 1) {
       if (!fullName.trim() || !email.trim() || !phone.trim()) {
         toast.warning(
           "Please complete personal information and verify email in Step 1 first.",
+        );
+        return;
+      }
+      if (!PHONE_REGEX.test(phone.trim())) {
+        toast.error(
+          "Invalid phone number (e.g. 0912345678 or +84912345678).",
         );
         return;
       }

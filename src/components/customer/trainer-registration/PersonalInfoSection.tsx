@@ -270,17 +270,36 @@ export function PersonalInfoSection({
           <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
             Contact Phone Number <span className="text-red-400">*</span>
           </label>
-          <div className="relative">
-            <Phone className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3.5 sm:top-3" />
-            <input
-              type="tel"
-              required
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="0987654321"
-              className="w-full pl-10 pr-4 py-2.5 sm:py-2.5 bg-zinc-950/60 border border-zinc-700/60 rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 transition"
-            />
-          </div>
+          {(() => {
+            const trimmedPhone = phone.trim();
+            const isPhoneInvalid =
+              trimmedPhone.length > 0 &&
+              !/^(0|\+84)[35789][0-9]{8}$/.test(trimmedPhone);
+            return (
+              <>
+                <div className="relative">
+                  <Phone className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3.5 sm:top-3" />
+                  <input
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="0987654321"
+                    className={`w-full pl-10 pr-4 py-2.5 sm:py-2.5 bg-zinc-950/60 border rounded-xl text-base sm:text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none transition ${
+                      isPhoneInvalid
+                        ? "border-red-500/70 focus:border-red-500"
+                        : "border-zinc-700/60 focus:border-emerald-500"
+                    }`}
+                  />
+                </div>
+                {isPhoneInvalid && (
+                  <p className="mt-1.5 text-[11px] text-red-400">
+                    Invalid phone number (e.g. 0912345678 or +84912345678).
+                  </p>
+                )}
+              </>
+            );
+          })()}
         </div>
 
         <div>

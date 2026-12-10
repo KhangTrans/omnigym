@@ -25,7 +25,7 @@ export default function PTPackageCard({
 
   return (
     <div
-      className="relative rounded-xl border p-4 sm:p-5 flex flex-col justify-between space-y-3.5 transition-colors bg-[#12151b] border-[#1f232b] hover:border-[#2e3440]"
+      className="relative h-full rounded-xl border p-4 sm:p-5 flex flex-col justify-between space-y-3.5 transition-colors bg-[#12151b] border-[#1f232b] hover:border-[#2e3440]"
     >
 
       <div className="space-y-3 flex-1">

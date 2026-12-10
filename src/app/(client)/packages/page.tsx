@@ -469,7 +469,7 @@ export default function PackageListPage() {
           ) : (
             <div ref={ptCarouselRef} className="flex gap-6 overflow-hidden scroll-smooth pb-1">
               {ptPackages.map((pkg) => (
-                <div key={pkg.id} className="shrink-0 w-[calc(100%-1.5rem)] sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)]">
+                <div key={pkg.id} className="shrink-0 flex flex-col w-[calc(100%-1.5rem)] sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)]">
                   <PTPackageCard
                     pkg={pkg}
                     formatVND={formatVND}
