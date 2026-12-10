@@ -246,6 +246,7 @@ export function TrainerSessionVerify() {
 
         if (isMounted && payload && payload.isCompleted) {
           setIsCompleted(true);
+          setIsFeedbackLocked(false);
           setCompletedAt(payload.completedAt || new Date().toISOString());
           setVerifyMethod(payload.verifyMethod || "OTP");
           toast.success("Member has verified attendance successfully!");
@@ -316,15 +317,9 @@ export function TrainerSessionVerify() {
         toast.success(
           hasFeedback
             ? "Session evaluation updated successfully!"
-            : "Session evaluation saved! Unlocking attendance verification..."
+            : "Session evaluation saved!"
         );
 
-        // Auto-generate verification QR & OTP ONLY on initial feedback submission when code is not yet generated
-        const isFirstTimeFeedback = !hasFeedback;
-        const codeNotYetGenerated = !qrImageUrl || !data?.otp;
-        if (!isCompleted && isFirstTimeFeedback && codeNotYetGenerated) {
-          await handleInitiateCompletion(true);
-        }
       } catch (err) {
         toast.error(
           err instanceof ApiError
@@ -369,7 +364,7 @@ export function TrainerSessionVerify() {
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400 text-xs font-semibold">
-                  <span>Required Step *</span>
+                  <span>After confirmation</span>
                 </div>
               )
             }
@@ -378,6 +373,8 @@ export function TrainerSessionVerify() {
               <div className="min-h-[300px] flex flex-col items-center justify-center p-6 text-center">
                 <GymLoader size="md" label="Loading evaluation data..." />
               </div>
+            ) : !isCompleted ? (
+              <p className="text-sm text-zinc-400">Confirm the session with the customer before submitting feedback.</p>
             ) : (
               <form onSubmit={handleSaveFeedback} className="space-y-5">
                 {/* Notice banner */}
@@ -390,7 +387,7 @@ export function TrainerSessionVerify() {
                       Trainer Clinical & Technical Assessment
                     </p>
                     <p className="text-[11px] text-zinc-400 leading-relaxed">
-                      Rate performance dimensions and provide technical guidance. Saving this evaluation unlocks the attendance QR and OTP code on the right.
+                      Submit your evaluation within 24 hours after session completion.
                     </p>
                   </div>
                 </div>
@@ -420,10 +417,10 @@ export function TrainerSessionVerify() {
                         step={1}
                         value={techniqueScore}
                         onChange={(e) => setTechniqueScore(Number(e.target.value))}
-                        disabled={isFeedbackLocked || isCompleted}
+                        disabled={isFeedbackLocked}
                         className={cn(
                           "w-full h-1.5 rounded-lg bg-zinc-800 accent-emerald-500",
-                          isFeedbackLocked || isCompleted ? "cursor-not-allowed opacity-60" : "cursor-pointer"
+                          isFeedbackLocked ? "cursor-not-allowed opacity-60" : "cursor-pointer"
                         )}
                       />
                       <div className="flex justify-between text-[10px] font-mono text-zinc-600">
@@ -448,10 +445,10 @@ export function TrainerSessionVerify() {
                         step={1}
                         value={focusScore}
                         onChange={(e) => setFocusScore(Number(e.target.value))}
-                        disabled={isFeedbackLocked || isCompleted}
+                        disabled={isFeedbackLocked}
                         className={cn(
                           "w-full h-1.5 rounded-lg bg-zinc-800 accent-emerald-500",
-                          isFeedbackLocked || isCompleted ? "cursor-not-allowed opacity-60" : "cursor-pointer"
+                          isFeedbackLocked ? "cursor-not-allowed opacity-60" : "cursor-pointer"
                         )}
                       />
                       <div className="flex justify-between text-[10px] font-mono text-zinc-600">
@@ -476,10 +473,10 @@ export function TrainerSessionVerify() {
                         step={1}
                         value={enduranceScore}
                         onChange={(e) => setEnduranceScore(Number(e.target.value))}
-                        disabled={isFeedbackLocked || isCompleted}
+                        disabled={isFeedbackLocked}
                         className={cn(
                           "w-full h-1.5 rounded-lg bg-zinc-800 accent-emerald-500",
-                          isFeedbackLocked || isCompleted ? "cursor-not-allowed opacity-60" : "cursor-pointer"
+                          isFeedbackLocked ? "cursor-not-allowed opacity-60" : "cursor-pointer"
                         )}
                       />
                       <div className="flex justify-between text-[10px] font-mono text-zinc-600">
@@ -504,10 +501,10 @@ export function TrainerSessionVerify() {
                         step={1}
                         value={rpeScore}
                         onChange={(e) => setRpeScore(Number(e.target.value))}
-                        disabled={isFeedbackLocked || isCompleted}
+                        disabled={isFeedbackLocked}
                         className={cn(
                           "w-full h-1.5 rounded-lg bg-zinc-800 accent-emerald-500",
-                          isFeedbackLocked || isCompleted ? "cursor-not-allowed opacity-60" : "cursor-pointer"
+                          isFeedbackLocked ? "cursor-not-allowed opacity-60" : "cursor-pointer"
                         )}
                       />
                       <div className="flex justify-between text-[10px] font-mono text-zinc-600">
@@ -601,7 +598,7 @@ export function TrainerSessionVerify() {
                   >
                     {isFeedbackLocked ? (
                       <span className="flex items-center gap-1.5">
-                        <Lock className="size-3.5" /> Locked (&gt;48h)
+                        <Lock className="size-3.5" /> Locked (&gt;24h)
                       </span>
                     ) : isPending ? (
                       <span className="flex items-center gap-2">
@@ -610,7 +607,7 @@ export function TrainerSessionVerify() {
                     ) : hasFeedback ? (
                       "Update Evaluation"
                     ) : (
-                      "Save Evaluation & Unlock QR Sign-Off"
+                      "Save Evaluation"
                     )}
                   </Button>
                 </div>
@@ -661,25 +658,6 @@ export function TrainerSessionVerify() {
                     >
                       Back to Schedule
                     </ButtonLink>
-                  </div>
-                </div>
-              ) : !hasFeedback ? (
-                /* PREREQUISITE WARNING: Evaluation required before sign-off code generation */
-                <div className="space-y-4 max-w-xs mx-auto py-6 animate-fade-in">
-                  <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-400 shadow-md">
-                  </div>
-                  <div className="space-y-1.5">
-                    <p className="font-bold text-white text-sm">
-                      Evaluation Required First
-                    </p>
-                    <p className="text-xs text-zinc-400 leading-relaxed">
-                      Complete and save the post-session evaluation on the left to generate the dynamic QR code and OTP for member sign-off.
-                    </p>
-                  </div>
-                  <div className="pt-1">
-                    <span className="inline-block text-[11px] text-amber-400/80 bg-amber-500/5 border border-amber-500/20 rounded-lg px-3 py-1 font-medium">
-                      Step 1 on left must be completed first
-                    </span>
                   </div>
                 </div>
               ) : data && qrImageUrl ? (
@@ -747,7 +725,7 @@ export function TrainerSessionVerify() {
                       Ready for Member Sign-Off
                     </p>
                     <p className="mt-1 text-xs text-zinc-400 max-w-xs mx-auto leading-relaxed">
-                      Evaluation is saved. Generate the QR code and OTP for member attendance verification.
+                      Generate a code for the member to confirm the session.
                     </p>
                   </div>
                   <Button
