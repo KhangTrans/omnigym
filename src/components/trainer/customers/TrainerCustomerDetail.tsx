@@ -153,6 +153,7 @@ export function TrainerCustomerDetail() {
   }, [tabParam]);
 
   const [showAssessmentModal, setShowAssessmentModal] = useState(false);
+  const [showAllInjuries, setShowAllInjuries] = useState(false);
 
   // Fetch client from list API
   const { data: customers = [] } = useSWR<MyTrainerCustomer[]>(
@@ -265,8 +266,15 @@ export function TrainerCustomerDetail() {
   const isInjuryFree =
     !sanitizedInjuries ||
     sanitizedInjuries.toLowerCase().includes("không có") ||
+    sanitizedInjuries.toLowerCase().includes("no injur") ||
     sanitizedInjuries.toLowerCase().includes("none") ||
     sanitizedInjuries.toLowerCase() === "không";
+  const injuryTags = isInjuryFree
+    ? []
+    : sanitizedInjuries
+        .split(/[;,]+/)
+        .map((t) => t.trim())
+        .filter(Boolean);
 
   // 4 metrics cards
   const weightVal = hasRealData
@@ -527,8 +535,8 @@ export function TrainerCustomerDetail() {
                   </div>
 
                   {/* Injuries */}
-                  <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
-                    <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0">
+                  <div className="flex items-start justify-between gap-3 px-3.5 py-2.5 min-w-0">
+                    <div className="flex items-center gap-2 text-xs font-medium text-zinc-400 shrink-0 pt-0.5">
                       <ShieldAlert className="size-3.5 text-amber-400" />
                       <span>Injuries</span>
                     </div>
@@ -538,10 +546,35 @@ export function TrainerCustomerDetail() {
                         None
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 border border-rose-500/25 px-2 py-0.5 text-xs font-medium text-rose-300">
-                        <AlertCircle className="size-3 text-rose-400" />
-                        {sanitizedInjuries}
-                      </span>
+                      <div
+                        className="flex flex-wrap items-center justify-end gap-1 min-w-0"
+                        title={sanitizedInjuries}
+                      >
+                        {(showAllInjuries ? injuryTags : injuryTags.slice(0, 1)).map(
+                          (tag, idx) => (
+                            <span
+                              key={idx}
+                              className="inline-flex items-center gap-1 rounded-md bg-rose-500/10 border border-rose-500/25 px-2 py-0.5 text-xs font-medium text-rose-300 max-w-[180px]"
+                            >
+                              {idx === 0 && (
+                                <AlertCircle className="size-3 text-rose-400 shrink-0" />
+                              )}
+                              <span className="truncate">{tag}</span>
+                            </span>
+                          )
+                        )}
+                        {injuryTags.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => setShowAllInjuries((prev) => !prev)}
+                            className="inline-flex items-center rounded-md bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 px-1.5 py-0.5 text-[11px] font-semibold text-rose-200 transition-colors cursor-pointer"
+                          >
+                            {showAllInjuries
+                              ? "Less"
+                              : `+${injuryTags.length - 1}`}
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
 

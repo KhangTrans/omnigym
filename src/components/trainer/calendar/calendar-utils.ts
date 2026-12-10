@@ -133,7 +133,9 @@ export function getWeightSummary(item: PersonalSessionExerciseItem): string {
 
 export function getRepsSummary(item: PersonalSessionExerciseItem): string {
   if (Array.isArray(item.setDetails) && item.setDetails.length > 0) {
-    const allReps = item.setDetails.map((s) => s.reps.trim()).filter(Boolean);
+    const allReps = item.setDetails
+      .map((s) => (s?.reps != null ? String(s.reps).trim() : ""))
+      .filter(Boolean);
     const uniqueReps = Array.from(new Set(allReps));
     if (uniqueReps.length === 1) return uniqueReps[0]!;
 
