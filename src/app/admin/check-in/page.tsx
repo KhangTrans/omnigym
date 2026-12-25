@@ -17,6 +17,7 @@ import { api, ApiError } from "@/lib/api-client";
 import { useToast } from "@/components/ToastProvider";
 import { GymLoader } from "@/components/ui/gym-loader";
 import {
+  CheckInInspectResponse,
   CheckInVerifyResponse,
   TodayLogItem,
   TodayLogsResponse,
@@ -59,6 +60,10 @@ function CheckInDashboardContent() {
   // Verification state
   const [manualInput, setManualInput] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [inspectPreview, setInspectPreview] =
+    useState<CheckInInspectResponse | null>(null);
+  const [pendingPayload, setPendingPayload] = useState<string>("");
+  const [pendingManualOverride, setPendingManualOverride] = useState(false);
   const [result, setResult] = useState<CheckInVerifyResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -155,27 +160,24 @@ function CheckInDashboardContent() {
     fetchTodayLogs();
   }, [fetchTodayLogs]);
 
-  // Xử lý xác thực mã (từ camera QR hoặc input gõ tay)
-  const handleVerify = async (payload: string) => {
+  // Bước 1: Inspect QR động hoặc tra cứu thủ công để đối chiếu ảnh hội viên
+  const handleInspect = async (payload: string, manualOverride = false) => {
     const trimmed = payload.trim();
     if (!trimmed || isProcessing) return;
 
     try {
       setIsProcessing(true);
       setErrorMsg(null);
+      setResult(null);
 
-      const res = await api.post<CheckInVerifyResponse>(
-        "/api/check-in/verify",
-        { qrPayload: trimmed }
+      const preview = await api.post<CheckInInspectResponse>(
+        "/api/check-in/inspect",
+        { qrPayload: trimmed, manualOverride }
       );
 
-      setResult(res);
-      playSound("success");
-
-      // Cập nhật lại danh sách điểm danh thời gian thực
-      fetchTodayLogs();
-
-      // Clear input
+      setInspectPreview(preview);
+      setPendingPayload(trimmed);
+      setPendingManualOverride(manualOverride);
       setManualInput("");
     } catch (err: unknown) {
       let msg = "Unable to verify check-in credentials.";
@@ -187,6 +189,7 @@ function CheckInDashboardContent() {
 
       const formatted = formatCheckInError(msg);
       setErrorMsg(formatted);
+      setInspectPreview(null);
       setResult(null);
       playSound("error");
 
@@ -199,15 +202,137 @@ function CheckInDashboardContent() {
     }
   };
 
-  // Submit từ form gõ tay
+  // Bước 2A: Lễ tân xác nhận đúng người -> mở cổng và ghi nhận CheckInLog
+  const handleConfirmEntry = async () => {
+    if (!pendingPayload || isProcessing) return;
+
+    try {
+      setIsProcessing(true);
+      setErrorMsg(null);
+
+      const res = await api.post<CheckInVerifyResponse>(
+        "/api/check-in/verify",
+        {
+          qrPayload: pendingPayload,
+          challengeId: inspectPreview?.challengeId ?? undefined,
+          manualOverride: pendingManualOverride,
+        }
+      );
+
+      setInspectPreview(null);
+      setPendingPayload("");
+      setResult(res);
+      playSound("success");
+      fetchTodayLogs();
+    } catch (err: unknown) {
+      let msg = "Unable to confirm check-in.";
+      if (err instanceof ApiError) {
+        msg = err.message;
+      } else if (err instanceof Error) {
+        msg = err.message;
+      }
+
+      const formatted = formatCheckInError(msg);
+      setInspectPreview(null);
+      setErrorMsg(formatted);
+      setResult(null);
+      playSound("error");
+      toast.error("Check-in Denied", formatted);
+    } finally {
+      setIsProcessing(false);
+      if (inputRef.current) {
+        inputRef.current.focus();
+      }
+    }
+  };
+
+  // Bước 2B: Lễ tân từ chối do sai người -> ghi log REJECTED & đốt nonce QR
+  const handleRejectEntry = async (reason: string) => {
+    if (!inspectPreview?.customer?.customerId || isProcessing) return;
+
+    try {
+      setIsProcessing(true);
+      await api.post("/api/check-in/reject", {
+        challengeId: inspectPreview.challengeId ?? undefined,
+        qrPayload: pendingPayload || undefined,
+        customerId: inspectPreview.customer.customerId,
+        reason,
+        manualOverride: pendingManualOverride,
+      });
+
+      setInspectPreview(null);
+      setPendingPayload("");
+      setResult(null);
+      setErrorMsg(reason);
+      playSound("error");
+      toast.error("Entry Rejected", reason);
+      fetchTodayLogs();
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : "Failed to log rejection.";
+      toast.error("Error", msg);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Submit từ form gõ tay (tra cứu thủ công)
   const handleManualSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!manualInput.trim()) return;
-    handleVerify(manualInput);
+    handleInspect(manualInput, true);
   };
+
+  // Poll trạng thái xác nhận 2 bước trên App hội viên khi đang chờ duyệt
+  useEffect(() => {
+    const challengeId = inspectPreview?.challengeId;
+    if (!challengeId || inspectPreview?.challengeStatus !== "PENDING") return;
+
+    let cancelled = false;
+    const pollStatus = async () => {
+      try {
+        const res = await api.get<{ challengeId: string; status: string }>(
+          `/api/check-in/challenges/${challengeId}`
+        );
+        if (cancelled || !res) return;
+
+        if (res.status === "APPROVED") {
+          setInspectPreview((prev) =>
+            prev ? { ...prev, challengeStatus: "APPROVED" } : null
+          );
+        } else if (res.status === "REJECTED") {
+          const msg =
+            "Member rejected this check-in request on their OmniGym app (unauthorized QR reuse blocked).";
+          setInspectPreview(null);
+          setPendingPayload("");
+          setErrorMsg(msg);
+          playSound("error");
+          toast.error("Entry Blocked by Member", msg);
+        } else if (res.status === "EXPIRED") {
+          const msg =
+            "2-step app confirmation timed out (60s). Please scan the QR code again.";
+          setInspectPreview(null);
+          setPendingPayload("");
+          setErrorMsg(msg);
+          playSound("error");
+        }
+      } catch {
+        // Bỏ qua lỗi mạng tạm thời
+      }
+    };
+
+    const timer = setInterval(pollStatus, 1500);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [inspectPreview?.challengeId, inspectPreview?.challengeStatus, playSound, toast]);
 
   // Reset kết quả để sẵn sàng cho khách tiếp theo
   const handleReset = useCallback(() => {
+    setInspectPreview(null);
+    setPendingPayload("");
+    setPendingManualOverride(false);
     setResult(null);
     setErrorMsg(null);
     setManualInput("");
@@ -399,9 +524,12 @@ function CheckInDashboardContent() {
 
                 <div className="overflow-hidden rounded-lg bg-black/40 border border-zinc-800">
                   <QrCameraScanner
-                    onScanSuccess={handleVerify}
+                    onScanSuccess={(payload) => handleInspect(payload, false)}
                     isProcessing={isProcessing}
-                    isPaused={isProcessing || Boolean(result || errorMsg)}
+                    isPaused={
+                      isProcessing ||
+                      Boolean(inspectPreview || result || errorMsg)
+                    }
                     onResumeScan={handleReset}
                   />
                 </div>
@@ -433,7 +561,7 @@ function CheckInDashboardContent() {
                     <button
                       type="submit"
                       disabled={isProcessing || !manualInput.trim()}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 text-zinc-950 disabled:text-zinc-500 text-xs font-semibold rounded-md transition-colors cursor-pointer"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 text-zinc-950 disabled:opacity-50 disabled:text-white/60 text-xs font-semibold rounded-md transition-colors cursor-pointer"
                     >
                       {isProcessing ? "Processing..." : "Verify"}
                     </button>
@@ -445,9 +573,12 @@ function CheckInDashboardContent() {
             {/* Right Column (5 cols on XL): Dynamic Result HUD Card */}
             <div className="xl:col-span-5 flex flex-col">
               <CheckInResultCard
+                inspectPreview={inspectPreview}
                 result={result}
                 error={errorMsg}
                 isProcessing={isProcessing}
+                onConfirmEntry={handleConfirmEntry}
+                onRejectEntry={handleRejectEntry}
                 onReset={handleReset}
                 autoDismissSeconds={6}
               />
