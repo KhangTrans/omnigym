@@ -16,13 +16,16 @@ import {
   RotateCcw,
   Check,
 } from "lucide-react";
-import { CheckInVerifyResponse } from "./types";
+import { CheckInInspectResponse, CheckInVerifyResponse } from "./types";
 import { GymLoader } from "@/components/ui/gym-loader";
 
 interface CheckInResultCardProps {
+  inspectPreview?: CheckInInspectResponse | null;
   result: CheckInVerifyResponse | null;
   error: string | null;
   isProcessing: boolean;
+  onConfirmEntry?: () => void;
+  onRejectEntry?: (reason: string) => void;
   onReset: () => void;
   autoDismissSeconds?: number;
 }
@@ -65,9 +68,12 @@ export function formatCheckInError(rawError: string | null): string {
 }
 
 export default function CheckInResultCard({
+  inspectPreview,
   result,
   error,
   isProcessing,
+  onConfirmEntry,
+  onRejectEntry,
   onReset,
 }: CheckInResultCardProps) {
 
@@ -149,6 +155,163 @@ export default function CheckInResultCard({
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Scan Again</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Identity Verification Preview State (Step 1 -> 2FA App Approval + Staff Photo Match)
+  if (inspectPreview?.readyToConfirm && inspectPreview.customer) {
+    const {
+      customer,
+      packageInfo,
+      mode,
+      hasProfilePhoto,
+      requiresAppConfirmation,
+      challengeStatus,
+    } = inspectPreview;
+    const isWaitingApp =
+      requiresAppConfirmation && challengeStatus !== "APPROVED";
+    const initials =
+      customer.fullName
+        .split(" ")
+        .filter(Boolean)
+        .slice(-2)
+        .map((w) => w[0])
+        .join("")
+        .toUpperCase() || "MB";
+
+    return (
+      <div className="flex flex-col h-full bg-[#111622] border border-amber-500/35 rounded-xl p-5 shadow-xs animate-fade-in">
+        <div className="flex items-center justify-between pb-3.5 border-b border-amber-500/20">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+              <User className="w-4 h-4" />
+            </div>
+            <div>
+              <span className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider block">
+                Step 2: Identity & App 2FA
+              </span>
+              <h3 className="text-xs sm:text-sm font-bold text-white mt-0.5">
+                Verify Member Face & App Approval
+              </h3>
+            </div>
+          </div>
+          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-[#090d14] text-zinc-300 border border-white/[0.08]">
+            {mode === "MANUAL" ? "Manual Lookup" : "Static QR + 2FA"}
+          </span>
+        </div>
+
+        {/* 2FA Status Banner */}
+        {requiresAppConfirmation && (
+          <div
+            className={`mt-3 p-2.5 rounded-lg border flex items-center justify-between text-xs ${
+              challengeStatus === "APPROVED"
+                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                : "bg-amber-500/10 border-amber-500/30 text-amber-300"
+            }`}
+          >
+            <span className="font-medium flex items-center gap-1.5">
+              {challengeStatus === "APPROVED" ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  Member approved on OmniGym App
+                </>
+              ) : (
+                <>
+                  <Clock className="w-4 h-4 text-amber-400 animate-pulse shrink-0" />
+                  Waiting for member to tap Confirm on their App...
+                </>
+              )}
+            </span>
+          </div>
+        )}
+
+        {/* Large Photo for Staff Visual Comparison */}
+        <div className="py-4 space-y-3.5">
+          <div className="flex flex-col sm:flex-row items-center gap-4 p-3.5 bg-[#090d14] rounded-xl border border-white/[0.07]">
+            {customer.avatarUrl ? (
+              <img
+                src={customer.avatarUrl}
+                alt={customer.fullName}
+                className="w-24 h-24 rounded-xl object-cover border-2 border-emerald-500/40 shrink-0"
+              />
+            ) : (
+              <div className="w-24 h-24 rounded-xl bg-amber-500/10 border-2 border-amber-500/30 flex flex-col items-center justify-center text-amber-300 shrink-0">
+                <span className="text-xl font-bold">{initials}</span>
+                <span className="text-[9px] uppercase tracking-wider mt-1">
+                  No Photo
+                </span>
+              </div>
+            )}
+            <div className="flex-1 min-w-0 text-center sm:text-left">
+              <h4 className="text-base font-bold text-white truncate">
+                {customer.fullName}
+              </h4>
+              <p className="text-xs font-mono text-emerald-400 mt-0.5">
+                {customer.customerCode}
+              </p>
+              {customer.phone && (
+                <p className="text-xs text-zinc-400 flex items-center justify-center sm:justify-start gap-1 mt-1">
+                  <Phone className="w-3 h-3 text-zinc-500" />
+                  {customer.phone}
+                </p>
+              )}
+              {!hasProfilePhoto && (
+                <p className="text-[11px] text-amber-400 mt-1.5 flex items-center justify-center sm:justify-start gap-1">
+                  <AlertTriangle className="w-3 h-3 shrink-0" />
+                  No profile photo — verify ID card manually
+                </p>
+              )}
+            </div>
+          </div>
+
+          {packageInfo && (
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="p-3 bg-[#090d14] rounded-lg border border-white/[0.06]">
+                <span className="text-[11px] text-zinc-400 block mb-0.5">
+                  Active Package
+                </span>
+                <p className="text-xs font-semibold text-white truncate">
+                  {packageInfo.packageName}
+                </p>
+              </div>
+              <div className="p-3 bg-[#090d14] rounded-lg border border-white/[0.06]">
+                <span className="text-[11px] text-zinc-400 block mb-0.5">
+                  Remaining Validity
+                </span>
+                <p className="text-xs font-semibold text-emerald-400 tabular-nums">
+                  {packageInfo.remainingDays} days left
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Confirm or Reject Actions */}
+        <div className="mt-auto pt-3 border-t border-white/[0.08] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+          <button
+            type="button"
+            onClick={() =>
+              onRejectEntry?.(
+                "Identity mismatch: Person at gate does not match member profile photo."
+              )
+            }
+            className="px-3.5 py-2 bg-rose-500/15 hover:bg-rose-500/25 active:scale-[0.98] border border-rose-500/30 text-rose-300 font-semibold text-xs rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+          >
+            <XCircle className="w-3.5 h-3.5" />
+            <span>Deny (Wrong Person)</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={isWaitingApp}
+            onClick={() => onConfirmEntry?.()}
+            className="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 disabled:text-white/60 disabled:opacity-50 active:scale-[0.98] text-zinc-950 font-semibold text-xs rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:cursor-not-allowed"
+          >
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            <span>{isWaitingApp ? "Awaiting App..." : "Confirm Entry"}</span>
           </button>
         </div>
       </div>

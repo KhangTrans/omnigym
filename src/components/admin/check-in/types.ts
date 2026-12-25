@@ -24,6 +24,19 @@ export interface CheckInVerifyResponse {
   nextAllowedCheckInTime?: string;
 }
 
+export interface CheckInInspectResponse {
+  readyToConfirm: boolean;
+  mode: "QR" | "MANUAL";
+  challengeId: string | null;
+  challengeStatus: "PENDING" | "APPROVED" | "REJECTED" | "EXPIRED" | "CONSUMED" | null;
+  expiresAt: string | null;
+  requiresAppConfirmation: boolean;
+  requiresPhotoVerification: boolean;
+  hasProfilePhoto: boolean;
+  customer: CheckInCustomer;
+  packageInfo: CheckInPackageInfo;
+}
+
 export interface TodayLogItem {
   chkId: string;
   checkInTime: string;

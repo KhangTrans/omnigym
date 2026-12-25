@@ -2,22 +2,29 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import QRCode from "qrcode";
 import {
   QrCode,
   ShieldCheck,
-  Clock,
   AlertTriangle,
   Smartphone,
-  Wifi,
-  ArrowRight,
   Info,
   Lock,
   CreditCard,
   UserCheck,
+  RefreshCw,
+  CheckCircle2,
+  XCircle,
 } from "lucide-react";
 import { authFetch, useAuth } from "@/app/AuthProvider";
 import { GymLoader } from "@/components/ui/gym-loader";
+
+interface PendingChallenge {
+  id: string;
+  gateId: string;
+  status: string;
+  expiresAt: string;
+  createdAt: string;
+}
 
 interface ActivePackage {
   hasActivePackage: boolean;
@@ -39,6 +46,8 @@ interface CheckInQrData {
   qrPayload: string;
   qrCodeDataUrl: string;
   isStatic: boolean;
+  expiresAt?: string;
+  ttlSeconds?: number;
   customer: {
     customerId: string;
     customerCode: string;
@@ -60,9 +69,17 @@ export default function CheckInQrCard({
 }: CheckInQrCardProps) {
   const { isSignedIn, user } = useAuth();
   const [qrData, setQrData] = useState<CheckInQrData | null>(null);
-  const [fallbackQrUrl, setFallbackQrUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pendingChallenge, setPendingChallenge] =
+    useState<PendingChallenge | null>(null);
+  const [challengeSecondsLeft, setChallengeSecondsLeft] = useState<number>(0);
+  const [challengeFeedback, setChallengeFeedback] = useState<{
+    type: "APPROVED" | "REJECTED";
+    message: string;
+  } | null>(null);
+  const [isResponding, setIsResponding] = useState(false);
 
   // Live clock
   const [liveTime, setLiveTime] = useState<string>("");
@@ -84,40 +101,24 @@ export default function CheckInQrCard({
     return () => clearInterval(interval);
   }, []);
 
-  // Tạo mã QR dự phòng phía client từ customerCode nếu backend chậm hoặc mất mạng
-  const generateClientQr = useCallback(async (code: string) => {
-    try {
-      const url = await QRCode.toDataURL(code, {
-        width: 400,
-        margin: 2,
-        color: {
-          dark: "#051329",
-          light: "#FFFFFF",
-        },
-        errorCorrectionLevel: "H",
-      });
-      setFallbackQrUrl(url);
-    } catch {
-      // Bỏ qua lỗi fallback
-    }
-  }, []);
+  // Fetch QR động từ Backend (không sinh QR tĩnh ở client để chống chụp ảnh màn hình)
+  const fetchQr = useCallback(
+    async (silent = false) => {
+      if (!isSignedIn) {
+        setLoading(false);
+        return;
+      }
 
-  // Fetch QR cố định từ Backend (Ưu tiên gọi Next.js proxy nội bộ /api/check-in/dynamic-qr)
-  const fetchQr = useCallback(async () => {
-    if (!isSignedIn) {
-      setLoading(false);
-      return;
-    }
+      if (silent) {
+        setIsRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+      setError(null);
 
-    setError(null);
-
-    // Chuẩn bị fallback mã từ thông tin user hiện tại
-    const memberCode = user?.customerCode || (user as any)?.code || "OMNIGYM-MEMBER";
-    generateClientQr(memberCode);
-
-    try {
-      let res: Response | null = null;
-      let lastErrorMsg = "";
+      try {
+        let res: Response | null = null;
+        let lastErrorMsg = "";
 
       // 1. Thử gọi qua endpoint tương đối cùng origin (/api/check-in/dynamic-qr)
       try {
@@ -147,25 +148,101 @@ export default function CheckInQrCard({
         setQrData(data);
       } else if (res && !res.ok) {
         const errData = await res.json().catch(() => ({}));
-        if (!fallbackQrUrl) {
-          setError(errData.message || `Unable to load card details (${res.status})`);
-        }
-      } else if (!fallbackQrUrl) {
+        setError(errData.message || `Unable to load static QR (${res.status})`);
+      } else {
         setError(lastErrorMsg || "Unable to connect to the server.");
       }
     } catch (err: any) {
       console.error("Error fetching check-in info:", err);
-      if (!fallbackQrUrl) {
-        setError(err.message || "An error occurred while fetching your check-in QR code");
-      }
+      setError(err.message || "An error occurred while fetching your check-in QR code");
     } finally {
       setLoading(false);
+      setIsRefreshing(false);
     }
-  }, [isSignedIn, user, generateClientQr, fallbackQrUrl]);
+  }, [isSignedIn]);
 
   useEffect(() => {
     fetchQr();
   }, [fetchQr]);
+
+  // Poll kiểm tra yêu cầu xác nhận 2 bước (2FA Challenge) khi cổng/lễ tân vừa quét mã QR tĩnh
+  useEffect(() => {
+    if (!isSignedIn) return;
+    if (qrData && (!qrData.activePackage?.hasActivePackage || qrData.cooldown?.todayCheckedIn)) {
+      return;
+    }
+
+    let cancelled = false;
+    const pollPending = async () => {
+      try {
+        const res = await authFetch("/api/check-in/challenges/pending");
+        if (!res.ok || cancelled) return;
+        const data = await res.json();
+        if (cancelled) return;
+        setPendingChallenge(data?.challenge ?? null);
+      } catch {
+        // Bỏ qua lỗi mạng tạm thời khi polling
+      }
+    };
+
+    pollPending();
+    const timer = setInterval(pollPending, 2000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [isSignedIn, qrData]);
+
+  // Đếm ngược thời gian hiệu lực của yêu cầu xác nhận 2 bước
+  useEffect(() => {
+    if (!pendingChallenge?.expiresAt) {
+      setChallengeSecondsLeft(0);
+      return;
+    }
+    const updateCountdown = () => {
+      const diff = Math.max(
+        0,
+        Math.ceil(
+          (new Date(pendingChallenge.expiresAt).getTime() - Date.now()) / 1000
+        )
+      );
+      setChallengeSecondsLeft(diff);
+      if (diff === 0) {
+        setPendingChallenge(null);
+      }
+    };
+    updateCountdown();
+    const timer = setInterval(updateCountdown, 1000);
+    return () => clearInterval(timer);
+  }, [pendingChallenge]);
+
+  const handleRespondChallenge = async (action: "APPROVE" | "REJECT") => {
+    if (!pendingChallenge || isResponding) return;
+    try {
+      setIsResponding(true);
+      const res = await authFetch(
+        `/api/check-in/challenges/${pendingChallenge.id}/respond`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action }),
+        }
+      );
+      if (res.ok) {
+        setPendingChallenge(null);
+        setChallengeFeedback({
+          type: action === "APPROVE" ? "APPROVED" : "REJECTED",
+          message:
+            action === "APPROVE"
+              ? "Confirmed! Front desk can now unlock the gate."
+              : "Denied! Unauthorized check-in attempt has been blocked.",
+        });
+        setTimeout(() => setChallengeFeedback(null), 6000);
+      }
+    } finally {
+      setIsResponding(false);
+    }
+  };
 
   if (!isSignedIn) {
     return (
@@ -190,7 +267,7 @@ export default function CheckInQrCard({
   }
 
   const hasActivePackage = qrData?.activePackage?.hasActivePackage ?? true;
-  const qrImageSrc = qrData?.qrCodeDataUrl || fallbackQrUrl;
+  const qrImageSrc = qrData?.qrCodeDataUrl || null;
   const displayMemberCode =
     qrData?.customer?.customerCode || user?.customerCode || "CUS-MEMBER";
   const displayMemberName =
@@ -305,19 +382,80 @@ export default function CheckInQrCard({
           </div>
         )}
 
-        {/* Member code footer */}
+        {/* 2FA App Confirmation Prompt (when Static QR is scanned at gate) */}
+        {pendingChallenge && (
+          <div className="mt-3 w-full p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/35 text-left space-y-2.5 animate-fade-in">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
+                Confirm Check-in at {pendingChallenge.gateId}
+              </span>
+              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#090d14] text-amber-300 border border-amber-500/30 tabular-nums">
+                {challengeSecondsLeft}s
+              </span>
+            </div>
+            <p className="text-[11px] text-zinc-300 leading-relaxed">
+              Your static QR was just scanned. Confirm only if you are physically at the gym entrance.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={isResponding}
+                onClick={() => handleRespondChallenge("REJECT")}
+                className="px-3 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 active:scale-[0.98] border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+              >
+                <XCircle className="w-3.5 h-3.5" />
+                <span>Not Me</span>
+              </button>
+              <button
+                type="button"
+                disabled={isResponding}
+                onClick={() => handleRespondChallenge("APPROVE")}
+                className="px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Confirm</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {challengeFeedback && !pendingChallenge && (
+          <div
+            className={`mt-3 w-full p-2.5 rounded-lg border text-left text-[11px] font-medium ${
+              challengeFeedback.type === "APPROVED"
+                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                : "bg-rose-500/10 border-rose-500/30 text-rose-300"
+            }`}
+          >
+            {challengeFeedback.message}
+          </div>
+        )}
+
+        {/* Member code & static QR 2FA footer */}
         <div className="mt-3 w-full flex items-center justify-between gap-2 px-1 text-left">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-medium text-zinc-200 tracking-wider truncate">
               {displayMemberCode}
             </p>
             <p className="text-[10px] text-zinc-500 mt-0.5 truncate">
-              Scan at front desk or automatic turnstiles
+              Static Member QR • Protected by 2-Step App Approval
             </p>
           </div>
-          <span className="shrink-0 px-2 py-0.5 rounded text-[10px] font-medium bg-[#090d14] text-zinc-400 border border-white/[0.07]">
-            Member ID
-          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              2FA Active
+            </span>
+            <button
+              type="button"
+              onClick={() => fetchQr(true)}
+              disabled={isRefreshing}
+              className="p-1.5 rounded bg-[#090d14] hover:bg-zinc-800 active:scale-[0.98] text-zinc-300 border border-white/[0.07] transition cursor-pointer disabled:opacity-50"
+              title="Refresh Card Status"
+            >
+              <RefreshCw className={`w-3 h-3 ${isRefreshing ? "animate-spin" : ""}`} />
+            </button>
+          </div>
         </div>
       </div>
 
